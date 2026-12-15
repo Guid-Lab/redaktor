@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.10.4] - 2026-12-16
+
+### Fixed
+- Audyt sygnalizuje zmianę możliwości w faktyczny skutek, np. „umożliwia eksport” na „eksportuje”. Sprawdza też wybrane zamiany funkcji między podmiotami.
+- Przy porównaniu prostych zdań o zgodzie, zezwoleniu i pozwoleniu skrypt ostrzega o wskazaniu lub zmianie osoby bądź instytucji, która je uzyskała.
+- Rozpoznaje wnioskodawczynię jako wykonawczynię i adresatkę. Przy odczycie wyrażenia „daje możliwość” uwzględnia miękkie złamanie wiersza w prozie.
+
 ## [1.10.3] - 2026-12-16
 
 ### Fixed

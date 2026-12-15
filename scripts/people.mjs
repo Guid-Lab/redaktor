@@ -24,6 +24,7 @@ for (const name of "biznesmen przedsiębiorca wnioskodawca referent petent matem
           : [stem + "owi", stem + "a"];
   person(name, "m", forms, true);
 }
+person("wnioskodawczyni", "f", ["wnioskodawczyni", "wnioskodawczynię"], true);
 for (const name of "fizjoterapeutka farmaceutka referentka petentka fotografka astronomka rzeźbiarka koleżanka wokalistka skrzypaczka lektorka prawniczka konsultantka specjalistka ratowniczka wolontariuszka architektka właścicielka praktykantka pianistka chemiczka polonistka aktorka choreografka reżyserka ekonomistka strażaczka biolożka weterynarka ilustratorka sąsiadka ciotka córka babka dziennikarka autorka recenzentka tłumaczka mechaniczka rzeczniczka pielęgniarka dyrektorka kierowniczka pracowniczka kasjerka sekretarka lekarka koordynatorka klientka redaktorka nauczycielka bibliotekarka stażystka studentka asystentka prezeska techniczka inspektorka portierka administratorka opiekunka uczennica".split(
   " ",
 )) {
@@ -172,9 +173,30 @@ function participants(text, infer = false) {
   return hits;
 }
 
+const permissions = new Map([
+  ["zgodę","zgoda"], ["zgody","zgoda"],
+  ["pozwolenie","pozwolenie"], ["pozwolenia","pozwolenie"],
+  ["zezwolenie","zezwolenie"], ["zezwolenia","zezwolenie"],
+]);
+
+function permissionActor(raw, list, location) {
+  const text = raw.replace(/[.!?;]+$/u, "").replace(/ +/g," ");
+  const direct = text.match(/^(\p{L}+) uzyskał[ao]? (zgodę|pozwolenie|zezwolenie)$/iu);
+  const inverse = text.match(/^(zgodę|pozwolenie|zezwolenie) uzyskał[ao]? (\p{L}+)$/iu);
+  const unnamed = text.match(/^uzyskano (zgodę|pozwolenie|zezwolenie)$/iu);
+  const phrase = text.match(/(?:^| )po uzyskaniu (zgody|pozwolenia|zezwolenia)(?: przez (\p{L}+))?(?=$| (?:przyjęto|wydano|otwarto|zatwierdzono|podpisano|wysłano|złożono|rozpoczęto)(?: |$))/iu);
+  const object = direct?.[2] ?? inverse?.[1] ?? unnamed?.[1] ?? phrase?.[1];
+  if (!object) return;
+  const actor = direct?.[1] ?? inverse?.[2] ?? phrase?.[2];
+  const role = actor && participants(actor)[0];
+  if (actor && (!role?.who.role || !role.cases.includes(phrase ? 2 : 0))) return;
+  list.push({ id:"UZYSKANIE", context:permissions.get(object.toLowerCase()), value:role?.who.name ?? null, location });
+}
+
 const decisions =
   /(?<!\p{L})(zatwierdza|zatwierdził[ao]?|zatwierdzi|otwiera|sporządza|zgłasza|wzywa|nadaje|podpisuje|podpisał[ao]?|podpisze|sprawdza|weryfikuje|rejestruje|rozpatruje|przyjmuje|odnotowuje|opłaca|akceptuje|wykonuje|prowadzi|nadzoruje|pokrywa|ponosi)(?!\p{L})/giu;
 export function decisionActor(text, list, location) {
+  if (/uzyska/iu.test(text)) permissionActor(text,list,location);
   const { main, gap } = frame(text);
   const statement = (gap ? main : text).replace(/[.!?;]+$/u, "");
   const fronted = statement.match(

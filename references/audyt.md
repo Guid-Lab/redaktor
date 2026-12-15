@@ -185,6 +185,8 @@ celem odsyłacza. Zgłoś utratę tej funkcji, nawet gdy sam fakt pozostał.
 | ZAKRES-TYLKO | „tylko część rady” → „tylko rada” | Czy ograniczenie dotyczy tej samej grupy? |
 | POCZATEK-TERMINU | „od podpisania” → „od doręczenia” | Od kiedy biegnie termin? |
 | ZAKRES-WARUNKU | warunek przy dwóch czynnościach → przy jednej | Które czynności zależą od warunku? |
+| UZYSKANIE | „uzyskano zgodę” → „gmina uzyskała zgodę” | Czy źródło wskazuje gminę? |
+| ZAKRES-MOZLIWOSCI | „Panel pozwala wybrać opcję” → „Menu pozwala wybrać opcję” | Gdzie można wybrać opcję? |
 | PODMIOT | „Dostawca musi” → „Klient musi” | Kogo dotyczy obowiązek? |
 | SPOJNIK, WYJATEK | „i” → „lub”, „oprócz sobót” → „oprócz niedziel” | Co wystarcza i jakie są wyjątki? |
 | ODWOLANIE | „tabela A” → „tabela B” | Czy treść nadal odpowiada odsyłaczowi? |
@@ -257,6 +259,24 @@ odszukaj te same czynności w drugiej wersji, nawet jeżeli zmieniła się ich k
 Zgłoś trzy zmiany. Zamieniono przekazującego i odbiorcę, zniknął dzień przekazania
 i pojawił się dzień podpisania. Brak podstaw, by napisać, że przekazanie przeniesiono
 na wtorek. Analogicznie sprawdzaj przypisanie kwot do produktów i osób.
+
+### Możliwość i wykonanie czynności
+
+„Program umożliwia zapis” może opisywać funkcję, której użytkownik jeszcze
+nie włączył. Sprawdź, czy redakcja nie obiecuje automatycznego zapisu.
+„Pozwala” może też oznaczać zgodę osoby. Odczytaj możliwe parafrazy w kontekście.
+
+Skrypt porównuje krótkie zdania z jednym wyrazem przed „pozwala”,
+„umożliwia” lub „daje możliwość”. Szuka tej samej czynności przy innym
+podmiocie. W tekstach do 2400 jednostek UTF-16 sprawdza też, czy po zmianie
+opisu możliwość przeszła na inny podmiot. Wymaga wtedy jednej pozostałej
+pary i dwóch różnych, pojedynczo występujących początków zdań w obu wersjach.
+Początek zdania może być okolicznikiem. Potwierdź role w tekście.
+
+Przy zgodzie, zezwoleniu i pozwoleniu porównaj formy „uzyskano”, „po uzyskaniu”
+i „uzyskał” lub „uzyskała”. Skrypt rozpoznaje wybrane nazwy ról i instytucji
+oraz proste frazy z „przez”. Zaimki, kilka osób i dłuższe opisy wymagają
+osobnej kontroli. Sprawdź też, kto wydał zgodę i kto złożył wniosek.
 
 ### Warunek lub wyjątek w wyliczeniu
 

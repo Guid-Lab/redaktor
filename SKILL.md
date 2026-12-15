@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.10.3"
+  version: "1.10.4"
   language: pl
 ---
 
@@ -129,7 +129,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    i formę w zdaniu. W razie nierozstrzygniętej wieloznaczności pozostaw zapis autora.
 5. **Sprawdź sens w obu kierunkach** według [procedury audytu](references/audyt.md).
    Porównaj wykonawców, odbiorców, etapy, warunki, liczby i zakres negacji lub wyłączności.
-   Po przestawieniu wyrazów odróżnij dopełnienie od części nazwiska.
+   Rozróżnij „pozwala pobrać” i „pobiera”. Przy podziale zdania sprawdź, komu
+   przypisujesz uzyskanie zgody. Po zmianie szyku odróżnij dopełnienie od części nazwiska.
    Przeczytaj całe zdanie także po złamaniu wiersza.
    Czytaj wstęp z każdym punktem, także po pustym wierszu. Sprawdź, czy po zmianie
    numeracji warunek lub wyjątek nadal dotyczy tych samych pozycji.

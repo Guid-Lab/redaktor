@@ -9,7 +9,7 @@ import { compareLinkRanges, compareNoteReferences, compareParts, notes, htmlRepo
 import { compareTables } from "./tables.mjs";
 import { morphology } from "./morphology.mjs";
 import { readDocument, sourceNotes } from "./lint-pl.mjs";
-import { maskCode, proseLines, protectQuotes, sentencesOf } from "./prose.mjs";
+import { maskCode, proseLines, protectQuotes, sentencesOf, startsListItem } from "./prose.mjs";
 import { possibleRecipientChange, wrappedTransfer, readEvents, alignEvents, changedFields, describeEvent, alignHints } from "./events.mjs";
 import { compareListScopes, readMeaning, compareMeaning, possibleParaphrase } from "./meaning.mjs";
 import { register, introduced } from "./register.mjs";
@@ -65,7 +65,7 @@ const rules = {
   LICZBA: String.raw`${number}(?: (?:${scale}))?`,
   GRANICA: "nie mniej niż|nie więcej niż|nie później niż|nie wcześniej niż|co najmniej|przynajmniej|co najwyżej|najpóźniej|najwcześniej|minimum|maksimum|maksymalnie|minimalnie|około|ok\\.|ponad|powyżej|poniżej|mniej niż|więcej niż|(?:mniejsz|większ)[aye] niż(?= [−+0-9-])|(?:od|do)(?= [−+\\d-])",
   WARUNEK: "tylko wtedy,? gdy|gdy|kiedy(?= [^,.;!?]{2,100},)|nawet jeśli|w miarę możliwości|pod warunkiem(?:,? że)?|o ile|jeśli|jeżeli|chyba że|z wyjątkiem|w razie|w przypadku|wyłącznie|tylko|jedynie|oprócz|z wyłączeniem",
-  MODALNOSC: "prawdopodobnie|przypuszczalnie|być może|może|możesz|możecie|możemy|mogę|mogą|można|mógłby|mogłaby|mogliby|powinien|powinna|powinni|powinno|powinny|musi|musisz|musicie|musimy|muszę|muszą|należy|trzeba|wolno|(?:ma|mam|masz|mamy|macie|mają) (?:obowiązek|prawo|obowiązku|prawa)|jest zobowiązan[aye]|zobowiązuje się|dopuszcza się|wymaga się|zakazuje się",
+  MODALNOSC: "pozwala(?:ją)?|umożliwia(?:ją)?|(?:daje|dają) +możliwość|prawdopodobnie|przypuszczalnie|być może|może|możesz|możecie|możemy|mogę|mogą|można|mógłby|mogłaby|mogliby|powinien|powinna|powinni|powinno|powinny|musi|musisz|musicie|musimy|muszę|muszą|należy|trzeba|wolno|(?:ma|mam|masz|mamy|macie|mają) (?:obowiązek|prawo|obowiązku|prawa)|jest zobowiązan[aye]|zobowiązuje się|dopuszcza się|wymaga się|zakazuje się",
   NEGACJA: `nie +(?:${quantifier})|nie|nigdy|bez|brak|żaden|żadna|żadne|nikt|nic`,
   ZAKRES: "każdego dnia|codziennie|oba|obie|obaj|jeden z nich|jedna z nich|" + quantifier + "|większość|większości|mniejszość|mniejszości|co do zasady|niektórzy|niektóre|czasami|zwykle|zazwyczaj|część|dowolny|dowolna|dowolne",
 };
@@ -180,6 +180,7 @@ function relations(plain, add) {
 function extract(text, morph) {
   const rows = text.split(/\r?\n/);
   const items = [], extra = new Map(), events = [], skipped = [], meaning = [];
+  const openings = text.length <= 2400 ? new Map() : null;
   const code = maskCode(rows, () => {});
   const prose = proseLines(code);
   const plain = protectQuotes(prose, true);
@@ -201,6 +202,11 @@ function extract(text, morph) {
     protectedParts(code[i], prose[i], /^ {0,3}>/.test(code[i]) ? "CYTAT" : "ADRES");
     protectedParts(prose[i], plain[i], "CYTAT");
     const normalized = plain[i].replace(/[\p{Zs}\t]/gu, " ");
+    const split = normalized.match(/(?<![\p{L}\p{N}_])(daje|dają) ?$/iu);
+    if (split && /^ {0,2}możliwość(?![\p{L}\p{N}_])/iu.test(plain[i+1] ?? "") &&
+        !startsListItem(normalized) && !/[|\t]|^ *#/u.test(plain[i]) && !/[|\t]/u.test(plain[i+1])) {
+      add("MODALNOSC",split.index,split[1],split[1].toLowerCase()+" możliwość");
+    }
     for (const m of normalized.matchAll(pattern)) {
       const id = Object.keys(m.groups).find(k => m.groups[k] !== undefined);
       const key = id === "MODALNOSC" && /^może$/iu.test(m[0]) &&
@@ -242,6 +248,10 @@ function extract(text, morph) {
     }
     readEvents(normalized, line, i + 1, tokens, events, skipped, (raw, location, entry, fields) => {
       references.read(raw,location,entry);
+      if (openings) {
+        const word = raw.match(/^(\p{Lu}\p{L}+) +/u)?.[1].toLowerCase();
+        if (word) openings.set(word, (openings.get(word) ?? 0) + 1);
+      }
       if (raw.length>420) return;
       const frame = circumstance(raw,location,fields,lookup);
       if(frame) circumstances.push(frame);
@@ -262,7 +272,7 @@ function extract(text, morph) {
     if (remaining < skipped.length) events.sort((a,b) => a.location.line - b.location.line);
     skipped.length = remaining;
   }
-  return { rows, lines:plain, items, extra, events, skipped, meaning, circumstances, references:references.records, registry:register(plain,rows) };
+  return { rows, lines:plain, openings, items, extra, events, skipped, meaning, circumstances, references:references.records, registry:register(plain,rows) };
 }
 
 // Pozycje są ułożone od końca. Każdą zużytą pozycję zdejmujemy tylko raz,
@@ -423,7 +433,7 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
   const stable = first.lines.length >= 5 && second.lines.length >= 5
     ? unchangedLines(before, after, first.lines.length) : null;
   compareItems(first.items.filter(x => !bound.has(x)), second.items.filter(x => !bound.has(x)), changes, keys, stable);
-  compareMeaning(first.meaning, second.meaning, changes);
+  compareMeaning(first.meaning, second.meaning, changes, first.openings, second.openings);
   compareListScopes(first, second, changes);
   const equivalents=compareCircumstances(first.circumstances,second.circumstances,changes);
   const {uncertain,hints:referenceHints,redundant}=compareReferences(first.references,second.references,changes);
@@ -490,6 +500,8 @@ const prompts = {
   NIEOBECNY:"Czyja nieobecność jest warunkiem wykonania czynności?",
   "KOMORKA-TABELI":"Sprawdź wartość przy wskazanej etykiecie wiersza i nagłówku kolumny.",
   "WIERSZ-TABELI":"Sprawdź dodanie, usunięcie lub zmianę nazwy wiersza.",
+  "ZAKRES-MOZLIWOSCI":"Czy ta sama osoba lub rzecz nadal pozwala na wykonanie wskazanej czynności?",
+  UZYSKANIE:"Kto uzyskał zgodę lub pozwolenie? Sprawdź, czy tekst wskazuje tę osobę lub instytucję.",
   WNIOSKODAWCA:"Kto występuje z wnioskiem lub prośbą?",
   SWIADEK:"Kto jest tylko obecny przy przekazaniu?",
   ODNIESIENIE:"Czy nadal chodzi o tę samą osobę, rzecz lub miejsce? Sprawdź również zdanie poprzedzające.",

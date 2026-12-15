@@ -41,6 +41,9 @@ export function readMeaning(raw, location, entry, list) {
     ))
       add("ZAIMEK", m[1], m[2]);
   }
+  const capability = lower.match(/^(\p{L}+) +(?:pozwala(?:ją)?|umożliwia(?:ją)?|(?:daje|dają) +możliwość) +([\p{L} ]+)$/u);
+  if (capability && !/^(?:to|także|teraz|dziś|nadal|czy|nie|już)$/u.test(capability[1]))
+    add("ZAKRES-MOZLIWOSCI", capability[2], capability[1]);
   const party = text.match(modal);
   if (party && !entry && !/^(?:To|Teraz|Dziś|Jutro|Wtedy|Każdy z|Czy|Tam|Tu|Wczoraj|Może)$/u.test(party[1]))
     add("PODMIOT", party[3], party[1]);
@@ -113,7 +116,7 @@ function movedDay(a, b) {
   return match && last === match[2] + " " + match[1];
 }
 
-export function compareMeaning(before, after, changes) {
+export function compareMeaning(before, after, changes, startsBefore, startsAfter) {
   const left = new Set(before),
     right = new Set(after);
   function pair(key, exact = false) {
@@ -146,6 +149,15 @@ export function compareMeaning(before, after, changes) {
   pair((x) => JSON.stringify([x.id, x.context]));
   // Nie alarmuj po przeniesieniu odwołania razem z opisem lub redakcji otoczenia.
   pair((x) => JSON.stringify([x.id, x.value]), true);
+  // Po dopasowaniu niezmienionych opisów i podmiotów sprawdź jedną pozostałą
+  // parę, jeśli oba słowa otwierają po jednym zdaniu w każdej wersji.
+  if (startsBefore && startsAfter) {
+    const rest = set => [...set].filter(x=>x.id === "ZAKRES-MOZLIWOSCI");
+    const a = rest(left), b = rest(right);
+    if (a.length === 1 && b.length === 1 &&
+        [a[0], b[0]].every(x=>startsBefore.get(x.value) === 1 && startsAfter.get(x.value) === 1))
+      changes.push({id:a[0].id, before:a[0].location, after:b[0].location});
+  }
   pair((x) => (x.value !== null && ["POCZATEK-TERMINU", "WYJATEK", "PODMIOT", "KIERUNEK", "ODWOLANIE", "TRESC-WARUNKU"].includes(x.id) ? x.id : x));
   for (const [side, items] of [
     ["before", left],
@@ -167,6 +179,8 @@ for (const words of [
   ["muszę", "mam obowiązek"],
   ["musimy", "mamy obowiązek"],
   ["musicie", "macie obowiązek"],
+  ["pozwala", "umożliwia", "daje możliwość"],
+  ["pozwalają", "umożliwiają", "dają możliwość"],
   ["może", "ma prawo", "ma prawa"],
   ["mogą", "mają prawo"],
   ["bezzwłocznie", "niezwłocznie", "bez zbędnej zwłoki"],
@@ -178,8 +192,9 @@ for (const words of [
 
 export function possibleParaphrase({ id, before, after }, keys) {
   if (!before || !after) return false;
-  const a = clean(before.frag),
-    b = clean(after.frag);
+  const form = loc => id === "MODALNOSC" && /^(?:daje|dają)$/iu.test(loc.frag)
+    ? keys.get(loc) : clean(loc.frag.replace(/[\p{Zs}\t]/gu, " "));
+  const a = form(before), b = form(after);
   if (id === "MIARA") {
     const old = duration(keys.get(before));
     return !!old && old === duration(keys.get(after));

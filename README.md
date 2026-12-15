@@ -187,6 +187,11 @@ Przykład z oferty
 Raport wskaże brak „może” (`MODALNOSC`) i „do” (`GRANICA`). Sprawdź, czy
 autor chciał obiecać dostawę dokładnie 150 urządzeń. Termin pozostał ten sam.
 
+„Przycisk pozwala pobrać wynik” i „Przycisk pobiera wynik” różnią się
+obietnicą działania. Sygnał `MODALNOSC` wskazuje też zniknięcie lub dodanie
+„pozwala”, „umożliwia”, „daje możliwość” i ich odpowiedników w liczbie mnogiej.
+Przy sygnale `ZAKRES-MOZLIWOSCI` sprawdź, której funkcji dotyczy opis.
+
 Program porównuje także kwoty, procenty, daty, jednostki, numery przepisów,
 cytaty, adresy i kod. Pomija wybrane różnice zapisu, np. „1 200,50 zł”
 i „1200,5 PLN”, „w dniu dzisiejszym” i „dziś”. Uwzględnia wybrane nazwy
@@ -288,6 +293,8 @@ i maksymalnie dwóch odbiorców połączonych „i” lub „oraz”.
 W zdaniu „Wydano wnioskodawcy decyzję” zna adresata, a pole `from` pozostawia
 puste. Dopisanie wykonawcy może dać sygnał `NADAWCA`. Przy podpisaniu lub
 zatwierdzeniu dokumentu sprawdź też `PODMIOT` i przeczytaj wtrącenia.
+Sygnał `UZYSKANIE` pomaga zauważyć dopisanego wykonawcę po podziale zdania.
+Z „po uzyskaniu zgody” nie wynika jeszcze, że uzyskała ją wnioskodawczyni.
 Audyt rozpoznaje również wybrane zdania z odwróconym szykiem, np.
 „Klientowi wysłano fakturę” i „Zgodę podpisała przewodnicząca”.
 Przy prostym przekazaniu złamanym po czasowniku pole `endLine` wskazuje
