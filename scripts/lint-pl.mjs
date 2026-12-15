@@ -31,7 +31,7 @@ export const GENRES = {
 
 // wzorce leksykalne/typograficzne: [regex, id, klasa]; każde trafienie w linii to osobny kandydat
 const PAT = [
-  [word("wziąść|poszłem|włanczać|w każdym bądź razie|w cudzysłowiu|na dworzu"), "NORMA", "SPRAWDŹ"],
+  [word("wziąść|poszłem|włanczać|przekonywujący|za wyjątkiem|w każdym bądź razie|w cudzysłowiu|na dworzu"), "NORMA", "SPRAWDŹ"],
   [re("—"), "EM-DASH", "TYPO"],
   [re("\\s–\\s|[^\\d\\s]–[^\\d\\s]"), "EN-DASH-jako-mysl", "TYPO"],
   [re('[“"]'), "CUDZYSLOW-ang", "TYPO"],

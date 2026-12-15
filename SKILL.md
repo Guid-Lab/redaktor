@@ -57,7 +57,7 @@ Redaktor języka polskiego: poprawność + jasność + naturalność (bez brzmie
    terminologii, która ma zostać stała.
 2. **Werdykt dla każdej uwagi** (dokładnie jeden):
    - **[BŁĄD]**: niezgodne z normą, zawsze poprawiaj (np. „wziąść", „poszłem",
-     brak przecinka przed „że", nieodmienione nazwisko).
+     brak przecinka w „myślę że”, brak wymaganej odmiany nazwiska).
    - **[WARIANT]**: dopuszczalne potocznie, nietrafione w normie wzorcowej
      (np. „widzę tą firmę”). Poprawiaj tylko w rejestrze oficjalnym.
    - **[STYL]**: poprawne, zmiana z innego powodu (np. „póki co”, „w chwili obecnej”,
@@ -86,7 +86,7 @@ Redaktor języka polskiego: poprawność + jasność + naturalność (bez brzmie
 3. Przejdź tekst kategoriami, czytając na żądanie:
    - Norma, fleksja, rekcja, ortografia 2026: [references/norma.md](references/norma.md)
    - Wielkie/małe litery (grzecznościowe, urzędy, święta, marki, mieszkańcy, tytuły,
-     skrótowce) z cytatami PWN/RJP i blokiem „ZMIANY 2026": [references/wielkie-litery.md](references/wielkie-litery.md)
+     skrótowce) ze źródłami PWN i RJP oraz blokiem „ZMIANY 2026": [references/wielkie-litery.md](references/wielkie-litery.md)
    - Interpunkcja (przecinek, zdania podrzędne/współrzędne, jak/niż, imiesłowy, „to",
      wtrącenia, dwukropek/średnik/nawias/myślnik, mity) z cytatami PWN: [references/interpunkcja.md](references/interpunkcja.md)
    - Kalki składniowe i leksykalne, kolokacje widmo, fałszywi przyjaciele: [references/kalki.md](references/kalki.md)

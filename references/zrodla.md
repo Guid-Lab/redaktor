@@ -10,6 +10,8 @@ nadużywane", a słowa-wytrychy „powodują znaczne zubożenie zasobu słownict
 (A. Wolański, PWN: https://sjp.pwn.pl/poradnia/haslo/Wyrazy-modne;23341.html).
 
 ## FORMY POPRAWNE — NIE POPRAWIAĆ (częste fałszywe alarmy)
+- **„na przestrzeni lat”** to wyrażenie książkowe. W prostym tekście można zaproponować
+  „przez lata” [STYL], jeśli zachowuje sens. [WSJP PAN](https://wsjp.pl/haslo/podglad/46346/na-przestrzeni).
 - **„tak długo, jak"** — POPRAWNE; drugie „długo" niekonieczne; „dopóki" to tylko
   oszczędniejsza alternatywa, NIE korekta błędu. prof. K. Kłosińska, PWN:
   https://sjp.pwn.pl/poradnia/haslo/tak-dlugo-jak;20221.html
@@ -33,7 +35,9 @@ nadużywane", a słowa-wytrychy „powodują znaczne zubożenie zasobu słownict
 - **Feminatywy** (doktorka, psycholożka) — systemowo poprawne; decyzja stylistyczna autora, nie błąd, nie wymuszaj.
 
 ## SEKCJA 1. Kalki składniowe i semantyczne
-- „wydaje się być" → „wydaje się" [BŁĄD przy orzeczniku; kalka seems to be; przy okoliczniku „być" zostaje]. https://sjp.pwn.pl/poradnia/haslo/wydaje-sie-byc-niepoprawne;1550.html
+- „Wydaje się być” z przymiotnikiem. Przy rozbieżności ocen najwyżej [STYL].
+  Skracaj tylko wtedy, gdy pozostaje ten sam sens. Porównaj [starszą poradę PWN](https://sjp.pwn.pl/poradnia/haslo/wydaje-sie-byc-niepoprawne;1550.html)
+  z [omówieniem badań w „Poradniku Językowym” 10/2024](https://nawa.gov.pl/images/Promocja-JP/PJP-2023/Poradnik-Jezykowy_10_2024.pdf#page=51).
 - „w oparciu o" → „na podstawie / opierając się na" [NIEZALECANE z nazwami abstrakcyjnymi]. https://sjp.pwn.pl/poradnia/haslo/w-oparciu-o;18463.html
 - „adresować/zaadresować problem" → „rozwiązać / zająć się" [BŁĄD; „adresować" = kierować pismo]. https://sjp.pwn.pl/poradnia/haslo/nowe-zapozyczenie-zaadresowac-problem;18224.html
 - „dedykowany" → „przeznaczony dla/do" [NIEZALECANE; w żargonie IT tolerowane]. Miodek: zpe.gov.pl/a/polszczyzna/DrdauZFGH; łagodniej IT: https://sjp.pwn.pl/poradnia/haslo/dedykowany-komputer;5725.html
@@ -92,13 +96,13 @@ money.pl/.../korpomowa; zielonalinia.gov.pl. Zapis spolszczony (dedlajn, fidbek)
 - Imiesłowy „-ąc" dla pozornej głębi „podkreślając/odzwierciedlając" → rozbij na zdanie.
 - „tzw." bez potrzeby → tylko gdy wprowadza nazwę lub dystans. A. Wolański: https://sjp.pwn.pl/poradnia/haslo/tzw;13649.html
 
-## SEKCJA 4. Typografia i interpunkcja (kody: `-` U+002D, `–` U+2013, `—` U+2014, `…` U+2026, „ U+201E, " U+201D)
+## SEKCJA 4. Typografia i interpunkcja (kody: `-` U+002D, `–` U+2013, `—` U+2014, `…` U+2026, „ U+201E, ” U+201D)
 - Dywiz łączy wyrazy bez spacji (biało-czerwony); myślnik/pauza ze spacjami, w praktyce półpauza `–` ze spacjami. https://sjp.pwn.pl/zasady/...Myslnik...;629831.html
 - Zakresy liczb/lat: BEZ spacji. Zasady pisowni preferują półpauzę (1914–1918); Poradnia (A. Wolański) dopuszcza w zakresach liczb i dat ALBO dywiz, ALBO półpauzę, zawsze bez spacji (24-30.09 lub 24–30.09). Błąd to spacje. https://sjp.pwn.pl/poradnia/haslo/dywiz-czy-polpauza;10411.html , https://sjp.pwn.pl/poradnia/haslo/Zakres-liczbowy;23152.html
 - Relacje/przeciwstawienia: półpauza (mecz Polska–Anglia, relacja państwo–kościół); przymiotnik złożony: dywiz (polsko-litewski). https://sjp.pwn.pl/poradnia/haslo/Uzycie-polpauzy;18340.html
 - Nie łącz „od…do…" z kreską: „od 1939 do 1945" ALBO „1939–1945", nie „od 1939–1945". https://sjp.pwn.pl/poradnia/haslo/Konstrukcje-od-do...;16946.html
 - Dialog: jeden znak (myślnik/pauza) konsekwentnie. https://sjp.pwn.pl/poradnia/haslo/Pauza-dialogowa-a-myslnik;18816.html
-- Cudzysłów polski „ " (prosty " i angielski " " błędne). https://sjp.pwn.pl/zasady/98-cudzysow;629866.html
+- W prozie preferuj parę „…”. Zamiana prostych lub angielskich cudzysłowów to w Redaktorze [STYL]. Zachowaj znaki w cytatach i kodzie. https://sjp.pwn.pl/zasady/98-cudzysow;629866.html
 - Drugi stopień: »…« (lub «…»). Tamże.
 - Kropkę zdania stawia się PO cudzysłowie; przed nim mogą stać ? ! …, nie zwykła kropka. https://sjp.pwn.pl/poradnia/haslo/cudzyslow-a-przecinek;14663.html
 - Wielokropek to jeden znak … (nie ...); opuszczenie w cytacie w nawiasie [...]. https://sjp.pwn.pl/poradnia/haslo/wielokropek;661.html

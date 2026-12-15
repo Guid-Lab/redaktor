@@ -13,7 +13,8 @@ tak naturalnie powiedział?".
 - „tak długo, jak (się robi)" → „dopóki (się robi)" [STYL, nie BŁĄD]. Wg PWN konstrukcja
   jest poprawna, a drugie „długo" zbędne (K. Kłosińska, zrodla.md). „Dopóki" to tylko
   oszczędniejsza alternatywa; proponuj, nie poprawiaj jako błąd.
-- „wydaje się być" → „wydaje się" / „jest".
+- „Wydaje się być trafny” można skrócić do „wydaje się trafny” [STYL].
+  Zachowaj stopień pewności autora. Zamiana na „jest trafny” zmieniłaby sens.
 - „w oparciu o" → „na podstawie" / „według".
 - „adresować problem" / „zaadresować potrzebę" → „zająć się" / „odpowiedzieć na potrzebę".
 - „dostarczać wartość" → „wnosić wartość" / „dawać coś od siebie".

@@ -142,7 +142,7 @@ node --test scripts/*.test.mjs
 node scripts/validate-skill.mjs
 ```
 
-W `evals/evals.json` jest sześć przypadków testowych w schemacie [skill-creatora](https://github.com/anthropics/skills) (mail z błędami normy, audyt tekstu AI, tryb prawniczy, pisanie z zarysu, fałszywe alarmy, Unicode i norma). Pliki wejściowe leżą w `evals/files/`. W `evals/trigger-eval.json` jest 20 zapytań do sprawdzenia, kiedy skill powinien się włączać, a kiedy nie.
+W `evals/evals.json` jest siedem przypadków testowych w schemacie [skill-creatora](https://github.com/anthropics/skills) (mail z błędami normy, audyt tekstu AI, tryb prawniczy, pisanie z zarysu, fałszywe alarmy, Unicode i norma, ortografia i cytaty). Pliki wejściowe leżą w `evals/files/`. W `evals/trigger-eval.json` jest 20 zapytań do sprawdzenia, kiedy skill powinien się włączać, a kiedy nie.
 
 Automatyczne testy sprawdzają linter i kompletność danych. Ocenę odpowiedzi modelu oraz aktywacji skilla wykonuje się osobno.
 

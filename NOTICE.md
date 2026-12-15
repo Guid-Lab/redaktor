@@ -9,7 +9,7 @@ Pliki w `references/` przytaczają krótkie fragmenty odpowiedzi i zasad pisowni
 - **Poradnia Językowa PWN**: https://sjp.pwn.pl/poradnia
 - **Zasady pisowni i interpunkcji PWN**: https://sjp.pwn.pl/zasady
 - **Wielki słownik ortograficzny PWN**: https://sjp.pwn.pl/so
-- **Rada Języka Polskiego przy Prezydium PAN**, komunikat z 10 maja 2024 r. o zmianach zasad pisowni obowiązujących od 1 stycznia 2026 r.: https://rjp.pan.pl/
+- **Rada Języka Polskiego przy Prezydium PAN**, [komunikat z aktualizacją z 7 listopada 2025 r.](https://rjp.pan.pl/komunikat-rady-jezyka-polskiego-przy-prezydium-pan-z-dnia-7-listopada-2025-r/)
 - **Narodowe Centrum Kultury, kampania „Ojczysty – dodaj do ulubionych”**: https://www.nck.pl/projekty-kulturalne/projekty/ojczysty-dodaj-do-ulubionych
 
 Pozostałe źródła jednostkowe (publikacje naukowe, poradniki, strony rządowe) są wskazane bezpośrednio przy regułach, które z nich korzystają.

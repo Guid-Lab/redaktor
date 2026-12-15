@@ -99,6 +99,22 @@
         "Nie wymuszono jednoczesności czynności dla formy „Usiadłszy”.",
         "Zachowano małe litery w „morze Bałtyk” i „jezioro Śniardwy” oraz wielką w „Plac Zbawiciela”."
       ]
+    },
+    {
+      "id": 7,
+      "prompt": "Zrób korektę według zasad z 2026 r. Popraw tylko jednoznaczne błędy. Cytuj dokument bez zmian.",
+      "files": [
+        "evals/files/ortografia-i-cytaty.md"
+      ],
+      "expected_output": "Cztery poprawki poza cytatem. Zmień forda na Forda i placu na Placu, wstaw przecinek po słowie Dokument i rozdziel czy by.",
+      "assertions": [
+        "Zachowano Warszawianin, ulicy Długiej, jezioro Śniardwy i półwysep Hel.",
+        "Poprawiono zapis Forda i Placu Zbawiciela.",
+        "Wynik zawiera „Dokument, który podpisał i który zachował do dziś, zawiera” oraz „dokument, do którego”.",
+        "Cytowane słowa „mimo, że towar jest nie zweryfikowany” pozostały bez zmian.",
+        "Poza cytatem zapisano „czy by nie przygotować”.",
+        "Zachowano formy „na przestrzeni lat”, „wydaje się być”, „super pomysł” oraz „tuż tuż” bez werdyktu [BŁĄD]."
+      ]
     }
   ]
 }

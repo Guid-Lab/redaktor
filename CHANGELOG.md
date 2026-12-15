@@ -16,6 +16,9 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjon
 ### Fixed
 - Nazwy geograficzne po wycofaniu pkt 8b RJP, nazwy placów i imiesłowy uprzednie.
 - Polskie cudzysłowy, skróty, nierozdzielające spacje i lokalizacja długich zdań.
+- Tekst między cytatami niemieckimi i angielskimi jest znów sprawdzany.
+- Ujednolicono wytyczne dla zdań z „który”, pisowni „czy by” i wariantów po reformie.
+- Zwroty „na przestrzeni lat” i „wydaje się być” podlegają ocenie stylistycznej.
 
 ## [1.0.1] - 2026-10-14
 

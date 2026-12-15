@@ -3,16 +3,14 @@
 Moduł do oceny przecinka i pozostałych znaków. Nastawiony dwustronnie: łapać realne
 błędy ORAZ nie generować fałszywych alarmów (nadgorliwy przecinek to też błąd).
 
-**Priorytet źródeł**: 1) Zasady pisowni i interpunkcji PWN (sjp.pwn.pl/zasady),
-2) Poradnia Językowa PWN (sjp.pwn.pl/poradnia). Każda reguła ma DOSŁOWNY cytat + URL.
-Gdzie podaję treść bez cudzysłowu, to parafraza z adnotacją „(parafraza; pełny tekst
-pod URL)” — NIE traktuj jej jak cytatu.
+W razie rozbieżności pierwszeństwo mają [Zasady pisowni i interpunkcji polskiej RJP](https://rjp.pan.pl/app/uploads/2026/02/2_zalacznik-do-komunikatu-Zasady-pisowni-07-10-2024.pdf#page=58).
+Objaśnienia PWN i przykłady uzupełniają zasady. Odróżniaj parafrazy od cytatów.
 
 **Mapowanie na werdykty skilla**:
 - naruszenie reguły z sekcji A (TWARDE) → **[BŁĄD]** (interpunkcja jest składniowa, nie „na słuch”);
 - rozbieżność w sekcji B (ZALEŻNE) → najwyżej **[STYL]** lub „zostawiam, sprawdź” — bez
   znajomości struktury/intencji NIE stawiaj [BŁĄD];
-- punkty z sekcji MITY → nigdy nie zgłaszaj jako błędu; to typowe fałszywe alarmy.
+- w sekcji MITY odrzuć uproszczenie z nagłówka i stosuj wyjaśnienie podane przy przykładzie.
 
 **Zasada ogólna**: polska interpunkcja jest składniowa (zależy od budowy zdania, nie od
 oddechu). Pisarz ma pewną swobodę, ale: „Należy jednak zaznaczyć, iż korzystanie z tego
@@ -50,8 +48,9 @@ https://sjp.pwn.pl/zasady/99-interpunkcja-polska--podsumowanie;629884.html
 ## A. TWARDE REGUŁY (potwierdzone normą; brak → [BŁĄD])
 
 ### A1. Zdanie podrzędne oddziela się przecinkiem (że, aby/żeby, bo, ponieważ, gdy, jeśli, choć, który)
-- Reguła: zdanie podrzędne wprowadzane spójnikiem podrzędnym lub zaimkiem względnym
-  oddziela się przecinkiem od nadrzędnego (po stronie początku podrzędnego).
+- Oddziel zdanie podrzędne od nadrzędnego. Gdy podrzędne jest wplecione
+  w nadrzędne, wydziel je z obu stron. Przykład „Dom, w którym mieszkam, ma ogród”.
+  [RJP, 12.1.1, pkt 1](https://rjp.pan.pl/app/uploads/2026/02/2_zalacznik-do-komunikatu-Zasady-pisowni-07-10-2024.pdf#page=61).
 - Źle: „Myślę że masz rację.” / „To firma która działa od lat.” / „Zadzwoń jeśli zdążysz.”
 - Dobrze: „Myślę, że masz rację.” / „To firma, która działa od lat.” / „Zadzwoń, jeśli zdążysz.”
 - Cytat: „Spójnik że wprowadza różne wypowiedzenia podrzędne i w takich wypadkach
@@ -242,11 +241,10 @@ Dotyczy TYLKO przydawek imiesłowowych (np. „bawiące się na podwórku"), NIE
   (dr hab. A. Wolański, 21.07.2009)
   https://sjp.pwn.pl/poradnia/haslo/przecinek-a-imieslowy-przymiotnikowe;10407.html
 
-**UWAGA — to twarda reguła, nie B:** NIE przenoś rozróżnienia restrykcyjne/nierestrykcyjne
-na zdania z „który". W polszczyźnie przed „który" wprowadzającym zdanie podrzędne przecinek
-jest OBOWIĄZKOWY (nie ma angielskiego wyjątku dla zdań restrykcyjnych). Brak przecinka przed
-„który" = [BŁĄD]. Patrz sekcja A (zdania podrzędne). Zweryfikowane: strona PWN wcześniej tu
-cytowana (23696) dotyczy tylko przydawek imiesłowowych i NIE mówi nic o „który".
+**Zdania z „który” (A1, A5).** Zdanie podrzędne trzeba wydzielić również wtedy,
+gdy wskazuje, o którą osobę lub rzecz chodzi. „Wybierz plik, który zawiera dane”.
+Przecinek zaznacza granicę zdań. Może wypaść przed przyimkiem, np. „plik, do którego
+wracam”. Nie dodawaj go wewnątrz połączenia „i który” w przykładzie z A5.
 
 ### B4. Dopowiedzenie wprowadzane spójnikiem łącznym („i to”) — przecinek
 - Gdy człon po „i” ma charakter dopowiedzenia (nie jest zwykłym elementem wyliczenia),
@@ -289,9 +287,7 @@ cytowana (23696) dotyczy tylko przydawek imiesłowowych i NIE mówi nic o „kt�
   tekstu głównego mają charakter poboczny” https://sjp.pwn.pl/zasady/Nawias;629858.html
 - Znaki przy nawiasie: „? ! …” przed nawiasem zamykającym, a „, ; — .” po nim (reguła [437]).
   https://sjp.pwn.pl/zasady/Nawias-obok-innego-znaku-interpunkcyjnego;629865.html
-- Myślnik wtrącenia/dopowiedzenia. Cytat: „Myślnik sygnalizuje tu dodatkowe informacje,
-  dopowiedzenie do treści pierwszej części zdania” (dr E. Kołodziejek, 28.03.2026)
-  https://sjp.pwn.pl/poradnia/haslo/myslnik;24743.html
+- Dwa myślniki mogą wydzielać wtrącenie. [RJP, funkcje znaków](https://rjp.pan.pl/app/uploads/2026/02/2_zalacznik-do-komunikatu-Zasady-pisowni-07-10-2024.pdf#page=58).
 - Myślnik zamiast łącznika w zdaniach bez czasownika/„to”. Cytat: „Myślnik jest oczywiście
   pożądany w wypowiedzeniach, w których nie ma ani czasownika łącznikowego, ani zastępującego
   go słówka to, np. »Warszawa – stolica Polski«” (prof. M. Bańko)
@@ -326,9 +322,8 @@ cytowana (23696) dotyczy tylko przydawek imiesłowowych i NIE mówi nic o „kt�
 - „Przecinek przed KAŻDYM »i«.” FAŁSZ. Przed pojedynczym „i” przecinka nie ma; jest dopiero
   przy powtórzeniu („i…, i…”) lub przy dopowiedzeniu („…, i to…”).
   https://sjp.pwn.pl/zasady/376-90-g1-przecinek-a-spojniki-i-a-i-oraz-tudziez-lub-albo-badz-czy-ani-ni;629793.html
-- „Przecinek przed »który« zawsze.” NIEPRAWDA jako reguła bezwyjątkowa. Przy przydawce
-  integralnej (restrykcyjnej) przecinka się nie stawia; zależy od wyznaczoności rzeczownika.
-  https://sjp.pwn.pl/poradnia/haslo/przecinek-a-imieslowy-przymiotnikowe;10407.html
+- „Można pominąć przecinek, jeśli zdanie z »który« zawęża znaczenie rzeczownika”.
+  To mit. Porównaj „osoby czekające na wynik” i „osoby, które czekają na wynik” (A1, B3).
 - „»Warszawa, to stolica« z przecinkiem.” FAŁSZ. „to” jest tu łącznikiem, przecinka nie ma.
   https://sjp.pwn.pl/poradnia/haslo/przecinek-przed-to;10598.html
 - „Myślnik zamiast przecinka to błąd.” FAŁSZ. Jest dopuszczalny (choć nadużywany bywa
@@ -355,4 +350,4 @@ cytowana (23696) dotyczy tylko przydawek imiesłowowych i NIE mówi nic o „kt�
 7. „to” między podmiotem a orzecznikiem? → bez przecinka (A10).
 8. „jak”/„niż” — jest po nim orzeczenie? → tak: przecinek; nie: bez (B1, B2). NAJPIERW to sprawdź,
    zanim zgłosisz brak przecinka jako błąd.
-9. „który” — restrykcyjne czy dopowiadające? → bez analizy nie stawiaj [BŁĄD] (B3).
+9. Gdzie przebiega granica zdania z „który”? Sprawdź przyimek, domknięcie i połączenie z „i” (A1, A5).

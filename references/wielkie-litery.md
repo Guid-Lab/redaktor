@@ -31,59 +31,32 @@ pokazują już stan PO reformie 2026 — nie traktuj ich jako „starej" normy.
 ## BLOK „ZMIANY 2026" (RJP, w mocy od 2026-01-01)
 
 Podstawa: [RJP, tekst zaktualizowany 7 listopada 2025 r.](https://rjp.pan.pl/komunikat-rady-jezyka-polskiego-przy-prezydium-pan-z-dnia-7-listopada-2025-r/).
-Starsze cytaty poniżej pochodzą z [reprodukcji komunikatu z 2024 r. w CEN Suwałki](https://cen.suwalki.pl/pdf/J.Kubrak_Zmiany_w_zasadach_pisowni_polskiej.pdf).
-W razie rozbieżności stosuj aktualne załączniki RJP.
+Poniżej skrót załącznika nr 1. Numery w nawiasach odsyłają do zasad RJP.
 
-1. **Mieszkańcy miast — teraz WIELKĄ literą** (było: małą). Dot. też dzielnic, osiedli, wsi.
-   Przykład: *Warszawianin, Krakowianka, Mokotowianin, Nowohucianin*.
-   Cytat (załącznik nr 1, pkt 1): „Pisownia wielką literą nazw mieszkańców miast i ich dzielnic,
-   osiedli i wsi, np. Warszawianin, Zgierzanin, Ochocianka, Mokotowianin, Nowohucianin,
-   Chochołowianin." — cen.suwalki.pl (jw.).
-2. **Nieoficjalne nazwy etniczne — WIELKĄ albo małą (wariant dopuszczony)**.
-   Przykład: *angol / Angol, szkop / Szkop*.
-   Cytat (pkt 1): „Dopuszczenie alternatywnego zapisu (małą lub wielką literą) nieoficjalnych
-   nazw etnicznych, takich jak kitajec lub Kitajec, jugol lub Jugol, angol lub Angol, żabojad
-   lub Żabojad, szkop lub Szkop, makaroniarz lub Makaroniarz." — cen.suwalki.pl (jw.).
-3. **Pojedyncze egzemplarze wyrobów marki — teraz WIELKĄ literą** (było: małą, „mam forda").
-   Przykład: *samochód marki Ford → pod oknem zaparkował czerwony Ford*.
-   Cytat (pkt 2): „Wprowadzenie pisowni wielką literą nie tylko nazw firm, marek i modeli
-   wyrobów przemysłowych, ale także pojedynczych egzemplarzy tych wyrobów (samochód marki Ford
-   i pod oknem zaparkował czerwony Ford)." — cen.suwalki.pl (jw.).
-4. **Przymiotniki od nazw osobowych — jednolicie MAŁĄ literą** (zniesienie opozycji
-   dzierżawcze/jakościowe; reguła 18.12 WSO usunięta). Przykład: *dramat szekspirowski,
-   koncert chopinowski, koncepcja kartezjańska*.
-   Cytat (pkt 5): „Ujednolicenie zapisu (małą literą) przymiotników tworzonych od nazw
-   osobowych, bez względu na to, czy ich interpretacja jest dzierżawcza (…), czy też
-   jakościowa (…), np. dramat szekspirowski, epoka zygmuntowska, koncert chopinowski,
-   koncepcja kartezjańska, filozofia sokratejska, dialogi platońskie, wiersz miłoszowski."
-   WYJĄTEK (wariant): przymiotniki na -owy, -in (-yn), -ów od imion — małą lub wielką:
-   „jackowe dzieci lub Jackowe dzieci, (…) zosina lalka lub Zosina lalka". — cen.suwalki.pl (jw.).
-5. **Obiekty przestrzeni publicznej — człon rodzajowy teraz WIELKĄ literą**, z JEDYNYM wyjątkiem
-   wyrazu **ulica** (nadal małą). Przykład: *Plac Zbawiciela, Aleja Róż, Park Kościuszki,
-   Most Poniatowskiego, Kościół Mariacki* — ale *ulica Józefa Piłsudskiego*.
-   Cytat (pkt 8c): „w nazwach obiektów przestrzeni publicznej wprowadzenie pisowni wielką literą
-   stojącego na początku wyrazu aleja, brama, bulwar, osiedle, plac, park, kopiec, kościół,
-   klasztor, pałac, willa, zamek, most, molo, pomnik, cmentarz (przy utrzymaniu pisowni małą
-   literą wyrazu ulica), np. ulica Józefa Piłsudskiego, Aleja Róż, Brama Warszawska,
-   Plac Zbawiciela, Park Kościuszki, (…) Most Poniatowskiego (…)." — cen.suwalki.pl (jw.).
-6. **Nazwy geograficzne: punkt 8b wycofany.** Przed rzeczownikiem w mianowniku
-   określenie gatunkowe pisz małą literą, np. „morze Bałtyk”, „jezioro Śniardwy”.
-   Dla porównania „Morze Bałtyckie” ma drugi człon przymiotnikowy. Patrz § 4 poniżej.
-7. **Nagrody, ordery, tytuły honorowe — wszystkie człony WIELKĄ** (poza przyimkami, spójnikami,
-   „imienia"). Przykład: *Nagroda Nobla, Nagroda Pulitzera, Mistrz Mowy Polskiej*.
-   Cytat (pkt 8e): „(…) w nazwach orderów, medali, odznaczeń, nagród i tytułów honorowych, np.
-   Nagroda im. Jana Karskiego i Poli Nireńskiej, Nagroda Nobla, Nagroda Pulitzera (…)." — jw.
-8. **Lokale usługowe i gastronomiczne: wielką literą z wyjątkiem przyimków i spójników**. Przykład: *Kawiarnia Literacka,
-   Apteka pod Orłem, Restauracja pod Żaglami*. Cytat (pkt 8d). — cen.suwalki.pl (jw.).
-9. **Komety — wszystkie człony WIELKĄ**: *Kometa Halleya, Kometa Enckego* (pkt 8a). — jw.
-10. **„nie” z przymiotnikami i przysłówkami odprzymiotnikowymi łącznie**, też w stopniu wyższym/najwyższym
-    (dot. pisowni, nie interpunkcji). Przykład: *niemiły, niemilszy, nienajmilszy, nielepiej*.
-    Cytat (pkt 11): „Wprowadzenie łącznej pisowni nie- z przymiotnikami i przysłówkami
-    odprzymiotnikowymi bez względu na kategorię stopnia (…), np. (…) niemiły, niemilszy,
-    nienajmilszy; (…) nielepiej, nieprędzej, nienajlepiej (…)." — cen.suwalki.pl (jw.).
-11. **nie- z imiesłowami przymiotnikowymi — ZAWSZE łącznie** (zniesienie „świadomej pisowni
-    rozdzielnej"). Przykład: *niezweryfikowany, niepracujący*. Cytat (pkt 4). — jw.
+1. **Mieszkańcy** (pkt 1). Nazwy mieszkańców miast, dzielnic, osiedli i wsi
+   zaczynaj wielką literą, np. Gdańszczanka, Żoliborzanin.
+2. **Nieoficjalne nazwy etniczne** (pkt 1). Dopuszczalne są obie wielkości
+   pierwszej litery. Sam wybór wariantu nie jest błędem.
+3. **Marki i modele** (pkt 2). Wielka litera obowiązuje także przy pojedynczym
+   egzemplarzu, np. „sprzedała Toyotę”. Sprawdź, czy chodzi o markę, czy o nazwę pospolitą.
+4. **Przymiotniki od nazw osobowych** (pkt 5). Zwykle małą literą, np. „styl
+   chopinowski”. Warianty form na -owy, -in, -yn, -ów opisano w sekcji 8.
+5. **Obiekty przestrzeni publicznej** (pkt 8c). Pisz „Plac Zamkowy”, „Park
+   Skaryszewski”, ale „ulica Długa”. Poza nazwą zachowaj małą literę, np. „duży plac”.
+6. **Geografia** (pkt 8b wycofany). Przed nazwą w mianowniku określenie gatunkowe
+   pisz małą literą, np. „morze Bałtyk”, „jezioro Śniardwy”. W nazwie „Morze Bałtyckie”
+   drugi człon jest przymiotnikiem. Patrz sekcja 4.
+7. **Nagrody, ordery i tytuły honorowe** (pkt 8e). Wielką literą pisz człony nazwy
+   poza przyimkami, spójnikami i wyrazami typu „imienia”.
+8. **Lokale usługowe i gastronomiczne** (pkt 8d). Wielką literą pisz człony nazwy
+   poza przyimkami i spójnikami, np. „Restauracja pod Lipą”.
+9. **Komety** (pkt 8a). Wielką literą pisz wszystkie człony nazwy, np. „Kometa Halleya”.
+10. **„Nie” z przymiotnikami i przysłówkami odprzymiotnikowymi** (pkt 11).
+    Stopień wyższy i najwyższy również podlegają zasadzie pisowni łącznej.
+11. **„Nie” z imiesłowami przymiotnikowymi** (pkt 4). Nie stosuj dawnej
+    rozdzielnej pisowni ze względu na czynnościowe znaczenie imiesłowu.
 
+Pozostałe zmiany pisowni łącznej i rozdzielnej opisano w [norma.md](norma.md), sekcja 7.
 
 ---
 
@@ -94,7 +67,7 @@ W razie rozbieżności stosuj aktualne załączniki RJP.
 - Nagrody/ordery/odznaczenia → wielką (Nagroda Nobla, Order Orła Białego). [pkt 5]
 - Mieszkańcy państw i narodów → wielką (Polak, Francuz). [pkt 7]
 - Mieszkańcy miast → wielką (od 2026: Warszawianin). [pkt 7]
-- Przymiotniki od nazw własnych → małą (szekspirowski). [pkt 8]
+- Przymiotniki typu „szekspirowski” pisz małą literą. Warianty opisuje pkt 8.
 - Tytuły dzieł → tylko pierwszy wyraz wielką (Ziemia obiecana). [pkt 9]
 - Skrótowce → wielkimi literami (PKP, ONZ, GOPR). [pkt 10]
 - ulica → małą (jedyny wyjątek wśród obiektów przestrzeni publicznej). [pkt 4]
@@ -269,15 +242,9 @@ ratusz" (przymiotnik, małą) • „tańczyli mazura" (taniec, małą) vs „to
 
 ## 8. Przymiotniki od nazw własnych (szekspirowski)
 
-**Reguła (ZMIANA 2026).** Przymiotniki tworzone od nazw osobowych → jednolicie MAŁĄ literą,
-bez względu na interpretację dzierżawczą (czyj?) czy jakościową (jaki?). Zniesiono dawny wyjątek.
-
-- Blok „ZMIANY 2026", pkt 4 (RJP pkt 5): „dramat szekspirowski, epoka zygmuntowska, koncert
-  chopinowski, koncepcja kartezjańska, filozofia sokratejska, dialogi platońskie, wiersz
-  miłoszowski". Reguła WSO 18.12 (przymiotniki dzierżawcze wielką) — usunięta w związku z reformą:
-  https://sjp.pwn.pl/zasady/69-18-12-przymiotniki-dzierżawcze-zakończone-na-owski-owy-in-yn-ów;629387.html
-- Wariant dla formantów -owy, -in (-yn), -ów od imion: małą lub wielką („zosina lalka lub
-  Zosina lalka"). Źródło: Blok „ZMIANY 2026", pkt 4 (cen.suwalki.pl, jw.).
+Przymiotniki od nazw osobowych, np. „szekspirowski”, pisz małą literą.
+Przy formach na -owy, -in (-yn), -ów od imion lub rzadziej nazwisk dopuszczalne
+są dwa zapisy. [RJP, pkt 5](https://rjp.pan.pl/komunikat-rady-jezyka-polskiego-przy-prezydium-pan-z-dnia-7-listopada-2025-r/).
 
 **Przykłady.** „sonet szekspirowski", „styl mozartowski", „maszyna turingowska" (przymiotnik, małą)
 • „Zosina / zosina lalka" (formant -in, wariant).

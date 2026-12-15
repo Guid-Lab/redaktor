@@ -49,7 +49,7 @@ export function proseLines(text) {
 // Przy łamaniu cytatu zachowaj granice wierszy. Niedomknięta para nie ukrywa reszty pliku.
 export function protectQuotes(lines) {
   return lines.join("\n")
-    .replace(/„[^„”]*”|“[^“”]*”|«[^«»]*»|»[^«»]*«|"[^"\n]*"/gu, s =>
+    .replace(/„[^„“”]*[”“]|“[^“”]*”|«[^«»]*»|»[^«»]*«|"[^"\n]*"/gu, s =>
       s[0] + s.slice(1, -1).replace(/[^\n]+/g, mask) + s.at(-1))
     .split("\n");
 }

@@ -139,3 +139,22 @@ test("w tekście o pracy chroni cytat, kod, symbole i nazwy", () => {
   const found = hits(fixture("evals/files/znaki-i-norma.md"));
   assert.deepEqual(found.map(h => [h.line, h.column, h.id, h.codePoint]), [[3, 102, "MIESZANE-PISMA", "U+0430"]]);
 });
+
+test("wykrywa trzy podobne litery i pomija tekst ukraińskiego cytatu", () => {
+  const found = hits("Mer napisał: «Слава Україні!» i dodał, że dziękuje. bezpіeczeństwo hasłο maјor");
+  assert.deepEqual(found.map(h => [h.frag, h.codePoint]), [
+    ["bezpіeczeństwo", "U+0456"], ["hasłο", "U+03BF"], ["maјor", "U+0458"],
+  ]);
+});
+
+test("niemiecki i angielski cudzysłów nie zasłaniają tekstu między cytatami", () => {
+  const found = hits("„Київ!“ Dalej bezpіeczeństwo. “東京”");
+  assert.deepEqual(found.filter(h => h.cls !== "TYPO").map(h => h.frag), ["bezpіeczeństwo"]);
+});
+
+test("nie wymusza zmiany rejestru, zachowuje przykłady w cytatach", () => {
+  assert.deepEqual(ids("Na przestrzeni lat ten pomysł wydaje się być trafny."), []);
+  assert.deepEqual(ids("„Za wyjątkiem” i «przekonywujący». Przekonujący, przekonywający."), []);
+  const found = hits("Za wyjątkiem jednego był to przekonywujący argument.");
+  assert.deepEqual(found.map(h => h.frag), ["Za wyjątkiem", "przekonywujący"]);
+});
