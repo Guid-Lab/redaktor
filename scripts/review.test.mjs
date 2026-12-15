@@ -149,7 +149,8 @@ test("wykrywa trzy podobne litery i pomija tekst ukraińskiego cytatu", () => {
 
 test("niemiecki i angielski cudzysłów nie zasłaniają tekstu między cytatami", () => {
   const found = hits("„Київ!“ Dalej bezpіeczeństwo. “東京”");
-  assert.deepEqual(found.filter(h => h.cls !== "TYPO").map(h => h.frag), ["bezpіeczeństwo"]);
+  assert.deepEqual(found.map(h => [h.id, h.column]), [["MIESZANE-PISMA", 19], ["CUDZYSLOW-ang", 31]]);
+  assert.deepEqual(hits("„Mehr Licht!“"), []);
 });
 
 test("nie wymusza zmiany rejestru, zachowuje przykłady w cytatach", () => {

@@ -50,7 +50,8 @@ export function proseLines(text) {
 export function protectQuotes(lines) {
   return lines.join("\n")
     .replace(/„[^„“”]*[”“]|“[^“”]*”|«[^«»]*»|»[^«»]*«|"[^"\n]*"/gu, s =>
-      s[0] + s.slice(1, -1).replace(/[^\n]+/g, mask) + s.at(-1))
+      // Znak kończący niemiecki cytat nie jest otwarciem angielskiego.
+      s[0] + s.slice(1, -1).replace(/[^\n]+/g, mask) + (s.endsWith("“") ? mask("“") : s.at(-1)))
     .split("\n");
 }
 
