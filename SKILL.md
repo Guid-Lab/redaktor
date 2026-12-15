@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.10.2"
+  version: "1.10.3"
   language: pl
 ---
 
@@ -131,7 +131,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    Porównaj wykonawców, odbiorców, etapy, warunki, liczby i zakres negacji lub wyłączności.
    Po przestawieniu wyrazów odróżnij dopełnienie od części nazwiska.
    Przeczytaj całe zdanie także po złamaniu wiersza.
-   W wyliczeniu sprawdź zakres każdego warunku i wyjątku po zmianie numeracji.
+   Czytaj wstęp z każdym punktem, także po pustym wierszu. Sprawdź, czy po zmianie
+   numeracji warunek lub wyjątek nadal dotyczy tych samych pozycji.
    W korekcie sprawdź każde zmienione miejsce, w pisaniu z zarysu porównuj z notatkami.
    Gdy masz pliki i Node, uruchom także `node scripts/audit-pl.mjs oryginal.md wynik.md`
    na samym tekście, przy wielu czynnościach dodaj `--events`. Przy porównywaniu
@@ -139,6 +140,7 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    razem z sygnałami `changes`, możliwymi parafrazami `paraphrases` i zakresem analizy `coverage`.
    Pliki DOCX odczytuj zgodnie z [ograniczeniami odczytu](references/pliki.md).
    Przy śledzeniu zmian użyj `--revisions`. Dodatki w dwóch plikach sprawdź przez `--parts`.
+   Porównaj cel łącza i słowa, które można kliknąć.
    W tabelach porównaj etykiety, jednostki i wartości, również po sortowaniu.
    Jeśli skonfigurowano Morfeusza, użyj `--morfeusz` przy trudnej odmianie, zaimkach lub zmianie ról.
    Przy zaimku podaj naturalny odczyt, jeśli wynika z kontekstu, i zaznacz inne realne możliwości.

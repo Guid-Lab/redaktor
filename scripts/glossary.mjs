@@ -1,3 +1,4 @@
+import { startsListItem } from "./prose.mjs";
 import { readFileSync, statSync } from "node:fs";
 
 // Tylko dosłowne formy podane przez użytkownika. Nie uruchamiamy wzorców ze słownika.
@@ -69,7 +70,7 @@ const normalized = s => s.normalize("NFC").replace(spaces, " ");
 function prose(lines, i) {
   const line = lines[i];
   return line.trim() && !/[|"\t]| {3}/u.test(line)
-    && !/^\s*(?:#{1,6}\s|[-*+]\s|\d+[.)]\s|>)/u.test(line)
+    && !startsListItem(line) && !/^\s*(?:#{1,6}\s|>)/u.test(line)
     && !/^\s*(?:=+|-+)\s*$/u.test(lines[i + 1] ?? "");
 }
 

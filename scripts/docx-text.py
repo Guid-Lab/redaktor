@@ -130,9 +130,10 @@ def extras(archive, names, body, budget):
     return parts
 
 
-def note_references(body, parts):
+def references(body, parts):
     counts = {"footnote": 0, "endnote": 0}
     refs = {}
+    ranges = []
     for number, p in enumerate(body.iter(W+"p"), 1):
         offset = 0
         for node in p.iter():
@@ -140,6 +141,10 @@ def note_references(body, parts):
                 offset += len(node.text or "")
             elif node.tag in SPECIAL:
                 offset += len(SPECIAL[node.tag])
+            elif node.tag == W+"hyperlink":
+                if node.find(".//"+W+"hyperlink") is not None:
+                    raise ValueError("Nie można rozdzielić zagnieżdżonych łączy.")
+                ranges.append(dict(paragraph=number, offset=offset, length=len(paragraph(node))))
             elif node.tag in (W+"footnoteReference", W+"endnoteReference"):
                 kind = "footnote" if node.tag == W+"footnoteReference" else "endnote"
                 ident = node.get(W+"id", "")
@@ -149,7 +154,7 @@ def note_references(body, parts):
                     raise ValueError("Za dużo odsyłaczy do przypisów.")
                 counts[kind] += 1
                 refs[f"{kind}Reference#{counts[kind]}"] = dict(id=ident, paragraph=number, offset=offset)
-    return refs
+    return refs, ranges
 
 
 def extract(path, mode):
@@ -180,7 +185,7 @@ def extract(path, mode):
         result = render(body, names, tags, mode)
         if mode == "--parts":
             result["parts"] = extras(archive, names, body, budget)
-            result["noteReferences"] = note_references(body, result["parts"])
+            result["noteReferences"], result["linkRanges"] = references(body, result["parts"])
             result["source"]["partCount"] = len(result["parts"])
         return result
 

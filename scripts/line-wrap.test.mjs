@@ -36,3 +36,12 @@ for (const text of [
 test("Nie gubi drugiego powtórzenia w tym samym wierszu", () => {
   assert.deepEqual(doubles("Wiesz jak\njak jak").map(h => h.column), [1, 5]);
 });
+
+for (const mark of ["•", "a)", "B)"]) {
+  test("granice punktów "+mark,()=>{
+    assert.deepEqual(doubles(mark+" wybierz język\njęzyk polski"),[]);
+    assert.equal(doubles(mark+" wybierz język język polski").length,1);
+    const text = mark+" Sprawdź numer przesyłki\n\n"+mark+" Sprawdź numer przesyłki";
+    assert.deepEqual(lint(text,"doc","audyt").hits.filter(h=>h.id.startsWith("POWTORZ")),[]);
+  });
+}

@@ -202,3 +202,48 @@ test("bez przypisania powtarzanych wyjątków, cytatów i kodu", () => {
   for (const s of [a, "„"+a+"”", "\u0060\u0060\u0060\n"+a+"\n\u0060\u0060\u0060"])
     assert.ok(!audit(s,s.replace("nocleg","transport")).changes.some(c=>c.id==="ZAKRES-WYLICZENIA"));
 });
+
+const scopes = (a,b) => audit(a,b).changes.filter(c=>c.id==="ZAKRES-WYLICZENIA");
+for (const marks of [["-","-"],["1.","2."],["a)","b)"],["•","•"],["8)","9)"]]) {
+  const [first,second] = marks;
+  const list = (a,b,gap) => ["Otwieramy:",first+" "+a,second+" "+b].join(gap);
+  const a = list("basen oprócz sobót","lodowisko","\n \n");
+  const b = list("basen","lodowisko oprócz sobót","\r\n\r\n");
+  test("wyjątek na liście z odstępami "+first,()=>{
+    for (const [x,y] of [[a,b],[b,a]]) {
+      const [risk] = scopes(x,y);
+      assert.deepEqual([risk?.before.line,risk?.after.line], x===a?[3,5]:[5,3]);
+    }
+    assert.deepEqual(scopes(a,list("lodowisko","basen oprócz sobót","\n")),[]);
+  });
+}
+for (const gap of ["\n\n","\n","\n\u00a0\n"]) {
+  const a = "Gdy ustąpi mgła, otworzymy:"+gap+"1. taras,\n\n2. ogród.";
+  const b = "Otworzymy:\n- taras,\n- ogród, gdy ustąpi mgła.";
+  test("wprowadzenie i odrębne punkty "+JSON.stringify(gap),()=>{
+    assert.equal(scopes(a,b)[0]?.before.line,1);
+    assert.deepEqual(scopes(a,a.replace(/\n\s*\n/g,"\n")),[]);
+  });
+}
+for (const split of ["\n\n1.", "\n\n3.", "\n\n-", "\n\n  2.", "\n\n\n2.", "\n> uwaga\n2.",
+                     "\n~~~\n2.", "\n| koszt |\n2.", "\n# Część B\n2.", "\nInna lista:\n2."]) {
+  test("nie przenoś zastrzeżenia przez "+JSON.stringify(split),()=>{
+    const a = "Oferta:\n1. basen oprócz sobót"+split+" lodowisko";
+    const b = "Oferta:\n1. basen"+split+" lodowisko oprócz sobót";
+    assert.deepEqual(scopes(a,b),[]);
+  });
+}
+
+for (const clause of [", jeśli wiatr osłabnie",", o ile będzie jasno"," z wyjątkiem poniedziałków"]) {
+  const title = "Otwieramy";
+  const a = title+clause+":\n- taras,\n- ogród.";
+  const b = title+":\n- ogród,\n- taras"+clause+".";
+  test("zastrzeżenie przed dwukropkiem"+clause,()=>{
+    assert.equal(scopes(a,b)[0]?.before.line,1);
+    assert.equal(scopes(b,a)[0]?.before.line,3);
+    const prefix = clause.replace(/^,? /,"")+", otwieramy:";
+    assert.deepEqual(scopes(a,prefix+"\n- ogród,\n- taras."),[]);
+    assert.deepEqual(scopes(a,b.replace("ogród","sklep")),[]);
+    assert.deepEqual(scopes(a,b.replace("ogród","ogród"+clause)),[]);
+  });
+}

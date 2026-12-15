@@ -190,31 +190,51 @@ export function possibleParaphrase({ id, before, after }, keys) {
 
 // W krótkich, płaskich wyliczeniach porównuj treść punktu, nie jego numer.
 // Powtarzające się ograniczenia i różne zestawy pozycji nie wyznaczają pary.
-const bullet = /^( {0,3})(?:[-*+]|\d{1,4}[.)]|\p{L}\)) +(.+)$/u;
+const bullet = /^( {0,3})([-*+•]|\d{1,4}[.)]|\p{L}\))\p{Zs}+(.+)$/u;
 const restriction = /(?:^|,? +)(jeśli|jeżeli|gdy|o ile|z wyjątkiem|z wyłączeniem|oprócz) +([^,;:]+)$/iu;
 const introductory = /^(jeśli|jeżeli|gdy|o ile|z wyjątkiem|z wyłączeniem|oprócz) +([^,;:]+), +(.+)$/iu;
 
-function listScopes(lines) {
+function continues(previous, next) {
+  if (previous.length === 1) return previous === next;
+  if (previous.at(-1) !== next.at(-1)) return false;
+  const a = previous.slice(0,-1), b = next.slice(0,-1);
+  if (/^\d/u.test(a)) return Number(b) === Number(a) + 1;
+  return b.codePointAt(0) === a.codePointAt(0) + 1;
+}
+
+function listScopes({ lines, rows }) {
   const scopes = new Map();
   const plain = s => clean(s.normalize("NFC").replace(/\p{Zs}/gu, " ")).replace(/[.,;:]+$/u, "");
   for (let i = 0; i < lines.length; i++) {
     const header = lines[i];
     if (header.length > 300 || !header.trimEnd().endsWith(":") || /[|\t\uFFFC]/u.test(header)) continue;
     const items = [];
-    let indent, scope;
-    const lead = plain(header).match(introductory);
-    if (lead) scope = { clause: [lead[1],lead[2]], target: null, row: i };
+    let indent, scope, previous;
+    let title = plain(header);
+    const lead = title.match(introductory);
+    const end = title.match(restriction);
+    if (lead && end || end?.index === 0) continue;
+    const clause = lead ?? end;
+    if (clause) {
+      scope = { clause: [clause[1],clause[2]], target: null, row: i };
+      title = lead ? lead[3] : title.slice(0,end.index).trim();
+    }
     let valid = true;
     for (let j = i + 1; j < lines.length; j++) {
+      // Pusta maska kodu lub cytatu nie jest odstępem między punktami.
+      const gap = !rows[j].trim();
+      if (gap && ++j === lines.length) break;
       const row = lines[j];
       const m = row.match(bullet);
       if (!m) break;
+      if (gap && previous && !continues(previous,m[2])) break;
+      previous = m[2];
       indent ??= m[1];
       if (items.length >= 40 || m[1] !== indent || row.length > 300 || /[|\t\uFFFC]/u.test(row)) {
         valid = false;
         break;
       }
-      let value = plain(m[2]);
+      let value = plain(m[3]);
       const tail = value.match(restriction);
       if (tail) {
         if (scope || !tail.index) {
@@ -227,7 +247,7 @@ function listScopes(lines) {
       items.push(value);
     }
     if (!valid || !scope || items.length < 2 || new Set(items).size !== items.length) continue;
-    const key = JSON.stringify([lead?.[3] ?? plain(header),items.sort(),scope.clause]);
+    const key = JSON.stringify([title,items.sort(),scope.clause]);
     const line = lines[scope.row];
     const location = { line: scope.row + 1, column: line.search(/\S/u) + 1, frag: line.trim() };
     scopes.set(key, scopes.has(key) ? null : { target: scope.target, location });

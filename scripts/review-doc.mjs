@@ -43,6 +43,19 @@ export function compareNoteReferences(a, b) {
   return changes;
 }
 
+export function compareLinkRanges(a, b) {
+  const changes = [];
+  if (a.text !== b.text) return changes;
+  const position = r => "akapit " + r.paragraph + ", początek po " + r.offset + " znakach, długość " + r.length;
+  for (const [i,x] of a.linkRanges.entries()) {
+    const y = b.linkRanges[i], key = "link#" + (i+1);
+    if (!y || a.parts[key] !== b.parts[key]) continue;
+    if (x.paragraph !== y.paragraph || x.offset !== y.offset || x.length !== y.length)
+      changes.push({part:"linkRange#" + (i+1), line:1, before:position(x), after:position(y)});
+  }
+  return changes;
+}
+
 const safe = (s) => visible(s).replace(/[\r\n\t]/gu, " ");
 export function notes(result) {
   const lines = [];
@@ -61,7 +74,7 @@ export function notes(result) {
   }
   if (result.parts) {
     lines.push(
-      "Zmienione części, odsyłacze i cele łączy (" + result.parts.length + "). Pierwsza różnica w każdej części.",
+      "Zmienione części, odsyłacze i łącza (" + result.parts.length + "). Pierwsza różnica w każdej części.",
     );
     for (const x of result.parts) {
       lines.push(

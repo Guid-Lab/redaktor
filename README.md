@@ -249,7 +249,9 @@ tabel, punktów, sekcji i rozdziałów. Sygnał odwołania wymaga sprawdzenia ce
 Jeśli w dwóch wersjach te same punkty występują w innej kolejności, sprawdź,
 czy zastrzeżenie nadal dotyczy tej samej pozycji. Sygnał `ZAKRES-WYLICZENIA`
 obejmuje też przeniesienie warunku z wprowadzenia do jednego punktu.
-Numerację i odesłania sprawdź osobno.
+Między wstępem a punktami i między punktami może być jeden pusty wiersz.
+W DOCX działa to przy oznaczeniach wpisanych w tekst, np. „1)” albo „•”.
+Numerację automatyczną i odesłania sprawdź osobno.
 
 ### Kto komu co przekazuje
 
@@ -370,7 +372,8 @@ node scripts/audit-pl.mjs --revisions tekst.docx --json
 DOCX wymaga Pythona 3. Domyślnie odczytywany jest tekst główny i proste tabele.
 Opcja `--parts` porównuje także tekst w dodatkowych częściach, cele hiperłączy
 oraz kolejność odsyłaczy przypisów dolnych i końcowych. Przy identycznym
-tekście głównym sprawdza również położenie tych odsyłaczy.
+tekście głównym sprawdza również położenie tych odsyłaczy oraz zakres
+hiperłączy prowadzących w to samo miejsce.
 Opcja `--revisions` czyta jeden plik z prostymi wstawieniami i skreśleniami.
 Raport `--html` zawiera cytaty, także usunięte fragmenty. Działa offline.
 W trybie `--strict` różnica w dodatkach daje kod 2. Jeśli nie ma sygnałów

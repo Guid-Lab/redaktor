@@ -79,6 +79,9 @@ rewizje wymagają edytora. Nie zatwierdzaj zmian w oryginale.
 nagłówki i stopki, przypisy dolne i końcowe, komentarze oraz cele zwykłych
 hiperłączy w tekście głównym. `parts` pokazuje pierwszą różnicę w każdej
 zmienionej części lub notatce. Łącza porównywane są według kolejności.
+Przy niezmienionym tekście głównym i tym samym celu wpis `linkRange#`
+wskazuje zmianę akapitu, początku lub długości klikalnego fragmentu. Jeśli
+zmienił się cel (`link#`) lub sam tekst, zakres łącza porównaj ręcznie.
 Odsyłacze w tekście głównym są liczone osobno dla przypisów dolnych
 (`footnoteReference`) i końcowych (`endnoteReference`). Sprawdź ich identyfikatory
 w kolejności wystąpień. Pozycje w akapitach porównuje się tylko wtedy, gdy

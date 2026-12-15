@@ -81,3 +81,50 @@ test("granica komórek DOCX",{skip},ctx=>{
   const body = '<w:tbl><w:tr><w:tc>'+p(t("Panel"))+'</w:tc><w:tc>'+p(t("Pro"))+'</w:tc></w:tr></w:tbl>';
   assert.equal(check(ctx,"",[body,body],glossary,3).glossary.before,0);
 });
+
+test("wyliczenie w osobnych akapitach DOCX",{skip},ctx=>{
+  const doc = (...lines)=>lines.map(s=>p(t(s))).join("");
+  const a = doc("Jeżeli wróci prąd, otworzymy:","1) kino,","2) kawiarnię.");
+  const b = doc("Otworzymy:","1) kino,","2) kawiarnię, jeżeli wróci prąd.");
+  const r = check(ctx,"",[a,b],[],2);
+  const risk = r.changes.find(c=>c.id==="ZAKRES-WYLICZENIA");
+  assert.deepEqual([risk?.before.line,risk?.after.line],[1,5]);
+  assert.equal(r.sources.after.lines[4].paragraph,3);
+});
+
+const run = s => "<w:r>"+s+"</w:r>";
+const link = (s,anchor="opis") => '<w:hyperlink w:anchor="'+anchor+'">'+s+'</w:hyperlink>';
+const para = s => "<w:p>"+s+"</w:p>";
+const blue = run(t("niebieski")), red = run(t("czerwony")), or = run(t(" lub "));
+const colors = para(link(blue)+or+red);
+for (const [label,body] of [
+  ["inne słowo",para(blue+or+link(red))],
+  ["dłuższy zakres",para(link(blue+or+red))],
+  ["krótszy zakres",para(link(run(t("nie")))+run(t("bieski"))+or+red)],
+]) test("przeniesienie łącza DOCX, "+label,{skip},ctx=>{
+  const r = check(ctx,"",[colors,body],["--parts"],2);
+  assert.deepEqual(r.changes,[]);
+  assert.equal(r.parts.length,1);
+  assert.equal(r.parts[0].part,"linkRange#1");
+  assert.doesNotMatch(JSON.stringify(r.parts),/opis|niebieski|czerwony/u);
+});
+test("łącze DOCX z tekstem rozbitym na fragmenty",{skip},ctx=>{
+  const body = para(link(run(t("nie"))+run(t("bieski")))+or+red);
+  assert.deepEqual(check(ctx,"",[colors,body],["--parts"],3).parts,[]);
+});
+test("zmiana celu łącza DOCX bez ujawniania zakładki",{skip},ctx=>{
+  const r = check(ctx,"",[colors,para(link(blue,"inny_cel")+or+red)],["--parts"],2);
+  assert.deepEqual(r.parts.map(x=>x.part),["link#1"]);
+  assert.doesNotMatch(JSON.stringify(r),/inny_cel/u);
+});
+test("przesunięcie łącza w tabeli DOCX po emoji i tabulatorze",{skip},ctx=>{
+  const table = s=>"<w:tbl><w:tr><w:tc>"+para(run(t("🏠")+"<w:tab/>")+s)+"</w:tc></w:tr></w:tbl>";
+  const x = table(link(blue)+or+blue), y = table(blue+or+link(blue));
+  const r = check(ctx,"",[x,y],["--parts"],2);
+  assert.match(r.parts[0].before,/po 2 znakach, długość 9/u);
+  assert.match(r.parts[0].after,/po 16 znakach, długość 9/u);
+});
+test("inna długość tekstu przed tym samym łączem DOCX",{skip},ctx=>{
+  const body = para(run(t("Kolor "))+link(blue)+or+red);
+  assert.deepEqual(check(ctx,"",[colors,body],["--parts"],3).parts,[]);
+});

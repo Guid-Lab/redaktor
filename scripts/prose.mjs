@@ -1,3 +1,7 @@
+export function startsListItem(line) {
+  return /^\s*(?:[-*+•]|\d+[.)]|\p{L}\))\s/u.test(line);
+}
+
 // Maski zachowują indeksy UTF-16 używane przez RegExp. Nie dopasowuj słów przez maskę.
 const mask = s => s.replace(/[^\n]+/g, part => "\uFFFC".repeat(part.length));
 

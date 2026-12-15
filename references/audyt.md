@@ -264,7 +264,11 @@ Przeczytaj wprowadzenie z każdym punktem osobno. Jeśli w jednej wersji
 „oprócz świąt” stoi przy noclegu, a w drugiej przy posiłku, sprawdź, czy
 ograniczenie przeniesiono celowo. Ten sam numer może oznaczać inną usługę.
 `ZAKRES-WYLICZENIA` porównuje listy po dwukropku z 2–40 różnymi pozycjami
-w kolejnych wierszach, na jednym poziomie, z jednym rozpoznanym zastrzeżeniem.
+na jednym poziomie, z jednym rozpoznanym zastrzeżeniem na początku lub końcu
+wstępu albo na końcu punktu. Dopuszcza po jednym pustym wierszu po wstępie
+i między punktami. Po odstępie oczekuje tego samego znaku wypunktowania
+albo kolejnej liczby lub litery z takim samym zakończeniem. Sprawdź ręcznie,
+czy dwa bloki z identycznymi znakami rzeczywiście stanowią jedno wyliczenie.
 Wymaga zgodności treści punktów po oddzieleniu oznaczeń i zastrzeżenia.
 Zagnieżdżenia, powtórzenia i inne sformułowania sprawdź samodzielnie.
 

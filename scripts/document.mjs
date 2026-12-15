@@ -1,3 +1,4 @@
+import { startsListItem } from "./prose.mjs";
 // Warianty zapisu, bez rozstrzygania, który z nich wybrać.
 const families = [
   ["mail", /^(e[-‑‐]?mail|mail)(?:a|em|u|e|i|om|ami|ach)?$/u],
@@ -30,7 +31,7 @@ export function documentHits(lines, genre, emit) {
   for (const [row, line] of lines.entries()) {
     const last = carry;
     carry = undefined;
-    const list = /^\s*(?:#{1,6}\s|[-*+]\s|\d+[.)]\s|\|)/u.test(line);
+    const list = startsListItem(line) || /^\s*(?:#{1,6}\s|\|)/u.test(line);
     if (!line.trim() || list) {
       endParagraph();
       if (!list) continue;

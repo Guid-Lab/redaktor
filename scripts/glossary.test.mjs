@@ -158,3 +158,12 @@ test("przestawione nazwy w cenniku mimo złamania, bez powielania", () => {
   assert.equal(changes(a,b).filter(c=>c.id==="TERMIN-WARTOSC").length,2);
   assert.deepEqual(changes(a,a.replace("Panel\nPro","Panel Pro")).filter(c=>c.id==="TERMIN-WARTOSC"),[]);
 });
+
+for (const mark of ["•", "b)", "C)"]) {
+  test("hasło i oznaczenie "+mark,()=>{
+    assert.deepEqual(list(mark+" karta\nnaprawy"),[]);
+    assert.equal(scan(mark+" Panel\nPro").glossary.matches,0);
+    assert.equal(list(mark+" karta naprawy").length,1);
+    assert.equal(scan(mark+" Panel Pro").glossary.matches,1);
+  });
+}

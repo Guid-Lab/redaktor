@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.10.3] - 2026-12-16
+
+### Fixed
+- Audyt wykrywa przesunięcie warunku lub wyjątku także przy pojedynczych pustych wierszach, w tym między akapitami DOCX z ręcznie wpisanymi oznaczeniami. Uwzględnia zastrzeżenie na końcu wstępu.
+- Słownik i kontrola powtórzeń rozpoznają granice punktów oznaczonych literą z nawiasem lub znakiem „•”.
+- Przy niezmienionym tekście głównym i celu łącza `--parts` sygnalizuje przesunięcie, skrócenie lub rozszerzenie klikalnego fragmentu w DOCX.
+
 ## [1.10.2] - 2026-12-16
 
 ### Fixed
