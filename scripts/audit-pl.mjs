@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { realpathSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { evidence, evidenceNotes, unchangedLines } from "./evidence.mjs";
 import { readGlossary, compareGlossary } from "./glossary.mjs";
 import { durationPattern, adjectiveKey } from "./duration.mjs";
 import { compareRelations } from "./relations.mjs";
@@ -54,7 +55,7 @@ const monthName = "we? +(?:styczniu|lutym|marcu|kwietniu|maju|czerwcu|lipcu|sier
 const quantifier = "każd(?:y|a|e|ego|emu|ej|ą|ym|ych|ymi)|wszyscy|wszystk(?:ie|ich|im|imi|o)|zawsze";
 const rules = {
   DATA: date,
-  TERMIN: monthName + "|w +dniu +dzisiejszym|temu|dziś|dzisiaj|jutro|pojutrze|wczoraj|przedwczoraj|poniedziałek|wtorek|środ[ęa]|czwartek|piątek|sobot[ęa]|niedziel[ęa]",
+  TERMIN: monthName + "|niezwłocznie|bezzwłocznie|natychmiast|bez zbędnej zwłoki|w +dniu +dzisiejszym|temu|dziś|dzisiaj|jutro|pojutrze|wczoraj|przedwczoraj|poniedziałek|wtorek|środ[ęa]|czwartek|piątek|sobot[ęa]|niedziel[ęa]",
   PRZEPIS: legal,
   GODZINA: String.raw`\d{1,2}:\d{2}(?::\d{2})?`,
   KWOTA: String.raw`${number} *(?:(?:${scale}) *)?(?:zł|pln|eur|euro|usd|[$€])(?: (?:netto|brutto))?`,
@@ -303,12 +304,30 @@ function comparePrices(left, right, changes) {
   return true;
 }
 
-function compareItems(left, right, changes, keys) {
+function compareItems(left, right, changes, keys, stable) {
   const count = changes.length;
   for (const id of new Set([...left, ...right].map(x => x.id))) {
     const a = left.filter(x => x.id === id), b = right.filter(x => x.id === id);
     if (id === "KWOTA" && comparePrices(a, b, changes)) continue;
-    compare(id, a, b, changes);
+    if (!stable || (a.length < 2 && b.length < 2)) {
+      compare(id, a, b, changes);
+      continue;
+    }
+    // Zmiana jednego z powtarzanych słów nie może przesunąć alarmu na ostatnie
+    // wystąpienie. Rozdziel porównanie w miejscu zgodnej pary w niezmienionym wierszu.
+    let startA = 0, startB = 0, j = 0;
+    for (let i = 0; i < a.length; i++) {
+      const { line, column } = a[i].location;
+      const target = stable[line];
+      if (!target) continue;
+      while (j < b.length && (b[j].location.line < target ||
+        (b[j].location.line === target && b[j].location.column < column))) j++;
+      if (b[j]?.location.line !== target || b[j].location.column !== column || b[j].key !== a[i].key) continue;
+      if (i !== startA || j !== startB) compare(id, a.slice(startA, i), b.slice(startB, j), changes);
+      startA = i + 1;
+      startB = ++j;
+    }
+    compare(id, a.slice(startA), b.slice(startB), changes);
   }
   // Te same sygnały, ale w innej kolejności, np. „nie może” i „może nie”.
   if (changes.length === count || (left.some(x => x.id === "NEGACJA") && changes.slice(count).every(c => possibleParaphrase(c, keys)))) {
@@ -386,7 +405,9 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
       if (!sameVerbChange) changes.push({ id, before: a.location, after: b.location });
     }
   }
-  compareItems(first.items.filter(x => !bound.has(x)), second.items.filter(x => !bound.has(x)), changes, keys);
+  const stable = first.lines.length >= 5 && second.lines.length >= 5
+    ? unchangedLines(before, after, first.lines.length) : null;
+  compareItems(first.items.filter(x => !bound.has(x)), second.items.filter(x => !bound.has(x)), changes, keys, stable);
   compareMeaning(first.meaning, second.meaning, changes);
   const equivalents=compareCircumstances(first.circumstances,second.circumstances,changes);
   const {uncertain,hints:referenceHints,redundant}=compareReferences(first.references,second.references,changes);
@@ -493,7 +514,7 @@ const prompts = {
   GRANICA: "Czy zachowano limit lub przybliżenie?",
 };
 
-export function reportAudit({ revisions, parts, glossary, stages = [], changes, checked, unresolved, paraphrases = [], coverage, sources, tables, sentencePositions, uncertain = [], morphology: info }) {
+export function reportAudit({ evidence: blocks, revisions, parts, glossary, stages = [], changes, checked, unresolved, paraphrases = [], coverage, sources, tables, sentencePositions, uncertain = [], morphology: info }) {
   const describe = x => x ? x.line + ":" + x.column + " „" + visible(x.frag) + "”" : "brak";
   const skipped = [...(coverage?.skippedBefore ?? []).map(x => "Przed " + describe(x)),
     ...(coverage?.skippedAfter ?? []).map(x => "Po " + describe(x))];
@@ -503,6 +524,7 @@ export function reportAudit({ revisions, parts, glossary, stages = [], changes, 
     "Znaczniki przed i po: " + checked.before + " / " + checked.after + ". Relacje kontekstowe: " + (coverage?.contextBefore ?? 0) + " / " + (coverage?.contextAfter ?? 0) + ". Pary czynności: " + (coverage?.paired ?? 0) + ".",
     ...sourceNotes(sources?.before).map(n=>"Przed. "+n),...sourceNotes(sources?.after).map(n=>"Po. "+n),
     ...notes({revisions,parts}),
+    ...evidenceNotes(blocks),
     ...(glossary ? ["Słownik użytkownika. Haseł "+glossary.terms+", wystąpień "+glossary.before+" → "+glossary.after+"."] : []),
     ...(sentencePositions ? ["Pozycje zdań oryginału w wyniku według zestawów słów (" +
       (sentencePositions.every((n,i) => n === i+1) ? "ta sama kolejność" : "inna kolejność") +
@@ -533,7 +555,7 @@ export function reportAudit({ revisions, parts, glossary, stages = [], changes, 
 
 function main(args) {
   if (args.includes("--help") || args.includes("-h")) {
-    console.log("Użycie: node scripts/audit-pl.mjs oryginał.md wynik.md [--json] [--events] [--strict] [--morfeusz]\nPliki DOCX wymagają Pythona 3. Domyślnie analizowany jest tekst główny.\n--revisions jeden.docx porównuje pierwotny i końcowy tekst przy prostych rewizjach.\n--parts przed.docx po.docx dodatkowo porównuje nagłówki, stopki, przypisy, komentarze i cele łączy.\n--html wypisuje raport HTML zamiast tekstu. Nie łącz z --events ani --json.\n--glossary plik.json sprawdza wskazane terminy i niepożądane formy.\n--morfeusz włącza lokalną analizę odmiany przez Python 3 z morfeusz2.\n--events dołącza rozpoznane czynności do JSON.\n--strict zwraca 2 przy sygnałach ryzyka lub 3 przy niepełnym porównaniu lub uwagach o zakresie DOCX. Pliki pozostają bez zmian.");
+    console.log("Użycie: node scripts/audit-pl.mjs oryginał.md wynik.md [--json] [--events] [--strict] [--morfeusz]\nPliki DOCX wymagają Pythona 3. Domyślnie analizowany jest tekst główny.\n--revisions jeden.docx porównuje pierwotny i końcowy tekst przy prostych rewizjach.\n--parts przed.docx po.docx dodatkowo porównuje nagłówki, stopki, przypisy, komentarze i cele łączy.\n--html wypisuje raport HTML zamiast tekstu. Nie łącz z --events ani --json.\n--glossary plik.json sprawdza wskazane terminy i niepożądane formy.\n--morfeusz włącza lokalną analizę odmiany przez Python 3 z morfeusz2.\n--evidence dołącza bloki zmienionych wierszy tekstu głównego z obu wersji.\n--events dołącza rozpoznane czynności do JSON.\n--strict zwraca 2 przy sygnałach ryzyka lub 3 przy niepełnym porównaniu lub uwagach o zakresie DOCX. Pliki pozostają bez zmian.");
     return;
   }
   const glossaryAt=args.indexOf("--glossary");
@@ -544,7 +566,7 @@ function main(args) {
     args=args.slice(0,glossaryAt).concat(args.slice(glossaryAt+2));
   }
   const revisions = args.includes("--revisions"), parts = args.includes("--parts"), html = args.includes("--html");
-  const flags = new Set(["--json","--strict","--events","--morfeusz","--parts","--revisions","--html"]);
+  const flags = new Set(["--json","--strict","--events","--morfeusz","--evidence","--parts","--revisions","--html"]);
   const paths = args.filter(arg => !flags.has(arg));
   if (html && (args.includes("--json") || args.includes("--events"))) throw new Error("Wybierz jeden format raportu.");
   if (revisions && parts) throw new Error("Dodatki i śledzone zmiany sprawdź osobno.");
@@ -557,6 +579,7 @@ function main(args) {
   const events = args.includes("--events");
   const result = audit(...texts, { events, glossary, morfeusz:args.includes("--morfeusz") });
   if(docs.some(d=>d.source)) result.sources={before:docs[0].source??null,after:docs[1].source??null};
+  if (args.includes("--evidence")) result.evidence = evidence(...texts);
   if (revisions) result.revisions = pair.edits;
   if (parts) result.parts = compareParts(docs[0].parts,docs[1].parts);
   if (html) console.log(htmlReport(reportAudit(result)));

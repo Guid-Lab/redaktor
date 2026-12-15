@@ -23,7 +23,9 @@ sprawdź sygnały. Nie łącz wersji w opowieść o kolejnych zdarzeniach.
 - `changes` wskazuje ryzyko zmiany. Sprawdź, czy dowodzą jej oba fragmenty.
 - `paraphrases` zawiera możliwe odpowiedniki. „Może” może oznaczać przypuszczenie,
   możliwość lub uprawnienie. Sprawdź, czy „ma prawo” pasuje do tego użycia.
-  Przy przeliczaniu czasu zachowaj jednostkę, jeśli wyznacza sposób liczenia terminu.
+  Przy redakcji zachowaj oryginalną jednostkę terminu. Przy porównaniu odróżnij
+  przeliczenie okresu od zmiany sposobu liczenia. Tę drugą stwierdzaj tylko wtedy,
+  gdy opisano ją w tekście. Sam inny zapis równoważnego okresu nie wystarczy.
 - `coverage` wskazuje też fragmenty z wykrytym czasownikiem, których skrypt
   nie rozłożył na role. `unresolved` sygnalizuje brak pewnego dopasowania.
   Sprawdź te miejsca samodzielnie. Pusty raport nie potwierdza wierności.
@@ -42,6 +44,26 @@ Odróżniaj nadanie, doręczenie, odbiór i zwrot. Ze zwrotu nie wnioskuj o wła
 Przy wielu rozdziałach zestaw oznaczenia załączników, definicje, skróty i tytuły
 z miejscami, które się do nich odwołują. Przy zmianie numeracji prześledź każdy
 cel. Dwa różne terminy mogą dotyczyć innych etapów, odbiorców lub wyjątków.
+
+## Porównanie całych dokumentów
+
+Przy drobnych różnicach dodaj do porównania `--evidence`. Pole `evidence` zawiera
+bloki różnic w głównym tekście po odczycie plików. Numery wierszy w obu wersjach
+liczą się osobno od 1. Pusta lista wierszy po jednej stronie oznacza wstawienie
+lub usunięcie w tym miejscu. Sprawdź również przeniesienia. Blok może zawierać
+więcej niż jedną zmianę lub tylko różnicę w składzie.
+
+1. Przeczytaj każdy blok wraz z otaczającym zdaniem i nagłówkiem. Powtarzające
+   się liczby lub słowa sprawdź przy odpowiednim punkcie. Zestaw oba kierunki
+   zamiany. Upewnij się, że jednostka, adresat i zdarzenie rozpoczynające termin
+   należą do właściwej wartości.
+2. Przytocz krótki, ciągły fragment osobno z każdej wersji. Skopiuj dosłownie
+   także spójnik i przeczenie, gdy to one się zmieniły. Odróżnij miejsce zmiany
+   od numeru przepisu, do którego odsyła tekst.
+3. Wyjaśnij różnicę jednym zdaniem, w granicach tych wycinków. Gdy data się
+   zmieniła, wystarczą obie daty i nazwa zdarzenia. Nie rozstrzygaj, co działo
+   się pomiędzy nimi. Przy samej zmianie brzmienia pomiń wpis, jeśli zlecono
+   tylko zmiany znaczenia. Nie dodawaj informacji o odrzuconych wpisach.
 
 ## Czas trwania i kierunek przekazania
 
@@ -261,7 +283,7 @@ na wtorek. Analogicznie sprawdzaj przypisanie kwot do produktów i osób.
 
 Poza dopasowanymi czynnościami skrypt porównuje elementy według kategorii i kolejności w dokumencie.
 Nie interpretuje wszystkich zależności gramatycznych. Przy długich zmianach
-lokalizacje mogą wymagać ręcznego dopasowania. Fragmenty w raporcie są skracane.
+lokalizacje mogą wymagać ręcznego dopasowania. Fragmenty przy sygnałach są skracane. W trybie `--evidence` widać całe wiersze.
 Porównanie uwzględnia całą rozpoznaną wartość. Raport może zawierać dane
 z obu dokumentów, w tym fragmenty kodu i adresów. Traktuj go jak tekst źródłowy.
 

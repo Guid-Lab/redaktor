@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.8.0"
+  version: "1.9.0"
   language: pl
 ---
 
@@ -118,13 +118,20 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    Zostaw poprawne warianty, np. „tak długo, jak”.
 4. W audycie nie przepisuj tekstu. W innych trybach stosuj tylko dozwolone poprawki.
    Nie dopisuj wykonawcy ani odbiorcy. Zachowaj pełne nazwy i różnice między rolami.
-   Sprawdź definicję i całą frazę, zanim ujednolicisz zapis. Dla skrótu ustal znaczenie
+   Po podziale zdania zachowaj wspólne warunki, początek biegu terminów i stopień
+   powinności. Nie wyodrębniaj osobnego działania z opisu skutku. Gdy przepis
+   jest złożony, uprość układ wyliczenia i zostaw precyzyjne sformułowania.
+   Najpierw uprość budowę zdania. Zachowaj termin fachowy, jeśli jego objaśnienie
+   obejmuje tylko część przypadków. Testuj parafrazę w obie strony. Czy istnieje
+   przykład pasujący do jednej wersji, który nie pasuje do drugiej? Jeśli tak,
+   cofnij zmianę. Sprawdź definicję i całą frazę, zanim ujednolicisz zapis. Dla skrótu ustal znaczenie
    i formę w zdaniu. W razie nierozstrzygniętej wieloznaczności pozostaw zapis autora.
 5. **Sprawdź sens w obu kierunkach** według [procedury audytu](references/audyt.md).
    Porównaj wykonawców, odbiorców, etapy, warunki, liczby i zakres negacji lub wyłączności.
    W korekcie sprawdź każde zmienione miejsce, w pisaniu z zarysu porównuj z notatkami.
    Gdy masz pliki i Node, uruchom także `node scripts/audit-pl.mjs oryginal.md wynik.md`
-   na samym tekście, przy wielu czynnościach dodaj `--events`.
+   na samym tekście, przy wielu czynnościach dodaj `--events`. Przy porównywaniu
+   dokumentów z drobnymi zmianami użyj `--evidence` i przeczytaj wszystkie różniące się wiersze.
    Pliki DOCX odczytuj zgodnie z [ograniczeniami odczytu](references/pliki.md).
    Przy śledzeniu zmian użyj `--revisions`. Dodatki w dwóch plikach sprawdź przez `--parts`.
    W tabelach porównaj etykiety, jednostki i wartości, również po sortowaniu.
@@ -156,8 +163,11 @@ użytkownik wprost prosi o ocenę typografii. Nie zmieniaj cytatów ani kodu.
   punktu, hasło WSJP lub konkretną poradę PWN. Przy literówce Unicode wskaż też kod
   znaku i poprawną pisownię wyrazu. Nie wymyślaj adresów, autorów ani cytatów.
 - W audycie dwóch wersji oddziel zmiany treści od ocen językowych. Przy różnicy
-  podaj oba fragmenty, ich lokalizacje i skutek. Gdy brakuje fragmentu, wskaż
-  jego brak. Nie przypisuj zmiany faktu do [STYL], [WARIANT] ani [BŁĄD].
+  podaj miejsce, dwa krótkie dosłowne wycinki i różnicę w tym, co mówi zdanie.
+  Przy poleceniu „tylko zmiany treści” zakończ na ostatniej różnicy. Opuść
+  omówienie niezmienionych miejsc, ocenę spójności i przewidywane konsekwencje.
+  Gdy brakuje fragmentu, wskaż jego brak. Nie dodawaj licznika zmian, jeśli
+  użytkownik o niego nie prosi. Wymaganą sumę oblicz po pogrupowaniu wyników. Nie przypisuj zmiany faktu do [STYL], [WARIANT] ani [BŁĄD].
 - W audycie językowym zwróć tylko uwagi ze źródłami lub informację o braku uwag. Jeśli tekst
   zawiera poprawną, lecz często kwestionowaną formę, uzasadnij jej pozostawienie
   jednym przykładem z bazy „nie poprawiać” wraz ze źródłem. Nie dopisuj fikcyjnej uwagi.

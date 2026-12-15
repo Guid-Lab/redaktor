@@ -32,7 +32,7 @@ export function readMeaning(raw, location, entry, list) {
   }
   if (text.includes("\uFFFC")) return;
   const trigger = lower.match(
-    /(?:^| )od (?:dnia |momentu |daty |chwili )?(?:jej |jego |ich )?(wystawienia|doręczenia|dostarczenia|otrzymania|wysłania|nadania|przekazania|podpisania|zakupu|odbioru|zgłoszenia|wpływu|złożenia|przyjęcia|zawarcia|rozpoczęcia|zakończenia)(?!\p{L})/u,
+    /(?:^| )od (?:dnia |momentu |daty |chwili )?(?:jej |jego |ich )?(wystawienia|doręczenia|dostarczenia|otrzymania|wysłania|nadania|przekazania|powiadomienia|zawiadomienia|wszczęcia|ogłoszenia|publikacji|podpisania|zakupu|odbioru|zgłoszenia|wpływu|złożenia|przyjęcia|zawarcia|rozpoczęcia|zakończenia)(?!\p{L})/u,
   );
   if (trigger) add("POCZATEK-TERMINU", lower.replace(trigger[0], "#"), trigger[1]);
   if (!entry) {
@@ -56,6 +56,8 @@ export function readMeaning(raw, location, entry, list) {
     add("TRESC-WARUNKU", lower.replace(condition[0], "#").replace(/^#,? *|,? *#$/g, ""), logic(condition[1]));
   if (!entry?.when) {
     const phrase = condition?.[1] ?? lower;
+    const leading = phrase.match(/^(i|oraz|lub|albo|bądź) +(.+)$/u);
+    if (leading) add("SPOJNIK", "# " + leading[2], logic(leading[1]));
     const connectors = [...phrase.matchAll(/ +(i|oraz|lub|albo|bądź) +/gu)];
     if (connectors.length)
       add(
@@ -154,6 +156,7 @@ for (const words of [
   ["musicie", "macie obowiązek"],
   ["może", "ma prawo", "ma prawa"],
   ["mogą", "mają prawo"],
+  ["bezzwłocznie", "niezwłocznie", "bez zbędnej zwłoki"],
   ["najpóźniej", "nie później niż"],
   ["najwcześniej", "nie wcześniej niż"],
   ["z wyjątkiem", "oprócz", "z wyłączeniem"],
@@ -169,5 +172,5 @@ export function possibleParaphrase({ id, before, after }, keys) {
     return !!old && old === duration(keys.get(after));
   }
   if (id === "TRESC-WARUNKU") return logic(a) === logic(b);
-  return ["MODALNOSC", "WARUNEK", "GRANICA"].includes(id) && classes.has(a) && classes.get(a) === classes.get(b);
+  return ["MODALNOSC", "WARUNEK", "GRANICA", "TERMIN"].includes(id) && classes.has(a) && classes.get(a) === classes.get(b);
 }

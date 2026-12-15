@@ -183,6 +183,28 @@ pokazuje kierunek obu relacji. To wskazówka wymagająca sprawdzenia w zdaniu. R
 przedziały „9.00–17.00” i „9:00–17:00”. Gdy zmieniono kwotę z kropką przed
 trzema cyframi, np. „2.500 zł”, raport zaleca sprawdzenie separatora.
 
+### Jak znaleźć różnicę w długim tekście
+
+```bash
+node scripts/audit-pl.mjs przed.txt po.txt --evidence --html > porownanie.html
+node scripts/audit-pl.mjs przed.txt po.txt --evidence --json
+```
+
+Opcja `--evidence` pokazuje całe bloki różniących się wierszy tekstu głównego.
+W JSON każda strona bloku ma numer pierwszego wiersza `line` (od 1) i tablicę
+`lines`. Pusta tablica oznacza brak fragmentu w tym miejscu. Program traktuje
+LF i CRLF jednakowo. Przy DOCX widzisz wynik odczytu akapitów i tabel.
+Raport może zawierać cały dokument, jeżeli zmieni się układ wszystkich akapitów.
+Przechowuj go tak samo jak źródła.
+
+Niezmienione wiersze pomagają umiejscowić sygnały, gdy w wielu punktach
+powtarzają się te same słowa lub liczby. Skrypt zwraca uwagę też na pominięcie
+„niezwłocznie” i na spójnik rozpoczynający wiersz. Bloki pokazują różnice zapisu.
+Przeniesienie akapitu może dać dwa bloki, a kilka zmian w akapicie jeden.
+Opcja nie zmienia kodu zakończenia `--strict`.
+
+### Cenniki
+
 W krótkich cennikach skrypt łączy kwotę z oznaczeniem, np. „A kosztuje 80 zł,
 B 90 zł”. Jeśli A i B zamienią się cenami, raport pokaże obie pozycje
 (`CENA-POZYCJI`). Przestawienie całych pozycji z cenami zachowa powiązania.

@@ -16,10 +16,18 @@ mkdir -p "$STAGE/$NAME" "$OUT"
 cp "$ROOT/SKILL.md" "$ROOT/LICENSE" "$ROOT/NOTICE.md" "$ROOT/README.md" "$ROOT/CHANGELOG.md" "$STAGE/$NAME/"
 cp -r "$ROOT/references" "$STAGE/$NAME/references"
 mkdir -p "$STAGE/$NAME/scripts"
-cp "$ROOT/scripts/glossary.mjs" "$ROOT/scripts/duration.mjs" "$ROOT/scripts/relations.mjs" "$ROOT/scripts/review-doc.mjs" "$ROOT/scripts/audit-pl.mjs" "$ROOT/scripts/events.mjs" "$ROOT/scripts/register.mjs" "$ROOT/scripts/people.mjs" "$ROOT/scripts/syntax.mjs" "$ROOT/scripts/tables.mjs" "$ROOT/scripts/morfologia.py" "$ROOT/scripts/docx-text.py" "$ROOT/scripts/morphology.mjs" "$ROOT/scripts/meaning.mjs" "$ROOT/scripts/document.mjs" "$ROOT/scripts/lint-pl.mjs" "$ROOT/scripts/prose.mjs" "$ROOT/scripts/unicode.mjs" "$STAGE/$NAME/scripts/"
+cp "$ROOT/scripts/evidence.mjs" "$ROOT/scripts/glossary.mjs" "$ROOT/scripts/duration.mjs" "$ROOT/scripts/relations.mjs" "$ROOT/scripts/review-doc.mjs" "$ROOT/scripts/audit-pl.mjs" "$ROOT/scripts/events.mjs" "$ROOT/scripts/register.mjs" "$ROOT/scripts/people.mjs" "$ROOT/scripts/syntax.mjs" "$ROOT/scripts/tables.mjs" "$ROOT/scripts/morfologia.py" "$ROOT/scripts/docx-text.py" "$ROOT/scripts/morphology.mjs" "$ROOT/scripts/meaning.mjs" "$ROOT/scripts/document.mjs" "$ROOT/scripts/lint-pl.mjs" "$ROOT/scripts/prose.mjs" "$ROOT/scripts/unicode.mjs" "$STAGE/$NAME/scripts/"
 BASE="$OUT/$NAME-$VERSION"
 rm -f "$BASE.skill" "$BASE.zip"
-(cd "$STAGE" && zip -qr -X "$BASE.zip" "$NAME")
+# Wyrównaj czas, uprawnienia i kolejność tylko na kopii roboczej.
+(
+  cd "$STAGE"
+  export TZ=UTC LC_ALL=C
+  find "$NAME" -type f -exec chmod 644 {} +
+  chmod 755 "$NAME/scripts/audit-pl.mjs" "$NAME/scripts/lint-pl.mjs"
+  find "$NAME" -type f -exec touch -t 200001010000 {} +
+  find "$NAME" -type f | sort | zip -q -X "$BASE.zip" -@
+)
 cp "$BASE.zip" "$BASE.skill"
 (cd "$OUT" && sha256sum "$NAME-$VERSION.skill" "$NAME-$VERSION.zip" > "$NAME-$VERSION.sha256")
 echo "$BASE.skill"

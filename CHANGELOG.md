@@ -2,7 +2,19 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
-## [1.8.0] - w przygotowaniu
+## [1.9.0] - 2026-12-15
+
+### Added
+- Opcja `--evidence` pokazuje zmienione wiersze z obu wersji tekstu także w formatach JSON i HTML.
+- Kontrola usunięcia określeń pilności i zmiany spójnika na początku wiersza.
+- Stała kolejność plików, uprawnienia i czas w archiwum. GitLab weryfikuje zbudowaną paczkę przed wydaniem.
+
+### Fixed
+- Przy powtarzanych kwotach, terminach i przeczeniach skrypt wykorzystuje niezmienione wiersze do lokalizacji zmian.
+- Instrukcja prostego języka uwzględnia zakres terminu fachowego, warunki po podziale zdań i rozróżnienie możliwości od obowiązku.
+- Audyt na żądanie samych różnic pomija rozważania o skutkach poza tekstem.
+
+## [1.8.0] - 2026-12-15
 
 ### Added
 - Opcjonalny słownik projektu w skanie i porównaniu. Obsługuje podane formy odmiany oraz przypisania nazw do wartości.

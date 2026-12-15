@@ -22,6 +22,39 @@ kto wykonał tę konkretną czynność. Nadawca pisma nie musi być wykonawcą.
 
 [Zarzeczny i Piekot, zalecenia 1, 5 i 10](https://zenodo.org/record/3745683), s. 16 pliku PDF. Dotyczą stylu wiadomości urzędowych.
 
+### Co zmienia podział zdania
+
+Przy uproszczeniu przeczytaj każdą nową część jako osobne twierdzenie.
+
+- „Osoba, która korzysta z pracowni, wpisuje się do rejestru” → „Jeśli korzystasz
+  z pracowni, wpisz się do rejestru”. Samo „Korzystasz z pracowni” przypisuje
+  czytelnikowi czynność. Zachowaj też osobę gramatyczną, jeśli zlecenie tego wymaga.
+- Ograniczony dostęp może być częściowy. Nie zamieniaj go na całkowity zakaz.
+- Gdy działanie jest dobrowolne, zostaw termin przy słowie „może”. Jeżeli
+  wydzielasz termin, uzależnij go wprost od decyzji o podjęciu działania.
+- „Zbierane” nie przesądza o zakończeniu zbiórki. Sprawdź, czy po zmianie
+  formy czasownika czynność w toku nie stała się zakończoną.
+
+Zachowaj różnicę między zakresem terminu i przykładem. „Środek transportu”
+może oznaczać także rower. Zastąpienie go „samochodem” wyklucza tę możliwość.
+„Powszechnie stosowana metoda” mówi o praktyce. Nie wynika z niej, że każdy
+zna tę metodę. Gdy precyzyjne wyrażenie jest trudne, uprość najpierw zdanie wokół niego.
+
+### Wyliczenia i odesłania
+
+Odczytaj każdy punkt razem z wprowadzeniem. Wypisz w pamięci, które warunki,
+terminy i wyjątki obejmują więcej niż jeden punkt. Po podziale zachowaj ich
+wspólny zakres. Nie przenoś dopowiedzenia za rzeczownik, do którego nie pasuje.
+Gdy możliwe są dwa odczytania, zachowaj układ źródła.
+
+- „Na zgłoszenie masz tydzień, a na uzupełnienie dwa tygodnie od publikacji”.
+  Jeśli nie wiadomo, od kiedy biegnie pierwszy termin, nie dopisuj początku.
+  Nie izoluj też pierwszego terminu od wspólnego określenia.
+- „Brak odpowiedzi oznacza rezygnację” nie mówi o osobnym kroku po upływie
+  terminu. Zachowaj relację „oznacza”. Nie dodawaj nowej czynności ani osoby.
+- Jeżeli autor odsyła do zasad całego procesu, zostaw pełne odesłanie.
+  Nie ograniczaj go do wybranej czynności.
+
 ## 2. Czytelność dla konkretnego odbiorcy
 
 Wskaż przeszkodę, np. kilka rzeczowników odczasownikowych z rzędu albo
