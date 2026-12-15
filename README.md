@@ -14,6 +14,16 @@ Skill do korekty i redakcji polskich tekstów dla Claude Code i claude.ai. Popra
 - **[Baza wiedzy](references/zrodla.md)** rozdziela zasady pisowni i interpunkcji RJP, hasła WSJP PAN, porady eksperckie, konwencje branżowe i wskazówki stylistyczne. Skill działa z modelem użytkownika. Nie wymaga trenowania modelu ani wczytywania zbiorów badawczych.
 - **Lista „nie poprawiać”**: formy poprawne, które automaty i nadgorliwi redaktorzy błędnie flagują („tak długo, jak”, „pani dyrektor”, zdanie od „ale”).
 
+## Kontrola gotowej redakcji
+
+Przy złożonych przepisach i instrukcjach można użyć [dodatkowej kontroli](references/kontrola.md).
+Do polecenia i oryginału dołącz jedną gotową propozycję. Opcjonalnie dołącz wyniki
+`node scripts/lint-pl.mjs projekt.txt --mode korekta --json`.
+Sygnał `RJP-ZLOZENIE` wskazuje wybrane przymiotniki do sprawdzenia, np. „wielo-liniowy”.
+Model sprawdza m.in. wyjątki, zakres warunków i bieg terminów, a następnie zwraca jedną wersję.
+Skrypty same nie wysyłają dokumentów ani nie wywołują kolejnego modelu.
+W osobnej sesji kontrola wymaga dodatkowego wywołania. Nie gwarantuje zachowania sensu.
+
 ## Instalacja
 
 **Z releasu (najprościej).** Każdy release ma plik `redaktor-<wersja>.skill` (ten sam plik jako `.zip` i suma SHA-256 obok).

@@ -53,6 +53,7 @@ const phrase = (verb, noun) => `(?:(?:${verb}) +${noun}|${noun} +(?:${verb}))`;
 
 // wzorce leksykalne/typograficzne: [regex, id, klasa]; każde trafienie w linii to osobny kandydat
 const PAT = [
+  [word("(?<![-‐‑])(?:jedno|dwu|trzy|cztero|wielo)[-‐‑](?:liniow|wierszow|stronicow|etapow|częściow|punktow|tomow|poziomow|składnikow|językow|języczn|osobow)(?:ego|emu|ych|ymi|ym|ej|y|a|e|ą)(?![-‐‑])"), "RJP-ZLOZENIE", "SPRAWDŹ"],
   [word(phrase(lose, defeat)), "FRAZEOLOGIA", "SPRAWDŹ"],
   [word(phrase(play, "pierwsze +skrzypce")), "FRAZEOLOGIA", "SPRAWDŹ"],
   [word(phrase(played + "|" + play, influence)), "FRAZEOLOGIA", "SPRAWDŹ"],

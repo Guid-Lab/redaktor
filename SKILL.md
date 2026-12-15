@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.9.0"
+  version: "1.9.1"
   language: pl
 ---
 
@@ -143,10 +143,15 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    Rozstrzygnij każdy sygnał na podstawie obu tekstów, przeczytaj też pominięte fragmenty.
    Cofnij nieuzasadnione zmiany we własnym wyniku. W audycie podaj miejsca i dowody
    różnic, bez domysłów o skutkach. Sprawdź spójność terminów i potrzebę powtórzeń.
+   Przy redakcji złożonych przepisów i instrukcji możesz dodatkowo zastosować
+   [kontrolę gotowej wersji](references/kontrola.md). Porównaj oryginał, zlecenie
+   i projekt. Uwzględnij sygnały ze skanu projektu, jeśli są dostępne.
 6. Przeczytaj wynik na głos. Jeśli zmiana jedynie podmienia synonim albo wygładza
    celowe powtórzenie, przywróć brzmienie autora. Zachowaj naturalny rytm rozmowy.
 7. W audycie ponownie sprawdź każdą uwagę. Odrzuć te, które wynikają wyłącznie
    z preferencji poza zakresem zlecenia lub z przeniesienia informacji bez zmiany jej funkcji.
+   Gdy użytkownik chce tylko różnic, pomiń niezmienione fragmenty i własne
+   odwołane uwagi. Po usunięciu uwag sprawdź numerację i podsumowanie.
 
 ## Preferencje domyślne (konfigurowalne)
 Stosuj te preferencje tylko przy redakcji, tłumaczeniu i pisaniu z zarysu,

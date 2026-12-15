@@ -2,6 +2,15 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.9.1] - 2026-12-15
+
+### Added
+- Oddzielna instrukcja kontroli gotowej redakcji dokumentów technicznych i przepisów.
+- Sygnał `RJP-ZLOZENIE` do sprawdzania wybranych przymiotników z łącznikiem.
+
+### Fixed
+- Przy prośbie o same różnice instrukcja każe pominąć niezmienione fragmenty i usunąć odwołane uwagi.
+
 ## [1.9.0] - 2026-12-15
 
 ### Added
