@@ -51,6 +51,22 @@ const defeat = "(?:(?:dotkliw|kolejn|pierwsz|bolesn|wysok|sromotn)[ąe] +)?pora�
 const influence = "(?:(?:duży|wielki|znaczny|istotny|decydujący|bezpośredni|negatywny|pozytywny) +)?wpływ";
 const phrase = (verb, noun) => `(?:(?:${verb}) +${noun}|${noun} +(?:${verb}))`;
 
+const monthIn = "styczniu|lutym|marcu|kwietniu|maju|czerwcu|lipcu|sierpniu|wrześniu|październiku|listopadzie|grudniu";
+const angle = /^ +(?:(?:prostym|ostrym|rozwartym|półpełnym|pełnym)(?![\p{L}\p{N}_])|(?:[+−-]?\d+(?:[.,]\d+)?|jednego|dwóch|trzech|czterech|pięciu|sześciu|siedmiu|ośmiu|dziewięciu|dziesięciu|\p{L}+(?:nastu|dziestu|dziesięciu)) *(?:°|stop(?:ień|nia|ni)(?![\p{L}\p{N}_])))/iu;
+
+function literalMove(line, match) {
+  const end = match.index + match[0].length;
+  const after = line.slice(end, end+80);
+  if (/^ +(?:dzieci|dziecko|uczniów|grupę|pieszych) +przez +(?:ulicę|jezdnię|drogę|most)(?!\p{L})/iu.test(after)) return true;
+  const before = line.slice(Math.max(0,match.index-16),match.index);
+  const follows = /^ +się(?![\p{L}\p{N}_])/iu.test(after);
+  if (!follows && !/(?:^| )się +$/iu.test(before)) return false;
+  // „Przeprowadza się nabór” i „należy się przeprowadzić” wymagają kontekstu.
+  if (/^przeprowadz(?:a|i|ić|ać)$/iu.test(match[0]))
+    return /^(?: +się)? +(?:(?:do|z|ze) +\p{Lu}|(?:w|we) +(?:poniedziałek|wtorek|środę|czwartek|piątek|sobotę|niedzielę)(?!\p{L})|na +(?:wieś|stałe|przedmieścia)(?!\p{L}))/u.test(after);
+  return true;
+}
+
 // wzorce leksykalne/typograficzne: [regex, id, klasa]; każde trafienie w linii to osobny kandydat
 const PAT = [
   [word("(?<![-‐‑])(?:jedno|dwu|trzy|cztero|wielo)[-‐‑](?:liniow|wierszow|stronicow|etapow|częściow|punktow|tomow|poziomow|składnikow|językow|języczn|osobow)(?:ego|emu|ych|ymi|ym|ej|y|a|e|ą)(?![-‐‑])"), "RJP-ZLOZENIE", "SPRAWDŹ"],
@@ -76,11 +92,11 @@ const PAT = [
   [word(`rewolucjoniz${L}+|zmiana reguł gry|tajn${L}+ broń|supermoc${L}*|wynieść na wyższy poziom|wystrzelić w górę|głębokie zanurzenie|metryki próżności|na światowym poziomie|najnowocześniejsz${L}+`), "HYPE/marketing-slop", "STYL"],
   [word(`A (co by było, )?gdyby|czy zastanawiał${L}+ się kiedyś`), "PYTANIE-retoryczne", "STYL"],
   [re("[→⇒➔]|(^|\\s)->(\\s|$)"), "STRZALKA-w-tekscie", "STYL"],
-  [word(`dokonać|przeprowadz${L}+|podjąć decyzj${L}*|udzielić|ulec ${L}+|składać (podpis|wniosek)`), "PERYFRAZA-analityczna", "STYL"],
+  [word(`dokonać|przeprowadz(?!k|ce|ek)${L}+|podjąć decyzj${L}*|udzielić|ulec ${L}+|składać (podpis|wniosek)`), "PERYFRAZA-analityczna", "STYL"],
   [re(`^\\s*Oto${B1}|${B0}(?:mam nadzieję, że to pomoże|świetne pytanie|masz (całkowitą )?rację)${B1}`, "giu"), "ARTEFAKT-asystenta", "STYL"],
   [re(`${B0}to nie ${L}+,? to\\s|${B0}nie tylko${B1}.*${B0}ale${B1}`, "giu"), "KONTRAST-binarny", "STYL"],
   [word(`pod kątem|co przekłada się na|dlaczego warto|upewnij się, że|świadczy o`), "MANIERA-bielika", "STYL"],
-  [word(`okres czasu|cofać się do tyłu|w pełni kompletn${L}*|najbardziej optymaln${L}*|potencjalna możliwość|w miesiącu ${L}+u`), "PLEONAZM", "STYL"],
+  [word(`okres czasu|cofać się do tyłu|w pełni kompletn${L}*|najbardziej optymaln${L}*|potencjalna możliwość|w miesiącu (?:${monthIn})`), "PLEONAZM", "STYL"],
 ];
 
 const TITLE_WORD = re(`${B0}[A-ZŁŚŻŹĆĄĘÓŃ][a-ząćęłńóśźż]+${B1}`, "gu");
@@ -138,6 +154,8 @@ export function lint(text, genre = "doc", mode = "redakcja", { index = false, mo
       if (g.skip.includes(id)) continue;
       for (const m of normalized.matchAll(rx)) {
         if (m[0].includes("\uFFFC")) continue;
+        if (id === "PERYFRAZA-analityczna" && /^przeprowadz/iu.test(m[0]) && literalMove(normalized,m)) continue;
+        if (id === "MANIERA-bielika" && /^pod kątem$/iu.test(m[0]) && angle.test(normalized.slice(m.index+m[0].length))) continue;
         push(i, m.index, id, cls, original[i].slice(m.index, m.index + m[0].length));
       }
     }

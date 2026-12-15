@@ -95,6 +95,10 @@ Tryb skanowania (`--mode`) jest niezależny od gatunku tekstu.
 Wszystkie tryby sygnalizują podejrzane znaki Unicode. Pole `mode` w JSON podaje
 wybrany tryb. Przy imporcie skryptu użyj np. `lint(tekst, "doc", "korekta")`.
 
+Wskazania stylu wymagają lektury zdania. „W miesiącu zakupu” określa okres,
+a „pod kątem 30°” opisuje położenie. Skan rozpoznaje wybrane takie użycia
+i pomija je przy szukaniu zbędnych słów.
+
 ### Jak czytać raport
 
 Linter działa lokalnie w Node.js 20 lub nowszym. Nie zmienia plików. Przykład zawiera

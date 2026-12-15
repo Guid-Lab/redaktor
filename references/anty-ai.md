@@ -55,6 +55,12 @@ Wata: „w celu" → „żeby"; „z uwagi na fakt, że" → „bo/ponieważ"; �
 Pleonazmy: okres czasu, cofać się do tyłu, w pełni kompletny, w miesiącu maju,
 najbardziej optymalny, potencjalna możliwość, akwen wodny, fakt autentyczny.
 
+Przed skróceniem podstaw propozycję do całego zdania. „W maju” może
+zastąpić „w miesiącu maju”. Zmiana „w miesiącu zakupu” na „przy zakupie”
+zawęża czas. „Przeprowadza się do Gdyni” mówi o zmianie miejsca zamieszkania.
+„Przeprowadza się kontrolę” wymaga sprawdzenia, czy można uprościć opis
+bez dopisywania wykonawcy. W instrukcji montażu zachowaj miarę kąta.
+
 ## 6. Hedging, lizusostwo, artefakty asystenta
 Najpierw sprawdź, czy skrót zmieni pewność, częstotliwość lub zakres twierdzenia.
 Zachowaj „może”, „prawdopodobnie”, „zwykle”, „większość” i „co do zasady”,

@@ -89,3 +89,50 @@ for (const text of [
   assert.equal(ids(lint(text),"KALKA/wata")[0].cls,"STYL");
   assert.deepEqual(frags(lint(text,"doc","korekta"),"KALKA/wata"),[]);
 });
+
+for(const noun of ["zakupu","urodzenia","powrotu","urlopu","lutowania","przelewu","remontu","wyjazdu","odbioru","naboru"])
+  test("miesiąc zdarzenia: "+noun,()=>{
+    const s = "W miesiącu "+noun+" zmieniła się stawka.";
+    assert.deepEqual(frags(lint(s),"PLEONAZM"),[]);
+  });
+for(const month of "styczniu lutym marcu kwietniu maju czerwcu lipcu sierpniu wrześniu październiku listopadzie grudniu".split(" "))
+  test("miesiąc z nazwą: "+month,()=>{
+    const phrase = "w miesiącu\u00a0"+month;
+    const s="📅 Wrócimy "+phrase+".";
+    const [hit]=ids(lint(s,"doc","audyt"),"PLEONAZM");
+    assert.deepEqual([hit?.frag,hit?.column,hit?.cls],[phrase,11,"STYL"]);
+    assert.deepEqual(frags(lint(s,"doc","korekta"),"PLEONAZM"),[]);
+  });
+for (const s of [
+  "Po przeprowadzce zamieszkali bliżej.",
+  "Termin przeprowadzki jeszcze się zmieni.",
+  "Mamy już dość przeprowadzek.",
+  "Ekipa przeprowadzkowa czeka przed domem.",
+  "Marta przeprowadza się w środę.",
+  "Kiedy przeprowadzili się do miasta?",
+  "Dziś się przeprowadzamy.",
+  "Zespół przeprowadził się do Łodzi.",
+]) test("zmiana miejsca zamieszkania: "+s,()=>assert.deepEqual(frags(lint(s),"PERYFRAZA-analityczna"),[]));
+for(const s of ["prostym","ostrym","rozwartym","30 stopni","22,5°","90 °","−5°","piętnastu stopni","45,5 stopnia"])
+  test("kąt geometryczny: "+s,()=>assert.deepEqual(frags(lint("Ustaw pod kątem "+s+"."),"MANIERA-bielika"),[]));
+test("zachowaj inne uwagi w tym samym wierszu",()=>{
+  const text = "Po przeprowadzce przeprowadzimy kontrolę pod kątem usterek w miesiącu zakupu. Ustaw pod kątem 90°.";
+  const r = lint(text);
+  assert.deepEqual(frags(r,"PERYFRAZA-analityczna"),["przeprowadzimy"]);
+  assert.deepEqual(frags(r,"MANIERA-bielika"),["pod kątem"]);
+  assert.deepEqual(frags(r,"PLEONAZM"),[]);
+  assert.deepEqual(frags(lint("Przeprowadzimy analizę pod kątem 3 wymagań."),"MANIERA-bielika"),["pod kątem"]);
+});
+test("badanie i kontrola w zdaniu bezosobowym",()=>{
+  for (const s of ["Badanie przeprowadza się rano.","Przeprowadza się kontrolę sprzętu.","Tu się przeprowadza analizę próbek."])
+    assert.equal(frags(lint(s),"PERYFRAZA-analityczna").length,1);
+});
+for(const text of ["Przeprowadza się konsultacje społeczne.","Przeprowadza się nabór wniosków.","Tu się przeprowadza audyt.","Powinno się przeprowadzić badanie."])
+  test("bezosobowe użycie: "+text,()=>assert.equal(frags(lint(text),"PERYFRAZA-analityczna").length,1));
+for(const text of ["W maju przeprowadzamy się. Badania trwają.","Test zakończony. Rodzina przeprowadza się do Gdyni.","Przeprowadziłem uczniów przez ulicę."])
+  test("granice kontekstu: "+text,()=>assert.deepEqual(frags(lint(text),"PERYFRAZA-analityczna"),[]));
+test("stopnie nie zawsze oznaczają miarę kąta",()=>{
+  assert.equal(frags(lint("Sprawdź formularz pod kątem zgodności stopni naukowych."),"MANIERA-bielika").length,1);
+});
+for(const text of ["Przeprowadza się na miejscu kontrolę.","Przeprowadza się w tym celu badanie.","Przeprowadza się z udziałem ekspertów ocenę ryzyka."])
+  test("okolicznik przy czynności: "+text,()=>assert.equal(frags(lint(text),"PERYFRAZA-analityczna").length,1));

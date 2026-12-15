@@ -2,6 +2,12 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.10.6] - 2026-12-16
+
+### Fixed
+- Skan stylu odróżnia „w miesiącu zakupu” od połączeń z nazwami miesięcy. Uwzględnia także luty i listopad.
+- Mniej zbędnych sugestii przy przeprowadzce, przeprowadzaniu osób przez ulicę i dosłownych opisach kąta. Uwagi pozostają wskazówkami do sprawdzenia w kontekście.
+
 ## [1.10.5] - 2026-12-16
 
 ### Fixed

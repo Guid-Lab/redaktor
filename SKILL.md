@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.10.5"
+  version: "1.10.6"
   language: pl
 ---
 
@@ -64,7 +64,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    - **[STYL]**: poprawne, zmiana z innego powodu (np. „póki co”, „w chwili obecnej”,
      „realizować", kalka, maniera AI).
    Bez źródła normatywnego: najwyżej **[STYL]**, nigdy [BŁĄD]. **Częstość nie
-   zmienia werdyktu.**
+   zmienia werdyktu.** Sprawdź dosłowne znaczenie zwrotu przed skróceniem.
+   W „miesiącu zakupu” usunięcie słowa „miesiąc” zmieni okres rozliczenia.
 3. **Rejestr wygrywa**: reguły prostoty/anty-AI ustępują wymogom gatunku
    (prawniczy/naukowy zostawia stronę bierną, hedging, powtarzalne terminy).
    Szczegóły i tabela KEEP/CUT: [references/rejestr.md](references/rejestr.md).
