@@ -10,8 +10,8 @@ import { compareTables } from "./tables.mjs";
 import { morphology } from "./morphology.mjs";
 import { readDocument, sourceNotes } from "./lint-pl.mjs";
 import { maskCode, proseLines, protectQuotes, sentencesOf, startsListItem } from "./prose.mjs";
-import { possibleRecipientChange, wrappedTransfer, readEvents, alignEvents, changedFields, describeEvent, alignHints } from "./events.mjs";
-import { compareListScopes, readMeaning, compareMeaning, possibleParaphrase } from "./meaning.mjs";
+import { possibleRecipientChange, conditionalTransfer, wrappedTransfer, readEvents, alignEvents, changedFields, describeEvent, alignHints } from "./events.mjs";
+import { compareListScopes, readLogic, wrappedCondition, readMeaning, compareMeaning, possibleParaphrase } from "./meaning.mjs";
 import { register, introduced } from "./register.mjs";
 import { circumstance, compareCircumstances } from "./syntax.mjs";
 import { lookup, trackReferences, compareReferences, decisionActor } from "./people.mjs";
@@ -93,6 +93,8 @@ function wrappedPhrase(line, next, consumed) {
   for (const m of joined.matchAll(pattern)) {
     if (m.index >= boundary) break;
     const size = m.index + m[0].length - boundary - 1;
+    if (size === -1 && m.groups.WARUNEK && /^kiedy$/iu.test(m[0]))
+      return { id: "WARUNEK", at: start + m.index, key: "kiedy", end: 0 };
     if (size === -1 && m.groups.GRANICA && /^(?:od|do)$/iu.test(m[0]))
       return { id: "GRANICA", at: start + m.index, key: keyOf("GRANICA",m[0]), end: 0 };
     if (size <= 0) continue;
@@ -216,7 +218,7 @@ function extract(text, morph) {
   const prose = proseLines(code);
   const plain = protectQuotes(prose, true);
   const references = trackReferences(), circumstances = [];
-  let consumed = 0;
+  let consumed = 0, conditionEnd = -1, pending;
   for (const [i, line] of rows.entries()) {
     const found = [];
     function add(id, at, raw, key = raw) {
@@ -282,8 +284,22 @@ function extract(text, morph) {
       } else items.push(item);
       tokens.push({ item, at, size: raw.length, extra: hint });
     }
-    const lineEnd = normalized.trimEnd().length;
-    readEvents(normalized, line, i + 1, tokens, events, skipped, (raw, location, entry, fields, end) => {
+    if (!pending && i !== conditionEnd && next && next === plain[i+1] && conditionalTransfer(normalized,next)) {
+      pending = { normalized, line, tokens };
+      continue;
+    }
+    const prefix = pending ? pending.normalized + " " : "";
+    const input = prefix + normalized;
+    const source = pending ? pending.line + "\n" + line : line;
+    const row = pending ? i : i + 1;
+    const marks = pending ? pending.tokens.concat(tokens.map(t => ({ ...t, at: t.at + prefix.length }))) : tokens;
+    pending = undefined;
+    const lineEnd = input.trimEnd().length;
+    readEvents(input, source, row, marks, events, skipped, (raw, location, entry, fields, end) => {
+      if (prefix) {
+        location.endLine = i + 1;
+        if (entry) entry.role = location;
+      }
       references.read(raw,location,entry);
       if (openings) {
         const word = raw.match(/^(\p{Lu}\p{L}+) +/u)?.[1].toLowerCase();
@@ -293,7 +309,20 @@ function extract(text, morph) {
       const frame = circumstance(raw,location,fields,lookup);
       if(frame) circumstances.push(frame);
       if (!entry && !raw.includes("\uFFFC")) decisionActor(raw,meaning,location);
-      readMeaning(raw, location, entry, meaning, line.slice(end - raw.length, end), end === lineEnd ? next : "");
+      const original = source.slice(end - raw.length, end);
+      const following = end === lineEnd ? next : "";
+      readMeaning(raw, location, entry, meaning, original, following);
+      if (i === conditionEnd) {
+        conditionEnd = -1;
+        return;
+      }
+      if (!entry?.when && !raw.includes("\uFFFC")) {
+        const joined = wrappedCondition(raw, following);
+        if (joined) {
+          conditionEnd = i + 1;
+          readLogic(joined.text, { ...location, endLine: i+2, frag: original + "\n" + joined.tail }, meaning);
+        } else readLogic(raw, location, meaning);
+      }
     }, morph);
   }
   if (skipped.length) {

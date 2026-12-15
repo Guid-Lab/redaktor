@@ -3,7 +3,7 @@ import { duration } from "./duration.mjs";
 // powtarzających się etykiet. Treść cytatów i kodu jest już zamaskowana.
 const modal =
   /^(\p{Lu}\p{Ll}+(?: +\p{Lu}\p{Ll}+)?) +(?:nie +)?(może|musi|ma prawo|ma obowiązek|jest zobowiązan[ay]|powinien|powinna|mogą|muszą|mają prawo|mają obowiązek) +(?:nie +)?(.+)$/u;
-const cond = /(?:^|, *(?:a +)?)(?:jeśli|jeżeli|o ile|gdy|pod warunkiem,? że) +([^,]+)/iu;
+const cond = /(?:^|, *(?:a +)?)(?:jeśli|jeżeli|o ile|gdy|^kiedy(?= [^,]{2,100},)|pod warunkiem,? że) +([^,]+)/iu;
 const attachment =
   /(?<!\p{L})(załącznik(?:ach|iem|ów|a|u|i)?|tabel(?:a|i|ę|ą)|rozdział(?:u|em|ach)?|(?:punkt(?:u|em)?|punkcie)|sekcj[aię]) +(?:nr\.? +)?([A-Z]|\d+[a-zA-Z]?(?:\.\d+)*|[IVXLCDM]+)(?![\p{L}\d])/gu;
 const clean = (s) => s.toLowerCase().replace(/ +/g, " ").trim();
@@ -55,6 +55,43 @@ function deadlines(raw, location, list, original, next) {
   }
 }
 
+// Łącz tylko pojedyncze zdanie z jednym warunkiem i wyraźnym zakończeniem.
+export function wrappedCondition(raw, next) {
+  if (!next || /[.!?;:\uFFFC]/u.test(raw)) return;
+  const tail = next.match(/^\p{Zs}*[\p{Ll}\d][^.!?;:\uFFFC]*[.!](?=\s|$)/u)?.[0];
+  if (!tail) return;
+  const text = clean((raw + " " + tail).replace(/\p{Zs}/gu, " ")).replace(/[.!]$/u, "");
+  if (text.length > 240 || !cond.test(text)) return;
+  const sides = text.replace(/pod warunkiem, że/gu, "pod warunkiem że").split(",");
+  if (sides.length === 2 && sides.every(part => part.trim())) return { text, tail };
+}
+
+export function readLogic(raw, location, list) {
+  const lower = clean(raw.replace(/[.!?;]+$/u, ""));
+  const add = (id, context, value) => list.push({ id, context: clean(context), value, location });
+  const condition = lower.match(cond);
+  if (condition) {
+    const consequence = lower.replace(condition[0], "").replace(/^, */u, "");
+    const shared = [...consequence.matchAll(/ +(i|oraz|lub|albo|bądź|a) +/gu)].length;
+    add("ZAKRES-WARUNKU", logic(condition[1]), shared + ":" + (/^, *a /u.test(condition[0]) ? "część" : "całość"));
+    add("TRESC-WARUNKU", lower.replace(condition[0], "#").replace(/^#,? *|,? *#$/g, ""), logic(condition[1]));
+  }
+  const phrase = condition?.[1] ?? lower;
+  const leading = phrase.match(/^(i|oraz|lub|albo|bądź) +(.+)$/u);
+  if (leading) add("SPOJNIK", "# " + leading[2], logic(leading[1]));
+  const connectors = [...phrase.matchAll(/ +(i|oraz|lub|albo|bądź) +/gu)];
+  if (connectors.length)
+    add(
+      "SPOJNIK",
+      phrase
+        .replace(/ +(i|oraz|lub|albo|bądź) +/gu, " # ")
+        .split(" ")
+        .sort()
+        .join(" "),
+      connectors.map((m) => logic(m[1])).join(" "),
+    );
+}
+
 export function readMeaning(raw, location, entry, list, original = raw, next = "") {
   const text = raw.replace(/[.!?;]+$/u, "").trim();
   const add = (id, context, value) => list.push({ id, context: clean(context), value, location });
@@ -81,30 +118,6 @@ export function readMeaning(raw, location, entry, list, original = raw, next = "
     add("PODMIOT", party[3], party[1]);
   const except = lower.match(/(?:^| )(?:z wyjątkiem|oprócz|poza|z wyłączeniem) +([^,]+)/u);
   if (except) add("WYJATEK", lower.replace(except[0], "#"), logic(except[1]));
-  const condition = lower.match(cond);
-  if (condition && !entry?.when) {
-    const consequence = lower.replace(condition[0], "").replace(/^, */u, "");
-    const shared = [...consequence.matchAll(/ +(i|oraz|lub|albo|bądź|a) +/gu)].length;
-    add("ZAKRES-WARUNKU", logic(condition[1]), shared + ":" + (/^, *a /u.test(condition[0]) ? "część" : "całość"));
-  }
-  if (condition && !entry?.when)
-    add("TRESC-WARUNKU", lower.replace(condition[0], "#").replace(/^#,? *|,? *#$/g, ""), logic(condition[1]));
-  if (!entry?.when) {
-    const phrase = condition?.[1] ?? lower;
-    const leading = phrase.match(/^(i|oraz|lub|albo|bądź) +(.+)$/u);
-    if (leading) add("SPOJNIK", "# " + leading[2], logic(leading[1]));
-    const connectors = [...phrase.matchAll(/ +(i|oraz|lub|albo|bądź) +/gu)];
-    if (connectors.length)
-      add(
-        "SPOJNIK",
-        phrase
-          .replace(/ +(i|oraz|lub|albo|bądź) +/gu, " # ")
-          .split(" ")
-          .sort()
-          .join(" "),
-        connectors.map((m) => logic(m[1])).join(" "),
-      );
-  }
   for (const m of lower.matchAll(/(?:^| )(przed|po|od|do) +([\p{L}\d]+(?: +[\p{L}\d]+)?)/gu)) {
     if (["od", "do"].includes(m[1]) && /^[0-9]/.test(m[2])) continue;
     const anchor = m[2]

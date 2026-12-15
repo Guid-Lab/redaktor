@@ -71,8 +71,8 @@ function candidate(raw) {
 const actor =
   /(?<![\p{L}\p{N}_-])(\p{Lu}\p{Ll}{1,35}) +(?:nie +)?(?:(?:może|musi|ma prawo|ma obowiązek|powinna|powinien) +)?(?:nie +)?(\p{Ll}+) +(.+)$/u;
 const person = /(?<![\p{L}\p{N}_-])\p{Lu}\p{Ll}{1,35}(?![\p{L}\p{N}_-])/gu;
-const condition = /^(?:jeśli|jeżeli|gdy|o ile) +(.+?),(?!\d) *(.+)$/iu;
-const suffix = /^(.+?), *(?:jeśli|jeżeli|gdy|o ile) +(.+)$/iu;
+const condition = /^(?:jeśli|jeżeli|gdy|o +ile) +(.+?),(?!\d) *(.+)$/iu;
+const suffix = /^(.+?), *(?:jeśli|jeżeli|gdy|o +ile) +(.+)$/iu;
 const objectPrefix = /^(?:(?:\p{Ll}+|PLN|EUR|USD|\d+(?:[.,]\d+)?) +){0,5}$/u;
 
 const passive =
@@ -250,6 +250,17 @@ function parseSimple(raw, location, tokens, morph) {
     fields,
     conditions,
   };
+}
+
+// W obu wierszach musi się mieścić całe zdanie z prostym przekazaniem.
+export function conditionalTransfer(head, tail) {
+  if (!tail || head.length + tail.length > 138 || !/^\p{Lu}/u.test(head)
+      || !/^[\p{L} ,]+$/u.test(head) || !/^[\p{L} ,]+[.!]$/u.test(tail)) return false;
+  const text = head + " " + tail.slice(0,-1);
+  if (text.split(",").length !== 2) return false;
+  const main = text.match(condition)?.[2] ?? text.match(suffix)?.[1];
+  const parts = main?.match(/^(\p{Lu}\p{Ll}+) +(\p{Ll}+) +\p{Lu}\p{Ll}+(?: +\p{Ll}+){1,3}$/u);
+  return !!parts && verbs.has(parts[2]);
 }
 
 // Krótkie przekazanie z przełamaniem dokładnie po czasowniku.

@@ -2,6 +2,12 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.10.11] - 2026-12-16
+
+### Fixed
+- Po jednym złamaniu wiersza w krótkim zdaniu audyt porównuje treść warunku i spójniki. Rozpoznaje też wybrane zdania rozpoczynające się od „kiedy”.
+- W prostych zdaniach o przekazaniu przedmiotu rozpoznaje uczestników i warunek po obu stronach podziału. Sam podział po imieniu odbiorcy nie oznacza już zmiany przedmiotu.
+
 ## [1.10.10] - 2026-12-16
 
 ### Fixed

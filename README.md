@@ -317,6 +317,11 @@ Sygnał `UZYSKANIE` pomaga zauważyć dopisanego wykonawcę po podziale zdania.
 Z „po uzyskaniu zgody” nie wynika jeszcze, że uzyskała ją wnioskodawczyni.
 Audyt rozpoznaje również wybrane zdania z odwróconym szykiem, np.
 „Klientowi wysłano fakturę” i „Zgodę podpisała przewodnicząca”.
+W krótkim zdaniu z jednym warunkiem audyt porównuje także dalszy ciąg
+po zwykłym złamaniu wiersza. W zdaniu „Ola przekaże Ewie plan, jeśli dostanie
+zgodę” zamiana „zgodę” na „klucz” zmienia warunek, a zamiana „plan” na „list”
+zmienia przedmiot przekazania. Przy kilku złamaniach, wtrąceniach i wyliczeniach
+sprawdź te powiązania ręcznie.
 Przy prostym przekazaniu złamanym po czasowniku pole `endLine` wskazuje
 drugi wiersz. Odczyt obejmuje pojedyncze określenie odbiorcy i przedmiotu,
 np. „Inspektor przekazał” oraz „kierownikowi notatkę”.

@@ -245,6 +245,11 @@ Nie odtwarzaj na tej podstawie pełnych danych osoby.
 2. Przy `CZAS` odróżnij zapowiedź od informacji o wykonaniu.
    `ETAP` pomaga zauważyć zamianę nadania, odbioru i zwrotu.
    `TRESC-WARUNKU` wskazuje zmianę słów po „jeśli”, „jeżeli” lub „gdy”.
+   Przy jednym złamaniu wiersza przeczytaj obie części krótkiego zdania
+   z warunkiem. Sprawdź też spójniki i to, których czynności dotyczy warunek.
+   Przy przekazaniu skrypt łączy wybrane zdania z pojedynczymi imionami,
+   prostą nazwą przedmiotu i warunkiem przed lub po czynności. Listy, tabele,
+   cytaty oraz złożone zdania wymagają oddzielnej kontroli.
    Porównaj, do której części zdania należą kwoty i daty.
 3. Przy `ZAKRES-TYLKO` wskaż w każdej wersji osobno wyrazy po „tylko”
    i „część”. Nigdy nie zastępuj „tylko zespół” przez „wszyscy w zespole”
