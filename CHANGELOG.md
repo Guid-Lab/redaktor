@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.10.9] - 2026-12-16
+
+### Fixed
+- Przy jednym złamaniu wiersza w prozie audyt rozpoznaje wybrane obowiązki, uprawnienia, warunki i ograniczenia. Zachowuje obie części wyrażenia w raporcie.
+- Przy podziale daty, kwoty lub miary skrypt sprawdza m.in. zmianę miesiąca, waluty, jednostki i oznaczenia netto lub brutto. Uwzględnia też granice liczbowe po „od” i „do”.
+- Skan odróżnia „nie mniej niż” od przeczenia dotyczącego czynności. Sam znak plus lub minus po „od” i „do” nie wyznacza granicy liczbowej.
+
 ## [1.10.8] - 2026-12-16
 
 ### Fixed

@@ -224,3 +224,12 @@ test("zmiana końca komentarza przy zmienionym początku akapitu DOCX",{skip},ct
   const b = para(start(1)+red)+para(end(1)+point(1)+red);
   assert.deepEqual(check(ctx,"comment",[a,b],["--parts"],3).parts,[]);
 });
+test("obowiązek i kwota przy miękkim podziale w DOCX",{skip},ctx=>{
+  const a = p(t("Klub ma obowiązek zwrócić 20 zł."));
+  const b = p(t("Klub ma")+"<w:br/>"+t("obowiązek zwrócić 20")+"<w:br/>"+t("zł."));
+  const same = check(ctx,"",[a,b],[],3);
+  assert.ok(same.coverage.skippedAfter.length);
+  assert.deepEqual(same.changes,[]);
+  const r = check(ctx,"",[a,b.replace("obowiązek","prawo").replace("20","40")],[],2);
+  assert.deepEqual(r.changes.map(c=>[c.id,c.after.line,c.after.endLine]),[["MODALNOSC",1,2],["KWOTA",2,3]]);
+});

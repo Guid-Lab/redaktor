@@ -209,6 +209,10 @@ Wynik przeliczenia trafia do możliwych parafraz. Dni robocze pozostają osobno.
 Przy sygnale `POCZATEK-TERMINU` porównaj zdarzenie i dokument. Skrypt rozróżnia
 np. „od doręczenia pisma” i „od doręczenia wezwania”. Obsługuje wybrane nazwy
 i jedno zwykłe złamanie wiersza w takim wyrażeniu.
+Audyt rozpoznaje też wybrane zwroty, daty i wartości rozdzielone między dwa
+wiersze prozy, np. „ma obowiązek”, „co najmniej”, „5 maja” i „20 zł netto”.
+W JSON pole `endLine` wskazuje drugi wiersz dopasowania. Typowe wypunktowania,
+granice akapitów i tabele wymagają osobnego sprawdzenia.
 Przy wykrytej zmianie wysyłki na odbiór i rozpoznanej parze osób pole `stages`
 pokazuje kierunek obu relacji. To wskazówka wymagająca sprawdzenia w zdaniu. Rozróżnia
 „nie wszystkie” i samo „nie”. Rozpoznaje m.in. „10 km” i „10 kilometrów” oraz

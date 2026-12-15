@@ -120,6 +120,7 @@ export function readMeaning(raw, location, entry, list, original = raw, next = "
   if (
     neg &&
     !entry &&
+    !/^nie (?:mniej|więcej|później|wcześniej) niż(?: |$)/u.test(lower.slice(neg[1].length)) &&
     !/^(?:żad\p{L}+|nikt|nigdy|nic|bez) /u.test(neg[1]) &&
     !/^(?:może|musi|wolno|należy|tylko|zawsze|wszyscy)$/u.test(neg[2])
   )
@@ -225,8 +226,7 @@ for (const words of [
 
 export function possibleParaphrase({ id, before, after }, keys) {
   if (!before || !after) return false;
-  const form = loc => id === "MODALNOSC" && /^(?:daje|dają)$/iu.test(loc.frag)
-    ? keys.get(loc) : clean(loc.frag.replace(/[\p{Zs}\t]/gu, " "));
+  const form = loc => clean(loc.frag.replace(/[\p{Zs}\t\n]/gu, " "));
   const a = form(before), b = form(after);
   if (id === "MIARA") {
     const old = duration(keys.get(before));

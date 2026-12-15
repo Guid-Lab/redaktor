@@ -55,7 +55,7 @@ const monthName = "we? +(?:styczniu|lutym|marcu|kwietniu|maju|czerwcu|lipcu|sier
 const quantifier = "każd(?:y|a|e|ego|emu|ej|ą|ym|ych|ymi)|wszyscy|wszystk(?:ie|ich|im|imi|o)|zawsze";
 const rules = {
   DATA: date,
-  TERMIN: monthName + "|niezwłocznie|bezzwłocznie|natychmiast|bez zbędnej zwłoki|w +dniu +dzisiejszym|temu|dziś|dzisiaj|jutro|pojutrze|wczoraj|przedwczoraj|poniedziałek|wtorek|środ[ęa]|czwartek|piątek|sobot[ęa]|niedziel[ęa]",
+  TERMIN: monthName + "|niezwłocznie|bezzwłocznie|natychmiast|bez +zbędnej +zwłoki|w +dniu +dzisiejszym|temu|dziś|dzisiaj|jutro|pojutrze|wczoraj|przedwczoraj|poniedziałek|wtorek|środ[ęa]|czwartek|piątek|sobot[ęa]|niedziel[ęa]",
   PRZEPIS: legal,
   GODZINA: String.raw`\d{1,2}:\d{2}(?::\d{2})?`,
   KWOTA: String.raw`${number} *(?:(?:${scale}) *)?(?:zł|pln|eur|euro|usd|[$€])(?: (?:netto|brutto))?`,
@@ -63,14 +63,45 @@ const rules = {
   MIARA: String.raw`${durationPattern}|${number} *(?:${units})|${dayWords}|kwadrans|dobę`,
   ROZLICZENIE: "netto|brutto",
   LICZBA: String.raw`${number}(?: (?:${scale}))?`,
-  GRANICA: "nie mniej niż|nie więcej niż|nie później niż|nie wcześniej niż|co najmniej|przynajmniej|co najwyżej|najpóźniej|najwcześniej|minimum|maksimum|maksymalnie|minimalnie|około|ok\\.|ponad|powyżej|poniżej|mniej niż|więcej niż|(?:mniejsz|większ)[aye] niż(?= [−+0-9-])|(?:od|do)(?= [−+\\d-])",
-  WARUNEK: "tylko wtedy,? gdy|gdy|kiedy(?= [^,.;!?]{2,100},)|nawet jeśli|w miarę możliwości|pod warunkiem(?:,? że)?|o ile|jeśli|jeżeli|chyba że|z wyjątkiem|w razie|w przypadku|wyłącznie|tylko|jedynie|oprócz|z wyłączeniem",
-  MODALNOSC: "pozwala(?:ją)?|umożliwia(?:ją)?|(?:daje|dają) +możliwość|prawdopodobnie|przypuszczalnie|być może|może|możesz|możecie|możemy|mogę|mogą|można|mógłby|mogłaby|mogliby|powinien|powinna|powinni|powinno|powinny|musi|musisz|musicie|musimy|muszę|muszą|należy|trzeba|wolno|(?:ma|mam|masz|mamy|macie|mają) (?:obowiązek|prawo|obowiązku|prawa)|jest zobowiązan[aye]|zobowiązuje się|dopuszcza się|wymaga się|zakazuje się",
+  GRANICA: "nie +mniej +niż|nie +więcej +niż|nie +później +niż|nie +wcześniej +niż|co +najmniej|przynajmniej|co +najwyżej|najpóźniej|najwcześniej|minimum|maksimum|maksymalnie|minimalnie|około|ok\\.|ponad|powyżej|poniżej|mniej +niż|więcej +niż|(?:mniejsz|większ)[aye] +niż(?= +[−+-]?[0-9])|(?:od|do)(?= +[−+-]?\\d)",
+  WARUNEK: "tylko +wtedy,? +gdy|gdy|kiedy(?= +[^,.;!?]{2,100},)|nawet +jeśli|w +miarę +możliwości|pod +warunkiem(?:,? +że)?|o +ile|jeśli|jeżeli|chyba +że|z +wyjątkiem|w +razie|w +przypadku|wyłącznie|tylko|jedynie|oprócz|z +wyłączeniem",
+  MODALNOSC: "pozwala(?:ją)?|umożliwia(?:ją)?|(?:daje|dają) +możliwość|prawdopodobnie|przypuszczalnie|być +może|może|możesz|możecie|możemy|mogę|mogą|można|mógłby|mogłaby|mogliby|powinien|powinna|powinni|powinno|powinny|musi|musisz|musicie|musimy|muszę|muszą|należy|trzeba|wolno|(?:ma|mam|masz|mamy|macie|mają) +(?:obowiązek|prawo|obowiązku|prawa)|jest +zobowiązan[aye]|zobowiązuje +się|dopuszcza +się|wymaga +się|zakazuje +się",
   NEGACJA: `nie +(?:${quantifier})|nie|nigdy|bez|brak|żaden|żadna|żadne|nikt|nic`,
   ZAKRES: "każdego dnia|codziennie|oba|obie|obaj|jeden z nich|jedna z nich|" + quantifier + "|większość|większości|mniejszość|mniejszości|co do zasady|niektórzy|niektóre|czasami|zwykle|zazwyczaj|część|dowolny|dowolna|dowolne",
 };
 const alternatives = Object.entries(rules).map(([id, pattern]) => '(?<' + id + '>' + pattern + ')');
 const pattern = new RegExp('(?<![\\p{L}\\p{N}_])(?:' + alternatives.join('|') + ')(?![\\p{L}\\p{N}_])', 'giu');
+const phrases = new Set(["DATA", "TERMIN", "GRANICA", "WARUNEK", "MODALNOSC", "KWOTA", "MIARA", "PROCENT"]);
+
+function continuation(lines, i) {
+  const first = lines[i], next = lines[i+1];
+  if (!next || /(?: {2}|\\)$/u.test(first)) return "";
+  for (const line of [first,next])
+    if (/[|\t]| {3}|^ *#/u.test(line) || startsListItem(line)) return "";
+  return next.slice(0,120);
+}
+
+// W jednym miejscu może się kończyć tylko jeden zwrot. Zachowaj położenie
+// obu części, lecz do analizy zdarzeń przekaż wyłącznie rozmiar pierwszej.
+function wrappedPhrase(line, next, consumed) {
+  if (!next) return;
+  const left = line.trimEnd();
+  const start = Math.max(consumed, left.length - 64);
+  const boundary = left.length - start;
+  const right = next.trimStart();
+  const joined = left.slice(start) + " " + right.replace(/\p{Zs}/gu, " ");
+  for (const m of joined.matchAll(pattern)) {
+    if (m.index >= boundary) break;
+    const size = m.index + m[0].length - boundary - 1;
+    if (size === -1 && m.groups.GRANICA && /^(?:od|do)$/iu.test(m[0]))
+      return { id: "GRANICA", at: start + m.index, key: keyOf("GRANICA",m[0]), end: 0 };
+    if (size <= 0) continue;
+    const id = Object.keys(m.groups).find(k => m.groups[k] !== undefined);
+    if (id !== "DATA" && /^\d/u.test(right)) return;
+    if (!phrases.has(id) || (start > consumed && m.index === 0)) return;
+    return { id, at: start + m.index, key: keyOf(id,m[0]), end: next.length - right.length + size };
+  }
+}
 
 function dateKey(value) {
   if (value.includes("-")) return value;
@@ -185,6 +216,7 @@ function extract(text, morph) {
   const prose = proseLines(code);
   const plain = protectQuotes(prose, true);
   const references = trackReferences(), circumstances = [];
+  let consumed = 0;
   for (const [i, line] of rows.entries()) {
     const found = [];
     function add(id, at, raw, key = raw) {
@@ -202,30 +234,34 @@ function extract(text, morph) {
     protectedParts(code[i], prose[i], /^ {0,3}>/.test(code[i]) ? "CYTAT" : "ADRES");
     protectedParts(prose[i], plain[i], "CYTAT");
     const normalized = plain[i].replace(/[\p{Zs}\t]/gu, " ");
-    const split = normalized.match(/(?<![\p{L}\p{N}_])(daje|dają) ?$/iu);
-    if (split && /^ {0,2}możliwość(?![\p{L}\p{N}_])/iu.test(plain[i+1] ?? "") &&
-        !startsListItem(normalized) && !/[|\t]|^ *#/u.test(plain[i]) && !/[|\t]/u.test(plain[i+1])) {
-      add("MODALNOSC",split.index,split[1],split[1].toLowerCase()+" możliwość");
-    }
+    const next = continuation(plain, i);
+    const wrapped = wrappedPhrase(normalized, next, consumed);
+    if (wrapped) found.push({ ...wrapped, raw: line.slice(wrapped.at, wrapped.end ? line.length : normalized.trimEnd().length) });
     for (const m of normalized.matchAll(pattern)) {
+      if (m.index < consumed || (wrapped && m.index >= wrapped.at)) continue;
       const id = Object.keys(m.groups).find(k => m.groups[k] !== undefined);
       const key = id === "MODALNOSC" && /^może$/iu.test(m[0]) &&
         /^ +uda +(?:się|mi się|nam się)(?!\p{L})/iu.test(normalized.slice(m.index + m[0].length))
         ? "być może" : keyOf(id, m[0]);
       add(id, m.index, line.slice(m.index, m.index + m[0].length), key);
     }
+    consumed = wrapped?.end ?? 0;
     relations(normalized, (id, at, raw, key) => add(id, at, line.slice(at, at + raw.length), key));
     found.sort((a, b) => a.at - b.at);
     recognizeTimes(normalized, found);
     const tokens = [];
     let previous = 0, column = 1;
-    for (const { id, at, raw, key } of found) {
+    for (const { id, at, raw, key, end } of found) {
       while (previous < at) {
         previous += line.codePointAt(previous) > 0xFFFF ? 2 : 1;
         column++;
       }
       const frag = raw.length > 100 ? [...raw.slice(0, 192)].slice(0, 96).join("") + "…" : raw;
       const location = { line: i + 1, column, frag };
+      if (end) {
+        location.endLine = i + 2;
+        location.frag += "\n" + rows[i+1].slice(0, end);
+      }
       const item = { id, key, location };
       if (id === "KWOTA") {
         // Krótkie oznaczenia w cennikach, np. „A kosztuje 80 zł, B 90 zł”.
@@ -235,7 +271,7 @@ function extract(text, morph) {
           const start = at - label[0].length;
           const part = line.slice(start, at);
           item.price = { label: label[1], location: {
-            line: i + 1, column: column - [...part].length, frag: part + frag,
+            ...location, column: column - [...part].length, frag: part + location.frag,
           } };
         }
       }
@@ -257,12 +293,7 @@ function extract(text, morph) {
       const frame = circumstance(raw,location,fields,lookup);
       if(frame) circumstances.push(frame);
       if (!entry && !raw.includes("\uFFFC")) decisionActor(raw,meaning,location);
-      const next = plain[i+1];
-      const softBreak = next && end === lineEnd &&
-        !/(?: {2}|\\)$/u.test(line) && !/[|\t]| {3}|^ *#/u.test(plain[i]) &&
-        !/[|\t]| {3}|^ *#/u.test(next) &&
-        !startsListItem(plain[i]) && !startsListItem(next);
-      readMeaning(raw, location, entry, meaning, line.slice(end - raw.length, end), softBreak ? next.slice(0, 120) : "");
+      readMeaning(raw, location, entry, meaning, line.slice(end - raw.length, end), end === lineEnd ? next : "");
     }, morph);
   }
   if (skipped.length) {

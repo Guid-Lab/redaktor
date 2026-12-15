@@ -32,6 +32,12 @@ sprawdź sygnały. Nie łącz wersji w opowieść o kolejnych zdarzeniach.
   Skan rozpoznaje wybrane nazwy po zdarzeniu i jedno złamanie wiersza w prozie.
   Sprawdź ręcznie zaimki, dłuższe opisy i terminy powtórzone w różnych punktach.
   Nie wyliczaj daty na podstawie samego sygnału.
+- Przy zmianie układu przeczytaj razem wiersze z `line` i `endLine`. Skan łączy
+  m.in. „ma prawo”, „w razie”, „nie później niż”, „bez zbędnej zwłoki”, wybrane
+  daty z nazwą miesiąca, kwoty i jednostki po jednym złamaniu wiersza w prozie.
+  Sprawdź ręcznie liczby rozdzielone między grupami cyfr, układ kolumn,
+  wypunktowania i zwroty na trzech wierszach. Sąsiednie etykiety mogą wyglądać
+  jak proza. Rozpoznanie zwrotu nie przesądza, kogo dotyczy obowiązek.
 - `coverage` wskazuje też fragmenty z wykrytym czasownikiem, których skrypt
   nie rozłożył na role. `unresolved` sygnalizuje brak pewnego dopasowania.
   Sprawdź te miejsca samodzielnie. Pusty raport nie potwierdza wierności.

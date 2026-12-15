@@ -1,0 +1,145 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { audit, reportAudit } from "./audit-pl.mjs";
+
+for (const [phrase, id, alternative] of [
+  ["ma obowiązek", "MODALNOSC", "musi"],
+  ["ma prawo", "MODALNOSC", "może"],
+  ["mają obowiązek", "MODALNOSC", "muszą"],
+  ["jest zobowiązana", "MODALNOSC", "musi"],
+  ["daJe możliwość", "MODALNOSC", "umożliwia"],
+  ["zobowiązuje się", "MODALNOSC"],
+  ["zakazuje się", "MODALNOSC"],
+  ["dopuszcza się", "MODALNOSC"],
+  ["wymaga się", "MODALNOSC"],
+  ["być może", "MODALNOSC"],
+  ["w razie", "WARUNEK", "w przypadku"],
+  ["o ile", "WARUNEK", "jeśli"],
+  ["z wyjątkiem", "WARUNEK", "oprócz"],
+  ["pod warunkiem że", "WARUNEK", "jeśli"],
+  ["chyba że", "WARUNEK"],
+  ["tylko wtedy, gdy", "WARUNEK"],
+  ["w miarę możliwości", "WARUNEK"],
+  ["co najmniej", "GRANICA", "minimum"],
+  ["co najwyżej", "GRANICA", "maksimum"],
+  ["nie więcej niż", "GRANICA", "maksymalnie"],
+  ["nie wcześniej niż", "GRANICA", "najwcześniej"],
+  ["nie później niż", "GRANICA", "najpóźniej"],
+  ["bez zbędnej zwłoki", "TERMIN", "niezwłocznie"],
+  ["w dniu dzisiejszym", "TERMIN", "dziś"],
+]) test("zachowanie zwrotu przy łamaniu wiersza " + phrase, () => {
+  const full = value => "📎 Zapis " + value + ".";
+  const words = phrase.split(" ");
+  for (let i=1; i<words.length; i++) {
+    const wrapped = words.slice(0,i).join(" ") + "\r\n  " + words.slice(i).join(" ");
+    const a = full(phrase), b = full(wrapped);
+    assert.deepEqual(audit(a,b).changes, []);
+    assert.deepEqual(audit(b,a).changes, []);
+    if (alternative) assert.deepEqual(audit(b,full(alternative)).changes, []);
+    const r = audit(b,"📎 Zapis.");
+    assert.deepEqual(r.changes.map(c=>c.id), [id]);
+    assert.deepEqual(r.changes[0].before, {line:1, column:9, endLine:2, frag:wrapped.replace("\r","")});
+    assert.ok(reportAudit(r).includes(phrase));
+  }
+});
+for (const sep of ["\n\n","  \n","\\\n","\n- ","\n> ","\n# ","\n12) ","\n\t","\n   ","\n| "])
+  test("granica bloków " + JSON.stringify(sep), () => {
+    const a = "Spółka ma" + sep + "obowiązek zapłaty.";
+    assert.ok(!audit(a,"Spółka.").changes.some(c=>c.id==="MODALNOSC"));
+  });
+for (const [a,b,id] of [
+  ["Czytelnik ma\nprawo wycofać zgodę.", "Czytelnik wycofał zgodę.", "MODALNOSC"],
+  ["Tu zakazuje\nsię postoju.", "Tu dopuszcza się postój.", "MODALNOSC"],
+  ["W\nrazie awarii zadzwoń.", "Zadzwoń.", "WARUNEK"],
+  ["Opłata wynosi nie\nmniej niż 4 zł.", "Opłata wynosi mniej niż 4 zł.", "GRANICA"],
+  ["Limit to co\nnajwyżej 5 dni.", "Limit to co najmniej 5 dni.", "GRANICA"],
+  ["Zwróć sprzęt bez zbędnej\nzwłoki.", "Zwróć sprzęt jutro.", "TERMIN"],
+  ["Kurier nie ma\nobowiązku wejść.", "Kurier ma obowiązek wejść.", "NEGACJA"],
+]) test("zmiana treści " + a.replace("\n"," "), () => {
+  assert.ok(audit(a,b).changes.some(c=>c.id===id));
+});
+test("drugie może pozostaje widoczne", () => {
+  const r = audit("Być\nmoże może zostać.", "Być może zostanie.");
+  assert.deepEqual(r.changes.map(c=>c.id), ["MODALNOSC"]);
+  assert.equal(r.changes[0].before.column, 6);
+});
+
+for (const [prefix,number,unit,other,id] of [
+  ["📌 Koszt to ", "125", "zł", "EUR", "KWOTA"],
+  ["Stawka wynosi ", "1 230,50", "PLN netto", "PLN brutto", "KWOTA"],
+  ["Wpłać ", "2 tys.", "zł", "euro", "KWOTA"],
+  ["Wartość ", "12 zł", "brutto", "netto", "KWOTA"],
+  ["Zostaw ", "5", "metrów", "centymetrów", "MIARA"],
+  ["Odczekaj ", "dwa", "dni", "tygodnie", "MIARA"],
+  ["Termin to ", "7 dni", "roboczych", "kalendarzowych", "MIARA"],
+  ["Zasilanie przez ", "12", "godzin", "minut", "MIARA"],
+  ["Rozmiar to ", "24", "GB", "MB", "MIARA"],
+  ["Wzrost o ", "7", "%", "‰", "PROCENT"],
+]) test("wartość z jednostką " + number + " " + unit, () => {
+  const full = prefix + number + " " + unit + ".";
+  const wrapped = prefix + number + "\n " + unit + ".";
+  assert.deepEqual(audit(full,wrapped).changes,[]);
+  const r = audit(wrapped,prefix + number + "\n " + other + ".");
+  assert.deepEqual(r.changes.map(c=>c.id),[id]);
+  assert.deepEqual(r.changes[0].before,{line:1,column:[...prefix].length+1,endLine:2,frag:number+"\n "+unit});
+});
+test("złamanie ceny w cenniku z dwiema etykietami", () => {
+  const a = "A kosztuje 20\nzł, B 30 zł.";
+  const b = "A kosztuje 30\nzł, B 20 zł.";
+  const r = audit(a,b);
+  assert.deepEqual(r.changes.map(c=>c.id),["CENA-POZYCJI","CENA-POZYCJI"]);
+  assert.equal(r.changes[0].before.frag,"A kosztuje 20\nzł");
+  assert.equal(r.changes[0].before.endLine,2);
+});
+for (const [left,right] of [
+  ["Liczba 5", "000 zł"], ["Kwota 9", "złoty"], ["Numer art. 5", "dni"],
+  ["Numer A125", "zł"], ["Nazwa 10", "GB_pl"], ["Tekst 5", "minuta2"],
+]) test("granica liczb " + left + " / " + right, () => {
+  const r = audit(left+"\n"+right, "Tekst.");
+  assert.ok(!r.changes.some(c=>c.before?.endLine));
+});
+test("nie mniej niż nie wyznacza podmiotu przeczenia",()=>{
+  const text = "Opłata wynosi nie mniej niż 4 zł.";
+  assert.deepEqual(audit(text,text.replace("Opłata ","Opłata\n")).changes,[]);
+});
+
+for (const text of [
+  "Kara wynosi nie mniej niż 50 zł.", "Odpowiedź nie później niż jutro.",
+  "Firma ma obowiązek naprawy.", "W razie awarii wydaj bilet.",
+  "Bez zbędnej zwłoki.", "W dniu dzisiejszym.",
+  "Sąd jest zobowiązany sprawdzić dane.", "Zadzwoń, chyba że jest późno.",
+]) test("dodatkowy odstęp w wyrażeniu " + text, () => {
+  assert.deepEqual(audit(text,text.replaceAll(" ","  ")).changes,[]);
+});
+for (const text of [
+  "Bilet kosztuje od 5 zł do 10 zł.", "Termin to od 2 do 4 dni.",
+  "Wystawa trwa od 1 maja do 1 czerwca.", "Ferie kończą się 18 lutego 2027.",
+]) test("złamania w zakresie lub dacie " + text, () => {
+  for (const {index} of text.matchAll(/ /gu)) {
+    const other = text.slice(0,index) + "\n" + text.slice(index+1);
+    assert.deepEqual(audit(text,other).changes,[],other);
+  }
+});
+test("zmiana dnia lub miesiąca przy podziale daty", () => {
+  const a = "Wyjazd 18\nlutego 2027.";
+  for (const b of ["Wyjazd 16 lutego 2027.", "Wyjazd 18 marca\n2027."]) {
+    const r = audit(a,b);
+    assert.deepEqual(r.changes.map(c=>c.id),["DATA"]);
+    assert.equal(r.changes[0].before.frag,"18\nlutego 2027");
+  }
+});
+test("zmiana granicy nie usuwa wartości", () => {
+  const r = audit("Limit od\n8 do 12 dni.","Limit do\n9 do 12 dni.");
+  assert.deepEqual(r.changes.map(c=>c.id),["GRANICA","LICZBA"]);
+});
+test("sam myślnik nie jest liczbą, znak przed liczbą należy do zapisu",()=>{
+  for (const mark of ["-","−","+"]) {
+    assert.ok(!audit("Od "+mark+" szkoły.", "Ze szkoły.").changes.some(c=>c.id==="GRANICA"));
+    const r = audit("Od\n"+mark+"4 stopni.", "Do "+mark+"4 stopni.");
+    assert.deepEqual(r.changes.map(c=>c.id),["GRANICA"]);
+  }
+});
+test("kolejne złamania w osobnych wyrażeniach i maska po kwocie",()=>{
+  const text="📚 Koszt 2 zł netto i 4 zł brutto. Zobacz `plik`.";
+  assert.deepEqual(audit(text,text.replaceAll("zł ","zł\n")).changes,[]);
+});
