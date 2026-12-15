@@ -29,6 +29,20 @@ export function compareParts(a, b) {
   return changes;
 }
 
+export function compareNoteReferences(a, b) {
+  const changes = [];
+  const sameText = a.text === b.text;
+  const describe = ref => ref
+    ? "ID " + ref.id + ", akapit " + ref.paragraph + ", po " + ref.offset + " znakach"
+    : null;
+  for (const part of new Set([...Object.keys(a.noteReferences), ...Object.keys(b.noteReferences)])) {
+    const x = a.noteReferences[part], y = b.noteReferences[part];
+    if (x?.id === y?.id && (!sameText || (x.paragraph === y.paragraph && x.offset === y.offset))) continue;
+    changes.push({part, line: 1, before: describe(x), after: describe(y)});
+  }
+  return changes;
+}
+
 const safe = (s) => visible(s).replace(/[\r\n\t]/gu, " ");
 export function notes(result) {
   const lines = [];
@@ -47,13 +61,12 @@ export function notes(result) {
   }
   if (result.parts) {
     lines.push(
-      "Zmienione części i cele łączy (" + result.parts.length + "). Pierwsza różnica w każdej części.",
+      "Zmienione części, odsyłacze i cele łączy (" + result.parts.length + "). Pierwsza różnica w każdej części.",
     );
     for (const x of result.parts) {
       lines.push(
         x.part +
-          " · wiersz " +
-          x.line +
+          (x.part.includes("Reference#") ? "" : " · wiersz " + x.line) +
           " · " +
           (x.before === null ? "brak" : "„" + safe(x.before) + "”") +
           " → " +

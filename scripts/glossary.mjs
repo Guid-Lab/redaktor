@@ -63,56 +63,93 @@ export function compileGlossary(rows) {
   }
   return { root, size: rows.length };
 }
-export function glossaryHits(lines, glossary) {
-  const hits = [];
-  for (const [i, line] of lines.entries()) {
-    if (!line.trim()) continue;
+const spaces = /[\p{Zs}\t\n]+/gu;
+const normalized = s => s.normalize("NFC").replace(spaces, " ");
+
+function prose(lines, i) {
+  const line = lines[i];
+  return line.trim() && !/[|"\t]| {3}/u.test(line)
+    && !/^\s*(?:#{1,6}\s|[-*+]\s|\d+[.)]\s|>)/u.test(line)
+    && !/^\s*(?:=+|-+)\s*$/u.test(lines[i + 1] ?? "");
+}
+
+// Przerwa techniczna (null) zatrzymuje szukanie nawet w środku długiego hasła.
+function* items(lines, original) {
+  let carry = false;
+  for (const [row, line] of lines.entries()) {
+    const plain = prose(lines, row);
+    if (row) yield carry && plain ? { key: " " } : null;
+    carry = plain && !/(?: {2}|\\)$/u.test(line);
     let column = 1;
-    const items = [];
     for (const { 0: word, index } of line.matchAll(tokens)) {
-      items.push({ key: key(word), index, column });
-      column += [...word].length;
+      const end = index + word.length;
+      const part = key(word);
+      if (part !== " " || (index && end !== line.length))
+        yield { key: part, row, index, end, column };
+      // Maska ma długość UTF-16 oryginału, lecz emoji zajmuje jedną kolumnę.
+      for (let i = index; i < end; i++)
+        if (!/[\uDC00-\uDFFF]/u.test(original[row][i])) column++;
     }
-    for (let start = 0; start < items.length; start++) {
-      let node = glossary.root,
-        best;
-      for (let j = start; j < items.length; j++) {
-        node = node.get(items[j].key);
-        if (!node) break;
-        if (node.entry) best = { entry: node.entry, last: j };
-      }
-      if (!best) continue;
-      const frag = line.slice(items[start].index, items[best.last + 1]?.index ?? line.length);
-      hits.push({
-        ...best.entry,
-        offset: items[start].index,
-        location: { line: i + 1, column: items[start].column, frag },
-      });
-      start = best.last;
+  }
+}
+
+export function displayFragment(location) {
+  return location.endLine ? location.frag.split("\n").map(line => line.trim()).join(" ") : location.frag;
+}
+
+export function glossaryHits(lines, glossary, original = lines) {
+  const hits = [];
+  const stream = items(lines, original);
+  const buffer = [];
+  // Przechowuj najwyżej bieżący prefiks słownika i jeden element wyprzedzenia.
+  function peek(i) {
+    if (i === buffer.length) buffer.push(stream.next().value);
+    return buffer[i];
+  }
+  while (peek(0) !== undefined) {
+    const start = buffer[0];
+    let node = glossary.root, best;
+    for (let j = 0; node.size; j++) {
+      const part = peek(j);
+      if (!part) break;
+      node = node.get(part.key);
+      if (!node) break;
+      if (node.entry) best = { entry: node.entry, last: part, length: j + 1 };
     }
+    if (!best) {
+      buffer.shift();
+      continue;
+    }
+    const { last } = best;
+    const frag = start.row === last.row
+      ? lines[start.row].slice(start.index, last.end)
+      : [lines[start.row].slice(start.index), ...lines.slice(start.row + 1, last.row),
+         lines[last.row].slice(0, last.end)].join("\n");
+    const location = { line: start.row + 1, column: start.column, frag };
+    if (last.row !== start.row) location.endLine = last.row + 1;
+    hits.push({ ...best.entry, offset: start.index, location });
+    buffer.splice(0, best.length);
   }
   return hits;
 }
 
-// Jeżeli układ wiersza został zachowany, wykryj także przestawienie nazw
-// między wartościami. Kolejność całych wierszy nie wyznacza dopasowania.
+function fullLine(lines, { location: { line, endLine = line } }) {
+  return lines.slice(line - 1, endLine).join("\n");
+}
+
+// Porównuj tylko jednoznaczne przypisania. Dwa hasła mogą dzielić
+// wiersz, w którym jedno się kończy, a drugie zaczyna.
 function contexts(lines, hits) {
-  const byLine = new Map(),
-    index = new Map();
-  for (const hit of hits) {
-    const n = hit.location.line;
-    byLine.set(n, byLine.has(n) ? null : hit);
-  }
-  for (const [n, hit] of byLine) {
-    if (!hit?.protect || hit.avoid) continue;
-    const line = lines[n - 1];
+  const index = new Map();
+  for (const [i, hit] of hits.entries()) {
+    if (!hit.protect || hit.avoid) continue;
+    const { line: first, endLine = first } = hit.location;
+    const prev = hits[i - 1]?.location;
+    if ((prev?.endLine ?? prev?.line) === first || hits[i + 1]?.location.line === endLine) continue;
+    const line = fullLine(lines, hit);
     if (line.length > 500 || line.includes("\uFFFC")) continue;
-    const context = [line.slice(0, hit.offset), line.slice(hit.offset + hit.location.frag.length)].map((x) =>
-      x
-        .normalize("NFC")
-        .replace(/[\p{Zs}\t]+/gu, " ")
-        .trim(),
-    );
+    const context = [line.slice(0, hit.offset), line.slice(hit.offset + hit.location.frag.length)]
+      .map(x => normalized(x).trim());
     if (!context.some((x) => /\d/u.test(x))) continue;
     const key = JSON.stringify(context);
     index.set(key, index.has(key) ? null : hit);
@@ -120,12 +157,12 @@ function contexts(lines, hits) {
   return index;
 }
 
-export function compareGlossary(left, right, glossary, changes) {
+export function compareGlossary(left, right, glossary, changes, originals = []) {
   const groups = new Map();
   const totals = [],
     bindings = [];
   for (const [i, lines] of [left, right].entries()) {
-    const hits = glossaryHits(lines, glossary);
+    const hits = glossaryHits(lines, glossary, originals[i]);
     totals.push(hits.length);
     bindings.push(contexts(lines, hits));
     for (const { term, location, avoid, protect } of hits) {
@@ -134,7 +171,7 @@ export function compareGlossary(left, right, glossary, changes) {
       const group = JSON.stringify([
         id,
         term,
-        avoid ? location.frag.normalize("NFC").replace(/[\p{Zs}\t]+/gu, " ") : "",
+        avoid ? normalized(location.frag) : "",
       ]);
       if (!groups.has(group)) groups.set(group, { id, term, positions: [[], []] });
       groups.get(group).positions[i].push(location);
@@ -153,7 +190,7 @@ export function compareGlossary(left, right, glossary, changes) {
   for (const [key, a] of bindings[0]) {
     const b = bindings[1].get(key);
     if (!a || !b || a.term === b.term) continue;
-    const excerpt = (lines, hit) => ({ ...hit.location, column: 1, frag: lines[hit.location.line - 1] });
+    const excerpt = (lines, hit) => ({ ...hit.location, column: 1, frag: fullLine(lines, hit) });
     changes.push({ id: "TERMIN-WARTOSC", before: excerpt(left, a), after: excerpt(right, b) });
   }
   return { terms: glossary.size, before: totals[0], after: totals[1] };

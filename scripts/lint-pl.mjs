@@ -6,7 +6,7 @@
 //         [--genre doc|ui|legal|science] [--mode redakcja|korekta|audyt] [--json]
 // Import: import { lint, GENRES } from "./lint-pl.mjs"; lint(text, genre, mode) zwraca
 // ten sam obiekt co --json.
-import { readGlossary, glossaryHits } from "./glossary.mjs";
+import { readGlossary, displayFragment, glossaryHits } from "./glossary.mjs";
 import { morphology, agreement } from "./morphology.mjs";
 import { register } from "./register.mjs";
 import { documentHits } from "./document.mjs";
@@ -70,7 +70,7 @@ const PAT = [
   [re('[“"]'), "CUDZYSLOW-ang", "TYPO"],
   [re("„"), "NIEDOMKNIETY-CUDZYSLOW", "SPRAWDŹ"],
   [re("  +"), "PODWOJNA-SPACJA", "TYPO"],
-  [word(`w oparciu o|na dzień dzisiejszy|na chwilę obecną|w chwili obecnej|z uwagi na fakt|pomimo faktu|celem(?= ${L}+nia)|posiada${L}*|dedykowan${L}+|adresować|zaadresować|dostarczać wartość|na koniec dnia|w kontekście|na poziomie`), "KALKA/wata", "STYL"],
+  [word(`w oparciu o|na dzień dzisiejszy|na chwilę obecną|w chwili obecnej|z uwagi na fakt|pomimo faktu|celem(?= ${L}+nia)|posiada(?!cz|ni|ń)${L}*|dedykowan${L}+(?! +pamięci${B1})|(?:za)?adresować(?! +(?:list(?:y|u|ów)?|kopert[ęya]?|przesyłk[ęia]|paczk[ęia])${B1})|dostarczać wartość|na koniec dnia|w kontekście|na poziomie`), "KALKA/wata", "STYL"],
   [word(`warto (zauważyć|podkreślić)|należy (zauważyć|podkreślić)|kluczow${L}+ (element|rol)${L}*|w dzisiejszym|w dobie|w erze|nie ulega wątpliwości|podsumowując|reasumując|w tym artykule`), "OTWARCIE/ZAMKNIECIE-AI", "STYL"],
   [word(`kompleksow${L}+|holistyczn${L}+|synergiczn${L}+|rewolucyjn${L}+|innowacyjn${L}+|wszechstronn${L}+|nowoczesn${L}+|przełomow${L}+`), "PRZYMIOTNIK-wata", "STYL"],
   [word(`rewolucjoniz${L}+|zmiana reguł gry|tajn${L}+ broń|supermoc${L}*|wynieść na wyższy poziom|wystrzelić w górę|głębokie zanurzenie|metryki próżności|na światowym poziomie|najnowocześniejsz${L}+`), "HYPE/marketing-slop", "STYL"],
@@ -115,7 +115,7 @@ export function lint(text, genre = "doc", mode = "redakcja", { index = false, mo
   const outsideCode = maskCode(original, (i, at, mark) => push(i, at, "NIEDOMKNIETY-KOD", "SPRAWDŹ", mark));
   const lines = proseLines(outsideCode);
   const plainLines = protectQuotes(lines);
-  const terms=glossary ? glossaryHits(protectQuotes(lines,true),glossary) : [];
+  const terms=glossary ? glossaryHits(protectQuotes(lines,true),glossary,original) : [];
   for(const {term,avoid,location} of terms) if(avoid)
     hits.push({...location,term,id:"ZAPIS-SLOWNIKA",cls:"SPRAWDŹ"});
   const morph = morfeusz === true ? morphology([text]) : morfeusz || null;
@@ -202,7 +202,7 @@ export function report(r) {
   for (const h of r.hits) {
     const detail = h.term ? " (hasło „"+visible(h.term)+"”)" : h.previousLine ? " (wcześniej w wierszu " + h.previousLine + (h.previousForm ? ", „" + visible(h.previousForm) + "”" : "") + ")" :
       h.scripts ? " (" + h.scripts.join(", ") + ", " + h.codePoint + ")" : "";
-    out.push(h.line + ":" + h.column + "  [" + h.cls + "] " + h.id + detail + ": „" + visible(h.frag) + "”");
+    out.push(h.line + ":" + h.column + "  [" + h.cls + "] " + h.id + detail + ": „" + visible(displayFragment(h)) + "”");
   }
   out.push("---");
   out.push(`metryki: "który" ${m.ktoryPer100.toFixed(1)}/100 (próg ${m.ktoryThreshold}), pogrubień ${m.bold}`);

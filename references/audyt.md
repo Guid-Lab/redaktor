@@ -238,6 +238,16 @@ Zgłoś trzy zmiany. Zamieniono przekazującego i odbiorcę, zniknął dzień pr
 i pojawił się dzień podpisania. Brak podstaw, by napisać, że przekazanie przeniesiono
 na wtorek. Analogicznie sprawdzaj przypisanie kwot do produktów i osób.
 
+### Warunek lub wyjątek w wyliczeniu
+
+Przeczytaj wprowadzenie z każdym punktem osobno. Jeśli w jednej wersji
+„oprócz świąt” stoi przy noclegu, a w drugiej przy posiłku, sprawdź, czy
+ograniczenie przeniesiono celowo. Ten sam numer może oznaczać inną usługę.
+`ZAKRES-WYLICZENIA` porównuje listy po dwukropku z 2–40 różnymi pozycjami
+w kolejnych wierszach, na jednym poziomie, z jednym rozpoznanym zastrzeżeniem.
+Wymaga zgodności treści punktów po oddzieleniu oznaczeń i zastrzeżenia.
+Zagnieżdżenia, powtórzenia i inne sformułowania sprawdź samodzielnie.
+
 ### Ten sam wyraz może mieć inny zakres
 
 - Porównaj „Nie wszystkie zgłoszenia rozpatrzono” ze zdaniem „Zgłoszeń nie

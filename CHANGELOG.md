@@ -2,6 +2,17 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.10.0] - 2026-12-16
+
+### Added
+- Sygnał `ZAKRES-WYLICZENIA` wskazuje możliwe przeniesienie warunku lub wyjątku między punktami albo ze wstępu do punktu.
+- Audyt DOCX z `--parts` porównuje kolejność odsyłaczy przypisów dolnych i końcowych, a przy niezmienionym tekście głównym również ich pozycje.
+- Audyt wybranych zdań z wtrąceniem lub formą bezosobową wskazuje dopisanego wykonawcę, zmianę decydenta i zamianę ról przy przekazaniu dokumentu.
+
+### Fixed
+- Skan i audyt rozpoznają terminy rozdzielone złamaniem wiersza w prozie. Raport JSON podaje ostatni wiersz dopasowania. Kolumny uwzględniają emoji w zamaskowanych cytatach.
+- Mniej fałszywych sugestii stylistycznych przy nazwach posiadaczy, dedykacjach i adresowaniu przesyłek.
+
 ## [1.9.3] - 2026-12-15
 
 ### Fixed

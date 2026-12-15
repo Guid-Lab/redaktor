@@ -123,3 +123,49 @@ test("końcówka przedmiotu nie usuwa dwóch znanych ról", () => {
   const b = "Portier przekazał kierownikowi czajnik.";
   assert.deepEqual(ids(a, b), ["ROLE"]);
 });
+
+for (const [a,b,id] of [
+  ["Organ, po zasięgnięciu opinii komisji, przekazał wnioskodawcy decyzję.",
+   "Wnioskodawca, po zasięgnięciu opinii komisji, przekazał organowi decyzję.", "ROLE"],
+  ["Marta, na wniosek Jana, przekazała Piotrowi mapę.",
+   "Piotr, na wniosek Jana, przekazał Marcie mapę.", "ROLE"],
+  ["Wysłano dyrektorowi pismo.", "Wysłano wnioskodawcy pismo.", "ODBIORCA"],
+  ["Komisja, po naradzie, zatwierdziła projekt.", "Dyrektor zatwierdził projekt.", "PODMIOT"],
+  ["Organ, na wniosek komisji, podpisał zgodę.", "Komisja podpisała zgodę.", "PODMIOT"],
+  ["Zatwierdzono wniosek.", "Wnioskodawca zatwierdził wniosek.", "PODMIOT"],
+  ["Podpisano protokół.", "Komisja, po naradzie, podpisała protokół.", "PODMIOT"],
+]) test("zmiana ról w obu kierunkach " + a, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.ok(ids(x,y).includes(id));
+  assert.deepEqual(ids(a,a), []);
+});
+for (const verb of ["Przekazano", "Wydano", "Wysłano"]) {
+  test("przemilczany wykonawca " + verb, () => {
+    const a = verb + " wnioskodawcy decyzję.";
+    const b = "Dyrektor " + verb.toLowerCase().slice(0,-2) + "ł wnioskodawcy decyzję.";
+    const r = audit(a,b,{events:true});
+    assert.deepEqual(r.changes.map(x=>x.id), ["NADAWCA"]);
+    const {before,after} = r.events.pairs[0];
+    assert.equal(before.from, null);
+    assert.equal(after.from, "Dyrektor");
+    assert.equal(before.to, "wnioskodawcy");
+    assert.equal(before.object, "decyzję");
+    assert.deepEqual(ids(b,a), ["NADAWCA"]);
+  });
+}
+for (const text of [
+  "Przekazano decyzję wnioskodawcy.", "Wysłano do dyrektora pismo.",
+  "Wydano wnioskodawcy i dyrektorowi decyzję.", "Wysłano kopię pisma komisji.",
+  "Przekazano komisji lub radzie opinię.", "Przekazano wnioskodawcy decyzję dyrektora.",
+]) test("nie zgaduj odbiorcy " + text, () => {
+  const r = audit(text,text,{events:true});
+  assert.equal(r.events.pairs.length,0);
+  assert.equal(r.coverage.skippedBefore.length,1);
+});
+test("zmiana wnioskującego nie odwraca kierunku przekazania", () => {
+  const a = "Organ, na wniosek komisji, wysłał dyrektorowi pismo.";
+  assert.deepEqual(ids(a, a.replace("komisji","rady")),["KONTEKST-ZDARZENIA"]);
+});
+test("inny dokument nie dowodzi dopisania wykonawcy", () => {
+  assert.deepEqual(ids("Podpisano protokół.","Dyrektor podpisał umowę."),[]);
+  assert.deepEqual(ids("Komisja, po naradzie, zatwierdziła projekt.","Komisja zatwierdziła projekt."),[]);
+});

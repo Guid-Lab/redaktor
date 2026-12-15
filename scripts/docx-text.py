@@ -130,6 +130,28 @@ def extras(archive, names, body, budget):
     return parts
 
 
+def note_references(body, parts):
+    counts = {"footnote": 0, "endnote": 0}
+    refs = {}
+    for number, p in enumerate(body.iter(W+"p"), 1):
+        offset = 0
+        for node in p.iter():
+            if node.tag == W+"t":
+                offset += len(node.text or "")
+            elif node.tag in SPECIAL:
+                offset += len(SPECIAL[node.tag])
+            elif node.tag in (W+"footnoteReference", W+"endnoteReference"):
+                kind = "footnote" if node.tag == W+"footnoteReference" else "endnote"
+                ident = node.get(W+"id", "")
+                if f"word/{kind}s.xml#{ident}" not in parts:
+                    raise ValueError("Odsyłacz nie ma odpowiadającego mu przypisu.")
+                if len(refs) >= 5000:
+                    raise ValueError("Za dużo odsyłaczy do przypisów.")
+                counts[kind] += 1
+                refs[f"{kind}Reference#{counts[kind]}"] = dict(id=ident, paragraph=number, offset=offset)
+    return refs
+
+
 def extract(path, mode):
     if path.stat().st_size > 64 * 1024 * 1024:
         raise ValueError("Plik przekracza 64 MiB.")
@@ -158,6 +180,7 @@ def extract(path, mode):
         result = render(body, names, tags, mode)
         if mode == "--parts":
             result["parts"] = extras(archive, names, body, budget)
+            result["noteReferences"] = note_references(body, result["parts"])
             result["source"]["partCount"] = len(result["parts"])
         return result
 

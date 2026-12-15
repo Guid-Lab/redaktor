@@ -159,6 +159,7 @@ dopełnienia](references/norma.md).
 Własne nazwy, formy odmiany i odradzane zapisy możesz wskazać w [pliku JSON](references/slownik.md).
 Przykład do skopiowania znajduje się w [slownik-przyklad.json](references/slownik-przyklad.json).
 Skrypt sygnalizuje też zmiany liczby wystąpień i wybrane zamiany nazw w wierszach cennika.
+W prozie rozpoznaje też nazwy rozdzielone zwykłym złamaniem wiersza.
 Słownik działa lokalnie i tylko po podaniu opcji.
 
 ~~~bash
@@ -243,6 +244,13 @@ Sprawdź kontekst także w tej grupie. Algorytm szuka podmiany podmiotu, zmiany
 spójnika, wyjątku, relacji czasowej i wskazanych odwołań do załączników,
 tabel, punktów, sekcji i rozdziałów. Sygnał odwołania wymaga sprawdzenia celu.
 
+### Zakres wyliczenia
+
+Jeśli w dwóch wersjach te same punkty występują w innej kolejności, sprawdź,
+czy zastrzeżenie nadal dotyczy tej samej pozycji. Sygnał `ZAKRES-WYLICZENIA`
+obejmuje też przeniesienie warunku z wprowadzenia do jednego punktu.
+Numerację i odesłania sprawdź osobno.
+
 ### Kto komu co przekazuje
 
 W krótkich zdaniach skrypt łączy czynność z wykonawcą, odbiorcą, przedmiotem,
@@ -272,6 +280,9 @@ Liczby `contextBefore` i `contextAfter` dotyczą dodatkowych relacji w krótkich
 **Granice analizy.** Skrypt rozpoznaje wybrane polskie czasowniki przekazania
 i płatności, wybrane formy bezosobowe, wykonawcę z nazwą jedno- lub dwuwyrazową
 i maksymalnie dwóch odbiorców połączonych „i” lub „oraz”.
+W zdaniu „Wydano wnioskodawcy decyzję” zna adresata, a pole `from` pozostawia
+puste. Dopisanie wykonawcy może dać sygnał `NADAWCA`. Przy podpisaniu lub
+zatwierdzeniu dokumentu sprawdź też `PODMIOT` i przeczytaj wtrącenia.
 W prostych zdaniach biernych, np. „Plan został przekazany Ewie przez Jana”,
 wskazuje wykonawcę po „przez”. Łączy wybrane formy czynne i bierne na podstawie
 czasownika, przedmiotu i odmiany nazw. Przy odbiorze pole `from` opisuje odbierającego. Przy zaimku na początku dopełnienia zwraca
@@ -349,7 +360,9 @@ node scripts/audit-pl.mjs --revisions tekst.docx --json
 ```
 
 DOCX wymaga Pythona 3. Domyślnie odczytywany jest tekst główny i proste tabele.
-Opcja `--parts` porównuje także tekst w dodatkowych częściach i cele hiperłączy.
+Opcja `--parts` porównuje także tekst w dodatkowych częściach, cele hiperłączy
+oraz kolejność odsyłaczy przypisów dolnych i końcowych. Przy identycznym
+tekście głównym sprawdza również położenie tych odsyłaczy.
 Opcja `--revisions` czyta jeden plik z prostymi wstawieniami i skreśleniami.
 Raport `--html` zawiera cytaty, także usunięte fragmenty. Działa offline.
 W trybie `--strict` różnica w dodatkach daje kod 2. Jeśli nie ma sygnałów

@@ -2,16 +2,16 @@
 import { realpathSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { evidence, evidenceNotes, unchangedLines } from "./evidence.mjs";
-import { readGlossary, compareGlossary } from "./glossary.mjs";
+import { readGlossary, displayFragment, compareGlossary } from "./glossary.mjs";
 import { durationPattern, adjectiveKey } from "./duration.mjs";
 import { compareRelations } from "./relations.mjs";
-import { compareParts, notes, htmlReport } from "./review-doc.mjs";
+import { compareNoteReferences, compareParts, notes, htmlReport } from "./review-doc.mjs";
 import { compareTables } from "./tables.mjs";
 import { morphology } from "./morphology.mjs";
 import { readDocument, sourceNotes } from "./lint-pl.mjs";
 import { maskCode, proseLines, protectQuotes, sentencesOf } from "./prose.mjs";
 import { readEvents, alignEvents, changedFields, describeEvent, alignHints } from "./events.mjs";
-import { readMeaning, compareMeaning, possibleParaphrase } from "./meaning.mjs";
+import { compareListScopes, readMeaning, compareMeaning, possibleParaphrase } from "./meaning.mjs";
 import { register, introduced } from "./register.mjs";
 import { circumstance, compareCircumstances } from "./syntax.mjs";
 import { lookup, trackReferences, compareReferences, decisionActor } from "./people.mjs";
@@ -249,7 +249,7 @@ function extract(text, morph) {
       readMeaning(raw, location, entry, meaning);
     }, morph);
   }
-  return { lines:plain, items, extra, events, skipped, meaning, circumstances, references:references.records, registry:register(plain,rows) };
+  return { rows, lines:plain, items, extra, events, skipped, meaning, circumstances, references:references.records, registry:register(plain,rows) };
 }
 
 // Pozycje są ułożone od końca. Każdą zużytą pozycję zdejmujemy tylko raz,
@@ -409,6 +409,7 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
     ? unchangedLines(before, after, first.lines.length) : null;
   compareItems(first.items.filter(x => !bound.has(x)), second.items.filter(x => !bound.has(x)), changes, keys, stable);
   compareMeaning(first.meaning, second.meaning, changes);
+  compareListScopes(first.lines, second.lines, changes);
   const equivalents=compareCircumstances(first.circumstances,second.circumstances,changes);
   const {uncertain,hints:referenceHints,redundant}=compareReferences(first.references,second.references,changes);
   const stages = compareRelations(first.lines,second.lines,morph,changes,uncertain);
@@ -428,7 +429,7 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
        c.before.frag.includes(matches[0].before.raw) && c.after.frag.includes(matches[0].after.raw))
       redundant.add(c);
   }
-  const terminology=glossary && compareGlossary(first.lines,second.lines,glossary,changes);
+  const terminology=glossary && compareGlossary(first.lines,second.lines,glossary,changes,[first.rows,second.rows]);
   const added= introduced(first.registry,second.registry);
   for(const item of added) changes.push({id:item.id,before:null,after:item.location,related:item.first});
   changes.sort((a, b) => {
@@ -486,9 +487,10 @@ const prompts = {
   "KONFLIKT-SKROTU":"Czy skrót ma oznaczać dwie różne nazwy?",
   "BRAK-CELU":"Sprawdź odwołanie poza dokumentem i w nagłówkach o innym formacie.",
   "POWTORZONY-CEL":"Sprawdź, czy numeracja nie rozpoczyna się od nowa w kolejnej części.",
+  "ZAKRES-WYLICZENIA": "Czy warunek lub wyjątek dotyczy całej listy czy tego samego punktu co wcześniej?",
   "ZAKRES-WARUNKU": "Czy warunek obejmuje te same czynności, również po połączeniu zdań?",
   "POCZATEK-TERMINU": "Od jakiego zdarzenia liczy się termin?",
-  PODMIOT: "Kto ma uprawnienie lub obowiązek w każdej wersji?",
+  PODMIOT: "Kto wykonuje czynność lub ma do niej prawo? Czy oryginał wskazuje tę osobę?",
   SPOJNIK: "Czy trzeba spełnić warunki łącznie, czy wystarczy jeden?",
   WYJATEK: "Kogo lub co wyłączono z reguły?",
   ODWOLANIE: "Sprawdź, czy odwołanie nadal prowadzi do właściwej części dokumentu.",
@@ -515,12 +517,12 @@ const prompts = {
 };
 
 export function reportAudit({ evidence: blocks, revisions, parts, glossary, stages = [], changes, checked, unresolved, paraphrases = [], coverage, sources, tables, sentencePositions, uncertain = [], morphology: info }) {
-  const describe = x => x ? x.line + ":" + x.column + " „" + visible(x.frag) + "”" : "brak";
+  const describe = x => x ? x.line + ":" + x.column + " „" + visible(displayFragment(x)) + "”" : "brak";
   const skipped = [...(coverage?.skippedBefore ?? []).map(x => "Przed " + describe(x)),
     ...(coverage?.skippedAfter ?? []).map(x => "Po " + describe(x))];
   const pending = (tables?.review.length??0) + uncertain.length + skipped.length + (unresolved?.before ?? 0) + (unresolved?.after ?? 0);
   return [
-    "Sygnały ryzyka: " + changes.length + ". Możliwe parafrazy: " + paraphrases.length + ". Nieporównane fragmenty: " + pending + "." + (revisions ? " Rewizje tekstu: " + revisions.length + "." : "") + (parts ? " Zmiany w dodatkach i łączach: " + parts.length + "." : ""),
+    "Sygnały ryzyka: " + changes.length + ". Możliwe parafrazy: " + paraphrases.length + ". Nieporównane fragmenty: " + pending + "." + (revisions ? " Rewizje tekstu: " + revisions.length + "." : "") + (parts ? " Zmiany w dodatkach, odsyłaczach i łączach: " + parts.length + "." : ""),
     "Znaczniki przed i po: " + checked.before + " / " + checked.after + ". Relacje kontekstowe: " + (coverage?.contextBefore ?? 0) + " / " + (coverage?.contextAfter ?? 0) + ". Pary czynności: " + (coverage?.paired ?? 0) + ".",
     ...sourceNotes(sources?.before).map(n=>"Przed. "+n),...sourceNotes(sources?.after).map(n=>"Po. "+n),
     ...notes({revisions,parts}),
@@ -555,7 +557,7 @@ export function reportAudit({ evidence: blocks, revisions, parts, glossary, stag
 
 function main(args) {
   if (args.includes("--help") || args.includes("-h")) {
-    console.log("Użycie: node scripts/audit-pl.mjs oryginał.md wynik.md [--json] [--events] [--strict] [--morfeusz]\nPliki DOCX wymagają Pythona 3. Domyślnie analizowany jest tekst główny.\n--revisions jeden.docx porównuje pierwotny i końcowy tekst przy prostych rewizjach.\n--parts przed.docx po.docx dodatkowo porównuje nagłówki, stopki, przypisy, komentarze i cele łączy.\n--html wypisuje raport HTML zamiast tekstu. Nie łącz z --events ani --json.\n--glossary plik.json sprawdza wskazane terminy i niepożądane formy.\n--morfeusz włącza lokalną analizę odmiany przez Python 3 z morfeusz2.\n--evidence dołącza bloki zmienionych wierszy tekstu głównego z obu wersji.\n--events dołącza rozpoznane czynności do JSON.\n--strict zwraca 2 przy sygnałach ryzyka lub 3 przy niepełnym porównaniu lub uwagach o zakresie DOCX. Pliki pozostają bez zmian.");
+    console.log("Użycie: node scripts/audit-pl.mjs oryginał.md wynik.md [--json] [--events] [--strict] [--morfeusz]\nPliki DOCX wymagają Pythona 3. Domyślnie analizowany jest tekst główny.\n--revisions jeden.docx porównuje pierwotny i końcowy tekst przy prostych rewizjach.\n--parts przed.docx po.docx dodatkowo porównuje nagłówki, stopki, przypisy i ich odsyłacze, komentarze i cele łączy.\n--html wypisuje raport HTML zamiast tekstu. Nie łącz z --events ani --json.\n--glossary plik.json sprawdza wskazane terminy i niepożądane formy.\n--morfeusz włącza lokalną analizę odmiany przez Python 3 z morfeusz2.\n--evidence dołącza bloki zmienionych wierszy tekstu głównego z obu wersji.\n--events dołącza rozpoznane czynności do JSON.\n--strict zwraca 2 przy sygnałach ryzyka lub 3 przy niepełnym porównaniu lub uwagach o zakresie DOCX. Pliki pozostają bez zmian.");
     return;
   }
   const glossaryAt=args.indexOf("--glossary");
@@ -581,7 +583,7 @@ function main(args) {
   if(docs.some(d=>d.source)) result.sources={before:docs[0].source??null,after:docs[1].source??null};
   if (args.includes("--evidence")) result.evidence = evidence(...texts);
   if (revisions) result.revisions = pair.edits;
-  if (parts) result.parts = compareParts(docs[0].parts,docs[1].parts);
+  if (parts) result.parts = [...compareParts(docs[0].parts,docs[1].parts), ...compareNoteReferences(...docs)];
   if (html) console.log(htmlReport(reportAudit(result)));
   else console.log(events || args.includes("--json") ? JSON.stringify(result) : reportAudit(result));
   if (args.includes("--strict")) {

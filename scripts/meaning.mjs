@@ -133,7 +133,7 @@ export function compareMeaning(before, after, changes) {
   pair((x) => JSON.stringify([x.id, x.context]));
   // Nie alarmuj po przeniesieniu odwołania razem z opisem lub redakcji otoczenia.
   pair((x) => JSON.stringify([x.id, x.value]), true);
-  pair((x) => (["POCZATEK-TERMINU", "WYJATEK", "PODMIOT", "KIERUNEK", "ODWOLANIE", "TRESC-WARUNKU"].includes(x.id) ? x.id : x));
+  pair((x) => (x.value !== null && ["POCZATEK-TERMINU", "WYJATEK", "PODMIOT", "KIERUNEK", "ODWOLANIE", "TRESC-WARUNKU"].includes(x.id) ? x.id : x));
   for (const [side, items] of [
     ["before", left],
     ["after", right],
@@ -173,4 +173,62 @@ export function possibleParaphrase({ id, before, after }, keys) {
   }
   if (id === "TRESC-WARUNKU") return logic(a) === logic(b);
   return ["MODALNOSC", "WARUNEK", "GRANICA", "TERMIN"].includes(id) && classes.has(a) && classes.get(a) === classes.get(b);
+}
+
+// W krótkich, płaskich wyliczeniach porównuj treść punktu, nie jego numer.
+// Powtarzające się ograniczenia i różne zestawy pozycji nie wyznaczają pary.
+const bullet = /^( {0,3})(?:[-*+]|\d{1,4}[.)]|\p{L}\)) +(.+)$/u;
+const restriction = /(?:^|,? +)(jeśli|jeżeli|gdy|o ile|z wyjątkiem|z wyłączeniem|oprócz) +([^,;:]+)$/iu;
+const introductory = /^(jeśli|jeżeli|gdy|o ile|z wyjątkiem|z wyłączeniem|oprócz) +([^,;:]+), +(.+)$/iu;
+
+function listScopes(lines) {
+  const scopes = new Map();
+  const plain = s => clean(s.normalize("NFC").replace(/\p{Zs}/gu, " ")).replace(/[.,;:]+$/u, "");
+  for (let i = 0; i < lines.length; i++) {
+    const header = lines[i];
+    if (header.length > 300 || !header.trimEnd().endsWith(":") || /[|\t\uFFFC]/u.test(header)) continue;
+    const items = [];
+    let indent, scope;
+    const lead = plain(header).match(introductory);
+    if (lead) scope = { clause: [lead[1],lead[2]], target: null, row: i };
+    let valid = true;
+    for (let j = i + 1; j < lines.length; j++) {
+      const row = lines[j];
+      const m = row.match(bullet);
+      if (!m) break;
+      indent ??= m[1];
+      if (items.length >= 40 || m[1] !== indent || row.length > 300 || /[|\t\uFFFC]/u.test(row)) {
+        valid = false;
+        break;
+      }
+      let value = plain(m[2]);
+      const tail = value.match(restriction);
+      if (tail) {
+        if (scope || !tail.index) {
+          valid = false;
+          break;
+        }
+        value = value.slice(0,tail.index).trim();
+        scope = { clause: [tail[1],tail[2]], target: value, row: j };
+      }
+      items.push(value);
+    }
+    if (!valid || !scope || items.length < 2 || new Set(items).size !== items.length) continue;
+    const key = JSON.stringify([lead?.[3] ?? plain(header),items.sort(),scope.clause]);
+    const line = lines[scope.row];
+    const location = { line: scope.row + 1, column: line.search(/\S/u) + 1, frag: line.trim() };
+    scopes.set(key, scopes.has(key) ? null : { target: scope.target, location });
+  }
+  return scopes;
+}
+
+export function compareListScopes(left, right, changes) {
+  const a = listScopes(left);
+  if (!a.size) return;
+  const b = listScopes(right);
+  for (const [key,x] of a) {
+    const y = b.get(key);
+    if (x && y && x.target !== y.target)
+      changes.push({id:"ZAKRES-WYLICZENIA", before:x.location, after:y.location});
+  }
 }

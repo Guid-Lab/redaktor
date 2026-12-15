@@ -72,3 +72,20 @@ test("tekst bez trafień daje 0 hits", () => {
   assert.equal(r.hits.length, 0);
   assert.deepEqual(r.byClass, {});
 });
+
+for (const text of [
+  "Każdy posiadacz biletu może wejść.", "Dane posiadaczki karty są widoczne.",
+  "Zasady posiadania karty ustala klub.", "Stan posiadania nie zmienił się.",
+  "Utwór dedykowany pamięci kompozytorki zabrzmiał w finale.",
+  "Wiersze dedykowane\u00a0pamięci przyjaciół.", "Jak adresować koperty?",
+  "Proszę zaadresować list.", "Jak adresować przesyłkę?",
+]) test("dosłowne znaczenie lub rzeczownik " + text, () => {
+  assert.deepEqual(frags(lint(text),"KALKA/wata"),[]);
+});
+for (const text of [
+  "Posiadamy trzy pakiety.", "Posiadali nowe telefony.", "Posiadając kartę, odbierzesz bilet.",
+  "Trzeba adresować problem.", "Chcemy zaadresować potrzeby grupy.", "To dedykowany kanał.",
+]) test("zachowana sugestia stylistyczna " + text, () => {
+  assert.equal(ids(lint(text),"KALKA/wata")[0].cls,"STYL");
+  assert.deepEqual(frags(lint(text,"doc","korekta"),"KALKA/wata"),[]);
+});

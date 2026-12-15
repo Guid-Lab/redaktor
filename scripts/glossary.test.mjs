@@ -111,3 +111,50 @@ test("bez przypisania wartości przy niejednoznacznym kontekście", () => {
   const a = "Panel Pro kosztuje 10 zł.\nKarta Serwisowa kosztuje 10 zł.";
   assert.deepEqual(changes(a, a.split("\n").reverse().join("\n")), []);
 });
+
+for (const gap of ["\n", " \n ", "\u00a0\n", "\r\n  "]) {
+  test("złamanie nazwy bez zmiany liczby " + JSON.stringify(gap), () => {
+    const s = "Wybierz Panel" + gap + "Pro.";
+    assert.equal(scan(s).glossary.matches, 1);
+    assert.deepEqual(changes("Wybierz Panel Pro.", s).filter(c => c.term), []);
+  });
+  test("ten sam odradzany zapis " + JSON.stringify(gap), () => {
+    const s = "To karta" + gap + "naprawy.";
+    assert.equal(list(s).length, 1);
+    assert.deepEqual(changes(s, "To karta naprawy.").filter(c => c.term), []);
+    assert.deepEqual(changes("To karta serwisowa.", s).find(c => c.term).counts, [0, 1]);
+  });
+}
+for (const s of [
+  "karta\n\nnaprawy", "karta\n \nnaprawy", "# karta\nnaprawy", "- karta\nnaprawy",
+  "| karta\nnaprawy |", "A\tkarta\nnaprawy", "A   karta\nnaprawy", "karta  \nnaprawy",
+  "karta\n> naprawy", "karta\n\u0060naprawy\u0060", "„karta\nnaprawy”",
+  '"karta\nnaprawy"', "«karta\nnaprawy»", "https://a.pl/karta\nnaprawy", "karta\nnaprawy@a.pl",
+  "karta\nnaprawy123", "karta\nnaprawy\n===", "karta\nnaprawy | cena",
+]) test("granica " + JSON.stringify(s), () => {
+  assert.deepEqual(list(s), []);
+  assert.deepEqual(changes("tekst", s).filter(c => c.term), []);
+});
+test("najdłuższe hasło z kilku wierszy przesłania krótsze", () => {
+  const g = compileGlossary([{term:"plan", avoid:["plan obsługi", "plan obsługi klienta"]}]);
+  const r = lint("plan\nobsługi\nklienta i plan", "doc", "audyt", {glossary:g});
+  assert.equal(r.glossary.matches, 2);
+  assert.equal(r.hits.find(h => h.term).frag, "plan\nobsługi\nklienta");
+  assert.deepEqual(list("zaloguj\nsię"), []);
+  assert.equal(list("zaloguj\ndo")[0].frag, "zaloguj\ndo");
+});
+test("współrzędne po zamaskowanym emoji w obu raportach", () => {
+  const s = "„😀” karta\n naprawy i PanelPro";
+  const [a,b] = list(s);
+  assert.deepEqual([a.line,a.column,a.endLine,a.frag,b.line,b.column], [1,5,2,"karta\n naprawy",2,12]);
+  const result = audit("tekst",s,{glossary});
+  assert.deepEqual(result.changes.find(c=>c.term).after,{line:1,column:5,endLine:2,frag:a.frag});
+  for (const text of [report(scan(s)),reportAudit(result)])
+    assert.match(text,/1:5.*karta naprawy/u);
+});
+test("przestawione nazwy w cenniku mimo złamania, bez powielania", () => {
+  const a = "Panel\nPro 12 zł\nKarta Serwisowa 18 zł";
+  const b = "Karta Serwisowa 12 zł\nPanel\nPro 18 zł";
+  assert.equal(changes(a,b).filter(c=>c.id==="TERMIN-WARTOSC").length,2);
+  assert.deepEqual(changes(a,a.replace("Panel\nPro","Panel Pro")).filter(c=>c.id==="TERMIN-WARTOSC"),[]);
+});

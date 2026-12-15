@@ -174,3 +174,31 @@ for (const [a, b, c, expected] of [
     ])
       assert.ok(ids(audit(x, y)).includes(expected), JSON.stringify(audit(x, y)));
   });
+
+for (const clause of [", jeśli trwa nabór", ", gdy pada deszcz", " z wyjątkiem niedziel", " oprócz świąt"]) {
+  const a = "Zapewniamy:\n1. nocleg,\n2. posiłek" + clause + ".";
+  const move = "Zapewniamy:\n1. posiłek,\n2. nocleg" + clause + ".";
+  const stable = "Zapewniamy:\na) posiłek" + clause + ",\nb) nocleg.";
+  test("zakres przy tej samej numeracji" + clause, () => {
+    const risk = audit(a,move).changes.find(c=>c.id==="ZAKRES-WYLICZENIA");
+    assert.equal(risk?.before.line,3);
+    assert.match(risk.before.frag,/posiłek/u);
+    assert.match(risk.after.frag,/nocleg/u);
+  });
+  test("ten sam zakres po zmianie kolejności i oznaczeń" + clause, () => {
+    assert.ok(!audit(a,stable).changes.some(c=>c.id==="ZAKRES-WYLICZENIA"));
+  });
+}
+test("warunek ze wstępu przeniesiony do pozycji", () => {
+  const a = "Jeśli trwa nabór, zapewniamy:\n- nocleg,\n- posiłek.";
+  const b = "Zapewniamy:\n- nocleg,\n- posiłek, jeśli trwa nabór.";
+  for (const [x,y] of [[a,b],[b,a]]) {
+    const c = audit(x,y).changes.find(c=>c.id==="ZAKRES-WYLICZENIA");
+    assert.deepEqual([c?.before.line,c?.after.line], x===a?[1,3]:[3,1]);
+  }
+});
+test("bez przypisania powtarzanych wyjątków, cytatów i kodu", () => {
+  const a = "Oferta:\n1) nocleg oprócz świąt,\n2) posiłek oprócz świąt.";
+  for (const s of [a, "„"+a+"”", "\u0060\u0060\u0060\n"+a+"\n\u0060\u0060\u0060"])
+    assert.ok(!audit(s,s.replace("nocleg","transport")).changes.some(c=>c.id==="ZAKRES-WYLICZENIA"));
+});

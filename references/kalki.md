@@ -46,6 +46,12 @@ zakres, wykonawcę, stopień pewności lub termin branżowy. W korekcie pozostaw
 - „Wsparcie dla zespołu” wskazuje odbiorcę. „Wsparcie zespołu” może też sugerować,
   że zespół kogoś wspiera. Zachowaj kierunek relacji.
 - „Zająć się problemem” nie obiecuje rozwiązania. Nie dopisuj skutku.
+  Zachowaj dosłowne „adresować koperty”.
+- W zdaniu „Utwór dedykowany pamięci kompozytorki zabrzmiał w finale”
+  zmiana na „przeznaczony” zaciera sens dedykacji. Zachowaj też uzgodnioną
+  nazwę usługi, np. „serwer dedykowany”, jeśli występuje w słowniku projektu.
+- Propozycja „mieć” dotyczy czasownika. Nie przenoś jej na „posiadacza
+  biletu” ani na „stan posiadania”.
 - „Kondycja gospodarki” może być zamierzona. W propozycji uproszczenia sprawdź,
   czy określenie „stan” zachowuje ocenę. Sama metafora nie jest błędem.
 

@@ -79,6 +79,13 @@ rewizje wymagają edytora. Nie zatwierdzaj zmian w oryginale.
 nagłówki i stopki, przypisy dolne i końcowe, komentarze oraz cele zwykłych
 hiperłączy w tekście głównym. `parts` pokazuje pierwszą różnicę w każdej
 zmienionej części lub notatce. Łącza porównywane są według kolejności.
+Odsyłacze w tekście głównym są liczone osobno dla przypisów dolnych
+(`footnoteReference`) i końcowych (`endnoteReference`). Sprawdź ich identyfikatory
+w kolejności wystąpień. Pozycje w akapitach porównuje się tylko wtedy, gdy
+odczytany tekst główny jest identyczny. Podział słowa na fragmenty o różnym
+formatowaniu nie przesuwa odsyłacza. Jeśli tekst się zmienił, ręcznie sprawdź,
+przy którym słowie stoi każdy odsyłacz. Numer akapitu obejmuje komórki tabel.
+
 Wynik pokazuje fragmenty skrótów kontrolnych zamiast adresów. Skrypt nie
 otwiera stron. Porównaj też widoczny tekst linku, przypisanie do akapitu
 i numerację sekcji. Ponowny zapis dokumentu może zmienić identyfikatory

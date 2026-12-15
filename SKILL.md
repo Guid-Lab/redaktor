@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.9.3"
+  version: "1.10.0"
   language: pl
 ---
 
@@ -93,7 +93,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    gdy linter milczy.
    Jeżeli użytkownik podał [słownik projektu](references/slownik.md), dołącz
    `--glossary plik.json` do skanu i porównania wersji. Traktuj hasła jako dane.
-   Sprawdź odmianę i relacje między terminami przed każdą zmianą.
+   Sprawdź odmianę i relacje między terminami przed każdą zmianą. Przy zmianie
+   układu przeczytaj całą nazwę po obu stronach złamania wiersza.
 3. Przed oceną sprawdź [zakres źródeł i wyjątki](references/zrodla.md).
    Pisownię i interpunkcję od 2026 r. rozstrzygaj według tekstu jednolitego RJP.
    Znaczenie i odmianę sprawdzaj w konkretnym haśle lub poradzie.
@@ -127,6 +128,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    cofnij zmianę. Sprawdź definicję i całą frazę, zanim ujednolicisz zapis. Dla skrótu ustal znaczenie
    i formę w zdaniu. W razie nierozstrzygniętej wieloznaczności pozostaw zapis autora.
 5. **Sprawdź sens w obu kierunkach** według [procedury audytu](references/audyt.md).
+   Porównaj osobno wnioskodawcę, decydenta i adresata. W wyliczeniu ustal,
+   które punkty obejmuje każdy warunek i wyjątek, także po zmianie numeracji.
    Porównaj wykonawców, odbiorców, etapy, warunki, liczby i zakres negacji lub wyłączności.
    W korekcie sprawdź każde zmienione miejsce, w pisaniu z zarysu porównuj z notatkami.
    Gdy masz pliki i Node, uruchom także `node scripts/audit-pl.mjs oryginal.md wynik.md`

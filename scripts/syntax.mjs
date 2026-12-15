@@ -237,7 +237,7 @@ const opening =
 const clause =
   /^(?:gdy|kiedy|zanim|ponieważ|chociaż|choć|jak tylko|po tym jak|dopiero gdy|mimo że|skoro|jeśli|jeżeli) +[^,;:]{3,110}, +/iu;
 const aside =
-  /, +(?:któr[ayez]\p{L}*|po|mimo|jak|choć|ponieważ|zanim|gdy|zgodnie z|kiedy|zamiast|wracając|korzystając|mając|zakończywszy|obecnie|zajmując\p{L}*) +[^,;:]{2,100}, +/iu;
+  /, +(?:któr[ayez]\p{L}*|na wniosek|po|mimo|jak|choć|ponieważ|zanim|gdy|zgodnie z|kiedy|zamiast|wracając|korzystając|mając|zakończywszy|obecnie|zajmując\p{L}*) +[^,;:]{2,100}, +/iu;
 export function frame(text) {
   let start = 0,
     gap,
