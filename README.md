@@ -406,9 +406,10 @@ Opcja `--parts` porównuje także tekst w dodatkowych częściach, cele hiperł�
 oraz kolejność odsyłaczy przypisów dolnych i końcowych. Przy identycznym
 tekście głównym sprawdza również położenie tych odsyłaczy, zakresy
 hiperłączy prowadzących w to samo miejsce i fragmenty objęte komentarzami.
-Jeśli zmienił się inny akapit, skrypt nadal sprawdza te pozycje w obrębie
-jednego niezmienionego akapitu o tym samym numerze, o ile liczba akapitów
-pozostała taka sama. Pozostałe zaznaczenia sprawdź w edytorze.
+Po zmianie innego fragmentu skrypt nadal porównuje pozycje w jednym
+niezmienionym akapicie. Jeżeli zmienił się jego numer lub liczba akapitów,
+treść tego akapitu musi wystąpić dokładnie raz w każdej wersji.
+Powtórzenia i zaznaczenia w poprawionym tekście sprawdź w edytorze.
 Opcja `--revisions` czyta jeden plik z prostymi wstawieniami i skreśleniami.
 Raport `--html` zawiera cytaty, także usunięte fragmenty. Działa offline.
 W trybie `--strict` różnica w dodatkach daje kod 2. Jeśli nie ma sygnałów

@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.10.11"
+  version: "1.10.12"
   language: pl
 ---
 
@@ -151,7 +151,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    Pliki DOCX odczytuj zgodnie z [ograniczeniami odczytu](references/pliki.md).
    Przy śledzeniu zmian użyj `--revisions`. Dodatki w dwóch plikach sprawdź przez `--parts`.
    Porównaj cel łącza i słowa, które można kliknąć. Sprawdź też, czy komentarze
-   nadal odnoszą się do właściwych fragmentów, zwłaszcza po przesunięciu tekstu.
+   i przypisy nadal odnoszą się do właściwych fragmentów. Po dodaniu akapitu
+   odszukaj zaznaczone słowa. Sama zmiana numeru akapitu nie przesądza o błędzie.
    W tabelach porównaj etykiety, jednostki i wartości, również po sortowaniu.
    Jeśli skonfigurowano Morfeusza, użyj `--morfeusz` przy trudnej odmianie, zaimkach lub zmianie ról.
    Przy zaimku podaj naturalny odczyt, jeśli wynika z kontekstu, i zaznacz inne realne możliwości.

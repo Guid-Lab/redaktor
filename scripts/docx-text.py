@@ -187,7 +187,24 @@ def references(body, parts, warnings):
         uncertain = True
     if uncertain:
         warnings.append("Niepełny lub niejednoznaczny zakres komentarza. Sprawdź znaczniki w edytorze.")
-    return refs, ranges, comments, hashes, number
+    # Uwzględnij też powtórzenia w akapitach bez znaczników i w komórkach.
+    occurrences = dict.fromkeys(hashes.values(), 0)
+    starts = {}
+    if occurrences:
+        plain = body.find(W+"tbl") is None
+        cursor = 0
+        for n, p in enumerate(body.iter(W+"p"), 1):
+            value = paragraph(p)
+            digest = hashes.get(n) or hashlib.sha256(value.encode()).hexdigest()
+            if digest in occurrences:
+                occurrences[digest] += 1
+            if plain and n in hashes:
+                starts[n] = cursor
+            cursor += len(value) + 2  # render oddziela akapity pustym wierszem
+    unique = {n: True for n, digest in hashes.items() if occurrences[digest] == 1}
+    return dict(noteReferences=refs, linkRanges=ranges, commentRanges=comments,
+                paragraphHashes=hashes, paragraphCount=number, uniqueParagraphs=unique,
+                paragraphStarts=starts)
 
 
 def extract(path, mode):
@@ -218,9 +235,7 @@ def extract(path, mode):
         result = render(body, names, tags, mode)
         if mode == "--parts":
             result["parts"] = extras(archive, names, body, budget)
-            refs, links, comments, hashes, count = references(body, result["parts"], result["source"]["warnings"])
-            result.update(noteReferences=refs, linkRanges=links, commentRanges=comments,
-                          paragraphHashes=hashes, paragraphCount=count)
+            result.update(references(body, result["parts"], result["source"]["warnings"]))
             result["source"]["partCount"] = len(result["parts"])
         return result
 

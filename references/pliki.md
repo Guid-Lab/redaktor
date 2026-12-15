@@ -94,12 +94,17 @@ oznacza brak oznaczenia w tekście. Treść sprawdź w `word/comments.xml#`.
 Niejasne znaczniki wymagają edytora. Odczyt nie obejmuje historii dyskusji.
 
 Pozycje odsyłaczy oraz zakresy łączy i komentarzy są porównywane przy identycznym
-tekście głównym. Po zmianie tekstu skrypt sprawdza je tylko wtedy, gdy liczba
-akapitów się zgadza, a porównywane znaczniki leżą w jednym akapicie o tym samym
-numerze i identycznej treści w obu wersjach. Jeśli poprawiono np. sam wstęp,
-wciąż można zauważyć przesunięcie komentarza w następnym akapicie. Przy zmianie
-układu, edycji samego akapitu lub zaznaczeniu przez kilka akapitów sprawdź
-przypisanie w edytorze.
+tekście głównym. W dokumentach bez tabel skrypt liczy znaki od początku
+odczytanego tekstu. W takim zapisie dwa złamania wiersza mogą wyglądać
+tak samo jak granica akapitów. Sprawdź układ dokumentu w edytorze.
+
+Jeżeli tekst się zmienił, skrypt porównuje pozycje w jednym niezmienionym
+akapicie o tym samym numerze przy tej samej liczbie akapitów. Gdy numer
+lub liczba akapitów się zmieniły, porównanie wymaga dokładnie jednego
+wystąpienia treści akapitu po każdej stronie. Liczą się też komórki tabel.
+Po dopisaniu wstępu można więc wykryć przeniesienie łącza na sąsiednie
+słowo w takim akapicie. Przy powtórzeniach, zmianach w samym akapicie
+i zaznaczeniach przez kilka akapitów sprawdź przypisanie w edytorze.
 
 Wynik pokazuje fragmenty skrótów kontrolnych zamiast adresów. Skrypt nie
 otwiera stron. Porównaj też widoczny tekst linku, przypisanie do akapitu

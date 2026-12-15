@@ -215,6 +215,17 @@ for (const [label,kind,a,b,part] of [
     assert.match(r.parts[0].before,/akapit 2/u);
     assert.doesNotMatch(JSON.stringify(r),/paragraphHash|[0-9a-f]{64}/u);
   });
+  test("ruch w jedynym pasującym akapicie po dopisaniu wstępu DOCX, "+label,{skip},ctx=>{
+    const r = check(ctx,kind,[a,intro+b],["--parts"],2);
+    assert.deepEqual(r.parts.map(x=>x.part),[part]);
+    assert.match(r.parts[0].before,/akapit 1/u);
+    assert.match(r.parts[0].after,/akapit 2/u);
+    assert.doesNotMatch(JSON.stringify(r),/paragraphHash|uniqueParagraph|[0-9a-f]{64}/u);
+  });
+  test("usunięcie ostatniego akapitu i ruch we wcześniejszym DOCX, "+label,{skip},ctx=>{
+    const r = check(ctx,kind,[b+intro,a],["--parts"],2);
+    assert.deepEqual(r.parts.map(x=>x.part),[part]);
+  });
   test("dopisanie akapitu przed zakresem DOCX, "+label,{skip},ctx=>{
     assert.deepEqual(check(ctx,kind,[a,intro+a],["--parts"],3).parts,[]);
   });
@@ -233,3 +244,41 @@ test("obowiązek i kwota przy miękkim podziale w DOCX",{skip},ctx=>{
   const r = check(ctx,"",[a,b.replace("obowiązek","prawo").replace("20","40")],[],2);
   assert.deepEqual(r.changes.map(c=>[c.id,c.after.line,c.after.endLine]),[["MODALNOSC",1,2],["KWOTA",2,3]]);
 });
+for(const [label,a,b] of [
+  ["powtórka po",colors,intro+para(blue+or+red)+para(blue+or+link(red))],
+  ["powtórka przed",intro+para(blue+or+red)+colors,para(blue+or+link(red))],
+  ["powtórka w tabeli",colors,tableCell(blue+or+red)+para(blue+or+link(red))],
+  ["zmieniona treść",colors,intro+para(red+or+link(blue))],
+  ["tylko numer komentarza w tekście",intro+single,single],
+  ["wiele akapitów",para(start(1)+red)+para(blue+end(1)+point(1)),intro+para(start(1)+red)+para(end(1)+point(1)+blue)],
+]) test("nie zgaduj miejsca DOCX, "+label,{skip},ctx=>{
+  const kind = a.includes("comment") ? "comment" : "";
+  assert.deepEqual(check(ctx,kind,[a,b],["--parts"],3).parts,[]);
+});
+const heading = run(t("🌱 Barwy"));
+const breaks = run("<w:br/><w:br/>");
+for (const [label,kind,wrap] of [
+  ["łącze","",s=>link(s)],
+  ["komentarz","comment",s=>mark(1,s)],
+  ["przypis","footnote",s=>noteAt("footnote",s)],
+  ["punkt","comment",s=>point(1)+s],
+]) {
+  const x = para(heading)+para(wrap(blue)+or+blue);
+  const y = para(heading+breaks+wrap(blue)+or+blue);
+  const moved = para(heading+breaks+blue+or+wrap(blue));
+  test("granica akapitu zamiast dwóch podziałów wiersza, "+label,{skip},ctx=>{
+    assert.deepEqual(check(ctx,kind,[y,x],["--parts"],3).parts,[]);
+  });
+  test("zmiana zaznaczenia mimo identycznych słów po podziale, "+label,{skip},ctx=>{
+    assert.equal(check(ctx,kind,[x,moved],["--parts"],2).parts.length,1);
+  });
+}
+for(const [kind,wrap] of [["",s=>link(s)],["comment",s=>mark(1,s)],["endnote",s=>noteAt("endnote",s)]]) {
+  test("inna pozycja mimo tego samego numeru akapitu i odstępu "+kind,{skip},ctx=>{
+    const a=para(heading)+para(wrap(blue)+breaks+blue);
+    const b=para(heading+breaks+blue)+para(wrap(blue));
+    const r=check(ctx,kind,[a,b],["--parts"],2);
+    assert.equal(r.parts.length,1);
+    assert.notEqual(r.parts[0].before,r.parts[0].after);
+  });
+}

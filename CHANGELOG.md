@@ -2,6 +2,12 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.10.12] - 2026-12-16
+
+### Fixed
+- Po dodaniu lub usunięciu akapitu opcja `--parts` wykrywa przesunięcia łączy, komentarzy i odsyłaczy przypisów w innym, niezmienionym akapicie, jeśli jego treść występuje raz w każdej wersji DOCX.
+- Przy identycznym tekście bez tabel audyt odróżnia przesunięcie znacznika od zamiany granicy akapitów na dwa złamania wiersza. Gdy numer akapitu i pozycja w nim nie wystarczają, raport podaje też odległość od początku tekstu.
+
 ## [1.10.11] - 2026-12-16
 
 ### Fixed

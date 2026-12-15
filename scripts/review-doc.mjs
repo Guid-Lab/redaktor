@@ -29,31 +29,48 @@ export function compareParts(a, b) {
   return changes;
 }
 
-function position(number, offset) {
+function position(doc, other, sameText, number, offset) {
   const place = offset === 0 ? "początek akapitu" : offset === 1 ? "po 1 znaku" : "po " + offset + " znakach";
-  return "akapit " + number + ", " + place;
+  const start = doc.paragraphStarts?.[number], second = other.paragraphStarts?.[number];
+  const detail = start != null && second != null && start !== second && sameText
+    ? ", liczba znaków od początku tekstu " + (start + offset) : "";
+  return "akapit " + number + ", " + place + detail;
 }
 
 // Gdy redakcja dotyczy innych akapitów, porównuj tylko pozycje w tym samym
 // niezmienionym akapicie. Numeracja obejmuje także akapity wewnątrz tabel.
 function sameParagraph(a, b, x, y) {
-  return x != null && x === y && a.paragraphCount === b.paragraphCount &&
-    !!a.paragraphHashes?.[x] && a.paragraphHashes[x] === b.paragraphHashes?.[y];
+  if (!a.paragraphHashes?.[x] || a.paragraphHashes[x] !== b.paragraphHashes?.[y]) return false;
+  return (x === y && a.paragraphCount === b.paragraphCount) ||
+    (a.uniqueParagraphs?.[x] && b.uniqueParagraphs?.[y]);
+}
+
+// Dwa miękkie złamania i granica akapitu mogą dać identyczny tekst.
+function samePosition(a, b, x, y) {
+  if (!x || !y) return x === y;
+  const left = a.paragraphStarts?.[x[0]], right = b.paragraphStarts?.[y[0]];
+  if (left != null && right != null) return left + x[1] === right + y[1];
+  return x[0] === y[0] && x[1] === y[1];
+}
+
+function moved(a, b, x, y, sameText) {
+  if (sameText) return !samePosition(a, b, [x.paragraph,x.offset], [y.paragraph,y.offset]);
+  return x.offset !== y.offset;
 }
 
 export function compareNoteReferences(a, b) {
   const changes = [];
   const sameText = a.text === b.text;
-  const describe = ref => ref
-    ? "ID " + ref.id + ", " + position(ref.paragraph, ref.offset)
+  const describe = (ref, doc, other) => ref
+    ? "ID " + ref.id + ", " + position(doc, other, sameText, ref.paragraph, ref.offset)
     : null;
   for (const part of new Set([...Object.keys(a.noteReferences), ...Object.keys(b.noteReferences)])) {
     const x = a.noteReferences[part], y = b.noteReferences[part];
     if (x?.id === y?.id) {
-      if (x.paragraph === y.paragraph && x.offset === y.offset) continue;
+      if (!moved(a,b,x,y,sameText)) continue;
       if (!sameText && !sameParagraph(a, b, x.paragraph, y.paragraph)) continue;
     }
-    changes.push({part, line: 1, before: describe(x), after: describe(y)});
+    changes.push({part, line: 1, before: describe(x,a,b), after: describe(y,b,a)});
   }
   return changes;
 }
@@ -61,13 +78,13 @@ export function compareNoteReferences(a, b) {
 export function compareLinkRanges(a, b) {
   const changes = [];
   const sameText = a.text === b.text;
-  const describe = r => position(r.paragraph,r.offset) + ", długość " + r.length;
+  const describe = (r, doc, other) => position(doc, other, sameText, r.paragraph, r.offset) + ", długość " + r.length;
   for (const [i,x] of a.linkRanges.entries()) {
     const y = b.linkRanges[i], key = "link#" + (i+1);
     if (!y || a.parts[key] !== b.parts[key]) continue;
     if (!sameText && !sameParagraph(a, b, x.paragraph, y.paragraph)) continue;
-    if (x.paragraph !== y.paragraph || x.offset !== y.offset || x.length !== y.length)
-      changes.push({part:"linkRange#" + (i+1), line:1, before:describe(x), after:describe(y)});
+    if (moved(a,b,x,y,sameText) || x.length !== y.length)
+      changes.push({part:"linkRange#" + (i+1), line:1, before:describe(x,a,b), after:describe(y,b,a)});
   }
   return changes;
 }
@@ -75,24 +92,29 @@ export function compareLinkRanges(a, b) {
 export function compareCommentRanges(a, b) {
   const changes = [];
   const sameText = a.text === b.text;
-  function describe(marks) {
+  function describe(marks, doc, other) {
     if (!marks) return null;
-    const point = "odsyłacz (" + position(...marks.reference) + ")";
+    const point = "odsyłacz (" + position(doc, other, sameText, ...marks.reference) + ")";
     if (!marks.start) return point;
-    return "zaznaczenie (" + position(...marks.start) + ") → (" + position(...marks.end) + "), " + point;
+    return "zaznaczenie (" + position(doc, other, sameText, ...marks.start) + ") → (" + position(doc, other, sameText, ...marks.end) + "), " + point;
   }
   for (const id of new Set([...Object.keys(a.commentRanges), ...Object.keys(b.commentRanges)])) {
     const key = "word/comments.xml#" + id;
     if (!Object.hasOwn(a.parts,key) || !Object.hasOwn(b.parts,key)) continue;
     const x = a.commentRanges[id], y = b.commentRanges[id];
     if (x === null || y === null) continue;
-    if (!sameText) {
+    const keys = ["start", "end", "reference"];
+    if (sameText) {
+      if (keys.every(k => samePosition(a,b,x?.[k],y?.[k]))) continue;
+    } else {
       const row = x?.reference[0];
-      if (!sameParagraph(a, b, row, y?.reference[0])) continue;
-      if ([...Object.values(x), ...Object.values(y)].some(([p]) => p !== row)) continue;
+      const other = y?.reference[0];
+      if (!sameParagraph(a, b, row, other)) continue;
+      if (Object.values(x).some(([p]) => p !== row) || Object.values(y).some(([p]) => p !== other)) continue;
+      if (keys.every(k => x[k]?.[1] === y[k]?.[1])) continue;
     }
-    const before = describe(x), after = describe(y);
-    if (before !== after) changes.push({part:"commentRange#" + id, line:1, before, after});
+    const before = describe(x,a,b), after = describe(y,b,a);
+    changes.push({part:"commentRange#" + id, line:1, before, after});
   }
   return changes;
 }
