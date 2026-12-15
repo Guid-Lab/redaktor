@@ -1,9 +1,7 @@
 # Wielkie i małe litery (pisownia wielką/małą literą) — moduł uźródłowiony
 
-Zakres: użycie wielkiej vs małej litery w polszczyźnie. Każda reguła ma źródło z cytatem
-i URL. Priorytet źródeł: **Zasady pisowni i interpunkcji PWN** (sjp.pwn.pl/zasady — od 2026
-oznaczone „Zgodne z reformą ortografii '26"), **Poradnia Językowa PWN** (sjp.pwn.pl/poradnia),
-**Rada Języka Polskiego** (komunikat z 10 maja 2024, w mocy od 2026-01-01), uzupełniająco
+W sprawach pisowni pierwszeństwo ma [aktualny komunikat RJP](https://rjp.pan.pl/komunikat-rady-jezyka-polskiego-przy-prezydium-pan-z-dnia-7-listopada-2025-r/)
+z załącznikami. Przykłady uzupełniają Zasady pisowni i interpunkcji PWN, Poradnia Językowa PWN i
 NCK „Ojczysty". Mapowanie na werdykty skilla: złamanie TWARDEJ reguły → **[BŁĄD]**;
 rozstrzygnięcie zależne od kontekstu źle rozpoznane → **[BŁĄD]** tylko gdy kontekst jest
 jednoznaczny, inaczej **[WARIANT]**; konwencja grzecznościowa / dopuszczony wariant → **[STYL]**.
@@ -32,13 +30,9 @@ pokazują już stan PO reformie 2026 — nie traktuj ich jako „starej" normy.
 
 ## BLOK „ZMIANY 2026" (RJP, w mocy od 2026-01-01)
 
-Podstawa: **Komunikat Rady Języka Polskiego przy Prezydium PAN z 10 maja 2024 r.**, załącznik
-nr 1 „Zmiany zasad pisowni polskiej, obowiązujące od 1 stycznia 2026 r." Zmiany dotyczą tylko
-zasad **konwencjonalnych** (wielka/mała litera, pisownia łączna/rozdzielna), nie historycznych
-(rz, ch, ó). Oficjalne potwierdzenie wejścia w życie: gov.pl, 2026.
-Źródła z pełnym, dosłownym tekstem załącznika: RJP https://rjp.pan.pl/ ; reprodukcja załącznika
-nr 1 (J. Kubrak, CEN Suwałki) https://cen.suwalki.pl/pdf/J.Kubrak_Zmiany_w_zasadach_pisowni_polskiej.pdf ;
-komunikat rządowy https://www.gov.pl/web/nauka/nowe-zasady-pisowni--prostsza-bardziej-spojna-ortografia
+Podstawa: [RJP, tekst zaktualizowany 7 listopada 2025 r.](https://rjp.pan.pl/komunikat-rady-jezyka-polskiego-przy-prezydium-pan-z-dnia-7-listopada-2025-r/).
+Starsze cytaty poniżej pochodzą z [reprodukcji komunikatu z 2024 r. w CEN Suwałki](https://cen.suwalki.pl/pdf/J.Kubrak_Zmiany_w_zasadach_pisowni_polskiej.pdf).
+W razie rozbieżności stosuj aktualne załączniki RJP.
 
 1. **Mieszkańcy miast — teraz WIELKĄ literą** (było: małą). Dot. też dzielnic, osiedli, wsi.
    Przykład: *Warszawianin, Krakowianka, Mokotowianin, Nowohucianin*.
@@ -72,20 +66,17 @@ komunikat rządowy https://www.gov.pl/web/nauka/nowe-zasady-pisowni--prostsza-ba
    klasztor, pałac, willa, zamek, most, molo, pomnik, cmentarz (przy utrzymaniu pisowni małą
    literą wyrazu ulica), np. ulica Józefa Piłsudskiego, Aleja Róż, Brama Warszawska,
    Plac Zbawiciela, Park Kościuszki, (…) Most Poniatowskiego (…)." — cen.suwalki.pl (jw.).
-6. **Nazwy geograficzne z członem rodzajowym + rzeczownik w mianowniku — pierwszy człon WIELKĄ**.
-   Przykład: *Morze Marmara, Góra Tabor, Zatoka Karpentaria*; po reformie także *Morze Bałtyk*
-   (dawniej: morze Bałtyk).
-   Cytat (pkt 8b): „wprowadzenie pisowni wielką literą pierwszych członów wielowyrazowych nazw
-   geograficznych i miejscowych, których drugi człon jest rzeczownikiem w mianowniku, typu
-   Morze Marmara, Góra Tabor, Zatoka Karpentaria." — cen.suwalki.pl (jw.).
+6. **Nazwy geograficzne: punkt 8b wycofany.** Przed rzeczownikiem w mianowniku
+   określenie gatunkowe pisz małą literą, np. „morze Bałtyk”, „jezioro Śniardwy”.
+   Dla porównania „Morze Bałtyckie” ma drugi człon przymiotnikowy. Patrz § 4 poniżej.
 7. **Nagrody, ordery, tytuły honorowe — wszystkie człony WIELKĄ** (poza przyimkami, spójnikami,
    „imienia"). Przykład: *Nagroda Nobla, Nagroda Pulitzera, Mistrz Mowy Polskiej*.
    Cytat (pkt 8e): „(…) w nazwach orderów, medali, odznaczeń, nagród i tytułów honorowych, np.
    Nagroda im. Jana Karskiego i Poli Nireńskiej, Nagroda Nobla, Nagroda Pulitzera (…)." — jw.
-8. **Lokale usługowe i gastronomiczne — wszystkie człony WIELKĄ**. Przykład: *Kawiarnia Literacka,
+8. **Lokale usługowe i gastronomiczne: wielką literą z wyjątkiem przyimków i spójników**. Przykład: *Kawiarnia Literacka,
    Apteka pod Orłem, Restauracja pod Żaglami*. Cytat (pkt 8d). — cen.suwalki.pl (jw.).
 9. **Komety — wszystkie człony WIELKĄ**: *Kometa Halleya, Kometa Enckego* (pkt 8a). — jw.
-10. **nie- z przymiotnikami i przysłówkami — ZAWSZE łącznie**, też w stopniu wyższym/najwyższym
+10. **„nie” z przymiotnikami i przysłówkami odprzymiotnikowymi łącznie**, też w stopniu wyższym/najwyższym
     (dot. pisowni, nie interpunkcji). Przykład: *niemiły, niemilszy, nienajmilszy, nielepiej*.
     Cytat (pkt 11): „Wprowadzenie łącznej pisowni nie- z przymiotnikami i przysłówkami
     odprzymiotnikowymi bez względu na kategorię stopnia (…), np. (…) niemiły, niemilszy,
@@ -93,9 +84,6 @@ komunikat rządowy https://www.gov.pl/web/nauka/nowe-zasady-pisowni--prostsza-ba
 11. **nie- z imiesłowami przymiotnikowymi — ZAWSZE łącznie** (zniesienie „świadomej pisowni
     rozdzielnej"). Przykład: *niezweryfikowany, niepracujący*. Cytat (pkt 4). — jw.
 
-> Status cytatów blokowych: tekst załącznika nr 1 przytaczany dosłownie za reprodukcją komunikatu
-> RJP (CEN Suwałki). Przy powoływaniu się w raporcie podawaj jako podstawę komunikat RJP z 10
-> maja 2024 r. (rjp.pan.pl).
 
 ---
 
@@ -205,7 +193,7 @@ lub rzeczownik w dopełniaczu → człon rodzajowy WIELKĄ.
 
 - 18.24: „jezioro Gopło", „morze Bałtyk", „półwysep Hel" (mianownik → małą) vs „Jezioro Bodeńskie",
   „Wyspa Sobieszewska", „Nizina Mazowiecka", „Zatoka Gdańska" (przymiotnik/dopełniacz → wielką).
-  Wyjątek urzędowy: „Morze Bałtyckie".
+  Przykład z przymiotnikiem: „Morze Bałtyckie”.
   https://sjp.pwn.pl/zasady/81-18-24-wielowyrazowe-oficjalne-oraz-zwyczajowe-nazwy-geograficzne;629400.html
 
 **Reguła (przestrzeń publiczna, 18.25 — ZMIANA 2026).** Człony typu aleja, bulwar, plac, park,

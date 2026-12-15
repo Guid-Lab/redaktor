@@ -2,6 +2,21 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.1.0] - w przygotowaniu
+
+### Added
+- Rozpoznawanie pism Unicode, znaków niewidocznych, kierunku tekstu, pełnej szerokości, NFC i typowych uszkodzeń kodowania.
+- Kolumny w raporcie i JSON, wybrane błędy z bazy, testy plików przykładowych i paczki.
+
+### Changed
+- Zamiast automatycznego błędu dla cyrylicy linter zwraca MIESZANE-PISMA lub OBCE-PISMO do oceny w kontekście.
+- Korekta zachowuje preferencje typograficzne autora. Audyt zwraca same uwagi.
+- Linter pomija kod, adresy i treść cytatów. Nieznane opcje i nadmiarowe źródła tekstu zgłasza jako błędy.
+
+### Fixed
+- Nazwy geograficzne po wycofaniu pkt 8b RJP, nazwy placów i imiesłowy uprzednie.
+- Polskie cudzysłowy, skróty, nierozdzielające spacje i lokalizacja długich zdań.
+
 ## [1.0.1] - 2026-10-14
 
 ### Added

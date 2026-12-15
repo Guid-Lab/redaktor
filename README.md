@@ -63,6 +63,41 @@ node scripts/lint-pl.mjs plik.md --json
 
 Gatunki (`--genre`): `doc` (domyślny), `ui` (krótsze zdania), `legal` i `science` (wyłączają klasy stylistyczne, które w tych rejestrach są normą). `--json` daje wynik do dalszego przetwarzania.
 
+### Jak czytać raport
+
+Linter działa lokalnie w Node.js 20 lub nowszym. Nie zmienia plików. Przykład zawiera
+cyrylickie „а” (U+0430) zamiast łacińskiego „a” w słowie „praca”.
+
+```bash
+node scripts/lint-pl.mjs --text 'Moja prаca. Nazwa „東京”.'
+```
+
+```text
+1:8  [SPRAWDŹ] MIESZANE-PISMA (Latin, Cyrillic, U+0430): „prаca”
+```
+
+- **MIESZANE-PISMA** wskazuje pierwszą literę innego pisma w słowie zawierającym
+  łacinkę. **OBCE-PISMO** sygnalizuje cały wyraz poza łacinką. Nazwy własne,
+  symbole i wielojęzyczne fragmenty mogą być zamierzone. Pismo Han występuje
+  w różnych językach. Pojedyncze greckie litery traktujemy jako możliwe symbole.
+- **NIEWIDOCZNY**, **BIDI**, **PELNA-SZEROKOSC**, **KODOWANIE** i **NFC**
+  pomagają znaleźć m.in. niewidoczne separatory, sterowanie kierunkiem tekstu,
+  znaki pełnoszerokie, uszkodzenia kodowania i litery złożone z kilku znaków.
+  Nie usuwaj ich automatycznie. Łączniki bywają potrzebne w emoji i obcych pismach.
+- **NORMA** wskazuje wybrane formy z bazy, np. „wziąść”. Reguły są wybiórcze.
+  Brak trafień nie potwierdza poprawności tekstu.
+
+Pozycje w formacie `wiersz:kolumna` liczymy od 1 w punktach kodowych Unicode.
+W JSON pole `column` uzupełnia `line`. Przy wykryciu innego pisma dostępne są też
+`scripts` i `codePoint`. Dawne `CYRYLICA` i `BŁĄD-HARD` zastępują sygnały
+`MIESZANE-PISMA` lub `OBCE-PISMO` w klasie `SPRAWDŹ`.
+
+Linter pomija bloki kodu wydzielone co najmniej trzema grawisami lub tyldami, kod w wierszu,
+cytaty Markdown zaczynające się od `>`, adresy HTTP(S), adresy e-mail i cele
+prostych linków Markdown. W zamkniętych parach cudzysłowów pomija treść przy
+wyszukiwaniu wyrazów i znaków, ale uwzględnia ją w długości zdań. Złożone
+zagnieżdżenia Markdown, granice zdań i skróty rozpoznaje w przybliżeniu.
+
 Uruchomiony na własnych plikach `references/` linter zgłasza setki trafień. To nie błąd: te pliki są listami złych zwrotów.
 
 ## Struktura
@@ -81,12 +116,13 @@ redaktor/
 │   └── zrodla.md            baza uźródłowiona z wagami i listą „nie poprawiać”
 ├── scripts/
 │   ├── lint-pl.mjs          pre-skan, zero zależności
-│   ├── lint-pl.test.mjs     testy lintera
+│   ├── prose.mjs            Markdown, cytaty i zdania
+│   ├── unicode.mjs          pisma i znaki Unicode
+│   ├── *.test.mjs           testy lintera i danych wejściowych
 │   ├── validate-skill.mjs   walidacja frontmatter i linków w SKILL.md
 │   └── package.sh           buduje paczkę .skill/.zip do dist/
 ├── evals/                   przypadki testowe skilla i zapytania do testu wyzwalania
-├── .gitlab-ci.yml           testy na każdym pushu, release na tagu v* (CI)
-└── .github/workflows/       to samo dla GitHub Actions
+└── .github/workflows/       GitHub Actions, testy i wydania
 ```
 
 ## Preferencje domyślne
@@ -102,11 +138,13 @@ Każdą z nich wyłączysz jednym zdaniem w prompcie, np. „zostaw myślniki”
 ## Testy
 
 ```bash
-node --test scripts/
+node --test scripts/*.test.mjs
 node scripts/validate-skill.mjs
 ```
 
-W `evals/evals.json` jest pięć przypadków testowych w schemacie [skill-creatora](https://github.com/anthropics/skills) (mail z błędami normy, audyt tekstu AI, tryb prawniczy, pisanie z zarysu, fałszywe alarmy). Pliki wejściowe leżą w `evals/files/`. W `evals/trigger-eval.json` jest 20 zapytań do sprawdzenia, kiedy skill powinien się włączać, a kiedy nie.
+W `evals/evals.json` jest sześć przypadków testowych w schemacie [skill-creatora](https://github.com/anthropics/skills) (mail z błędami normy, audyt tekstu AI, tryb prawniczy, pisanie z zarysu, fałszywe alarmy, Unicode i norma). Pliki wejściowe leżą w `evals/files/`. W `evals/trigger-eval.json` jest 20 zapytań do sprawdzenia, kiedy skill powinien się włączać, a kiedy nie.
+
+Automatyczne testy sprawdzają linter i kompletność danych. Ocenę odpowiedzi modelu oraz aktywacji skilla wykonuje się osobno.
 
 ## Źródła i licencja
 
@@ -114,4 +152,4 @@ Kod i instrukcje: licencja MIT (plik `LICENSE`). Cytaty normatywne pochodzą z P
 
 ## Współpraca
 
-Zgłaszaj błędne werdykty jako issue z tekstem, oczekiwanym werdyktem i źródłem (najlepiej URL do PWN lub RJP). Nowa reguła bez źródła normatywnego może dostać najwyżej wagę `[STYL]`. Przed PR uruchom `node --test scripts/` i `node scripts/validate-skill.mjs`.
+Zgłaszaj błędne werdykty jako issue z tekstem, oczekiwanym werdyktem i źródłem (najlepiej URL do PWN lub RJP). Nowa reguła bez źródła normatywnego może dostać najwyżej wagę `[STYL]`. Przed PR uruchom `node --test scripts/*.test.mjs` i `node scripts/validate-skill.mjs`.

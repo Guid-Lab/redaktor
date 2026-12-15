@@ -6,11 +6,22 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [20, 22, 24, 26]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: ${{ matrix.node }}
       - run: node scripts/validate-skill.mjs
-      - run: node --test scripts/
+      - run: node --test scripts/*.test.mjs
       - run: node scripts/lint-pl.mjs --text "test" --json
+      - name: Sprawdź paczkę tak jak po instalacji
+        run: |
+          scripts/package.sh dist
+          cd dist
+          sha256sum -c *.sha256
+          unzip -q *.skill
+          node ../scripts/validate-skill.mjs redaktor
+          node redaktor/scripts/lint-pl.mjs --text 'prаca' --json | grep -q MIESZANE-PISMA

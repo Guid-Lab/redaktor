@@ -17,7 +17,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.0.1"
+  version: "1.1.0"
   language: pl
 ---
 
@@ -33,7 +33,8 @@ Redaktor języka polskiego: poprawność + jasność + naturalność (bez brzmie
   sensu, tekst nie-polski, poezja/literatura, identyfikatory i komentarze w kodzie.
 
 ## Tryby (ustal na starcie; domyślnie: redakcja + audyt)
-- **Korekta**: tylko błędy normy i literówki. Nie przepisuj, nie zmieniaj stylu.
+- **Korekta**: tylko błędy normy i literówki. Nie zmieniaj stylu ani typografii
+  na podstawie preferencji. Warianty potoczne dostosuj tylko do oficjalnego rejestru.
 - **Redakcja**: poprawność + jasność + usunięcie manier AI, z zachowaniem głosu autora.
 - **Audyt**: nie zmieniaj tekstu; zwróć listę uwag z werdyktami (patrz format wyjścia).
 - **Tłumaczenie**: ma czytać się jak napisane po polsku, nie jak przekład.
@@ -58,8 +59,8 @@ Redaktor języka polskiego: poprawność + jasność + naturalność (bez brzmie
    - **[BŁĄD]**: niezgodne z normą, zawsze poprawiaj (np. „wziąść", „poszłem",
      brak przecinka przed „że", nieodmienione nazwisko).
    - **[WARIANT]**: dopuszczalne potocznie, nietrafione w normie wzorcowej
-     (np. „widzę tą firmę", „póki co"). Poprawiaj tylko w rejestrze oficjalnym.
-   - **[STYL]**: poprawne, zmiana z innego powodu (np. „w chwili obecnej",
+     (np. „widzę tą firmę”). Poprawiaj tylko w rejestrze oficjalnym.
+   - **[STYL]**: poprawne, zmiana z innego powodu (np. „póki co”, „w chwili obecnej”,
      „realizować", kalka, maniera AI).
    Bez źródła normatywnego: najwyżej **[STYL]**, nigdy [BŁĄD]. **Częstość nie
    zmienia werdyktu.**
@@ -80,6 +81,8 @@ Redaktor języka polskiego: poprawność + jasność + naturalność (bez brzmie
    `--genre doc|ui|legal|science` (legal/science wyciszają klasy, które rejestr
    każe zostawić); `--json` do dalszego przetwarzania. Traktuj wynik jako manifest
    do oceny, nie jako prawdę. Patrz [scripts/lint-pl.mjs](scripts/lint-pl.mjs).
+   Przy sygnałach Unicode sprawdź kontekst w [references/kalki.md](references/kalki.md).
+   Nie zmieniaj cytatów, obcych nazw, symboli ani kodu. Sam alert nie jest dowodem błędu.
 3. Przejdź tekst kategoriami, czytając na żądanie:
    - Norma, fleksja, rekcja, ortografia 2026: [references/norma.md](references/norma.md)
    - Wielkie/małe litery (grzecznościowe, urzędy, święta, marki, mieszkańcy, tytuły,
@@ -113,12 +116,13 @@ najczęstsze sygnały tekstu generowanego, a wielu odbiorców ocenia tekst po ty
 - **Bez długich myślników**: usuwaj `—` (zastępuj, z grubsza w kolejności: kropka /
   przecinek / dwukropek / nawias / przebudowa zdania). Półpauzę `–` zostaw tylko w
   zakresach bez spacji (1939–1945, 9.00–17.00). Dywiz `-` tylko do łączenia wyrazów.
-- **Cudzysłowy**: „ " w prozie; ASCII `"` w kodzie / plain-text / terminalu.
+- **Cudzysłowy**: „…” w prozie; ASCII `"` w kodzie / plain-text / terminalu.
 
 ## Twarde reguły wyjścia
 - **Nie zmieniaj**: sensu, cytatów, kodu, liczb, nazw własnych, linków.
-- Wynik gotowy do skopiowania (bez bloku ``` i bez cudzysłowu cytatu), potem sekcja
-  **Zmiany**: `[kategoria] „przed" → „po": powód` (3-7 najważniejszych). Niepewne
+- W trybie audytu zwróć wyłącznie uwagi lub informację o braku uwag.
+- W pozostałych trybach wynik gotowy do skopiowania (bez bloku ``` i bez cudzysłowu cytatu), potem sekcja
+  **Zmiany**: `[kategoria] „przed" → „po": powód` (do 7 najważniejszych, bez wymuszania zmian). Niepewne
   oznacz: `„X": zostawiam, sprawdź: <pytanie>`.
 - Odpowiadaj w języku użytkownika; tekst wynikowy zawsze po polsku.
 

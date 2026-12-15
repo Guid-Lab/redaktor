@@ -12,7 +12,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: node scripts/validate-skill.mjs && node --test scripts/
+      - run: node scripts/validate-skill.mjs && node --test scripts/*.test.mjs
       - name: Check tag matches metadata.version
         run: |
           VERSION=${GITHUB_REF_NAME#v}

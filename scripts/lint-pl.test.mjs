@@ -29,9 +29,9 @@ test("Title Case w nagłówku z polską literą", () => {
   assert.equal(ids(r, "TITLE-CASE-naglowek").length, 1);
 });
 
-test("cyrylica to BŁĄD-HARD", () => {
+test("samodzielna cyrylica wymaga kontekstu", () => {
   const r = lint("Słowo z literą а w środku.");
-  assert.equal(ids(r, "CYRYLICA")[0].cls, "BŁĄD-HARD");
+  assert.equal(ids(r, "OBCE-PISMO")[0].cls, "SPRAWDŹ");
 });
 
 test("em-dash to TYPO", () => {

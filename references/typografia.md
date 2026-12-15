@@ -16,8 +16,8 @@ zakresach. Empiria: nadużycie myślnika to top-sygnał AI; tell Bielika to zwyk
 nie em-dash. Skanuj końcowy tekst pod `—` i `–` przed oddaniem.
 
 ## Cudzysłowy
-- Proza: polskie „ " (U+201E … U+201D). Angielskie " ", proste `"` lub zdeformowane
-  „ „ to sygnał AI/błąd.
+- Proza: polskie „…” (U+201E i U+201D). Angielskie “…” i proste "..."
+  oceń w kontekście. Sam znak zamykający ” nie przesądza o rodzaju cudzysłowu.
 - Cudzysłów drugiego stopnia (zagnieżdżony): »…« lub «…».
 - Plain-text / kod / terminal / pliki, gdzie znaki Unicode się psują: ASCII `"`.
 

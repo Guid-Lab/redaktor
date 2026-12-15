@@ -1,7 +1,7 @@
 # Kalki, anglicyzmy, kolokacje widmo, fałszywi przyjaciele
 
 Spis: 1. Skan kalek jako TEST  2. Kalki składniowe  3. Anglicyzmy leksykalne i biznesowe
-4. Kolokacje widmo  5. Fałszywi przyjaciele  6. Cyrylica (homoglify)  7. Co zostawić
+4. Kolokacje widmo  5. Fałszywi przyjaciele  6. Pisma i znaki Unicode  7. Co zostawić
 
 ## 1. Skan kalek jako TEST (nie zamknięta lista)
 Listy nie da się domknąć. Dla podejrzanego zwrotu: (a) przetłumacz wstecz na angielski
@@ -94,9 +94,17 @@ transparentny (często lepiej „przejrzysty"); definitywnie (≠ „definitely"
 dekada (po polsku też „10 dni"); kondycja (≠ „condition" = warunek; częstszy kłopot to
 „kondycja” o rzeczach zamiast „stan”, patrz 2b).
 
-## 6. Cyrylica (homoglify) — twardy błąd
-W polskim tekście nie może być znaków `[А-Яа-яЁё]`. Litery а/о/с/е/р/х wklejone z rosyjskich
-źródeł wyglądają jak łacińskie, ale psują wyszukiwanie i pisownię. Końcowy grep musi dać 0.
+## 6. Pisma i znaki Unicode
+
+- W polskim słowie sprawdź litery innego pisma, zwłaszcza podobne do łacińskich.
+  W „prаca” trzecia litera to cyrylickie а (U+0430). Po potwierdzeniu literówki
+  popraw ją na łacińskie a. Nie zamieniaj automatycznie całego alfabetu.
+- Osobny fragment, np. 東京, może być nazwą własną. Zachowuj cytaty, obce nazwy,
+  wzory, jednostki, kod i adresy. Gdy nie znasz intencji autora, zapytaj o fragment.
+  Rodzaj pisma nie rozstrzyga o języku ani o pochodzeniu tekstu.
+- Sprawdź niewidoczne znaki, kierunek pisma i kodowanie. Łączniki w emoji i w pismach
+  indyjskich bywają potrzebne. Nie usuwaj ich zbiorczo. Rozłożone znaki diakrytyczne
+  (np. o + U+0301) nie są błędami ortograficznymi. NFC to sugestia techniczna.
 
 ## 7. Co ZOSTAWIĆ (nie poluj na to)
 Żargon autora i realne terminy dziedzinowe: commit, deploy, branch, merge, endpoint,

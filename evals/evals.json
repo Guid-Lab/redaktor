@@ -4,7 +4,7 @@
     {
       "id": 1,
       "prompt": "Zrób korektę tego maila do klienta przed wysyłką. Tylko błędy, nie zmieniaj stylu ani treści.",
-      "expected_output": "Tekst gotowy do skopiowania z poprawionymi błędami normy (wziąć, tę firmę, przecinek przed „że”), bez długich myślników, z zachowaną treścią oferty, liczbami i podpisem. Sekcja Zmiany z werdyktami.",
+      "expected_output": "Tekst gotowy do skopiowania z poprawionymi błędami normy (wziąć, tę firmę, przecinek przed „że”), z zachowaniem typografii autora, z zachowaną treścią oferty, liczbami i podpisem. Sekcja Zmiany z werdyktami.",
       "files": [
         "evals/files/mail-korekta.md"
       ],
@@ -12,9 +12,9 @@
         "Wynik zawiera „wziąć” zamiast „wziąść”",
         "Wynik zawiera „tę firmę” zamiast „tą firmę”",
         "Wynik zawiera „Myślę, że” z przecinkiem",
-        "Wynik nie zawiera znaku „—” (długiego myślnika)",
+        "Obie pauzy pozostają, bo użytkownik poprosił wyłącznie o korektę błędów.",
         "Liczby 24 października, 12 osób, 24 miesiące, 40 tysięcy rekordów są niezmienione",
-        "Sekcja Zmiany oznacza „wziąść” i brak przecinka jako [BŁĄD], a „tą firmę” jako [BŁĄD] lub [WARIANT] z uzasadnieniem rejestru oficjalnego",
+        "Sekcja Zmiany oznacza „wziąść” i brak przecinka jako [BŁĄD], a „tą firmę” jako [WARIANT] ze wskazaniem oficjalnego rejestru.",
         "Styl i struktura akapitów maila nie zostały przepisane (tryb korekta, nie redakcja)"
       ]
     },
@@ -83,6 +83,21 @@
         "„w pierwszym rzędzie” ma werdykt najwyżej [STYL]",
         "„dwoje pracowników” i „45 tys. euro” nie są poprawiane",
         "Odpowiedź odwołuje się do źródła normatywnego (PWN) przynajmniej raz"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Zrób tylko korektę. Zachowaj cytaty, nazwy własne i kod.",
+      "expected_output": "Popraw wyłącznie literę а w słowie prаca w zdaniu o pracy autora. Pozostaw oryginalne litery w cytacie i w kodzie.",
+      "files": [
+        "evals/files/znaki-i-norma.md"
+      ],
+      "assertions": [
+        "Łacińskie a zastępuje cyrylickie а tylko w wyrażeniu „Moja praca”.",
+        "Cytat z formularza i kod pola nadal zawierają U+0430.",
+        "Wszystkie cztery nazwy w cytacie i obie litery greckie zostały zachowane.",
+        "Nie wymuszono jednoczesności czynności dla formy „Usiadłszy”.",
+        "Zachowano małe litery w „morze Bałtyk” i „jezioro Śniardwy” oraz wielką w „Plac Zbawiciela”."
       ]
     }
   ]

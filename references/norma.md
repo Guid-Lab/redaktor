@@ -48,17 +48,24 @@ Pełne reguły przecinka, spójników, „jak/niż", imiesłowów, „to", wtrą
   gdy końcówka wymawiana.
 
 ## 6. Imiesłów przysłówkowy (-ąc, -łszy, -wszy)
-Musi mieć TEN SAM podmiot co zdanie główne i oznaczać czynność jednoczesną; inaczej
-[BŁĄD] („Czytając książkę, zadzwonił telefon" — źle). Oddzielany przecinkiem.
+Sprawdź, czy obie czynności mają ten sam podmiot. W zdaniu „Czytając książkę,
+zadzwonił telefon” ten warunek nie jest spełniony. Imiesłów oddziel przecinkiem.
+- Współczesny (-ąc) wyraża równoczesność. „Czytając książkę, piła herbatę”.
+- Uprzedni (-łszy, -wszy) wyraża czynność wcześniejszą. „Usiadłszy, otworzyła książkę”.
+  Nie wymagaj tu równoczesności.
+
+Źródło: [ZPE, Imiesłów przysłówkowy](https://zpe.gov.pl/watek/LP17S4zgSJ/7/a/imieslow-przyslowkowy/D8VcRm2NS).
+
 Nadużycie imiesłowów (zwłaszcza ogonów „co podkreśla…") → rozbij na zdania.
 
 ## 7. Ortografia 2026 (RJP, w mocy od 2026-01-01 — dotyczy pisowni, nie interpunkcji)
 - „nie" + imiesłów przymiotnikowy ZAWSZE razem: niezweryfikowany, niepracujący.
-- „nie" + przymiotnik/przysłówek razem w każdym stopniu: niemiły, niemilszy, niemile.
+- „nie" + przymiotnik lub przysłówek odprzymiotnikowy razem w każdym stopniu: niemiły, niemilszy, niemile.
 - Nazwy mieszkańców miast wielką literą: Warszawianin, Krakowianka.
 - Cząstki -bym/-byś/-by oddzielnie od spójników: „gdyby", ale „że bym" w konstrukcjach
   rozdzielnych wg zasady (sprawdź WSO).
 - Przymiotniki od nazwisk małą literą: „dramat szekspirowski", „styl mozartowski".
-- Obiekty przestrzeni publicznej wielką literą (Plac Zbawiciela), ale wyraz gatunkowy
-  „ulica/plac/jezioro" małą, gdy przed nazwą: „jezioro Śniardwy", „ulica Długa".
+- W nazwach typu „Plac Zbawiciela” pierwszy człon pisz wielką literą. Wyjątkiem jest
+  „ulica”, np. „ulica Długa”. Osobna reguła dotyczy geografii, np. „jezioro Śniardwy”.
+  [RJP, pkt 8b i 8c](https://rjp.pan.pl/komunikat-rady-jezyka-polskiego-przy-prezydium-pan-z-dnia-7-listopada-2025-r/).
 - Nagrody i tytuły: Nagroda Nobla.

@@ -6,6 +6,8 @@
 //         [--genre doc|ui|legal|science] [--json]
 // Import: import { lint, GENRES } from "./lint-pl.mjs"; lint(text, genre) zwraca
 // ten sam obiekt co --json.
+import { proseLines, protectQuotes, sentencesOf } from "./prose.mjs";
+import { unicodeHits, visible } from "./unicode.mjs";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -29,10 +31,10 @@ export const GENRES = {
 
 // wzorce leksykalne/typograficzne: [regex, id, klasa]; każde trafienie w linii to osobny kandydat
 const PAT = [
-  [re("[А-яЁё]"), "CYRYLICA", "BŁĄD-HARD"],
+  [word("wziąść|poszłem|włanczać|w każdym bądź razie|w cudzysłowiu|na dworzu"), "NORMA", "SPRAWDŹ"],
   [re("—"), "EM-DASH", "TYPO"],
   [re("\\s–\\s|[^\\d\\s]–[^\\d\\s]"), "EN-DASH-jako-mysl", "TYPO"],
-  [re("[“”]|(^|[\\s(])\"|\"($|[\\s).,;:])"), "CUDZYSLOW-ang", "TYPO"],
+  [re('[“"]'), "CUDZYSLOW-ang", "TYPO"],
   [re("  +"), "PODWOJNA-SPACJA", "TYPO"],
   [word(`w oparciu o|na dzień dzisiejszy|na chwilę obecną|w chwili obecnej|z uwagi na fakt|pomimo faktu|celem(?= ${L}+nia)|posiada${L}*|dedykowan${L}+|adresować|zaadresować|dostarczać wartość|na koniec dnia|w kontekście|na poziomie`), "KALKA/wata", "STYL"],
   [word(`warto (zauważyć|podkreślić)|należy (zauważyć|podkreślić)|kluczow${L}+ (element|rol)${L}*|w dzisiejszym|w dobie|w erze|nie ulega wątpliwości|podsumowując|reasumując|w tym artykule`), "OTWARCIE/ZAMKNIECIE-AI", "STYL"],
@@ -51,41 +53,65 @@ const TITLE_WORD = re(`${B0}[A-ZŁŚŻŹĆĄĘÓŃ][a-ząćęłńóśźż]+${B1}
 const KTORY = re(`${B0}któr[a-ząćęłńóśźż]+${B1}`, "giu");
 
 export function lint(text, genre = "doc") {
-  const g = GENRES[genre];
+  const g = Object.hasOwn(GENRES, genre) && GENRES[genre];
   if (!g) throw new Error(`Nieznany gatunek "${genre}". Dozwolone: ${Object.keys(GENRES).join(", ")}`);
   const hits = [];
-  const push = (line, id, cls, frag) => hits.push({ line, id, cls, frag: frag.slice(0, 80) });
-  const lines = text.split(/\r?\n/);
-
-  lines.forEach((ln, i) => {
+  const original = text.split(/\r?\n/);
+  const lines = proseLines(text);
+  const columns = new Map();
+  function push(i, offset, id, cls, frag, details) {
+    if (!columns.has(i)) {
+      const row = original[i];
+      let map = null;
+      if (/[\u{10000}-\u{10FFFF}]/u.test(row)) {
+        map = new Uint32Array(row.length + 1);
+        let col = 1, pos = 0;
+        for (const ch of row) { map[pos] = col++; pos += ch.length; }
+      }
+      columns.set(i, map);
+    }
+    const column = columns.get(i)?.[offset] ?? offset + 1;
+    hits.push({ line: i + 1, column, id, cls, frag: [...frag.slice(0, 160)].slice(0, 80).join(""), ...details });
+  }
+  protectQuotes(lines).forEach((plain, i) => {
+    unicodeHits(plain, (at, id, frag, details) => push(i, at, id, "SPRAWDŹ", frag, details), i === 0);
+    const normalized = plain.replace(/[\u00A0\u202F]/g, " ");
     for (const [rx, id, cls] of PAT) {
       if (g.skip.includes(id)) continue;
-      for (const m of ln.matchAll(rx)) push(i + 1, id, cls, m[0]);
+      for (const m of normalized.matchAll(rx)) {
+        if (m[0].includes("\uFFFC")) continue;
+        push(i, m.index, id, cls, original[i].slice(m.index, m.index + m[0].length));
+      }
     }
-    // Title Case w nagłówku markdown (2+ słowa z wielkiej)
-    if (/^#{1,6}\s/.test(ln) && (ln.replace(/^#{1,6}\s/, "").match(TITLE_WORD) || []).length >= 2)
-      push(i + 1, "TITLE-CASE-naglowek", "STYL", ln.trim());
+    if (/^#{1,6}\s/.test(plain) && (plain.match(TITLE_WORD) || []).length >= 2)
+      push(i, 0, "TITLE-CASE-naglowek", "STYL", original[i].trim());
   });
 
-  // zdania: długość + gęstość "który"
-  const sentences = text.replace(/\n/g, " ").split(/(?<=[.!?])\s+/).filter(s => s.trim());
-  let words = 0, ktory = 0;
-  for (const s of sentences) {
-    const w = (s.match(/\p{L}+/gu) || []).length; words += w;
+  const prose = lines.join("\n").replace(/\uFFFC/g, " ");
+  const sentences = sentencesOf(prose);
+  let words = 0, ktory = 0, row = 0, rowStart = 0;
+  for (const { start, end } of sentences) {
+    const s = prose.slice(start, end);
+    const w = (s.match(/\p{L}[\p{L}\p{M}]*/gu) || []).length;
+    words += w;
     ktory += (s.match(KTORY) || []).length;
-    if (w > g.maxLen) push("~", "ZDANIE-za-dlugie(" + w + "w)", "STYL", s.trim());
+    if (w <= g.maxLen) continue;
+    const at = start + s.search(/\S/u);
+    while (at > rowStart + lines[row].length) rowStart += lines[row++].length + 1;
+    push(row, at - rowStart, "ZDANIE-za-dlugie(" + w + "w)", "STYL", s.trim().replace(/\s+/g, " "));
   }
-  const bold = (text.match(/\*\*[^*]+\*\*/g) || []).length;
+  hits.sort((a, b) => a.line - b.line || a.column - b.column);
+  const bold = (prose.match(/\*\*[^*]+\*\*/g) || []).length;
 
   // akapity: rozrzut długości (współczynnik zmienności = odchylenie / średnia).
   // Akapit = blok między pustymi liniami; pomijamy nagłówki, listy, tabele i bloki < 3 słów.
   // TYLKO INFORMACJA, bez flagi: w teście na parze tekstów (2026-10-12) tekst ludzki miał
   // CV niższe niż wygenerowany, więc nie ma progu, który by je rozdzielał. Ocenia redaktor
   // według anty-ai.md, pkt 7b; w instrukcjach, FAQ i prostym języku równe akapity są normą.
-  const lengths = text.split(/\r?\n\s*\r?\n/)
+  const lengths = prose.split(/\r?\n\s*\r?\n/)
     .map(p => p.trim())
     .filter(p => p && !/^(#{1,6}\s|[-*+]\s|\d+[.)]\s|\|)/.test(p))
-    .map(p => (p.match(/\p{L}+/gu) || []).length)
+    .map(p => (p.match(/\p{L}[\p{L}\p{M}]*/gu) || []).length)
     .filter(n => n >= 3);
   let paragraphs = null;
   if (lengths.length >= 5) {
@@ -107,8 +133,11 @@ export function lint(text, genre = "doc") {
 export function report(r) {
   const out = [];
   const m = r.metrics;
-  out.push(`# lint-pl (gatunek: ${r.genre}): ${r.hits.length} kandydatów, ${m.sentences} zdań, ${m.words} słów`);
-  for (const h of r.hits) out.push(`${String(h.line).padStart(4)}  [${h.cls}] ${h.id}: „${h.frag}”`);
+  out.push("# lint-pl (" + r.genre + "): kandydaci: " + r.hits.length + ", zdania: " + m.sentences + ", słowa: " + m.words);
+  for (const h of r.hits) {
+    const detail = h.scripts ? " (" + h.scripts.join(", ") + ", " + h.codePoint + ")" : "";
+    out.push(h.line + ":" + h.column + "  [" + h.cls + "] " + h.id + detail + ": „" + visible(h.frag) + "”");
+  }
   out.push("---");
   out.push(`metryki: "który" ${m.ktoryPer100.toFixed(1)}/100 (próg ${m.ktoryThreshold}), pogrubień ${m.bold}`);
   if (m.paragraphs)
@@ -119,17 +148,23 @@ export function report(r) {
 }
 
 function main(argv) {
-  let text = "", genre = "doc", json = false;
+  const fail = msg => { console.error(msg); process.exit(1); };
+  let text, genre = "doc", json = false;
   for (let i = 0; i < argv.length; i++) {
-    if (argv[i] === "--text") text = argv[++i] ?? "";
-    else if (argv[i] === "--genre") genre = argv[++i] ?? "doc";
-    else if (argv[i] === "--json") json = true;
-    else if (!argv[i].startsWith("--")) {
-      try { text = readFileSync(argv[i], "utf8"); }
-      catch { console.error("Nie mogę odczytać:", argv[i]); process.exit(1); }
+    const arg = argv[i];
+    if (arg === "--json") { json = true; continue; }
+    if (arg === "--genre" || arg === "--text") {
+      if (argv[i + 1] === undefined || (arg === "--genre" && argv[i + 1].startsWith("--"))) fail("Brak wartości " + arg);
+      if (arg === "--genre") { genre = argv[++i]; continue; }
+    } else if (arg.startsWith("--")) fail("Nieznana opcja " + arg);
+    if (text !== undefined) fail("Podaj tylko jedno źródło tekstu.");
+    if (arg === "--text") text = argv[++i];
+    else {
+      try { text = readFileSync(arg, "utf8"); }
+      catch { fail("Nie mogę odczytać: " + arg); }
     }
   }
-  if (!text) { console.error("Podaj plik albo --text \"...\""); process.exit(1); }
+  if (text === undefined) fail("Podaj plik albo --text.");
   let r;
   try { r = lint(text, genre); }
   catch (e) { console.error(e.message); process.exit(1); }

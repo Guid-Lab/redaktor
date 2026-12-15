@@ -195,9 +195,9 @@ Zanim uznasz manierę za „celową", sprawdź typowe samousprawiedliwienia:
 - „ten myślnik jest stylistyczny" → policz: 2+ wtrącenia myślnikiem na akapit = maniera, daj przecinek/kropkę.
 - „ta triada jest celowa" → zostaw tylko, gdy wszystkie trzy człony niosą fakt; inaczej skróć do dwóch.
 - „ta antyteza dodaje mocy" → najwyżej jedna redefinicyjna „to nie X, to Y" na cały tekst.
-- „to tylko jedno wystąpienie" → przy sygnałach silnych (cyrylica, pytanie retoryczne, „Oto…") jedno wystąpienie wystarcza; nie chowaj się za progiem.
+- „to tylko jedno wystąpienie" → przy sygnałach silnych (pytanie retoryczne, „Oto…") jedno wystąpienie wystarcza; nie chowaj się za progiem.
 - Myśl „w sumie dobrze, tylko drobne uwagi" to czerwona flaga, że właśnie racjonalizujesz. Rozstrzygnij uwagę, nie odpuszczaj.
-Przy audycie rób drugi przebieg (jeden przebieg gubi sporo usterek), szczególnie: interpunkcja, kolokacje, hybrydy, cudzysłowy, powtórzenia leksykalne; na końcu sprawdź brak cyrylicy.
+Przy audycie rób drugi przebieg (jeden przebieg gubi sporo usterek), szczególnie: interpunkcja, kolokacje, hybrydy, cudzysłowy, powtórzenia leksykalne; na końcu sprawdź znaki z innych pism w kontekście (kalki.md, pkt 6).
 
 ## 10. Znaki ludzkiego pióra (ZOSTAW)
 Konkretny, trudny do podrobienia szczegół; ambiwalencja i nierozstrzygnięte napięcie;
