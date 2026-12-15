@@ -2,6 +2,12 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.10.10] - 2026-12-16
+
+### Fixed
+- Audyt krótkich zdań sygnalizuje zmianę etapu rozpatrywania wniosku lub wyniku decyzji. Odróżnia m.in. wystąpienie o zgodę od jej uzyskania, a także udzielenie zgody od odmowy i cofnięcia.
+- W wybranych zdaniach o zgodzie i pozwoleniu sprawdza zamianę stron lub zmianę odbiorcy. Zachowuje rozróżnienie między zmianą ról i zmianą szyku.
+
 ## [1.10.9] - 2026-12-16
 
 ### Fixed

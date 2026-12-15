@@ -200,6 +200,11 @@ obietnicą działania. Sygnał `MODALNOSC` wskazuje też zniknięcie lub dodanie
 „pozwala”, „umożliwia”, „daje możliwość” i ich odpowiedników w liczbie mnogiej.
 Przy sygnale `ZAKRES-MOZLIWOSCI` sprawdź, której funkcji dotyczy opis.
 
+W krótkich zdaniach `DECYZJA` sygnalizuje m.in. zmianę „wystąpił o zgodę”
+na „uzyskał zgodę” i „przyjęto wniosek” na „odrzucono wniosek”.
+Przy `STRONY-ZGODY` ustal, kto udzielił zgody lub jej odmówił i kogo dotyczyła
+decyzja. Wynik wymaga sprawdzenia w obu tekstach.
+
 Program porównuje także kwoty, procenty, daty, jednostki, numery przepisów,
 cytaty, adresy i kod. Pomija wybrane różnice zapisu, np. „1 200,50 zł”
 i „1200,5 PLN”, „w dniu dzisiejszym” i „dziś”. Uwzględnia wybrane nazwy

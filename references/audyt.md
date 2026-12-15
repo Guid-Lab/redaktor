@@ -290,6 +290,23 @@ i „uzyskał” lub „uzyskała”. Skrypt rozpoznaje wybrane nazwy ról i ins
 oraz proste frazy z „przez”. Zaimki, kilka osób i dłuższe opisy wymagają
 osobnej kontroli. Sprawdź też, kto wydał zgodę i kto złożył wniosek.
 
+### Wniosek i rozstrzygnięcie
+
+Przy `DECYZJA` porównaj etap i wynik. „Złożono wniosek o pozwolenie na budowę”
+nie potwierdza uzyskania pozwolenia. „Rozpatrzono wniosek” pozostawia wynik
+otwarty. Sprawdź również, czy późniejsza decyzja nie cofa wcześniejszej zgody.
+
+Przy `STRONY-ZGODY` odszukaj osobno wydającego decyzję i drugą stronę.
+„Gmina udzieliła spółce pozwolenia” i „Spółce udzieliła pozwolenia gmina”
+mogą opisywać tę samą relację. W zwrocie „zgody fundacji” sprawdź w kontekście,
+czy to fundacja wyraża zgodę, czy ktoś udziela jej zgody.
+
+Skrypt porównuje krótkie zdania oznajmujące w czasie przeszłym, do ośmiu
+wyrazów i 150 jednostek UTF-16. Używa wybranych nazw dokumentów i ról.
+Przy zaimkach, kilku osobach, negacji, zdaniach warunkowych, podziale między
+wierszami i powtórzeniach porównaj samodzielnie wszystkie zdarzenia. Wskazanie
+różnych czasowników jest prośbą o kontrolę. Nie przesądza o skutkach decyzji.
+
 ### Warunek lub wyjątek w wyliczeniu
 
 Przeczytaj wprowadzenie z każdym punktem osobno. Jeśli w jednej wersji

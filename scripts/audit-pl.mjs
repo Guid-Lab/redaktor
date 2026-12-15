@@ -538,6 +538,8 @@ const prompts = {
   "KOMORKA-TABELI":"Sprawdź wartość przy wskazanej etykiecie wiersza i nagłówku kolumny.",
   "WIERSZ-TABELI":"Sprawdź dodanie, usunięcie lub zmianę nazwy wiersza.",
   "ZAKRES-MOZLIWOSCI":"Czy ta sama osoba lub rzecz nadal pozwala na wykonanie wskazanej czynności?",
+  DECYZJA:"Sprawdź etap i wynik decyzji. Przyjęcie wniosku nie przesądza o jego zatwierdzeniu.",
+  "STRONY-ZGODY":"Czy zmieniły się strony udzielenia lub odmowy zgody? Sprawdź ich role w zdaniu.",
   UZYSKANIE:"Kto uzyskał zgodę lub pozwolenie? Sprawdź, czy tekst wskazuje tę osobę lub instytucję.",
   WNIOSKODAWCA:"Kto występuje z wnioskiem lub prośbą?",
   SWIADEK:"Kto jest tylko obecny przy przekazaniu?",

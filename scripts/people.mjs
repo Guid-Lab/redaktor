@@ -193,9 +193,92 @@ function permissionActor(raw, list, location) {
   list.push({ id:"UZYSKANIE", context:permissions.get(object.toLowerCase()), value:role?.who.name ?? null, location });
 }
 
+const outcomes = new Map();
+for (const [stage, form, variants] of [
+  ["wniosek", "o", "wystąpił wystąpiła wystąpiło wystąpiono"],
+  ["uzyskanie", "zgodę", "uzyskał uzyskała uzyskało uzyskano otrzymał otrzymała otrzymało otrzymano"],
+  ["udzielenie", "zgody", "udzielił udzieliła udzieliło udzielono"],
+  ["udzielenie", "zgodę", "wyraził wyraziła wyraziło wyrażono wydał wydała wydało wydano"],
+  ["udzielenie", "się", "zgodził zgodziła zgodziło zgodzono"],
+  ["odmowa", "zgody", "odmówił odmówiła odmówiło odmówiono"],
+  ["cofnięcie", "zgodę", "cofnął cofnęła cofnęło cofnięto"],
+  ["złożenie", "dokument", "złożył złożyła złożyło złożono"],
+  ["przyjęcie", "dokument", "przyjął przyjęła przyjęło przyjęto"],
+  ["rozpatrzenie", "dokument", "rozpatrzył rozpatrzyła rozpatrzyło rozpatrzono"],
+  ["akceptacja", "dokument", "zaakceptował zaakceptowała zaakceptowało zaakceptowano zatwierdził zatwierdziła zatwierdziło zatwierdzono"],
+  ["odrzucenie", "dokument", "odrzucił odrzuciła odrzuciło odrzucono"],
+]) for (const word of variants.split(" ")) outcomes.set(word, { stage, form });
+const documents = new Set("wniosek projekt uchwałę raport plan protokół aneks regulamin ofertę skargę odwołanie".split(" "));
+const requestTargets = new Set("zgodę pozwolenie zezwolenie zwrot dopłatę dofinansowanie".split(" "));
+
+function decisionRole(word, grammaticalCase) {
+  if (["klub", "wójt"].includes(word)) return grammaticalCase === 0 ? word : null;
+  if (["klubowi", "wójtowi"].includes(word)) return grammaticalCase === 1 ? word.slice(0,-3) : null;
+  const role = people.get(word)?.find(x => x.who.role && x.case === grammaticalCase);
+  return role?.who.name;
+}
+
+// Dopasowanie wymaga tego samego przedmiotu i jawnych ról lub dwóch form bezosobowych.
+function decisionResult(raw, list, location) {
+  if (raw.length > 150 || /[^\p{L} .]/u.test(raw)) return;
+  const text = raw.toLowerCase().replace(/\.$/u,"").replace(/ +/gu," ");
+  const words = text.split(" ");
+  if (words.length < 2 || words.length > 8) return;
+  const at = words.findIndex(word => outcomes.has(word));
+  if (at < 0) return;
+  const verb = words.splice(at,1)[0];
+  const { stage, form } = outcomes.get(verb);
+  const unnamed = /(?:no|to)$/u.test(verb);
+  let topic = "", object, request;
+  const na = words.indexOf("na");
+  if (na >= 0) {
+    if (!words[na+1] || /^(?:to|nią|niego|nich|nie|ją|nas|was)$/u.test(words[na+1])) return;
+    topic = words.splice(na,2)[1];
+  }
+  if (form === "dokument") {
+    const index = words.findIndex(x => documents.has(x));
+    if (index < 0) return;
+    object = words.splice(index,1)[0];
+    if (object === "wniosek" && words[index] === "o" && requestTargets.has(words[index+1])) {
+      const target = words.splice(index,2)[1];
+      object += " o " + target;
+      if (stage === "złożenie") request = permissions.get(target);
+    }
+  } else if (form === "się") {
+    if (!topic || !words.includes("się")) return;
+    words.splice(words.indexOf("się"),1);
+    object = "zgoda";
+  } else {
+    const index = words.findIndex(x => permissions.has(x));
+    if (index < 0) return;
+    const word = words[index];
+    const genitive = /^(?:zgody|pozwolenia|zezwolenia)$/u.test(word);
+    if ((form === "zgody") !== genitive) return;
+    if (form === "o") {
+      if (words[index-1] !== "o") return;
+      words.splice(index-1,2);
+    } else words.splice(index,1);
+    object = permissions.get(word);
+  }
+  let who = "", other = "";
+  for (const word of words) {
+    const subject = decisionRole(word,0), recipient = decisionRole(word,1);
+    if (!unnamed && !who && subject && !recipient) who = subject;
+    else if (!other && recipient && !subject && form === "zgody") other = recipient;
+    else return;
+  }
+  if (!unnamed && !who) return;
+  const context = [object, topic, who, other].join("/");
+  list.push({ id:"DECYZJA", context, value:stage, location });
+  if (request) list.push({ id:"DECYZJA", context:[request,topic,who,other].join("/"), value:"wniosek", location });
+  if (who && other) list.push({ id:"STRONY-ZGODY", context:[object,topic,stage].join("/"),
+    value:[who,other].join("/"), location });
+}
+
 const decisions =
   /(?<!\p{L})(zatwierdza|zatwierdził[ao]?|zatwierdzi|otwiera|sporządza|zgłasza|wzywa|nadaje|podpisuje|podpisał[ao]?|podpisze|sprawdza|weryfikuje|rejestruje|rozpatruje|przyjmuje|odnotowuje|opłaca|akceptuje|wykonuje|prowadzi|nadzoruje|pokrywa|ponosi)(?!\p{L})/giu;
 export function decisionActor(text, list, location) {
+  decisionResult(text, list, location);
   if (/uzyska/iu.test(text)) permissionActor(text,list,location);
   const { main, gap } = frame(text);
   const statement = (gap ? main : text).replace(/[.!?;]+$/u, "");
