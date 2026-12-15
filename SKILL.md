@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.9.1"
+  version: "1.9.2"
   language: pl
 ---
 
@@ -131,7 +131,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    W korekcie sprawdź każde zmienione miejsce, w pisaniu z zarysu porównuj z notatkami.
    Gdy masz pliki i Node, uruchom także `node scripts/audit-pl.mjs oryginal.md wynik.md`
    na samym tekście, przy wielu czynnościach dodaj `--events`. Przy porównywaniu
-   dokumentów z drobnymi zmianami użyj `--evidence` i przeczytaj wszystkie różniące się wiersze.
+   dokumentów z drobnymi zmianami użyj `--evidence --json`. Sprawdź różniące się wiersze
+   razem z sygnałami `changes`, możliwymi parafrazami `paraphrases` i zakresem analizy `coverage`.
    Pliki DOCX odczytuj zgodnie z [ograniczeniami odczytu](references/pliki.md).
    Przy śledzeniu zmian użyj `--revisions`. Dodatki w dwóch plikach sprawdź przez `--parts`.
    W tabelach porównaj etykiety, jednostki i wartości, również po sortowaniu.
@@ -146,6 +147,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    Przy redakcji złożonych przepisów i instrukcji możesz dodatkowo zastosować
    [kontrolę gotowej wersji](references/kontrola.md). Porównaj oryginał, zlecenie
    i projekt. Uwzględnij sygnały ze skanu projektu, jeśli są dostępne.
+   Jeśli po kontroli pozostało zawiłe zdanie lub wątpliwy wykonawca czynności,
+   zastosuj [kontrolę składni](references/skladnia.md) do tego problemu.
 6. Przeczytaj wynik na głos. Jeśli zmiana jedynie podmienia synonim albo wygładza
    celowe powtórzenie, przywróć brzmienie autora. Zachowaj naturalny rytm rozmowy.
 7. W audycie ponownie sprawdź każdą uwagę. Odrzuć te, które wynikają wyłącznie

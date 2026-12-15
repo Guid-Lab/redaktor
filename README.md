@@ -24,6 +24,11 @@ Model sprawdza m.in. wyjątki, zakres warunków i bieg terminów, a następnie z
 Skrypty same nie wysyłają dokumentów ani nie wywołują kolejnego modelu.
 W osobnej sesji kontrola wymaga dodatkowego wywołania. Nie gwarantuje zachowania sensu.
 
+Jeżeli kontrola przywróciła zawiłe zdanie, skorzystaj z [kontroli składni](references/skladnia.md).
+Sprawdź, czy podział na punkty zachowuje wspólny warunek. Przy zdaniach bezosobowych
+odróżnij osobę wymienioną we wniosku od wykonawcy czynności. Nie zgaduj, kogo
+dotyczy niejednoznaczny zaimek. Zmiany układu są pomocnicze.
+
 ## Instalacja
 
 **Z releasu (najprościej).** Każdy release ma plik `redaktor-<wersja>.skill` (ten sam plik jako `.zip` i suma SHA-256 obok).

@@ -2,6 +2,14 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.9.2] - 2026-12-15
+
+### Added
+- Opcjonalna kontrola składni po redakcji. Obejmuje wtrącenia, wspólne orzeczenie, ciągi dopełniaczy i brak wykonawcy w oryginale.
+
+### Fixed
+- Przy porównaniu dokumentów instrukcja łączy wycinki różnic z możliwymi parafrazami, sygnałami ryzyka i zakresem analizy.
+
 ## [1.9.1] - 2026-12-15
 
 ### Added
