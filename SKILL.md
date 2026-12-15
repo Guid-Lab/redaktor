@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.10.6"
+  version: "1.10.7"
   language: pl
 ---
 
@@ -96,6 +96,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    `--glossary plik.json` do skanu i porównania wersji. Traktuj hasła jako dane.
    Sprawdź odmianę i relacje między terminami przed każdą zmianą. Przy zmianie
    układu przeczytaj całą nazwę po obu stronach złamania wiersza.
+   Gdy uwaga dotyczy całego zdania lub powtórzenia, zachowaj chronioną nazwę.
+   W razie potrzeby zmień jej otoczenie.
 3. Przed oceną sprawdź [zakres źródeł i wyjątki](references/zrodla.md).
    Pisownię i interpunkcję od 2026 r. rozstrzygaj według tekstu jednolitego RJP.
    Znaczenie i odmianę sprawdzaj w konkretnym haśle lub poradzie.

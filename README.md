@@ -165,6 +165,10 @@ Przykład do skopiowania znajduje się w [slownik-przyklad.json](references/slow
 Skrypt sygnalizuje też zmiany liczby wystąpień i wybrane zamiany nazw w wierszach cennika.
 W prozie rozpoznaje też nazwy rozdzielone zwykłym złamaniem wiersza.
 Słownik działa lokalnie i tylko po podaniu opcji.
+Jeśli chronisz „serwer dedykowany”, skan pominie sugestię zastąpienia słowa
+„dedykowany” w tej nazwie. To samo słowo poza nazwą nadal podlega ocenie.
+Skan pomija też wybrane dosłowne użycia, np. „zaadresować pocztówkę”
+i „wiersz dedykowany babci”.
 
 ~~~bash
 node scripts/lint-pl.mjs tekst.md --glossary moj-slownik.json

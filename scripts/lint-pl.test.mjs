@@ -136,3 +136,26 @@ test("stopnie nie zawsze oznaczają miarę kąta",()=>{
 });
 for(const text of ["Przeprowadza się na miejscu kontrolę.","Przeprowadza się w tym celu badanie.","Przeprowadza się z udziałem ekspertów ocenę ryzyka."])
   test("okolicznik przy czynności: "+text,()=>assert.equal(frags(lint(text),"PERYFRAZA-analityczna").length,1));
+
+for (const text of [
+  "Zaadresować pocztówkę do cioci?", "Jak adresować te widokówki?",
+  "Proszę zaadresować kartkę do brata.", "Zaadresować tę kopertę można ręcznie.",
+  "Przesyłkę należy zaadresować przed wysyłką.", "Jak poprawnie adresować paczki?",
+  "Koperty trzeba adresować czytelnie.", "Listy można zaadresować ręcznie.",
+  "Pocztówki zaadresować do rodziny.", "Muszę zaadresować\u00a0ten list.",
+  "Ten utwór jest dedykowany mojej siostrze.", "Tom opowiadań dedykowany rodzicom.",
+  "Wiersz dedykowany babci przeczytam jutro.", "Piosenka dedykowana naszym dziadkom.",
+  "Sonaty dedykowane matce.", "Koncert był dedykowany ojcu.",
+]) test("korespondencja lub dedykacja " + text, () => {
+  assert.deepEqual(frags(lint(text), "KALKA/wata"), []);
+});
+for (const text of [
+  "Należy adresować tę potrzebę.", "Jak zaadresować ten problem?",
+  "Listy można zaadresować do działu. Musimy adresować trudności.",
+  "Na listy trzeba odpowiedzieć i zaadresować ryzyko.",
+  "Chcemy adresować listę problemów.", "Pakiet dedykowany rodzicom.",
+  "Wiersz zawiera opis. Serwer dedykowany mojej siostrze.",
+  "Koncert ma dedykowany kanał.", "To program dedykowany uczniom.",
+]) test("pozostawia ocenę stylu " + text, () => {
+  assert.equal(frags(lint(text), "KALKA/wata").length, 1);
+});

@@ -8,7 +8,7 @@ const families = [
 ];
 const stop = new Set("bardzo będzie będziecie dzięki jeszcze jednak można należy naszej naszego podczas ponieważ przez przed przede również swoich swojej siebie tego także zawsze został została zostało zostały".split(" "));
 
-export function documentHits(lines, genre, emit) {
+export function documentHits(lines, genre, emit, protectedAt = () => false) {
   const variants = new Map();
   const echo = !["legal", "science"].includes(genre);
   let current, paragraph, carry;
@@ -47,6 +47,7 @@ export function documentHits(lines, genre, emit) {
       for (const [family, rx] of families) {
         const match = key.match(rx);
         if (!match) continue;
+        if (protectedAt(row, at, raw.length)) break;
         const variant = match[1].replace(/[‑‐]/gu, "-");
         if (!variants.has(family)) variants.set(family, new Map());
         const seen = variants.get(family);

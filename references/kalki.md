@@ -46,7 +46,9 @@ zakres, wykonawcę, stopień pewności lub termin branżowy. W korekcie pozostaw
 - „Wsparcie dla zespołu” wskazuje odbiorcę. „Wsparcie zespołu” może też sugerować,
   że zespół kogoś wspiera. Zachowaj kierunek relacji.
 - „Zająć się problemem” nie obiecuje rozwiązania. Nie dopisuj skutku.
-  Zachowaj dosłowne „adresować koperty”.
+  Zachowaj dosłowne „adresować koperty” i „pocztówki trzeba zaadresować”.
+  Przy „wierszu dedykowanym babci” sprawdź, komu autor poświęcił utwór.
+  Samo wskazanie odbiorcy nie wystarcza do rozpoznania dedykacji, np. w opisie pakietu dla rodziców.
 - W zdaniu „Utwór dedykowany pamięci kompozytorki zabrzmiał w finale”
   zmiana na „przeznaczony” zaciera sens dedykacji. Zachowaj też uzgodnioną
   nazwę usługi, np. „serwer dedykowany”, jeśli występuje w słowniku projektu.

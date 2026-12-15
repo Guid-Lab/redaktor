@@ -167,3 +167,51 @@ for (const mark of ["•", "b)", "C)"]) {
     assert.equal(scan(mark+" Panel Pro").glossary.matches,1);
   });
 }
+
+const styleScan = (text, entries, mode = "audyt") =>
+  lint(text, "doc", mode, { glossary: compileGlossary(entries) });
+const stylePositions = r => r.hits.filter(h => h.cls === "STYL").map(h => [h.line, h.column, h.frag]);
+const server = { term: "serwer dedykowany", forms: ["serwera dedykowanego"], avoid: ["dedykowany serwer"] };
+
+for (const mode of ["redakcja", "audyt"]) {
+  for (const [text, expected] of [
+    ["📌 serwer dedykowany i dedykowany.", [[1, 23, "dedykowany"]]],
+    ["📌 serwer\r\ndedykowany i dedykowany.", [[2, 14, "dedykowany"]]],
+    ["serwera\u00a0dedykowanego", []],
+    ["serwera\n  dedykowanego", []],
+    ["dedykowany i serwer dedykowany", [[1, 1, "dedykowany"]]],
+    ["serwer\n\ndedykowany", [[3, 1, "dedykowany"]]],
+    ["„serwer dedykowany” i serwer dedykowany", []],
+    ["serwer dedykowany, serwer dedykowany", []],
+  ]) test(mode + " chroni tylko właściwy fragment " + JSON.stringify(text), () => {
+    assert.deepEqual(stylePositions(styleScan(text, [server], mode)), expected);
+  });
+}
+for (const term of ["Nowoczesny Dom", "Warto Zauważyć", "W Chwili Obecnej", "Nowoczesny Portal Dedykowany"])
+  test("nazwa również w nagłówku " + term, () => {
+    for (const text of [term, "# " + term, term.split(" ").join("\n")])
+      assert.deepEqual(stylePositions(styleScan(text, [{ term }])), []);
+    assert.ok(styleScan("# Jak Działa " + term, [{ term }]).hits.some(h => h.id === "TITLE-CASE-naglowek"));
+  });
+
+test("ochrona nie obejmuje odradzanego zapisu ani hasła z protect=false", () => {
+  const r = styleScan("dedykowany serwer i serwer dedykowany", [{ ...server, protect: false }]);
+  assert.equal(stylePositions(r).length, 2);
+  assert.equal(r.hits.filter(h => h.id === "ZAPIS-SLOWNIKA").length, 1);
+  assert.equal(stylePositions(styleScan("dedykowany serwer", [server])).length, 1);
+});
+test("pozostawia typografię, normę i miary tekstu", () => {
+  const text = "Dedykowany  serwer wziąść";
+  const r = styleScan(text, [{ term: "Dedykowany serwer wziąść" }]);
+  assert.deepEqual(r.hits.map(h => h.id), ["PODWOJNA-SPACJA", "NORMA"]);
+  assert.deepEqual(r.metrics, lint(text).metrics);
+});
+test("wystąpienie wewnątrz dłuższego zwrotu nie unieważnia całej uwagi", () => {
+  assert.deepEqual(stylePositions(styleScan("Warto zauważyć", [{ term: "Warto" }])), [[1, 1, "Warto zauważyć"]]);
+});
+for (const text of ["Kurs Online oraz szkolenie on-line.", "On-line i Kurs Online.", "Kurs\nOnline i tryb on-line."])
+  test("nazwa nie narzuca wariantu pisowni " + JSON.stringify(text), () => {
+    const entries = [{ term: "Kurs Online" }];
+    assert.deepEqual(stylePositions(styleScan(text, entries)), []);
+    assert.equal(styleScan(text + " Spotkanie online.", entries).hits.filter(h => h.id === "NIESPOJNY-ZAPIS").length, 1);
+  });

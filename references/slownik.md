@@ -34,6 +34,9 @@ node scripts/audit-pl.mjs przed.docx po.docx --glossary moj-slownik.json --html 
 
 ## Interpretacja
 
+- Skan pomija sugestie leksykalne STYL w całości zawarte w jednym chronionym zapisie `term` lub `forms`. Pomija też jego słowa przy ocenie wielkich liter w nagłówku i przy porównaniu wariantów takich jak „online” i „on-line”. Zapisy z `avoid` oraz hasła z `protect: false` nie korzystają z tej ochrony.
+- Nadal sprawdź typografię, pisownię i kontekst. Uwaga o długości zdania, powtórzeniu albo szerszym zwrocie może obejmować nazwę. Przy przeredagowaniu zachowaj jej zapis.
+
 - Skan jednego tekstu wskazuje każde dopasowanie z listy `avoid`. Porównanie dwóch wersji zgłasza wzrost liczby wystąpień danego odradzanego zapisu (`ZAPIS-SLOWNIKA`).
 - Zmiana łącznej liczby dozwolonych wystąpień hasła daje `TERMIN-CHRONIONY`. Przy powtórzeniach raport podaje pierwszy przykład z każdej wersji. Ręcznie ustal dokładne miejsce zmiany.
 - Jeśli inne hasło zajęło to samo miejsce przy liczbie, `TERMIN-WARTOSC` pomaga zauważyć np. zamianę nazw usług w cenniku. Wiersze zajęte przez nazwę muszą łącznie zawierać tylko jedno dopasowanie i najwyżej 500 jednostek UTF-16. Reszta tych wierszy musi być wolna od masek i pasować jednoznacznie w obu wersjach. Sprawdź też zmiany między zdaniami. Równa liczba wystąpień nie gwarantuje tego samego znaczenia.

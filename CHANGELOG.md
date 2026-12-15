@@ -2,6 +2,12 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.10.7] - 2026-12-16
+
+### Fixed
+- Skan chroni nazwy ze słownika przed sugestiami zmiany słów, także po złamaniu wiersza. Uwzględnia je również przy ocenie nagłówków i spójności zapisu. Pozostałe wystąpienia nadal sprawdza.
+- Mniej zbędnych uwag stylistycznych przy adresowaniu korespondencji i dedykacjach utworów.
+
 ## [1.10.6] - 2026-12-16
 
 ### Fixed

@@ -134,6 +134,32 @@ export function glossaryHits(lines, glossary, original = lines) {
   return hits;
 }
 
+// Dopasowania są rozłączne i uporządkowane. Wzorce skanu używają indeksów UTF-16.
+export function protectedSpans(hits) {
+  const rows = new Map();
+  for (const { protect, avoid, offset, location } of hits) {
+    if (!protect || avoid) continue;
+    let row = location.line - 1, start = offset;
+    for (const part of location.frag.split("\n")) {
+      if (!rows.has(row)) rows.set(row, []);
+      rows.get(row).push([start, start + part.length]);
+      row++;
+      start = 0;
+    }
+  }
+  return (row, at, length) => {
+    const ranges = rows.get(row);
+    if (!ranges) return false;
+    let lo = 0, hi = ranges.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1;
+      if (ranges[mid][0] <= at) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo > 0 && at + length <= ranges[lo - 1][1];
+  };
+}
+
 function fullLine(lines, { location: { line, endLine = line } }) {
   return lines.slice(line - 1, endLine).join("\n");
 }
