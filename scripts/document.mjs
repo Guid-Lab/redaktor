@@ -10,7 +10,7 @@ const stop = new Set("bardzo będzie będziecie dzięki jeszcze jednak można na
 export function documentHits(lines, genre, emit) {
   const variants = new Map();
   const echo = !["legal", "science"].includes(genre);
-  let current, paragraph;
+  let current, paragraph, carry;
   function endParagraph() {
     if (!current) return;
     if (paragraph && echo) {
@@ -28,12 +28,16 @@ export function documentHits(lines, genre, emit) {
     current = null;
   }
   for (const [row, line] of lines.entries()) {
+    const last = carry;
+    carry = undefined;
     const list = /^\s*(?:#{1,6}\s|[-*+]\s|\d+[.)]\s|\|)/u.test(line);
     if (!line.trim() || list) {
       endParagraph();
       if (!list) continue;
       paragraph = null;
     }
+    // Tylko miękkie złamanie wiersza w tym samym akapicie prozy.
+    const prose = !list && !/[|\t]| {3}/u.test(line);
     let previous;
     if (!list && !current) current = { start: [], words: new Map() };
     for (const { index: at, 0: raw } of line.matchAll(/\p{L}[\p{L}\p{M}]*(?:[-‑‐]\p{L}[\p{L}\p{M}]*)*/gu)) {
@@ -53,16 +57,27 @@ export function documentHits(lines, genre, emit) {
         seen.set(variant, item);
         break;
       }
-      if (previous?.key === key && !["tuż", "raz", "tak", "no", "to", "co", "nie"].includes(key)
-          && /^\s+$/u.test(line.slice(previous.end, at))) {
-        emit(row, at, "PODWOJNE-SLOWO", raw);
+      const adjacent = previous ?? (prose ? last : undefined);
+      if (adjacent?.key === key && !["tuż", "raz", "tak", "no", "to", "co", "nie"].includes(key)) {
+        if (previous && /^\s+$/u.test(line.slice(previous.end, at))) {
+          emit(row, at, "PODWOJNE-SLOWO", raw);
+        } else if (!previous && /^ *$/u.test(line.slice(0, at))
+            && !/^[\p{N}_]/u.test(line.slice(at + raw.length))
+            && (/^\p{Ll}/u.test(raw) || raw.normalize("NFC") === last.spelling)) {
+          emit(row, at, "PODWOJNE-SLOWO", raw, { previousLine: row });
+        }
       }
-      previous = { key, end: at + raw.length };
+      previous = { key, at, raw, end: at + raw.length };
       if (!current || !echo) continue;
       current.first ??= item;
       current.last = item;
       if (current.start.length < 3) current.start.push(item);
       if (key.length >= 6 && !stop.has(key) && !current.words.has(key)) current.words.set(key, item);
+    }
+    // Samodzielne etykiety, skróty i układy kolumnowe nie dają kontekstu zdania.
+    if (prose && previous && /^ ?$/u.test(line.slice(previous.end))
+        && /\p{Ll}/u.test(previous.raw) && /[\p{L}\p{M}]\p{Zs}$/u.test(line.slice(0, previous.at))) {
+      carry = { key: previous.key, spelling: previous.raw.normalize("NFC") };
     }
   }
   endParagraph();

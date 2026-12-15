@@ -285,7 +285,11 @@ Zobacz [zasady audytu](references/audyt.md).
 Uruchom `node scripts/lint-pl.mjs tekst.md --mode audyt`. Tryby `audyt`
 i `redakcja` wskazują różne zapisy tego samego terminu, np. „e-mail”, „email”
 i „mail”, podwojone słowa oraz powtórzenia w sąsiednich akapitach. Kandydaci
-mają klasę `STYL`. Skan pomija cytaty, adresy i kod. W gatunkach `science`
+mają klasę `STYL`. Przy podwojeniu na styku wierszy pole `previousLine` wskazuje
+poprzedni wiersz. Skrypt szuka takich powtórzeń w ciągłej prozie, np. na końcu
+„Wyślij dokumenty” i na początku „dokumenty pocztą”. Pomija m.in. samodzielne
+etykiety, kolumny oddzielone tabulatorem lub co najmniej trzema spacjami oraz
+wymuszone łamanie wiersza w Markdown. Skan pomija cytaty, adresy i kod. W gatunkach `science`
 i `legal` pomija porównywanie sąsiednich akapitów. Tryb `korekta` zachowuje
 dotychczasowe działanie.
 

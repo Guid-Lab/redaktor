@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.9.3] - 2026-12-15
+
+### Fixed
+- Audyt i redakcja wskazują możliwe podwojenie słowa przy zwykłym złamaniu wiersza w akapicie. Raport podaje oba wiersze. Reguła pomija m.in. listy, samodzielne nagłówki i typowe kolumny tabel.
+
 ## [1.9.2] - 2026-12-15
 
 ### Added
