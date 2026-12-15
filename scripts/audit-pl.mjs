@@ -9,22 +9,26 @@ const date = String.raw`\d{4}-\d{2}-\d{2}|\d{1,2}[./]\d{1,2}[./]\d{4}|\d{1,2} (?
 const legal = String.raw`(?:art\.?|§|ust\.?|pkt\.?|par\.) *\d+[a-z]?|lit(?:\. *| +)[a-z]`;
 const number = String.raw`[+−-]?(?:\d{1,3}(?: \d{3})+|\d+)(?:[.,]\d+)?`;
 const scale = String.raw`tys\.?|tysiąc(?:a|em)?|tysięc(?:y|e|ach|ami)|mln|milion(?:a|y|ów|ach|ami)?|mld|miliard(?:a|y|ów|ach|ami)?`;
-const units = "dni robocz(?:ych|e)|dni kalendarzow(?:ych|e)|dni|dzień|dnia|dób|godzin(?:y|ę|a)?|godz|minut(?:y|ę|a)?|min|tygodni(?:e|a)?|tydzień|miesięcy|miesiące|miesiąc|lat|rok|lata|kg|mg|g|ml|l|cm|mm|km|m|GB|MB|kWh|szt|h|s|sekund(?:ę|y|a)?";
+const units = "dni robocz(?:ych|e)|dni kalendarzow(?:ych|e)|dni|dzień roboczy|dzień kalendarzowy|dzień|dnia|dób|godzin(?:y|ę|a)?|godz|minut(?:y|ę|a)?|min|tygodni(?:e|a)?|tydzień|miesięcy|miesiące|miesiąc|lat|rok|lata|kg|mg|g|ml|l|cm|mm|km|m|GB|MB|kWh|szt|h|s|sekund(?:ę|y|a)?";
+const dayNumbers = "jeden dwa trzy cztery pięć sześć siedem osiem dziewięć dziesięć jedenaście dwanaście".split(" ");
+const dayWords = `(?:${dayNumbers.join("|")}) +(?:dnia?|dzień)(?: +(?:robocz(?:ych|e|y)|kalendarzow(?:ych|e|y)))?`;
+const monthName = "we? +(?:styczniu|lutym|marcu|kwietniu|maju|czerwcu|lipcu|sierpniu|wrześniu|październiku|listopadzie|grudniu)";
+const quantifier = "każd(?:y|a|e|ego|emu|ej|ą|ym|ych|ymi)|wszyscy|wszystk(?:ie|ich|im|imi|o)|zawsze";
 const rules = {
   DATA: date,
-  TERMIN: "temu|dziś|dzisiaj|jutro|pojutrze|wczoraj|przedwczoraj|poniedziałek|wtorek|środ[ęa]|czwartek|piątek|sobot[ęa]|niedziel[ęa]",
+  TERMIN: monthName + "|w +dniu +dzisiejszym|temu|dziś|dzisiaj|jutro|pojutrze|wczoraj|przedwczoraj|poniedziałek|wtorek|środ[ęa]|czwartek|piątek|sobot[ęa]|niedziel[ęa]",
   PRZEPIS: legal,
   GODZINA: String.raw`\d{1,2}:\d{2}(?::\d{2})?`,
   KWOTA: String.raw`${number} *(?:(?:${scale}) *)?(?:zł|pln|eur|euro|usd|[$€])(?: (?:netto|brutto))?`,
   PROCENT: String.raw`${number} *(?:%|‰|proc|procent(?:y|ów)?|p\.p)`,
-  MIARA: String.raw`${number} *(?:${units})`,
+  MIARA: String.raw`${number} *(?:${units})|${dayWords}`,
   ROZLICZENIE: "netto|brutto",
   LICZBA: String.raw`${number}(?: (?:${scale}))?`,
   GRANICA: "nie mniej niż|nie więcej niż|nie później niż|nie wcześniej niż|co najmniej|co najwyżej|najpóźniej|najwcześniej|minimum|maksimum|maksymalnie|minimalnie|około|ok\\.|ponad|powyżej|poniżej|mniej niż|więcej niż|(?:od|do)(?= [−+\\d-])",
-  WARUNEK: "pod warunkiem(?:,? że)?|o ile|jeśli|jeżeli|chyba że|z wyjątkiem|w razie|w przypadku|wyłącznie|tylko",
-  MODALNOSC: "może|mogą|można|mógłby|mogłaby|mogliby|powinien|powinna|powinni|powinno|powinny|musi|muszą|należy|trzeba|wolno|ma obowiązek|jest zobowiązan[aye]|zobowiązuje się|dopuszcza się|wymaga się|zakazuje się",
-  NEGACJA: "nie|nigdy|bez|brak|żaden|żadna|żadne|nikt|nic",
-  ZAKRES: "każdy|każda|każde|wszyscy|wszystkie|niektórzy|niektóre|zawsze|czasami|zwykle|część|dowolny|dowolna|dowolne",
+  WARUNEK: "tylko wtedy,? gdy|pod warunkiem(?:,? że)?|o ile|jeśli|jeżeli|chyba że|z wyjątkiem|w razie|w przypadku|wyłącznie|tylko",
+  MODALNOSC: "prawdopodobnie|przypuszczalnie|być może|może|mogą|można|mógłby|mogłaby|mogliby|powinien|powinna|powinni|powinno|powinny|musi|muszą|należy|trzeba|wolno|ma obowiązek|jest zobowiązan[aye]|zobowiązuje się|dopuszcza się|wymaga się|zakazuje się",
+  NEGACJA: `nie +(?:${quantifier})|nie|nigdy|bez|brak|żaden|żadna|żadne|nikt|nic`,
+  ZAKRES: quantifier + "|większość|większości|mniejszość|mniejszości|co do zasady|niektórzy|niektóre|czasami|zwykle|zazwyczaj|część|dowolny|dowolna|dowolne",
 };
 const alternatives = Object.entries(rules).map(([id, pattern]) => '(?<' + id + '>' + pattern + ')');
 const pattern = new RegExp('(?<![\\p{L}\\p{N}_])(?:' + alternatives.join('|') + ')(?![\\p{L}\\p{N}_])', 'giu');
@@ -58,7 +62,12 @@ function keyOf(id, raw) {
   const lower = raw.toLowerCase().replace(/ +/g, " ");
   if (id === "DATA") return dateKey(lower);
   if (id === "MIARA" && /[GM]b$/i.test(raw)) return raw.replace(/ /g, "");
-  if (id === "TERMIN") return lower === "dzisiaj" ? "dziś" : lower;
+  if (id === "MIARA" && !/^[+−0-9-]/.test(lower)) {
+    const [numeral, ...unit] = lower.split(" ");
+    return String(dayNumbers.indexOf(numeral) + 1) + unit.join("");
+  }
+  if (id === "TERMIN") return ["dzisiaj", "w dniu dzisiejszym"].includes(lower) ? "dziś" : lower;
+  if (id === "ZAKRES" && lower === "zazwyczaj") return "zwykle";
   if (id === "PRZEPIS") return lower.replace(/[. ]/g, "").replace(/^par/, "§");
   if (id === "GODZINA") return lower.replace(/^(\d):/, "0$1:");
   if (["KWOTA", "LICZBA", "MIARA", "PROCENT"].includes(id)) return quantityKey(lower);
@@ -139,7 +148,11 @@ export function audit(before, after) {
   }
   // Te same sygnały, ale w innej kolejności, np. „nie może” i „może nie”.
   if (!changes.length) {
-    const moved = left.findIndex((x, i) => x.id !== right[i].id);
+    // Miesiąc i czas trwania mogą wystąpić w dowolnym szyku. Obie wartości
+    // porównaliśmy osobno, więc nie gubimy np. zmiany trzech dni na cztery.
+    const role = x => (x.id === "TERMIN" && /^we? /.test(x.key))
+      || (x.id === "MIARA" && /^\d+(?:dni|dzień)/.test(x.key)) ? "KALENDARZ" : x.id;
+    const moved = left.findIndex((x, i) => role(x) !== role(right[i]));
     if (moved >= 0) changes.push({ id: "KOLEJNOSC", before: left[moved].location, after: right[moved].location });
   }
   changes.sort((a, b) => {
@@ -149,11 +162,20 @@ export function audit(before, after) {
   return { changes, checked: { before: left.length, after: right.length } };
 }
 
+const prompts = {
+  MODALNOSC: "Czy możliwość stała się pewnością lub obowiązkiem?",
+  NEGACJA: "Czego dotyczy przeczenie w każdej wersji?",
+  ZAKRES: "Czy zdanie nadal dotyczy tej samej grupy i częstotliwości?",
+  WARUNEK: "Czy zachowano warunek i termin przypisany do właściwej czynności?",
+  GRANICA: "Czy zachowano limit lub przybliżenie?",
+};
+
 export function reportAudit({ changes, checked }) {
   const describe = x => x ? x.line + ":" + x.column + " „" + visible(x.frag) + "”" : "brak";
   return [
     "Elementy przed i po: " + checked.before + " / " + checked.after + ". Do sprawdzenia: " + changes.length + ".",
     ...changes.map(c => "[" + c.id + "] " + describe(c.before) + " → " + describe(c.after)),
+    ...new Set(changes.map(c => prompts[c.id]).filter(Boolean)),
     "Porównano wybrane sygnały. Sprawdź również sens całych zdań i powiązania między danymi.",
   ].join("\n");
 }

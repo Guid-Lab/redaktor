@@ -115,8 +115,10 @@ Redaktor języka polskiego: poprawność + jasność + naturalność (bez brzmie
    się usunąć bez wprowadzenia manieryzmu, zostaw brzmienie oryginału.
    Jeśli masz obie wersje jako pliki, uruchom również
    `node scripts/audit-pl.mjs oryginal.md wynik.md` na samym tekście, bez sekcji
-   „Zmiany”. Przy porównywaniu wersji podaj fragmenty i lokalizacje różnic,
-   w tym pominięcia i dopiski. Oceń ryzyko w zdaniu. Gdy nie masz plików lub Node,
+   „Zmiany”. Przy porównywaniu wersji podaj kategorię ryzyka (np. zakres negacji,
+   warunek), fragmenty i lokalizacje różnic, w tym pominięcia i dopiski. Wyjaśnij,
+   co zmieniło się w zdaniu. Nie utożsamiaj ryzyka z błędem językowym.
+   Gdy nie masz plików lub Node,
    porównaj teksty samodzielnie. Brak sygnałów nie dowodzi zachowania sensu.
    Szczegóły i przykłady zawiera [references/audyt.md](references/audyt.md).
    W redakcji i audycie sprawdź też spójność terminów i powtórzenia między

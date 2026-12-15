@@ -30,6 +30,17 @@ Gdy użytkownik prosi wyłącznie o audyt, zachowaj oba dokumenty bez zmian.
 | CYTAT, KOD, ADRES | zmiana znaku w identyfikatorze | Czy oryginał pozostał nienaruszony? |
 | KOLEJNOSC | „nie może” → „może nie” | Do którego słowa odnosi się negacja? |
 
+### Ten sam wyraz może mieć inny zakres
+
+- Porównaj „Nie wszystkie zgłoszenia rozpatrzono” ze zdaniem „Zgłoszeń nie
+  rozpatrzono”. W pierwszym przypadku część zgłoszeń mogła zostać rozpatrzona.
+  W drugim czytelnik może zrozumieć, że nie rozpatrzono żadnego.
+- Gdy znika „jeśli”, sprawdź, do której czynności odnosi się data. W zdaniu
+  „Zwrócimy opłatę, jeśli zgłoszenie wpłynie do 1 marca” termin dotyczy zgłoszenia.
+  Nie obiecuj zwrotu do 1 marca bez potwierdzenia.
+- Gdy zmienia się „tylko wtedy, gdy” na „gdy”, ustal, czy autor nadal wyklucza
+  pozostałe sytuacje. Przy wątpliwościach zachowaj pierwotne brzmienie i opisz ryzyko.
+
 Skrypt porównuje rozpoznane elementy według kategorii i kolejności w dokumencie.
 Nie interpretuje wszystkich zależności gramatycznych. Przy długich zmianach
 lokalizacje mogą wymagać ręcznego dopasowania. Fragmenty w raporcie są skracane.

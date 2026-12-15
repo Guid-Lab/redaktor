@@ -76,3 +76,16 @@ test("CLI ma tryb ścisły, JSON, pomoc i rozróżnia błędy wejścia", t => {
   writeFileSync(b, "");
   assert.equal(run(a, b).status, 1);
 });
+
+test("raport pokazuje cały zakres negacji i wyjaśnia ryzyko", () => {
+  const result = audit("Nie wszystkie zgłoszenia rozpatrzono.", "Zgłoszeń nie rozpatrzono.");
+  assert.equal(result.changes[0].before.frag, "Nie wszystkie");
+  assert.equal(result.changes[0].after.frag, "nie");
+  assert.match(reportAudit(result), /Czego dotyczy przeczenie/);
+});
+
+test("przy zmianie szyku skaner nadal rozpoznaje czas trwania oraz miesiąc", () => {
+  const result = audit("Szkolenie potrwa trzy dni i odbędzie się w maju.", "Szkolenie odbędzie się w maju i potrwa trzy dni.");
+  assert.deepEqual(result.checked, { before: 2, after: 2 });
+  assert.deepEqual(result.changes, []);
+});

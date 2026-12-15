@@ -156,7 +156,9 @@ autor chciał obiecać dostawę dokładnie 150 urządzeń. Termin pozostał ten 
 
 Program porównuje także kwoty, procenty, daty, jednostki, numery przepisów,
 cytaty, adresy i kod. Pomija wybrane różnice zapisu, np. „1 200,50 zł”
-i „1200,5 PLN”. W JSON tablica `changes` zawiera identyfikator reguły `id`
+i „1200,5 PLN”, „w dniu dzisiejszym” i „dziś”. Uwzględnia wybrane nazwy
+miesięcy oraz liczbę dni zapisaną słownie od jednego do dwunastu. Rozróżnia
+„nie wszystkie” i samo „nie”. W JSON tablica `changes` zawiera identyfikator reguły `id`
 oraz pola `before` i `after` z numerem wiersza, kolumny i fragmentem.
 Wartość `null` oznacza brak elementu po danej stronie. `checked` zlicza rozpoznane
 elementy. Kod wyjścia 1 oznacza problem z wejściem. Poprawne wykonanie zwraca 0,

@@ -97,6 +97,9 @@ Pleonazmy: okres czasu, cofać się do tyłu, w pełni kompletny, w miesiącu ma
 najbardziej optymalny, potencjalna możliwość, akwen wodny, fakt autentyczny.
 
 ## 6. Hedging, lizusostwo, artefakty asystenta
+Najpierw sprawdź, czy skrót zmieni pewność, częstotliwość lub zakres twierdzenia.
+Zachowaj „może”, „prawdopodobnie”, „zwykle”, „większość” i „co do zasady”,
+jeśli niosą tę informację. W razie wątpliwości zachowaj zastrzeżenie.
 Nadmierny hedging: potencjalnie, prawdopodobnie, niejako, poniekąd, w pewnym sensie,
 wydaje się, można przypuszczać. Lizusostwo: „Świetne pytanie!", „Masz całkowitą rację!".
 Artefakty: „Oto…", „Mam nadzieję, że to pomoże", „Oczywiście!", „Jasne!", „Czy

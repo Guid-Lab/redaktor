@@ -7,6 +7,7 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjon
 ### Added
 - Porównanie oryginału z redakcją w `audit-pl.mjs`, raport tekstowy i JSON, opcja `--strict`.
 - Kontrola wybranych zmian liczb, dat, jednostek, przepisów, warunków, negacji i zobowiązań.
+- Rozpoznawanie zwrotów „nie wszystkie”, „większość”, „tylko wtedy, gdy” i wybranych słownych zapisów terminów.
 - Porównanie chronionych cytatów, kodu i adresów oraz wskazanie położenia zmian.
 - Sygnały niespójnego zapisu, podwojeń i powtórzeń w sąsiednich akapitach.
 - Zestaw scenariuszy porównawczych oraz testy działania skryptów po rozpakowaniu.
