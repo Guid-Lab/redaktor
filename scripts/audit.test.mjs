@@ -120,3 +120,53 @@ test("dwie podmiany na krańcach listy zachowują środek", () => {
   const r = audit("1, 2, 3, 4, 5", "9, 2, 3, 4, 1");
   assert.deepEqual(r.changes.map(c => [c.before.frag, c.after.frag]), [["1", "9"], ["5", "1"]]);
 });
+
+test("przypisanie ceny do litery, znaki spoza BMP i zwykła zamiana kolejności", () => {
+  const before = "🙂 Pakiet A kosztuje 80 zł, B 90 zł.";
+  const after = "Pakiet B kosztuje 80 zł, A 90 zł.";
+  const result = audit(before, after);
+  assert.deepEqual(result.changes, [
+    { id: "CENA-POZYCJI", before: { line: 1, column: 10, frag: "A kosztuje 80 zł" },
+      after: { line: 1, column: 26, frag: "A 90 zł" } },
+    { id: "CENA-POZYCJI", before: { line: 1, column: 28, frag: "B 90 zł" },
+      after: { line: 1, column: 8, frag: "B kosztuje 80 zł" } },
+  ]);
+  assert.match(reportAudit(result), /tej samej pozycji/);
+  assert.deepEqual(audit(before, "B: 90 PLN\nA: 80 zł").changes, []);
+});
+
+test("zmiana ról w raporcie ma lokalizacje i zachowuje spacje autora", () => {
+  const r = audit("🙂 Ewa\u00a0przekazała Markowi klucze.", "Wstęp.\nMarek przekazał Ewie klucze.");
+  assert.deepEqual(r.changes, [{
+    id: "ROLE", before: { line: 1, column: 3, frag: "Ewa\u00a0przekazała Markowi" },
+    after: { line: 2, column: 1, frag: "Marek przekazał Ewie" },
+  }]);
+  assert.match(reportAudit(r), /nadawcę z odbiorcą/);
+});
+
+test("ograniczenie grupy i przedmiotu w obu kierunkach", () => {
+  for (const word of ["Tylko", "Wyłącznie"]) {
+    const a = word + " część zespołu poprawiła rysunki.";
+    const b = word + " zespół poprawił część rysunków.";
+    for (const pair of [[a, b], [b, a]]) {
+      const result = audit(...pair);
+      assert.deepEqual(result.changes.map(x => x.id), ["ZAKRES-TYLKO"]);
+      assert.match(reportAudit(result), /czego jest „część”/);
+    }
+  }
+});
+
+test("CLI --events pokazuje przypisanie kwot do odbiorców mimo zmiany kolejności", t => {
+  const dir = mkdtempSync(join(tmpdir(), "redaktor-events-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const cli = fileURLToPath(new URL("./audit-pl.mjs", import.meta.url));
+  const a = join(dir, "a.txt"), b = join(dir, "b.txt");
+  writeFileSync(a, "Jan płaci Oli 40 zł. Ewa płaci Adzie 20 zł.");
+  writeFileSync(b, "Ewa płaci Adzie 40 zł. Jan płaci Oli 20 zł.");
+  const proc = spawnSync(process.execPath, [cli, a, b, "--events", "--strict"], { encoding: "utf8" });
+  assert.equal(proc.status, 2);
+  const r = JSON.parse(proc.stdout);
+  assert.deepEqual(r.changes.map(c => c.id), ["KWOTA", "KWOTA"]);
+  assert.deepEqual(r.events.pairs.map(({ before, after }) => [before.to, after.to,
+    before.markers[0].frag, after.markers[0].frag]), [["Oli", "Oli", "40 zł", "20 zł"], ["Adzie", "Adzie", "20 zł", "40 zł"]]);
+});

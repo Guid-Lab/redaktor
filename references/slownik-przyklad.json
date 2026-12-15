@@ -1,0 +1,17 @@
+[
+  {
+    "term": "Karta Serwisowa",
+    "forms": ["Karty Serwisowej", "Kartę Serwisową", "Kartą Serwisową", "Karcie Serwisowej"],
+    "avoid": ["karta serwisowa", "karta naprawy"]
+  },
+  {
+    "term": "Panel Pro",
+    "forms": ["Panelu Pro"],
+    "avoid": ["PanelPro", "Panel PRO"]
+  },
+  {
+    "term": "zaloguj się",
+    "avoid": ["zaloguj", "zaloguj do"],
+    "protect": false
+  }
+]

@@ -1,78 +1,97 @@
 # Norma: ortografia 2026, fleksja, rekcja, interpunkcja
 
-Spis: 1. Twarde błędy  2. Interpunkcja  3. Przypadki i rekcja (QA)  4. Liczebniki
+Spis: 1. Formy z potwierdzeniem  2. Interpunkcja  3. Przypadki i rekcja (QA)  4. Liczebniki
 5. Odmiana nazwisk i obcych nazw  6. Imiesłowy przysłówkowe  7. Ortografia 2026 (RJP)
-Źródła: WSO sjp.pwn.pl/so, Poradnia Językowa PWN, RJP (zmiany w mocy od 2026-01-01).
-Zasada: brak źródła → nie [BŁĄD]. Przy wątpliwości sprawdź w WSO/Poradni, nie zgaduj.
+W sprawach pisowni i interpunkcji stosuj [hierarchię źródeł](zrodla.md).
+Rozstrzygnięcia dotyczące formy słowa sprawdzaj w jego haśle lub w odpowiedzi poradni.
 
-## 1. Twarde błędy [BŁĄD]
-wziąść → wziąć; poszłem → poszedłem; przekonywujący → przekonujący/przekonywający;
-włączać/wyłączać (nie „włanczać"); za wyjątkiem → z wyjątkiem; w każdym bądź razie →
-w każdym razie; „w cudzysłowiu" → w cudzysłowie;
-„na dworzu" → na dworze; „ten/ta pomarańcz" (owoc) → ta pomarańcza (formy regionalne).
-- Bynajmniej ≠ przynajmniej, ale „bynajmniej" to NIE literówka — nie zamieniaj go
-  automatycznie na „przynajmniej" bez analizy sensu (= wcale, wymaga przeczenia).
-- Podwojone stopniowanie to błąd gramatyczny: „bardziej lepszy", „najbardziej optymalny"
-  → „lepszy", „optymalny".
-- Odnośnie: kodyfikowane jest „odnośnie DO czegoś"; wersja bezprzyimkowa „odnośnie
-  czegoś" NIEZALECANA (PWN) → „w sprawie / co do / jeśli chodzi o".
+## 1. Formy z potwierdzeniem
+- „wziąść” → „wziąć” ([WSJP PAN](https://wsjp.pl/haslo/podglad/44419/wziac)).
+- „za wyjątkiem” → „z wyjątkiem” ([WSJP PAN, uwagi o poprawności](https://wsjp.pl/haslo/podglad/45374/z-wyjatkiem)).
+- „przekonywujący” → „przekonujący” lub „przekonywający” ([Poradnia UŁ](https://www.poradnia-jezykowa.uni.lodz.pl/szczegoly/przekonywujacy-czy-przekonujacy)).
 
-Poprawny bezokolicznik podaje [WSJP PAN, „wziąć”](https://wsjp.pl/haslo/podglad/44419/wziac).
-Źródła do form „przekonywujący” i „za wyjątkiem” znaleźć można w [poradni UŁ](https://www.poradnia-jezykowa.uni.lodz.pl/szczegoly/przekonywujacy-czy-przekonujacy)
-i w [WSJP PAN](https://wsjp.pl/haslo/podglad/45374/z-wyjatkiem).
+Pozostałe trafienia skryptu, np. „poszłem”, „włanczać” i „w cudzysłowiu”,
+wymagają sprawdzenia formy i kontekstu. Zachowaj zapis przytoczony jako przykład.
+Nie utożsamiaj „bynajmniej” z „przynajmniej”. Zamiana może odwrócić sens.
+Odróżniaj podwójne stopniowanie („bardziej lepszy”) od oceny stylistycznej
+wyrażenia „najbardziej optymalny”.
 
 ## 2. Interpunkcja → osobny moduł
 Pełne reguły przecinka, spójników, „jak/niż", imiesłowów, „to", wtrąceń, dwukropka/
 średnika/nawiasu/myślnika oraz mity → [interpunkcja.md](interpunkcja.md).
 
 ## 3. Przypadki i rekcja (lista QA)
-- Negacja → dopełniacz: „nie mam czasu" (nie „czas"), „nie widzę problemu".
-- Dopełniacz po: używać, potrzebować, słuchać, szukać, uczyć (się), zapomnieć
-  („używam noża", „potrzebuję pomocy").
+- Gdy czegoś jest za mało, „brakować” łączy się z dopełniaczem bez podmiotu
+  w mianowniku. Napisz „Może brakować krzeseł”. Liczba mnoga „krzeseł” nie
+  narzuca tu formy „mogą”. Dla porównania „Krzesła mogą stać w magazynie”
+  ma podmiot. [WSJP PAN, brakować wody, odmiana i składnia](https://wsjp.pl/haslo/podglad/27280/brakowac/4460050/wody).
+- Przy zaprzeczeniu sprawdź dopełnienie, które bez negacji miałoby biernik,
+  np. „mam czas” → „nie mam czasu”. Zachowaj celownik w „nie pomagam koledze”.
+- Sprawdzaj znaczenie czasownika, np. „używam klucza”, „szukam klucza”,
+  „zapomniałem o kluczu”. Nie przypisuj jednego przypadka wszystkim znaczeniom.
 - Celownik po: pomagać, ufać, dziękować, przyglądać się („pomagam koledze").
-- Narzędnik po być/zostać + orzecznik: „jest lekarzem", „został dyrektorem".
+- Odróżnij orzecznik rzeczownikowy „jest lekarzem” od przymiotnikowego „jest spokojny”.
 - Biernik zaimka „ta” w piśmie wzorcowym ma formę „tę”. W oficjalnym mailu
   popraw „zaprosić tą firmę” na „zaprosić tę firmę”. W systemie Redaktora
   oznacz zmianę jako [WARIANT], bo biernik „tą” występuje w potocznej mowie.
   W narzędniku zachowaj „z tą firmą”. [Poradnia UW](https://poradniajezykowa.uw.edu.pl/porady/te-czy-ta/).
-- „podobny DO kogoś" (nie „podobny komuś" — celownik to archaizacja, PWN).
+- W neutralnej prozie preferuj „podobny do kogoś”. Przy stylizacji sprawdź kontekst.
 - Miejscownik po „w" w nazwach miesięcy: „w kwietniu" (nie „w kwiecień").
-- Po „przy / podczas / w trakcie / w czasie" rzeczownik odsłowny nazywający czynność.
+
+### Dwa czasowniki i jedno dopełnienie
+
+W oficjalnej prozie sprawdź, czy oba czasowniki odnoszą się do tej samej osoby
+lub rzeczy i wymagają tej samej formy. Rozwiń skrót w myślach, zachowując
+przyimki i przeczenia. Przy różnych wymaganiach dopisz odpowiednią formę zaimka
+lub powtórz nazwę, jeśli zaimek byłby niejasny.
+
+- „Cenimy i ufamy doradcy” → „Cenimy doradcę i ufamy mu”. Po rozwinięciu widać
+  biernik przy „cenimy” i celownik przy „ufamy”.
+- „Znamy i cenimy doradcę” zostaw. W obu połączeniach występuje biernik.
+- „Rozmawiamy z doradcą i czekamy na decyzję” ma dwa odrębne uzupełnienia.
+  Nie dopisuj, kto podejmie decyzję.
+
+[Rządowe Centrum Legislacji, Niepoprawne skróty składniowe, s. 139](https://rcl.gov.pl/wp-content/uploads/2020/11/artykul_25.pdf#page=1).
+W wypowiedziach urwanych i przy wieloznaczności ustal najpierw, czy wyrazy
+rzeczywiście mają wspólne dopełnienie.
 
 ## 4. Liczebniki
-- 5 i więcej → dopełniacz l.mn. + czasownik w r.n.: „pięć osób przyszło",
-  „dwadzieścia projektów powstało".
+- Nie wystarczy sprawdzić, czy liczba przekracza cztery. Porównaj „pięć osób
+  przyszło” i „dwadzieścia dwie osoby przyszły”. Sprawdź całą grupę liczebnikową.
+  Porównaj też „trzy osoby przyszły” i „więcej niż trzy osoby przyszło”
+  ([Poradnia UW](https://poradniajezykowa.uw.edu.pl/porady/wiecej-niz-trzy-osoby-weszlo-czy-weszly/)).
 - Liczebniki zbiorowe dla dzieci / grup mieszanych / rzeczowników pluralia tantum:
   „dwoje dzieci", „troje drzwi", „czworo studentów" (grupa mieszana).
 - Zgoda z liczebnikiem nieokreślonym: „wielu pisarzy starało się" (nie „starali się").
 
-## 5. Odmiana nazwisk i obcych nazw (nieodmienione = zwykle [BŁĄD])
-- Odmieniaj nazwiska i obce nazwy własne: „z Kowalskim", „użytkownicy ChataGPT",
-  „w ZUS-ie", „Reacta", „Dockera", „Cursora".
-- Apostrof TYLKO przed niemą końcówką: „Google'a", „Apple'a", ale „Cursora",
-  „Reacta" (głoska wymawiana), „iPhone'a" / przymiotnik „iphone'owy" bez apostrofu
-  gdy końcówka wymawiana.
+## 5. Odmiana nazwisk i obcych nazw
+Sprawdź wymowę, rodzaj i funkcję nazwy. Nie zakładaj, że każda forma wymaga
+odmiany lub apostrofu. Porównaj „z Janem Nowakiem” i „z Anną Nowak”.
+Zachowaj oficjalny zapis w identyfikatorach i cytatach. Przy nieznanej
+wymowie nie zgaduj. Sprawdź odpowiednią zasadę lub hasło.
 
 ## 6. Imiesłów przysłówkowy (-ąc, -łszy, -wszy)
 Sprawdź, czy obie czynności mają ten sam podmiot. W zdaniu „Czytając książkę,
-zadzwonił telefon” ten warunek nie jest spełniony. Imiesłów oddziel przecinkiem.
+zadzwonił telefon” ten warunek nie jest spełniony. Interpunkcję i wyjątki sprawdź w [sekcji A7](interpunkcja.md).
 - Współczesny (-ąc) wyraża równoczesność. „Czytając książkę, piła herbatę”.
 - Uprzedni (-łszy, -wszy) wyraża czynność wcześniejszą. „Usiadłszy, otworzyła książkę”.
   Nie wymagaj tu równoczesności.
 
 Źródło: [ZPE, Imiesłów przysłówkowy](https://zpe.gov.pl/watek/LP17S4zgSJ/7/a/imieslow-przyslowkowy/D8VcRm2NS).
 
-Nadużycie imiesłowów (zwłaszcza ogonów „co podkreśla…") → rozbij na zdania.
+W redakcji można podzielić zbyt złożone zdanie, zachowując następstwo czynności.
 
 ## 7. Ortografia 2026 (RJP, w mocy od 2026-01-01 — dotyczy pisowni, nie interpunkcji)
 Podstawą jest [załącznik nr 1 do komunikatu RJP](https://rjp.pan.pl/komunikat-rady-jezyka-polskiego-przy-prezydium-pan-z-dnia-7-listopada-2025-r/).
 - Pkt 4 i 11. „Nie” jako zwykłe zaprzeczenie łącz z imiesłowami przymiotnikowymi
   („niepodpisany”) oraz z przymiotnikami i przysłówkami odprzymiotnikowymi niezależnie
   od stopnia („niedrogi”, „niedroższy”, „nienajdroższy”, „nielepiej”, „nienajlepiej”).
+  Przy wyraźnym przeciwstawieniu rozdziel, np. „nie duży, lecz ogromny”.
+  Sprawdź też pozostałe [wyjątki RJP, 4.9.2 pkt 2](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=31).
 - Pkt 1. Nazwy mieszkańców miast pisz wielką literą, np. Warszawianin, Krakowianka.
 - Pkt 3. Cząstki -bym, -byś, -by, -byśmy, -byście po spójnikach pisz osobno,
   np. „Myślę, czy by nie wrócić”. Zachowaj samodzielne wyrazy „gdyby”, „żeby”,
-  „czyżby”. [RJP, pisownia cząstki -by](https://rjp.pan.pl/app/uploads/2026/02/2_zalacznik-do-komunikatu-Zasady-pisowni-07-10-2024.pdf#page=26).
+  „czyżby”. [RJP, pisownia cząstki -by](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=26).
 - Pkt 6. W zestawieniu dwóch cech lub czynności pisz „półżartem, półserio”.
   Przy podwójnej przynależności jednej osoby stosuj łącznik, np. „pół-Polka, pół-Włoszka”.
   Zachowaj rozdzielny zapis ilości, np. „pół godziny”.
@@ -84,5 +103,5 @@ Podstawą jest [załącznik nr 1 do komunikatu RJP](https://rjp.pan.pl/komunikat
 - Przymiotniki od nazwisk małą literą: „dramat szekspirowski", „styl mozartowski".
 - W nazwach typu „Plac Zbawiciela” pierwszy człon pisz wielką literą. Wyjątkiem jest
   „ulica”, np. „ulica Długa”. Osobna reguła dotyczy geografii, np. „jezioro Śniardwy”.
-  [RJP, pkt 8b i 8c](https://rjp.pan.pl/komunikat-rady-jezyka-polskiego-przy-prezydium-pan-z-dnia-7-listopada-2025-r/).
+  [RJP, wycofanie pkt 8b oraz pkt 8c](https://rjp.pan.pl/komunikat-rady-jezyka-polskiego-przy-prezydium-pan-z-dnia-7-listopada-2025-r/).
 - Nagrody i tytuły: Nagroda Nobla.

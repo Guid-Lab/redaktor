@@ -1,0 +1,18 @@
+[
+["role","Marta przekazała Pawłowi klucz.","Klucz został przekazany Pawłowi przez Martę.","Klucz został przekazany Marcie przez Pawła.","ROLE"],
+["liczba mnoga","Zofia wysłała Kubie bilety.","Bilety zostały wysłane Kubie przez Zofię.","Bilety zostały wysłane Zofii przez Kubę.","ROLE"],
+["role stron","Zamawiający przekaże Wykonawcy dostęp do systemu.","Zamawiający przekaże Wykonawcy dostęp do systemu!","Wykonawca przekaże Zamawiającemu dostęp do systemu.","ROLE"],
+["obowiązek","Zamawiający musi zgłosić usterkę.","Zamawiający ma obowiązek zgłosić usterkę.","Wykonawca ma obowiązek zgłosić usterkę.","PODMIOT"],
+["uprawnienie","Klient może anulować zamówienie.","Klient ma prawo anulować zamówienie.","Sprzedawca ma prawo anulować zamówienie.","PODMIOT"],
+["spójnik","Wpuszczamy gości, jeśli mają zgodę i dowód.","Wpuszczamy gości, jeżeli mają zgodę oraz dowód.","Wpuszczamy gości, jeżeli mają zgodę lub dowód.","SPOJNIK"],
+["wyjątek","Biuro jest otwarte codziennie z wyjątkiem sobót.","Biuro jest czynne codziennie z wyjątkiem sobót.","Biuro jest czynne codziennie z wyjątkiem niedziel.","WYJATEK"],
+["kolejność","Konto aktywujemy po weryfikacji.","Konto uruchamiamy po weryfikacji.","Konto uruchamiamy przed weryfikacją.","RELACJA-CZASU"],
+["dni","Szkolenie trwa 14 dni.","Szkolenie trwa dwa tygodnie.","Szkolenie trwa trzy tygodnie.","MIARA"],
+["minuty","Postój trwa 1,5 godziny.","Postój trwa 90 minut.","Postój trwa 91 minut.","MIARA"],
+["termin","Wyślij nie później niż 1 marca.","Wyślij najpóźniej 1 marca.","Wyślij najwcześniej 1 marca.","GRANICA"],
+["wyłączność","Tylko goście mają dostęp.","Wyłącznie goście mają dostęp.","Goście mają dostęp.","WARUNEK"],
+["załącznik","Formularz w załączniku A.","Formularz w załączniku A","Formularz w załączniku B.","ODWOLANIE"],
+["zaimek","Wysłaliśmy jej list.","Wysłaliśmy jej list","Wysłaliśmy mu list.","ZAIMEK"],
+["negacja","Kasa przyjmuje gotówkę. Punkt obsługi nie przyjmuje gotówki.","Punkt obsługi nie przyjmuje gotówki. Kasa przyjmuje gotówkę.","Punkt obsługi przyjmuje gotówkę. Kasa nie przyjmuje gotówki.","ZAKRES-NEGACJI"],
+["odbiorcy","Karol wręczył karty Marii i Annie.","Karol wręczył karty Annie i Marii.","Karol wręczył karty Annie i Zofii.","ODBIORCA"]
+]

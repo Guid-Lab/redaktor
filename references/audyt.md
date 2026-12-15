@@ -3,13 +3,143 @@
 Porównuj oryginał z samym tekstem wynikowym. Pomiń komentarze redakcyjne.
 Gdy użytkownik prosi wyłącznie o audyt, zachowaj oba dokumenty bez zmian.
 
+To procedura kontroli wierności. Źródłem faktów jest tekst użytkownika.
+Oceniaj oddzielnie pominięcia, dopiski i podmiany relacji. Przykład roboczy
+„A kosztuje 80 zł, B 90 zł” po zamianie samych nazw ma te same liczby, lecz inny sens.
+Sprawdź powiązania nawet przy pustej liście ostrzeżeń. Porównaj [badanie o wierności uproszczeń](https://aclanthology.org/2022.acl-long.506/).
+
+## Jak czytać raport
+
+Najpierw streść sobie każde twierdzenie w obu wersjach. Kto działa, co robi,
+komu, kiedy, pod jakim warunkiem i z jakim stopniem pewności? Dopiero wtedy
+sprawdź sygnały. Nie łącz wersji w opowieść o kolejnych zdarzeniach.
+
+- W uzasadnieniu rozróżnij szyk wyrazów i kolejność zdań. Podaj zmianę
+  kolejności tylko wtedy, gdy potrafisz wskazać przestawione zdania.
+  Pole sentencePositions podaje nowe pozycje zdań według zestawów słów.
+  Nawet identyczny zestaw słów może opisywać inną sytuację.
+- Gdy znika wykonawca, nazwij utraconą informację. Unikaj zbędnych ocen
+  gramatycznych. Osobno sprawdź, kto był adresatem i czy potwierdzono odbiór.
+- `changes` wskazuje ryzyko zmiany. Sprawdź, czy dowodzą jej oba fragmenty.
+- `paraphrases` zawiera możliwe odpowiedniki. „Może” może oznaczać przypuszczenie,
+  możliwość lub uprawnienie. Sprawdź, czy „ma prawo” pasuje do tego użycia.
+  Przy przeliczaniu czasu zachowaj jednostkę, jeśli wyznacza sposób liczenia terminu.
+- `coverage` wskazuje też fragmenty z wykrytym czasownikiem, których skrypt
+  nie rozłożył na role. `unresolved` sygnalizuje brak pewnego dopasowania.
+  Sprawdź te miejsca samodzielnie. Pusty raport nie potwierdza wierności.
+
+Dla każdej uwagi ustal roboczo „zachowane”, „zmienione” lub „nie da się ustalić”.
+Wskaż dowód w obu tekstach, a przy pominięciu sprawdź pozostałe akapity.
+W odpowiedzi uwzględnij potwierdzone różnice i istotne wątpliwości. Pominięcie
+przy zleconym skróceniu może być uzasadnione. Nie dopowiadaj skutków ani motywów.
+
+Przy „tylko”, „wyłącznie”, „jedynie” i „część” sprawdź osobno w każdej wersji,
+kto działa, kogo wykluczono i czego dotyczy ograniczenie. Wyłączność grupy
+nie oznacza, że działali wszyscy jej członkowie. „Nie wszyscy” nie przesądza,
+czy ktokolwiek spełnił warunek. Przy łączeniu zdań zachowaj osobno „może” i „musi”.
+Odróżniaj nadanie, doręczenie, odbiór i zwrot. Ze zwrotu nie wnioskuj o własności.
+
+Przy wielu rozdziałach zestaw oznaczenia załączników, definicje, skróty i tytuły
+z miejscami, które się do nich odwołują. Przy zmianie numeracji prześledź każdy
+cel. Dwa różne terminy mogą dotyczyć innych etapów, odbiorców lub wyjątków.
+
+## Czas trwania i kierunek przekazania
+
+Porównaj, do jakiej czynności odnosi się czas. „Trzydniowe szkolenie” może
+odpowiadać „szkoleniu, które trwało trzy dni”. Przeniesienie tych trzech dni
+na okres oczekiwania zmienia sens. Nie zakładaj, że dni robocze odpowiadają
+kalendarzowym, ani że miesiąc ma stałą liczbę dni.
+
+W polu `stages` porównaj kierunek w obu wersjach. Wysyłka do tej samej osoby
+i odbiór przez nią mają ten sam kierunek, lecz potwierdzają inne zdarzenia.
+Przy odwróceniu kierunku opisz osobno zmianę osób i zmianę etapu.
+W raporcie nazwy ról mogą wystąpić w formie podstawowej. Przytocz tekst źródłowy.
+
+Jeżeli dołączono [słownik projektu](slownik.md), sprawdź także terminy przy liczbach.
+
+## Pliki i tabele
+
+Przy DOCX lub tabelach przeczytaj [zakres odczytu](pliki.md). Odnotuj pominięte
+części. Najpierw porównaj nazwy pozycji i nagłówki, potem kwoty, limity, daty
+i opisy. Przeniesienie całego wiersza może zmieniać kolejność, np. w rankingu.
+Sprawdź, czy kolejność ma znaczenie. Przy różnych latach nie ustalaj następstwa
+na podstawie samego numeru miesiąca. Przy braku roku nie dopisuj wspólnego roku.
+
+## Ustalanie osób i odniesień
+
+Przy zdaniu z wtrąceniem najpierw ustal wykonawcę i adresata w zdaniu
+głównym. Następnie przeczytaj wtrącenie osobno i przypisz jego treść do
+konkretnej osoby. Przy zmianie „Adam, który wrócił” na „Ewa, która wróciła”
+sprawdź obie czynności. Sygnał `KONTEKST-ZDARZENIA` wymaga sprawdzenia,
+czy zmiana dotyczy faktu, czy tylko miejsca okolicznika.
+
+Gdy w tekście są dwie osoby pasujące do zaimka, zachowaj otwarte oba
+odczytania. Przy „Ewa i Marta wróciły. Ona zadzwoniła” dodanie imienia
+może podawać nowy fakt. Sama bliskość imienia nie przesądza, kto zadzwonił.
+Sprawdź osobno celownik, biernik i formy dzierżawcze. W zdaniu „Kierownik
+rozmawiał z praktykantką i pokazał jej plan” zaimek „jej” wskazuje adresatkę.
+W zdaniu „Kierownik rozmawiał z praktykantką i pokazał jej plan zespołowi”
+może natomiast wskazywać właścicielkę planu. Sprawdź odczyt przed wydaniem
+werdyktu. Dodatkowa analiza ze słownikiem rozpatruje krótkie fragmenty
+z najwyżej dwoma kolejnymi zdaniami w jednym wierszu. Sprawdź też osoby
+z innych zdań, których krótka lista `uncertain` nie obejmuje.
+
+Przy zmianie szyku lub strony zapisz osobno, kto wykonuje czynność, kto odbiera
+jej przedmiot, kto wnioskuje i kto jest tylko obecny. „Odbiera od” może opisywać
+tę samą relację co „przekazuje komuś”, lecz wysłanie nie dowodzi odbioru.
+Przy analizie odmiany sprawdź, czy różne przypadki odmiany wskazują tę samą
+nazwę. Przy zmianie kierunku użyj w uzasadnieniu czasownika z danej wersji.
+„X wysłał Y paczkę” pozwala nazwać Y adresatem. Nie pisz, że Y paczkę dostał.
+„Y dostał paczkę od X” nie mówi, jak X ją przekazał. W każdym
+zdaniu ustal osobno etap i role, także gdy samo porównanie nazw nie daje ostrzeżeń.
+Sprawdź też określenia stanowiska. Dyrektor i zastępca dyrektora to różne role.
+
+Przy `ODNIESIENIE` przeczytaj razem zdanie z zaimkiem i zdanie poprzedzające.
+Sprawdź również domyślny podmiot ukryty w końcówce czasownika. Kolejność osób
+ma znaczenie przy „pierwszy” i „ostatni”. Zmiana „jej” na nazwisko może usuwać
+wieloznaczność. Gdy możliwe są dwa odczytania, pokaż oba i nie wybieraj osoby za autora.
+Przy „tam” sprawdź miejsce docelowe, przy „ten drugi” również kolejność rzeczy.
+Zamiana jawnego wykonawcy na formę bezosobową usuwa informację o nim.
+Sama nie dowodzi, że czynność wykonał ktoś inny.
+
+W `--events` pole `context` pokazuje wybranych kandydatów z sąsiednich zdań.
+Lista jest niepełna. Nie wykluczaj innych osób tylko dlatego, że skrypt ich
+nie uwzględnił. Pole `uncertain` pokazuje wybrane nierozstrzygnięte porównania.
+
+### Co rozstrzyga składnia
+
+Porównaj osobno warunek i główną czynność. W zdaniu „Na prośbę opiekuna
+dyżurny otwiera salę” opiekun prosi, a dyżurny otwiera. Po zmianie szyku
+sprawdź obie role. Samo wymienienie dwóch zdarzeń nie zachowuje związku
+przyczynowego. Odróżnij „na wniosek” od informacji, że wniosek w ogóle złożono.
+
+Przy formie „wróciła” szukaj również podmiotu po czasowniku. Przy kilku
+pasujących osobach oddziel najbardziej naturalny odczyt od tego, co tekst
+przesądza. Nie zakładaj rodzaju imienia wyłącznie na podstawie ostatniej litery.
+Przy „drugiej” odtwórz kolejność w obu wersjach. Przy „tam” sprawdź, czy
+opisano przeniesienie, czy dopiero plan albo odwołanie zmiany miejsca.
+
+Przy `KONFLIKT-LICZENIA` odtwórz rachunek z obu zdań. Podaj liczby i jednostki.
+Większe zamówienie może obejmować zapas. Bez informacji o zapasie nie dopisuj
+go jako faktu. Różnica między potrzebną a zamówioną ilością wymaga sprawdzenia.
+
 ## Dwie wersje
+
+Porównaj oba kierunki według [punktu 7](kontekst.md). Dokumenty stanowią dowód
+zmiany treści. Nie szukaj dla niej reguły ortograficznej.
+
+> Oryginał, ust. 2 „Ola zwraca kaucję Janowi”. Wynik, ust. 2 „Jan zwraca kaucję Oli”.
+> Zamieniono osobę zwracającą pieniądze z odbiorcą. Kwota mogła pozostać bez zmian.
+
+Jeśli w innym miejscu wynik nadal podaje tę samą informację, sprawdź jeszcze,
+czy skreślony fragment pełnił osobną funkcję, np. definiował termin lub był
+celem odsyłacza. Zgłoś utratę tej funkcji, nawet gdy sam fakt pozostał.
 
 1. Sprawdź, kto, komu, co i na jakich warunkach obiecuje. Oddziel możliwość
    od obowiązku, przybliżenie od wartości dokładnej i limit od ustalonej ilości.
 2. Jeśli masz pliki, porównaj je skryptem `node scripts/audit-pl.mjs przed.md po.md`.
    Dla każdego sygnału przeczytaj oba zdania. Gdy element zniknął, sprawdź też,
-   czy przeniesiono go w inne miejsce. Wskaż przed i po oraz możliwy skutek.
+   czy przeniesiono go w inne miejsce. Wskaż fragmenty obu wersji i różnicę wynikającą z ich treści.
 3. Porównaj liczbę z jednostką, walutą, podatkiem, wykonawcą i przedmiotem.
    Sprawdź wyjątki od reguły. Zamiana odbiorców dwóch takich samych świadczeń
    może nie zmienić żadnego z rozpoznanych elementów.
@@ -28,13 +158,90 @@ Gdy użytkownik prosi wyłącznie o audyt, zachowaj oba dokumenty bez zmian.
 | DATA, TERMIN, GODZINA, MIARA | „5 dni roboczych” → „5 dni” | Jak liczony jest czas? |
 | PRZEPIS, LICZBA | „art. 8a” → „art. 8” | Czy odesłanie nadal jest dokładne? |
 | CYTAT, KOD, ADRES | zmiana znaku w identyfikatorze | Czy oryginał pozostał nienaruszony? |
+| ETAP | „wysłano” → „odebrano” | Który etap potwierdza tekst? |
+| ROLE | „Ada przekazała Piotrowi list” → „Piotr przekazał Adzie list” | Kto komu przekazuje list? |
+| ZAKRES-TYLKO | „tylko część rady” → „tylko rada” | Czy ograniczenie dotyczy tej samej grupy? |
+| POCZATEK-TERMINU | „od podpisania” → „od doręczenia” | Od kiedy biegnie termin? |
+| ZAKRES-WARUNKU | warunek przy dwóch czynnościach → przy jednej | Które czynności zależą od warunku? |
+| PODMIOT | „Dostawca musi” → „Klient musi” | Kogo dotyczy obowiązek? |
+| SPOJNIK, WYJATEK | „i” → „lub”, „oprócz sobót” → „oprócz niedziel” | Co wystarcza i jakie są wyjątki? |
+| ODWOLANIE | „tabela A” → „tabela B” | Czy treść nadal odpowiada odsyłaczowi? |
+| RELACJA-CZASU, ZAKRES-NEGACJI | „przed” → „po”, przesunięcie „nie” | Czy dotyczą tej samej czynności? |
 | KOLEJNOSC | „nie może” → „może nie” | Do którego słowa odnosi się negacja? |
+
+### Dopasowanie czynności
+
+Gdy występuje kilka osób lub kilka zobowiązań, użyj
+`node scripts/audit-pl.mjs przed.md po.md --events`. Sprawdź każdy wpis
+w `events.pairs` z oboma zdaniami. Zapis „Oli” jest formą z tekstu.
+Nie odtwarzaj na tej podstawie pełnych danych osoby.
+
+1. Dla każdej czynności ustal osobno wykonawcę, odbiorcę i przedmiot.
+   Porównaj `NADAWCA`, `ODBIORCA`, `ROLE`, `PRZEDMIOT` i `CZYNNOSC`.
+   Samo przeniesienie do innego akapitu nie zmienia tych relacji.
+   Przy `ZAIMEK` ustal, czy chodzi o osobę, czy o przynależność rzeczy.
+   „Przekazał jej kartę” może opisywać przekazanie karty tej osobie albo
+   przekazanie komuś jej karty. Nie dopisuj imienia na podstawie samego zaimka.
+   W stronie biernej sprawdź, czy fraza po „przez” wskazuje wykonawcę.
+   Pole `from` i sygnał `NADAWCA` dotyczą wykonawcy czynności. Przy odbiorze
+   jest nim odbierający. Puste pole nie upoważnia do zgadywania nazwiska.
+   Przy dwóch odbiorcach sprawdź `recipients` i przypisanie kwot każdej osobie.
+2. Przy `CZAS` odróżnij zapowiedź od informacji o wykonaniu.
+   `ETAP` pomaga zauważyć zamianę nadania, odbioru i zwrotu.
+   `TRESC-WARUNKU` wskazuje zmianę słów po „jeśli”, „jeżeli” lub „gdy”.
+   Porównaj, do której części zdania należą kwoty i daty.
+3. Przy `ZAKRES-TYLKO` wskaż w każdej wersji osobno wyrazy po „tylko”
+   i „część”. Nigdy nie zastępuj „tylko zespół” przez „wszyscy w zespole”
+   bez potwierdzenia w tekście.
+4. `ZDARZENIE` oznacza czynność wykrytą po jednej stronie przy innych
+   dopasowanych zdaniach. Sprawdź, czy odpowiednik ukrył się pod zaimkiem.
+   Przejrzyj też `beforeOnly`, `afterOnly` i `unresolved`. Przy kilku możliwych
+   parach wskaż brak pewności i nie przypisuj kwot według samej kolejności.
+
+Skrypt najpierw dopasowuje identyczne dane, potem szuka unikatowych zestawień
+osób, czynności i przedmiotów. Przy powtarzających się płatnościach pomaga
+termin lub warunek. Przejrzyj także pominięte konstrukcje. Analiza obejmuje
+proste fragmenty do 420 znaków UTF-16 w jednym wierszu. Nie obejmuje pełnej
+odmiany nazw ani wszystkich sposobów wyrażania czasu, warunku i zakresu.
+
+### Dwie daty mogą dotyczyć różnych czynności
+
+Gdy skrypt zestawi dwa dni, znajdź czynność przy każdym z nich. Następnie
+odszukaj te same czynności w drugiej wersji, nawet jeżeli zmieniła się ich kolejność.
+
+- **Oryginał** „W poniedziałek Ewa przekazała Markowi klucze. Protokół podpisano później”.
+- **Po redakcji** „Marek przekazał Ewie klucze. Protokół podpisano później, we wtorek”.
+
+Zgłoś trzy zmiany. Zamieniono przekazującego i odbiorcę, zniknął dzień przekazania
+i pojawił się dzień podpisania. Brak podstaw, by napisać, że przekazanie przeniesiono
+na wtorek. Analogicznie sprawdzaj przypisanie kwot do produktów i osób.
 
 ### Ten sam wyraz może mieć inny zakres
 
 - Porównaj „Nie wszystkie zgłoszenia rozpatrzono” ze zdaniem „Zgłoszeń nie
   rozpatrzono”. W pierwszym przypadku część zgłoszeń mogła zostać rozpatrzona.
-  W drugim czytelnik może zrozumieć, że nie rozpatrzono żadnego.
+  Pierwsze zdanie jest prawdziwe także przy zerze rozpatrzonych wniosków.
+  Nie zakładaj więc, że ktoś dostał odpowiedź. W drugim zdaniu czytelnik może
+  zrozumieć, że nie rozpatrzono żadnego.
+- „Tylko dział zakupów widzi oferty” wyklucza inne działy. Nie przesądza,
+  ilu pracowników ma dostęp. Porównaj „cały dział zakupów widzi oferty”,
+  które mówi o kompletności grupy, ale nie wyklucza innych działów.
+  Przed wnioskiem o wszystkich sprawdź, czy zdanie byłoby prawdziwe,
+  gdyby jedna osoba z działu nie miała dostępu.
+- „Wysłano zaproszenie” nie potwierdza doręczenia. „Otrzymano zaproszenie”
+  nie podaje sposobu przekazania. W obu wersjach sprawdź etap, nadawcę
+  i adresata. „Przekazała osobiście” i „otrzymał od niej osobiście” mogą
+  opisywać to samo zdarzenie z dwóch perspektyw.
+- Samo „oddać” jest wieloznaczne. Można oddać książki do biblioteki po lekturze
+  albo oddać je na zbiórkę. Poszukaj w tekście potwierdzenia zwrotu.
+  Por. [WSJP PAN, oddać pożyczkę](https://wsjp.pl/haslo/podglad/4124/oddac/5148500/pozyczke)
+  i [mieć na zbyciu](https://wsjp.pl/haslo/podglad/82976/ktos-ma-na-zbyciu-cos).
+- Gdy w źródle klient „zwrócił” rzecz, a w wyniku druga osoba ją „otrzymała”,
+  sprawdź, czy inny fragment nadal potwierdza zwrot. Sam odbiór tego nie dowodzi.
+  Zmiana podmiotu gramatycznego nie przesądza o tym, kto zainicjował przekazanie
+  ani kto jest właścicielem rzeczy. Ktoś może przyjąć zwrot w imieniu innej osoby.
+  Uzasadnienie ogranicz do tego, czy w obu wersjach mowa o zwrocie.
+  Zachowaj informację o własności, gdy autor ją podał wprost.
 - Gdy znika „jeśli”, sprawdź, do której czynności odnosi się data. W zdaniu
   „Zwrócimy opłatę, jeśli zgłoszenie wpłynie do 1 marca” termin dotyczy zgłoszenia.
   Nie obiecuj zwrotu do 1 marca bez potwierdzenia.
@@ -52,13 +259,43 @@ Gdy użytkownik prosi wyłącznie o audyt, zachowaj oba dokumenty bez zmian.
   Porównanie „2 godziny” z „2 godzin” nie zgłasza zmiany czasu. Poprawność
   językową i zgodność rodzaju z podmiotem oceń osobno.
 
-Skrypt porównuje rozpoznane elementy według kategorii i kolejności w dokumencie.
+Poza dopasowanymi czynnościami skrypt porównuje elementy według kategorii i kolejności w dokumencie.
 Nie interpretuje wszystkich zależności gramatycznych. Przy długich zmianach
 lokalizacje mogą wymagać ręcznego dopasowania. Fragmenty w raporcie są skracane.
 Porównanie uwzględnia całą rozpoznaną wartość. Raport może zawierać dane
 z obu dokumentów, w tym fragmenty kodu i adresów. Traktuj go jak tekst źródłowy.
 
 ## Jeden dokument
+
+**Ogranicz wniosek do dostępnego materiału.** Gdy masz fragment, napisz,
+że celu nie ma w tym fragmencie. Nie przesądzaj, co istnieje w pozostałej
+części pliku lub w osobnym załączniku. Nawet przy dostępie do całego tekstu
+sprawdź ręcznie odmienne formaty nagłówków. `BRAK-CELU` oznacza wyłącznie,
+że indeks nie znalazł odpowiednika. Sam wpis w indeksie nie dowodzi też,
+że zawartość załącznika odpowiada zapowiedzi.
+
+Uruchom `node scripts/lint-pl.mjs dokument.md --mode audyt --index`.
+W `index` odszukaj nazwy i skróty (`definitions`), nagłówki (`targets`),
+odsyłacze (`references`), wybrane ustalenia (`facts`) oraz kandydatów do
+sprawdzenia (`issues`). Sprawdź nagłówki również dla informacji z tabel i list,
+których nie ma w indeksie. W długim tekście zachowaj tę samą numerację wierszy.
+
+1. Zestaw wskazane fragmenty, jednostki, daty i zakres. Cena sprzed promocji
+   i cena po zmianie mogą się różnić. Zweryfikuj też, której strony i którego
+   wariantu oferty dotyczą. Oddziel zakaz od braku obowiązku.
+2. Przy powtarzającym się numerze ustal, czy nowy rozdział nie rozpoczyna
+   osobnej numeracji. Jeśli celu nie widać, sprawdź odwołania zewnętrzne.
+3. Porównaj liczbę pozycji z wyliczeniem, przelicz sumę i sprawdź kolejność
+   etapów. Wskaż brak danych, np. roku lub podstawy naliczania. Nie zakładaj
+   sprzeczności na podstawie samych nazw miesięcy.
+4. Przy konflikcie podaj oba miejsca i rozbieżne fakty. Nie wybieraj samodzielnie
+   poprawnej wersji. W audycie dwóch wersji oddziel zastane sprzeczności od
+   nowych. Pole `related` odnosi się do drugiego miejsca w tej samej wersji wynikowej.
+
+Przy porównywaniu terminów i nazw zastosuj [punkty 3–6 i 8](kontekst.md).
+Odszukaj definicję, pełną nazwę i wprowadzony skrót. Przy różnych formach
+sprawdź, czy odnoszą się do tego samego obiektu. Poniższe sygnały skryptu
+obejmują wyłącznie część przypadków.
 
 - **NIESPOJNY-ZAPIS** porównuje wybrane formy słów „e-mail”, „online”,
   „offline” i „webinar”. Upewnij się, że warianty mają to samo znaczenie.

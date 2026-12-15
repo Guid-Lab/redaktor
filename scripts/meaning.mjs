@@ -1,0 +1,173 @@
+import { duration } from "./duration.mjs";
+// Poszlaki dla krótkich zdań. Paruj po kontekście, bez zgadywania kolejności
+// powtarzających się etykiet. Treść cytatów i kodu jest już zamaskowana.
+const modal =
+  /^(\p{Lu}\p{Ll}+(?: +\p{Lu}\p{Ll}+)?) +(?:nie +)?(może|musi|ma prawo|ma obowiązek|jest zobowiązan[ay]|powinien|powinna|mogą|muszą|mają prawo|mają obowiązek) +(?:nie +)?(.+)$/u;
+const cond = /(?:^|, *(?:a +)?)(?:jeśli|jeżeli|o ile|gdy|pod warunkiem,? że) +([^,]+)/iu;
+const attachment =
+  /(?<!\p{L})(załącznik(?:ach|iem|ów|a|u|i)?|tabel(?:a|i|ę|ą)|rozdział(?:u|em|ach)?|(?:punkt(?:u|em)?|punkcie)|sekcj[aię]) +(?:nr\.? +)?([A-Z]|\d+[a-zA-Z]?(?:\.\d+)*|[IVXLCDM]+)(?![\p{L}\d])/gu;
+const clean = (s) => s.toLowerCase().replace(/ +/g, " ").trim();
+const link = /(?<!\p{L})(i|oraz|lub|albo|bądź)(?!\p{L})/giu;
+const logic = (s) => clean(s).replace(link, (v) => (v === "oraz" ? "i" : v));
+const kind = (word) =>
+  word.startsWith("zał")
+    ? "załącznik"
+    : word.startsWith("tab")
+      ? "tabela"
+      : word.startsWith("roz")
+        ? "rozdział"
+        : word.startsWith("sek")
+          ? "sekcja"
+          : "punkt";
+
+export function readMeaning(raw, location, entry, list) {
+  const text = raw.replace(/[.!?;]+$/u, "").trim();
+  const add = (id, context, value) => list.push({ id, context: clean(context), value, location });
+  const lower = clean(text);
+  for (const m of text
+    .replace(/(?<!\p{L})(Załącznik|Tabel|Rozdział|Punkt|Sekcj)/gu, (w) => w.toLowerCase())
+    .matchAll(attachment)) {
+    const key = text.slice(0, m.index) + "#" + text.slice(m.index + m[0].length);
+    add("ODWOLANIE", key, kind(m[1]) + ":" + m[2]);
+  }
+  if (text.includes("\uFFFC")) return;
+  const trigger = lower.match(
+    /(?:^| )od (?:dnia |momentu |daty |chwili )?(?:jej |jego |ich )?(wystawienia|doręczenia|dostarczenia|otrzymania|wysłania|nadania|przekazania|podpisania|zakupu|odbioru|zgłoszenia|wpływu|złożenia|przyjęcia|zawarcia|rozpoczęcia|zakończenia)(?!\p{L})/u,
+  );
+  if (trigger) add("POCZATEK-TERMINU", lower.replace(trigger[0], "#"), trigger[1]);
+  if (!entry) {
+    for (const m of lower.matchAll(
+      /(?<!\p{L})((?:odesła|wysła|przesła|odda|przekaza|wręczy|zwróci|dostarczy|zapłaci)(?:ł(?:a|em|am)?|li(?:śmy)?|ły(?:śmy)?|no)) +(jej|mu|im|nam|wam|mi|ci)(?!\p{L})/gu,
+    ))
+      add("ZAIMEK", m[1], m[2]);
+  }
+  const party = text.match(modal);
+  if (party && !entry && !/^(?:To|Teraz|Dziś|Jutro|Wtedy|Każdy z|Czy|Tam|Tu|Wczoraj|Może)$/u.test(party[1]))
+    add("PODMIOT", party[3], party[1]);
+  const except = lower.match(/(?:^| )(?:z wyjątkiem|oprócz|poza|z wyłączeniem) +([^,]+)/u);
+  if (except) add("WYJATEK", lower.replace(except[0], "#"), logic(except[1]));
+  const condition = lower.match(cond);
+  if (condition && !entry?.when) {
+    const consequence = lower.replace(condition[0], "").replace(/^, */u, "");
+    const shared = [...consequence.matchAll(/ +(i|oraz|lub|albo|bądź|a) +/gu)].length;
+    add("ZAKRES-WARUNKU", logic(condition[1]), shared + ":" + (/^, *a /u.test(condition[0]) ? "część" : "całość"));
+  }
+  if (condition && !entry?.when)
+    add("TRESC-WARUNKU", lower.replace(condition[0], "#").replace(/^#,? *|,? *#$/g, ""), logic(condition[1]));
+  if (!entry?.when) {
+    const phrase = condition?.[1] ?? lower;
+    const connectors = [...phrase.matchAll(/ +(i|oraz|lub|albo|bądź) +/gu)];
+    if (connectors.length)
+      add(
+        "SPOJNIK",
+        phrase
+          .replace(/ +(i|oraz|lub|albo|bądź) +/gu, " # ")
+          .split(" ")
+          .sort()
+          .join(" "),
+        connectors.map((m) => logic(m[1])).join(" "),
+      );
+  }
+  for (const m of lower.matchAll(/(?:^| )(przed|po|od|do) +([\p{L}\d]+(?: +[\p{L}\d]+)?)/gu)) {
+    if (["od", "do"].includes(m[1]) && /^[0-9]/.test(m[2])) continue;
+    const anchor = m[2]
+      .split(" ")[0]
+      .replace(/cj[ąi]$/u, "cja")
+      .replace(/([nc])i(?:u|em)$/u, "$1ie")
+      .replace(/(?:kiem|ku)$/u, "k")
+      .replace(/(?:rem|rze)$/u, "r");
+    add("RELACJA-CZASU", anchor, m[1]);
+  }
+  // Zachowana liczba „nie” może ukrywać przeniesienie przeczenia na inny podmiot.
+  const neg = lower.match(/^((?:\p{L}+ +){1,3}?)nie +(\p{L}+)/u);
+  if (
+    neg &&
+    !entry &&
+    !/^(?:żad\p{L}+|nikt|nigdy|nic|bez) /u.test(neg[1]) &&
+    !/^(?:może|musi|wolno|należy|tylko|zawsze|wszyscy)$/u.test(neg[2])
+  )
+    add("ZAKRES-NEGACJI", neg[2], neg[1].trim());
+}
+
+function index(values, key) {
+  const out = new Map();
+  for (const item of values) {
+    const k = key(item);
+    if (!out.has(k)) out.set(k, []);
+    out.get(k).push(item);
+  }
+  return out;
+}
+
+export function compareMeaning(before, after, changes) {
+  const left = new Set(before),
+    right = new Set(after);
+  function pair(key, exact = false) {
+    const a = index(left, key),
+      b = index(right, key);
+    for (const [k, rows] of a) {
+      const other = b.get(k);
+      if (!other || (!exact && (rows.length !== 1 || other.length !== 1))) continue;
+      for (let i = 0; i < Math.min(rows.length, other.length); i++) {
+        const x = rows[i],
+          y = other[i];
+        left.delete(x);
+        right.delete(y);
+        if (x.value === y.value) continue;
+        const id = x.id;
+        if (id === "RELACJA-CZASU" && !["po/przed", "przed/po", "od/do", "do/od"].includes(x.value + "/" + y.value))
+          continue;
+        if (
+          id === "TRESC-WARUNKU" &&
+          logic(x.value).replace(link, "#") === logic(y.value).replace(link, "#") &&
+          / (?:i|lub|albo|bądź) /u.test(x.value)
+        )
+          continue;
+        changes.push({ id, before: x.location, after: y.location });
+      }
+    }
+  }
+  pair((x) => JSON.stringify([x.id, x.context, x.value]), true);
+  pair((x) => JSON.stringify([x.id, x.context]));
+  // Nie alarmuj po przeniesieniu odwołania razem z opisem lub redakcji otoczenia.
+  pair((x) => JSON.stringify([x.id, x.value]), true);
+  pair((x) => (["POCZATEK-TERMINU", "WYJATEK", "PODMIOT", "KIERUNEK", "ODWOLANIE", "TRESC-WARUNKU"].includes(x.id) ? x.id : x));
+  for (const [side, items] of [
+    ["before", left],
+    ["after", right],
+  ]) {
+    for (const x of items)
+      if (["ODWOLANIE", "POCZATEK-TERMINU"].includes(x.id))
+        changes.push({ id: x.id, before: null, after: null, [side]: x.location });
+  }
+}
+
+const classes = new Map();
+for (const words of [
+  ["jeśli", "jeżeli", "gdy", "kiedy", "w razie", "w przypadku", "o ile", "pod warunkiem że", "pod warunkiem, że"],
+  ["tylko", "wyłącznie", "jedynie"],
+  ["musi", "ma obowiązek", "ma obowiązku", "jest zobowiązany", "jest zobowiązana", "jest zobowiązane"],
+  ["muszą", "mają obowiązek"],
+  ["musisz", "masz obowiązek"],
+  ["muszę", "mam obowiązek"],
+  ["musimy", "mamy obowiązek"],
+  ["musicie", "macie obowiązek"],
+  ["może", "ma prawo", "ma prawa"],
+  ["mogą", "mają prawo"],
+  ["najpóźniej", "nie później niż"],
+  ["najwcześniej", "nie wcześniej niż"],
+  ["z wyjątkiem", "oprócz", "z wyłączeniem"],
+])
+  for (const word of words) classes.set(word, words[0]);
+
+export function possibleParaphrase({ id, before, after }, keys) {
+  if (!before || !after) return false;
+  const a = clean(before.frag),
+    b = clean(after.frag);
+  if (id === "MIARA") {
+    const old = duration(keys.get(before));
+    return !!old && old === duration(keys.get(after));
+  }
+  if (id === "TRESC-WARUNKU") return logic(a) === logic(b);
+  return ["MODALNOSC", "WARUNEK", "GRANICA"].includes(id) && classes.has(a) && classes.get(a) === classes.get(b);
+}

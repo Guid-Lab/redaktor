@@ -2,9 +2,108 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
-## [1.2.0] - w przygotowaniu
+## [1.8.0] - w przygotowaniu
 
 ### Added
+- Opcjonalny słownik projektu w skanie i porównaniu. Obsługuje podane formy odmiany oraz przypisania nazw do wartości.
+- Osobny opis kierunku przekazania przy zmianie wysyłki na odbiór.
+- Rozpoznawanie wybranych przymiotników określających czas i liczebników złożonych do 99.
+
+### Fixed
+- Porównanie czasu we wtrąceniu z czasem wyrażonym przymiotnikiem.
+- Nazwa jednostki i wybrane określenia odbiorcy pozostają przy stanowisku po zmianie szyku.
+- Więcej form zawodów, odniesień i czasowników bez dodatkowego słownika.
+- Rozróżnienie wybranych homonimów przy badaniu zgody orzeczenia z Morfeuszem.
+
+## [1.7.1] - zmiany włączone do 1.8.0
+
+### Fixed
+- Rozpoznawanie wykonawcy po „przez” w wybranych zdaniach z wtrąceniem.
+- Podstawowe rozpoznanie zamiany ról bez słownika oraz form nazw zawodów w celowniku.
+- Wyłączenie odczytów ograniczonych do wołacza z dodatkowej kontroli osób.
+
+## [1.7.0] - zmiany włączone do 1.7.1
+
+### Added
+- Porównanie dwóch widoków tekstu z prostych rewizji DOCX.
+- Osobna kontrola nagłówków, stopek, przypisów, komentarzy i celów hiperłączy.
+- Lokalny raport HTML oraz wskazania kandydatów przy niepewnym zaimku.
+
+### Fixed
+- Analiza wstępów, wtrąceń oraz położenia okolicznika w wybranych zdaniach.
+- Wybrane odniesienia do naboru, rekrutacji, otrzymania i wysłania dokumentów.
+
+## [1.6.3] - zmiany włączone do 1.7.0
+
+### Fixed
+- Osobne porównanie określenia adresata i przekazywanego przedmiotu przy zmianie szyku.
+- Odniesienia do dwóch przedmiotów, nieregularnej formy „poszedł” i oznaczonych numerem etapów.
+- Kontrola wybranych form korespondencji.
+
+## [1.6.2] - zmiany włączone do 1.6.3
+
+### Fixed
+- Podpowiedź o kolejności zdań przy jednoznacznym dopasowaniu zestawów słów.
+- Porównanie nazw czynności w korespondencji oraz wybranych dat ogłoszenia wyników.
+- Lepsze rozpoznawanie ról z przymiotnikiem w celowniku i grup osób po nazwie dnia tygodnia.
+
+## [1.6.1] - zmiany włączone do 1.6.2
+
+### Fixed
+- Rozpoznawanie wybranych form odbioru, wysyłki i doręczenia, również w stronie biernej.
+- Dopasowanie odmienionych nazw etapów przy porównaniu miesięcy.
+
+## [1.6.0] - zmiany włączone do 1.6.1
+
+### Added
+- Opcjonalna lokalna analiza odmiany przez Morfeusza 2 w audycie i w kontroli zgody orzeczenia.
+- Porównanie etykiet wierszy i nagłówków prostych tabel, także po sortowaniu.
+- Odczyt tekstu głównego i prostych tabel z DOCX, wraz z mapą akapitów.
+- Kontrola wybranych konfliktów chronologii, rachunków i odniesień do osób, przedmiotów oraz miejsc.
+
+### Fixed
+- Uruchomienie skryptów przez dowiązanie symboliczne do katalogu.
+
+## [1.5.0] - zmiany włączone do 1.6.0
+
+### Added
+- Rozpoznawanie wybranych ról w zdaniu, w tym wnioskodawcy, nieobecnego i świadka.
+- Porównanie podmiotu domyślnego i wybranych par imion spoza listy.
+- Odwołania do dwóch wymienionych rzeczy oraz miejsca docelowego.
+- Sprawdzanie prostych rachunków w sąsiednich zdaniach.
+
+## [1.4.0] - zmiany włączone do 1.5.0
+
+### Added
+- Rozpoznawanie wybranych stanowisk, kierunku przekazania i zaimków w sąsiednich zdaniach.
+- Indeks nagłówków, odsyłaczy, skrótów i faktów w `lint-pl.mjs --mode audyt --index`.
+- Kontrola możliwych konfliktów w jednym dokumencie oraz nowych konfliktów między wersjami.
+- Raport niejednoznacznych odniesień i wskazówki do weryfikacji obu fragmentów.
+
+## [1.3.0] - zmiany włączone do 1.4.0
+
+### Added
+- Rozpoznawanie wybranych zamian ról między stroną czynną a bierną, dwóch odbiorców i form bez podanego wykonawcy.
+- Porównanie podmiotu przy obowiązku i uprawnieniu, spójników, wyjątków, kolejności zdarzeń i odwołań.
+- Osobne zestawienia możliwych parafraz i nieporównanych fragmentów wraz z lokalizacjami.
+- Testy zestawiające bezpieczną redakcję z podobną zmianą faktu.
+
+### Changed
+- W trybie `--strict` kod 3 informuje o niepełnej analizie wybranych czynności bez innych sygnałów ryzyka.
+- Krótsza instrukcja główna i procedura sprawdzania raportu w `references/audyt.md`.
+
+## [1.2.0] - zmiany włączone do 1.3.0
+
+### Added
+- Dopasowanie kilku czynności po zmianie kolejności zdań i raport JSON `--events`.
+- Kontrola wykonawcy, odbiorcy, przedmiotu, czasu i treści warunku przy przekazaniu lub płatności.
+- Sprawdzanie wspólnego dopełnienia, znaczenia utartych zwrotów i zakresu wyłączności.
+- Sygnały FRAZEOLOGIA, ETAP, ROLE i ZAKRES-TYLKO oraz trzy scenariusze oceny modelu.
+- Porównanie cen według jednoliterowych oznaczeń oraz dodatkowe formy uprawnień i obowiązków.
+- Kontrola składni po tłumaczeniu, zakresu negacji i dwuznacznych notatek.
+- Osiem wskazówek do pracy z kontekstem, z przykładami, wyjątkami i źródłami.
+- Kontrola dopisków i ubytków w obu kierunkach oraz osobne raportowanie zmian treści.
+- Osiem dodatkowych scenariuszy do oceny odpowiedzi modelu.
 - Porównanie oryginału z redakcją w `audit-pl.mjs`, raport tekstowy i JSON, opcja `--strict`.
 - Kontrola wybranych zmian liczb, dat, jednostek, przepisów, warunków, negacji i zobowiązań.
 - Rozpoznawanie zwrotów „nie wszystkie”, „większość”, „tylko wtedy, gdy” i wybranych słownych zapisów terminów.

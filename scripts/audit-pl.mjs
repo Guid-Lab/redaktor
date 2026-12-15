@@ -1,7 +1,19 @@
 #!/usr/bin/env node
+import { realpathSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { readText } from "./lint-pl.mjs";
-import { maskCode, proseLines, protectQuotes } from "./prose.mjs";
+import { readGlossary, compareGlossary } from "./glossary.mjs";
+import { durationPattern, adjectiveKey } from "./duration.mjs";
+import { compareRelations } from "./relations.mjs";
+import { compareParts, notes, htmlReport } from "./review-doc.mjs";
+import { compareTables } from "./tables.mjs";
+import { morphology } from "./morphology.mjs";
+import { readDocument, sourceNotes } from "./lint-pl.mjs";
+import { maskCode, proseLines, protectQuotes, sentencesOf } from "./prose.mjs";
+import { readEvents, alignEvents, changedFields, describeEvent, alignHints } from "./events.mjs";
+import { readMeaning, compareMeaning, possibleParaphrase } from "./meaning.mjs";
+import { register, introduced } from "./register.mjs";
+import { circumstance, compareCircumstances } from "./syntax.mjs";
+import { lookup, trackReferences, compareReferences, decisionActor } from "./people.mjs";
 import { visible } from "./unicode.mjs";
 
 const months = "stycznia lutego marca kwietnia maja czerwca lipca sierpnia września października listopada grudnia".split(" ");
@@ -21,11 +33,23 @@ const unitForms = {
 const aliases = Object.entries(unitForms).map(([key, forms]) => [key, new RegExp("^(?:" + forms + ")$", "u")]);
 const units = [
   "dni robocz(?:ych|e)|dni kalendarzow(?:ych|e)|dni|dzień roboczy|dzień kalendarzowy|dzień|dnia|dób",
-  "tygodni(?:e|a)?|tydzień|miesięcy|miesiące|miesiąc|lat|rok|lata|kg|mg|g|ml|l|GB|MB|kWh|szt",
+  "tygodni(?:e|a)?|tydzień|kwadrans(?:a|e|ów)?|dob(?:ę|y)|miesięcy|miesiące|miesiąc|lat|rok|roku|lata|kg|mg|g|ml|l|GB|MB|kWh|szt",
   ...Object.values(unitForms),
 ].join("|");
 const dayNumbers = "jeden dwa trzy cztery pięć sześć siedem osiem dziewięć dziesięć jedenaście dwanaście".split(" ");
-const dayWords = `(?:${dayNumbers.join("|")}) +(?:dnia?|dzień)(?: +(?:robocz(?:ych|e|y)|kalendarzow(?:ych|e|y)))?`;
+const numerals = new Map(dayNumbers.map((word,i)=>[word,i+1]));
+for (const [i,group] of ["jednej jednego jedną jedna", "dwóch dwu dwie", "trzech","czterech","pięciu","sześciu","siedmiu","ośmiu","dziewięciu","dziesięciu","jedenastu","dwunastu","trzynaście trzynastu","czternaście czternastu"].entries())
+  for(const word of group.split(" ")) numerals.set(word,i+1);
+for(const [i,pair] of ["piętnaście piętnastu","szesnaście szesnastu","siedemnaście siedemnastu","osiemnaście osiemnastu","dziewiętnaście dziewiętnastu"].entries())
+  for(const word of pair.split(" "))numerals.set(word,i+15);
+const tens = ["dwadzieścia dwudziestu","trzydzieści trzydziestu","czterdzieści czterdziestu","pięćdziesiąt pięćdziesięciu","sześćdziesiąt sześćdziesięciu","siedemdziesiąt siedemdziesięciu","osiemdziesiąt osiemdziesięciu","dziewięćdziesiąt dziewięćdziesięciu"];
+for(const [i,pair] of tens.entries())
+  for(const word of pair.split(" "))numerals.set(word,20+i*10);
+const compound = "(?:"+tens.join(" ").split(" ").join("|")+") +(?:"+[...numerals].filter(([,n])=>n<10).map(([k])=>k).join("|")+")";
+numerals.set("pół",0.5);
+numerals.set("półtora",1.5);
+numerals.set("półtorej",1.5);
+const dayWords = `(?:${compound}|${[...numerals.keys()].join("|")}) +(?:dnia?(?: +(?:robocz(?:ych|e|y)|kalendarzow(?:ych|e|y)))?|dzień(?: +(?:roboczy|kalendarzowy))?|tygodni[ae]?|tydzień|godzin[ęya]?|minut[ęya]?|sekund[ęya]?|kwadrans(?:a|e|ów)?|dob(?:ę|y)|dób|miesiąc(?:a|e)?|miesięcy|rok(?:u)?|lat(?:a)?)`;
 const monthName = "we? +(?:styczniu|lutym|marcu|kwietniu|maju|czerwcu|lipcu|sierpniu|wrześniu|październiku|listopadzie|grudniu)";
 const quantifier = "każd(?:y|a|e|ego|emu|ej|ą|ym|ych|ymi)|wszyscy|wszystk(?:ie|ich|im|imi|o)|zawsze";
 const rules = {
@@ -35,14 +59,14 @@ const rules = {
   GODZINA: String.raw`\d{1,2}:\d{2}(?::\d{2})?`,
   KWOTA: String.raw`${number} *(?:(?:${scale}) *)?(?:zł|pln|eur|euro|usd|[$€])(?: (?:netto|brutto))?`,
   PROCENT: String.raw`${number} *(?:%|‰|proc|procent(?:y|ów)?|p\.p)`,
-  MIARA: String.raw`${number} *(?:${units})|${dayWords}`,
+  MIARA: String.raw`${durationPattern}|${number} *(?:${units})|${dayWords}|kwadrans|dobę`,
   ROZLICZENIE: "netto|brutto",
   LICZBA: String.raw`${number}(?: (?:${scale}))?`,
-  GRANICA: "nie mniej niż|nie więcej niż|nie później niż|nie wcześniej niż|co najmniej|co najwyżej|najpóźniej|najwcześniej|minimum|maksimum|maksymalnie|minimalnie|około|ok\\.|ponad|powyżej|poniżej|mniej niż|więcej niż|(?:od|do)(?= [−+\\d-])",
-  WARUNEK: "tylko wtedy,? gdy|pod warunkiem(?:,? że)?|o ile|jeśli|jeżeli|chyba że|z wyjątkiem|w razie|w przypadku|wyłącznie|tylko",
-  MODALNOSC: "prawdopodobnie|przypuszczalnie|być może|może|mogą|można|mógłby|mogłaby|mogliby|powinien|powinna|powinni|powinno|powinny|musi|muszą|należy|trzeba|wolno|ma obowiązek|jest zobowiązan[aye]|zobowiązuje się|dopuszcza się|wymaga się|zakazuje się",
+  GRANICA: "nie mniej niż|nie więcej niż|nie później niż|nie wcześniej niż|co najmniej|przynajmniej|co najwyżej|najpóźniej|najwcześniej|minimum|maksimum|maksymalnie|minimalnie|około|ok\\.|ponad|powyżej|poniżej|mniej niż|więcej niż|(?:mniejsz|większ)[aye] niż(?= [−+0-9-])|(?:od|do)(?= [−+\\d-])",
+  WARUNEK: "tylko wtedy,? gdy|gdy|kiedy(?= [^,.;!?]{2,100},)|nawet jeśli|w miarę możliwości|pod warunkiem(?:,? że)?|o ile|jeśli|jeżeli|chyba że|z wyjątkiem|w razie|w przypadku|wyłącznie|tylko|jedynie|oprócz|z wyłączeniem",
+  MODALNOSC: "prawdopodobnie|przypuszczalnie|być może|może|możesz|możecie|możemy|mogę|mogą|można|mógłby|mogłaby|mogliby|powinien|powinna|powinni|powinno|powinny|musi|musisz|musicie|musimy|muszę|muszą|należy|trzeba|wolno|(?:ma|mam|masz|mamy|macie|mają) (?:obowiązek|prawo|obowiązku|prawa)|jest zobowiązan[aye]|zobowiązuje się|dopuszcza się|wymaga się|zakazuje się",
   NEGACJA: `nie +(?:${quantifier})|nie|nigdy|bez|brak|żaden|żadna|żadne|nikt|nic`,
-  ZAKRES: quantifier + "|większość|większości|mniejszość|mniejszości|co do zasady|niektórzy|niektóre|czasami|zwykle|zazwyczaj|część|dowolny|dowolna|dowolne",
+  ZAKRES: "każdego dnia|codziennie|oba|obie|obaj|jeden z nich|jedna z nich|" + quantifier + "|większość|większości|mniejszość|mniejszości|co do zasady|niektórzy|niektóre|czasami|zwykle|zazwyczaj|część|dowolny|dowolna|dowolne",
 };
 const alternatives = Object.entries(rules).map(([id, pattern]) => '(?<' + id + '>' + pattern + ')');
 const pattern = new RegExp('(?<![\\p{L}\\p{N}_])(?:' + alternatives.join('|') + ')(?![\\p{L}\\p{N}_])', 'giu');
@@ -76,12 +100,17 @@ function quantityKey(value) {
 function keyOf(id, raw) {
   const lower = raw.toLowerCase().replace(/ +/g, " ");
   if (id === "DATA") return dateKey(lower);
+  if (id === "MIARA") { const duration = adjectiveKey(lower); if (duration) return duration; }
   if (id === "MIARA" && /[GM]b$/i.test(raw)) return raw.replace(/ /g, "");
   if (id === "MIARA" && !/^[+−0-9-]/.test(lower)) {
     const [numeral, ...unit] = lower.split(" ");
-    return String(dayNumbers.indexOf(numeral) + 1) + unit.join("");
+    if (!unit.length) return quantityKey("1"+numeral);
+    const value=numerals.get(numeral);
+    const extra=value>=20 && numerals.has(unit[0]) ? numerals.get(unit.shift()) : 0;
+    return quantityKey(String(value+extra) + unit.join(""));
   }
   if (id === "TERMIN") return ["dzisiaj", "w dniu dzisiejszym"].includes(lower) ? "dziś" : lower;
+  if (id === "ZAKRES" && lower === "każdego dnia") return "codziennie";
   if (id === "ZAKRES" && lower === "zazwyczaj") return "zwykle";
   if (id === "PRZEPIS") return lower.replace(/[. ]/g, "").replace(/^par/, "§");
   if (id === "MODALNOSC" && lower.startsWith("jest zobowiązan")) return "jest zobowiązany";
@@ -89,7 +118,9 @@ function keyOf(id, raw) {
   if (["KWOTA", "LICZBA", "MIARA", "PROCENT"].includes(id)) return quantityKey(lower);
   if (id === "WARUNEK") return lower === "jeżeli" ? "jeśli" : lower.replace(",", "");
   if (id === "GRANICA") {
-    if (["minimum", "minimalnie", "nie mniej niż"].includes(lower)) return "co najmniej";
+    if (/^mniejsz[aye] niż$/.test(lower)) return "poniżej";
+    if (/^większ[aye] niż$/.test(lower)) return "powyżej";
+    if (["minimum", "minimalnie", "przynajmniej", "nie mniej niż"].includes(lower)) return "co najmniej";
     if (["maksimum", "maksymalnie", "nie więcej niż"].includes(lower)) return "co najwyżej";
     if (lower === "ok.") return "około";
   }
@@ -115,13 +146,43 @@ function recognizeTimes(line, items) {
   }
 }
 
+const stage = /(?<![\p{L}\p{N}_])(?:(wysła|nada|przesła|odesła)|(zwróci)|(dostarczy|doręczy)|odebra|otrzyma|dosta)(?:ł(?:[ae][mś]|[ao]|y(?:śmy|ście)?)?|li(?:śmy|ście)?|no)(?![\p{L}\p{N}_])/giu;
+const focus = /(?<![\p{L}\p{N}_])(?:tylko|wyłącznie|jedynie) +(\p{L}{1,40})(?![\p{L}\p{N}_])/giu;
+
+// Porównuj tylko jednoznacznie sparowane sygnały, osobno od kolejności liczb i dat.
+function relations(plain, add) {
+  // Nazwę etapu wiążemy z przesyłką.
+  for (const m of plain.matchAll(/(?<!\p{L})(nadani[aeu]|nadaniem|wysłani[aeu]|wysłaniem|otrzymani[aeu]|otrzymaniem|odbiór|odbior(?:u|ze|em)|doręczeni[aeu]|doręczeniem|dostarczeni[aeu]|dostarczeniem)(?= +(?:paczki|listu|przesyłki|pisma|wniosku|zawiadomienia|zamówienia|dokumentu|wiadomości|rachunku|faktury|potwierdzenia|formularza|umowy|protokołu)(?!\p{L}))/giu)) {
+    const kind = /^(?:nadani|wysłani)/iu.test(m[0]) ? "nadanie" : /^(?:odb|otrzym)/iu.test(m[0]) ? "odbiór" : "doręczenie";
+    add("ETAP",m.index,m[0],kind);
+  }
+  for (const m of plain.matchAll(/(?<!\p{L})(?:przesyłka|paczka|wiadomość|depesza|telegram|list|pismo|zawiadomienie|zamówienie) +(dotarł[ao]?)(?!\p{L})/giu))
+    add("ETAP",m.index+m[0].length-m[1].length,m[1],"doręczenie");
+  for (const m of plain.matchAll(/(?<!\p{L})(?:dostarczono|doręczono)(?!\p{L})/giu)) add("ETAP",m.index,m[0],"doręczenie");
+  for (const m of plain.matchAll(/(?<!\p{L})(?:został[ayo]?|zostali|zostanie|zostaną|jest|są) +((?:(wysłan|nadan|przesłan|odesłan)|(doręczon|dostarczon)|odebran|otrzyman)[yaeo])(?!\p{L})/giu)) {
+    add("ETAP",m.index+m[0].length-m[1].length,m[1],m[2]?"nadanie":m[3]?"doręczenie":"odbiór");
+  }
+  for (const m of plain.matchAll(/(?<!\p{L})((?:wy|prze|od)syła(?:ją|m|my|sz|cie)?|(?:wy|prze|ode)śl(?:e|ę|ą|emy|esz|ecie)|otrzymuj(?:e|ę|ą|emy|esz|ecie)|dostaj(?:e|ę|ą|emy|esz|ecie)|otrzyma(?:m|my|ją|sz|cie)?|dostan(?:ie|ę|ą|iemy|iesz|iecie))(?!\p{L})(?! +się(?!\p{L}))/giu))
+    add("ETAP",m.index,m[0],/^(?:otrzym|dosta)/iu.test(m[0])?"odbiór":"nadanie");
+  for (const m of plain.matchAll(stage)) {
+    if (/^dosta/iu.test(m[0]) && /^ +się(?!\p{L})/iu.test(plain.slice(m.index+m[0].length))) continue;
+    if (m[2] && /^ +uwag[ęi]/iu.test(plain.slice(m.index + m[0].length))) continue;
+    add("ETAP", m.index, m[0], m[1] ? "nadanie" : m[2] ? "zwrot" : m[3] ? "doręczenie" : "odbiór");
+  }
+  for (const m of plain.matchAll(focus)) {
+    const next = m[1].toLowerCase();
+    if (!["wtedy", "gdy", "jeśli"].includes(next)) add("ZAKRES-TYLKO", m.index, m[0], next);
+  }
+}
+
 // Z każdej warstwy bierzemy tylko nowo zasłonięte fragmenty, z oryginalną pisownią.
-function extract(text) {
+function extract(text, morph) {
   const rows = text.split(/\r?\n/);
-  const items = [];
+  const items = [], extra = new Map(), events = [], skipped = [], meaning = [];
   const code = maskCode(rows, () => {});
   const prose = proseLines(code);
   const plain = protectQuotes(prose, true);
+  const references = trackReferences(), circumstances = [];
   for (const [i, line] of rows.entries()) {
     const found = [];
     function add(id, at, raw, key = raw) {
@@ -141,10 +202,15 @@ function extract(text) {
     const normalized = plain[i].replace(/[\p{Zs}\t]/gu, " ");
     for (const m of normalized.matchAll(pattern)) {
       const id = Object.keys(m.groups).find(k => m.groups[k] !== undefined);
-      add(id, m.index, line.slice(m.index, m.index + m[0].length), keyOf(id, m[0]));
+      const key = id === "MODALNOSC" && /^może$/iu.test(m[0]) &&
+        /^ +uda +(?:się|mi się|nam się)(?!\p{L})/iu.test(normalized.slice(m.index + m[0].length))
+        ? "być może" : keyOf(id, m[0]);
+      add(id, m.index, line.slice(m.index, m.index + m[0].length), key);
     }
+    relations(normalized, (id, at, raw, key) => add(id, at, line.slice(at, at + raw.length), key));
     found.sort((a, b) => a.at - b.at);
     recognizeTimes(normalized, found);
+    const tokens = [];
     let previous = 0, column = 1;
     for (const { id, at, raw, key } of found) {
       while (previous < at) {
@@ -152,10 +218,37 @@ function extract(text) {
         column++;
       }
       const frag = raw.length > 100 ? [...raw.slice(0, 192)].slice(0, 96).join("") + "…" : raw;
-      items.push({ id, key, location: { line: i + 1, column, frag } });
+      const location = { line: i + 1, column, frag };
+      const item = { id, key, location };
+      if (id === "KWOTA") {
+        // Krótkie oznaczenia w cennikach, np. „A kosztuje 80 zł, B 90 zł”.
+        const prefix = normalized.slice(Math.max(0, at - 48), at);
+        const label = prefix.match(/(?<![\p{L}\p{N}_-])(\p{Lu})(?: +kosztuje +| *[:–-] *| +)$/u);
+        if (label && (label.index || at === prefix.length)) {
+          const start = at - label[0].length;
+          const part = line.slice(start, at);
+          item.price = { label: label[1], location: {
+            line: i + 1, column: column - [...part].length, frag: part + frag,
+          } };
+        }
+      }
+      const hint = id === "ETAP" || id === "ZAKRES-TYLKO";
+      if (hint) {
+        if (!extra.has(id)) extra.set(id, []);
+        extra.get(id).push(item);
+      } else items.push(item);
+      tokens.push({ item, at, size: raw.length, extra: hint });
     }
+    readEvents(normalized, line, i + 1, tokens, events, skipped, (raw, location, entry, fields) => {
+      references.read(raw,location,entry);
+      if (raw.length>420) return;
+      const frame = circumstance(raw,location,fields,lookup);
+      if(frame) circumstances.push(frame);
+      if (!entry && !raw.includes("\uFFFC")) decisionActor(raw,meaning,location);
+      readMeaning(raw, location, entry, meaning);
+    }, morph);
   }
-  return items;
+  return { lines:plain, items, extra, events, skipped, meaning, circumstances, references:references.records, registry:register(plain,rows) };
 }
 
 // Pozycje są ułożone od końca. Każdą zużytą pozycję zdejmujemy tylko raz,
@@ -194,28 +287,205 @@ function compare(id, left, right, changes) {
   }
 }
 
-export function audit(before, after) {
-  const left = extract(before), right = extract(after), changes = [];
+// Tylko dwa kompletne cenniki o tym samym zbiorze unikatowych oznaczeń.
+// W razie niejednoznaczności pozostaje zwykłe porównanie kolejności kwot.
+function comparePrices(left, right, changes) {
+  if (left.length < 2 || left.length !== right.length) return false;
+  const byLabel = entries => new Map(entries.map(x => [x.price?.label, x]));
+  const a = byLabel(left), b = byLabel(right);
+  if (a.size !== left.length || b.size !== right.length || a.has(undefined)
+      || left.some(x => !b.has(x.price.label))) return false;
+  for (const [label, old] of a) {
+    const next = b.get(label);
+    if (old.key !== next.key)
+      changes.push({ id: "CENA-POZYCJI", before: old.price.location, after: next.price.location });
+  }
+  return true;
+}
+
+function compareItems(left, right, changes, keys) {
+  const count = changes.length;
   for (const id of new Set([...left, ...right].map(x => x.id))) {
-    compare(id, left.filter(x => x.id === id), right.filter(x => x.id === id), changes);
+    const a = left.filter(x => x.id === id), b = right.filter(x => x.id === id);
+    if (id === "KWOTA" && comparePrices(a, b, changes)) continue;
+    compare(id, a, b, changes);
   }
   // Te same sygnały, ale w innej kolejności, np. „nie może” i „może nie”.
-  if (!changes.length) {
+  if (changes.length === count || (left.some(x => x.id === "NEGACJA") && changes.slice(count).every(c => possibleParaphrase(c, keys)))) {
     // Miesiąc i czas trwania mogą wystąpić w dowolnym szyku. Obie wartości
     // porównaliśmy osobno, więc nie gubimy np. zmiany trzech dni na cztery.
     const role = x => (x.id === "TERMIN" && /^we? /.test(x.key))
-      || (x.id === "MIARA" && /^\d+(?:dni|dzień)/.test(x.key)) ? "KALENDARZ" : x.id;
+      || (x.id === "MIARA" && /^(?:adj:)?\d+(?:dni|dzień|tydzień|tygodni)/.test(x.key)) ? "KALENDARZ" : x.id;
     const moved = left.findIndex((x, i) => role(x) !== role(right[i]));
     if (moved >= 0) changes.push({ id: "KOLEJNOSC", before: left[moved].location, after: right[moved].location });
   }
+}
+
+// Wskazówka o szyku, bez rozstrzygania znaczenia. Wyłącznie krótkie pary
+// z unikalnymi zestawami słów. Zachowujemy liczebność powtórzonych wyrazów.
+function sentenceOrder(a, b) {
+  function signatures(lines) {
+    if (lines.length > 12 || lines.join(" ").length > 2400 || lines.some(s => /[|\uFFFC]/u.test(s))) return;
+    const text = lines.join(" ").normalize("NFC").toLowerCase();
+    const parts = sentencesOf(text);
+    if (parts.length < 2 || parts.length > 12) return;
+    const result = [];
+    for (const {start,end} of parts) {
+      const words = text.slice(start,end).match(/[\p{L}\p{M}\d]+/gu);
+      if (!words || words.length < 3) return;
+      result.push(words.sort().join(" "));
+    }
+    if (new Set(result).size === result.length) return result;
+  }
+  const first = signatures(a);
+  if (!first) return;
+  const second = signatures(b);
+  if (!second || first.length !== second.length || !first.every(x => second.includes(x))) return;
+  return first.map(x => second.indexOf(x) + 1);
+}
+
+export function audit(before, after, { events = false, morfeusz = false, glossary } = {}) {
+  const morph = morfeusz === true ? morphology([before,after]) : morfeusz || null;
+  const first = extract(before,morph), second = extract(after,morph), changes = [];
+  const keys = new Map([...first.items,...second.items].map(x => [x.location,x.key]));
+  const match = alignEvents(first.events, second.events);
+  const bound = new Set(), changedVerbs = new Set();
+  const tables=compareTables(first,second,changes,bound,raw=>{
+    const token=[...raw.matchAll(pattern)][0];
+    if(!token||token[0]!==raw)return JSON.stringify(["literal",raw]);
+    const id=Object.keys(token.groups).find(k=>token.groups[k]!==undefined);
+    if(!["KWOTA","PROCENT","MIARA","GODZINA"].includes(id))return JSON.stringify(["literal",raw]);
+    return JSON.stringify([id,keyOf(id,raw)]);
+  });
+  for (const [a, b] of match.pairs) {
+    for (const id of changedFields(a, b)) {
+      if (id === "CZYNNOSC") changedVerbs.add([a.location.line, a.verb, b.location.line, b.verb].join(":"));
+      const field = id === "ROLE" ? "role" : "location";
+      changes.push({ id, before: a[field], after: b[field] });
+    }
+    for (const field of ["fields", "conditions"]) {
+      for (const item of [...a[field], ...b[field]]) bound.add(item);
+      compareItems(a[field], b[field], changes, keys);
+    }
+  }
+  const onlyOneSide = !match.left.length || !match.right.length;
+  if (match.pairs.length && onlyOneSide) {
+    for (const e of match.left) changes.push({ id: "ZDARZENIE", before: e.location, after: null });
+    for (const e of match.right) changes.push({ id: "ZDARZENIE", before: null, after: e.location });
+  }
+  let pairs = match.pairs.length;
+  for (const [id, hints] of first.extra) {
+    for (const [a, b] of alignHints(id, hints, second.extra.get(id) ?? [])) {
+      pairs++;
+      if (a.context && a.context === b.context && a.scope && b.scope) {
+        for (const item of [...a.scope, ...b.scope]) bound.add(item);
+      }
+      if (a.key === b.key) continue;
+      const sameVerbChange = id === "ETAP" && changedVerbs.has(
+        [a.location.line, a.location.frag, b.location.line, b.location.frag].join(":"));
+      if (!sameVerbChange) changes.push({ id, before: a.location, after: b.location });
+    }
+  }
+  compareItems(first.items.filter(x => !bound.has(x)), second.items.filter(x => !bound.has(x)), changes, keys);
+  compareMeaning(first.meaning, second.meaning, changes);
+  const equivalents=compareCircumstances(first.circumstances,second.circumstances,changes);
+  const {uncertain,hints:referenceHints,redundant}=compareReferences(first.references,second.references,changes);
+  const stages = compareRelations(first.lines,second.lines,morph,changes,uncertain);
+  // Przy dwóch kandydatach zmiana zaimka na imię wymaga oceny, a nie
+  // równoczesnego alarmu o pewnej podmianie osoby.
+  const possible = new Map();
+  for (const z of uncertain) {
+    if (z.before.choices.length < 2 || z.after.choices.length !== 1 ||
+        !z.before.choices.includes(z.after.choices[0])) continue;
+    if (!possible.has(z.before.location.line)) possible.set(z.before.location.line, []);
+    possible.get(z.before.location.line).push(z);
+  }
+  for(const c of changes) {
+    if(c.id!=="ZAIMEK" || !c.before || !c.after)continue;
+    const matches=possible.get(c.before.line);
+    if(matches?.length === 1 && matches[0].after.location.line===c.after.line &&
+       c.before.frag.includes(matches[0].before.raw) && c.after.frag.includes(matches[0].after.raw))
+      redundant.add(c);
+  }
+  const terminology=glossary && compareGlossary(first.lines,second.lines,glossary,changes);
+  const added= introduced(first.registry,second.registry);
+  for(const item of added) changes.push({id:item.id,before:null,after:item.location,related:item.first});
   changes.sort((a, b) => {
     const x = a.before ?? a.after, y = b.before ?? b.after;
     return x.line - y.line || x.column - y.column;
   });
-  return { changes, checked: { before: left.length, after: right.length } };
+  const result = { changes: [], paraphrases: referenceHints, coverage: {
+    contextBefore: first.meaning.length, contextAfter: second.meaning.length,
+    paired: match.pairs.length, skippedBefore: first.skipped, skippedAfter: second.skipped,
+    unmatchedBefore: match.left.map(e=>e.location), unmatchedAfter: match.right.map(e=>e.location),
+  }, checked: {
+    before: first.items.length + pairs + match.left.length,
+    after: second.items.length + pairs + match.right.length,
+  } };
+  for (const c of changes) if(!redundant.has(c))
+    (possibleParaphrase(c,keys) || (c.id==="WARUNEK" && (!c.before || !c.after) && equivalents.has(c.before??c.after)) ? result.paraphrases : result.changes).push(c);
+  if ((!match.pairs.length && (match.left.length || match.right.length)) || (match.left.length && match.right.length)) {
+    result.unresolved = { before: match.left.length, after: match.right.length };
+  }
+  if(morph) result.morphology={...morph.info, before:first.events.filter(e=>e.morphology).length, after:second.events.filter(e=>e.morphology).length};
+  if(tables)result.tables=tables;
+  if(terminology)result.glossary=terminology;
+  const positions = sentenceOrder(first.lines, second.lines);
+  if (positions) result.sentencePositions = positions;
+  if(uncertain.length)result.uncertain=uncertain;
+  if(stages.length)result.stages=stages;
+  if(events)result.context={
+    before:first.references.filter(x=>x.implicit),after:second.references.filter(x=>x.implicit),
+    issuesBefore:first.registry.issues,issuesAfter:second.registry.issues
+  };
+  if (events) result.events = {
+    pairs: match.pairs.map(([a, b]) => ({ before: describeEvent(a), after: describeEvent(b) })),
+    beforeOnly: match.left.map(describeEvent), afterOnly: match.right.map(describeEvent),
+  };
+  return result;
 }
 
 const prompts = {
+  "TERMIN-WARTOSC":"Sprawdź, do którego terminu należy wartość w tym wierszu.",
+  "TERMIN-CHRONIONY":"Sprawdź liczbę wystąpień terminu i jego dozwolonych form. Wskazane miejsca są przykładowe.",
+  "ZAPIS-SLOWNIKA":"Sprawdź nowy zapis w słowniku użytkownika. Uwzględnij odmianę i kontekst.",
+  KIERUNEK:"Czy odbierający i przekazujący zachowali swoje role po zmianie czasownika?",
+  NIEOBECNY:"Czyja nieobecność jest warunkiem wykonania czynności?",
+  "KOMORKA-TABELI":"Sprawdź wartość przy wskazanej etykiecie wiersza i nagłówku kolumny.",
+  "WIERSZ-TABELI":"Sprawdź dodanie, usunięcie lub zmianę nazwy wiersza.",
+  WNIOSKODAWCA:"Kto występuje z wnioskiem lub prośbą?",
+  SWIADEK:"Kto jest tylko obecny przy przekazaniu?",
+  ODNIESIENIE:"Czy nadal chodzi o tę samą osobę, rzecz lub miejsce? Sprawdź również zdanie poprzedzające.",
+  "KONFLIKT-KOLEJNOSCI":"Czy daty i opisana kolejność dotyczą tych samych etapów i lat?",
+  "KONFLIKT-LICZENIA":"Sprawdź rachunek, jednostki i ewentualny zapas. Czy podane liczby opisują ten sam zbiór?",
+  "KONFLIKT-OKRESU":"Czy czas obowiązywania i moment wygaśnięcia dotyczą tej samej rzeczy i liczą się od tego samego dnia?",
+  "KONFLIKT-MIEJSCA":"Czy wskazano tę samą lokalizację, czy dwa różne etapy?",
+  "KONFLIKT-WARTOSCI":"Sprawdź, czy obie wartości dotyczą tej samej pozycji i okresu.",
+  "KONFLIKT-ZASADY":"Czy oba stwierdzenia dotyczą tego samego przypadku i nie mają różnych wyjątków?",
+  "KONFLIKT-SKROTU":"Czy skrót ma oznaczać dwie różne nazwy?",
+  "BRAK-CELU":"Sprawdź odwołanie poza dokumentem i w nagłówkach o innym formacie.",
+  "POWTORZONY-CEL":"Sprawdź, czy numeracja nie rozpoczyna się od nowa w kolejnej części.",
+  "ZAKRES-WARUNKU": "Czy warunek obejmuje te same czynności, również po połączeniu zdań?",
+  "POCZATEK-TERMINU": "Od jakiego zdarzenia liczy się termin?",
+  PODMIOT: "Kto ma uprawnienie lub obowiązek w każdej wersji?",
+  SPOJNIK: "Czy trzeba spełnić warunki łącznie, czy wystarczy jeden?",
+  WYJATEK: "Kogo lub co wyłączono z reguły?",
+  ODWOLANIE: "Sprawdź, czy odwołanie nadal prowadzi do właściwej części dokumentu.",
+  "RELACJA-CZASU": "Czy zmieniła się kolejność czynności lub granica terminu?",
+  "ZAKRES-NEGACJI": "Do jakiego podmiotu i czynności odnosi się przeczenie?",
+  ZAIMEK: "Zmienił się zaimek. Kogo lub czego dotyczy w kontekście obu zdań?",
+  NADAWCA: "Czy czynność wykonuje ta sama osoba?",
+  ODBIORCA: "Czy odbiorca pozostał ten sam?",
+  PRZEDMIOT: "Czy zmieniło się to, co przekazano, czy tylko brzmienie zdania?",
+  CZYNNOSC: "Czy oba czasowniki opisują tę samą czynność?",
+  "TRESC-WARUNKU": "Czy obie wersje stawiają ten sam warunek?",
+  ZDARZENIE: "Czy czynność dodano lub pominięto? Sprawdź też zmianę szyku i zaimki.",
+  ETAP: "Co stwierdza każda wersja? Wysłanie nie potwierdza odbioru. Odbiór nie przesądza o sposobie wysłania. Zwrot nie dowodzi własności.",
+  CZAS: "Czy czynność już wykonano, trwa, czy dopiero ma nastąpić?",
+  "KONTEKST-ZDARZENIA": "Sprawdź, czy zmieniła się okoliczność lub treść wtrącenia i do kogo się odnosi.",
+  ROLE: "Czy zamieniono nadawcę z odbiorcą?",
+  "ZAKRES-TYLKO": "Sprawdź osobno, kogo wyklucza „tylko” lub „wyłącznie” i czego jest „część”. Sama wyłączność grupy nie oznacza udziału wszystkich jej członków.",
+  "CENA-POZYCJI": "Czy kwota nadal dotyczy tej samej pozycji?",
   MODALNOSC: "Czy możliwość stała się pewnością lub obowiązkiem?",
   NEGACJA: "Czego dotyczy przeczenie w każdej wersji?",
   ZAKRES: "Czy zdanie nadal dotyczy tej samej grupy i częstotliwości?",
@@ -223,34 +493,81 @@ const prompts = {
   GRANICA: "Czy zachowano limit lub przybliżenie?",
 };
 
-export function reportAudit({ changes, checked }) {
+export function reportAudit({ revisions, parts, glossary, stages = [], changes, checked, unresolved, paraphrases = [], coverage, sources, tables, sentencePositions, uncertain = [], morphology: info }) {
   const describe = x => x ? x.line + ":" + x.column + " „" + visible(x.frag) + "”" : "brak";
+  const skipped = [...(coverage?.skippedBefore ?? []).map(x => "Przed " + describe(x)),
+    ...(coverage?.skippedAfter ?? []).map(x => "Po " + describe(x))];
+  const pending = (tables?.review.length??0) + uncertain.length + skipped.length + (unresolved?.before ?? 0) + (unresolved?.after ?? 0);
   return [
-    "Elementy przed i po: " + checked.before + " / " + checked.after + ". Do sprawdzenia: " + changes.length + ".",
-    ...changes.map(c => "[" + c.id + "] " + describe(c.before) + " → " + describe(c.after)),
+    "Sygnały ryzyka: " + changes.length + ". Możliwe parafrazy: " + paraphrases.length + ". Nieporównane fragmenty: " + pending + "." + (revisions ? " Rewizje tekstu: " + revisions.length + "." : "") + (parts ? " Zmiany w dodatkach i łączach: " + parts.length + "." : ""),
+    "Znaczniki przed i po: " + checked.before + " / " + checked.after + ". Relacje kontekstowe: " + (coverage?.contextBefore ?? 0) + " / " + (coverage?.contextAfter ?? 0) + ". Pary czynności: " + (coverage?.paired ?? 0) + ".",
+    ...sourceNotes(sources?.before).map(n=>"Przed. "+n),...sourceNotes(sources?.after).map(n=>"Po. "+n),
+    ...notes({revisions,parts}),
+    ...(glossary ? ["Słownik użytkownika. Haseł "+glossary.terms+", wystąpień "+glossary.before+" → "+glossary.after+"."] : []),
+    ...(sentencePositions ? ["Pozycje zdań oryginału w wyniku według zestawów słów (" +
+      (sentencePositions.every((n,i) => n === i+1) ? "ta sama kolejność" : "inna kolejność") +
+      "). " + sentencePositions.join(", ") + ". Sprawdź role i zakres przeczenia."] : []),
+    ...(tables?["Porównane tabele: "+tables.matched+".",...tables.review.map(x=>"Sprawdź ręcznie tabelę ("+(x.side==="before"?"przed":"po")+") "+describe(x.location))]:[]),
+    ...(info ? ["Morfeusz " + info.version + " (" + info.dictionary + "). Czynności rozpoznane z jego pomocą przed i po: " + info.before + " / " + info.after + "."] : []),
+    ...(unresolved ? ["Sprawdź ręcznie niedopasowane czynności. Przed: " + unresolved.before + ", po: " + unresolved.after + "."] : []),
+    ...(skipped.length ? ["Sprawdź ręcznie nierozpoznane konstrukcje przekazania lub płatności.", ...skipped] : []),
+    ...(unresolved && coverage ? [...coverage.unmatchedBefore.map(x => "Przed " + describe(x)), ...coverage.unmatchedAfter.map(x => "Po " + describe(x))] : []),
+    ...uncertain.map(x => "Niejednoznaczne odniesienie. " +
+       (x.before.choices.length>1 ? "Możliwe odniesienia w oryginale ("+x.before.choices.map(visible).join(", ")+"). " : "") + "Przed " + describe(x.before.previous) + " " + describe(x.before.location)
+       + " → po " + describe(x.after.previous) + " " + describe(x.after.location)),
+    ...changes.map(c => "[" + c.id + "] " + (c.term ? "„"+visible(c.term)+"” ("+c.counts.join(" → ")+") " : "") + (c.row ? visible(c.row)+" / "+visible(c.column)+" " : "") + (Object.hasOwn(c,"related")
+      ? "W wyniku " + (c.related ? describe(c.related)+" ↔ " : "") + describe(c.after)
+      : (c.previousBefore ? describe(c.previousBefore)+" " : "") + describe(c.before) + " → " +
+        (c.previousAfter ? describe(c.previousAfter)+" " : "") + describe(c.after))),
+    ...stages.map(({before,after,reversed}) => "Kierunek według nazw i form gramatycznych ("+before.location.line+" → "+after.location.line+"). "+
+      [before,after].map(s=>s.type+" ("+visible(s.from)+" → "+visible(s.to)+")").join(", ")+". "+
+      (reversed ? "Sprawdź też zamianę ról." : "Te same role nie potwierdzają tego samego etapu.")),
     ...new Set(changes.map(c => prompts[c.id]).filter(Boolean)),
-    ...(changes.some(c => c.id === "KWOTA" && [c.before, c.after].some(x => /\.\d{3}(?!\d)/.test(x?.frag ?? "")))
+    ...(changes.some(c => ["KWOTA", "CENA-POZYCJI"].includes(c.id) && [c.before, c.after].some(x => /\.\d{3}(?!\d)/.test(x?.frag ?? "")))
       ? ["Sprawdź, czy kropka w kwocie oddziela tysiące, czy część dziesiętną."] : []),
+    ...(paraphrases.length ? ["Możliwe parafrazy. Potwierdź sens w kontekście.", ...paraphrases.map(c =>
+      "[" + c.id + "] " + describe(c.before) + " → " + describe(c.after))] : []),
     "Porównano wybrane sygnały. Sprawdź również sens całych zdań i powiązania między danymi.",
   ].join("\n");
 }
 
 function main(args) {
   if (args.includes("--help") || args.includes("-h")) {
-    console.log("Użycie: node scripts/audit-pl.mjs oryginał.md wynik.md [--json] [--strict]\n--strict zwraca kod 2 przy różnicach. Pliki pozostają bez zmian.");
+    console.log("Użycie: node scripts/audit-pl.mjs oryginał.md wynik.md [--json] [--events] [--strict] [--morfeusz]\nPliki DOCX wymagają Pythona 3. Domyślnie analizowany jest tekst główny.\n--revisions jeden.docx porównuje pierwotny i końcowy tekst przy prostych rewizjach.\n--parts przed.docx po.docx dodatkowo porównuje nagłówki, stopki, przypisy, komentarze i cele łączy.\n--html wypisuje raport HTML zamiast tekstu. Nie łącz z --events ani --json.\n--glossary plik.json sprawdza wskazane terminy i niepożądane formy.\n--morfeusz włącza lokalną analizę odmiany przez Python 3 z morfeusz2.\n--events dołącza rozpoznane czynności do JSON.\n--strict zwraca 2 przy sygnałach ryzyka lub 3 przy niepełnym porównaniu lub uwagach o zakresie DOCX. Pliki pozostają bez zmian.");
     return;
   }
-  const paths = args.filter(arg => arg !== "--json" && arg !== "--strict");
-  if (paths.length !== 2 || paths.some(p => p.startsWith("-")))
-    throw new Error("Podaj dwa pliki i wyłącznie obsługiwane opcje. Zobacz --help.");
-  const texts = paths.map(readText);
-  if (texts.some(t => !t.trim() || t.includes("\uFFFD"))) throw new Error("Sprawdź zawartość i kodowanie plików.");
-  const result = audit(...texts);
-  console.log(args.includes("--json") ? JSON.stringify(result) : reportAudit(result));
-  if (args.includes("--strict") && result.changes.length) process.exitCode = 2;
+  const glossaryAt=args.indexOf("--glossary");
+  let glossary;
+  if(glossaryAt>=0){
+    if(glossaryAt!==args.lastIndexOf("--glossary"))throw new Error("Podaj jeden plik słownika.");
+    glossary=readGlossary(args[glossaryAt+1]);
+    args=args.slice(0,glossaryAt).concat(args.slice(glossaryAt+2));
+  }
+  const revisions = args.includes("--revisions"), parts = args.includes("--parts"), html = args.includes("--html");
+  const flags = new Set(["--json","--strict","--events","--morfeusz","--parts","--revisions","--html"]);
+  const paths = args.filter(arg => !flags.has(arg));
+  if (html && (args.includes("--json") || args.includes("--events"))) throw new Error("Wybierz jeden format raportu.");
+  if (revisions && parts) throw new Error("Dodatki i śledzone zmiany sprawdź osobno.");
+  if (paths.length !== (revisions ? 1 : 2) || paths.some(p => p.startsWith("-") || ((revisions||parts) && !/\.docx$/iu.test(p))))
+    throw new Error("Sprawdź liczbę i typ plików oraz opcje. Zobacz --help.");
+  const pair = revisions ? readDocument(paths[0], "--revisions") : null;
+  const docs = pair?.views ?? paths.map(p => readDocument(p,parts ? "--parts" : ""));
+  const texts = docs.map(d=>d.text);
+  if (texts.some(t => (!revisions && !t.trim()) || t.includes("\uFFFD"))) throw new Error("Sprawdź zawartość i kodowanie plików.");
+  const events = args.includes("--events");
+  const result = audit(...texts, { events, glossary, morfeusz:args.includes("--morfeusz") });
+  if(docs.some(d=>d.source)) result.sources={before:docs[0].source??null,after:docs[1].source??null};
+  if (revisions) result.revisions = pair.edits;
+  if (parts) result.parts = compareParts(docs[0].parts,docs[1].parts);
+  if (html) console.log(htmlReport(reportAudit(result)));
+  else console.log(events || args.includes("--json") ? JSON.stringify(result) : reportAudit(result));
+  if (args.includes("--strict")) {
+    if (result.changes.length || result.parts?.length) process.exitCode = 2;
+    else if (revisions || docs.some(d=>d.source?.warnings.length) || result.tables?.review.length || result.uncertain?.length || result.unresolved || result.coverage.skippedBefore.length || result.coverage.skippedAfter.length) process.exitCode = 3;
+  }
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (process.argv[1] && existsSync(process.argv[1]) && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) {
   try { main(process.argv.slice(2)); }
   catch (error) { console.error(error.message); process.exitCode = 1; }
 }

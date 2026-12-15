@@ -1,16 +1,17 @@
 # redaktor
 
-> **English summary.** `redaktor` is an [Agent Skill](https://docs.claude.com/en/docs/agents-and-tools/agent-skills) for Claude Code and claude.ai that proofreads and copy-edits Polish text. It works in five modes (proofreading, copy-editing, audit, translation, writing from an outline), grades every remark as BŁĄD / WARIANT / STYL, runs a meaning-preservation audit after every edit, and relies on a bundled rule base with verbatim quotes and URLs from PWN and the Polish Language Council, including the 2026 spelling reform. A zero-dependency Node linter (`scripts/lint-pl.mjs`) gives a quick pre-scan. Everything below is in Polish.
+> **English summary.** `redaktor` is an [Agent Skill](https://docs.claude.com/en/docs/agents-and-tools/agent-skills) for Claude Code and claude.ai that proofreads and copy-edits Polish text. It works in five modes (proofreading, copy-editing, audit, translation, writing from an outline), grades each linguistic remark as BŁĄD / WARIANT / STYL, runs a meaning-preservation audit after every edit, and relies on a bundled rule base with verbatim quotes and URLs from PWN and the Polish Language Council, including the 2026 spelling reform. A zero-dependency Node linter (`scripts/lint-pl.mjs`) gives a quick pre-scan. Everything below is in Polish.
 
 Skill do korekty i redakcji polskich tekstów dla Claude Code i claude.ai. Poprawia to, co jest błędem, upraszcza to, co da się uprościć, i usuwa maniery „języka AI”, nie zmieniając sensu ani głosu autora.
 
 ## Co robi
 
 - **Pięć trybów**: korekta (tylko błędy normy), redakcja (poprawność, jasność, usunięcie manier), audyt (lista uwag bez zmiany tekstu), tłumaczenie (ma czytać się jak napisane po polsku) i pisanie z zarysu (nowy tekst z listą „Dopowiedzenia do akceptacji”).
-- **Werdykt dla każdej uwagi**: `[BŁĄD]` (niezgodne z normą), `[WARIANT]` (dopuszczalne potocznie, nietrafione w normie wzorcowej), `[STYL]` (poprawne, zmiana z innego powodu). Bez źródła normatywnego nigdy nie pada `[BŁĄD]`.
-- **Audyt semantyczny** po każdej redakcji: tabela twierdzeń, liczb, warunków i nazw przed i po. Wierność jest ważniejsza niż czystość.
+- **Werdykt dla każdej uwagi językowej**: `[BŁĄD]` (niezgodne z normą), `[WARIANT]` (dopuszczalne potocznie, nietrafione w normie wzorcowej), `[STYL]` (poprawne, zmiana z innego powodu). Bez źródła normatywnego nigdy nie pada `[BŁĄD]`.
+- **Kontrola sensu w obu kierunkach.** Model porównuje wynik z oryginałem, szuka dopisków i ubytków, sprawdza, kto co robi i na jakich warunkach. Zmiany treści opisuje osobno, z dowodem w obu wersjach.
+- **[Osiem decyzji w kontekście](references/kontekst.md)** pomaga sprawdzić m.in. kompletność nazw, znaczenie i odmianę skrótów oraz różnice między zdefiniowanymi pojęciami. To instrukcje dla modelu. Skrypt nie wykonuje pełnej analizy znaczenia.
 - **Rejestr wygrywa z prostotą**: tekst prawniczy zachowuje stronę bierną i powtarzane terminy, tekst naukowy zachowuje hedging.
-- **Baza reguł z cytatami i URL**: Poradnia Językowa PWN, Zasady pisowni PWN, komunikat Rady Języka Polskiego, w tym blok „Zmiany 2026” (mieszkańcy miast wielką literą, egzemplarze marek, pisownia „nie” z imiesłowami i inne).
+- **[Baza wiedzy](references/zrodla.md)** rozdziela zasady pisowni i interpunkcji RJP, hasła WSJP PAN, porady eksperckie, konwencje branżowe i wskazówki stylistyczne. Skill działa z modelem użytkownika. Nie wymaga trenowania modelu ani wczytywania zbiorów badawczych.
 - **Lista „nie poprawiać”**: formy poprawne, które automaty i nadgorliwi redaktorzy błędnie flagują („tak długo, jak”, „pani dyrektor”, zdanie od „ale”).
 
 ## Instalacja
@@ -132,7 +133,23 @@ i **NIEWIDOCZNY** również w cytatach i adresach. Takie miejsca sprawdź osobno
 bez ingerencji w oryginał. Zagnieżdżenia Markdown, granice zdań i skróty
 rozpoznaje w przybliżeniu.
 
-Uruchomiony na własnych plikach `references/` linter zgłasza setki trafień. To nie błąd: te pliki są listami złych zwrotów.
+Reguła `FRAZEOLOGIA` wskazuje wybrane formy połączeń „odnieść porażkę”,
+„odegrać wpływ” i „odgrywać pierwsze skrzypce”. Sprawdź znaczenie i rejestr
+w [przykładach z poradni i słownika](references/kalki.md). Cytaty i kod pozostają
+chronione. Przy dwóch czasownikach sprawdź też ręcznie [formę wspólnego
+dopełnienia](references/norma.md).
+
+### Słownik użytkownika
+
+Własne nazwy, formy odmiany i odradzane zapisy możesz wskazać w [pliku JSON](references/slownik.md).
+Przykład do skopiowania znajduje się w [slownik-przyklad.json](references/slownik-przyklad.json).
+Skrypt sygnalizuje też zmiany liczby wystąpień i wybrane zamiany nazw w wierszach cennika.
+Słownik działa lokalnie i tylko po podaniu opcji.
+
+~~~bash
+node scripts/lint-pl.mjs tekst.md --glossary moj-slownik.json
+node scripts/audit-pl.mjs tekst.md wynik.md --glossary moj-slownik.json --strict
+~~~
 
 ### Porównanie dwóch wersji
 
@@ -157,20 +174,74 @@ autor chciał obiecać dostawę dokładnie 150 urządzeń. Termin pozostał ten 
 Program porównuje także kwoty, procenty, daty, jednostki, numery przepisów,
 cytaty, adresy i kod. Pomija wybrane różnice zapisu, np. „1 200,50 zł”
 i „1200,5 PLN”, „w dniu dzisiejszym” i „dziś”. Uwzględnia wybrane nazwy
-miesięcy oraz liczbę dni zapisaną słownie od jednego do dwunastu. Rozróżnia
+miesięcy oraz wybrane liczebniki słowne do 99 przy jednostkach czasu.
+Porównuje też czas wyrażony przymiotnikiem z liczbą, np. „dwugodzinna przerwa” i „120 minut”.
+Wynik przeliczenia trafia do możliwych parafraz. Dni robocze pozostają osobno.
+Przy wykrytej zmianie wysyłki na odbiór i rozpoznanej parze osób pole `stages`
+pokazuje kierunek obu relacji. To wskazówka wymagająca sprawdzenia w zdaniu. Rozróżnia
 „nie wszystkie” i samo „nie”. Rozpoznaje m.in. „10 km” i „10 kilometrów” oraz
 przedziały „9.00–17.00” i „9:00–17:00”. Gdy zmieniono kwotę z kropką przed
 trzema cyframi, np. „2.500 zł”, raport zaleca sprawdzenie separatora.
+
+W krótkich cennikach skrypt łączy kwotę z oznaczeniem, np. „A kosztuje 80 zł,
+B 90 zł”. Jeśli A i B zamienią się cenami, raport pokaże obie pozycje
+(`CENA-POZYCJI`). Przestawienie całych pozycji z cenami zachowa powiązania.
+Mechanizm wymaga co najmniej dwóch kwot, każdej poprzedzonej unikatową wielką
+literą, i tego samego zestawu liter w obu tekstach. W innych przypadkach
+skrypt porównuje kwoty w kolejności wystąpienia. Sprawdź również nazwy
+wielowyrazowe i powtarzające się oznaczenia.
 
 W JSON tablica `changes` zawiera identyfikator reguły `id`
 oraz pola `before` i `after` z numerem wiersza, kolumny i fragmentem.
 Wartość `null` oznacza brak elementu po danej stronie. `checked` zlicza rozpoznane
 elementy. Kod wyjścia 1 oznacza problem z wejściem. Poprawne wykonanie zwraca 0,
-a przy `--strict` i wykrytych różnicach 2.
+a przy `--strict` sygnał ryzyka zwraca 2. Jeśli zabrakło dopasowania czynności
+lub rozpoznano czasownik przekazania bez ustalenia ról, sam ten brak zwraca 3.
+Kod 3 dotyczy również nierozstrzygniętego odniesienia, nieporównanej
+tabeli lub uwag o zakresie odczytu DOCX. Pierwszeństwo ma kod 2.
 
-**Ograniczenia.** To kontrola wybranych słów i danych. Zmiana „Anna płaci Janowi”
-na „Jan płaci Annie” może pozostać niezauważona. Przestawienie akapitów może
-wywołać ostrzeżenie mimo zachowania faktów. Zobacz [zasady audytu](references/audyt.md).
+Raport pokazuje oddzielnie możliwe parafrazy (`paraphrases`), np. „musi” i „ma obowiązek”
+albo „1,5 godziny” i „90 minut”. Same parafrazy nie zmieniają kodu wyjścia.
+Sprawdź kontekst także w tej grupie. Algorytm szuka podmiany podmiotu, zmiany
+spójnika, wyjątku, relacji czasowej i wskazanych odwołań do załączników,
+tabel, punktów, sekcji i rozdziałów. Sygnał odwołania wymaga sprawdzenia celu.
+
+### Kto komu co przekazuje
+
+W krótkich zdaniach skrypt łączy czynność z wykonawcą, odbiorcą, przedmiotem,
+kwotą, terminem i warunkiem. Porównuje takie zdania również po zmianie kolejności.
+
+| Przed | Po |
+|---|---|
+| Jan płaci Oli 40 zł. Ewa płaci Adzie 20 zł. | Ewa płaci Adzie 40 zł. Jan płaci Oli 20 zł. |
+
+Kolejność kwot pozostała ta sama, lecz obie osoby płacą inne kwoty.
+Raport pokazuje dwie różnice `KWOTA`. Samo przeniesienie pełnych zdań zachowuje
+obie płatności i nie powoduje alarmu.
+
+```bash
+node scripts/audit-pl.mjs oryginal.md wynik.md --events
+```
+
+Opcja `--events` zwraca JSON. W `events.pairs` porównaj `from`, `to`, `verb`,
+`object`, `when` (treść warunku), `markers` (np. kwota, data, negacja) oraz
+`conditionMarkers` (dane wewnątrz warunku). Pola `beforeOnly` i `afterOnly`
+zawierają nierozpoznane po drugiej stronie czynności. Przy niepewnym dopasowaniu
+`unresolved` podaje ich liczbę. Pole `coverage` podaje liczbę par i lokalizacje
+fragmentów bez dopasowania (`unmatchedBefore`, `unmatchedAfter`) lub bez rozpoznanych
+ról (`skippedBefore`, `skippedAfter`). Obejmuje tylko wybrane czasowniki.
+Liczby `contextBefore` i `contextAfter` dotyczą dodatkowych relacji w krótkich zdaniach.
+
+**Granice analizy.** Skrypt rozpoznaje wybrane polskie czasowniki przekazania
+i płatności, wybrane formy bezosobowe, wykonawcę z nazwą jedno- lub dwuwyrazową
+i maksymalnie dwóch odbiorców połączonych „i” lub „oraz”.
+W prostych zdaniach biernych, np. „Plan został przekazany Ewie przez Jana”,
+wskazuje wykonawcę po „przez”. Łączy wybrane formy czynne i bierne na podstawie
+czasownika, przedmiotu i odmiany nazw. Przy odbiorze pole `from` opisuje odbierającego. Przy zaimku na początku dopełnienia zwraca
+`pronoun` oraz puste `to` (null). Sprawdź ręcznie odniesienia zaimków, zmianę
+strony, listy odbiorców i zdania złamane między wierszami. Skrypt zachowuje kontrolę
+pojedynczych liczb i innych sygnałów także poza rozpoznanymi czynnościami.
+Zobacz [zasady audytu](references/audyt.md).
 
 ### Spójność jednego dokumentu
 
@@ -181,23 +252,124 @@ mają klasę `STYL`. Skan pomija cytaty, adresy i kod. W gatunkach `science`
 i `legal` pomija porównywanie sąsiednich akapitów. Tryb `korekta` zachowuje
 dotychczasowe działanie.
 
+### Sprawdzanie ustaleń w całym pliku
+
+```bash
+node scripts/lint-pl.mjs dokument.md --mode audyt --index
+```
+
+W trybie audytu skrypt wskazuje możliwe konflikty także między odległymi
+akapitami. Opcja `--index` zwraca JSON ze spisem odsyłaczy i nagłówków,
+deklaracji skrótów, wybranych faktów i ostrzeżeń. Porównuje m.in. wartości
+przy tej samej etykiecie, daty, uprawnienia oraz obowiązki. W dwóch sąsiednich
+zdaniach sprawdza też wybrane terminy wygaśnięcia i numery miejsc.
+Przy braku celu wymaga co najmniej jednego rozpoznanego nagłówka tego rodzaju
+albo celu znanego z wcześniejszej wersji. Brak ręcznie numerowanego nagłówka
+w indeksie nie przesądza o jego usunięciu.
+
+W porównaniu wersji `changes` uwzględnia nowo wykryte konflikty. Ich `after`
+i `related` wskazują miejsca w wyniku. Pełne listy obu wersji są w `--events`
+w polach `context.issuesBefore` oraz `context.issuesAfter`. Dla wybranych
+stanowisk skrypt sprawdza kierunek przekazania, również przy zmianie szyku.
+W sąsiednich zdaniach szuka możliwych odniesień zaimków. Rozpatruje wybrane
+formy imion i stanowisk. Nie rozpoznaje dowolnych nazw ani całej składni.
+`uncertain` wymaga sprawdzenia i podnosi kod wyjścia do 3 przy `--strict`,
+o ile inny sygnał nie nadał już kodu 2. Indeks i raporty zawierają fragmenty dokumentu.
+
+### Składnia i ograniczenia
+
+Dla krótkich zdań skrypt sprawdza wybrane konstrukcje z wnioskodawcą,
+nieobecnym i świadkiem (`WNIOSKODAWCA`, `NIEOBECNY`, `SWIADEK`).
+Kiedy role się zgadzają, część zmian sposobu wyrażenia warunku trafia do
+możliwych parafraz. Trzeba jeszcze porównać zakres warunku i określenia osób.
+
+Przy dwóch osobach połączonych przez „i” lub „oraz” skrypt może wykorzystać
+również imiona spoza listy. Szuka podmiotu domyślnego, odniesienia do jednej
+z dwóch propozycji oraz celu przeniesienia. Końcówki bywają mylące. Mechanizm
+nie zastępuje pełnej analizy składniowej. Przy powtarzających się zdaniach
+może zrezygnować z przypisania. Brak alarmu nie oznacza potwierdzenia sensu.
+
+`KONFLIKT-LICZENIA` zwraca uwagę na wybrane różnice między liczbą początkową,
+zużyciem i resztą albo liczbą grup, przydziałem i zamówieniem. Obsługuje
+krótkie konstrukcje z liczbami całkowitymi, w tym wybrane liczebniki słowne.
+Inny sposób sformułowania tej samej informacji może pozostać bez sygnału.
+
+## Tabele, DOCX i opcjonalny Morfeusz 2
+
+Zwykły tekst i Markdown wymagają tylko Node.js 20+. Obok dotychczasowych
+poleceń działają następujące warianty.
+
+```bash
+node scripts/audit-pl.mjs stara-oferta.md nowa-oferta.md --events
+node scripts/lint-pl.mjs dokument.docx --mode audyt --index
+node scripts/audit-pl.mjs przed.docx po.docx --json --strict
+node scripts/audit-pl.mjs --parts przed.docx po.docx --html > porownanie.html
+node scripts/audit-pl.mjs --revisions tekst.docx --json
+```
+
+DOCX wymaga Pythona 3. Domyślnie odczytywany jest tekst główny i proste tabele.
+Opcja `--parts` porównuje także tekst w dodatkowych częściach i cele hiperłączy.
+Opcja `--revisions` czyta jeden plik z prostymi wstawieniami i skreśleniami.
+Raport `--html` zawiera cytaty, także usunięte fragmenty. Działa offline.
+W trybie `--strict` różnica w dodatkach daje kod 2. Jeśli nie ma sygnałów
+ryzyka, ale są rewizje do przeczytania lub uwagi o zakresie, kod wynosi 3.
+Skrypty nie zapisują zmian w dokumentach. Zakres, mapę wierszy i wyłączenia
+opisuje [procedura odczytu](references/pliki.md).
+
+**Opcjonalna analiza fleksyjna** wykorzystuje [Morfeusza 2](https://morfeusz.sgjp.pl/)
+i [pakiet morfeusz2](https://pypi.org/project/morfeusz2/). Przykładowa konfiguracja
+dla powłoki Bash w katalogu projektu. Instalacja biblioteki pobiera zależność.
+Sam audyt korzysta wyłącznie z lokalnego słownika.
+
+```bash
+python3.12 -m venv .venv-redaktor
+.venv-redaktor/bin/python -m pip install --only-binary=:all: morfeusz2==1.99.16
+export REDAKTOR_PYTHON="$PWD/.venv-redaktor/bin/python"
+node scripts/audit-pl.mjs przed.md po.md --morfeusz --events
+node scripts/lint-pl.mjs tekst.md --morfeusz --mode korekta
+```
+
+Domyślnie program używa `python3` z PATH. Zmienna `REDAKTOR_PYTHON` wskazuje
+zaufany interpreter dla obu funkcji. Skrypt nie instaluje pakietów, nie łączy
+się z usługą zewnętrzną i nie zapisuje treści w słowniku. Brak wybranego narzędzia
+powoduje błąd z kodem 1. Usuń opcję `--morfeusz`, aby uruchomić zwykłą analizę.
+Przy imporcie funkcji `audit` i `lint` użyj opcji `{morfeusz: true}`.
+Testy rozszerzenia w repozytorium uruchamia się poleceniem
+`REDAKTOR_TEST_MORFEUSZ=1 node --test scripts/*.test.mjs`.
+
 ## Struktura
 
 ```
 redaktor/
 ├── SKILL.md                 instrukcje główne (ładowane po włączeniu skilla)
 ├── references/              baza reguł, czytana na żądanie per kategoria
+│   ├── slownik.md           opcjonalny słownik projektu i przykład JSON
+│   ├── pliki.md             zakres obsługi DOCX i tabel
 │   ├── audyt.md             porównanie dokumentów i spójność
+│   ├── kontekst.md          wskazówki do redakcji i porównania wersji
 │   ├── norma.md             twarde błędy, fleksja, rekcja, ortografia 2026
 │   ├── interpunkcja.md      przecinek, spójniki, wtrącenia, mity
 │   ├── wielkie-litery.md    wielka i mała litera, blok „Zmiany 2026”
-│   ├── kalki.md             kalki składniowe, anglicyzmy, kolokacje widmo
+│   ├── kalki.md             kalki składniowe, anglicyzmy, połączenia wyrazów
 │   ├── anty-ai.md           maniery leksykalne i strukturalne, czego nie flagować
 │   ├── typografia.md        myślniki, cudzysłowy, liczby, NBSP
 │   ├── rejestr.md           tabela KEEP/CUT per gatunek, wyjątek prawniczy
-│   └── zrodla.md            baza uźródłowiona z wagami i listą „nie poprawiać”
+│   └── zrodla.md            dobór źródeł, wyjątki i przykłady „nie poprawiać”
 ├── scripts/
 │   ├── audit-pl.mjs         porównanie tekstu przed i po redakcji
+│   ├── duration.mjs         długość zdarzeń i jednostki czasu
+│   ├── glossary.mjs         ochrona terminologii użytkownika
+│   ├── meaning.mjs          kontekst, odwołania i możliwe parafrazy
+│   ├── docx-text.py         odczyt DOCX i prostych rewizji
+│   ├── relations.mjs        przypadki zależne i zaimki przy kilku czynnościach
+│   ├── review-doc.mjs       porównanie dodatków i bezpieczny zapis raportu HTML
+│   ├── tables.mjs           porównanie komórek tabel
+│   ├── morphology.mjs       analiza form i zgody orzeczenia
+│   ├── morfologia.py        połączenie z lokalnym Morfeuszem 2
+│   ├── syntax.mjs           role w zdaniu i odwołania do rzeczy oraz miejsc
+│   ├── people.mjs           stanowiska i odniesienia zaimków
+│   ├── register.mjs         indeks dokumentu i możliwe konflikty
+│   ├── events.mjs           rozpoznawanie i dopasowanie czynności
 │   ├── document.mjs         spójność i powtórzenia
 │   ├── lint-pl.mjs          pre-skan, zero zależności
 │   ├── prose.mjs            Markdown, cytaty i zdania
@@ -226,7 +398,14 @@ node --test scripts/*.test.mjs
 node scripts/validate-skill.mjs
 ```
 
-W `evals/evals.json` jest siedem przypadków testowych w schemacie [skill-creatora](https://github.com/anthropics/skills) (mail z błędami normy, audyt tekstu AI, tryb prawniczy, pisanie z zarysu, fałszywe alarmy, Unicode i norma, ortografia i cytaty). Pliki wejściowe leżą w `evals/files/`. W `evals/trigger-eval.json` jest 20 zapytań do sprawdzenia, kiedy skill powinien się włączać, a kiedy nie.
+W `evals/evals.json` jest 18 scenariuszy w schemacie [skill-creatora](https://github.com/anthropics/skills).
+Scenariusze 8–15 odpowiadają kolejno ośmiu punktom przewodnika o kontekście.
+Scenariusze 16–18 sprawdzają składnię, frazeologię i zakres ograniczeń.
+Podaj modelowi tylko polecenie i wskazane pliki z `evals/files/`, w kolejności przed i po.
+Porównaj odpowiedź z kryteriami po wykonaniu zadania. Uwzględnij inne równoważne
+sformułowania, chyba że polecenie wymaga dosłownego zachowania fragmentu.
+
+W `evals/trigger-eval.json` jest 20 zapytań do sprawdzenia, kiedy skill powinien się włączać, a kiedy nie.
 
 W `evals/audit.json` są dodatkowe scenariusze automatyczne. W `compare` każdy
 wiersz zawiera oryginał, wynik i oczekiwane identyfikatory różnic. W `style`

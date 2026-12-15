@@ -1,0 +1,571 @@
+import { frame, extendedGroup, inferredRole, otherReference } from "./syntax.mjs";
+// Formy są wskazówkami do porównania tekstów. Nie stanowią słownika poprawności.
+import { morphPair } from "./morphology.mjs";
+const people = new Map();
+
+function person(name, gender, forms, role = false) {
+  const who = { name, gender, role };
+  for (const [i, form] of [name, ...forms].entries()) {
+    if (!people.has(form)) people.set(form, []);
+    people.get(form).push({ who, form, case: i });
+  }
+}
+for (const name of "biznesmen przedsiębiorca matematyk kierowca leśniczy audytor notariusz prawnik prawodawca spadkobierca dzierżawca właściciel wolontariusz doradca przewoźnik lektor kursant trener sołtys mecenas reporter fotograf ilustrator ratownik architekt dyrygent badacz geolog ogrodnik konsultant aktor reżyser scenograf choreograf bramkarz chemik analityk strażak praktykant pomocnik recenzent autor mechanik dyspozytor inwestor tłumacz producent dziennikarz dyrektor kierownik pracownik portier konserwator prezes skarbnik sekretarz lekarz ordynator koordynator kontroler klient kurier inspektor redaktor operator dyżurny technik administrator nauczyciel przewodnik kronikarz przełożony pełnomocnik sprzedawca odbiorca nadawca dostawca wykonawca pracodawca najemca wynajmujący zamawiający przewodniczący zastępca członek opiekun laborant student uczeń monter asystent prokurent rzecznik".split(
+  " ",
+)) {
+  const stem = name.replace(/ek$/u, "k");
+  const forms =
+    name === "uczeń"
+      ? ["uczniowi", "ucznia"]
+      : name.endsWith("ca")
+        ? [name.slice(0, -1) + "y", name.slice(0, -1) + "ę"]
+        : name.endsWith("y")
+          ? [name.slice(0, -1) + "emu", name.slice(0, -1) + "ego"]
+          : [stem + "owi", stem + "a"];
+  person(name, "m", forms, true);
+}
+for (const name of "fizjoterapeutka farmaceutka fotografka astronomka rzeźbiarka koleżanka wokalistka skrzypaczka lektorka prawniczka konsultantka specjalistka ratowniczka wolontariuszka architektka właścicielka praktykantka pianistka chemiczka polonistka aktorka choreografka reżyserka ekonomistka strażaczka biolożka weterynarka ilustratorka sąsiadka ciotka córka babka dziennikarka autorka recenzentka tłumaczka mechaniczka rzeczniczka pielęgniarka dyrektorka kierowniczka pracowniczka kasjerka sekretarka lekarka koordynatorka klientka redaktorka nauczycielka bibliotekarka stażystka studentka asystentka prezeska techniczka inspektorka portierka administratorka opiekunka uczennica".split(
+  " ",
+)) {
+  person(
+    name,
+    "f",
+    [name.endsWith("ka") ? name.slice(0, -2) + "ce" : name.slice(0, -1) + "y", name.slice(0, -1) + "ę"],
+    true,
+  );
+}
+for (const [plural, gender, other] of [
+  ["lekarze", "mp", "lekarzom"],
+  ["pracownicy", "mp", "pracownikom"],
+  ["nauczyciele", "mp", "nauczycielom"],
+  ["kierownicy", "mp", "kierownikom"],
+  ["uczniowie", "mp", "uczniom"],
+  ["studenci", "mp", "studentom"],
+  ["pielęgniarki", "np", "pielęgniarkom"],
+  ["studentki", "np", "studentkom"],
+  ["uczennice", "np", "uczennicom"],
+  ["pracowniczki", "np", "pracowniczkom"],
+])
+  person(plural, gender, [other], true);
+for (const name of ["krawcowa", "księgowa", "przewodnicząca", "przełożona", "dyżurna", "główna księgowa"])
+  person(name, "f", [name.slice(0, -1) + "ej", name.slice(0, -1) + "ą"], true);
+for (const row of [
+  "dział kadr|działowi kadr|dział kadr",
+  "dział płac|działowi płac|dział płac",
+  "zarząd|zarządowi|zarząd",
+  "zespół|zespołowi|zespół",
+  "urząd|urzędowi|urząd",
+  "bank|bankowi|bank",
+  "firma|firmie|firmę",
+  "spółka|spółce|spółkę",
+  "spółdzielnia|spółdzielni|spółdzielnię",
+  "gmina|gminie|gminę",
+  "rada|radzie|radę",
+  "komisja|komisji|komisję",
+  "fundacja|fundacji|fundację",
+  "szkoła|szkole|szkołę",
+  "babcia|babci|babcię",
+  "wnuk|wnukowi|wnuka",
+  "wnuczka|wnuczce|wnuczkę",
+  "krawiec|krawcowi|krawca",
+  "geodeta|geodecie|geodetę",
+  "gość|gościowi|gościa",
+  "majster|majstrowi|majstra",
+  "brat|bratu|brata",
+  "siostra|siostrze|siostrę",
+  "ojciec|ojcu|ojca",
+  "matka|matce|matkę",
+]) {
+  const [name, ...forms] = row.split("|");
+  person(name, name.endsWith("a") && name !== "geodeta" ? "f" : "m", forms, true);
+}
+for (const name of "Jan Marek Adam Karol Jakub Tomek Szymon Piotr Paweł Tomasz Robert Filip Michał Maciej Kamil Artur Marcin Wojtek Stefan Roman Leon Damian Aleksander Kuba".split(
+  " ",
+)) {
+  const stem = name
+    .toLowerCase()
+    .replace(/ek$/u, "k")
+    .replace(/eł$/u, "ł")
+    .replace(/ander$/u, "andr");
+  person(
+    name.toLowerCase(),
+    "m",
+    name === "Kuba" ? ["kubie", "kubę", "kubą"] : [stem + "owi", stem + "a", stem + "em"],
+  );
+}
+for (const name of "Hanna Anna Ania Ewa Marta Ada Ola Maria Maja Zofia Natalia Dorota Agata Iga Monika Karolina Lena Alicja Nina Julia Joanna Irena Kasia Eliza Zuzanna Katarzyna Magda Justyna Barbara Emilia".split(
+  " ",
+)) {
+  const w = name.toLowerCase(),
+    ending = {
+      ta: "cie",
+      da: "dzie",
+      la: "li",
+      ra: "rze",
+      ia: "ii",
+      ja: "i",
+      ka: "ce",
+      ga: "dze",
+      na: "nie",
+      wa: "wie",
+      za: "zie",
+    }[w.slice(-2)];
+  person(w, "f", [
+    w.slice(0, -2) + (/([sn])ia$/u.test(w) ? "i" : ending),
+    w.slice(0, -1) + "ę",
+    w.slice(0, -1) + "ą",
+  ]);
+}
+
+for (const name of [
+  "pianista",
+  "wokalista",
+  "gitarzysta",
+  "solista",
+  "specjalista",
+  "brygadzista",
+  "stażysta",
+  "turysta",
+  "artysta",
+]) {
+  const root = name.slice(0, -3);
+  person(name, "m", [root + "ście", root + "stę", root + "stą"], true);
+}
+for (const name of ["naukowczyni", "zastępczyni", "wychowawczyni"])
+  person(name, "f", [name, name + "ę", name + "ą"], true);
+const multi = [...people.keys()].filter((w) => w.includes(" ")).join("|");
+const tokens = new RegExp("(?<![\\p{L}-])(?:" + multi + "|[\\p{L}-]+)(?![\\p{L}-])", "giu");
+export function lookup(raw) {
+  return people.get(raw.toLowerCase())?.find((x) => x.who.role || /^\p{Lu}/u.test(raw))?.who;
+}
+export function basicPerson(word) {
+  const who = lookup(word);
+  if (
+    !who ||
+    !["f", "m"].includes(who.gender) ||
+    /^(?:bank|zarząd|urząd|zespół|rada|komisja|szkoła|firma|gmina|spółka|spółdzielnia|fundacja)$/u.test(
+      who.name,
+    )
+  )
+    return;
+  const cases = people
+    .get(word.toLowerCase())
+    .filter((x) => x.who.name === who.name)
+    .map((x) => ["nom", "dat", "acc", "inst"][x.case]);
+  return { name: who.name, gender: who.gender, cases: new Set(cases) };
+}
+function participants(text, infer = false) {
+  const hits = [];
+  for (const m of text.matchAll(tokens)) {
+    const value = m[0].toLowerCase();
+    const options = people.get(value);
+    if (!options) {
+      const role = infer && inferredRole(m[0]);
+      if (role) hits.push({ raw: m[0], at: m.index, ...role });
+      continue;
+    }
+    const forms = options.filter((o) => o.who.role || /^\p{Lu}/u.test(m[0]));
+    if (!forms.length) continue;
+    hits.push({ raw: m[0], at: m.index, who: forms[0].who, cases: forms.map((f) => f.case) });
+  }
+  return hits;
+}
+
+const decisions =
+  /(?<!\p{L})(zatwierdza|zatwierdził[ao]?|zatwierdzi|otwiera|sporządza|zgłasza|wzywa|nadaje|podpisuje|podpisał[ao]?|podpisze|sprawdza|weryfikuje|rejestruje|rozpatruje|przyjmuje|odnotowuje|opłaca|akceptuje|wykonuje|prowadzi|nadzoruje|pokrywa|ponosi)(?!\p{L})/giu;
+export function decisionActor(text, list, location) {
+  for (const clause of text.split(/, */u)) {
+    const transfer = clause.match(
+      /(?<!\p{L})(przekazuje|przesyła|wysyła|dostarcza|otrzymuje|odbiera|dostaje)(?!\p{L})/iu,
+    );
+    if (transfer) {
+      const named = participants(clause);
+      const subject = named.filter((x) => x.who.role && x.cases.includes(0));
+      const inverse = /^(?:otrzymuje|odbiera|dostaje)$/iu.test(transfer[1]);
+      const complement = named.filter(
+        (x) => x.who.role && (inverse ? /(?:^| )od $/iu.test(clause.slice(0, x.at)) : x.cases.includes(1)),
+      );
+      if (subject.length === 1 && complement.length === 1 && subject[0] !== complement[0]) {
+        const [from, to] = inverse ? [complement[0], subject[0]] : [subject[0], complement[0]];
+        list.push({
+          id: "KIERUNEK",
+          context: [from.who.name, to.who.name].sort().join("/"),
+          value: from.who.name,
+          location,
+        });
+      }
+    }
+    const matches = [...clause.matchAll(decisions)];
+    if (matches.length !== 1) continue;
+    const roles = participants(clause).filter((h) => h.cases.includes(0));
+    if (!roles.length) roles.push(...participants(clause, true).filter((h) => h.cases.includes(0)));
+    if (roles.length !== 1 || !roles[0].who.role) continue;
+    const action = matches[0][0].toLowerCase().replace(/^(?:pokrywa|ponosi)$/u, "koszt");
+    list.push({ id: "PODMIOT", context: action, value: roles[0].who.name, location });
+  }
+}
+
+export function roleEvent(text, location, fields, verbs, tense, participles, morph) {
+  if (/[,;:!?](?!\d)|(?:^| )(?:od|dla|albo|lub|i|oraz|jeśli|jeżeli|gdy) /iu.test(text)) return;
+  // Nie dodawaj trzeciej osoby na podstawie końcówki przedmiotu.
+  const known = participants(text);
+  const words = [...text.matchAll(/\p{L}+/gu)];
+  const inferred = known.length < 2 && morph ? morphPair(text, words, verbs, morph) : null;
+  const persons = inferred ?? (known.length >= 2 ? known : participants(text, true));
+  if (persons.length !== 2 || !persons.some((p) => p.who.role)) return;
+  const receivers = persons.filter(
+    (p) =>
+      p.cases.includes(1) && persons.some((q) => q !== p && (q.cases.includes(0) || q.cases.includes(2))),
+  );
+  if (receivers.length !== 1) return;
+  const receiver = receivers[0],
+    sender = persons.find((p) => p !== receiver);
+  const passive = text.match(/(?:^| )(został[ayo]?|zostanie|zostaną|jest|są) +(\p{Ll}+[aye]) /u);
+  const blank = text.split("");
+  const erase = (at, size) => blank.fill(" ", at, at + size);
+  let verb, action, time;
+  if (passive) {
+    if (!sender.cases.includes(2) || !text.slice(0, sender.at).endsWith("przez ")) return;
+    action = participles.get(passive[2].slice(0, -1));
+    if (!action) return;
+    verb = passive[0].trim();
+    time = passive[1].startsWith("zostan") ? "future" : /^(jest|są)$/u.test(passive[1]) ? "present" : "past";
+    erase(passive.index, passive[0].length);
+    erase(sender.at - 6, 6);
+  } else {
+    const matches = words.filter((m) => verbs.has(m[0].toLowerCase()));
+    if (matches.length !== 1 || !sender.cases.includes(0) || /(?:^| )przez /u.test(text)) return;
+    const m = matches[0];
+    verb = m[0].toLowerCase();
+    if (/(?:no|śmy|ście|łem|łam|łeś|łaś|li|ły)$/u.test(verb)) return;
+    action = verbs.get(verb);
+    time = tense.get(verb);
+    erase(m.index, m[0].length);
+  }
+  let qualifier;
+  if (!morph && !passive && receiver.who.role) {
+    const word = text.slice(0, receiver.at).match(/(\p{L}+) +$/u);
+    const modifier = word?.[1].toLowerCase();
+    if (
+      modifier &&
+      /^(?:lokaln|now|młod|starsz|główn|swoj|nasz|wasz|pierwsz|drug|dyżurn|obecn|był|miejscow)(?:ej|iej|emu|iemu)$/u.test(
+        modifier,
+      ) &&
+      (receiver.who.gender === "f"
+        ? modifier.endsWith("ej")
+        : receiver.who.gender === "m" && modifier.endsWith("emu"))
+    ) {
+      qualifier = modifier;
+      erase(word.index, word[1].length);
+    }
+  }
+  if (morph && !passive) {
+    const word = text.slice(0, receiver.at).match(/(\p{L}+) +$/u);
+    const nouns = morph.get(receiver.raw).filter((x) => x.cases.includes("dat") && x.numbers.includes("sg"));
+    if (
+      word &&
+      morph
+        .get(word[1])
+        .some(
+          (x) =>
+            x.adjDat &&
+            x.numbers.includes("sg") &&
+            nouns.some((n) => x.genders.some((g) => n.genders.includes(g))),
+        )
+    ) {
+      qualifier = word[1].toLowerCase();
+      erase(word.index, word[1].length);
+    }
+  }
+  // Jednostka organizacyjna podąża za funkcją, nawet przy zmianie szyku.
+  const unit = (p) => {
+    if (
+      !/^(?:kierownik|dyrektor|pracownik|koordynator|kierowniczka|dyrektorka|pracownica|koordynatorka|szef|szefowa|zastępca)$/u.test(
+        p.who.name,
+      )
+    )
+      return "";
+    const end = p.at + p.raw.length;
+    const suffix = text
+      .slice(end)
+      .match(
+        /^ +(magazynu|biura|oddziału|zakładu|działu|sekcji|zespołu|wydziału|sklepu|szkoły|katedry|placówki|produkcji|sprzedaży|projektu|laboratorium|archiwum)(?= |$)/u,
+      );
+    if (!suffix || persons.some((x) => x.at === end + suffix[0].length - suffix[1].length)) return "";
+    erase(end, suffix[0].length);
+    return " " + suffix[1];
+  };
+  const senderUnit = unit(sender),
+    receiverUnit = unit(receiver);
+  for (const p of persons) {
+    if (/(?:^| )(?:do|na|u|w|z|o|po|przed|pod|za) $/iu.test(text.slice(0, p.at))) return;
+    erase(p.at, p.raw.length);
+  }
+  for (const m of fields) erase(m.offset, m.size);
+  const object = blank.join("").trim().replace(/ +/g, " ").toLowerCase();
+  if (object.split(" ").length > 7) return;
+  return {
+    from: sender.raw + senderUnit,
+    ...(inferred && { morphology: true }),
+    to: receiver.raw + receiverUnit,
+    subjectKey: sender.who.name + senderUnit,
+    recipientKey: receiver.who.name + receiverUnit,
+    ...(qualifier && { qualifier }),
+    verb,
+    action,
+    object,
+    voice: passive ? "passive" : "active",
+    time,
+    when: "",
+    fields: fields.map((x) => x.item),
+    conditions: [],
+    location,
+    role: location,
+  };
+}
+
+// Śledź wyłącznie sąsiednie zdania. Kandydat jest hipotezą, nie dowodem tożsamości.
+const subject =
+  /^(?:(?:potem|następnie|później|wtedy|nazajutrz|po chwili|na koniec) +)?(ten ostatni|ta ostatnia|ten pierwszy|ta pierwsza|ona|on|ci|oni|one|ta druga|ten drugi|pierwszy z nich|drugi z nich|pierwsza z nich|druga z nich) +/iu;
+const normalize = (s) =>
+  s
+    .toLowerCase()
+    .replace(/[.!?;]+$/u, "")
+    .replace(/^(?:potem|następnie|później|wtedy|nazajutrz|po chwili|na koniec) +/u, "")
+    .replace(/^(?:weszła|wszedł)(?= |$)/u, "wejść")
+    .replace(/^(?:poszła|poszedł)(?= |$)/u, "pójść")
+    .replace(/^(?:wyszła|wyszedł)(?= |$)/u, "wyjść")
+    .replace(/ł[a]?(?= |$)/u, "ł")
+    .replace(/[.!?;]+$/u, "")
+    .trim();
+// Krótki dopełniacz lub rzeczownik w bierniku może stać przed czasownikiem.
+// Nie sortuj całego zdania, bo to zgubiłoby relacje przy kilku dopełnieniach.
+function predicateKey(text) {
+  const predicate = text
+    .replace(/[.!?;]+$/u, "")
+    .toLowerCase()
+    .replace(/nęła(?!\p{L})/gu, "nął");
+  const reversed = predicate.match(/^(\p{L}+) (\p{L}{2,}ła?)$/u);
+  return normalize(reversed && !/ła?$/u.test(reversed[1]) ? reversed[2] + " " + reversed[1] : predicate);
+}
+export function trackReferences() {
+  let prior;
+  const records = [];
+  function read(text, location, entry) {
+    if (text.length > 420) {
+      prior = null;
+      return;
+    }
+    const candidates = prior?.people;
+    if (prior && location.line - prior.location.line <= 1 && !/[\uFFFC#]/u.test(text)) {
+      const reference = otherReference(prior.text, text);
+      if (reference) records.push({ ...reference, previous: prior.location, location });
+      const pronouns = [...text.toLowerCase().matchAll(/(?<!\p{L})(ją|go|ich|jego|jej|mu|im)(?!\p{L})/gu)];
+      if (pronouns.length === 1 && !entry?.reference) {
+        const p = pronouns[0];
+        const context = normalize(text)
+          .replace(/(?<!\p{L})(ją|go|ich|jego|jej|mu|im)(?!\p{L})/gu, " ")
+          .split(/ +/u)
+          .filter(Boolean)
+          .sort()
+          .join(" ");
+        records.push({
+          context: "forma " + context,
+          raw: p[1],
+          implicit: true,
+          form: true,
+          choices: [p[1]],
+          previous: prior.location,
+          location,
+        });
+      }
+    }
+    if (
+      candidates?.length &&
+      location.line - prior.location.line <= 1 &&
+      !text.includes("\uFFFC") &&
+      !/^#/.test(text)
+    ) {
+      if (entry && ["jej", "mu"].includes(entry.reference)) {
+        const choices = candidates.filter((o) => o.gender === (entry.reference === "mu" ? "m" : "f"));
+        records.push({
+          context: "odbiór " + normalize(text),
+          raw: entry.reference,
+          implicit: true,
+          choices: choices.map((o) => o.name),
+          previous: prior.location,
+          location,
+        });
+      }
+      const initialText = text;
+      // Nie odcinaj kontekstu z dodatkową osobą.
+      const window = frame(text);
+      if (window.start && !/ \p{Lu}/u.test(window.intro) && !participants(window.intro).length)
+        text = text.slice(window.start);
+      const subjectMatch = text.match(subject);
+      const action = text.match(/(?:^| )(\p{L}{3,})ł(a?) +(mu|jej)(?!\p{L})/iu);
+      if (action && action.index === 0) {
+        const gender = action[2] ? "f" : "m";
+        const choices = candidates.filter((c) => c.gender === gender);
+        records.push({
+          context: "osoba " + action[1].toLowerCase(),
+          raw: action[0],
+          implicit: true,
+          choices: choices.map((o) => o.name),
+          previous: prior.location,
+          location,
+        });
+      }
+      if (!subjectMatch) {
+        const named = text.match(/^\p{L}+ +(\p{L}{3,})ła?(?!\p{L})/iu);
+        const actor = participants(text).find((p) => p.at === 0 && p.cases.includes(0));
+        if (named && actor)
+          records.push({
+            context: "osoba " + named[1].toLowerCase(),
+            raw: actor.raw,
+            implicit: false,
+            choices: [actor.who.name],
+            previous: prior.location,
+            location,
+          });
+      }
+      const lead = text.match(
+        /^(?:(?:potem|następnie|później|wtedy|nazajutrz|po chwili|na koniec) +)?(\p{L}+)(?= )/iu,
+      );
+      const word = lead?.[1];
+      const member = (raw) =>
+        candidates.find((c) => c.name === raw?.toLowerCase() && (c.role || /^\p{Lu}/u.test(raw)));
+      const known = participants(text).find((p) => p.cases.includes(0) && p.at === 0);
+      const namedMember = lead && member(word);
+      const stated = namedMember ? { raw: word, who: namedMember } : known;
+      // Podmiot domyślny tylko przy parze osób i formie czasu przeszłego.
+      // W porównaniu dopuszczamy przeniesienie podmiotu na koniec zdania.
+      const phrase = text
+        .replace(/[.!?]+$/u, "")
+        .replace(/^(?:potem|następnie|później|wtedy|nazajutrz|po chwili|na koniec) +/iu, "");
+      const last = phrase.split(" ").at(-1);
+      const trailing = member(last);
+      const past = phrase.match(/^(\p{L}{2,}ła?)(?!\p{L})/iu)?.[1];
+      const omitted =
+        !subjectMatch &&
+        !stated &&
+        !action &&
+        candidates.length === 2 &&
+        past &&
+        !trailing &&
+        !/ \p{Lu}/u.test(phrase);
+      if (omitted || (!subjectMatch && !stated && trailing && /\p{L}{2,}ła? /iu.test(phrase))) {
+        const predicate = trailing ? phrase.slice(0, -last.length).trim() : phrase;
+        const choices = trailing
+          ? [trailing]
+          : candidates.filter((o) => o.gender === (past.toLowerCase().endsWith("ła") ? "f" : "m"));
+        records.push({
+          context: predicateKey(predicate),
+          raw: trailing ? last : past,
+          implicit: omitted,
+          choices: choices.map((o) => o.name),
+          previous: prior.location,
+          location,
+        });
+      }
+      if (subjectMatch || stated) {
+        const raw = subjectMatch?.[1] ?? stated.raw;
+        const form = raw.toLowerCase();
+        const gender = ["ci", "oni"].includes(form)
+          ? "mp"
+          : form === "one"
+            ? "np"
+            : /^(?:on|ten |pierwszy|drugi)/u.test(form) && form !== "ona"
+              ? "m"
+              : "f";
+        let choices = subjectMatch ? candidates.filter((o) => o.gender === gender) : [stated.who];
+        if (subjectMatch && form.includes(" ")) {
+          if (!prior.ordered || candidates.length !== 2) choices = [];
+          else {
+            const pos = /ostat|drug/u.test(form) ? 1 : 0;
+            choices = candidates[pos].gender === gender ? [candidates[pos]] : [];
+          }
+        }
+        const tail = text
+          .slice(subjectMatch?.[0].length ?? (namedMember ? lead[0].length : stated.raw.length))
+          .trim()
+          .replace(/^(\p{L}{3,})(?:li|ły) (?:je|te \p{L}+) /iu, "$1li ");
+        if (tail)
+          records.push({
+            context: predicateKey(tail),
+            raw,
+            implicit: !!subjectMatch,
+            choices: choices.map((o) => o.name),
+            previous: prior.location,
+            location,
+          });
+      }
+      text = initialText;
+    }
+    const list = participants(text);
+    const group = extendedGroup(text, list, lookup);
+    const names = [...new Map(list.map((p) => [p.who.name, p.who])).values()];
+    prior =
+      text.length <= 420 && !/[\uFFFC#]/u.test(text)
+        ? {
+            text,
+            people: group?.people ?? names,
+            location,
+            ordered:
+              group?.ordered ??
+              (list.length === 2 &&
+                /^(?:i|oraz)$/iu.test(text.slice(list[0].at + list[0].raw.length, list[1].at).trim())),
+          }
+        : null;
+  }
+  return { read, records };
+}
+
+export function compareReferences(first, second, changes) {
+  const uncertain = [],
+    hints = [];
+  const sender = new Map(changes.filter((c) => c.id === "NADAWCA").map((c) => [c.before, c]));
+  const unmatched = new Map(changes.filter((c) => c.id === "ZDARZENIE").map((c) => [c.before ?? c.after, c]));
+  const redundant = new Set();
+  const already = new Set(changes.filter((c) => c.id === "ZAIMEK").map((c) => c.before));
+  function unique(rows) {
+    const map = new Map();
+    for (const r of rows) map.set(r.context, map.has(r.context) ? null : r);
+    return map;
+  }
+  const a = unique(first),
+    b = unique(second);
+  for (const [key, x] of a) {
+    const y = b.get(key);
+    if (!x || !y || (!x.implicit && !y.implicit)) continue;
+    const alarm = sender.get(x.location);
+    if (alarm?.after === y.location) redundant.add(alarm);
+    if (x.choices.length !== 1 || y.choices.length !== 1) {
+      const sameChoices =
+        x.choices.length > 1 &&
+        x.choices.length === y.choices.length &&
+        x.choices.every((choice) => y.choices.includes(choice));
+      if (x.implicit && y.implicit && sameChoices && x.raw.toLowerCase() === y.raw.toLowerCase()) continue;
+      if (x.raw !== y.raw || x.previous.frag !== y.previous.frag || x.location.frag !== y.location.frag)
+        uncertain.push({ before: x, after: y });
+      continue;
+    }
+    // Zmiana sformułowania z domyślną osobą na zdanie z podmiotem może
+    // tłumaczyć jednostronne dopasowanie. Zostaw tę informację do weryfikacji.
+    if (key.startsWith("osoba ") && x.implicit !== y.implicit) {
+      const only = unmatched.get(x.implicit ? y.location : x.location);
+      if (only) redundant.add(only);
+    }
+    if (x.choices[0] === y.choices[0] && x.raw !== y.raw)
+      hints.push({ id: "ODNIESIENIE", before: x.location, after: y.location });
+    if (x.choices[0] !== y.choices[0] && (!x.form || !already.has(x.location)))
+      changes.push({
+        id: x.form ? "ZAIMEK" : "ODNIESIENIE",
+        before: x.location,
+        after: y.location,
+        previousBefore: x.previous,
+        previousAfter: y.previous,
+      });
+  }
+  return { uncertain, hints, redundant };
+}

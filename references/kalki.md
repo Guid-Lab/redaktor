@@ -1,13 +1,12 @@
-# Kalki, anglicyzmy, kolokacje widmo, fałszywi przyjaciele
+# Kalki, anglicyzmy, połączenia wyrazów, fałszywi przyjaciele
 
 Spis: 1. Skan kalek jako TEST  2. Kalki składniowe  3. Anglicyzmy leksykalne i biznesowe
-4. Kolokacje widmo  5. Fałszywi przyjaciele  6. Pisma i znaki Unicode  7. Co zostawić
+4. Połączenia wyrazów  5. Fałszywi przyjaciele  6. Pisma i znaki Unicode  7. Co zostawić
 
 ## 1. Skan kalek jako TEST (nie zamknięta lista)
-Listy nie da się domknąć. Dla podejrzanego zwrotu: (a) przetłumacz wstecz na angielski
-— jeśli to kalka, od razu widać; (b) czy jest prostsze polskie słowo; (c) czy pasuje do
-rejestru. Po KAŻDej podmianie anglicyzmu przeczytaj całe zdanie i spytaj: „czy ktoś by
-tak naturalnie powiedział?".
+To robocze propozycje do redakcji. Podobieństwo do zwrotu obcego nie rozstrzyga
+o poprawności. Sprawdź znaczenie i rejestr. Odrzuć zamiennik, który zmienia
+zakres, wykonawcę, stopień pewności lub termin branżowy. W korekcie pozostaw styl autora.
 
 ## 2. Kalki składniowe (przed → po)
 - „tak długo, jak (się robi)" → „dopóki (się robi)" [STYL, nie BŁĄD]. Wg PWN konstrukcja
@@ -18,12 +17,17 @@ tak naturalnie powiedział?".
 - „w oparciu o" → „na podstawie" / „według".
 - „adresować problem" / „zaadresować potrzebę" → „zająć się" / „odpowiedzieć na potrzebę".
 - „dostarczać wartość" → „wnosić wartość" / „dawać coś od siebie".
-- „być w stanie" → „móc".
-- „ma to sens" → „to logiczne" / „to ma ręce i nogi".
-- „na koniec dnia" / „w ostatecznym rozrachunku" → „ostatecznie" / „w końcu" (często tnij).
+- Zostaw „być w stanie”, gdy „móc” mogłoby sugerować pozwolenie zamiast zdolności.
+- „Ma to sens” może wyrażać ocenę celowości. Zostaw, gdy „to logiczne” zmienia ocenę.
+- „Na koniec dnia” może wskazywać porę, np. w grafiku dyżurów. Zachowaj ją.
+  W rozmowie zwrot może podkreślać wniosek mimo zastrzeżeń
+  ([WSJP PAN](https://wsjp.pl/haslo/podglad/105994/na-koniec-dnia)).
+  W oficjalnym podsumowaniu rozważ „ostatecznie”, o ile zachowasz nacisk.
 - „wywierać wpływ" → „wpływać".
 - „w kontekście X" → „jeśli chodzi o X" / „co do X".
-- „na poziomie X" → „w zakresie X" (albo przebuduj).
+- „Na poziomie” może określać wysokość, wartość lub etap. Zachowaj np. „na poziomie
+  morza”. „Sprzedaż była na poziomie około stu sztuk” można skrócić do
+  „Sprzedano około stu sztuk”. Nie usuwaj przybliżenia.
 - „dedykowany" → „przeznaczony" / „skierowany do" / „osobny".
 - „pójść głębiej w temat" / „deep dive" → „zgłębić" / „wgryźć się".
 - „w temacie X" → „w sprawie X".
@@ -38,32 +42,12 @@ tak naturalnie powiedział?".
   określa rzeczownik → zamień na przymiotnik i przesuń przed rzeczownik. „przepływu
   informacji cyklicznie" → „cyklicznego przepływu informacji". [STYL, heurystyka]
 
-### 2b. Uźródłowione pary z poradników (sprawdzone w skanie lub w PDF cyfrowym)
-- Konstrukcja rozszczepiona (what-cleft), częsta w tekstach AI: „To, czego chcą, to
-  zemsta” → „Chcą zemsty”. („What they want is revenge zostało przetłumaczone dosłownie”,
-  Pisarska, Tomaszkiewicz, Współczesne tendencje przekładoznawcze, Poznań 1998, s. 160.)
-  Wzorzec ogólny: „To, co X robi, to Y” → „X robi Y”. [STYL]
-- „filozofia zarządzania” → „sposób zarządzania”; „optyka widzenia” → „punkt widzenia”
-  (A. Wolański, Polszczyzna na co dzień, s. 9: pretensjonalność). [STYL]
-- „ekonomia tego kraju” (o gospodarce) → „gospodarka kraju” (Pisarska, Tomaszkiewicz,
-  s. 160; przykład z francuskiego, ten sam mechanizm przy ang. economy). [BŁĄD znaczeniowy]
-- Ze słowniczka „Jak pisać o Funduszach Europejskich?” (MRR 2010, s. 129–134), z oceną
-  autorów w nawiasie:
-  - „wsparcie dla kogoś/czegoś” → „wsparcie kogoś/czegoś” (niepoprawne);
-  - „warunek dla czegoś” → „warunek czegoś” (niepoprawne);
-  - „niezbędny dla czegoś” → „niezbędny do czegoś” (niepoprawne);
-  - „skierowany dla kogoś” → „skierowany do kogoś/czegoś” (niepoprawne);
-  - „pełnić rolę” → „pełnić funkcję” / „odgrywać rolę” (niepoprawne, kontaminacja);
-  - „fakt zrobienia czegoś” („fakt zgłoszenia wniosku”) → „zgłoszenie wniosku” (niepoprawne);
-  - „kondycja” o obiektach nieżywotnych („kondycja gospodarki”) → „sytuacja” / „stan”
-    (niepoprawne);
-  - „mieć miejsce” → „coś się zdarzyło / wydarzyło” (nadużywane);
-  - „w obszarze czegoś” / „na obszarze czegoś” → nazwij rzecz wprost (nadużywane).
-  UWAGA: to ocena autorów poradnika, nie PWN/RJP. Przed werdyktem [BŁĄD] sprawdź w
-  zrodla.md; bez potwierdzenia dawaj [STYL].
-- Kolejka do weryfikacji (z „Form i norm” Kłosińskiej, tylko OCR, NIE cytować jako źródła
-  przed sprawdzeniem w skanie): biznes informacje, krem dla cery, numer jeden na świecie,
-  projekt = film/płyta, inteligentny/agresywny o rzeczach, wiodący, w pierwszym rzędzie.
+### 2b. Kiedy zamiennik zmienia sens
+- „Wsparcie dla zespołu” wskazuje odbiorcę. „Wsparcie zespołu” może też sugerować,
+  że zespół kogoś wspiera. Zachowaj kierunek relacji.
+- „Zająć się problemem” nie obiecuje rozwiązania. Nie dopisuj skutku.
+- „Kondycja gospodarki” może być zamierzona. W propozycji uproszczenia sprawdź,
+  czy określenie „stan” zachowuje ocenę. Sama metafora nie jest błędem.
 
 ## 3. Anglicyzmy leksykalne i biznesowe (→ polskie)
 deep dive → zgłębienie/analiza; pain point → bolączka/problem; call → rozmowa/spotkanie;
@@ -81,12 +65,27 @@ przekazać wyżej; deliverować → dostarczać/wdrażać; ownować → odpowiad
 kommitować się → zobowiązać się; pivotować → zmienić kierunek; skopować → określić zakres.
 (To [STYL]/rejestr, nie błąd normy; w żargonie zespołu dev bywa OK — tłumacz w komunikacji do klienta.)
 
-## 4. Kolokacje widmo (KRYTYCZNE, najczęściej przeoczane)
-Oba słowa poprawne, ale para nie istnieje w polszczyźnie:
-- „rusztowanie pojęciowe" → „szkielet pojęciowy".
-- „zbiegać na wniosku" → „prowadzić do wniosku".
-- „budować rapport" → „budować więź / relację".
-Po każdej zmianie anglicyzmu sprawdź, czy nowa kolokacja realnie funkcjonuje.
+## 4. Połączenia wyrazów
+Ustal, czy czasownik i rzeczownik należą do jednego związku, czy autor
+połączył dwa podobne zwroty. Przed poprawką odtwórz oba i porównaj ich znaczenia.
+Sprawdź połączenie w haśle słownikowym i tekście tej samej dziedziny.
+Sprawdź też szyk przestawny i wyrazy między czasownikiem a rzeczownikiem.
+Czytaj uwagi o poprawności nawet wtedy, gdy forma występuje w przykładach.
+
+| Znaczenie | Popraw w neutralnej prozie | Zostaw |
+|---|---|---|
+| Wynik rywalizacji | „odnieść porażkę” → „ponieść porażkę” | „odnieść zwycięstwo” |
+| Oddziaływanie | „odegrać wpływ” → „wywrzeć wpływ” | „odegrać istotną rolę” |
+| Dominująca pozycja | „odgrywać pierwsze skrzypce” → „grać pierwsze skrzypce” | „odgrywać główną rolę” |
+
+[WSJP PAN, porażka, zn. 1, Informacja o poprawności](https://wsjp.pl/haslo/podglad/4640/porazka/4882817/w-bitwie)
+oraz [Poradnia UG, pytania o wpływ i pierwsze skrzypce](https://fil.ug.edu.pl/wydzial/instytuty/instytut-filologii-polskiej/dzialalnosc-instytutu/porady-jezykowe/frazeologia).
+Zachowaj czas, osobę, natężenie i przeczenie. Przykład błędu, cytat i świadomą
+grę słów zostaw. Linter oznacza wybrane formy jako `FRAZEOLOGIA`.
+
+Rzadkość połączenia ani brak wyniku wyszukiwania nie świadczą o błędzie.
+W redakcji możesz zaproponować „budować relację” w miejsce „budować rapport”,
+jeśli nie chodzi o nazwę pojęcia specjalistycznego.
 
 ## 5. Fałszywi przyjaciele (wymagają kontekstu, sama obecność to nie błąd)
 aktualnie (≠ ang. „actually" = właściwie; „aktualnie" = obecnie); ewentualnie
@@ -96,6 +95,8 @@ dekada (po polsku też „10 dni"); kondycja (≠ „condition" = warunek; częs
 „kondycja” o rzeczach zamiast „stan”, patrz 2b).
 
 ## 6. Pisma i znaki Unicode
+
+Podstawy techniczne opisuje [przewodnik po źródłach](zrodla.md).
 
 - W polskim słowie sprawdź litery innego pisma, zwłaszcza podobne do łacińskich.
   W „prаca” trzecia litera to cyrylickie а (U+0430). Po potwierdzeniu literówki
@@ -110,5 +111,4 @@ dekada (po polsku też „10 dni"); kondycja (≠ „condition" = warunek; częs
 ## 7. Co ZOSTAWIĆ (nie poluj na to)
 Żargon autora i realne terminy dziedzinowe: commit, deploy, branch, merge, endpoint,
 cache, API, MVP, tag. To nazwy rzeczy, nie kalki do tępienia. Standardy branżowe
-(SSO, VLAN) zostają. Jeśli polska forma z sufiksem istnieje w SJP/WSJP — można; jeśli nie
-(„fetchować", „scrollować") — podmień („pobierać", „przewijać"), chyba że to świadomy żargon.
+(SSO, VLAN) zostają. W tekście dla odbiorcy spoza branży można zaproponować „pobierać” lub „przewijać”, jeśli oddaje to właściwą czynność.

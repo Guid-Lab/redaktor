@@ -4,11 +4,9 @@ W sprawach pisowni pierwszeństwo ma [aktualny komunikat RJP](https://rjp.pan.pl
 z załącznikami. Przykłady uzupełniają Zasady pisowni i interpunkcji PWN, Poradnia Językowa PWN i
 NCK „Ojczysty". Mapowanie na werdykty skilla: złamanie TWARDEJ reguły → **[BŁĄD]**;
 rozstrzygnięcie zależne od kontekstu źle rozpoznane → **[BŁĄD]** tylko gdy kontekst jest
-jednoznaczny, inaczej **[WARIANT]**; konwencja grzecznościowa / dopuszczony wariant → **[STYL]**.
-
-Zasada operacyjna: brak źródła → nie [BŁĄD]. Przy homonimii i opozycji „jednostkowe vs
-gatunkowe" sprawdź znaczenie w zdaniu, nie zgaduj. **UWAGA**: żywe strony sjp.pwn.pl/zasady
-pokazują już stan PO reformie 2026 — nie traktuj ich jako „starej" normy.
+jednoznaczny. Przy niejasnym kontekście zachowaj zapis. Nie nazywaj niepewności wariantem.
+W razie wątpliwości sprawdź [rozdz. 8 RJP](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=42).
+Nie przypisuj wszystkim stronom poradni tej samej daty aktualizacji.
 
 ## Spis treści
 - [BLOK „ZMIANY 2026" (RJP, w mocy od 2026-01-01)](#blok-zmiany-2026-rjp-w-mocy-od-2026-01-01)
@@ -45,16 +43,19 @@ Poniżej skrót załącznika nr 1. Numery w nawiasach odsyłają do zasad RJP.
    Skaryszewski”, ale „ulica Długa”. Poza nazwą zachowaj małą literę, np. „duży plac”.
 6. **Geografia** (pkt 8b wycofany). Przed nazwą w mianowniku określenie gatunkowe
    pisz małą literą, np. „morze Bałtyk”, „jezioro Śniardwy”. W nazwie „Morze Bałtyckie”
-   drugi człon jest przymiotnikiem. Patrz sekcja 4.
+   drugi człon jest przymiotnikiem. [RJP, 8.1.2 pkt 15](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=47).
 7. **Nagrody, ordery i tytuły honorowe** (pkt 8e). Wielką literą pisz człony nazwy
    poza przyimkami, spójnikami i wyrazami typu „imienia”.
 8. **Lokale usługowe i gastronomiczne** (pkt 8d). Wielką literą pisz człony nazwy
-   poza przyimkami i spójnikami, np. „Restauracja pod Lipą”.
+   poza wewnętrznymi przyimkami, spójnikami i wyrażeniami typu „imienia”.
+   Rozróżnij „Kino Charlie” i „kino Charlie”. W drugim zapisie kino określa
+   rodzaj obiektu poza nazwą. [RJP, 8.1.2 pkt 17, uwaga](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=48).
 9. **Komety** (pkt 8a). Wielką literą pisz wszystkie człony nazwy, np. „Kometa Halleya”.
 10. **„Nie” z przymiotnikami i przysłówkami odprzymiotnikowymi** (pkt 11).
     Stopień wyższy i najwyższy również podlegają zasadzie pisowni łącznej.
 11. **„Nie” z imiesłowami przymiotnikowymi** (pkt 4). Nie stosuj dawnej
     rozdzielnej pisowni ze względu na czynnościowe znaczenie imiesłowu.
+    Zachowaj jednak przeciwstawienia i inne wyjątki z pkt 4.9.2 RJP.
 
 Pozostałe zmiany pisowni łącznej i rozdzielnej opisano w [norma.md](norma.md), sekcja 7.
 
@@ -68,16 +69,16 @@ Pozostałe zmiany pisowni łącznej i rozdzielnej opisano w [norma.md](norma.md)
 - Mieszkańcy państw i narodów → wielką (Polak, Francuz). [pkt 7]
 - Mieszkańcy miast → wielką (od 2026: Warszawianin). [pkt 7]
 - Przymiotniki typu „szekspirowski” pisz małą literą. Warianty opisuje pkt 8.
-- Tytuły dzieł → tylko pierwszy wyraz wielką (Ziemia obiecana). [pkt 9]
-- Skrótowce → wielkimi literami (PKP, ONZ, GOPR). [pkt 10]
-- ulica → małą (jedyny wyjątek wśród obiektów przestrzeni publicznej). [pkt 4]
+- Tytuły dzieł → pierwszy wyraz i nazwy własne wielką (Ziemia obiecana). [pkt 9]
+- Skrótowce zwykle wielkimi literami (PKP, ONZ, GOPR). Sprawdź wyjątki. [pkt 10]
+- ulica przed nazwą → małą, chyba że otwiera zdanie. [pkt 4]
 - Plac/Aleja/Park/Most itp. → wielką (od 2026). [pkt 4]
 
 ### B. ZALEŻNE OD KONTEKSTU (sprawdź znaczenie; [BŁĄD] tylko przy jednoznacznym kontekście)
 - Sejm (konkretny organ) vs sejm (pospolicie / instytucja gatunkowo). [pkt 2]
-- Prezydent RP (akt prawny lub konkretna osoba w pełnym brzmieniu) vs prezydent miasta (małą). [pkt 2–3]
+- Prezydent RP (organ w akcie prawnym) vs prezydent miasta (małą). [pkt 2–3]
 - Stanowisko/tytuł: dyrektor, prezes, profesor → małą, chyba że w nazwie własnej lub adresie. [pkt 3]
-- Pan/Pani/Ty/Wy → wielką przy zwracaniu się do adresata (konwencja), małą gdy piszemy o kimś. [pkt 1]
+- Pan/Pani/Ty/Wy → uwzględnij intencję grzecznościową i konwencję tekstu. [pkt 1]
 - Marka/model/egzemplarz → wielką (Ford, Forda) vs nazwa pospolita → małą (adidasy, walkman). [pkt 6]
 - Człon rodzajowy geograficzny: jezioro Gopło (mianownik → małą) vs Jezioro Bodeńskie
   (przymiotnik/dopełniacz → wielką). [pkt 4]
@@ -87,76 +88,27 @@ Pozostałe zmiany pisowni łącznej i rozdzielnej opisano w [norma.md](norma.md)
 
 ## 1. Zwroty grzecznościowe w korespondencji (Pan, Pani, Państwo, Ty, Wy)
 
-**Reguła.** W liście, e-mailu, SMS-ie i formularzu zaimki oraz zwroty odnoszące się DO ADRESATA
-piszemy wielką literą ze względów grzecznościowych: *Ty, Ciebie, Cię, Tobie, Ci, Twój; Wy, Was,
-Wam, Wasz; Pan, Pani, Państwo, Pański*. Zaimków 1. osoby (ja, mnie, mój, my, nas, nasz) oraz
-*się, siebie, swój* nie piszemy wielką literą. Gdy piszemy O kimś (nie do niego) — małą literą.
-
-- Obowiązek czy konwencja: to **konwencja grzecznościowa / dowolność**, nie twardy nakaz.
-  Cytat (WSO PWN za Poradnią): „użycie wielkiej litery ze względów uczuciowych i grzecznościowych
-  jest indywidualną sprawą piszącego"; „przepisy ortograficzne nie określają wyraźnie, w jakich
-  granicach można stosować zasadę". → [STYL], nie [BŁĄD], jeśli autor pisze konsekwentnie małą.
-  https://sjp.pwn.pl/poradnia/haslo/grzecznosciowa-wielka-litera;1174.html
-- O kimś (nie do niego) — małą: „pisząc o kimś (a nie zwracając się do kogoś), słowa Pan, Pani,
-  Pański napiszemy małymi literami". https://sjp.pwn.pl/poradnia/haslo/pan-czy-Pan;9094.html
-- Zestaw zaimków do adresata i zakaz 1. osoby — NCK „Ojczysty" (zaimki: Ty, Ciebie, Cię, Wy, Was,
-  Wam, Twój, Wasz wielką; ja, mnie, my, nas, nasz oraz się/siebie/swój małą):
-  https://nck.pl/projekty-kulturalne/projekty/ojczysty-dodaj-do-ulubionych/ciekawostki-jezykowe/zaimki-i-wielkie-litery
-- Zwrot adresatywny „Szanowna Pani" wielką, ale z imieniem raczej małą („Dzień dobry pani Anno").
-  https://sjp.pwn.pl/poradnia/haslo/panpani-w-zwrotach-adresatywnych;23080.html
-- Tytuł/funkcja po „Pan/Pani" w adresie — wielką (Szanowny Panie Dyrektorze).
-  https://sjp.pwn.pl/poradnia/haslo/pisownia-tytulow-w-formach-adresatywnych;14832.html
-
-**Przykłady.** „Dziękuję Ci za list" (do adresata, wielką) • „piszę do Pana w sprawie…" (wielką)
-• „Rozmawiałem wczoraj z panem Kowalskim" (o osobie, małą) • „ja uważam, że…" (1. os., małą).
-
-**SPORNE.** Wielka litera w wywiadzie drukowanym — PWN aprobuje obie konwencje
-(„należałoby aprobować obydwie konwencje"). https://sjp.pwn.pl/poradnia/haslo/pan-czy-Pan;9094.html
+Użycie wielkiej litery ze względów grzecznościowych zależy od decyzji autora.
+Może dotyczyć adresata i osoby trzeciej. W liście typowy jest zapis „Dziękuję Ci za list”.
+W neutralnym opisie „Rozmawiałam z panem Nowakiem” mała litera jest naturalna.
+Nie zmieniaj konsekwentnej konwencji tylko dlatego, że dopuszczalna jest inna.
+[RJP, 8.1.3 pkt 1](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=50), [porada PWN o protokole](https://sjp.pwn.pl/poradnia/haslo/pan-czy-Pan;9094.html).
 
 ## 2. Nazwy urzędów, instytucji, organów (jednostkowe vs gatunkowe)
 
-**Reguła.** Nazwy **indywidualne (jednostkowe)** urzędów, władz, instytucji — wszystkie człony
-znaczące wielką literą (18.27). Ten sam wyraz użyty **gatunkowo / pospolicie** — małą literą.
-Oficjalne nazwy instytucji i obiektów użyteczności publicznej — wielką (18.26).
-
-- Jednostkowe wielką: „Sejm Rzeczypospolitej Polskiej, Trybunał Konstytucyjny, Ministerstwo
-  Edukacji Narodowej, Sąd Rejonowy w Białymstoku".
-  https://sjp.pwn.pl/zasady/84-18-27-nazwy-indywidualne-jednostkowe-urzędów-władz-instytucji;629403.html
-- To samo słowo pospolicie → małą: „Wyrazy sejm, szkoła podstawowa, kino, szpital, bank,
-  biblioteka zostały tutaj użyte jako wyrazy pospolite." (18.27). URL jw.
-- Opozycja gatunek vs konkret: typ instytucji małą (sąd okręgowy, sąd apelacyjny), konkretny
-  organ wielką (Sąd Apelacyjny w Warszawie). Poradnik urzędowy m.st. Warszawy:
-  https://bip.um.warszawa.pl/documents/d/biuro-organizacji-urzedu/jakzapisywacnazwywtekstachurzedowych15
-- Organy Sejmu/Senatu wielką (18.27.2): Prezydium Sejmu, Kancelaria Senatu, Zgromadzenie Narodowe. URL 18.27 jw.
-- Instytucje użyteczności publicznej wielką (18.26): „Wielką literą piszemy oficjalne nazwy
-  instytucji i obiektów użyteczności publicznej" (Centrum Nauki Kopernik, Uniwersytet Jagielloński).
-  https://sjp.pwn.pl/zasady/83-18-26-oficjalne-nazwy-instytucji-i-obiektów-użyteczności-publicznej;629402.html
-
-**Przykłady.** „uchwała Sejmu" (organ, wielką) vs „zwołano nowy sejm w XVI w. / to jakiś sejm,
-nie zebranie" (gatunkowo, małą) • „Ministerstwo Finansów" vs „każde ministerstwo ma budżet".
+Oficjalne nazwy odróżniaj od nazw typu instytucji. Porównaj „Ministerstwo Finansów”
+i „każde ministerstwo”. W nazwie instytucji pozostaw małe litery w wewnętrznych
+przyimkach, spójnikach i wyrażeniach pomocniczych, np. „do spraw”.
+Odwołanie do konkretnej instytucji może uzasadniać skrócony zapis „Uczelnia”.
+[RJP, 8.1.2 pkt 18](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=48) i [8.1.3 pkt 3](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=50).
 
 ## 3. Nazwy godności, stanowisk i tytułów (dyrektor, prezes, profesor)
 
-**Reguła.** Nazwy godności, stanowisk, tytułów naukowych i zawodowych piszemy **małą literą**.
-Wielka litera tylko: (a) jako nazwa urzędu jednoosobowego w akcie prawnym, (b) w odniesieniu do
-konkretnej osoby i w pełnym brzmieniu, (c) jako człon nazwy własnej lub w adresie/zwrocie.
-
-- Zasada główna (18.28, [85]): „Nazwy godności współczesnych i historycznych, tytułów naukowych
-  i zawodowych piszemy małą literą. Nazwy urzędów jednoosobowych w aktach prawnych piszemy wielką
-  literą" (Prezydent Rzeczypospolitej Polskiej, Prezes Rady Ministrów, Rzecznik Praw Obywatelskich).
-  https://sjp.pwn.pl/zasady/85-18-28-nazwy-urzędów-jednoosobowych-w-aktach-prawnych;629404.html
-- Wielką poza aktem prawnym tylko warunkowo: „pod warunkiem że nazwa taka odnosi się do
-  konkretnej osoby i występuje w pełnym brzmieniu" (np. „Dziś Prezydent Rzeczypospolitej Polskiej
-  odwiedził nasze miasto"). URL jw.
-- Tytuł/funkcja po „Pan/Pani" w adresie — wielką (Szanowny Panie Profesorze).
-  https://sjp.pwn.pl/poradnia/haslo/pisownia-tytulow-w-formach-adresatywnych;14832.html
-
-**Przykłady.** „prezes zarządu podpisał umowę" (małą) • „dyrektor szkoły, profesor Jan Kowalski"
-(małą) • „spotkał się z prezydentem miasta" (małą) • ale „Prezydent Rzeczypospolitej Polskiej
-podpisał ustawę" (akt prawny / pełne brzmienie, wielką).
-
-**SPORNE.** „Prezes/Dyrektor" wielką w korespondencji wewnętrznej firmy — to grzecznościowa
-konwencja adresatywna (pkt 1), nie błąd; w tekście opisowym małą.
+W zwykłej relacji pisz „dyrektor szkoły” lub „prezydent miasta”.
+W akcie prawnym rozróżnij urząd albo organ władzy od osoby piastującej stanowisko.
+Wielka litera dotyczy w tej regule urzędu lub organu. Samo wystąpienie tytułu
+w akcie nie wystarcza do zmiany. W korespondencji sprawdź też pkt 1 powyżej.
+[RJP, 8.2 pkt 8, uwaga](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=52).
 
 ## 4. Nazwy geograficzne i obiekty przestrzeni publicznej
 
@@ -207,14 +159,7 @@ małą. Nazwy imprez, zawodów, konkursów → wielką (18.14). Nagrody/odznacze
 literą. Nazwa, która stała się rodzajowa dla całego typu wyrobu (niezależnie od producenta) →
 rzeczownik pospolity, MAŁĄ literą.
 
-- 18.31: „Wielką literą piszemy nazwy marek i modeli wyrobów przemysłowych oraz egzemplarzy tych
-  wyrobów" (Mercedes = marka; „jeździć Oplem, Oplem Astrą a. Astrą"; „strzelać z Kałasznikowa, z Colta").
-  https://sjp.pwn.pl/zasady/88-18-31-nazwy-marek-i-modeli-wyrobów-przemysłowych-oraz-egzemplarzy-tych-wyrobów;629407.html
-- 18.31.2 (nazwy pospolite → małą): marki obejmujące „wszystkie wyroby przemysłowe danego typu
-  niezależnie od marki i producenta" piszemy małą, np. „adidasy (= pot. buty sportowe, ale:
-  Adidasy – buty marki Adidas)", „walkman (… ale: Walkman – … firmy Sony)". URL jw.
-- Zmiana 2026 (egzemplarz wielką): Blok „ZMIANY 2026", pkt 3 (RJP pkt 2) — „pod oknem zaparkował
-  czerwony Ford" (dawniej: „mam forda" małą).
+[RJP, 8.1.2 pkt 12](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=46). Przy niejednoznacznym użyciu zachowaj zapis.
 
 **Przykłady.** „kupił Forda" / „czerwony Ford" (egzemplarz, wielką — od 2026) • „nosi adidasy"
 (pot. buty sportowe dowolnej marki, małą) • „słuchał muzyki na walkmanie" (pospolicie, małą).
@@ -272,22 +217,15 @@ na siłę. Marketingowe nazwy produktów/kampanii nie podlegają 18.16.
 
 ## 10. Skróty i akronimy (skrótowce)
 
-**Reguła (18.32).** Skrótowce literowe i głoskowe → w całości WIELKIMI literami, bez kropek.
-Niektóre, wg zwyczaju właściciela nazwy, tylko pierwsza wielka. Litery „od" przyimka/spójnika
-oraz głosek wewnątrzwyrazowych → małą. Odrębnie: skróty (18.33) — niektóre wielką literą.
+**Najpierw sprawdź nazwę i zwyczaj.** Zwykle skrótowce zapisuje się bez kropek.
+Zachowaj formy mieszane „PKOl”, „PZKosz”. RJP dopuszcza zarówno „DzU RP”,
+jak i „Dz.U. RP”. Nie ujednolicaj wiernych przytoczeń.
+[RJP, rozdz. 7 i pkt 7.1.2](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=39).
 
-- 18.32.1: „Skrótowce literowe i głoskowe pisze się w całości wielkimi literami" (GOPR, MEN, NOT,
-  PAN, UW, WOT; w miejscowniku: Nocie, Wocie).
-  https://sjp.pwn.pl/zasady/89-18-32-skrótowce;629408.html
-- 18.32.2: wariant „wszystkie wielkie" albo „tylko pierwsza wielka" wg zwyczaju (CBOS,
-  GASPOL a. Gaspol; Desa, Hortex). URL jw.
-- 18.32.3: przyimek/spójnik małą (KiW, SPATiF, WSiP). 18.32.5: dwuznak ch jako Ch (BCh, ChRL, ZChN).
-  18.32.6: nieliczne w całości małą (ckm a. cekaem, kbks). URL jw.
-- Skróty pisane wielką literą (18.33):
-  https://sjp.pwn.pl/zasady/90-18-33-wielką-literą-piszemy-niektóre-skróty;629409.html
+Przyimki i spójniki zachowane w skrótowcu często mają małą literę, np. „WSiP”.
+Spotyka się też różne konwencje zapisu dwuznaków. Nie zmieniaj ich na podstawie
+samego kształtu skrótowca. [RJP, 7.1](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=40).
 
-**Przykłady.** „PKP, ONZ, USA, UJ" (wielkimi, bez kropek) • „WSiP" (spójnik i → małą) • „ZChN"
-(dwuznak ch → Ch) • „pracuje w Nocie" (odmiana skrótowca NOT).
-
-**Uwaga.** Odmianę skrótowców w przypadkach zależnych reguluje 56.B (PWN); apostrof i końcówki
-fleksyjne — por. references/norma.md (odmiana nazw obcych).
+**Odmiana.** W formach „ZUS-em”, „ZUS-ie” zachowaj łącznik.
+[RJP, s. 32](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=32). W skrótach zachowaj odrębne znaczenia „br.” (bieżącego roku)
+i „b.r.” (bez roku wydania). [RJP, s. 38](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=38).

@@ -1,0 +1,176 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { audit, reportAudit } from "./audit-pl.mjs";
+import { mkdtempSync, writeFileSync, rmSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const ids = (result) => result.changes.map((c) => c.id);
+const cases = JSON.parse(readFileSync(new URL("../evals/pary.json", import.meta.url)));
+for (const [label, a, b, c, id] of [
+  ...cases,
+  [
+    "zmiana strony",
+    "Maja przekazała Kubie kartę.",
+    "Karta została przekazana Kubie przez Maję.",
+    "Karta została przekazana Mai przez Kubę.",
+    "ROLE",
+  ],
+  [
+    "bezosobowe",
+    "Przekazano Adzie formularz.",
+    "Przekazano formularz Adzie.",
+    "Przekazano formularz Bożenie.",
+    "ODBIORCA",
+  ],
+  [
+    "odbiór",
+    "Bilet został odebrany przez Aleksandra.",
+    "Bilet został odebrany przez Aleksandra",
+    "Bilet został odebrany przez Joannę.",
+    "NADAWCA",
+  ],
+  [
+    "koniunkcja na początku",
+    "Jeśli znasz kod i hasło, wejdź.",
+    "Jeżeli znasz kod oraz hasło, wejdź.",
+    "Jeżeli znasz kod albo hasło, wejdź.",
+    "SPOJNIK",
+  ],
+  ["odbiór po", "Faktura po odbiorze.", "Faktura po odbiorze", "Faktura przed odbiorem.", "RELACJA-CZASU"],
+  [
+    "negacja obowiązku",
+    "Anna nie musi wejść.",
+    "Anna nie ma obowiązku wejść.",
+    "Anna ma obowiązek nie wejść.",
+    "KOLEJNOSC",
+  ],
+  [
+    "załączniki",
+    "Opis w załączniku A. Dane w załączniku B.",
+    "Dane w załączniku B. Opis w załączniku A.",
+    "Dane w załączniku A. Opis w załączniku B.",
+    "ODWOLANIE",
+  ],
+]) {
+  test("bliźniaki: " + label, () => {
+    for (const [x, y] of [
+      [a, b],
+      [b, a],
+    ]) {
+      const result = audit(x, y);
+      assert.deepEqual(ids(result), []);
+      assert.equal(result.unresolved, undefined);
+      assert.deepEqual([...result.coverage.skippedBefore, ...result.coverage.skippedAfter], []);
+    }
+    for (const [x, y] of [
+      [a, c],
+      [c, a],
+    ])
+      assert.ok(ids(audit(x, y)).includes(id), JSON.stringify(audit(x, y)));
+  });
+}
+
+for (const [name, form] of Object.entries({
+  Paweł: "Pawłowi",
+  Zofia: "Zofii",
+  Kuba: "Kubie",
+  Maja: "Mai",
+  Marek: "Markowi",
+  Jan: "Janowi",
+  Maria: "Marii",
+  Ewa: "Ewie",
+  Ada: "Adzie",
+  Adam: "Adamowi",
+  Marta: "Marcie",
+  Monika: "Monice",
+})) {
+  test("zamiana stron płatności: " + name, () => {
+    assert.deepEqual(ids(audit(name + " płaci Oli 70 zł.", "Ola płaci " + form + " 70 zł.")), ["ROLE"]);
+  });
+}
+
+test("Wartości w parafrazach pozostają dostępne do kontroli", () => {
+  const r = audit("Masz obowiązek czekać 2 godziny.", "Musisz czekać 120 minut.");
+  assert.deepEqual(
+    r.paraphrases.map((c) => [c.before.frag, c.after.frag]),
+    [
+      ["Masz obowiązek", "Musisz"],
+      ["2 godziny", "120 minut"],
+    ],
+  );
+  assert.match(reportAudit(r), /Możliwe parafrazy/);
+  assert.deepEqual(ids(audit("14 dni roboczych.", "Dwa tygodnie.")), ["MIARA"]);
+  assert.deepEqual(ids(audit("1.000 h", "60 minut")), ["MIARA"]);
+  assert.deepEqual(ids(audit("2 godziny.", "120 sekund.")), ["MIARA"]);
+});
+
+test("niedopasowany fragment ma współrzędne, osłonięte wzmianki bez alarmu", () => {
+  const a = "🙂 Hej. Jan i Ewa przekazali list Oli.";
+  const r = audit(a, a);
+  assert.deepEqual(r.coverage.skippedAfter, [{ line: 1, column: 8, frag: "Jan i Ewa przekazali list Oli." }]);
+  assert.match(reportAudit(r), /Nieporównane fragmenty: 2/);
+  const x = "„Ewa przesłała raport” i „Jan płaci”";
+  assert.deepEqual(audit(x, x).coverage.skippedBefore, []);
+});
+
+test("CLI oddziela ryzyko od niepełnej analizy i parafrazy", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "redaktor-13-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const cli = fileURLToPath(new URL("./audit-pl.mjs", import.meta.url));
+  function run(a, b, ...args) {
+    const paths = [a, b].map((s, i) => {
+      const path = join(dir, i + ".md");
+      writeFileSync(path, s);
+      return path;
+    });
+    return spawnSync(process.execPath, [cli, ...paths, ...args], { encoding: "utf8" }).status;
+  }
+  assert.equal(run("Musi wejść.", "Ma obowiązek wejść.", "--strict"), 0);
+  assert.equal(run("Jan przekazał Oli plan.", "Plan został przekazany Oli przez Jana.", "--events", "--strict"), 0);
+  assert.equal(run("Jan przekazał Oli plan.", "Plan został przekazany Janowi przez Olę.", "--events", "--strict"), 2);
+  assert.equal(run("Ola i Jan przekazali list.", "Ola i Adam przekazali list.", "--json", "--strict"), 3);
+  assert.equal(run("Ola i Jan przekazali list.", "Ola i Adam przekazali list."), 0);
+  assert.equal(run("Ola i Jan przekazali 5 zł.", "Ola i Jan przekazali 7 zł.", "--strict"), 2);
+});
+
+test("Etap porównaj także bez rozpoznanego wykonawcy i odbiorcy", () => {
+  const r = audit("List nadano.", "List wysłano.");
+  assert.deepEqual(ids(r), []);
+  assert.equal(r.coverage.skippedAfter.length, 1);
+  assert.deepEqual(ids(audit("List nadano.", "List doręczono.")), ["ETAP"]);
+});
+for (const [a, b, c, expected] of [
+  ["Czas to 60 minut.", "Czas to cztery kwadranse.", "Czas to dwa kwadranse.", "MIARA"],
+  ["Okres to 36 miesięcy.", "Okres to trzy lata.", "Okres to półtora roku.", "MIARA"],
+  ["Okres to 12 godzin.", "Okres to pół doby.", "Okres to dobę.", "MIARA"],
+  [
+    "Zapłać w ciągu 7 dni od podpisania umowy.",
+    "Zapłać w ciągu jednego tygodnia od daty podpisania umowy.",
+    "Zapłać w ciągu jednego tygodnia od dnia otrzymania umowy.",
+    "POCZATEK-TERMINU",
+  ],
+  [
+    "Jeśli zadzwonisz, otworzę drzwi i przygotuję stół.",
+    "Gdy zadzwonisz, otworzę drzwi i przygotuję stół.",
+    "Otworzę drzwi, a gdy zadzwonisz, przygotuję stół.",
+    "ZAKRES-WARUNKU",
+  ],
+  ["W punkcie 8 opisano bilet.", "Bilet opisano w punkcie 8.", "Bilet opisano w punkcie 9.", "ODWOLANIE"],
+  [
+    "Koncert zacznie się pół godziny po otwarciu.",
+    "Koncert zacznie się 30 minut po otwarciu.",
+    "Koncert zacznie się 30 minut przed otwarciem.",
+    "RELACJA-CZASU",
+  ],
+])
+  test("regresja: " + a, () => {
+    assert.deepEqual(ids(audit(a, b)), []);
+    for (const [x, y] of [
+      [a, c],
+      [c, a],
+    ])
+      assert.ok(ids(audit(x, y)).includes(expected), JSON.stringify(audit(x, y)));
+  });

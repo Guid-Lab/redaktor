@@ -1,0 +1,125 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { audit, reportAudit } from "./audit-pl.mjs";
+import { lint } from "./lint-pl.mjs";
+const ids = (x, y) => audit(x, y).changes.map((c) => c.id);
+
+for (const [prefix, original, plain, altered] of [
+  ["Urszula i Konrad siedzieli.", "Wstała.", "Urszula wstała.", "Konrad wstał."],
+  ["Lucyna i Eryk wrócili.", "Zamknął okno.", "Okno zamknął Eryk.", "Okno zamknęła Lucyna."],
+  ["Elwira i Wiktor czekali.", "Ona otworzyła list.", "Elwira otworzyła list.", "Wiktor otworzył list."],
+  ["Lekarka rozmawiała z pacjentem.", "On wrócił.", "Pacjent wrócił.", "Lekarka wróciła."],
+  ["Prawniczka spotkała się z architektem.", "Ona wróciła.", "Prawniczka wróciła.", "Architekt wrócił."],
+  ["Miłosz i Leszek pracowali.", "Ten pierwszy wyszedł.", "Miłosz wyszedł.", "Leszek wyszedł."],
+  [
+    "Mamy dwie propozycje: jedną od banku i drugą od urzędu.",
+    "Wybrał tę drugą.",
+    "Wybrał propozycję urzędu.",
+    "Wybrał propozycję banku.",
+  ],
+  [
+    "Wykład przeniesiono z czytelni do biblioteki.",
+    "Tam odbędzie się spotkanie.",
+    "Spotkanie odbędzie się w bibliotece.",
+    "Spotkanie odbędzie się w czytelni.",
+  ],
+]) {
+  const [a, b, c] = [original, plain, altered].map((x) => prefix + " " + x);
+  test("odwołanie " + a, () => {
+    assert.deepEqual(ids(a, b), []);
+    assert.deepEqual(ids(b, a), []);
+    assert.ok(ids(a, c).includes("ODNIESIENIE"));
+    assert.ok(ids(c, a).includes("ODNIESIENIE"));
+    assert.ok(reportAudit(audit(a, c)).includes(prefix));
+  });
+}
+for (const [a, b, c, id] of [
+  [
+    "Pod nieobecność prezesa raport podpisuje zastępca.",
+    "Gdy prezes jest nieobecny, raport podpisuje zastępca.",
+    "Gdy dyrektor jest nieobecny, raport podpisuje zastępca.",
+    "NIEOBECNY",
+  ],
+  [
+    "Prezes przyznaje premię na wniosek kierownika.",
+    "Prezes przyznaje premię, gdy wystąpi o to kierownik.",
+    "Prezes przyznaje premię, gdy wystąpi o to dyrektor.",
+    "WNIOSKODAWCA",
+  ],
+  [
+    "Portier odbiera paczkę od kuriera w obecności prezesa.",
+    "W obecności prezesa kurier przekazuje paczkę portierowi.",
+    "W obecności portiera kurier przekazuje paczkę prezesowi.",
+    "SWIADEK",
+  ],
+  [
+    "Publicystka wysłała opinię rzeczoznawcy.",
+    "Opinię rzeczoznawcy wysłała publicystka.",
+    "Opinię publicystce wysłał rzeczoznawca.",
+    "ROLE",
+  ],
+])
+  test("osoby " + a, () => {
+    assert.deepEqual(ids(a, b), []);
+    assert.deepEqual(ids(b, a), []);
+    assert.ok(ids(a, c).includes(id));
+    assert.ok(ids(c, a).includes(id));
+  });
+test("odrębny warunek nie znika przy zachowanym wnioskodawcy", () => {
+  const text = "Prezes zatwierdza wniosek na prośbę sekretarza";
+  assert.ok(ids(text + ".", text + ", gdy otrzyma opinię.").includes("WARUNEK"));
+});
+test("nieznane imiona, ta sama płeć, dwaj kandydaci", () => {
+  for (const s of ["Ona czekała.", "Czekała."]) {
+    const intro = "Halina i Bożena wróciły. ";
+    const r = audit(intro + s, intro + "Halina czekała.");
+    assert.deepEqual(r.changes, []);
+    assert.deepEqual(r.uncertain[0].before.choices, ["halina", "bożena"]);
+  }
+});
+test("samo imię nie jest orzeczeniem", () => {
+  const a = "Bożena i Edgar wrócili. Edgar.";
+  assert.deepEqual(ids(a, a), []);
+});
+test("zmiana kolejności osób", () => {
+  const a = "Juliusz i Sławomir wrócili. Ten drugi otworzył drzwi.";
+  assert.ok(ids(a, a.replace("Juliusz i Sławomir", "Sławomir i Juliusz")).includes("ODNIESIENIE"));
+});
+test("brak odwołania przez granicę akapitu lub cytatu", () => {
+  for (const gap of ["\n\n", "\n> Cytat\n", "\n# Rozdział\n", " „Dalej.” "]) {
+    const a = "Kalina i Olgierd wyszli." + gap + "Ona ziewnęła.";
+    assert.deepEqual(ids(a, a.replace("Ona ziewnęła", "Olgierd ziewnął")), []);
+  }
+});
+const issues = (a, b) => lint(a + "\n\n" + b, "doc", "audyt", { index: true }).index.issues;
+for (const [a, b, c] of [
+  ["Zakupiono dziesięć sztuk.", "Po wydaniu trzech zostało siedem.", "Po wydaniu trzech zostało sześć."],
+  ["Mamy 18 biletów.", "Po oddaniu 6 zostało 12.", "Po oddaniu 6 zostało 10."],
+  [
+    "W konkursie uczestniczą trzy klasy.",
+    "Każda klasa otrzyma pięć gier, więc zamawiamy 15 sztuk.",
+    "Każda klasa otrzyma pięć gier, więc zamawiamy 18 sztuk.",
+  ],
+])
+  test("rachunek " + a, () => {
+    assert.deepEqual(issues(a, b), []);
+    assert.deepEqual(
+      issues(a, c).map((h) => h.id),
+      ["KONFLIKT-LICZENIA"],
+    );
+    assert.ok(ids(a + "\n\n" + b, a + "\n\n" + c).includes("KONFLIKT-LICZENIA"));
+    assert.deepEqual(ids(a + "\n\n" + c, a + "\n\n" + c), []);
+  });
+for (const [a, b] of [
+  ["Mamy około 12 pudełek.", "Po wydaniu 2 zostało 9."],
+  ["Mamy 12 kartonów.", "Po wydaniu 2 zostało 9, resztę wysłano."],
+  ["W konkursie uczestniczą trzy szkoły.", "Każda klasa otrzyma pięć gier, więc zamawiamy 18 sztuk."],
+  ["W konkursie uczestniczą trzy klasy.", "Każda klasa otrzyma pięć gier, więc zamawiamy 18 sztuk z zapasem."],
+  ["„Mamy 12 gier.”", "Po wydaniu 2 zostało 8."],
+])
+  test("ograniczenie rachunku " + a + b, () => assert.deepEqual(issues(a, b), []));
+test("końcówka przedmiotu nie usuwa dwóch znanych ról", () => {
+  const a = "Kierownik przekazał portierowi czajnik.";
+  const b = "Portier przekazał kierownikowi czajnik.";
+  assert.deepEqual(ids(a, b), ["ROLE"]);
+});

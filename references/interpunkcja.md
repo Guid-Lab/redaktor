@@ -3,7 +3,7 @@
 Moduł do oceny przecinka i pozostałych znaków. Nastawiony dwustronnie: łapać realne
 błędy ORAZ nie generować fałszywych alarmów (nadgorliwy przecinek to też błąd).
 
-W razie rozbieżności pierwszeństwo mają [Zasady pisowni i interpunkcji polskiej RJP](https://rjp.pan.pl/app/uploads/2026/02/2_zalacznik-do-komunikatu-Zasady-pisowni-07-10-2024.pdf#page=58).
+W razie rozbieżności pierwszeństwo mają [Zasady pisowni i interpunkcji polskiej RJP](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=59).
 Objaśnienia PWN i przykłady uzupełniają zasady. Odróżniaj parafrazy od cytatów.
 
 **Mapowanie na werdykty skilla**:
@@ -50,7 +50,7 @@ https://sjp.pwn.pl/zasady/99-interpunkcja-polska--podsumowanie;629884.html
 ### A1. Zdanie podrzędne oddziela się przecinkiem (że, aby/żeby, bo, ponieważ, gdy, jeśli, choć, który)
 - Oddziel zdanie podrzędne od nadrzędnego. Gdy podrzędne jest wplecione
   w nadrzędne, wydziel je z obu stron. Przykład „Dom, w którym mieszkam, ma ogród”.
-  [RJP, 12.1.1, pkt 1](https://rjp.pan.pl/app/uploads/2026/02/2_zalacznik-do-komunikatu-Zasady-pisowni-07-10-2024.pdf#page=61).
+  [RJP, 12.1.1, pkt 1](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=62).
 - Źle: „Myślę że masz rację.” / „To firma która działa od lat.” / „Zadzwoń jeśli zdążysz.”
 - Dobrze: „Myślę, że masz rację.” / „To firma, która działa od lat.” / „Zadzwoń, jeśli zdążysz.”
 - Cytat: „Spójnik że wprowadza różne wypowiedzenia podrzędne i w takich wypadkach
@@ -63,7 +63,7 @@ https://sjp.pwn.pl/zasady/99-interpunkcja-polska--podsumowanie;629884.html
 ### A2. Spójniki zestawione: przecinek PRZED całością („cofanie przecinka”)
 - Reguła: w połączeniach typu „mimo że”, „chyba że”, „dlatego że”, „tak że”, „jako że”,
   „podczas gdy”, „zwłaszcza że”, „tym bardziej że”, „tyle że” NIE wstawia się przecinka
-  w środku; przecinek stoi PRZED całym wyrażeniem.
+  w środku, jeśli całe połączenie jest spójnikiem. Przecinek stoi przed nim.
 - Źle: „Przyszedł, mimo że był chory.” zapisane jako „Przyszedł mimo, że był chory.”
 - Dobrze: „Przyszedł, mimo że był chory.” / „Nie zdążę, chyba że mi pomożesz.”
 - Cytat: „Nie rozdziela się przecinkiem połączeń partykuł, spójników i przysłówków ze
@@ -73,21 +73,22 @@ https://sjp.pwn.pl/zasady/99-interpunkcja-polska--podsumowanie;629884.html
   przed że się pomija, są niezwykle rzadkie.” oraz „tzw. cofania przecinka (por. tak że,
   dlatego że, jako że, za to że, zwłaszcza że, tylko że, tym bardziej że)”. (A. Wolański)
   https://sjp.pwn.pl/poradnia/haslo/Przecinek-przed-ze;16504.html
-- UWAGA: najczęstszy błąd to „mimo, że”, „pomimo, że”, „chyba, że”, „dlatego, że” — to [BŁĄD].
+- Ustal granicę zdań przed oceną. Gdy pierwszy wyraz należy do zdania nadrzędnego,
+  przecinek może wypaść wewnątrz pozornego połączenia. Porównaj „Zrób to, tak aby
+  zdążyć” i „Zrób tak, aby zdążyć”. [RJP, 12.1.3 pkt 4](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=66).
 
 ### A3. Brak przecinka przed POJEDYNCZYM i / oraz / lub / albo / bądź / ani / ni / czy
 - Reguła: przed pojedynczym spójnikiem łącznym, rozłącznym lub wyłączającym przecinka NIE ma.
 - Źle: „Kupił chleb, i mleko.” / „Pojadę w góry, albo nad morze.” / „Nie znam Paryża, ani Marsylii.”
 - Dobrze: „Kupił chleb i mleko.” / „Pojadę w góry albo nad morze.” / „Nie znam Paryża ani Marsylii.”
-- Cytat: „Nie stawiamy przecinka przed spójnikami: i, a (= i), oraz, tudzież, lub, albo,
-  bądź, czy, ani, ni, np.” z przykładami „Nie widziałem Paryża ani Marsylii.” (reguła [376])
-  https://sjp.pwn.pl/zasady/376-90-g1-przecinek-a-spojniki-i-a-i-oraz-tudziez-lub-albo-badz-czy-ani-ni;629793.html
+- [RJP, 12.2 pkt 1 i 5](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=67). Odróżnij spójnik łączący człony
+  od miejsca, w którym trzeba domknąć wtrącenie lub zdanie podrzędne.
 - Cytat (poziom zdań): „Nie rozdzielamy przecinkiem zdań złożonych współrzędnie połączonych
   następującymi spójnikami:” z przykładem „Pojadę na Mazury albo wybiorę się w Bieszczady.”
   (reguła [371]) https://sjp.pwn.pl/zasady/371-90-D-2-Zdania-wspolrzedne-polaczone-spojnikami-lacznymi-rozlacznymi-wylaczajacymi;629785.html
 - Wyjątek (dopowiedzenie, patrz też B4 i A9): „Jeśli człon wprowadzany przez jeden z wymienionych
   spójników ma charakter dopowiedzenia, przed nim stawiamy przecinek: Uważam go za szaleńca, i to
-  od dawna. Jest człowiekiem rozmownym, albo raczej gadułą.” (reguła [376] lit. b, URL jak wyżej)
+  od dawna. Jest człowiekiem rozmownym, albo raczej gadułą.” ([PWN, reguła 376 lit. b](https://sjp.pwn.pl/zasady/376-90-g1-przecinek-a-spojniki-i-a-i-oraz-tudziez-lub-albo-badz-czy-ani-ni;629793.html))
 
 ### A4. Przecinek PRZED powtórzonym spójnikiem o identycznej funkcji (i…i, ani…ani, lub…lub, to…to, bądź…bądź)
 - Reguła: gdy spójnik się powtarza i pełni tę samą funkcję, przed każdym kolejnym wystąpieniem
@@ -132,10 +133,9 @@ https://sjp.pwn.pl/zasady/99-interpunkcja-polska--podsumowanie;629884.html
 - Cytat: „Tak, w opisanych wypadkach należy postawić przecinek.” oraz „Oddziela on bowiem
   imiesłowowy równoważnik zdania” (prof. K. Kłosińska, 14.09.2021)
   https://sjp.pwn.pl/poradnia/haslo/przecinek-po-imieslowie-na-ac;21317.html
-- Wyjątek (zbieg ze spójnikiem wymagającym przecinka): można pominąć jeden przecinek, by
-  nie zamykać spójnika obustronnie, np. „Zawahał się, ale spojrzawszy w niebo, poszedł
-  dalej” (parafraza; pełny tekst pod URL).
-  https://sjp.pwn.pl/poradnia/haslo/interpunkcja-imieslowowych-rownowaznikow-zdan;13184.html
+- [RJP, 12.1.2 pkt 5a, uwagi A i B](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=65). Pomiń przecinek przy „wyjąwszy”
+  w znaczeniu „oprócz”. Nie oddzielaj imiesłowu od bezpośrednio poprzedzającego
+  go spójnika ani zaimka względnego. Przykład roboczy „To ktoś, kto widząc błąd, reaguje”.
 
 ### A8. Wyrażenia wprowadzające wyjaśnienia i wyliczenia (czyli, to jest, to znaczy) — przecinek z OBU stron
 - Reguła: wplecione w zdanie, domyka się je przecinkiem również z drugiej strony (na końcu
@@ -156,11 +156,8 @@ https://sjp.pwn.pl/zasady/99-interpunkcja-polska--podsumowanie;629884.html
   właściwa dla tego rodzaju konstrukcji.” oraz „podwojone przecinki (słaby efekt
   wydzielenia), myślniki (efekt mocniejszy) i nawiasy (efekt najmocniejszy)” (A. Wolański, 17.06.2016)
   https://sjp.pwn.pl/poradnia/haslo/Interpunkcja-wtracenia;16978.html
-- Domknięcie w środku zdania. Cytat: „dopowiedzenie występujące wewnątrz zdania wydzielamy za
-  pomocą przecinków z obu stron, np. Lubi jazz, zwłaszcza tradycyjny, choć ceni też muzykę
-  poważną.” (reguła [386]) https://sjp.pwn.pl/zasady/386-90-J-2-Wyrazenia-typu-chyba-ewentualnie;629806.html
-  oraz „po wtrąceniu otwartym za pomocą przecinka jest wymagany zamykający przecinek.”
-  (prof. M. Bańko, 22.05.2010) https://sjp.pwn.pl/poradnia/haslo/wtracenia-a-interpunkcja;11221.html
+- Wtrącenie w środku zdania domknij z obu stron. Można je wydzielić
+  również nawiasami lub myślnikami. [RJP, 12.1.2](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=64).
 - To samo w druku: E. Polański, Zasady interpunkcji, w: Polszczyzna na co dzień, red.
   M. Bańko, PWN, s. 494 (reguła 8.J.2: opuszczalność i wydzielanie z obu stron w jednym
   akapicie). Zgoda orzeczenia: „Jeżeli podmiot jest uzupełniony przez dopowiedzenie
@@ -287,7 +284,7 @@ wracam”. Nie dodawaj go wewnątrz połączenia „i który” w przykładzie z
   tekstu głównego mają charakter poboczny” https://sjp.pwn.pl/zasady/Nawias;629858.html
 - Znaki przy nawiasie: „? ! …” przed nawiasem zamykającym, a „, ; — .” po nim (reguła [437]).
   https://sjp.pwn.pl/zasady/Nawias-obok-innego-znaku-interpunkcyjnego;629865.html
-- Dwa myślniki mogą wydzielać wtrącenie. [RJP, funkcje znaków](https://rjp.pan.pl/app/uploads/2026/02/2_zalacznik-do-komunikatu-Zasady-pisowni-07-10-2024.pdf#page=58).
+- Dwa myślniki mogą wydzielać wtrącenie. [RJP, rozdz. 18 pkt 4](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=78).
 - Myślnik zamiast łącznika w zdaniach bez czasownika/„to”. Cytat: „Myślnik jest oczywiście
   pożądany w wypowiedzeniach, w których nie ma ani czasownika łącznikowego, ani zastępującego
   go słówka to, np. »Warszawa – stolica Polski«” (prof. M. Bańko)
@@ -302,12 +299,10 @@ wracam”. Nie dodawaj go wewnątrz połączenia „i który” w przykładzie z
   domyka się z obu stron; samodzielna lista przykładów bywa poprzedzona przecinkiem.
 - Przykłady: „Lubię owoce, np. jabłka i gruszki.” (lista) / „Niektóre owoce (np. cytrusy)
   są kwaśne.” (wtrącenie w nawiasie).
-- Treść: skróty same nie wymagają przecinka, ale „otwierając samodzielną składniowo listę
-  przykładów, należy je poprzedzić przecinkiem” (parafraza; pełny tekst pod URL).
-  https://sjp.pwn.pl/poradnia/haslo/np-m-in;7803.html
+- [Poradnia PWN o skrótach wprowadzających przykłady](https://sjp.pwn.pl/poradnia/haslo/np-m-in;7803.html).
 - „to znaczy”/„tzn.” w funkcji „czyli” lub autokorekty: przecinek przed (patrz A8).
   https://sjp.pwn.pl/poradnia/haslo/to-znaczy;11682.html
-- Zapis bez spacji wewnętrznej (m.in., tzn., itd., np., tj.): patrz typografia.md / zrodla.md.
+- Zapis bez spacji wewnętrznej (m.in., tzn., itd., np., tj.): [RJP, 6.2](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=38).
 
 ---
 

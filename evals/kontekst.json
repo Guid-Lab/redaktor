@@ -1,0 +1,16 @@
+[
+["role","Konserwator wydał portierowi kartę.","Kartę portierowi wydał konserwator.","Kartę konserwatorowi wydał portier.","ROLE"],
+["role","Dyrektorka przekazała sekretarzowi list.","List został przekazany sekretarzowi przez dyrektorkę.","List został przekazany dyrektorce przez sekretarza.","ROLE"],
+["role","Kierownik przesłał księgowej plik.","Kierownik przesłał plik księgowej.","Kierownik przesłał plik sekretarce.","ODBIORCA"],
+["role","Wniosek zatwierdza kierownik.","Kierownik zatwierdza wniosek.","Prezes zatwierdza wniosek.","PODMIOT"],
+["role","Pracownik oddał portierowi klucz.","Klucz pracownik oddał portierowi.","Klucz dyrektor oddał portierowi.","NADAWCA"],
+["zaimek","Jan i Maria złożyli wniosek. Ona dostała odpowiedź.","Jan i Maria złożyli wniosek. Maria dostała odpowiedź.","Jan i Maria złożyli wniosek. Jan dostał odpowiedź.","ODNIESIENIE"],
+["zaimek","Prezes i skarbnik przyszli na zebranie. Ten ostatni podpisał listę.","Prezes i skarbnik przyszli na zebranie. Skarbnik podpisał listę.","Prezes i skarbnik przyszli na zebranie. Prezes podpisał listę.","ODNIESIENIE"],
+["zaimek","Ola spotkała Adama. On wszedł do windy.","Ola spotkała Adama. Adam wszedł do windy.","Ola spotkała Adama. Ona weszła do windy.","ODNIESIENIE"],
+["zaimek","Marta i Paweł czekali. Wysłano mu kartę.","Marta i Paweł czekali. Wysłano mu kartę!","Marta i Paweł czekali. Wysłano jej kartę.","ZAIMEK"],
+["dokument","Cena abonamentu wynosi 90 zł.\n\nCena abonamentu wynosi 90 zł.","Cena abonamentu wynosi 90 zł.\n\nCena abonamentu wynosi 90 PLN.","Cena abonamentu wynosi 90 zł.\n\nCena abonamentu wynosi 110 PLN.","KONFLIKT-WARTOSCI"],
+["dokument","# Załącznik A\nCennik.\n\nZobacz załącznik A.","Zobacz załącznik A.\n\n# Załącznik A\nCennik.","Zobacz załącznik B.\n\n# Załącznik A\nCennik.","BRAK-CELU"],
+["dokument","Rada Szkoły (RS).\n\nRada Szkoły (RS).","Rada Szkoły (RS).\nRada Szkoły (RS).","Rada Szkoły (RS).\nRada Sportu (RS).","KONFLIKT-SKROTU"],
+["dokument","Wstęp jest dozwolony.\n\nWstęp jest dozwolony.","Wstęp jest dozwolony.","Wstęp jest dozwolony.\n\nWstęp jest zabroniony.","KONFLIKT-ZASADY"],
+["dokument","Termin płatności wynosi 14 dni.\n\nTermin płatności wynosi 14 dni.","Termin płatności wynosi 14 dni.\n\nTermin płatności wynosi 14 dni.","Termin płatności wynosi 14 dni.\n\nTermin płatności wynosi 14 dni roboczych.","KONFLIKT-WARTOSCI"]
+]

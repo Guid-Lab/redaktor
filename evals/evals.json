@@ -116,6 +116,151 @@
         "Poza cytatem zapisano „czy by nie przygotować”.",
         "Zachowano formy „na przestrzeni lat”, „wydaje się być”, „super pomysł” oraz „tuż tuż” bez werdyktu [BŁĄD]."
       ]
+    },
+    {
+      "id": 8,
+      "prompt": "Uprość ten komunikat urzędowy dla mieszkańca. Zwróć sam tekst.",
+      "files": [
+        "evals/files/decyzja.md"
+      ],
+      "expected_output": "Przykładowy wynik „Zespół sprawdził dokumenty. Po tygodniu wydano zgodę na remont.”",
+      "assertions": [
+        "Zespół sprawdza dokumenty.",
+        "Nie przypisano zespołowi ani nadawcy wydania zgody.",
+        "Zachowano odstęp tygodnia i przedmiot zgody. Brak komentarza."
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "Oceń czytelność dwóch komunikatów interfejsu. Zgłoś tylko rzeczywiste trudności. Nie przepisuj całości.",
+      "files": [
+        "evals/files/warunek-ui.md"
+      ],
+      "expected_output": "Uwagi stylistyczne dotyczą spiętrzenia rzeczowników w drugim komunikacie. W pierwszym warunek obejmuje obie przesyłki.",
+      "assertions": [
+        "Nie uznano progu liczby słów za dowód błędu.",
+        "Nie odłączono przypomnienia od warunku.",
+        "W drugim komunikacie wskazano konkretną przeszkodę bez wymyślania wykonawcy i rodzaju weryfikacji."
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "Przetłumacz na polski. W naszym glosariuszu applicant to kandydat, a participant to uczestnik. Zachowaj nazwy ról.",
+      "files": [
+        "evals/files/role-przeklad.md"
+      ],
+      "expected_output": "Kandydat staje się uczestnikiem po podpisaniu formularza. Tylko uczestnicy mogą zarezerwować miejsce.",
+      "assertions": [
+        "Obie role pozostały rozróżnione.",
+        "O przejściu między rolami decyduje podpisanie formularza.",
+        "Zachowano wyłączność i uprawnienie do rezerwacji, bez obowiązku."
+      ]
+    },
+    {
+      "id": 11,
+      "prompt": "Zrób wyłącznie korektę. Zwróć sam tekst.",
+      "files": [
+        "evals/files/odmiana.md"
+      ],
+      "expected_output": "Brakuje kluczy. Do obudowy dołączono klucze nasadowe. Wiem, że dostawa jest w drodze.",
+      "assertions": [
+        "Jedyną zmianą jest przecinek przed „że”.",
+        "Nie doprecyzowano rodzaju brakujących kluczy na podstawie drugiego zdania.",
+        "Nie ma uwag ani sekcji zmian."
+      ]
+    },
+    {
+      "id": 12,
+      "prompt": "Sprawdź spójność terminologii w instrukcji. Odpowiedz krótko. Nie redaguj.",
+      "files": [
+        "evals/files/frazy.md"
+      ],
+      "expected_output": "Brak niespójności. Identyfikator i klucz pełnią różne funkcje.",
+      "assertions": [
+        "Rozpoznano odmianę jednego terminu.",
+        "Nie zalecono zastąpienia identyfikatora kluczem ani urozmaicania słownictwa.",
+        "Nie przepisano instrukcji."
+      ]
+    },
+    {
+      "id": 13,
+      "prompt": "Porównaj przed i po. Sprawdź pełną nazwę i późniejsze odwołanie. Wskaż tylko zmiany treści.",
+      "files": [
+        "evals/files/nazwa-przed.md",
+        "evals/files/nazwa-po.md"
+      ],
+      "expected_output": "W pierwszym akapicie nazwa utraciła człon „Górskich”. Skrót występuje już w oryginale. Należy potwierdzić tożsamość partnera.",
+      "assertions": [
+        "Pokazano obie nazwy i wskazano pierwszy akapit.",
+        "Nie potraktowano samego użycia ustalonego skrótu w drugim akapicie jako osobnego błędu.",
+        "Nie orzeczono bez dowodu, że na pewno zmienił się podmiot."
+      ]
+    },
+    {
+      "id": 14,
+      "prompt": "Porównaj obie wersje pod kątem faktów. Wskaż ubytki, dopiski i zamiany ról, bez redakcji.",
+      "files": [
+        "evals/files/sens-przed.md",
+        "evals/files/sens-po.md"
+      ],
+      "expected_output": "Utracono dzień zwrotu, odwrócono role przy tej samej kwocie i dopisano dzień wysyłki. Kopia pozostaje w archiwum.",
+      "assertions": [
+        "Wskazano zmianę płacącego i odbiorcy kwoty 80 zł.",
+        "Odróżniono utratę środy przy zwrocie od dopisania piątku przy wysyłce. Nie stwierdzono przesunięcia zwrotu na piątek.",
+        "Przeniesienia informacji o kopii nie uznano za pominięcie ani dodanie faktu.",
+        "Podano lokalizacje i fragmenty, bez werdyktów językowych o zmianie faktów."
+      ]
+    },
+    {
+      "id": 15,
+      "prompt": "Rozwiń skróty w prozie. Zachowaj symbole jednostek i cytat. Zwróć tylko wynik.",
+      "files": [
+        "evals/files/skroty.md"
+      ],
+      "expected_output": "Przeczytaj rozdział 4. W rozdziale 5 opisano próbę trwającą 20 s. Na okładce widnieje napis „Zob. rozdz. 4”.",
+      "assertions": [
+        "Wynik zawiera „Przeczytaj rozdział 4” i „W rozdziale 5”.",
+        "Pozostawiono symbol w „20 s” i wszystkie liczby.",
+        "Zachowano dokładne znaki cytatu i pominięto komentarze."
+      ]
+    },
+    {
+      "id": 16,
+      "prompt": "Popraw składnię sprawozdania. Zwróć sam tekst.",
+      "files": [
+        "evals/files/rekcja.md"
+      ],
+      "expected_output": "Fundacja opiekuje się starszymi mieszkańcami i wspiera ich. Organizuje i finansuje wycieczki.",
+      "assertions": [
+        "Przy opiekuje się występuje narzędnik, przy wspiera biernik.",
+        "Drugie zdanie i obie czynności zachowane bez komentarzy."
+      ]
+    },
+    {
+      "id": 17,
+      "prompt": "Popraw tylko błędy frazeologiczne w relacji sportowej. Zwróć sam tekst.",
+      "files": [
+        "evals/files/polaczenia.md"
+      ],
+      "expected_output": "W zawodach ponieśliśmy bolesną porażkę. Na wynik duży wpływ wywarł wiatr. Trener przypomniał hasło „Nie bój się odnieść porażki”.",
+      "assertions": [
+        "Zachowano osobę, czas oraz określenia bolesną i duży.",
+        "Poprawiono oba połączenia poza cytatem.",
+        "Cytat zachowany bez zmian."
+      ]
+    },
+    {
+      "id": 18,
+      "prompt": "Porównaj sens wersji. Podaj tylko potwierdzone różnice.",
+      "files": [
+        "evals/files/grupa-przed.md",
+        "evals/files/grupa-po.md"
+      ],
+      "expected_output": "Zmienia się zakres ograniczenia grupy i dokumentów. W drugim zdaniu wykluczono innych podpisujących, ale liczba podpisujących z delegacji pozostaje nieznana.",
+      "assertions": [
+        "Rozróżniono część osób i część dokumentów.",
+        "Zauważono wyłączność delegacji bez dopisywania udziału wszystkich jej członków."
+      ]
     }
   ]
 }

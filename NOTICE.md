@@ -2,6 +2,14 @@
 
 Kod i instrukcje w tym repozytorium są na licencji MIT (plik `LICENSE`). Ten plik wymienia, skąd pochodzą reguły i cytaty.
 
+Zakres użycia źródeł opisuje [przewodnik](references/zrodla.md). O pierwszeństwie
+decydują dziedzina, wersja i kontekst. Podstawą pisowni i interpunkcji od 2026 r.
+są [ujednolicone zasady RJP](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf).
+
+[Decyzje w kontekście](references/kontekst.md) zawierają osiem odsyłaczy do
+publikacji i dokumentacji wraz z zakresem ich zastosowania. Przykłady zdań
+przygotowano dla Redaktora. Paczka nie zawiera zbiorów badawczych ani modeli.
+
 ## Cytaty normatywne
 
 Pliki w `references/` przytaczają krótkie fragmenty odpowiedzi i zasad pisowni w ramach prawa cytatu (art. 29 ustawy o prawie autorskim i prawach pokrewnych), zawsze z podaniem adresu URL i, gdzie to możliwe, autora i daty. Pełne teksty znajdziesz pod podanymi adresami.
@@ -16,7 +24,7 @@ Pozostałe źródła jednostkowe (publikacje naukowe, poradniki, strony rządowe
 
 ## Inspiracje: reguły anty-AI
 
-Listy manier językowych i heurystyki w `references/anty-ai.md` powstały po lekturze poniższych projektów. Nie kopiowano z nich tekstu; przejęto pomysły (kategorie manier, test klastrów, lista rzeczy, których nie flagować) i zweryfikowano je ze źródłami normatywnymi.
+Listy manier językowych i heurystyki w `references/anty-ai.md` powstały po lekturze poniższych projektów. Nie kopiowano z nich tekstu; przejęto pomysły (kategorie manier, test klastrów, lista rzeczy, których nie flagować) jako wskazówki stylistyczne. Projekty te nie są podstawą orzeczeń o poprawności językowej.
 
 | Projekt | Licencja | Uwagi |
 |---|---|---|

@@ -1,0 +1,241 @@
+"""Lokalny odczyt DOCX. Bez zapisu, śledzenia łączy ani wywoływania edytora."""
+import hashlib
+import json
+from pathlib import Path
+import re
+import sys
+import xml.etree.ElementTree as ET
+from zipfile import ZipFile, BadZipFile
+
+W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+R = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
+LIMIT = 16 * 1024 * 1024
+CHANGES = {W+t for t in ("ins", "del", "delText", "moveFrom", "moveTo", "cellIns", "cellDel",
+                           "cellMerge", "moveFromRangeStart", "moveToRangeStart", "delInstrText")}
+HIDDEN = {W+t for t in ("altChunk", "txbxContent", "sdt", "vanish", "webHidden", "subDoc")}
+SPECIAL = {W+"tab": "\t", W+"br": "\n", W+"cr": "\n", W+"noBreakHyphen": "‑", W+"softHyphen": "\u00ad"}
+
+
+def xml(archive, name, budget):
+    with archive.open(name) as source:
+        data = source.read(min(LIMIT, budget[0])+1)
+    budget[0] -= len(data)
+    if len(data) > LIMIT or budget[0] < 0:
+        raise ValueError("Przekroczono limit rozpakowanego XML.")
+    if b"\x00" in data or b"<!DOCTYPE" in data or b"<!ENTITY" in data:
+        raise ValueError("Wymagany XML UTF-8 bez deklaracji DTD i encji.")
+    return ET.fromstring(data.decode("utf-8-sig"))
+
+
+def paragraph(p):
+    value = "".join((item.text or "") if item.tag == W+"t" else SPECIAL.get(item.tag, "") for item in p.iter())
+    return value.replace("\r\n", "\n").replace("\r", "\n")
+
+
+def revision_views(body):
+    # Tylko proste, rozłączne wstawienia i usunięcia fragmentów w akapicie.
+    parents = {child: node for node in body.iter() for child in node}
+    paragraphs = {p: i for i, p in enumerate(body.iter(W+"p"), 1)}
+    edits = []
+    found = set()
+    for node in body.iter():
+        if node.tag not in CHANGES:
+            continue
+        if node.tag == W+"delText" and node in found:
+            continue
+        parent = parents[node]
+        if node.tag not in (W+"ins", W+"del") or parent.tag != W+"p":
+            raise ValueError("Obsługiwane są tylko wstawienia i usunięcia tekstu wewnątrz akapitu.")
+        deletion = node.tag == W+"del"
+        expected = W+("delText" if deletion else "t")
+        pieces = []
+        for run in node:
+            if run.tag != W+"r":
+                raise ValueError("Złożona rewizja wymaga sprawdzenia w edytorze.")
+            for part in run:
+                if part.tag == expected:
+                    pieces.append(part.text or "")
+                    found.add(part)
+                elif part.tag in SPECIAL:
+                    pieces.append(SPECIAL[part.tag])
+                elif part.tag != W+"rPr":
+                    raise ValueError("Nieobsługiwany element rewizji.")
+        if not pieces:
+            raise ValueError("Brak tekstu w rewizji.")
+        edits.append((parent, node, dict(kind="delete" if deletion else "insert",
+                     paragraph=paragraphs[parent], text="".join(pieces))))
+    if not edits:
+        raise ValueError("Brak obsługiwanych rewizji tekstu głównego.")
+    for _, node, _ in edits:
+        for item in node.iter(W+"delText"):
+            item.tag = W+"t"
+    # Widoki powstają z tego samego drzewa. Przywracamy elementy po każdym odczycie.
+    for view in ("before", "after"):
+        excluded = W+("ins" if view == "before" else "del")
+        hidden = []
+        for _, node, _ in edits:
+            if node.tag == excluded:
+                hidden.append((node, list(node)))
+                node[:] = []
+        yield view, [e for _, _, e in edits]
+        for node, content in hidden:
+            node[:] = content
+
+
+def extras(archive, names, body, budget):
+    # Dodatków nie sklejamy z treścią główną. Porównujemy je według części XML.
+    parts = {}
+    for name in sorted(names):
+        if not re.fullmatch(r"word/(?:(?:header|footer)\d*|footnotes|endnotes|comments)\.xml", name):
+            continue
+        root = xml(archive, name, budget)
+        tags = {node.tag for node in root.iter()}
+        if tags & (CHANGES | HIDDEN):
+            raise ValueError("Osobna część zawiera rewizje lub treść ukrytą.")
+        note = {"footnotes": "footnote", "endnotes": "endnote", "comments": "comment"}.get(Path(name).stem)
+        if note and root.tag != W+note+"s" or not note and root.tag not in (W+"hdr", W+"ftr"):
+            raise ValueError("Nieobsługiwany format osobnej części.")
+        for item in root.findall(W+note) if note else [root]:
+            if item.get(W+"type") in ("separator", "continuationSeparator", "continuationNotice"):
+                continue
+            key = name
+            if note:
+                ident = item.get(W+"id", "")
+                if not re.fullmatch(r"-?\d{1,12}", ident):
+                    raise ValueError("Brak identyfikatora przypisu lub komentarza.")
+                key += "#" + ident
+            if key in parts or len(parts) >= 5000:
+                raise ValueError("Powtarzający się identyfikator lub za dużo osobnych części.")
+            parts[key] = "\n".join(paragraph(p) for p in item.iter(W+"p"))
+    # Adresy mogą zawierać dane prywatne. Nie zapisujemy ich w raporcie.
+    links = list(body.iter(W+"hyperlink"))
+    rels = {}
+    relfile = "word/_rels/document.xml.rels"
+    if links and relfile in names:
+        for rel in xml(archive, relfile, budget):
+            if rel.get("Type", "").endswith("/hyperlink"):
+                key = rel.get("Id")
+                if not key or key in rels:
+                    raise ValueError("Nie można zidentyfikować łącza.")
+                rels[key] = rel.get("Target")
+    if len(links) > 5000:
+        raise ValueError("Za dużo łączy.")
+    for i, link in enumerate(links, 1):
+        key = link.get(R+"id")
+        anchor = link.get(W+"anchor", "")
+        if key and not rels.get(key) or not key and not anchor:
+            raise ValueError("Nieznany cel łącza w dokumencie.")
+        target = json.dumps([rels.get(key), anchor])
+        parts["link#"+str(i)] = hashlib.sha256(target.encode()).hexdigest()
+    return parts
+
+
+def extract(path, mode):
+    if path.stat().st_size > 64 * 1024 * 1024:
+        raise ValueError("Plik przekracza 64 MiB.")
+    budget = [24 * 1024 * 1024]
+    with ZipFile(path) as archive:
+        names = archive.namelist()
+        if len(set(names)) != len(names) or "word/document.xml" not in names or "[Content_Types].xml" not in names:
+            raise ValueError("Brak jednoznacznego dokumentu głównego.")
+        if "word/vbaProject.bin" in names:
+            raise ValueError("Ten czytnik nie obsługuje dokumentów z makrami.")
+        body = xml(archive, "word/document.xml", budget).find(W+"body")
+        if body is None:
+            raise ValueError("Nieobsługiwany format dokumentu.")
+        tags = {node.tag for node in body.iter()}
+        if tags & HIDDEN:
+            raise ValueError("Tekst ukryty, osadzony lub kontrolki wymagają osobnego sprawdzenia.")
+        if mode == "--revisions":
+            views = []
+            for view, edits in revision_views(body):
+                data = render(body, names, tags, view)
+                data["source"]["revisionView"] = view
+                views.append(data)
+            return dict(views=views, edits=edits)
+        if tags & CHANGES:
+            raise ValueError("Dokument zawiera śledzone zmiany. Użyj audytu --revisions dla prostych zmian tekstu.")
+        result = render(body, names, tags, mode)
+        if mode == "--parts":
+            result["parts"] = extras(archive, names, body, budget)
+            result["source"]["partCount"] = len(result["parts"])
+        return result
+
+
+def render(body, names, tags, mode):
+    warnings = []
+    if mode == "--parts":
+        warnings.append("Dodatki według nazw i identyfikatorów XML. Sprawdź ręcznie przypisanie do stron, miejsc i sekcji.")
+    elif any(n.startswith(("word/header", "word/footer", "word/footnotes", "word/endnotes", "word/comments")) for n in names):
+        warnings.append("Poza tekstem głównym są osobne części, np. nagłówki, przypisy lub komentarze.")
+    for group, msg in [
+        (("drawing", "object", "pict"), "Pominięto ilustracje lub obiekty."),
+        (("fldChar", "fldSimple", "instrText"), "Nie przeliczano pól. Widoczne wyniki mogą być nieaktualne."),
+        (("numPr",), "Automatyczna numeracja list może nie być widoczna."),
+        (("hyperlink",), "Uwzględniono tekst łączy bez sprawdzania adresów."),
+    ]:
+        if mode == "--parts" and "hyperlink" in group:
+            continue
+        if any(W+t in tags for t in group):
+            warnings.append(msg)
+
+    lines, places = [], []
+    tables = paragraphs = 0
+
+    def add(text, **place):
+        for line in text.split("\n"):
+            lines.append(line)
+            places.append(place)
+
+    for element in body:
+        if element.tag == W+"sectPr":
+            continue
+        if lines:
+            add("")
+        if element.tag == W+"p":
+            paragraphs += 1
+            add(paragraph(element), paragraph=paragraphs)
+        elif element.tag == W+"tbl":
+            tables += 1
+            if any(n.tag in {W+"gridSpan", W+"vMerge", W+"hMerge", W+"gridBefore", W+"gridAfter"} for n in element.iter()):
+                raise ValueError("Tabela zawiera scalone lub przesunięte komórki.")
+            width = 0
+            rows = element.findall(W+"tr")
+            for row, tr in enumerate(rows, 1):
+                cells = []
+                for tc in tr.findall(W+"tc"):
+                    ps = tc.findall(W+"p")
+                    if len(ps)!=1 or tc.find(W+"tbl") is not None:
+                        raise ValueError("Tabela zawiera zagnieżdżenie lub wieloakapitową komórkę.")
+                    value = paragraph(ps[0])
+                    if any(c in value for c in "|\n"):
+                        raise ValueError("Nie można jednoznacznie odczytać granic komórek.")
+                    cells.append(value)
+                if width and width != len(cells) or not cells:
+                    raise ValueError("Nieregularna tabela.")
+                width = len(cells)
+                add("| " + " | ".join(cells) + " |", table=tables, row=row)
+                if row == 1 and width > 1:
+                    add("| " + " | ".join(["---"]*width) + " |", table=tables, separator=True)
+            if not rows:
+                raise ValueError("Pusta tabela.")
+        else:
+            raise ValueError("Nieobsługiwany element w tekście głównym.")
+    if tables:
+        warnings.append("Pierwszy wiersz przyjęto za nagłówki, pierwszą kolumnę za etykiety. Sprawdź układ tabeli.")
+    text = "\n".join(lines)
+    if not text.strip() and mode not in ("before", "after"):
+        raise ValueError("Nie znaleziono tekstu głównego.")
+    return dict(text=text, source=dict(format="docx", paragraphs=paragraphs, tables=tables, warnings=warnings, lines=places))
+
+
+if __name__ == "__main__":
+    try:
+        mode = sys.argv[2] if len(sys.argv) > 2 else ""
+        if mode not in ("", "--parts", "--revisions") or len(sys.argv) not in (2, 3):
+            raise ValueError("Podaj plik DOCX i opcjonalnie --parts lub --revisions.")
+        result = extract(Path(sys.argv[1]), mode)
+        sys.stdout.buffer.write(json.dumps(result, ensure_ascii=False).encode("utf-8"))
+    except (ValueError, IndexError, KeyError, BadZipFile, ET.ParseError, OSError, RuntimeError) as error:
+        print(str(error) if type(error) is ValueError else "Nie można odczytać struktury DOCX.", file=sys.stderr)
+        sys.exit(1)

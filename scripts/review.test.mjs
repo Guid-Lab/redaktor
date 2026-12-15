@@ -331,3 +331,21 @@ test("niewidoczny znak tagu poza flagą emoji", () => {
   const flag = "🏴\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}";
   assert.deepEqual(hits(flag + " a\u{E0061}b").map(h => [h.id, h.column, h.frag]), [["NIEWIDOCZNY", 10, "U+E0061"]]);
 });
+
+for (const [phrase, expected] of [
+  ["Odniósł porażkę", true], ["odniosłem porażkę", true],
+  ["Odnieśli porażkę", true], ["odniosła\u00a0dotkliwą porażkę", true],
+  ["odegrał duży wpływ", true], ["duży wpływ odegrała", true],
+  ["odgrywają pierwsze skrzypce", true], ["pierwsze skrzypce odgrywał", true],
+  ["poniosła dotkliwą porażkę", false], ["odnieśli zwycięstwo", false],
+  ["wywarła wpływ", false], ["odegrał dużą rolę", false], ["gra pierwsze skrzypce", false],
+  ["„odnieść porażkę”", false], ["`odgrywa pierwsze skrzypce`", false],
+  ["[hasło](odnieść porażkę)", false], ["odniosła. Porażkę", false],
+]) {
+  test("frazeologia: " + phrase, () => {
+    for (const mode of ["redakcja", "korekta", "audyt"]) {
+      const found = lint("🙂 " + phrase, "doc", mode).hits.filter(h => h.id === "FRAZEOLOGIA");
+      assert.deepEqual(found.map(h => [h.cls, h.column, h.frag]), expected ? [["SPRAWDŹ", 3, phrase]] : []);
+    }
+  });
+}

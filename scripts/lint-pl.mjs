@@ -6,10 +6,15 @@
 //         [--genre doc|ui|legal|science] [--mode redakcja|korekta|audyt] [--json]
 // Import: import { lint, GENRES } from "./lint-pl.mjs"; lint(text, genre, mode) zwraca
 // ten sam obiekt co --json.
+import { readGlossary, glossaryHits } from "./glossary.mjs";
+import { morphology, agreement } from "./morphology.mjs";
+import { register } from "./register.mjs";
 import { documentHits } from "./document.mjs";
 import { maskCode, proseLines, protectQuotes, sentencesOf } from "./prose.mjs";
 import { controlHits, unicodeHits, visible } from "./unicode.mjs";
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { realpathSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 // Granice słów: JS \b zna tylko ASCII, więc polskie litery na brzegu psują dopasowanie.
@@ -39,8 +44,18 @@ const brand = "(?:ford|fiat|volkswagen|mercedes|nissan|peugeot)(?:a|em|y|ów|ami
   + "|opel|opl(?:a|em|e|i|u|ami|ach)|(?:toyot|skod|hond|mazd)(?:a|ę|y|ą|ami|ach)";
 const place = "plac(?:u|em)?|park(?:u|iem)?|most(?:u|em)?|alej[aięą]|bulwar(?:u|em)?|pomnik(?:a|iem|u)?|osiedl[eau]";
 
+const play = "odgrywa(?:ć|m|sz|my|cie|ją|ł[aoy]?|li)?";
+const played = "odegra(?:ć|ł[ayo]?|li|m|sz|my|cie|ją)?";
+const lose = "odnie(?:ść|śli(?:śmy|ście)?|sie(?:my|cie|sz)?)|odniósł|odnios(?:ę|ą|ł(?:a|o|y(?:śmy|ście)?|[ae][mś]))";
+const defeat = "(?:(?:dotkliw|kolejn|pierwsz|bolesn|wysok|sromotn)[ąe] +)?porażk[ęi]";
+const influence = "(?:(?:duży|wielki|znaczny|istotny|decydujący|bezpośredni|negatywny|pozytywny) +)?wpływ";
+const phrase = (verb, noun) => `(?:(?:${verb}) +${noun}|${noun} +(?:${verb}))`;
+
 // wzorce leksykalne/typograficzne: [regex, id, klasa]; każde trafienie w linii to osobny kandydat
 const PAT = [
+  [word(phrase(lose, defeat)), "FRAZEOLOGIA", "SPRAWDŹ"],
+  [word(phrase(play, "pierwsze +skrzypce")), "FRAZEOLOGIA", "SPRAWDŹ"],
+  [word(phrase(played + "|" + play, influence)), "FRAZEOLOGIA", "SPRAWDŹ"],
   [word("wziąść|poszłem|włanczać|przekonywujący|za wyjątkiem|w każdym bądź razie|w cudzysłowiu|na dworzu"), "NORMA", "SPRAWDŹ"],
   [word("myślę +że|sądzę +że|uważam +że|wiem +że"), "PRZECINEK-ZE", "SPRAWDŹ"],
   [word(`tą +${L}+ę`), "BIERNIK-TE", "SPRAWDŹ"],
@@ -73,7 +88,7 @@ const KTORY = re(`${B0}któr[a-ząćęłńóśźż]+${B1}`, "giu");
 const modes = ["redakcja", "korekta", "audyt"];
 const preferences = new Set(["EM-DASH", "EN-DASH-jako-mysl", "CUDZYSLOW-ang"]);
 
-export function lint(text, genre = "doc", mode = "redakcja") {
+export function lint(text, genre = "doc", mode = "redakcja", { index = false, morfeusz = false, glossary } = {}) {
   if (!modes.includes(mode)) throw new Error("Nieznany tryb. Dozwolone: " + modes.join(", "));
   const g = Object.hasOwn(GENRES, genre) && GENRES[genre];
   if (!g) throw new Error(`Nieznany gatunek "${genre}". Dozwolone: ${Object.keys(GENRES).join(", ")}`);
@@ -99,6 +114,17 @@ export function lint(text, genre = "doc", mode = "redakcja") {
   const outsideCode = maskCode(original, (i, at, mark) => push(i, at, "NIEDOMKNIETY-KOD", "SPRAWDŹ", mark));
   const lines = proseLines(outsideCode);
   const plainLines = protectQuotes(lines);
+  const terms=glossary ? glossaryHits(protectQuotes(lines,true),glossary) : [];
+  for(const {term,avoid,location} of terms) if(avoid)
+    hits.push({...location,term,id:"ZAPIS-SLOWNIKA",cls:"SPRAWDŹ"});
+  const morph = morfeusz === true ? morphology([text]) : morfeusz || null;
+  if(morph) protectQuotes(lines,true).forEach((line,i)=>agreement(line,morph,(offset,frag)=>push(i,offset,"ZGODA-ORZECZENIA","SPRAWDŹ",frag)));
+  const registry = index || mode === "audyt" ? register(protectQuotes(lines,true),original) : null;
+  if (registry && mode !== "korekta") {
+    for(const {id,first,location} of registry.issues) {
+      hits.push({ ...location, id, cls:"SPRAWDŹ", ...(first && {previousLine:first.line,previousColumn:first.column,previousForm:first.frag}) });
+    }
+  }
   if (mode !== "korekta") {
     documentHits(plainLines, genre, (i, at, id, frag, details) => push(i, at, id, "STYL", frag, details));
   }
@@ -157,6 +183,9 @@ export function lint(text, genre = "doc", mode = "redakcja") {
     genre,
     mode,
     hits,
+    ...(index && {index:registry}),
+    ...(glossary && {glossary:{terms:glossary.size,matches:terms.length}}),
+    ...(morph && {morphology:morph.info}),
     metrics: { sentences: sentences.length, words, ktoryPer100, ktoryThreshold: g.ktoryThreshold, bold, paragraphs },
     byClass,
   };
@@ -166,8 +195,11 @@ export function report(r) {
   const out = [];
   const m = r.metrics;
   out.push("# lint-pl (" + r.genre + ", " + r.mode + "): kandydaci: " + r.hits.length + ", zdania: " + m.sentences + ", słowa: " + m.words);
+  out.push(...sourceNotes(r.source));
+  if(r.morphology) out.push("Morfeusz " + r.morphology.version + " (" + r.morphology.dictionary + ")");
+  if(r.glossary)out.push("Słownik użytkownika. Haseł "+r.glossary.terms+", wystąpień "+r.glossary.matches+".");
   for (const h of r.hits) {
-    const detail = h.previousLine ? " (wcześniej w wierszu " + h.previousLine + (h.previousForm ? ", „" + h.previousForm + "”" : "") + ")" :
+    const detail = h.term ? " (hasło „"+visible(h.term)+"”)" : h.previousLine ? " (wcześniej w wierszu " + h.previousLine + (h.previousForm ? ", „" + visible(h.previousForm) + "”" : "") + ")" :
       h.scripts ? " (" + h.scripts.join(", ") + ", " + h.codePoint + ")" : "";
     out.push(h.line + ":" + h.column + "  [" + h.cls + "] " + h.id + detail + ": „" + visible(h.frag) + "”");
   }
@@ -178,6 +210,21 @@ export function report(r) {
   out.push("klasy: " + JSON.stringify(r.byClass));
   out.push("UWAGA: to kandydaci, nie werdykty. Oceń każdy wg references/ (BŁĄD/WARIANT/STYL/fałszywy alarm).");
   return out.join("\n");
+}
+
+export function readDocument(path, mode = "") {
+  if(!/\.docx$/iu.test(path))return {text:readText(path)};
+  const result=spawnSync(process.env.REDAKTOR_PYTHON||"python3",["-I","-B",fileURLToPath(new URL("./docx-text.py",import.meta.url)),path,mode],{
+    encoding:"utf8",timeout:30000,maxBuffer:40*1024*1024
+  });
+  if(result.error||result.status!==0)throw new Error(result.stderr?.trim()||"Sprawdź plik DOCX i dostępność Pythona 3.");
+  return JSON.parse(result.stdout);
+}
+
+export function sourceNotes(source){
+  if(!source)return [];
+  const scope = source.partCount === undefined ? "Tylko tekst główny." : "Tekst główny i osobno dodatki oraz cele łączy (" + source.partCount + ").";
+  return ["DOCX. " + scope + " Wiersze dotyczą odczytanej treści, nie stron oryginału.",...source.warnings];
 }
 
 export function readText(path) {
@@ -192,21 +239,31 @@ export function readText(path) {
 
 function main(argv) {
   const fail = msg => { console.error(msg); process.exit(1); };
-  let text, genre = "doc", mode = "redakcja", json = false;
+  let text, source, glossaryPath, genre = "doc", mode = "redakcja", json = false, index = false, morfeusz = false;
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === "--help" || arg === "-h") {
       console.log([
         "Użycie: node scripts/lint-pl.mjs (plik | --text TEKST) [opcje]",
+        "  DOCX                            Odczyt tekstu głównego przez Python 3.",
         "  --text=TEKST                    Także dla tekstu zaczynającego się od --.",
         "  --mode redakcja|korekta|audyt    Domyślnie redakcja.",
         "  --genre doc|ui|legal|science    Domyślnie doc.",
+        "  --morfeusz                     Lokalna kontrola zgody orzeczenia przez Python 3 z morfeusz2.",
+        "  --glossary plik.json            Sprawdź słownik terminów użytkownika.",
+        "  --index                         JSON z indeksem nazw, odwołań i ustaleń.",
         "  --json                          Wynik do dalszego przetwarzania.",
         "Korekta pomija styl. Korekta i audyt pomijają preferencje pauz i cudzysłowów.",
         "Program nie zmienia tekstu. Wynik wymaga oceny w kontekście.",
       ].join("\n"));
       return;
     }
+    if (arg === "--glossary") {
+      if(glossaryPath||!argv[i+1]||argv[i+1].startsWith("-"))fail("Podaj jeden plik słownika.");
+      glossaryPath=argv[++i]; continue;
+    }
+    if (arg === "--morfeusz") { morfeusz=true; continue; }
+    if (arg === "--index") { index = json = true; continue; }
     if (arg === "--json") { json = true; continue; }
     if (arg === "--genre" || arg === "--mode" || arg === "--text") {
       const next = argv[i + 1];
@@ -218,16 +275,17 @@ function main(argv) {
     if (arg === "--text") text = argv[++i];
     else if (arg.startsWith("--text=")) text = arg.slice("--text=".length);
     else {
-      try { text = readText(arg); }
+      try { ({text,source} = readDocument(arg)); }
       catch (e) { fail("Nie mogę odczytać " + arg + ". " + e.message); }
     }
     if (!text.trim()) fail("Podaj niepusty tekst.");
   }
   if (text === undefined) fail("Podaj plik albo --text.");
   let r;
-  try { r = lint(text, genre, mode); }
+  try { r = lint(text, genre, mode, {index,morfeusz,glossary:glossaryPath?readGlossary(glossaryPath):undefined}); }
   catch (e) { console.error(e.message); process.exit(1); }
+  if(source) r.source=source;
   console.log(json ? JSON.stringify(r) : report(r));
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main(process.argv.slice(2));
+if (process.argv[1] && existsSync(process.argv[1]) && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) main(process.argv.slice(2));
