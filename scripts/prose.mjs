@@ -95,9 +95,10 @@ export function proseLines(rows) {
 }
 
 // Przy łamaniu cytatu zachowaj granice wierszy. Niedomknięta para nie ukrywa reszty pliku.
-export function protectQuotes(lines) {
+export function protectQuotes(lines, whole = false) {
   return lines.join("\n")
     .replace(/„[^„“”]*[”“]|“[^“”]*”|«[^«»]*»|»[^«»]*«|(?<![\p{L}\p{M}\p{N}\\])"(?=\S)[^"\n]*"|(?<=\p{N})"/gu, s => {
+      if (whole) return s.length === 1 ? s : mask(s);
       if (s.length === 1) return mask(s); // Oznaczenie cali.
       // Pozostaw widoczne tylko niedomknięte „ i nie myl końca niemieckiego cytatu z początkiem angielskiego.
       const first = s[0] === "„" ? mask("„") : s[0];

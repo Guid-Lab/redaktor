@@ -16,7 +16,7 @@ mkdir -p "$STAGE/$NAME" "$OUT"
 cp "$ROOT/SKILL.md" "$ROOT/LICENSE" "$ROOT/NOTICE.md" "$ROOT/README.md" "$ROOT/CHANGELOG.md" "$STAGE/$NAME/"
 cp -r "$ROOT/references" "$STAGE/$NAME/references"
 mkdir -p "$STAGE/$NAME/scripts"
-cp "$ROOT/scripts/lint-pl.mjs" "$ROOT/scripts/prose.mjs" "$ROOT/scripts/unicode.mjs" "$STAGE/$NAME/scripts/"
+cp "$ROOT/scripts/audit-pl.mjs" "$ROOT/scripts/document.mjs" "$ROOT/scripts/lint-pl.mjs" "$ROOT/scripts/prose.mjs" "$ROOT/scripts/unicode.mjs" "$STAGE/$NAME/scripts/"
 BASE="$OUT/$NAME-$VERSION"
 rm -f "$BASE.skill" "$BASE.zip"
 (cd "$STAGE" && zip -qr -X "$BASE.zip" "$NAME")

@@ -4,7 +4,7 @@ description: >-
   Proofreads and copy-edits Polish text to be correct, clear, and free of
   AI-sounding phrasing and calques, using a layered standard (correctness,
   plain language, anti-AI, register) with a BŁĄD/WARIANT/STYL verdict system and
-  a meaning-preservation audit. Use when the user asks to proofread, copy-edit,
+  a meaning-preservation audit. Compare original and edited Polish documents for changed terms or numbers. Use when the user asks to proofread, copy-edit,
   correct, review or de-AI Polish writing (korekta, redakcja, sprawdź tekst,
   popraw po polsku, czy to brzmi naturalnie, wykryj kalki, odAI-uj, audyt
   językowy, proofread PL), or when delivered Polish prose needs a language pass.
@@ -17,7 +17,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
   language: pl
 ---
 
@@ -113,6 +113,14 @@ Redaktor języka polskiego: poprawność + jasność + naturalność (bez brzmie
    nazwę własną; zbuduj tabelę Oryginał | Po | ✅ identyczne / ⚠️ ryzyko / ❌ zmiana
    sensu; napraw wszystkie ❌, przejrzyj ⚠️. **Wierność > czystość**: jeśli ⚠️ nie da
    się usunąć bez wprowadzenia manieryzmu, zostaw brzmienie oryginału.
+   Jeśli masz obie wersje jako pliki, uruchom również
+   `node scripts/audit-pl.mjs oryginal.md wynik.md` na samym tekście, bez sekcji
+   „Zmiany”. Przy porównywaniu wersji podaj fragmenty i lokalizacje różnic,
+   w tym pominięcia i dopiski. Oceń ryzyko w zdaniu. Gdy nie masz plików lub Node,
+   porównaj teksty samodzielnie. Brak sygnałów nie dowodzi zachowania sensu.
+   Szczegóły i przykłady zawiera [references/audyt.md](references/audyt.md).
+   W redakcji i audycie sprawdź też spójność terminów i powtórzenia między
+   akapitami. Zachowuj uzasadnione powtórzenia, zwłaszcza w umowach i instrukcjach.
 6. Test „przeczytaj na głos": czy ktoś by tak naturalnie powiedział?
 7. Kończ dopiero, gdy wszystkie kategorie spełnione. Pojedyncze przebiegi gubią
    część manier; przy audycie zrób drugi przebieg.

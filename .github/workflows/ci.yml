@@ -25,3 +25,7 @@ jobs:
           unzip -q *.skill
           node ../scripts/validate-skill.mjs redaktor
           node redaktor/scripts/lint-pl.mjs --text 'prаca' --json | grep -q MIESZANE-PISMA
+          printf '%s\n' 'Firma może wysłać do 10 kopii.' > przed.md
+          printf '%s\n' 'Firma wyśle 10 kopii.' > po.md
+          node redaktor/scripts/audit-pl.mjs przed.md po.md --json > wynik.json
+          node -e "require('node:assert/strict').deepEqual(require('./wynik.json').changes.map(c => c.id), ['MODALNOSC', 'GRANICA'])"

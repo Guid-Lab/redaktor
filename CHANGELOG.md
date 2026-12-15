@@ -2,7 +2,16 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
-## [1.1.0] - w przygotowaniu
+## [1.2.0] - w przygotowaniu
+
+### Added
+- Porównanie oryginału z redakcją w `audit-pl.mjs`, raport tekstowy i JSON, opcja `--strict`.
+- Kontrola wybranych zmian liczb, dat, jednostek, przepisów, warunków, negacji i zobowiązań.
+- Porównanie chronionych cytatów, kodu i adresów oraz wskazanie położenia zmian.
+- Sygnały niespójnego zapisu, podwojeń i powtórzeń w sąsiednich akapitach.
+- Zestaw scenariuszy porównawczych oraz testy działania skryptów po rozpakowaniu.
+
+## [1.1.0] - zmiany włączone do 1.2.0
 
 ### Added
 - Wybrane nazwy mieszkańców, marek i obiektów, pisownia „czy by” oraz brak przecinka przed „który”.

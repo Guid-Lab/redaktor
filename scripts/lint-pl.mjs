@@ -6,6 +6,7 @@
 //         [--genre doc|ui|legal|science] [--mode redakcja|korekta|audyt] [--json]
 // Import: import { lint, GENRES } from "./lint-pl.mjs"; lint(text, genre, mode) zwraca
 // ten sam obiekt co --json.
+import { documentHits } from "./document.mjs";
 import { maskCode, proseLines, protectQuotes, sentencesOf } from "./prose.mjs";
 import { controlHits, unicodeHits, visible } from "./unicode.mjs";
 import { readFileSync } from "node:fs";
@@ -97,7 +98,11 @@ export function lint(text, genre = "doc", mode = "redakcja") {
   }
   const outsideCode = maskCode(original, (i, at, mark) => push(i, at, "NIEDOMKNIETY-KOD", "SPRAWDŹ", mark));
   const lines = proseLines(outsideCode);
-  protectQuotes(lines).forEach((plain, i) => {
+  const plainLines = protectQuotes(lines);
+  if (mode !== "korekta") {
+    documentHits(plainLines, genre, (i, at, id, frag, details) => push(i, at, id, "STYL", frag, details));
+  }
+  plainLines.forEach((plain, i) => {
     const emit = (at, id, frag, details) => push(i, at, id, "SPRAWDŹ", frag, details);
     controlHits(outsideCode[i], emit, i === 0);
     unicodeHits(plain, emit, genre);
@@ -162,7 +167,8 @@ export function report(r) {
   const m = r.metrics;
   out.push("# lint-pl (" + r.genre + ", " + r.mode + "): kandydaci: " + r.hits.length + ", zdania: " + m.sentences + ", słowa: " + m.words);
   for (const h of r.hits) {
-    const detail = h.scripts ? " (" + h.scripts.join(", ") + ", " + h.codePoint + ")" : "";
+    const detail = h.previousLine ? " (wcześniej w wierszu " + h.previousLine + (h.previousForm ? ", „" + h.previousForm + "”" : "") + ")" :
+      h.scripts ? " (" + h.scripts.join(", ") + ", " + h.codePoint + ")" : "";
     out.push(h.line + ":" + h.column + "  [" + h.cls + "] " + h.id + detail + ": „" + visible(h.frag) + "”");
   }
   out.push("---");
@@ -174,7 +180,7 @@ export function report(r) {
   return out.join("\n");
 }
 
-function readText(path) {
+export function readText(path) {
   const data = readFileSync(path);
   const bom = data.length >= 2 ? data.readUInt16BE() : 0;
   if (bom === 0xFFFE || bom === 0xFEFF) {

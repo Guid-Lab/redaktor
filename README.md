@@ -134,12 +134,54 @@ rozpoznaje w przybliżeniu.
 
 Uruchomiony na własnych plikach `references/` linter zgłasza setki trafień. To nie błąd: te pliki są listami złych zwrotów.
 
+### Porównanie dwóch wersji
+
+Przygotuj dwa pliki tekstowe z samą treścią dokumentu. Porównanie działa lokalnie,
+bez zależności zewnętrznych. Kolejność plików ma znaczenie.
+
+```bash
+node scripts/audit-pl.mjs oryginal.md wynik.md
+node scripts/audit-pl.mjs oryginal.md wynik.md --json --strict
+```
+
+Przykład z oferty
+
+| Wersja | Zdanie |
+|---|---|
+| Przed | Wykonawca może dostarczyć do 150 urządzeń w ciągu 30 dni. |
+| Po | Wykonawca dostarczy 150 urządzeń w ciągu 30 dni. |
+
+Raport wskaże brak „może” (`MODALNOSC`) i „do” (`GRANICA`). Sprawdź, czy
+autor chciał obiecać dostawę dokładnie 150 urządzeń. Termin pozostał ten sam.
+
+Program porównuje także kwoty, procenty, daty, jednostki, numery przepisów,
+cytaty, adresy i kod. Pomija wybrane różnice zapisu, np. „1 200,50 zł”
+i „1200,5 PLN”. W JSON tablica `changes` zawiera identyfikator reguły `id`
+oraz pola `before` i `after` z numerem wiersza, kolumny i fragmentem.
+Wartość `null` oznacza brak elementu po danej stronie. `checked` zlicza rozpoznane
+elementy. Kod wyjścia 1 oznacza problem z wejściem. Poprawne wykonanie zwraca 0,
+a przy `--strict` i wykrytych różnicach 2.
+
+**Ograniczenia.** To kontrola wybranych słów i danych. Zmiana „Anna płaci Janowi”
+na „Jan płaci Annie” może pozostać niezauważona. Przestawienie akapitów może
+wywołać ostrzeżenie mimo zachowania faktów. Zobacz [zasady audytu](references/audyt.md).
+
+### Spójność jednego dokumentu
+
+Uruchom `node scripts/lint-pl.mjs tekst.md --mode audyt`. Tryby `audyt`
+i `redakcja` wskazują różne zapisy tego samego terminu, np. „e-mail”, „email”
+i „mail”, podwojone słowa oraz powtórzenia w sąsiednich akapitach. Kandydaci
+mają klasę `STYL`. Skan pomija cytaty, adresy i kod. W gatunkach `science`
+i `legal` pomija porównywanie sąsiednich akapitów. Tryb `korekta` zachowuje
+dotychczasowe działanie.
+
 ## Struktura
 
 ```
 redaktor/
 ├── SKILL.md                 instrukcje główne (ładowane po włączeniu skilla)
 ├── references/              baza reguł, czytana na żądanie per kategoria
+│   ├── audyt.md             porównanie dokumentów i spójność
 │   ├── norma.md             twarde błędy, fleksja, rekcja, ortografia 2026
 │   ├── interpunkcja.md      przecinek, spójniki, wtrącenia, mity
 │   ├── wielkie-litery.md    wielka i mała litera, blok „Zmiany 2026”
@@ -149,6 +191,8 @@ redaktor/
 │   ├── rejestr.md           tabela KEEP/CUT per gatunek, wyjątek prawniczy
 │   └── zrodla.md            baza uźródłowiona z wagami i listą „nie poprawiać”
 ├── scripts/
+│   ├── audit-pl.mjs         porównanie tekstu przed i po redakcji
+│   ├── document.mjs         spójność i powtórzenia
 │   ├── lint-pl.mjs          pre-skan, zero zależności
 │   ├── prose.mjs            Markdown, cytaty i zdania
 │   ├── unicode.mjs          pisma i znaki Unicode
@@ -178,7 +222,10 @@ node scripts/validate-skill.mjs
 
 W `evals/evals.json` jest siedem przypadków testowych w schemacie [skill-creatora](https://github.com/anthropics/skills) (mail z błędami normy, audyt tekstu AI, tryb prawniczy, pisanie z zarysu, fałszywe alarmy, Unicode i norma, ortografia i cytaty). Pliki wejściowe leżą w `evals/files/`. W `evals/trigger-eval.json` jest 20 zapytań do sprawdzenia, kiedy skill powinien się włączać, a kiedy nie.
 
-Automatyczne testy sprawdzają linter i kompletność danych. Ocenę odpowiedzi modelu oraz aktywacji skilla wykonuje się osobno.
+W `evals/audit.json` są dodatkowe scenariusze automatyczne. W `compare` każdy
+wiersz zawiera oryginał, wynik i oczekiwane identyfikatory różnic. W `style`
+zawiera tekst, gatunek i oczekiwane uwagi o spójności lub powtórzeniach.
+Testy sprawdzają linter, porównanie, oba interfejsy wiersza poleceń i kompletność danych. Ocenę odpowiedzi modelu oraz aktywacji skilla wykonuje się osobno.
 
 ## Źródła i licencja
 
