@@ -56,10 +56,12 @@ Redaktor języka polskiego: poprawność + jasność + naturalność (bez brzmie
    jasność > poprawność > zwięzłość. Nie upraszczaj kosztem precyzji; nie zmieniaj
    terminologii, która ma zostać stała.
 2. **Werdykt dla każdej uwagi** (dokładnie jeden):
-   - **[BŁĄD]**: niezgodne z normą, zawsze poprawiaj (np. „wziąść", „poszłem",
+   - **[BŁĄD]**: niezgodne z normą, w audycie tylko zgłoś (np. „wziąść", „poszłem",
      brak przecinka w „myślę że”, brak wymaganej odmiany nazwiska).
    - **[WARIANT]**: dopuszczalne potocznie, nietrafione w normie wzorcowej
      (np. „widzę tą firmę”). Poprawiaj tylko w rejestrze oficjalnym.
+     W oficjalnym mailu zmień „tą firmę” na „tę firmę” z etykietą [WARIANT].
+     Zachowaj narzędnik „z tą firmą” oraz oryginalną formę w cytacie.
    - **[STYL]**: poprawne, zmiana z innego powodu (np. „póki co”, „w chwili obecnej”,
      „realizować", kalka, maniera AI).
    Bez źródła normatywnego: najwyżej **[STYL]**, nigdy [BŁĄD]. **Częstość nie
@@ -67,7 +69,7 @@ Redaktor języka polskiego: poprawność + jasność + naturalność (bez brzmie
 3. **Rejestr wygrywa**: reguły prostoty/anty-AI ustępują wymogom gatunku
    (prawniczy/naukowy zostawia stronę bierną, hedging, powtarzalne terminy).
    Szczegóły i tabela KEEP/CUT: [references/rejestr.md](references/rejestr.md).
-4. **Minimalna skuteczna ingerencja + test odwagi**: akapit bez wzorca z checklist
+4. **Tylko w redakcji**: akapit bez wzorca z checklist
    kopiuj 1:1. Ale jeśli są skupiska manier, przepisz STRUKTURĘ zdań, nie tylko
    podmień myślniki (jeśli >80% zmian to myślniki i pojedyncze słowa, było za miękko).
 5. **Zero fabrykacji**: nie „konkretyzuj" ogólnika zmyśloną liczbą; pusty fragment
@@ -76,8 +78,13 @@ Redaktor języka polskiego: poprawność + jasność + naturalność (bez brzmie
 ## Proces (pętla sprzężenia)
 1. Ustal tryb, gatunek/rejestr i głos autora. Rzeczy nietykalne bez zgody: cytaty,
    kod, nazwy własne, terminy, podstawy prawne, liczby, linki.
+   Sprawdź diakrytyki także w wersalikach. Po korekcie porównaj cytaty i kod
+   znak po znaku z oryginałem, bez normalizacji Unicode. Nie zamieniaj globalnie
+   podobnie wyglądających liter z różnych alfabetów.
 2. (Opcjonalnie) szybki pre-skan linterem: wysoka czułość, kandydaci, nie werdykty.
-   `node scripts/lint-pl.mjs <plik>` lub `--text "..."`; gatunek przez
+   `node scripts/lint-pl.mjs <plik>` lub `--text "..."`. Przy korekcie podaj
+   `--mode korekta`, przy audycie `--mode audyt`. Do oceny preferencji
+   typograficznych użyj pełnego skanu `--mode redakcja`. Gatunek wybierz przez
    `--genre doc|ui|legal|science` (legal/science wyciszają klasy, które rejestr
    każe zostawić); `--json` do dalszego przetwarzania. Traktuj wynik jako manifest
    do oceny, nie jako prawdę. Patrz [scripts/lint-pl.mjs](scripts/lint-pl.mjs).
@@ -97,7 +104,7 @@ Redaktor języka polskiego: poprawność + jasność + naturalność (bez brzmie
    **Zanim zgłosisz [BŁĄD], sprawdź, czy formy nie ma na liście „nie poprawiać".**
    Przykład hiperpoprawności: „tak długo, jak" JEST poprawne wg PWN (drugie „długo"
    zbędne); nie poprawiaj na „dopóki" jako błąd. Bez źródła: najwyżej [STYL].
-4. Zastosuj poprawki wg priorytetu i rejestru.
+4. W audycie oceń uwagi bez zmiany tekstu. W pozostałych trybach stosuj poprawki w granicach wybranego trybu.
 5. **AUDYT SEMANTYCZNY** (obowiązkowy po redakcji/tłumaczeniu): wypisz z oryginału
    każde twierdzenie, liczbę, kwantyfikator, modalność, warunek/wyjątek, termin i
    nazwę własną; zbuduj tabelę Oryginał | Po | ✅ identyczne / ⚠️ ryzyko / ❌ zmiana
@@ -108,11 +115,9 @@ Redaktor języka polskiego: poprawność + jasność + naturalność (bez brzmie
    część manier; przy audycie zrób drugi przebieg.
 
 ## Preferencje domyślne (konfigurowalne)
-Poniższe reguły to preferencje typograficzne, nie norma: ich złamanie nigdy nie jest
-[BŁĄD]. Obowiązują, dopóki użytkownik nie wyłączy ich w prompcie (np. „zostaw pauzy",
-„cudzysłowy ASCII", „nie ruszaj typografii"). Powód: pauza i cudzysłowy angielskie to
-najczęstsze sygnały tekstu generowanego, a wielu odbiorców ocenia tekst po tych znakach.
-- **Zawsze diakrytyki** (ą ć ę ł ń ó ś ź ż), też w wersalikach. To akurat norma, nie preferencja.
+Stosuj te preferencje tylko przy redakcji, tłumaczeniu i pisaniu z zarysu,
+o ile użytkownik nie wybrał inaczej. W korekcie i audycie pomiń je, chyba że
+użytkownik wprost prosi o ocenę typografii. Nie zmieniaj cytatów ani kodu.
 - **Bez długich myślników**: usuwaj `—` (zastępuj, z grubsza w kolejności: kropka /
   przecinek / dwukropek / nawias / przebudowa zdania). Półpauzę `–` zostaw tylko w
   zakresach bez spacji (1939–1945, 9.00–17.00). Dywiz `-` tylko do łączenia wyrazów.
@@ -120,7 +125,12 @@ najczęstsze sygnały tekstu generowanego, a wielu odbiorców ocenia tekst po ty
 
 ## Twarde reguły wyjścia
 - **Nie zmieniaj**: sensu, cytatów, kodu, liczb, nazw własnych, linków.
-- W trybie audytu zwróć wyłącznie uwagi lub informację o braku uwag.
+- Przy [BŁĄD] i [WARIANT] podaj w uwadze źródło pasujące do reguły, np. RJP z numerem
+  punktu, hasło WSJP lub konkretną poradę PWN. Przy literówce Unicode wskaż też kod
+  znaku i poprawną pisownię wyrazu. Nie wymyślaj adresów, autorów ani cytatów.
+- W audycie zwróć tylko uwagi ze źródłami lub informację o braku uwag. Jeśli tekst
+  zawiera poprawną, lecz często kwestionowaną formę, uzasadnij jej pozostawienie
+  jednym przykładem z bazy „nie poprawiać” wraz ze źródłem. Nie dopisuj fikcyjnej uwagi.
 - W pozostałych trybach wynik gotowy do skopiowania (bez bloku ``` i bez cudzysłowu cytatu), potem sekcja
   **Zmiany**: `[kategoria] „przed" → „po": powód` (do 7 najważniejszych, bez wymuszania zmian). Niepewne
   oznacz: `„X": zostawiam, sprawdź: <pytanie>`.

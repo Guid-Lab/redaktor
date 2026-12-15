@@ -159,3 +159,61 @@ test("nie wymusza zmiany rejestru, zachowuje przykłady w cytatach", () => {
   const found = hits("Za wyjątkiem jednego był to przekonywujący argument.");
   assert.deepEqual(found.map(h => h.frag), ["Za wyjątkiem", "przekonywujący"]);
 });
+
+test("korekta maila zachowuje pauzy i znajduje trzy miejsca do sprawdzenia", () => {
+  const mail = fixture("evals/files/mail-korekta.md");
+  const r = lint(mail, "doc", "korekta");
+  assert.deepEqual(r.hits.map(h => [h.id, h.frag]), [
+    ["NORMA", "wziąść"], ["PRZECINEK-ZE", "Myślę że"], ["BIERNIK-TE", "tą firmę"],
+  ]);
+  assert.deepEqual(r.byClass, { "SPRAWDŹ": 3 });
+  assert.equal(lint(mail).hits.filter(h => h.id === "EM-DASH").length, 2);
+  assert.deepEqual(ids("Myślę, że warto zaprosić tę firmę. Idę z tą firmą."), []);
+  assert.deepEqual(ids("Wiem\u00A0że to błąd. „Tą firmę” i \`myślę że\`."), ["PRZECINEK-ZE"]);
+});
+
+test("audyt zachowuje styl, korekta go pomija, gatunek działa niezależnie", () => {
+  const input = '# Bardzo Ważne\nWarto zauważyć — “test” – prаca. ' + 'tekst '.repeat(28);
+  const proof = lint(input, "ui", "korekta");
+  const audit = lint(input, "ui", "audyt");
+  assert.deepEqual(proof.hits.map(h => h.id), ["MIESZANE-PISMA"]);
+  assert.deepEqual(proof.metrics, audit.metrics);
+  assert.equal(audit.byClass.TYPO, undefined);
+  assert.ok(audit.hits.some(h => h.id === "OTWARCIE/ZAMKNIECIE-AI"));
+  assert.ok(!lint(input, "legal", "audyt").hits.some(h => h.id === "OTWARCIE/ZAMKNIECIE-AI"));
+  assert.deepEqual(lint(fixture("evals/files/falszywe-alarmy.md"), "doc", "audyt").hits, []);
+  assert.throws(() => lint(input, "doc", "literówka"), /Nieznany tryb/);
+});
+
+test("kandydat do korekty jest poza kodem i cytatem także na poziomie Unicode", () => {
+  const input = fixture("evals/files/znaki-i-norma.md");
+  const [hit, ...rest] = lint(input, "doc", "korekta").hits;
+  assert.equal(rest.length, 0);
+  const lines = input.split("\n");
+  const row = [...lines[hit.line - 1]];
+  assert.equal(row[hit.column - 1].codePointAt(0), 0x430);
+  row[hit.column - 1] = "a";
+  lines[hit.line - 1] = row.join("");
+  const output = lines.join("\n");
+  assert.equal(output, input.replace("Moja pr\u0430ca", "Moja praca"));
+  assert.equal(output.match(/\u0430/gu).length, 2);
+  assert.ok(output.includes("„pr\u0430ca”") && output.includes("\x60pr\u0430ca\x60"));
+});
+
+test("CLI pokazuje pomoc i obsługuje tryb w JSON", () => {
+  const cli = fileURLToPath(new URL("./lint-pl.mjs", import.meta.url));
+  const run = (...args) => spawnSync(process.execPath, [cli, ...args], { encoding: "utf8" });
+  for (const option of ["--help", "-h"]) {
+    const help = run(option);
+    assert.equal(help.status, 0);
+    assert.match(help.stdout, /--mode.*korekta/);
+  }
+  for (const args of [["--mode"], ["--mode", "--json"], ["--mode", "zły", "--text", "x"]])
+    assert.equal(run(...args).status, 1);
+  const result = run("--genre", "ui", "--mode", "korekta", "--text", "Myślę że — warto.", "--json");
+  assert.equal(result.status, 0);
+  const r = JSON.parse(result.stdout);
+  assert.equal(r.mode, "korekta");
+  assert.equal(r.genre, "ui");
+  assert.deepEqual(r.hits.map(h => h.id), ["PRZECINEK-ZE"]);
+});

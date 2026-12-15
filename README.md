@@ -58,10 +58,22 @@ Szybki pre-skan tekstu. Zwraca **kandydatów do oceny, nie werdykty**. Ostateczn
 node scripts/lint-pl.mjs plik.md
 node scripts/lint-pl.mjs --text "Warto zauważyć, że posiadamy dedykowany zespół."
 node scripts/lint-pl.mjs plik.md --genre ui
+node scripts/lint-pl.mjs plik.md --mode korekta
+node scripts/lint-pl.mjs plik.md --mode audyt --json
+node scripts/lint-pl.mjs --help
 node scripts/lint-pl.mjs plik.md --json
 ```
 
 Gatunki (`--genre`): `doc` (domyślny), `ui` (krótsze zdania), `legal` i `science` (wyłączają klasy stylistyczne, które w tych rejestrach są normą). `--json` daje wynik do dalszego przetwarzania.
+
+Tryb skanowania (`--mode`) jest niezależny od gatunku tekstu.
+
+- `redakcja` uruchamia pełny skan. To ustawienie domyślne.
+- `korekta` pomija uwagi stylistyczne oraz preferencje dotyczące pauz i cudzysłowów.
+- `audyt` zachowuje uwagi o stylu, ale pomija te same preferencje typograficzne.
+
+Wszystkie tryby sygnalizują podejrzane znaki Unicode. Pole `mode` w JSON podaje
+wybrany tryb. Przy imporcie skryptu użyj np. `lint(tekst, "doc", "korekta")`.
 
 ### Jak czytać raport
 
@@ -85,7 +97,9 @@ node scripts/lint-pl.mjs --text 'Moja prаca. Nazwa „東京”.'
   znaki pełnoszerokie, uszkodzenia kodowania i litery złożone z kilku znaków.
   Nie usuwaj ich automatycznie. Łączniki bywają potrzebne w emoji i obcych pismach.
 - **NORMA** wskazuje wybrane formy z bazy, np. „wziąść”. Reguły są wybiórcze.
-  Brak trafień nie potwierdza poprawności tekstu.
+  **PRZECINEK-ZE** wskazuje wybrane połączenia typu „myślę że”, a **BIERNIK-TE**
+  zwraca uwagę na „tą” przed wyrazem kończącym się na „ę”. Sprawdź przypadek
+  i rejestr w zdaniu. Brak trafień nie potwierdza poprawności tekstu.
 
 Pozycje w formacie `wiersz:kolumna` liczymy od 1 w punktach kodowych Unicode.
 W JSON pole `column` uzupełnia `line`. Przy wykryciu innego pisma dostępne są też

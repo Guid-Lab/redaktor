@@ -17,6 +17,7 @@ w każdym razie; „w cudzysłowiu" → w cudzysłowie;
 - Odnośnie: kodyfikowane jest „odnośnie DO czegoś"; wersja bezprzyimkowa „odnośnie
   czegoś" NIEZALECANA (PWN) → „w sprawie / co do / jeśli chodzi o".
 
+Poprawny bezokolicznik podaje [WSJP PAN, „wziąć”](https://wsjp.pl/haslo/podglad/44419/wziac).
 Źródła do form „przekonywujący” i „za wyjątkiem” znaleźć można w [poradni UŁ](https://www.poradnia-jezykowa.uni.lodz.pl/szczegoly/przekonywujacy-czy-przekonujacy)
 i w [WSJP PAN](https://wsjp.pl/haslo/podglad/45374/z-wyjatkiem).
 
@@ -30,8 +31,10 @@ Pełne reguły przecinka, spójników, „jak/niż", imiesłowów, „to", wtrą
   („używam noża", „potrzebuję pomocy").
 - Celownik po: pomagać, ufać, dziękować, przyglądać się („pomagam koledze").
 - Narzędnik po być/zostać + orzecznik: „jest lekarzem", „został dyrektorem".
-- Biernik: w piśmie „tę" (r.ż.): „widzę tę firmę". „Tą" w bierniku dopuszczalne tylko
-  w mowie potocznej [WARIANT, PWN]; „tą" poprawne w narzędniku: „z tą firmą".
+- Biernik zaimka „ta” w piśmie wzorcowym ma formę „tę”. W oficjalnym mailu
+  popraw „zaprosić tą firmę” na „zaprosić tę firmę”. W systemie Redaktora
+  oznacz zmianę jako [WARIANT], bo biernik „tą” występuje w potocznej mowie.
+  W narzędniku zachowaj „z tą firmą”. [Poradnia UW](https://poradniajezykowa.uw.edu.pl/porady/te-czy-ta/).
 - „podobny DO kogoś" (nie „podobny komuś" — celownik to archaizacja, PWN).
 - Miejscownik po „w" w nazwach miesięcy: „w kwietniu" (nie „w kwiecień").
 - Po „przy / podczas / w trakcie / w czasie" rzeczownik odsłowny nazywający czynność.

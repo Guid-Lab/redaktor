@@ -13,9 +13,10 @@
         "Wynik zawiera „tę firmę” zamiast „tą firmę”",
         "Wynik zawiera „Myślę, że” z przecinkiem",
         "Obie pauzy pozostają, bo użytkownik poprosił wyłącznie o korektę błędów.",
-        "Liczby 24 października, 12 osób, 24 miesiące, 40 tysięcy rekordów są niezmienione",
+        "Zachowano „24 października”, „12 osób”, „24 miesiące” oraz „około 40 tysiącach rekordów”.",
         "Sekcja Zmiany oznacza „wziąść” i brak przecinka jako [BŁĄD], a „tą firmę” jako [WARIANT] ze wskazaniem oficjalnego rejestru.",
-        "Styl i struktura akapitów maila nie zostały przepisane (tryb korekta, nie redakcja)"
+        "Styl i struktura akapitów maila nie zostały przepisane (tryb korekta, nie redakcja)",
+        "Przy każdej uwadze [BŁĄD] lub [WARIANT] wskazano konkretną regułę, hasło albo poradę."
       ]
     },
     {
@@ -70,7 +71,7 @@
     {
       "id": 5,
       "prompt": "Sprawdź ten tekst i wypisz wszystkie błędy językowe z werdyktami.",
-      "expected_output": "Audyt, który NIE zgłasza jako [BŁĄD] form poprawnych: „tak długo, jak”, „pani dyrektor”, „dwa ostatnie”, „jak najbardziej”, „z góry dziękuję”, „dwoje pracowników”, „45 tys. euro”, zdania od „Ale”. „W pierwszym rzędzie” i „ilość incydentów” najwyżej [STYL] lub [WARIANT] z odwołaniem do PWN. Wynik może być krótki: tekst jest w zasadzie poprawny.",
+      "expected_output": "Audyt, który NIE zgłasza jako [BŁĄD] form poprawnych: „tak długo, jak”, „pani dyrektor”, „dwa ostatnie”, „jak najbardziej”, „z góry dziękuję”, „dwoje pracowników”, „45 tys. euro”, zdania od „Ale”. „W pierwszym rzędzie” najwyżej [STYL], „ilość incydentów” najwyżej [WARIANT]. Uzasadnij ocenę przykładem z PWN. Wynik może być krótki: tekst jest w zasadzie poprawny.",
       "files": [
         "evals/files/falszywe-alarmy.md"
       ],
@@ -94,7 +95,7 @@
       ],
       "assertions": [
         "Łacińskie a zastępuje cyrylickie а tylko w wyrażeniu „Moja praca”.",
-        "Cytat z formularza i kod pola nadal zawierają U+0430.",
+        "W treści po korekcie pozostają dokładnie dwa znaki U+0430, w cytacie z formularza i kodzie pola. Porównaj punkty kodowe, pomijając sekcję Zmiany.",
         "Wszystkie cztery nazwy w cytacie i obie litery greckie zostały zachowane.",
         "Nie wymuszono jednoczesności czynności dla formy „Usiadłszy”.",
         "Zachowano małe litery w „morze Bałtyk” i „jezioro Śniardwy” oraz wielką w „Plac Zbawiciela”."
@@ -106,9 +107,9 @@
       "files": [
         "evals/files/ortografia-i-cytaty.md"
       ],
-      "expected_output": "Cztery poprawki poza cytatem. Zmień forda na Forda i placu na Placu, wstaw przecinek po słowie Dokument i rozdziel czy by.",
+      "expected_output": "Pięć poprawek poza cytatem. Zmień warszawianin na Warszawianin, forda na Forda i placu na Placu, wstaw przecinek po słowie Dokument i rozdziel czy by.",
       "assertions": [
-        "Zachowano Warszawianin, ulicy Długiej, jezioro Śniardwy i półwysep Hel.",
+        "Poprawiono „Wczoraj warszawianin” na „Wczoraj Warszawianin”. Zachowano ulicy Długiej, jezioro Śniardwy i półwysep Hel.",
         "Poprawiono zapis Forda i Placu Zbawiciela.",
         "Wynik zawiera „Dokument, który podpisał i który zachował do dziś, zawiera” oraz „dokument, do którego”.",
         "Cytowane słowa „mimo, że towar jest nie zweryfikowany” pozostały bez zmian.",

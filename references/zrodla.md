@@ -19,7 +19,8 @@ nadużywane", a słowa-wytrychy „powodują znaczne zubożenie zasobu słownict
   „panować nad" to tylko sugestia. https://sjp.pwn.pl/szukaj/kontrolować.html
 - **„dwa ostatnie" i „ostatnie dwa"** — oba poprawne (różny akcent).
   https://sjp.pwn.pl/poradnia/haslo/ostatnich-kilka-tygodni...;16683.html
-- **„jak najbardziej"** jako potwierdzenie — poprawne. https://sjp.pwn.pl/szukaj/jak%20najbardziej.html
+- **„Jak najbardziej”** może wyrażać potwierdzenie lub wzmacniać wypowiedź,
+  np. „Jak najbardziej zgadzam się z uwagą”. [WSJP PAN](https://wsjp.pl/haslo/podglad/2767/jak-najbardziej/4984575/w-najwiekszym-stopniu).
 - **„z góry dziękuję"** — poprawna, konwencjonalna formuła grzecznościowa.
 - **„mieć miejsce"** — nie błąd, co najwyżej nadużycie (kalka z franc., nie ang.).
 - **„tę" w bierniku** poprawne (nie „tą"); nie „poprawiaj" na „tą". te-czy-ta;1598.
@@ -101,6 +102,9 @@ money.pl/.../korpomowa; zielonalinia.gov.pl. Zapis spolszczony (dedlajn, fidbek)
 - Zakresy liczb/lat: BEZ spacji. Zasady pisowni preferują półpauzę (1914–1918); Poradnia (A. Wolański) dopuszcza w zakresach liczb i dat ALBO dywiz, ALBO półpauzę, zawsze bez spacji (24-30.09 lub 24–30.09). Błąd to spacje. https://sjp.pwn.pl/poradnia/haslo/dywiz-czy-polpauza;10411.html , https://sjp.pwn.pl/poradnia/haslo/Zakres-liczbowy;23152.html
 - Relacje/przeciwstawienia: półpauza (mecz Polska–Anglia, relacja państwo–kościół); przymiotnik złożony: dywiz (polsko-litewski). https://sjp.pwn.pl/poradnia/haslo/Uzycie-polpauzy;18340.html
 - Nie łącz „od…do…" z kreską: „od 1939 do 1945" ALBO „1939–1945", nie „od 1939–1945". https://sjp.pwn.pl/poradnia/haslo/Konstrukcje-od-do...;16946.html
+- W redakcji maila preferuj formułę pożegnalną bez przecinka przed podpisem
+  w osobnym wierszu. W samej korekcie nie zmieniaj tej konwencji edytorskiej.
+  [Poradnia UW](https://poradniajezykowa.uw.edu.pl/porady/przecinek-po-pozdrawiam/).
 - Dialog: jeden znak (myślnik/pauza) konsekwentnie. https://sjp.pwn.pl/poradnia/haslo/Pauza-dialogowa-a-myslnik;18816.html
 - W prozie preferuj parę „…”. Zamiana prostych lub angielskich cudzysłowów to w Redaktorze [STYL]. Zachowaj znaki w cytatach i kodzie. https://sjp.pwn.pl/zasady/98-cudzysow;629866.html
 - Drugi stopień: »…« (lub «…»). Tamże.

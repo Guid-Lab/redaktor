@@ -5,6 +5,7 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjon
 ## [1.1.0] - w przygotowaniu
 
 ### Added
+- Tryby lintera `korekta`, `audyt` i `redakcja`, pomoc `--help` oraz sygnały biernika i brakującego przecinka przed „że”.
 - Rozpoznawanie pism Unicode, znaków niewidocznych, kierunku tekstu, pełnej szerokości, NFC i typowych uszkodzeń kodowania.
 - Kolumny w raporcie i JSON, wybrane błędy z bazy, testy plików przykładowych i paczki.
 

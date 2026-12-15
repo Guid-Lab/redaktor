@@ -7,13 +7,13 @@
   półpauza jest tylko formą preferowaną typograficznie, dywiz w zakresie to nie błąd.
 - **Pauza** `—` (U+2014): wtrącenia, ze spacjami.
 
-**Preferencja domyślna skilla: bez długich myślników** (patrz „Preferencje domyślne" w
-SKILL.md; użytkownik może ją wyłączyć zdaniem w prompcie). Pauza jest poprawną polską
-typografią, więc jej użycie to nigdy [BŁĄD]; usuwasz ją z powodu stylu. Usuwaj `—`
-(i spacjowane ` – ` użyte jako myślnik), zastępując, z grubsza w kolejności: kropka,
-przecinek, dwukropek, nawias, przebudowa zdania. Półpauzę `–` zostaw wyłącznie w
-zakresach. Empiria: nadużycie myślnika to top-sygnał AI; tell Bielika to zwykle en-dash,
-nie em-dash. Skanuj końcowy tekst pod `—` i `–` przed oddaniem.
+**Zakres preferencji.** W korekcie zachowaj poprawne pauzy i cudzysłowy autora.
+W audycie nie zgłaszaj samego wyboru tych znaków, chyba że użytkownik prosi
+o ocenę typografii. Audyt nie zmienia tekstu. Dotyczy to też poleceń poniżej.
+
+Przy redakcji, tłumaczeniu i pisaniu z zarysu można zastąpić pauzę lub półpauzę
+we wtrąceniu przecinkami albo nawiasem. Uwzględnij preferencje autora.
+Sam wybór pauzy nie stanowi błędu ani dowodu na pochodzenie tekstu.
 
 ## Cudzysłowy
 - Proza: polskie „…” (U+201E i U+201D). Angielskie “…” i proste "..."

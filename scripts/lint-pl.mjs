@@ -3,8 +3,8 @@
 // WYSOKA CZUŁOŚĆ: zwraca KANDYDATÓW do oceny, nie werdykty. Ostateczną decyzję
 // (BŁĄD / WARIANT / STYL / fałszywy alarm) podejmuje redaktor, czytając references/.
 // Użycie: node lint-pl.mjs <plik> | node lint-pl.mjs --text "..."
-//         [--genre doc|ui|legal|science] [--json]
-// Import: import { lint, GENRES } from "./lint-pl.mjs"; lint(text, genre) zwraca
+//         [--genre doc|ui|legal|science] [--mode redakcja|korekta|audyt] [--json]
+// Import: import { lint, GENRES } from "./lint-pl.mjs"; lint(text, genre, mode) zwraca
 // ten sam obiekt co --json.
 import { proseLines, protectQuotes, sentencesOf } from "./prose.mjs";
 import { unicodeHits, visible } from "./unicode.mjs";
@@ -32,6 +32,8 @@ export const GENRES = {
 // wzorce leksykalne/typograficzne: [regex, id, klasa]; każde trafienie w linii to osobny kandydat
 const PAT = [
   [word("wziąść|poszłem|włanczać|przekonywujący|za wyjątkiem|w każdym bądź razie|w cudzysłowiu|na dworzu"), "NORMA", "SPRAWDŹ"],
+  [word("myślę +że|sądzę +że|uważam +że|wiem +że"), "PRZECINEK-ZE", "SPRAWDŹ"],
+  [word(`tą +${L}+ę`), "BIERNIK-TE", "SPRAWDŹ"],
   [re("—"), "EM-DASH", "TYPO"],
   [re("\\s–\\s|[^\\d\\s]–[^\\d\\s]"), "EN-DASH-jako-mysl", "TYPO"],
   [re('[“"]'), "CUDZYSLOW-ang", "TYPO"],
@@ -52,7 +54,11 @@ const PAT = [
 const TITLE_WORD = re(`${B0}[A-ZŁŚŻŹĆĄĘÓŃ][a-ząćęłńóśźż]+${B1}`, "gu");
 const KTORY = re(`${B0}któr[a-ząćęłńóśźż]+${B1}`, "giu");
 
-export function lint(text, genre = "doc") {
+const modes = ["redakcja", "korekta", "audyt"];
+const preferences = new Set(["EM-DASH", "EN-DASH-jako-mysl", "CUDZYSLOW-ang"]);
+
+export function lint(text, genre = "doc", mode = "redakcja") {
+  if (!modes.includes(mode)) throw new Error("Nieznany tryb. Dozwolone: " + modes.join(", "));
   const g = Object.hasOwn(GENRES, genre) && GENRES[genre];
   if (!g) throw new Error(`Nieznany gatunek "${genre}". Dozwolone: ${Object.keys(GENRES).join(", ")}`);
   const hits = [];
@@ -60,6 +66,8 @@ export function lint(text, genre = "doc") {
   const lines = proseLines(text);
   const columns = new Map();
   function push(i, offset, id, cls, frag, details) {
+    if (mode === "korekta" && cls === "STYL") return;
+    if (mode !== "redakcja" && preferences.has(id)) return;
     if (!columns.has(i)) {
       const row = original[i];
       let map = null;
@@ -124,6 +132,7 @@ export function lint(text, genre = "doc") {
 
   return {
     genre,
+    mode,
     hits,
     metrics: { sentences: sentences.length, words, ktoryPer100, ktoryThreshold: g.ktoryThreshold, bold, paragraphs },
     byClass,
@@ -133,7 +142,7 @@ export function lint(text, genre = "doc") {
 export function report(r) {
   const out = [];
   const m = r.metrics;
-  out.push("# lint-pl (" + r.genre + "): kandydaci: " + r.hits.length + ", zdania: " + m.sentences + ", słowa: " + m.words);
+  out.push("# lint-pl (" + r.genre + ", " + r.mode + "): kandydaci: " + r.hits.length + ", zdania: " + m.sentences + ", słowa: " + m.words);
   for (const h of r.hits) {
     const detail = h.scripts ? " (" + h.scripts.join(", ") + ", " + h.codePoint + ")" : "";
     out.push(h.line + ":" + h.column + "  [" + h.cls + "] " + h.id + detail + ": „" + visible(h.frag) + "”");
@@ -149,12 +158,24 @@ export function report(r) {
 
 function main(argv) {
   const fail = msg => { console.error(msg); process.exit(1); };
-  let text, genre = "doc", json = false;
+  let text, genre = "doc", mode = "redakcja", json = false;
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
+    if (arg === "--help" || arg === "-h") {
+      console.log([
+        "Użycie: node scripts/lint-pl.mjs (plik | --text TEKST) [opcje]",
+        "  --mode redakcja|korekta|audyt    Domyślnie redakcja.",
+        "  --genre doc|ui|legal|science    Domyślnie doc.",
+        "  --json                          Wynik do dalszego przetwarzania.",
+        "Korekta pomija styl. Korekta i audyt pomijają preferencje pauz i cudzysłowów.",
+        "Program nie zmienia tekstu. Wynik wymaga oceny w kontekście.",
+      ].join("\n"));
+      return;
+    }
     if (arg === "--json") { json = true; continue; }
-    if (arg === "--genre" || arg === "--text") {
-      if (argv[i + 1] === undefined || (arg === "--genre" && argv[i + 1].startsWith("--"))) fail("Brak wartości " + arg);
+    if (arg === "--genre" || arg === "--mode" || arg === "--text") {
+      if (argv[i + 1] === undefined || (arg !== "--text" && argv[i + 1].startsWith("--"))) fail("Brak wartości " + arg);
+      if (arg === "--mode") { mode = argv[++i]; continue; }
       if (arg === "--genre") { genre = argv[++i]; continue; }
     } else if (arg.startsWith("--")) fail("Nieznana opcja " + arg);
     if (text !== undefined) fail("Podaj tylko jedno źródło tekstu.");
@@ -166,7 +187,7 @@ function main(argv) {
   }
   if (text === undefined) fail("Podaj plik albo --text.");
   let r;
-  try { r = lint(text, genre); }
+  try { r = lint(text, genre, mode); }
   catch (e) { console.error(e.message); process.exit(1); }
   console.log(json ? JSON.stringify(r) : report(r));
 }
