@@ -158,7 +158,11 @@ Program porównuje także kwoty, procenty, daty, jednostki, numery przepisów,
 cytaty, adresy i kod. Pomija wybrane różnice zapisu, np. „1 200,50 zł”
 i „1200,5 PLN”, „w dniu dzisiejszym” i „dziś”. Uwzględnia wybrane nazwy
 miesięcy oraz liczbę dni zapisaną słownie od jednego do dwunastu. Rozróżnia
-„nie wszystkie” i samo „nie”. W JSON tablica `changes` zawiera identyfikator reguły `id`
+„nie wszystkie” i samo „nie”. Rozpoznaje m.in. „10 km” i „10 kilometrów” oraz
+przedziały „9.00–17.00” i „9:00–17:00”. Gdy zmieniono kwotę z kropką przed
+trzema cyframi, np. „2.500 zł”, raport zaleca sprawdzenie separatora.
+
+W JSON tablica `changes` zawiera identyfikator reguły `id`
 oraz pola `before` i `after` z numerem wiersza, kolumny i fragmentem.
 Wartość `null` oznacza brak elementu po danej stronie. `checked` zlicza rozpoznane
 elementy. Kod wyjścia 1 oznacza problem z wejściem. Poprawne wykonanie zwraca 0,

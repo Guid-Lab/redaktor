@@ -12,6 +12,11 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjon
 - Sygnały niespójnego zapisu, podwojeń i powtórzeń w sąsiednich akapitach.
 - Zestaw scenariuszy porównawczych oraz testy działania skryptów po rozpakowaniu.
 
+### Fixed
+- Po dodaniu długiej listy wartości skaner dopasowuje dalsze pozycje bez limitu 16 elementów.
+- Porównanie uwzględnia alternatywne zapisy godzin i miar oraz niejednoznaczne separatory kwot.
+- Pojedynczy wspólny wyraz poza stykiem akapitów nie wywołuje uwagi o powtórzeniu.
+
 ## [1.1.0] - zmiany włączone do 1.2.0
 
 ### Added

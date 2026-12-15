@@ -9,7 +9,21 @@ const date = String.raw`\d{4}-\d{2}-\d{2}|\d{1,2}[./]\d{1,2}[./]\d{4}|\d{1,2} (?
 const legal = String.raw`(?:art\.?|§|ust\.?|pkt\.?|par\.) *\d+[a-z]?|lit(?:\. *| +)[a-z]`;
 const number = String.raw`[+−-]?(?:\d{1,3}(?: \d{3})+|\d+)(?:[.,]\d+)?`;
 const scale = String.raw`tys\.?|tysiąc(?:a|em)?|tysięc(?:y|e|ach|ami)|mln|milion(?:a|y|ów|ach|ami)?|mld|miliard(?:a|y|ów|ach|ami)?`;
-const units = "dni robocz(?:ych|e)|dni kalendarzow(?:ych|e)|dni|dzień roboczy|dzień kalendarzowy|dzień|dnia|dób|godzin(?:y|ę|a)?|godz|minut(?:y|ę|a)?|min|tygodni(?:e|a)?|tydzień|miesięcy|miesiące|miesiąc|lat|rok|lata|kg|mg|g|ml|l|cm|mm|km|m|GB|MB|kWh|szt|h|s|sekund(?:ę|y|a)?";
+const unitForms = {
+  h: "h|godz|godzin(?:y|ę|a|ie|ach|ami)?",
+  min: "min|minut(?:y|ę|a|ach|ami)?",
+  s: "s|sekund(?:ę|y|a|ach|ami)?",
+  km: "km|kilometr(?:y|ów|a|em|ach|ami)?",
+  m: "m|metr(?:y|ów|a|em|ach|ami)?",
+  cm: "cm|centymetr(?:y|ów|a|em|ach|ami)?",
+  mm: "mm|milimetr(?:y|ów|a|em|ach|ami)?",
+};
+const aliases = Object.entries(unitForms).map(([key, forms]) => [key, new RegExp("^(?:" + forms + ")$", "u")]);
+const units = [
+  "dni robocz(?:ych|e)|dni kalendarzow(?:ych|e)|dni|dzień roboczy|dzień kalendarzowy|dzień|dnia|dób",
+  "tygodni(?:e|a)?|tydzień|miesięcy|miesiące|miesiąc|lat|rok|lata|kg|mg|g|ml|l|GB|MB|kWh|szt",
+  ...Object.values(unitForms),
+].join("|");
 const dayNumbers = "jeden dwa trzy cztery pięć sześć siedem osiem dziewięć dziesięć jedenaście dwanaście".split(" ");
 const dayWords = `(?:${dayNumbers.join("|")}) +(?:dnia?|dzień)(?: +(?:robocz(?:ych|e|y)|kalendarzow(?:ych|e|y)))?`;
 const monthName = "we? +(?:styczniu|lutym|marcu|kwietniu|maju|czerwcu|lipcu|sierpniu|wrześniu|październiku|listopadzie|grudniu)";
@@ -45,7 +59,7 @@ const quantity = new RegExp(String.raw`^([+−-]?)(\d+)(?:[.,](\d+))?(${scale})?
 function quantityKey(value) {
   const compact = value.replace(/ /g, "");
   // Kropka przed trzema cyframi może też oddzielać tysiące. Nie utożsamiaj 1.000 z 1.
-  if (/\.\d{3}(?!\d)/.test(compact)) return compact;
+  if (/\.\d{3}(?!\d)/.test(compact)) return "kropka:" + compact;
   const [, sign, integer, fraction = "", multiplier = "", unit] = compact.match(quantity);
   // Przesunięcie przecinka bez konwersji do liczb zmiennoprzecinkowych.
   const shift = !multiplier ? 0 : multiplier.startsWith("ty") ? 3 : /^(mln|milion)/.test(multiplier) ? 6 : 9;
@@ -54,7 +68,8 @@ function quantityKey(value) {
   let end = fraction.length;
   while (fraction[end - 1] === "0") end--;
   const tail = fraction.slice(shift, end);
-  const suffix = unit.replace("pln", "zł").replace(/euro|€/u, "eur").replace(/^proc(?:ent(?:y|ów)?)?$/, "%");
+  const alias = aliases.find(([, rx]) => rx.test(unit));
+  const suffix = alias?.[0] ?? unit.replace("pln", "zł").replace(/euro|€/u, "eur").replace(/^proc(?:ent(?:y|ów)?)?$/, "%");
   return sign.replace("−", "-") + whole + (tail ? "." + tail : "") + suffix;
 }
 
@@ -69,7 +84,8 @@ function keyOf(id, raw) {
   if (id === "TERMIN") return ["dzisiaj", "w dniu dzisiejszym"].includes(lower) ? "dziś" : lower;
   if (id === "ZAKRES" && lower === "zazwyczaj") return "zwykle";
   if (id === "PRZEPIS") return lower.replace(/[. ]/g, "").replace(/^par/, "§");
-  if (id === "GODZINA") return lower.replace(/^(\d):/, "0$1:");
+  if (id === "MODALNOSC" && lower.startsWith("jest zobowiązan")) return "jest zobowiązany";
+  if (id === "GODZINA") return lower.replace(".", ":").replace(/^(\d):/, "0$1:");
   if (["KWOTA", "LICZBA", "MIARA", "PROCENT"].includes(id)) return quantityKey(lower);
   if (id === "WARUNEK") return lower === "jeżeli" ? "jeśli" : lower.replace(",", "");
   if (id === "GRANICA") {
@@ -78,6 +94,25 @@ function keyOf(id, raw) {
     if (lower === "ok.") return "około";
   }
   return lower;
+}
+
+// Kwoty i jednostki wyodrębniono już wcześniej. Samo „9.00” jest niejednoznaczne.
+function recognizeTimes(line, items) {
+  function pair(a, b) {
+    return a && b && (a.id === "GODZINA" || dotted(a)) && (b.id === "GODZINA" || dotted(b))
+      && /^ *[–—-] *$/u.test(line.slice(a.at + a.raw.length, b.at));
+  }
+  function dotted(item) {
+    return item.id === "LICZBA" && /^(?:[01]?\d|2[0-3])\.[0-5]\d$/.test(item.raw);
+  }
+  for (const [i, item] of items.entries()) {
+    if (!dotted(item)) continue;
+    const prefix = line.slice(Math.max(0, item.at - 32), item.at);
+    if (!/(?:^|[^\p{L}])(?:godz\.?|godzinie|godziny|o|od|do) +$/iu.test(prefix)
+        && !pair(items[i - 1], item) && !pair(item, items[i + 1])) continue;
+    item.id = "GODZINA";
+    item.key = keyOf(item.id, item.raw);
+  }
 }
 
 // Z każdej warstwy bierzemy tylko nowo zasłonięte fragmenty, z oryginalną pisownią.
@@ -108,8 +143,10 @@ function extract(text) {
       const id = Object.keys(m.groups).find(k => m.groups[k] !== undefined);
       add(id, m.index, line.slice(m.index, m.index + m[0].length), keyOf(id, m[0]));
     }
+    found.sort((a, b) => a.at - b.at);
+    recognizeTimes(normalized, found);
     let previous = 0, column = 1;
-    for (const { id, at, raw, key } of found.sort((a, b) => a.at - b.at)) {
+    for (const { id, at, raw, key } of found) {
       while (previous < at) {
         previous += line.codePointAt(previous) > 0xFFFF ? 2 : 1;
         column++;
@@ -121,20 +158,36 @@ function extract(text) {
   return items;
 }
 
-// Krótkie wyprzedzenie zapobiega kaskadzie alarmów po dodaniu lub usunięciu wartości.
-// Zachowanie kolejności pozwala wykryć również zamianę dwóch kwot miejscami.
-function compare(id, left, right, changes) {
-  let a = 0, b = 0;
-  function distance(items, start, key) {
-    for (let d = 1; d <= 16 && start + d < items.length; d++)
-      if (items[start + d].key === key) return d;
-    return Infinity;
+// Pozycje są ułożone od końca. Każdą zużytą pozycję zdejmujemy tylko raz,
+// również gdy ta sama wartość pojawia się wielokrotnie w długim zestawieniu.
+function nextDistance(items) {
+  const positions = new Map();
+  for (let i = items.length - 1; i >= 0; i--) {
+    const key = items[i].key;
+    if (!positions.has(key)) positions.set(key, []);
+    positions.get(key).push(i);
   }
+  return (start, key) => {
+    const queue = positions.get(key);
+    if (!queue) return Infinity;
+    while (queue.length && queue.at(-1) <= start) queue.pop();
+    return queue.length ? queue.at(-1) - start : Infinity;
+  };
+}
+
+function compare(id, left, right, changes) {
+  let a = 0, b = 0, findLeft, findRight;
   while (a < left.length || b < right.length) {
     const old = left[a], next = right[b];
     if (old && next && old.key === next.key) { a++; b++; continue; }
-    const removed = old && next ? distance(left, a, next.key) : Infinity;
-    const added = old && next ? distance(right, b, old.key) : Infinity;
+    let removed = Infinity, added = Infinity;
+    const alignedNext = left.length - a === right.length - b && left[a + 1]?.key === right[b + 1]?.key;
+    if (old && next && !alignedNext) {
+      findLeft ??= nextDistance(left);
+      findRight ??= nextDistance(right);
+      removed = findLeft(a, next.key);
+      added = findRight(b, old.key);
+    }
     const before = old && removed <= added ? left[a++].location : null;
     const after = next && added <= removed ? right[b++].location : null;
     changes.push({ id, before, after });
@@ -176,6 +229,8 @@ export function reportAudit({ changes, checked }) {
     "Elementy przed i po: " + checked.before + " / " + checked.after + ". Do sprawdzenia: " + changes.length + ".",
     ...changes.map(c => "[" + c.id + "] " + describe(c.before) + " → " + describe(c.after)),
     ...new Set(changes.map(c => prompts[c.id]).filter(Boolean)),
+    ...(changes.some(c => c.id === "KWOTA" && [c.before, c.after].some(x => /\.\d{3}(?!\d)/.test(x?.frag ?? "")))
+      ? ["Sprawdź, czy kropka w kwocie oddziela tysiące, czy część dziesiętną."] : []),
     "Porównano wybrane sygnały. Sprawdź również sens całych zdań i powiązania między danymi.",
   ].join("\n");
 }

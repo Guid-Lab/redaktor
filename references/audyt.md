@@ -41,6 +41,17 @@ Gdy użytkownik prosi wyłącznie o audyt, zachowaj oba dokumenty bez zmian.
 - Gdy zmienia się „tylko wtedy, gdy” na „gdy”, ustal, czy autor nadal wyklucza
   pozostałe sytuacje. Przy wątpliwościach zachowaj pierwotne brzmienie i opisz ryzyko.
 
+### Jak czytać różnice zapisu
+
+- Przy kwocie „2.500 zł” sprawdź znaczenie kropki w źródle. Nie zgaduj,
+  czy autor miał na myśli dwa i pół złotego, czy dwa i pół tysiąca złotych.
+- Skrypt rozpoznaje godziny z kropką w przedziałach typu „9.00–17.00”
+  i w wybranych konstrukcjach, np. „o godz. 9.00”. Samo „9.00” bez kontekstu
+  traktuje jak liczbę. Przy skróceniu przedziału do „9–17” sprawdź jednostkę.
+- Jednostka i wartość mogą pozostać takie same mimo błędu fleksyjnego.
+  Porównanie „2 godziny” z „2 godzin” nie zgłasza zmiany czasu. Poprawność
+  językową i zgodność rodzaju z podmiotem oceń osobno.
+
 Skrypt porównuje rozpoznane elementy według kategorii i kolejności w dokumencie.
 Nie interpretuje wszystkich zależności gramatycznych. Przy długich zmianach
 lokalizacje mogą wymagać ręcznego dopasowania. Fragmenty w raporcie są skracane.
@@ -55,7 +66,9 @@ z obu dokumentów, w tym fragmenty kodu i adresów. Traktuj go jak tekst źród�
 - **PODWOJNE-SLOWO** wskazuje dwie takie same formy obok siebie w wierszu.
   Sprawdź, czy powtórzenie nie jest zamierzone.
 - **POWTORZONY-POCZATEK** wskazuje te same trzy pierwsze słowa w sąsiednich
-  akapitach. **POWTORZENIE-AKAPIT** wskazuje pierwsze wspólne słowo złożone
-  z co najmniej sześciu znaków po pominięciu wybranych częstych wyrazów.
+  akapitach. **POWTORZENIE-AKAPIT** wskazuje powtórzenie na styku akapitów
+  lub pierwszy z co najmniej dwóch różnych wspólnych wyrazów. Uwzględnia
+  słowa od sześciu znaków i pomija wybrane częste wyrazy. Samo wystąpienie
+  nazwy tematu w środku obu akapitów nie wystarcza do zgłoszenia uwagi.
   Nie zastępuj terminów na siłę synonimami. Wymogi, definicje, równoległe
   konstrukcje i instrukcje często zyskują na powtórzeniu.

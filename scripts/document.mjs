@@ -15,9 +15,11 @@ export function documentHits(lines, genre, emit) {
     if (!current) return;
     if (paragraph && echo) {
       const phrase = current.start.length === 3 && current.start.every((w, index) => w.key === paragraph.start[index]?.key);
-      const repeat = phrase ? current.first : [...current.words.values()].find(w => paragraph.words.has(w.key));
+      const boundary = current.first && current.first.key === paragraph.last?.key && current.words.has(current.first.key);
+      const common = [...current.words.values()].filter(w => paragraph.words.has(w.key));
+      const repeat = phrase || boundary ? current.first : common.length >= 2 ? common[0] : null;
       if (repeat) {
-        const first = phrase ? paragraph.first : paragraph.words.get(repeat.key);
+        const first = phrase ? paragraph.first : boundary ? paragraph.last : paragraph.words.get(repeat.key);
         emit(repeat.row, repeat.at, phrase ? "POWTORZONY-POCZATEK" : "POWTORZENIE-AKAPIT",
           phrase ? current.start.map(w => w.raw).join(" ") : repeat.raw, { previousLine: first.row + 1 });
       }
@@ -58,6 +60,7 @@ export function documentHits(lines, genre, emit) {
       previous = { key, end: at + raw.length };
       if (!current || !echo) continue;
       current.first ??= item;
+      current.last = item;
       if (current.start.length < 3) current.start.push(item);
       if (key.length >= 6 && !stop.has(key) && !current.words.has(key)) current.words.set(key, item);
     }

@@ -89,3 +89,34 @@ test("przy zmianie szyku skaner nadal rozpoznaje czas trwania oraz miesiąc", ()
   assert.deepEqual(result.checked, { before: 2, after: 2 });
   assert.deepEqual(result.changes, []);
 });
+
+test("pełny zapis godzin różni się od zakresu samych liczb", () => {
+  const { changes } = audit("Odbiór 9.00–17.00.", "Odbiór 9–17.");
+  assert.deepEqual(changes.filter(c => c.id === "GODZINA").map(c => c.before.frag), ["9.00", "17.00"]);
+});
+
+test("długie wstawki i usunięcia nie przesuwają późniejszych wartości", () => {
+  const insert = Array.from({ length: 17 }, (_, i) => String(i + 100));
+  const tail = ["1", "2", "3", "4"];
+  for (const extra of [[], ["1000"]]) {
+    const original = [...tail, ...extra].join(", ");
+    const revised = [...insert, ...tail, ...(extra.length ? ["2000"] : [])].join(", ");
+    const forward = audit(original, revised).changes;
+    const back = audit(revised, original).changes;
+    assert.equal(forward.length, insert.length + extra.length);
+    assert.deepEqual(forward.filter(c => !c.before).map(c => c.after.frag), insert);
+    assert.deepEqual(back.filter(c => !c.after).map(c => c.before.frag), insert);
+    if (extra.length) assert.equal(forward.find(c => c.before)?.before.frag, "1000");
+  }
+});
+
+test("niejednoznaczna kwota wymaga weryfikacji separatora", () => {
+  const r = audit("Koszt 2.500 zł.", "Koszt 2,5 zł.");
+  assert.match(reportAudit(r), /kropka w kwocie/);
+  assert.doesNotMatch(reportAudit(audit("2,50 zł", "3,50 zł")), /kropka w kwocie/);
+});
+
+test("dwie podmiany na krańcach listy zachowują środek", () => {
+  const r = audit("1, 2, 3, 4, 5", "9, 2, 3, 4, 1");
+  assert.deepEqual(r.changes.map(c => [c.before.frag, c.after.frag]), [["1", "9"], ["5", "1"]]);
+});
