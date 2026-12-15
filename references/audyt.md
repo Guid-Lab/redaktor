@@ -26,6 +26,12 @@ sprawdź sygnały. Nie łącz wersji w opowieść o kolejnych zdarzeniach.
   Przy redakcji zachowaj oryginalną jednostkę terminu. Przy porównaniu odróżnij
   przeliczenie okresu od zmiany sposobu liczenia. Tę drugą stwierdzaj tylko wtedy,
   gdy opisano ją w tekście. Sam inny zapis równoważnego okresu nie wystarczy.
+- Przy `POCZATEK-TERMINU` odczytaj obie frazy. „Od wydania decyzji” i „od
+  uprawomocnienia się decyzji” wskazują różne zdarzenia. W parze „od doręczenia
+  pisma” i „od doręczenia wezwania” ustal, czy chodzi o ten sam dokument.
+  Skan rozpoznaje wybrane nazwy po zdarzeniu i jedno złamanie wiersza w prozie.
+  Sprawdź ręcznie zaimki, dłuższe opisy i terminy powtórzone w różnych punktach.
+  Nie wyliczaj daty na podstawie samego sygnału.
 - `coverage` wskazuje też fragmenty z wykrytym czasownikiem, których skrypt
   nie rozłożył na role. `unresolved` sygnalizuje brak pewnego dopasowania.
   Sprawdź te miejsca samodzielnie. Pusty raport nie potwierdza wierności.

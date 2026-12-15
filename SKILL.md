@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.10.7"
+  version: "1.10.8"
   language: pl
 ---
 
@@ -123,7 +123,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
 4. W audycie nie przepisuj tekstu. W innych trybach stosuj tylko dozwolone poprawki.
    Nie dopisuj wykonawcy ani odbiorcy. Zachowaj pełne nazwy i różnice między rolami.
    Po podziale zdania zachowaj wspólne warunki, początek biegu terminów i stopień
-   powinności. Nie wyodrębniaj osobnego działania z opisu skutku. Gdy przepis
+   powinności. Porównaj też dokumenty, których dotyczy zdarzenie wyznaczające
+   początek terminu. Nie wyodrębniaj osobnego działania z opisu skutku. Gdy przepis
    jest złożony, uprość układ wyliczenia i zostaw precyzyjne sformułowania.
    Najpierw uprość budowę zdania. Zachowaj termin fachowy, jeśli jego objaśnienie
    obejmuje tylko część przypadków. Testuj parafrazę w obie strony. Czy istnieje

@@ -79,23 +79,27 @@ rewizje wymagają edytora. Nie zatwierdzaj zmian w oryginale.
 nagłówki i stopki, przypisy dolne i końcowe, komentarze oraz cele zwykłych
 hiperłączy w tekście głównym. `parts` pokazuje pierwszą różnicę w każdej
 zmienionej części lub notatce. Łącza porównywane są według kolejności.
-Przy niezmienionym tekście głównym i tym samym celu wpis `linkRange#`
-wskazuje zmianę akapitu, początku lub długości klikalnego fragmentu. Jeśli
-zmienił się cel (`link#`) lub sam tekst, zakres łącza porównaj ręcznie.
+Wpis `linkRange#` wskazuje zmianę akapitu, początku lub długości klikalnego
+fragmentu przy tym samym celu. Przy zmianie celu (`link#`) porównaj zakres ręcznie.
+
 Odsyłacze w tekście głównym są liczone osobno dla przypisów dolnych
 (`footnoteReference`) i końcowych (`endnoteReference`). Sprawdź ich identyfikatory
-w kolejności wystąpień. Pozycje w akapitach porównuje się tylko wtedy, gdy
-odczytany tekst główny jest identyczny. Podział słowa na fragmenty o różnym
-formatowaniu nie przesuwa odsyłacza. Jeśli tekst się zmienił, ręcznie sprawdź,
-przy którym słowie stoi każdy odsyłacz. Numer akapitu obejmuje komórki tabel.
+w kolejności wystąpień. Podział słowa na fragmenty o różnym formatowaniu nie
+przesuwa odsyłacza. Numer akapitu obejmuje komórki tabel.
 
 Dla komentarza o tym samym identyfikatorze w obu plikach `commentRange#`
-wskazuje przeniesienie zaznaczenia lub odsyłacza w niezmienionym tekście
-głównym. Porównaj początek i koniec zaznaczenia. Komentarz punktowy może
-mieć tylko odsyłacz. „Brak” przy zakresie oznacza brak oznaczenia w tekście.
-Samą treść komentarza sprawdź w `word/comments.xml#`. Jeśli skrypt zgłasza
-niejednoznaczne znaczniki albo zmienił się tekst główny, sprawdź przypisanie
-komentarza w edytorze. Odczyt nie obejmuje historii dyskusji.
+wskazuje przeniesienie zaznaczenia lub odsyłacza. Porównaj początek i koniec
+zaznaczenia. Komentarz punktowy może mieć tylko odsyłacz. „Brak” przy zakresie
+oznacza brak oznaczenia w tekście. Treść sprawdź w `word/comments.xml#`.
+Niejasne znaczniki wymagają edytora. Odczyt nie obejmuje historii dyskusji.
+
+Pozycje odsyłaczy oraz zakresy łączy i komentarzy są porównywane przy identycznym
+tekście głównym. Po zmianie tekstu skrypt sprawdza je tylko wtedy, gdy liczba
+akapitów się zgadza, a porównywane znaczniki leżą w jednym akapicie o tym samym
+numerze i identycznej treści w obu wersjach. Jeśli poprawiono np. sam wstęp,
+wciąż można zauważyć przesunięcie komentarza w następnym akapicie. Przy zmianie
+układu, edycji samego akapitu lub zaznaczeniu przez kilka akapitów sprawdź
+przypisanie w edytorze.
 
 Wynik pokazuje fragmenty skrótów kontrolnych zamiast adresów. Skrypt nie
 otwiera stron. Porównaj też widoczny tekst linku, przypisanie do akapitu

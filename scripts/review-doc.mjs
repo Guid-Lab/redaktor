@@ -34,6 +34,13 @@ function position(number, offset) {
   return "akapit " + number + ", " + place;
 }
 
+// Gdy redakcja dotyczy innych akapitów, porównuj tylko pozycje w tym samym
+// niezmienionym akapicie. Numeracja obejmuje także akapity wewnątrz tabel.
+function sameParagraph(a, b, x, y) {
+  return x != null && x === y && a.paragraphCount === b.paragraphCount &&
+    !!a.paragraphHashes?.[x] && a.paragraphHashes[x] === b.paragraphHashes?.[y];
+}
+
 export function compareNoteReferences(a, b) {
   const changes = [];
   const sameText = a.text === b.text;
@@ -42,7 +49,10 @@ export function compareNoteReferences(a, b) {
     : null;
   for (const part of new Set([...Object.keys(a.noteReferences), ...Object.keys(b.noteReferences)])) {
     const x = a.noteReferences[part], y = b.noteReferences[part];
-    if (x?.id === y?.id && (!sameText || (x.paragraph === y.paragraph && x.offset === y.offset))) continue;
+    if (x?.id === y?.id) {
+      if (x.paragraph === y.paragraph && x.offset === y.offset) continue;
+      if (!sameText && !sameParagraph(a, b, x.paragraph, y.paragraph)) continue;
+    }
     changes.push({part, line: 1, before: describe(x), after: describe(y)});
   }
   return changes;
@@ -50,11 +60,12 @@ export function compareNoteReferences(a, b) {
 
 export function compareLinkRanges(a, b) {
   const changes = [];
-  if (a.text !== b.text) return changes;
+  const sameText = a.text === b.text;
   const describe = r => position(r.paragraph,r.offset) + ", długość " + r.length;
   for (const [i,x] of a.linkRanges.entries()) {
     const y = b.linkRanges[i], key = "link#" + (i+1);
     if (!y || a.parts[key] !== b.parts[key]) continue;
+    if (!sameText && !sameParagraph(a, b, x.paragraph, y.paragraph)) continue;
     if (x.paragraph !== y.paragraph || x.offset !== y.offset || x.length !== y.length)
       changes.push({part:"linkRange#" + (i+1), line:1, before:describe(x), after:describe(y)});
   }
@@ -63,7 +74,7 @@ export function compareLinkRanges(a, b) {
 
 export function compareCommentRanges(a, b) {
   const changes = [];
-  if (a.text !== b.text) return changes;
+  const sameText = a.text === b.text;
   function describe(marks) {
     if (!marks) return null;
     const point = "odsyłacz (" + position(...marks.reference) + ")";
@@ -75,6 +86,11 @@ export function compareCommentRanges(a, b) {
     if (!Object.hasOwn(a.parts,key) || !Object.hasOwn(b.parts,key)) continue;
     const x = a.commentRanges[id], y = b.commentRanges[id];
     if (x === null || y === null) continue;
+    if (!sameText) {
+      const row = x?.reference[0];
+      if (!sameParagraph(a, b, row, y?.reference[0])) continue;
+      if ([...Object.values(x), ...Object.values(y)].some(([p]) => p !== row)) continue;
+    }
     const before = describe(x), after = describe(y);
     if (before !== after) changes.push({part:"commentRange#" + id, line:1, before, after});
   }

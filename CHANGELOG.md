@@ -2,6 +2,12 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.10.8] - 2026-12-16
+
+### Fixed
+- Przy porównaniu początków terminów skrypt wskazuje też podmianę dokumentu. Rozpoznaje kolejne zdarzenia, kilka wyrażeń w zdaniu i jedno złamanie wiersza w prozie. Raport pokazuje miejsce wyrażenia.
+- W DOCX zmiana tekstu w innym akapicie nie wyłącza już całej kontroli pozycji odsyłaczy, komentarzy i łączy. Porównanie obejmuje pojedyncze niezmienione akapity o tym samym numerze przy stałej liczbie akapitów.
+
 ## [1.10.7] - 2026-12-16
 
 ### Fixed

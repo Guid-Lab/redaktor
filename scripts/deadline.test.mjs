@@ -1,0 +1,89 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { audit, reportAudit } from "./audit-pl.mjs";
+
+const signals = (a, b) => audit(a, b).changes.filter(c => c.id === "POCZATEK-TERMINU");
+const sentence = s => "Odpowiedz w ciągu 5 dni " + s + ".";
+for (const [a, b] of [
+  ["od doręczenia decyzji", "od doręczenia wezwania"],
+  ["od dnia wydania decyzji", "od uprawomocnienia się decyzji"],
+  ["od daty opłacenia faktury", "od momentu zatwierdzenia faktury"],
+  ["od otrzymania pisma", "od otrzymania umowy"],
+  ["od zatwierdzenia wniosku", "od zatwierdzenia protokołu"],
+  ["od podpisania umowy", "od rozwiązania umowy"],
+  ["od odebrania przesyłki", "od nadania przesyłki"],
+  ["od chwili jego wydania", "od chwili jego doręczenia"],
+]) test("zmiana podstawy liczenia terminu " + a + " / " + b, () => {
+  for (const [x, y] of [[a, b], [b, a]]) {
+    const marks = signals(sentence(x), sentence(y));
+    assert.equal(marks.length, 1);
+    assert.ok(marks[0].before && marks[0].after);
+  }
+});
+for (const phrase of ["od doręczenia wezwania", "od daty złożenia wniosku", "od dnia jego podpisania", "od uprawomocnienia się decyzji"])
+  for (const [i] of [...phrase.matchAll(/ /gu)].entries())
+    test("podział frazy " + phrase + " przy spacji " + i, () => {
+      const parts = phrase.split(" ");
+      const wrapped = parts.slice(0, i+1).join(" ") + "\r\n  " + parts.slice(i+1).join(" ");
+      assert.deepEqual(signals(sentence(phrase), sentence(wrapped)), []);
+      const marks = signals(sentence("od otrzymania pisma"), sentence(wrapped));
+      assert.equal(marks.length, 1);
+      assert.equal(marks[0].after.endLine, 2);
+      assert.ok(marks[0].after.frag.includes("\n"));
+      assert.ok(reportAudit(audit(sentence("od otrzymania pisma"), sentence(wrapped))).includes(phrase));
+    });
+for (const sep of ["\n\n", "  \n", "\\\n", "\n- ", "\n# ", "\n1. ", "\n> ", "\n| ", "\n\t", "\n`"])
+  test("granica przyimka i zdarzenia " + JSON.stringify(sep), () => {
+    assert.deepEqual(signals("Czekaj.", "Czekaj od" + sep + "doręczenia decyzji."), []);
+  });
+test("ochrona cytatów, kodu i adresów", () => {
+  for (const s of ["„od wydania decyzji”", "`od wydania decyzji`", "https://test.invalid/od/wydania/decyzji"])
+    assert.deepEqual(signals("Tekst.", "Tekst. " + s), []);
+});
+test("inne sformułowanie bez jawnej podmiany dokumentu", () => {
+  for (const s of ["od jej doręczenia", "od dnia doręczenia decyzji", "od daty doręczenia tej decyzji"])
+    assert.deepEqual(signals(sentence("od doręczenia decyzji"), sentence(s)), []);
+});
+test("dwa terminy i zamiana dokumentów między czynnościami", () => {
+  const x = (a, b) => "Odpowiedz w ciągu 5 dni od doręczenia " + a + ". Zapłać w ciągu 5 dni od doręczenia " + b + ".";
+  assert.equal(signals(x("pisma", "wezwania"), x("wezwania", "pisma")).length, 2);
+  assert.deepEqual(signals(x("pisma", "wezwania"), "Zapłać w ciągu 5 dni od doręczenia wezwania. " + sentence("od doręczenia pisma")), []);
+});
+test("dwa różne zdarzenia w tym samym zdaniu", () => {
+  const a = "Czas wynosi 5 dni od złożenia wniosku lub 7 dni od wydania decyzji.";
+  assert.equal(signals(a, a.replace("wydania", "doręczenia")).length, 1);
+});
+
+for (const s of [
+  "Zależy od rozwiązania problemu.", "Zaczęli od wydania książki.",
+  "Zależy to od wydania decyzji.", "Wszystko zależy od podpisania umowy.",
+  "Zaczęliśmy od zatwierdzenia protokołu.", "Zacznij od odebrania przesyłki.",
+]) test("inne użycie przyimka " + s, () => {
+  assert.deepEqual(signals("Tekst.", s), []);
+});
+test("kod w następnym zdaniu nie przesłania zdarzenia", () => {
+  const x = "Termin to 7 dni od dnia złożenia wniosku. Zobacz `plik`.";
+  assert.deepEqual(signals(x, x.replace("dnia ", "dnia\n")), []);
+});
+test("miejsce zdarzenia w długim zdaniu i znaki spoza BMP", () => {
+  const prefix = "📚 Tekst. " + "informacja ".repeat(18) + "na odpowiedź jest 7 dni ";
+  const [m] = signals(prefix + "od dnia złożenia wniosku.", prefix + "od dnia\nzłożenia skargi.");
+  assert.equal(m.before.column, [...prefix].length + 1);
+  assert.equal(m.before.frag, "od dnia złożenia wniosku");
+  assert.equal(m.after.frag, "od dnia\nzłożenia skargi");
+});
+test("początek w następnym wierszu jest sprawdzany tylko raz", () => {
+  const [m, other] = signals("Odpowiedz w ciągu 5 dni.", "Odpowiedz w ciągu 5 dni\nod wydania decyzji.");
+  assert.equal(other, undefined);
+  assert.equal(m.after.line, 2);
+  assert.equal(m.after.column, 1);
+});
+test("określenie dokumentu między zdarzeniem i nazwą", () => {
+  assert.equal(signals(sentence("od doręczenia pisma"), sentence("od doręczenia tej decyzji")).length, 1);
+});
+for (const s of [
+  "Termin zależy od daty doręczenia pisma.", "Termin zależy od doręczenia pisma.",
+  "Bieg terminu zależy od dnia doręczenia pisma.", "Wszystko zależy od daty doręczenia pisma.",
+]) test("jawny termin lub data " + s, () => {
+  assert.equal(signals(s, s.replace("pisma","decyzji")).length, 1);
+});

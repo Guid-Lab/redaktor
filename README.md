@@ -206,6 +206,9 @@ i „1200,5 PLN”, „w dniu dzisiejszym” i „dziś”. Uwzględnia wybrane 
 miesięcy oraz wybrane liczebniki słowne do 99 przy jednostkach czasu.
 Porównuje też czas wyrażony przymiotnikiem z liczbą, np. „dwugodzinna przerwa” i „120 minut”.
 Wynik przeliczenia trafia do możliwych parafraz. Dni robocze pozostają osobno.
+Przy sygnale `POCZATEK-TERMINU` porównaj zdarzenie i dokument. Skrypt rozróżnia
+np. „od doręczenia pisma” i „od doręczenia wezwania”. Obsługuje wybrane nazwy
+i jedno zwykłe złamanie wiersza w takim wyrażeniu.
 Przy wykrytej zmianie wysyłki na odbiór i rozpoznanej parze osób pole `stages`
 pokazuje kierunek obu relacji. To wskazówka wymagająca sprawdzenia w zdaniu. Rozróżnia
 „nie wszystkie” i samo „nie”. Rozpoznaje m.in. „10 km” i „10 kilometrów” oraz
@@ -389,7 +392,9 @@ Opcja `--parts` porównuje także tekst w dodatkowych częściach, cele hiperł�
 oraz kolejność odsyłaczy przypisów dolnych i końcowych. Przy identycznym
 tekście głównym sprawdza również położenie tych odsyłaczy, zakresy
 hiperłączy prowadzących w to samo miejsce i fragmenty objęte komentarzami.
-Po zmianie tekstu sprawdź zaznaczenia w edytorze.
+Jeśli zmienił się inny akapit, skrypt nadal sprawdza te pozycje w obrębie
+jednego niezmienionego akapitu o tym samym numerze, o ile liczba akapitów
+pozostała taka sama. Pozostałe zaznaczenia sprawdź w edytorze.
 Opcja `--revisions` czyta jeden plik z prostymi wstawieniami i skreśleniami.
 Raport `--html` zawiera cytaty, także usunięte fragmenty. Działa offline.
 W trybie `--strict` różnica w dodatkach daje kod 2. Jeśli nie ma sygnałów

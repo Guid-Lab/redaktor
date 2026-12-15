@@ -140,14 +140,18 @@ def references(body, parts, warnings):
     ranges = []
     comments = {}
     uncertain = False
+    hashes = {}
+    number = 0
     for number, p in enumerate(body.iter(W+"p"), 1):
         offset = 0
+        marked = False
         for node in p.iter():
             if node.tag == W+"t":
                 offset += len(node.text or "")
             elif node.tag in SPECIAL:
                 offset += len(SPECIAL[node.tag])
             elif node.tag in COMMENT_MARKS:
+                marked = True
                 ident = node.get(W+"id", "")
                 if "word/comments.xml#"+ident not in parts:
                     uncertain = True
@@ -161,6 +165,7 @@ def references(body, parts, warnings):
             elif node.tag == W+"hyperlink":
                 if node.find(".//"+W+"hyperlink") is not None:
                     raise ValueError("Nie można rozdzielić zagnieżdżonych łączy.")
+                marked = True
                 ranges.append(dict(paragraph=number, offset=offset, length=len(paragraph(node))))
             elif node.tag in (W+"footnoteReference", W+"endnoteReference"):
                 kind = "footnote" if node.tag == W+"footnoteReference" else "endnote"
@@ -169,8 +174,11 @@ def references(body, parts, warnings):
                     raise ValueError("Odsyłacz nie ma odpowiadającego mu przypisu.")
                 if len(refs) >= 5000:
                     raise ValueError("Za dużo odsyłaczy do przypisów.")
+                marked = True
                 counts[kind] += 1
                 refs[f"{kind}Reference#{counts[kind]}"] = dict(id=ident, paragraph=number, offset=offset)
+        if marked:
+            hashes[number] = hashlib.sha256(paragraph(p).encode()).hexdigest()
     for ident, marks in comments.items():
         if marks and (marks.keys() == {"reference"} or
                       marks.keys() == {"start", "end", "reference"} and marks["start"] <= marks["end"]):
@@ -179,7 +187,7 @@ def references(body, parts, warnings):
         uncertain = True
     if uncertain:
         warnings.append("Niepełny lub niejednoznaczny zakres komentarza. Sprawdź znaczniki w edytorze.")
-    return refs, ranges, comments
+    return refs, ranges, comments, hashes, number
 
 
 def extract(path, mode):
@@ -210,8 +218,9 @@ def extract(path, mode):
         result = render(body, names, tags, mode)
         if mode == "--parts":
             result["parts"] = extras(archive, names, body, budget)
-            refs, links, comments = references(body, result["parts"], result["source"]["warnings"])
-            result.update(noteReferences=refs, linkRanges=links, commentRanges=comments)
+            refs, links, comments, hashes, count = references(body, result["parts"], result["source"]["warnings"])
+            result.update(noteReferences=refs, linkRanges=links, commentRanges=comments,
+                          paragraphHashes=hashes, paragraphCount=count)
             result["source"]["partCount"] = len(result["parts"])
         return result
 

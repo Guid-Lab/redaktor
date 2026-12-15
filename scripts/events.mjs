@@ -301,7 +301,7 @@ export function readEvents(line, original, row, tokens, events, skipped, inspect
       if (raw.length > 140) location.frag = [...location.frag.slice(0, 272)].slice(0, 136).join("") + "…";
       if (entry) events.push(entry);
       else if (candidate(raw)) skipped.push(location);
-      inspect(raw, location, entry, fields);
+      inspect(raw, location, entry, fields, at + raw.length);
     }
   }
 }

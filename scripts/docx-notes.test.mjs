@@ -183,3 +183,44 @@ test("pozycja komentarza po pojedynczym emoji",{skip},ctx=>{
   assert.match(r.parts[0].after,/początek akapitu/u);
   assert.doesNotMatch(r.parts[0].before,/po 1 znakach/u);
 });
+
+test("czas od doręczenia przy miękkim podziale w DOCX",{skip},ctx=>{
+  const a = p(t("Odpowiedz w ciągu 5 dni od dnia doręczenia wezwania."));
+  const b = p(t("Odpowiedz w ciągu 5 dni od dnia")+"<w:br/>"+t("doręczenia wezwania."));
+  assert.deepEqual(check(ctx,"",[a,b],[],0).changes,[]);
+  const r = check(ctx,"",[a,b.replace("wezwania","decyzji")],[],2);
+  const c = r.changes.find(x=>x.id==="POCZATEK-TERMINU");
+  assert.equal(c.after.endLine,2);
+  assert.equal(r.sources.after.lines[1].paragraph,1);
+});
+test("nie składaj czasu z dwóch akapitów DOCX",{skip},ctx=>{
+  const a = p(t("Zostało 5 dni od dnia"))+p(t("doręczenia wezwania."));
+  const r = check(ctx,"",[a,a.replace("wezwania","decyzji")],[],0);
+  assert.deepEqual(r.changes,[]);
+});
+
+const intro = para(run(t("Wstęp.")));
+const revised = para(run(t("Krótki wstęp.")));
+const noteAt = (kind,s)=>s+run('<w:'+kind+'Reference w:id="1"/>');
+for (const [label,kind,a,b,part] of [
+  ["łącze","", colors, para(blue+or+link(red)), "linkRange#1"],
+  ["komentarz","comment", single, para(blue+or+mark(1,red)), "commentRange#1"],
+  ["punkt","comment", para(point(1)+blue), para(blue+point(1)), "commentRange#1"],
+  ["komórka","comment", tableCell(mark(1,red)+blue), tableCell(red+mark(1,blue)), "commentRange#1"],
+  ...["footnote","endnote"].map(k=>[k,k,para(noteAt(k,red)+blue),para(red+noteAt(k,blue)),k+"Reference#1"]),
+]) {
+  test("inna treść obok zakresu DOCX, "+label,{skip},ctx=>{
+    const r = check(ctx,kind,[intro+a,revised+b],["--parts"],2);
+    assert.deepEqual(r.parts.map(x=>x.part),[part]);
+    assert.match(r.parts[0].before,/akapit 2/u);
+    assert.doesNotMatch(JSON.stringify(r),/paragraphHash|[0-9a-f]{64}/u);
+  });
+  test("dopisanie akapitu przed zakresem DOCX, "+label,{skip},ctx=>{
+    assert.deepEqual(check(ctx,kind,[a,intro+a],["--parts"],3).parts,[]);
+  });
+}
+test("zmiana końca komentarza przy zmienionym początku akapitu DOCX",{skip},ctx=>{
+  const a = para(start(1)+blue)+para(red+end(1)+point(1));
+  const b = para(start(1)+red)+para(end(1)+point(1)+red);
+  assert.deepEqual(check(ctx,"comment",[a,b],["--parts"],3).parts,[]);
+});

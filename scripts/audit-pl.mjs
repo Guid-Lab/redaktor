@@ -246,7 +246,8 @@ function extract(text, morph) {
       } else items.push(item);
       tokens.push({ item, at, size: raw.length, extra: hint });
     }
-    readEvents(normalized, line, i + 1, tokens, events, skipped, (raw, location, entry, fields) => {
+    const lineEnd = normalized.trimEnd().length;
+    readEvents(normalized, line, i + 1, tokens, events, skipped, (raw, location, entry, fields, end) => {
       references.read(raw,location,entry);
       if (openings) {
         const word = raw.match(/^(\p{Lu}\p{L}+) +/u)?.[1].toLowerCase();
@@ -256,7 +257,12 @@ function extract(text, morph) {
       const frame = circumstance(raw,location,fields,lookup);
       if(frame) circumstances.push(frame);
       if (!entry && !raw.includes("\uFFFC")) decisionActor(raw,meaning,location);
-      readMeaning(raw, location, entry, meaning);
+      const next = plain[i+1];
+      const softBreak = next && end === lineEnd &&
+        !/(?: {2}|\\)$/u.test(line) && !/[|\t]| {3}|^ *#/u.test(plain[i]) &&
+        !/[|\t]| {3}|^ *#/u.test(next) &&
+        !startsListItem(plain[i]) && !startsListItem(next);
+      readMeaning(raw, location, entry, meaning, line.slice(end - raw.length, end), softBreak ? next.slice(0, 120) : "");
     }, morph);
   }
   if (skipped.length) {
@@ -516,7 +522,7 @@ const prompts = {
   "POWTORZONY-CEL":"Sprawdź, czy numeracja nie rozpoczyna się od nowa w kolejnej części.",
   "ZAKRES-WYLICZENIA": "Czy warunek lub wyjątek dotyczy całej listy czy tego samego punktu co wcześniej?",
   "ZAKRES-WARUNKU": "Czy warunek obejmuje te same czynności, również po połączeniu zdań?",
-  "POCZATEK-TERMINU": "Od jakiego zdarzenia liczy się termin?",
+  "POCZATEK-TERMINU": "Od jakiego zdarzenia liczy się termin i którego dokumentu ono dotyczy?",
   PODMIOT: "Kto wykonuje czynność lub ma do niej prawo? Czy oryginał wskazuje tę osobę?",
   SPOJNIK: "Czy trzeba spełnić warunki łącznie, czy wystarczy jeden?",
   WYJATEK: "Kogo lub co wyłączono z reguły?",

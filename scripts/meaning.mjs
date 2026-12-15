@@ -20,7 +20,42 @@ const kind = (word) =>
           ? "sekcja"
           : "punkt";
 
-export function readMeaning(raw, location, entry, list) {
+const events = "wystawienia|doręczenia|dostarczenia|otrzymania|wysłania|nadania|przekazania|powiadomienia|zawiadomienia|wszczęcia|ogłoszenia|publikacji|podpisania|zakupu|odbioru|zgłoszenia|wpływu|złożenia|przyjęcia|zawarcia|rozpoczęcia|zakończenia";
+const additional = "wydania|zatwierdzenia|odebrania|opłacenia|rozwiązania|uprawomocnienia +się";
+const documents = "decyzji|wezwania|pisma|umowy|wniosku|faktury|protokołu|przesyłki|zawiadomienia|postanowienia|odwołania|zamówienia|zgłoszenia|zaświadczenia|pozwolenia|raportu|skargi";
+const boundary = String.raw`(?![\p{L}\p{M}\p{N}_])`;
+const trigger = new RegExp(
+  `(?<!\\S)od +(?:(dnia|momentu|daty|chwili) +)?(?:jej +|jego +|ich +)?` +
+  `(?:(${events})|(${additional}))${boundary}(?: +(?:(?:tej|tego) +)?(${documents})${boundary})?`, "giu");
+const dependency = /(?:^| )(?:zależy|zależą|zaczęli(?:śmy)?|zaczęły(?:śmy)?|zacznij(?:my)?|zaczynamy)(?: +to)? +$/iu;
+
+function deadlines(raw, location, list, original, next) {
+  if (!/(?:^| )od(?: |$)/iu.test(raw)) return;
+  const text = next ? raw + " " + next.replace(/\p{Zs}/gu, " ") : raw;
+  for (const match of text.matchAll(trigger)) {
+    if (match.index >= raw.length) break;
+    const [, marker, event, extra, document] = match;
+    const prefix = raw.slice(0, match.index);
+    if (!marker && dependency.test(prefix) && !/(?:^| )termin(?:u|y|ów)? +/iu.test(prefix)) continue;
+    if (extra && !document && !marker && !/(?:^| )(?:termin|dni|dzień|tygodni|godzin|miesięcy) +$/iu.test(prefix)) continue;
+    const end = match.index + match[0].length;
+    const wrapped = end > raw.length;
+    const rest = wrapped ? "" : raw.slice(end).replace(/[.!?;]+$/u, "");
+    const place = {
+      line: location.line,
+      column: location.column + [...prefix].length,
+      frag: original.slice(match.index, end),
+    };
+    if (wrapped) {
+      place.endLine = location.line + 1;
+      place.frag += "\n" + next.slice(0, end - raw.length - 1);
+    }
+    list.push({ id: "POCZATEK-TERMINU", value: clean(event ?? extra), document: document?.toLowerCase(),
+      context: clean(prefix + "#" + rest), location: place });
+  }
+}
+
+export function readMeaning(raw, location, entry, list, original = raw, next = "") {
   const text = raw.replace(/[.!?;]+$/u, "").trim();
   const add = (id, context, value) => list.push({ id, context: clean(context), value, location });
   const lower = clean(text);
@@ -31,10 +66,7 @@ export function readMeaning(raw, location, entry, list) {
     add("ODWOLANIE", key, kind(m[1]) + ":" + m[2]);
   }
   if (text.includes("\uFFFC")) return;
-  const trigger = lower.match(
-    /(?:^| )od (?:dnia |momentu |daty |chwili )?(?:jej |jego |ich )?(wystawienia|doręczenia|dostarczenia|otrzymania|wysłania|nadania|przekazania|powiadomienia|zawiadomienia|wszczęcia|ogłoszenia|publikacji|podpisania|zakupu|odbioru|zgłoszenia|wpływu|złożenia|przyjęcia|zawarcia|rozpoczęcia|zakończenia)(?!\p{L})/u,
-  );
-  if (trigger) add("POCZATEK-TERMINU", lower.replace(trigger[0], "#"), trigger[1]);
+  deadlines(raw, location, list, original, next);
   if (!entry) {
     for (const m of lower.matchAll(
       /(?<!\p{L})((?:odesła|wysła|przesła|odda|przekaza|wręczy|zwróci|dostarczy|zapłaci)(?:ł(?:a|em|am)?|li(?:śmy)?|ły(?:śmy)?|no)) +(jej|mu|im|nam|wam|mi|ci)(?!\p{L})/gu,
@@ -130,7 +162,8 @@ export function compareMeaning(before, after, changes, startsBefore, startsAfter
           y = other[i];
         left.delete(x);
         right.delete(y);
-        if (x.value === y.value) continue;
+        const changedDocument = x.document && y.document && x.document !== y.document;
+        if (x.value === y.value && !changedDocument) continue;
         const id = x.id;
         if (id === "WYJATEK" && (movedDay(x, y) || movedDay(y, x))) continue;
         if (id === "RELACJA-CZASU" && !["po/przed", "przed/po", "od/do", "do/od"].includes(x.value + "/" + y.value))
@@ -145,10 +178,10 @@ export function compareMeaning(before, after, changes, startsBefore, startsAfter
       }
     }
   }
-  pair((x) => JSON.stringify([x.id, x.context, x.value]), true);
+  pair((x) => JSON.stringify([x.id, x.context, x.value, x.document]), true);
   pair((x) => JSON.stringify([x.id, x.context]));
   // Nie alarmuj po przeniesieniu odwołania razem z opisem lub redakcji otoczenia.
-  pair((x) => JSON.stringify([x.id, x.value]), true);
+  pair((x) => JSON.stringify([x.id, x.value, x.document]), true);
   // Po dopasowaniu niezmienionych opisów i podmiotów sprawdź jedną pozostałą
   // parę, jeśli oba słowa otwierają po jednym zdaniu w każdej wersji.
   if (startsBefore && startsAfter) {
