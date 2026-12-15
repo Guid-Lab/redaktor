@@ -6,8 +6,8 @@
 //         [--genre doc|ui|legal|science] [--mode redakcja|korekta|audyt] [--json]
 // Import: import { lint, GENRES } from "./lint-pl.mjs"; lint(text, genre, mode) zwraca
 // ten sam obiekt co --json.
-import { proseLines, protectQuotes, sentencesOf } from "./prose.mjs";
-import { unicodeHits, visible } from "./unicode.mjs";
+import { maskCode, proseLines, protectQuotes, sentencesOf } from "./prose.mjs";
+import { controlHits, unicodeHits, visible } from "./unicode.mjs";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -29,14 +29,29 @@ export const GENRES = {
   science: { maxLen: 30, ktoryThreshold: 3, skip: ["OTWARCIE/ZAMKNIECIE-AI", "PERYFRAZA-analityczna"] },
 };
 
+// Krótkie listy przykładów ograniczają liczbę fałszywych alarmów.
+// Przed „który” sprawdzamy tylko wybrane rzeczowniki, żeby nie zgłaszać
+// np. „do którego” czy „i który”.
+const noun = "dokument|raport|projekt|plik|tekst|list|człowiek|osoba|osoby|firma|firmy|umowa|umowę|książka|książkę|pytanie|zdanie|miejsce|dane|ludzie";
+const resident = "(?:warszawi|krakowi|poznani|wrocławi|gdańszcz|łodzi|zgierz|lublini)an";
+const brand = "(?:ford|fiat|volkswagen|mercedes|nissan|peugeot)(?:a|em|y|ów|ami|ach)?"
+  + "|opel|opl(?:a|em|e|i|u|ami|ach)|(?:toyot|skod|hond|mazd)(?:a|ę|y|ą|ami|ach)";
+const place = "plac(?:u|em)?|park(?:u|iem)?|most(?:u|em)?|alej[aięą]|bulwar(?:u|em)?|pomnik(?:a|iem|u)?|osiedl[eau]";
+
 // wzorce leksykalne/typograficzne: [regex, id, klasa]; każde trafienie w linii to osobny kandydat
 const PAT = [
   [word("wziąść|poszłem|włanczać|przekonywujący|za wyjątkiem|w każdym bądź razie|w cudzysłowiu|na dworzu"), "NORMA", "SPRAWDŹ"],
   [word("myślę +że|sądzę +że|uważam +że|wiem +że"), "PRZECINEK-ZE", "SPRAWDŹ"],
   [word(`tą +${L}+ę`), "BIERNIK-TE", "SPRAWDŹ"],
+  [word(`(?:${noun}) +któr(?:y|a|e|ą|zy|ego|ej|emu|ym|ych|ymi)`), "PRZECINEK-KTORY", "SPRAWDŹ"],
+  [word(`${resident}(?:in(?:a|em|owi|ie)?|ie|om|ami|ach|ka|ki|kę|ką|ek|kom|kami|kach)?`, "gu"), "RJP-MIESZKANIEC", "SPRAWDŹ"],
+  [word(brand, "gu"), "RJP-MARKA", "SPRAWDŹ"],
+  [word("(?<=, )czyby(?:m|ś|śmy|ście)?"), "RJP-CZY-BY", "SPRAWDŹ"],
+  [word(`(?:${place})(?= +\\p{Lu}\\p{Ll})`, "gu"), "RJP-OBIEKT", "SPRAWDŹ"],
   [re("—"), "EM-DASH", "TYPO"],
   [re("\\s–\\s|[^\\d\\s]–[^\\d\\s]"), "EN-DASH-jako-mysl", "TYPO"],
   [re('[“"]'), "CUDZYSLOW-ang", "TYPO"],
+  [re("„"), "NIEDOMKNIETY-CUDZYSLOW", "SPRAWDŹ"],
   [re("  +"), "PODWOJNA-SPACJA", "TYPO"],
   [word(`w oparciu o|na dzień dzisiejszy|na chwilę obecną|w chwili obecnej|z uwagi na fakt|pomimo faktu|celem(?= ${L}+nia)|posiada${L}*|dedykowan${L}+|adresować|zaadresować|dostarczać wartość|na koniec dnia|w kontekście|na poziomie`), "KALKA/wata", "STYL"],
   [word(`warto (zauważyć|podkreślić)|należy (zauważyć|podkreślić)|kluczow${L}+ (element|rol)${L}*|w dzisiejszym|w dobie|w erze|nie ulega wątpliwości|podsumowując|reasumując|w tym artykule`), "OTWARCIE/ZAMKNIECIE-AI", "STYL"],
@@ -63,7 +78,6 @@ export function lint(text, genre = "doc", mode = "redakcja") {
   if (!g) throw new Error(`Nieznany gatunek "${genre}". Dozwolone: ${Object.keys(GENRES).join(", ")}`);
   const hits = [];
   const original = text.split(/\r?\n/);
-  const lines = proseLines(text);
   const columns = new Map();
   function push(i, offset, id, cls, frag, details) {
     if (mode === "korekta" && cls === "STYL") return;
@@ -81,9 +95,13 @@ export function lint(text, genre = "doc", mode = "redakcja") {
     const column = columns.get(i)?.[offset] ?? offset + 1;
     hits.push({ line: i + 1, column, id, cls, frag: [...frag.slice(0, 160)].slice(0, 80).join(""), ...details });
   }
+  const outsideCode = maskCode(original, (i, at, mark) => push(i, at, "NIEDOMKNIETY-KOD", "SPRAWDŹ", mark));
+  const lines = proseLines(outsideCode);
   protectQuotes(lines).forEach((plain, i) => {
-    unicodeHits(plain, (at, id, frag, details) => push(i, at, id, "SPRAWDŹ", frag, details), i === 0);
-    const normalized = plain.replace(/[\u00A0\u202F]/g, " ");
+    const emit = (at, id, frag, details) => push(i, at, id, "SPRAWDŹ", frag, details);
+    controlHits(outsideCode[i], emit, i === 0);
+    unicodeHits(plain, emit, genre);
+    const normalized = plain.replace(/\p{Zs}/gu, " ");
     for (const [rx, id, cls] of PAT) {
       if (g.skip.includes(id)) continue;
       for (const m of normalized.matchAll(rx)) {
@@ -156,6 +174,16 @@ export function report(r) {
   return out.join("\n");
 }
 
+function readText(path) {
+  const data = readFileSync(path);
+  const bom = data.length >= 2 ? data.readUInt16BE() : 0;
+  if (bom === 0xFFFE || bom === 0xFEFF) {
+    return new TextDecoder(bom === 0xFFFE ? "utf-16le" : "utf-16be", { fatal: true }).decode(data);
+  }
+  if (data.includes(0)) throw new Error("Plik zawiera bajty NUL. Użyj UTF-8 lub UTF-16 ze znacznikiem BOM.");
+  return data.toString("utf8");
+}
+
 function main(argv) {
   const fail = msg => { console.error(msg); process.exit(1); };
   let text, genre = "doc", mode = "redakcja", json = false;
@@ -164,6 +192,7 @@ function main(argv) {
     if (arg === "--help" || arg === "-h") {
       console.log([
         "Użycie: node scripts/lint-pl.mjs (plik | --text TEKST) [opcje]",
+        "  --text=TEKST                    Także dla tekstu zaczynającego się od --.",
         "  --mode redakcja|korekta|audyt    Domyślnie redakcja.",
         "  --genre doc|ui|legal|science    Domyślnie doc.",
         "  --json                          Wynik do dalszego przetwarzania.",
@@ -174,16 +203,19 @@ function main(argv) {
     }
     if (arg === "--json") { json = true; continue; }
     if (arg === "--genre" || arg === "--mode" || arg === "--text") {
-      if (argv[i + 1] === undefined || (arg !== "--text" && argv[i + 1].startsWith("--"))) fail("Brak wartości " + arg);
+      const next = argv[i + 1];
+      if (!next?.trim() || next.startsWith("--") || next === "-h") fail("Brak wartości " + arg);
       if (arg === "--mode") { mode = argv[++i]; continue; }
       if (arg === "--genre") { genre = argv[++i]; continue; }
-    } else if (arg.startsWith("--")) fail("Nieznana opcja " + arg);
+    } else if (arg.startsWith("--") && !arg.startsWith("--text=")) fail("Nieznana opcja " + arg);
     if (text !== undefined) fail("Podaj tylko jedno źródło tekstu.");
     if (arg === "--text") text = argv[++i];
+    else if (arg.startsWith("--text=")) text = arg.slice("--text=".length);
     else {
-      try { text = readFileSync(arg, "utf8"); }
-      catch { fail("Nie mogę odczytać: " + arg); }
+      try { text = readText(arg); }
+      catch (e) { fail("Nie mogę odczytać " + arg + ". " + e.message); }
     }
+    if (!text.trim()) fail("Podaj niepusty tekst.");
   }
   if (text === undefined) fail("Podaj plik albo --text.");
   let r;

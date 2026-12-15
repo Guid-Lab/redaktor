@@ -1,10 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { lint, report } from "./lint-pl.mjs";
 
+const cli = fileURLToPath(new URL("./lint-pl.mjs", import.meta.url));
+const run = (...args) => spawnSync(process.execPath, [cli, ...args], { encoding: "utf8" });
 const hits = text => lint(text).hits;
 const ids = text => hits(text).map(h => h.id);
 const fixture = file => readFileSync(new URL("../" + file, import.meta.url), "utf8");
@@ -95,7 +99,6 @@ test("długie zdanie ma numer wiersza i kolumny", () => {
 });
 
 test("CLI odrzuca błędne opcje i nadmiarowe źródła", () => {
-  const cli = fileURLToPath(new URL("./lint-pl.mjs", import.meta.url));
   for (const args of [["--genre"], ["--typo"], ["--text","z"], ["--genre","constructor"], ["--text"]]) {
     const r = spawnSync(process.execPath, [cli, "--text", "abc", ...args]);
     assert.equal(r.status, 1);
@@ -125,7 +128,7 @@ test("przykłady z repo na wejściu lintera", () => {
 
 test("cytat przez dwa wiersze i niedomknięta para", () => {
   assert.deepEqual(ids("„Текст\n東京” i prаca"), ["MIESZANE-PISMA"]);
-  assert.deepEqual(ids("„Cytat bez końca.\nWziąść."), ["NORMA"]);
+  assert.deepEqual(ids("„Cytat bez końca.\nWziąść."), ["NIEDOMKNIETY-CUDZYSLOW", "NORMA"]);
 });
 
 test("jeden alert na cały długi fragment innego pisma", () => {
@@ -201,8 +204,6 @@ test("kandydat do korekty jest poza kodem i cytatem także na poziomie Unicode",
 });
 
 test("CLI pokazuje pomoc i obsługuje tryb w JSON", () => {
-  const cli = fileURLToPath(new URL("./lint-pl.mjs", import.meta.url));
-  const run = (...args) => spawnSync(process.execPath, [cli, ...args], { encoding: "utf8" });
   for (const option of ["--help", "-h"]) {
     const help = run(option);
     assert.equal(help.status, 0);
@@ -216,4 +217,117 @@ test("CLI pokazuje pomoc i obsługuje tryb w JSON", () => {
   assert.equal(r.mode, "korekta");
   assert.equal(r.genre, "ui");
   assert.deepEqual(r.hits.map(h => h.id), ["PRZECINEK-ZE"]);
+});
+
+test("niedomknięty blok ostrzega i nie zasłania późniejszych błędów", () => {
+  for (const mark of ["\x60\x60\x60", "~~~~"]) {
+    const input = "Wstęp posiada.\r\n  " + mark + "js\r\nDalej wziąść i prаca.";
+    assert.deepEqual(hits(input).map(h => [h.line, h.column, h.id]), [
+      [1, 7, "KALKA/wata"], [2, 3, "NIEDOMKNIETY-KOD"], [3, 7, "NORMA"], [3, 18, "MIESZANE-PISMA"],
+    ]);
+    assert.deepEqual(ids(input + "\n" + mark + mark), ["KALKA/wata"]);
+  }
+  assert.deepEqual(ids("~~~~\n~~~\nwziąść"), ["NIEDOMKNIETY-KOD", "NIEDOMKNIETY-KOD", "NORMA"]);
+});
+
+test("znak cala przed tekstem i kolejnym cytatem nie otwiera cytatu", () => {
+  assert.deepEqual(ids('Ma 15" i waży kilogram.'), []);
+  assert.deepEqual(ids('Film "Rok 2026"'), ["CUDZYSLOW-ang", "CUDZYSLOW-ang"]);
+  const found = hits('Ma 15" i posiada dedykowany zespół."');
+  assert.deepEqual(found.filter(h => h.id === "KALKA/wata").map(h => h.frag), ["posiada", "dedykowany"]);
+  assert.deepEqual(lint('Ekran 15" i wziąść "prаca".', "doc", "korekta").hits.map(h => h.id), ["NORMA"]);
+});
+
+test("kod wcięty i kod łamany w akapicie zachowują pozycje poza kodem", () => {
+  const text = '    "wziąść"\n\tprаca\n\nTekst `kod\nwziąść` 🙂 prаca';
+  assert.deepEqual(hits(text).map(h => [h.line, h.column, h.id]), [[5, 13, "MIESZANE-PISMA"]]);
+  assert.deepEqual(ids("Znak `\n\nwziąść`"), ["NORMA"]);
+  assert.deepEqual(ids("Przykład\n    wziąść"), ["PODWOJNA-SPACJA", "NORMA"]);
+});
+
+test("znaki sterujące w cytatach i adresach, ochrona kodu i zwykłych słów", () => {
+  const text = '„prаca\u202E” https://example.org/東京\u200B\u202E\n> wziąść\u200B\n`prаca\u202E`';
+  const r = lint(text, "doc", "korekta");
+  assert.deepEqual(r.hits.map(h => h.frag), ["U+202E", "U+200B", "U+202E", "U+200B"]);
+  for (const h of r.hits) {
+    const ch = [...text.split("\n")[h.line - 1]][h.column - 1];
+    assert.equal(ch.codePointAt(0), parseInt(h.frag.slice(2), 16));
+  }
+  assert.doesNotMatch(report(r), /[\u200B\u202E]/u);
+});
+
+test("wszystkie spacje Zs zachowują oryginalny fragment i kolumnę", () => {
+  for (const gap of " \u00A0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200A\u202F\u205F\u3000") {
+    const phrase = "W" + gap + "oparciu o";
+    assert.deepEqual(hits("🙂 " + phrase + " badania").map(h => [h.id, h.frag, h.column]), [["KALKA/wata", phrase, 3]]);
+  }
+});
+
+test("w tekście naukowym pomija wybrane wzory, nadal sprawdza słowa", () => {
+  const text = "ΔE βmax αmin cοnfig Δane";
+  assert.deepEqual(lint(text, "science").hits.map(h => h.frag), ["cοnfig", "Δane"]);
+  assert.equal(hits(text).length, 5);
+  assert.deepEqual(ids("\uD800"), ["KODOWANIE"]);
+});
+
+test("CLI nie traktuje opcji ani pustej wartości jako tekstu", () => {
+  for (const arg of ["--json", "-h", "--genre", "", "  "]) {
+    const r = run("--text", arg);
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /Brak wartości --text/);
+    assert.equal(r.stdout, "");
+  }
+  const ok = run("--text=--json wziąść", "--json");
+  assert.equal(ok.status, 0);
+  assert.equal(JSON.parse(ok.stdout).hits[0].id, "NORMA");
+});
+
+test("CLI odczytuje UTF-16 z BOM i odrzuca plik z NUL bez BOM", t => {
+  const dir = mkdtempSync(join(tmpdir(), "redaktor-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = join(dir, "tekst.md");
+  const le = Buffer.from("\uFEFF🙂 wziąść i prаca.", "utf16le");
+  for (const bytes of [le, Buffer.from(le).swap16()]) {
+    writeFileSync(file, bytes);
+    const r = run(file, "--json");
+    assert.equal(r.status, 0);
+    assert.deepEqual(JSON.parse(r.stdout).hits.map(h => [h.id, h.column]), [["NORMA", 3], ["MIESZANE-PISMA", 14]]);
+    assert.deepEqual(readFileSync(file), bytes);
+  }
+  writeFileSync(file, le.subarray(2));
+  const invalid = run(file);
+  assert.equal(invalid.status, 1);
+  assert.match(invalid.stderr, /BOM/);
+});
+
+test("korekta ortografii z 2026 r. wskazuje pięć miejsc poza cytatem", () => {
+  const text = fixture("evals/files/ortografia-i-cytaty.md");
+  const r = lint(text, "doc", "korekta");
+  assert.deepEqual(r.hits.map(h => [h.id, h.frag]), [
+    ["RJP-MIESZKANIEC", "warszawianin"], ["RJP-MARKA", "forda"], ["RJP-OBIEKT", "placu"],
+    ["PRZECINEK-KTORY", "Dokument który"], ["RJP-CZY-BY", "czyby"],
+  ]);
+  assert.deepEqual(r.byClass, { "SPRAWDŹ": 5 });
+});
+
+test("reguły działają też dla innych miast, marek, obiektów i form odmienionych", () => {
+  const text = "Dwie krakowianki sprzedały toyotę przy parku Kościuszki. Umowa którą czytam. Myślę, czybym zdążył.";
+  assert.deepEqual(hits(text).map(h => h.frag), ["krakowianki", "toyotę", "parku", "Umowa którą", "czybym"]);
+  assert.deepEqual(hits("Spotkałem gdańszczanina i łodziankę w oplu.").map(h => h.frag), ["gdańszczanina", "łodziankę", "oplu"]);
+});
+
+test("korekta pomija poprawne formy, nazwy pospolite i przykłady w cytatach", () => {
+  const text = [
+    "Wczoraj Warszawianin kupił Forda. Przeszedł przez plac zabaw i ulicę Długą.",
+    "Przy Placu Zbawiciela jest park miejski. Pojedziemy nad jezioro Śniardwy.",
+    "Dokument, który podpisał i który zachował, leży na stole. To plik, do którego wraca.",
+    "Myślę, czy by nie wyjść. Czyżby? Gdyby tak było, daj znać.",
+    "„warszawianin sprzedał forda przy placu Zbawiciela” oraz `plik który`.",
+  ].join("\n");
+  assert.deepEqual(lint(text, "doc", "korekta").hits, []);
+});
+
+test("niewidoczny znak tagu poza flagą emoji", () => {
+  const flag = "🏴\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}";
+  assert.deepEqual(hits(flag + " a\u{E0061}b").map(h => [h.id, h.column, h.frag]), [["NIEWIDOCZNY", 10, "U+E0061"]]);
 });

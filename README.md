@@ -64,6 +64,10 @@ node scripts/lint-pl.mjs --help
 node scripts/lint-pl.mjs plik.md --json
 ```
 
+Podaj jeden niepusty tekst lub plik. Jeśli tekst zaczyna się od `--`, użyj
+`--text="--przykład"`. Pliki mogą być zapisane w UTF-8 lub UTF-16 (LE albo BE
+ze znacznikiem BOM). Przy braku wartości program kończy pracę z kodem 1.
+
 Gatunki (`--genre`): `doc` (domyślny), `ui` (krótsze zdania), `legal` i `science` (wyłączają klasy stylistyczne, które w tych rejestrach są normą). `--json` daje wynik do dalszego przetwarzania.
 
 Tryb skanowania (`--mode`) jest niezależny od gatunku tekstu.
@@ -92,6 +96,7 @@ node scripts/lint-pl.mjs --text 'Moja prаca. Nazwa „東京”.'
   łacinkę. **OBCE-PISMO** sygnalizuje cały wyraz poza łacinką. Nazwy własne,
   symbole i wielojęzyczne fragmenty mogą być zamierzone. Pismo Han występuje
   w różnych językach. Pojedyncze greckie litery traktujemy jako możliwe symbole.
+  W gatunku `science` pomijamy też wybrane zapisy wzorów, np. ΔE, βmax i αmin.
 - **NIEWIDOCZNY**, **BIDI**, **PELNA-SZEROKOSC**, **KODOWANIE** i **NFC**
   pomagają znaleźć m.in. niewidoczne separatory, sterowanie kierunkiem tekstu,
   znaki pełnoszerokie, uszkodzenia kodowania i litery złożone z kilku znaków.
@@ -99,18 +104,33 @@ node scripts/lint-pl.mjs --text 'Moja prаca. Nazwa „東京”.'
 - **NORMA** wskazuje wybrane formy z bazy, np. „wziąść”. Reguły są wybiórcze.
   **PRZECINEK-ZE** wskazuje wybrane połączenia typu „myślę że”, a **BIERNIK-TE**
   zwraca uwagę na „tą” przed wyrazem kończącym się na „ę”. Sprawdź przypadek
-  i rejestr w zdaniu. Brak trafień nie potwierdza poprawności tekstu.
+  i rejestr w zdaniu. **PRZECINEK-KTORY** sprawdza wybrane połączenia rzeczownika
+  z formą zaimka „który”, np. „umowa którą”.
+- **RJP-MIESZKANIEC**, **RJP-MARKA**, **RJP-OBIEKT** i **RJP-CZY-BY** pomagają
+  sprawdzić [pisownię od 2026 r.](https://rjp.pan.pl/komunikat-rady-jezyka-polskiego-przy-prezydium-pan-z-dnia-7-listopada-2025-r/).
+  Skaner zna krótką listę nazw mieszkańców i marek aut. Wyszukuje też wybrane
+  określenia przed wielką literą, np. „placu Zbawiciela”, i formy „czyby” po
+  przecinku. Sprawdź, czy chodzi o nazwę własną i jaką funkcję pełni „czy”.
+  Brak trafień nie potwierdza poprawności tekstu.
 
 Pozycje w formacie `wiersz:kolumna` liczymy od 1 w punktach kodowych Unicode.
 W JSON pole `column` uzupełnia `line`. Przy wykryciu innego pisma dostępne są też
 `scripts` i `codePoint`. Dawne `CYRYLICA` i `BŁĄD-HARD` zastępują sygnały
 `MIESZANE-PISMA` lub `OBCE-PISMO` w klasie `SPRAWDŹ`.
 
-Linter pomija bloki kodu wydzielone co najmniej trzema grawisami lub tyldami, kod w wierszu,
-cytaty Markdown zaczynające się od `>`, adresy HTTP(S), adresy e-mail i cele
-prostych linków Markdown. W zamkniętych parach cudzysłowów pomija treść przy
-wyszukiwaniu wyrazów i znaków, ale uwzględnia ją w długości zdań. Złożone
-zagnieżdżenia Markdown, granice zdań i skróty rozpoznaje w przybliżeniu.
+Linter pomija domknięte bloki kodu wydzielone co najmniej trzema grawisami
+lub tyldami. Traktuje jako kod też blok wcięty o cztery spacje lub tabulator
+na początku pliku lub po pustej linii. Kod w grawisach może obejmować kilka
+wierszy jednego akapitu. **NIEDOMKNIETY-KOD** wskazuje otwarcie bez zamknięcia.
+Sprawdź wtedy granicę kodu, bo linter analizuje dalsze wiersze jako tekst.
+**NIEDOMKNIETY-CUDZYSLOW** sygnalizuje dolny znak otwierający bez pary.
+
+Przy szukaniu słów i mieszanych alfabetów linter pomija cytaty Markdown (`>`),
+adresy HTTP(S) i e-mail, cele prostych linków Markdown i tekst w parach cudzysłowów.
+Cytaty w cudzysłowach wlicza do długości zdań. Poza kodem zgłasza **BIDI**
+i **NIEWIDOCZNY** również w cytatach i adresach. Takie miejsca sprawdź osobno
+bez ingerencji w oryginał. Zagnieżdżenia Markdown, granice zdań i skróty
+rozpoznaje w przybliżeniu.
 
 Uruchomiony na własnych plikach `references/` linter zgłasza setki trafień. To nie błąd: te pliki są listami złych zwrotów.
 

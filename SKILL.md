@@ -90,6 +90,9 @@ Redaktor języka polskiego: poprawność + jasność + naturalność (bez brzmie
    do oceny, nie jako prawdę. Patrz [scripts/lint-pl.mjs](scripts/lint-pl.mjs).
    Przy sygnałach Unicode sprawdź kontekst w [references/kalki.md](references/kalki.md).
    Nie zmieniaj cytatów, obcych nazw, symboli ani kodu. Sam alert nie jest dowodem błędu.
+   Przy `NIEDOMKNIETY-KOD` ustal granice kodu przed oceną dalszych wierszy.
+   Reguły `RJP-*` obejmują tylko wybrane przykłady. Sprawdź pisownię także wtedy,
+   gdy linter milczy.
 3. Przejdź tekst kategoriami, czytając na żądanie:
    - Norma, fleksja, rekcja, ortografia 2026: [references/norma.md](references/norma.md)
    - Wielkie/małe litery (grzecznościowe, urzędy, święta, marki, mieszkańcy, tytuły,
@@ -134,6 +137,9 @@ użytkownik wprost prosi o ocenę typografii. Nie zmieniaj cytatów ani kodu.
 - W pozostałych trybach wynik gotowy do skopiowania (bez bloku ``` i bez cudzysłowu cytatu), potem sekcja
   **Zmiany**: `[kategoria] „przed" → „po": powód` (do 7 najważniejszych, bez wymuszania zmian). Niepewne
   oznacz: `„X": zostawiam, sprawdź: <pytanie>`.
+- Jeśli cytat zawiera błąd lub niewidoczny znak wymagający uwagi, zaznacz to
+  wyłącznie w uwagach, np. „Zachowano pisownię oryginału”. Nie dopisuj nic
+  do cytatu ani do czystego tekstu, gdy użytkownik prosi o sam wynik.
 - Odpowiadaj w języku użytkownika; tekst wynikowy zawsze po polsku.
 
 ## Pełne tabele i przykłady

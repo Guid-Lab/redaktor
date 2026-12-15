@@ -1,5 +1,5 @@
 // Maski zachowują indeksy UTF-16 używane przez RegExp. Nie dopasowuj słów przez maskę.
-const mask = s => "\uFFFC".repeat(s.length);
+const mask = s => s.replace(/[^\n]+/g, part => "\uFFFC".repeat(part.length));
 
 function inlineCode(line) {
   const runs = [...line.matchAll(/\x60+/g)];
@@ -21,20 +21,68 @@ function inlineCode(line) {
   return out + line.slice(start);
 }
 
-export function proseLines(text) {
-  let fence;
-  return text.split(/\r?\n/).map(line => {
+// Przy uszkodzonym Markdown samotny znacznik nie powinien ukryć końca dokumentu.
+// Jeden przebieg od końca wystarcza też dla wielu niedomkniętych bloków.
+const fenceMarker = /^ {0,3}(\x60{3,}|~{3,})(.*)$/;
+
+function unmatchedFences(rows) {
+  const maxClose = { "~": 0, "\x60": 0 };
+  const unmatched = new Set();
+  for (let i = rows.length - 1; i >= 0; i--) {
+    const m = rows[i].match(fenceMarker);
+    if (!m) continue;
+    const ch = m[1][0], size = m[1].length;
+    if (maxClose[ch] < size) unmatched.add(i);
+    if (!m[2].trim()) maxClose[ch] = Math.max(maxClose[ch], size);
+  }
+  return unmatched;
+}
+
+export function maskCode(rows, warn) {
+  const unmatched = unmatchedFences(rows);
+  const out = [];
+  let fence, indented = false, paragraph = [];
+  function flush() {
+    if (!paragraph.length) return;
+    if (!paragraph.some(row => row.includes("\x60"))) {
+      for (const row of paragraph) out.push(row);
+    } else {
+      for (const row of inlineCode(paragraph.join("\n")).split("\n")) out.push(row);
+    }
+    paragraph = [];
+  }
+  for (let i = 0; i < rows.length; i++) {
+    const line = rows[i];
     if (fence) {
       if (fence.test(line)) fence = null;
-      return "";
+      out.push("");
+      continue;
     }
-    const open = line.match(/^ {0,3}(\x60{3,}|~{3,})/);
-    if (open) {
-      fence = new RegExp("^ {0,3}" + open[1][0] + "{" + open[1].length + ",}\\s*$");
-      return "";
+    indented = /^(?: {4}| {0,3}\t)/.test(line) && (indented || !i || !rows[i - 1].trim());
+    if (indented || !line.trim() || /^ {0,3}>/.test(line)) {
+      flush();
+      out.push(indented ? "" : line);
+      continue;
     }
+    const open = line.match(fenceMarker);
+    if (open && !(open[1][0] === "\x60" && open[2].includes("\x60"))) {
+      flush();
+      const mark = open[1];
+      if (unmatched.has(i)) warn(i, line.indexOf(mark), mark);
+      else fence = new RegExp("^ {0,3}" + mark[0] + "{" + mark.length + ",}\\s*$");
+      out.push("");
+      continue;
+    }
+    paragraph.push(line);
+  }
+  flush();
+  return out;
+}
+
+export function proseLines(rows) {
+  return rows.map(line => {
     if (/^ {0,3}>/.test(line)) return "";
-    return inlineCode(line)
+    return line
       .replace(/\]\([^)\n]+\)/g, mask)
       .replace(/(?:https?:\/\/|www\.)[^\s<>"„”»«\uFFFC]+/giu, url => {
         let end = url.length;
@@ -49,9 +97,13 @@ export function proseLines(text) {
 // Przy łamaniu cytatu zachowaj granice wierszy. Niedomknięta para nie ukrywa reszty pliku.
 export function protectQuotes(lines) {
   return lines.join("\n")
-    .replace(/„[^„“”]*[”“]|“[^“”]*”|«[^«»]*»|»[^«»]*«|"[^"\n]*"/gu, s =>
-      // Znak kończący niemiecki cytat nie jest otwarciem angielskiego.
-      s[0] + s.slice(1, -1).replace(/[^\n]+/g, mask) + (s.endsWith("“") ? mask("“") : s.at(-1)))
+    .replace(/„[^„“”]*[”“]|“[^“”]*”|«[^«»]*»|»[^«»]*«|(?<![\p{L}\p{M}\p{N}\\])"(?=\S)[^"\n]*"|(?<=\p{N})"/gu, s => {
+      if (s.length === 1) return mask(s); // Oznaczenie cali.
+      // Pozostaw widoczne tylko niedomknięte „ i nie myl końca niemieckiego cytatu z początkiem angielskiego.
+      const first = s[0] === "„" ? mask("„") : s[0];
+      const last = s.endsWith("“") ? mask("“") : s.at(-1);
+      return first + mask(s.slice(1, -1)) + last;
+    })
     .split("\n");
 }
 
