@@ -10,7 +10,7 @@ function person(name, gender, forms, role = false) {
     people.get(form).push({ who, form, case: i });
   }
 }
-for (const name of "biznesmen przedsiębiorca wnioskodawca matematyk kierowca leśniczy audytor notariusz prawnik prawodawca spadkobierca dzierżawca właściciel wolontariusz doradca przewoźnik lektor kursant trener sołtys mecenas reporter fotograf ilustrator ratownik architekt dyrygent badacz geolog ogrodnik konsultant aktor reżyser scenograf choreograf bramkarz chemik analityk strażak praktykant pomocnik recenzent autor mechanik dyspozytor inwestor tłumacz producent dziennikarz dyrektor kierownik pracownik portier konserwator prezes skarbnik sekretarz lekarz ordynator koordynator kontroler klient kurier inspektor redaktor operator dyżurny technik administrator nauczyciel przewodnik kronikarz przełożony pełnomocnik sprzedawca odbiorca nadawca dostawca wykonawca pracodawca najemca wynajmujący zamawiający przewodniczący zastępca członek opiekun laborant student uczeń monter asystent prokurent rzecznik".split(
+for (const name of "biznesmen przedsiębiorca wnioskodawca referent petent matematyk kierowca leśniczy audytor notariusz prawnik prawodawca spadkobierca dzierżawca właściciel wolontariusz doradca przewoźnik lektor kursant trener sołtys mecenas reporter fotograf ilustrator ratownik architekt dyrygent badacz geolog ogrodnik konsultant aktor reżyser scenograf choreograf bramkarz chemik analityk strażak praktykant pomocnik recenzent autor mechanik dyspozytor inwestor tłumacz producent dziennikarz dyrektor kierownik pracownik portier konserwator prezes skarbnik sekretarz lekarz ordynator koordynator kontroler klient kurier inspektor redaktor operator dyżurny technik administrator nauczyciel przewodnik kronikarz przełożony pełnomocnik sprzedawca odbiorca nadawca dostawca wykonawca pracodawca najemca wynajmujący zamawiający przewodniczący zastępca członek opiekun laborant student uczeń monter asystent prokurent rzecznik".split(
   " ",
 )) {
   const stem = name.replace(/ek$/u, "k");
@@ -24,7 +24,7 @@ for (const name of "biznesmen przedsiębiorca wnioskodawca matematyk kierowca le
           : [stem + "owi", stem + "a"];
   person(name, "m", forms, true);
 }
-for (const name of "fizjoterapeutka farmaceutka fotografka astronomka rzeźbiarka koleżanka wokalistka skrzypaczka lektorka prawniczka konsultantka specjalistka ratowniczka wolontariuszka architektka właścicielka praktykantka pianistka chemiczka polonistka aktorka choreografka reżyserka ekonomistka strażaczka biolożka weterynarka ilustratorka sąsiadka ciotka córka babka dziennikarka autorka recenzentka tłumaczka mechaniczka rzeczniczka pielęgniarka dyrektorka kierowniczka pracowniczka kasjerka sekretarka lekarka koordynatorka klientka redaktorka nauczycielka bibliotekarka stażystka studentka asystentka prezeska techniczka inspektorka portierka administratorka opiekunka uczennica".split(
+for (const name of "fizjoterapeutka farmaceutka referentka petentka fotografka astronomka rzeźbiarka koleżanka wokalistka skrzypaczka lektorka prawniczka konsultantka specjalistka ratowniczka wolontariuszka architektka właścicielka praktykantka pianistka chemiczka polonistka aktorka choreografka reżyserka ekonomistka strażaczka biolożka weterynarka ilustratorka sąsiadka ciotka córka babka dziennikarka autorka recenzentka tłumaczka mechaniczka rzeczniczka pielęgniarka dyrektorka kierowniczka pracowniczka kasjerka sekretarka lekarka koordynatorka klientka redaktorka nauczycielka bibliotekarka stażystka studentka asystentka prezeska techniczka inspektorka portierka administratorka opiekunka uczennica".split(
   " ",
 )) {
   person(
@@ -177,9 +177,15 @@ const decisions =
 export function decisionActor(text, list, location) {
   const { main, gap } = frame(text);
   const statement = (gap ? main : text).replace(/[.!?;]+$/u, "");
-  const past = statement.match(/^(?:(\p{L}+) +)?(zatwierdz(?:ono|ił[ao]?)|podpis(?:ano|ał[ao]?)) +([\p{L} ]+)$/iu);
+  const fronted = statement.match(
+    /^(zgodę|aneks|wniosek|projekt|umowę|protokół|decyzję|plan|raport|porozumienie) +(zatwierdz(?:ono|ił[ao]?)|podpis(?:ano|ał[ao]?))(?: +(\p{L}+))?$/iu,
+  );
+  const past = fronted ?? statement.match(
+    /^(?:(\p{L}+) +)?(zatwierdz(?:ono|ił[ao]?)|podpis(?:ano|ał[ao]?)) +([\p{L} ]+)$/iu,
+  );
   if (past) {
-    const [, actor, verb, object] = past;
+    const [, first, verb, last] = past;
+    const [actor, object] = fronted ? [last, first] : [first, last];
     const stem = verb.toLowerCase().startsWith("podpis") ? "podpis" : "zatwierdz";
     const unnamed = /no$/iu.test(verb);
     const role = actor && participants(actor, true)[0];
@@ -224,26 +230,29 @@ export function roleEvent(text, location, fields, verbs, tense, participles, mor
   if (/[,;:!?](?!\d)|(?:^| )(?:od|dla|albo|lub|i|oraz|jeśli|jeżeli|gdy) /iu.test(text)) return;
   // Nie dodawaj trzeciej osoby na podstawie końcówki przedmiotu.
   const known = participants(text);
-  // Odbiorca tuż po formie bezosobowej. W „wydano decyzję komisji”
+  // Odbiorca bezpośrednio przed formą bezosobową lub po niej. W „wydano decyzję komisji”
   // ostatnie słowo może też wskazywać autora decyzji.
-  const unnamed = text.match(/^(\p{L}+no) +(\p{L}+) +\p{Ll}/u);
-  if (unnamed && known.length === 1 && verbs.has(unnamed[1].toLowerCase())) {
+  const unnamed = text.match(/^(\p{L}+) +(\p{L}+)(?= +\p{Ll})/u);
+  if (unnamed && known.length === 1) {
     const [receiver] = known;
-    const verb = unnamed[1].toLowerCase();
-    if (!receiver.who.role || !receiver.cases.includes(1) || receiver.raw !== unnamed[2]) return;
-    const end = receiver.at + receiver.raw.length;
-    const rest = text.slice(end);
-    if (rest.split(" ").some(word => verbs.has(word)) || /\p{Lu}/u.test(rest) || participants(rest, true).length || rest.trim().split(/ +/u).length > 7)
-      return;
-    const blank = text.split("");
-    blank.fill(" ", 0, end);
-    for (const m of fields) blank.fill(" ", m.offset, m.offset + m.size);
-    return {
-      from: null, to: receiver.raw, recipientKey: receiver.who.name,
-      verb, action: verbs.get(verb), time: tense.get(verb), voice: "active",
-      object: blank.join("").trim().replace(/ +/g, " ").toLowerCase(),
-      when: "", fields: fields.map(x => x.item), conditions: [], location, role: location,
-    };
+    const [recipientAt, verbAt] = receiver.at === 0 ? [1, 2] : [2, 1];
+    const verb = unnamed[verbAt].toLowerCase();
+    if (receiver.who.role && receiver.cases.includes(1) && receiver.raw === unnamed[recipientAt]
+        && verb.endsWith("no") && verbs.has(verb)) {
+      const end = unnamed[0].length;
+      const rest = text.slice(end);
+      if (rest.split(" ").some(word => verbs.has(word)) || /\p{Lu}/u.test(rest) || participants(rest, true).length || rest.trim().split(/ +/u).length > 7)
+        return;
+      const blank = text.split("");
+      blank.fill(" ", 0, end);
+      for (const m of fields) blank.fill(" ", m.offset, m.offset + m.size);
+      return {
+        from: null, to: receiver.raw, recipientKey: receiver.who.name,
+        verb, action: verbs.get(verb), time: tense.get(verb), voice: "active",
+        object: blank.join("").trim().replace(/ +/g, " ").toLowerCase(),
+        when: "", fields: fields.map(x => x.item), conditions: [], location, role: location,
+      };
+    }
   }
   const words = [...text.matchAll(/\p{L}+/gu)];
   const inferred = known.length < 2 && morph ? morphPair(text, words, verbs, morph) : null;

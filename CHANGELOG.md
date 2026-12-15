@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.10.1] - 2026-12-16
+
+### Fixed
+- Przy zmianie szyku audyt rozpoznaje wybranych adresatów (także referenta i petenta) przed formą bezosobową i wykonawcę po czasowniku podpisania lub zatwierdzenia dokumentu.
+- W krótkich zdaniach o przekazaniu dokumentu audyt sprawdza zamianę ról także po złamaniu wiersza bezpośrednio za czasownikiem.
+- Mniej fałszywych alarmów po przeniesieniu wybranych określeń czasu i wyjątków kalendarzowych.
+
 ## [1.10.0] - 2026-12-16
 
 ### Added

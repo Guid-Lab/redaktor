@@ -283,6 +283,11 @@ i maksymalnie dwóch odbiorców połączonych „i” lub „oraz”.
 W zdaniu „Wydano wnioskodawcy decyzję” zna adresata, a pole `from` pozostawia
 puste. Dopisanie wykonawcy może dać sygnał `NADAWCA`. Przy podpisaniu lub
 zatwierdzeniu dokumentu sprawdź też `PODMIOT` i przeczytaj wtrącenia.
+Audyt rozpoznaje również wybrane zdania z odwróconym szykiem, np.
+„Klientowi wysłano fakturę” i „Zgodę podpisała przewodnicząca”.
+Przy prostym przekazaniu złamanym po czasowniku pole `endLine` wskazuje
+drugi wiersz. Odczyt obejmuje pojedyncze określenie odbiorcy i przedmiotu,
+np. „Inspektor przekazał” oraz „kierownikowi notatkę”.
 W prostych zdaniach biernych, np. „Plan został przekazany Ewie przez Jana”,
 wskazuje wykonawcę po „przez”. Łączy wybrane formy czynne i bierne na podstawie
 czasownika, przedmiotu i odmiany nazw. Przy odbiorze pole `from` opisuje odbierającego. Przy zaimku na początku dopełnienia zwraca

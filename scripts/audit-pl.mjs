@@ -10,7 +10,7 @@ import { compareTables } from "./tables.mjs";
 import { morphology } from "./morphology.mjs";
 import { readDocument, sourceNotes } from "./lint-pl.mjs";
 import { maskCode, proseLines, protectQuotes, sentencesOf } from "./prose.mjs";
-import { readEvents, alignEvents, changedFields, describeEvent, alignHints } from "./events.mjs";
+import { wrappedTransfer, readEvents, alignEvents, changedFields, describeEvent, alignHints } from "./events.mjs";
 import { compareListScopes, readMeaning, compareMeaning, possibleParaphrase } from "./meaning.mjs";
 import { register, introduced } from "./register.mjs";
 import { circumstance, compareCircumstances } from "./syntax.mjs";
@@ -248,6 +248,19 @@ function extract(text, morph) {
       if (!entry && !raw.includes("\uFFFC")) decisionActor(raw,meaning,location);
       readMeaning(raw, location, entry, meaning);
     }, morph);
+  }
+  if (skipped.length) {
+    const marked = new Set(items.map(x => x.location.line));
+    for (const x of extra.get("ZAKRES-TYLKO") ?? []) marked.add(x.location.line);
+    let remaining = 0;
+    for (const place of skipped) {
+      const n = place.line;
+      const event = !marked.has(n) && !marked.has(n+1) && wrappedTransfer(plain, n-1, place, morph);
+      if (event) events.push(event);
+      else skipped[remaining++] = place;
+    }
+    if (remaining < skipped.length) events.sort((a,b) => a.location.line - b.location.line);
+    skipped.length = remaining;
   }
   return { rows, lines:plain, items, extra, events, skipped, meaning, circumstances, references:references.records, registry:register(plain,rows) };
 }

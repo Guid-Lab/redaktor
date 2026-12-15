@@ -1,0 +1,105 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { audit, reportAudit } from "./audit-pl.mjs";
+
+const ids = (a,b) => audit(a,b).changes.map(c => c.id);
+for (const [object,verb,active,actor] of [
+  ["Zgodę","podpisano","podpisała","przewodnicząca"],
+  ["Aneks","podpisano","podpisał","dyrektor"],
+  ["Wniosek","zatwierdzono","zatwierdziła","komisja"],
+  ["Projekt","zatwierdzono","zatwierdził","organ"],
+]) test("wykonawca po orzeczeniu " + object, () => {
+  const subject = actor[0].toUpperCase()+actor.slice(1);
+  const a = verb[0].toUpperCase()+verb.slice(1)+" "+object.toLowerCase()+".";
+  const b = object+" "+verb+".";
+  const c = object+" "+active+" "+actor+".";
+  const d = subject+" "+active+" "+object.toLowerCase()+".";
+  assert.deepEqual(ids(a,b),[]);
+  assert.deepEqual(ids(c,d),[]);
+  for (const [x,y] of [[a,c],[c,a],[b,d],[d,b]]) assert.deepEqual(ids(x,y),["PODMIOT"]);
+});
+for (const [actor,other] of [["Klientowi","Kurierowi"],["Wnioskodawcy","Inspektorowi"],["Komisji","Radzie"]])
+  test("adresat bezosobowo przed czasownikiem " + actor, () => {
+    const a = "Wysłano "+actor.toLowerCase()+" fakturę.";
+    const b = actor+" wysłano fakturę.";
+    const r = audit(a,b,{events:true});
+    assert.equal(r.coverage.paired,1);
+    assert.deepEqual(r.changes,[]);
+    const {after} = r.events.pairs[0];
+    assert.equal(after.from,null);
+    assert.equal(after.to,actor);
+    assert.equal(after.object,"fakturę");
+    assert.deepEqual(ids(a,other+" wysłano fakturę."),["ODBIORCA"]);
+  });
+for (const [before,after,id] of [
+  ["Inspektor przekazał\nkierownikowi notatkę.","Kierownik przekazał inspektorowi notatkę.","ROLE"],
+  ["Organ wydał \r\n  wnioskodawcy zgodę.","Organ wydał dyrektorowi zgodę.","ODBIORCA"],
+  ["Wysłano\nklientowi fakturę.","Wysłano klientowi umowę.","PRZEDMIOT"],
+  ["Przesłano\nurzędowi dokument.","Dyrektor przesłał urzędowi dokument.","NADAWCA"],
+]) test("złamane przekazanie " + id, () => {
+  const a = audit(before,after,{events:true});
+  assert.equal(a.coverage.paired,1);
+  assert.deepEqual(a.coverage.skippedBefore,[]);
+  assert.equal(a.changes[0]?.id,id);
+  assert.equal(a.changes[0].before.endLine,2);
+  assert.equal(a.changes[0].before.frag,before.replace("\r",""));
+  assert.ok(reportAudit(a).includes(before.replace(/\s+/gu," ")));
+  const b = audit(before,before.replace(/\s+/gu," "));
+  assert.equal(b.coverage.paired,1);
+  assert.deepEqual(b.changes,[]);
+});
+for (const s of [
+  "Organ wydał\n\nwnioskodawcy zgodę.", "Organ wydał  \nwnioskodawcy zgodę.",
+  "Organ wydał\n- wnioskodawcy zgodę.", "Organ wydał\n| wnioskodawcy zgodę. |",
+  "Organ wydał\n„wnioskodawcy zgodę.”", "Organ wydał\nmu zgodę.",
+  "Organ wydał\nwnioskodawcy zgodę i odmowę.", "Organ wydał\nwnioskodawcy zgodę do 15 maja.",
+  "Organ wydał\nwnioskodawcy zgodę. Następny akapit.", "Organ wydał\nwnioskodawcy zgodę\n---",
+  "Organ wydał\nwnioskodawcy zgodę bez warunków.", "Organ wydał\nwnioskodawcy zgodę na budowę.",
+]) test("nie łącz fragmentów " + JSON.stringify(s), () => {
+  const r = audit(s,"Organ wydał wnioskodawcy zgodę.");
+  assert.equal(r.coverage.paired,0);
+  assert.ok(r.coverage.skippedBefore.length);
+});
+
+for (const day of ["sobót","piątków","niedziel","świąt","dni wolnych"]) {
+  test("przeniesiony wyjątek " + day, () => {
+    const a = "Oprócz " + day + " pracownia działa przez cały tydzień.";
+    const b = "Pracownia działa przez cały tydzień oprócz " + day + ".";
+    assert.deepEqual(ids(a,b),[]);
+    assert.deepEqual(ids(b,a),[]);
+    assert.ok(ids(a,b.replace(day,"wtorków")).includes("WYJATEK"));
+    assert.ok(ids(a,b.replace(day,day+" i śród")).includes("WYJATEK"));
+  });
+}
+for (const phrase of ["po zapoznaniu się z aktami","po przeczytaniu opinii","po otrzymaniu wniosku"]) {
+  test("przeniesione wtrącenie " + phrase, () => {
+    const a = "Organ, " + phrase + ", wydał wnioskodawcy zgodę.";
+    const b = "Organ wydał wnioskodawcy zgodę " + phrase + ".";
+    assert.deepEqual(ids(a,b),[]);
+    assert.deepEqual(ids(b,a),[]);
+    assert.ok(ids(a,b.replace("zgodę","decyzję")).includes("PRZEDMIOT"));
+    assert.ok(ids(a,b.replace(phrase,"po naradzie")).includes("KONTEKST-ZDARZENIA"));
+    assert.ok(ids(a,b.replace("wnioskodawcy","prezesowi")).includes("ODBIORCA"));
+  });
+}
+test("zmiana zakresu i kolejności mimo powtórzenia dnia", () => {
+  const a = "Oprócz sobót pracownia działa przez cały tydzień.";
+  assert.ok(ids(a,"Pracownia działa przez cały tydzień oprócz sobót po południu.").includes("WYJATEK"));
+  assert.ok(ids(a,"Pracownia nie działa przez cały tydzień oprócz sobót.").includes("NEGACJA"));
+});
+
+for (const [role, recipient] of [
+  ["Referent", "referentowi"], ["Petent", "petentowi"],
+  ["Referentka", "referentce"], ["Petentka", "petentce"],
+]) test("adresat w urzędzie " + role, () => {
+  const a = "Kurier przekazał\n" + recipient + " teczkę.";
+  const b = role + (role.endsWith("ka") ? " przekazała" : " przekazał") + " kurierowi teczkę.";
+  assert.deepEqual(ids(a,b), ["ROLE"]);
+  assert.deepEqual(ids(a,a.replace("\n"," ")), []);
+  assert.deepEqual(ids("Przekazano "+recipient+" teczkę.",a), ["NADAWCA"]);
+});
+for (const noun of ["dokument", "fragment", "eksperyment"])
+  test("końcówka nie wystarcza do ustalenia roli " + noun, () => {
+    const a = "Kurier przekazał\n" + noun + " komisji.";
+    assert.equal(audit(a,a).coverage.paired,0);
+  });

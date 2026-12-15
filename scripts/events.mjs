@@ -104,7 +104,7 @@ function passiveEvent(parts, location, tokens) {
 // Wydziel typowy okolicznik czasu także za dopełnieniem. Nie przesuwaj
 // przyimków należących do nazwy przedmiotu ani informacji z innych zdań.
 const timePhrase =
-  "(?:po|przed|podczas) +(?:zakończeniu |zakończeniem |rozpoczęciu |rozpoczęciem )?(?:koncercie|koncertem|koncertu|naradzie|naradą|narady|spotkaniu|spotkaniem|spotkania|próbie|próbą|próby|szkoleniu|szkoleniem|szkolenia|treningu|treningiem|przerwie|przerwą|przerwy|obiedzie|obiadem|obiadu|zajęciach|zajęciami|zajęć|rozmowie|rozmową|rozmowy)";
+  "(?:po +(?:zapoznaniu się z aktami|przeczytaniu opinii|otrzymaniu wniosku)|(?:po|przed|podczas) +(?:zakończeniu |zakończeniem |rozpoczęciu |rozpoczęciem )?(?:koncercie|koncertem|koncertu|naradzie|naradą|narady|spotkaniu|spotkaniem|spotkania|próbie|próbą|próby|szkoleniu|szkoleniem|szkolenia|treningu|treningiem|przerwie|przerwą|przerwy|obiedzie|obiadem|obiadu|zajęciach|zajęciami|zajęć|rozmowie|rozmową|rozmowy))";
 const initialTime = new RegExp("^" + timePhrase + " +", "iu");
 const finalTime = new RegExp(" +" + timePhrase + "[.!?;]*$", "iu");
 function parse(raw, location, tokens, morph) {
@@ -250,6 +250,23 @@ function parseSimple(raw, location, tokens, morph) {
     fields,
     conditions,
   };
+}
+
+// Krótkie przekazanie z przełamaniem dokładnie po czasowniku.
+// Wartości, cytaty i role złożone pozostają do sprawdzenia osobno.
+export function wrappedTransfer(lines, i, location, morph) {
+  const head = lines[i], tail = lines[i+1];
+  if (!tail || head.length + tail.length > 140 || location.column !== 1
+      || !/^\p{Lu}\p{Ll}+(?: \p{Ll}+)? ?$/u.test(head)
+      || !/^ {0,2}\p{Ll}+ \p{Ll}+\.$/u.test(tail)
+      || /^\s*(?:=+|-+)\s*$/u.test(lines[i+2] ?? "")) return;
+  const [receiver, object] = tail.trim().slice(0,-1).split(" ");
+  const verb = head.trim().split(" ").at(-1).toLowerCase();
+  if (!tense.has(verb) || verbs.has(object)) return;
+  const place = { ...location, endLine: i + 2, frag: head + "\n" + tail };
+  const entry = roleEvent(head.trim() + " " + receiver + " " + object, place, [],
+    verbs, tense, participles, morph);
+  if (entry?.to === receiver && entry.object === object) return entry;
 }
 
 // Współrzędne dopasowań liczymy w UTF-16, kolumny raportu w znakach Unicode.

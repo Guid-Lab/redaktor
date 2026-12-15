@@ -191,6 +191,18 @@ celem odsyłacza. Zgłoś utratę tej funkcji, nawet gdy sam fakt pozostał.
 | RELACJA-CZASU, ZAKRES-NEGACJI | „przed” → „po”, przesunięcie „nie” | Czy dotyczą tej samej czynności? |
 | KOLEJNOSC | „nie może” → „może nie” | Do którego słowa odnosi się negacja? |
 
+### Szyk i granice wierszy
+
+„Przesłano urzędowi dokument” i „Urzędowi przesłano dokument” nadal
+nie wskazują nadawcy. Jeśli pojawia się wykonawca, odszukaj jego rolę
+w oryginale. Porównaj też zdania z dopełnieniem na początku, np. „Aneks
+podpisano” i „Aneks podpisał dyrektor”.
+
+Skrypt może połączyć dwa krótkie wiersze po czasowniku przekazania.
+W drugim oczekuje dwóch wyrazów zapisanych małymi literami i kropki.
+Sprawdź, czy w źródle to jeden akapit. Przy wartościach liczbowych,
+zaimkach i rozbudowanych nazwach sprawdź całe zdanie ręcznie.
+
 ### Dopasowanie czynności
 
 Gdy występuje kilka osób lub kilka zobowiązań, użyj
