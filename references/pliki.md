@@ -89,6 +89,14 @@ odczytany tekst główny jest identyczny. Podział słowa na fragmenty o różny
 formatowaniu nie przesuwa odsyłacza. Jeśli tekst się zmienił, ręcznie sprawdź,
 przy którym słowie stoi każdy odsyłacz. Numer akapitu obejmuje komórki tabel.
 
+Dla komentarza o tym samym identyfikatorze w obu plikach `commentRange#`
+wskazuje przeniesienie zaznaczenia lub odsyłacza w niezmienionym tekście
+głównym. Porównaj początek i koniec zaznaczenia. Komentarz punktowy może
+mieć tylko odsyłacz. „Brak” przy zakresie oznacza brak oznaczenia w tekście.
+Samą treść komentarza sprawdź w `word/comments.xml#`. Jeśli skrypt zgłasza
+niejednoznaczne znaczniki albo zmienił się tekst główny, sprawdź przypisanie
+komentarza w edytorze. Odczyt nie obejmuje historii dyskusji.
+
 Wynik pokazuje fragmenty skrótów kontrolnych zamiast adresów. Skrypt nie
 otwiera stron. Porównaj też widoczny tekst linku, przypisanie do akapitu
 i numerację sekcji. Ponowny zapis dokumentu może zmienić identyfikatory

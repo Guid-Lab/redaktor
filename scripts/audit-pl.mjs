@@ -5,7 +5,7 @@ import { evidence, evidenceNotes, unchangedLines } from "./evidence.mjs";
 import { readGlossary, displayFragment, compareGlossary } from "./glossary.mjs";
 import { durationPattern, adjectiveKey } from "./duration.mjs";
 import { compareRelations } from "./relations.mjs";
-import { compareLinkRanges, compareNoteReferences, compareParts, notes, htmlReport } from "./review-doc.mjs";
+import { compareCommentRanges, compareLinkRanges, compareNoteReferences, compareParts, notes, htmlReport } from "./review-doc.mjs";
 import { compareTables } from "./tables.mjs";
 import { morphology } from "./morphology.mjs";
 import { readDocument, sourceNotes } from "./lint-pl.mjs";
@@ -586,7 +586,7 @@ export function reportAudit({ evidence: blocks, revisions, parts, glossary, stag
 
 function main(args) {
   if (args.includes("--help") || args.includes("-h")) {
-    console.log("Użycie: node scripts/audit-pl.mjs oryginał.md wynik.md [--json] [--events] [--strict] [--morfeusz]\nPliki DOCX wymagają Pythona 3. Domyślnie analizowany jest tekst główny.\n--revisions jeden.docx porównuje pierwotny i końcowy tekst przy prostych rewizjach.\n--parts przed.docx po.docx dodatkowo porównuje nagłówki, stopki, przypisy i ich odsyłacze, komentarze, cele i zakresy łączy.\n--html wypisuje raport HTML zamiast tekstu. Nie łącz z --events ani --json.\n--glossary plik.json sprawdza wskazane terminy i niepożądane formy.\n--morfeusz włącza lokalną analizę odmiany przez Python 3 z morfeusz2.\n--evidence dołącza bloki zmienionych wierszy tekstu głównego z obu wersji.\n--events dołącza rozpoznane czynności do JSON.\n--strict zwraca 2 przy sygnałach ryzyka lub 3 przy niepełnym porównaniu lub uwagach o zakresie DOCX. Pliki pozostają bez zmian.");
+    console.log("Użycie: node scripts/audit-pl.mjs oryginał.md wynik.md [--json] [--events] [--strict] [--morfeusz]\nPliki DOCX wymagają Pythona 3. Domyślnie analizowany jest tekst główny.\n--revisions jeden.docx porównuje pierwotny i końcowy tekst przy prostych rewizjach.\n--parts przed.docx po.docx dodatkowo porównuje nagłówki, stopki, przypisy i ich odsyłacze, komentarze i ich zakresy oraz cele i zakresy łączy.\n--html wypisuje raport HTML zamiast tekstu. Nie łącz z --events ani --json.\n--glossary plik.json sprawdza wskazane terminy i niepożądane formy.\n--morfeusz włącza lokalną analizę odmiany przez Python 3 z morfeusz2.\n--evidence dołącza bloki zmienionych wierszy tekstu głównego z obu wersji.\n--events dołącza rozpoznane czynności do JSON.\n--strict zwraca 2 przy sygnałach ryzyka lub 3 przy niepełnym porównaniu lub uwagach o zakresie DOCX. Pliki pozostają bez zmian.");
     return;
   }
   const glossaryAt=args.indexOf("--glossary");
@@ -612,7 +612,10 @@ function main(args) {
   if(docs.some(d=>d.source)) result.sources={before:docs[0].source??null,after:docs[1].source??null};
   if (args.includes("--evidence")) result.evidence = evidence(...texts);
   if (revisions) result.revisions = pair.edits;
-  if (parts) result.parts = [...compareParts(docs[0].parts,docs[1].parts), ...compareNoteReferences(...docs), ...compareLinkRanges(...docs)];
+  if (parts) result.parts = [
+    ...compareParts(docs[0].parts,docs[1].parts), ...compareNoteReferences(...docs),
+    ...compareLinkRanges(...docs), ...compareCommentRanges(...docs),
+  ];
   if (html) console.log(htmlReport(reportAudit(result)));
   else console.log(events || args.includes("--json") ? JSON.stringify(result) : reportAudit(result));
   if (args.includes("--strict")) {

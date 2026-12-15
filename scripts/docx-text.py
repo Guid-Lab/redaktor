@@ -130,10 +130,16 @@ def extras(archive, names, body, budget):
     return parts
 
 
-def references(body, parts):
+COMMENT_MARKS = {W+"commentRangeStart": "start", W+"commentRangeEnd": "end",
+                 W+"commentReference": "reference"}
+
+
+def references(body, parts, warnings):
     counts = {"footnote": 0, "endnote": 0}
     refs = {}
     ranges = []
+    comments = {}
+    uncertain = False
     for number, p in enumerate(body.iter(W+"p"), 1):
         offset = 0
         for node in p.iter():
@@ -141,6 +147,17 @@ def references(body, parts):
                 offset += len(node.text or "")
             elif node.tag in SPECIAL:
                 offset += len(SPECIAL[node.tag])
+            elif node.tag in COMMENT_MARKS:
+                ident = node.get(W+"id", "")
+                if "word/comments.xml#"+ident not in parts:
+                    uncertain = True
+                    continue
+                marks = comments.setdefault(ident, {})
+                name = COMMENT_MARKS[node.tag]
+                if marks is None or name in marks:
+                    comments[ident] = None
+                else:
+                    marks[name] = (number, offset)
             elif node.tag == W+"hyperlink":
                 if node.find(".//"+W+"hyperlink") is not None:
                     raise ValueError("Nie można rozdzielić zagnieżdżonych łączy.")
@@ -154,7 +171,15 @@ def references(body, parts):
                     raise ValueError("Za dużo odsyłaczy do przypisów.")
                 counts[kind] += 1
                 refs[f"{kind}Reference#{counts[kind]}"] = dict(id=ident, paragraph=number, offset=offset)
-    return refs, ranges
+    for ident, marks in comments.items():
+        if marks and (marks.keys() == {"reference"} or
+                      marks.keys() == {"start", "end", "reference"} and marks["start"] <= marks["end"]):
+            continue
+        comments[ident] = None
+        uncertain = True
+    if uncertain:
+        warnings.append("Niepełny lub niejednoznaczny zakres komentarza. Sprawdź znaczniki w edytorze.")
+    return refs, ranges, comments
 
 
 def extract(path, mode):
@@ -185,7 +210,8 @@ def extract(path, mode):
         result = render(body, names, tags, mode)
         if mode == "--parts":
             result["parts"] = extras(archive, names, body, budget)
-            result["noteReferences"], result["linkRanges"] = references(body, result["parts"])
+            refs, links, comments = references(body, result["parts"], result["source"]["warnings"])
+            result.update(noteReferences=refs, linkRanges=links, commentRanges=comments)
             result["source"]["partCount"] = len(result["parts"])
         return result
 

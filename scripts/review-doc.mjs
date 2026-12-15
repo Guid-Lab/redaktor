@@ -29,11 +29,16 @@ export function compareParts(a, b) {
   return changes;
 }
 
+function position(number, offset) {
+  const place = offset === 0 ? "początek akapitu" : offset === 1 ? "po 1 znaku" : "po " + offset + " znakach";
+  return "akapit " + number + ", " + place;
+}
+
 export function compareNoteReferences(a, b) {
   const changes = [];
   const sameText = a.text === b.text;
   const describe = ref => ref
-    ? "ID " + ref.id + ", akapit " + ref.paragraph + ", po " + ref.offset + " znakach"
+    ? "ID " + ref.id + ", " + position(ref.paragraph, ref.offset)
     : null;
   for (const part of new Set([...Object.keys(a.noteReferences), ...Object.keys(b.noteReferences)])) {
     const x = a.noteReferences[part], y = b.noteReferences[part];
@@ -46,12 +51,32 @@ export function compareNoteReferences(a, b) {
 export function compareLinkRanges(a, b) {
   const changes = [];
   if (a.text !== b.text) return changes;
-  const position = r => "akapit " + r.paragraph + ", początek po " + r.offset + " znakach, długość " + r.length;
+  const describe = r => position(r.paragraph,r.offset) + ", długość " + r.length;
   for (const [i,x] of a.linkRanges.entries()) {
     const y = b.linkRanges[i], key = "link#" + (i+1);
     if (!y || a.parts[key] !== b.parts[key]) continue;
     if (x.paragraph !== y.paragraph || x.offset !== y.offset || x.length !== y.length)
-      changes.push({part:"linkRange#" + (i+1), line:1, before:position(x), after:position(y)});
+      changes.push({part:"linkRange#" + (i+1), line:1, before:describe(x), after:describe(y)});
+  }
+  return changes;
+}
+
+export function compareCommentRanges(a, b) {
+  const changes = [];
+  if (a.text !== b.text) return changes;
+  function describe(marks) {
+    if (!marks) return null;
+    const point = "odsyłacz (" + position(...marks.reference) + ")";
+    if (!marks.start) return point;
+    return "zaznaczenie (" + position(...marks.start) + ") → (" + position(...marks.end) + "), " + point;
+  }
+  for (const id of new Set([...Object.keys(a.commentRanges), ...Object.keys(b.commentRanges)])) {
+    const key = "word/comments.xml#" + id;
+    if (!Object.hasOwn(a.parts,key) || !Object.hasOwn(b.parts,key)) continue;
+    const x = a.commentRanges[id], y = b.commentRanges[id];
+    if (x === null || y === null) continue;
+    const before = describe(x), after = describe(y);
+    if (before !== after) changes.push({part:"commentRange#" + id, line:1, before, after});
   }
   return changes;
 }
@@ -74,12 +99,12 @@ export function notes(result) {
   }
   if (result.parts) {
     lines.push(
-      "Zmienione części, odsyłacze i łącza (" + result.parts.length + "). Pierwsza różnica w każdej części.",
+      "Zmienione części, zakresy komentarzy, odsyłacze i łącza (" + result.parts.length + "). Pierwsza różnica w każdej części.",
     );
     for (const x of result.parts) {
       lines.push(
         x.part +
-          (x.part.includes("Reference#") ? "" : " · wiersz " + x.line) +
+          (/(?:Reference|Range)#/u.test(x.part) ? "" : " · wiersz " + x.line) +
           " · " +
           (x.before === null ? "brak" : "„" + safe(x.before) + "”") +
           " → " +

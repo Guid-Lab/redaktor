@@ -379,8 +379,9 @@ node scripts/audit-pl.mjs --revisions tekst.docx --json
 DOCX wymaga Pythona 3. Domyślnie odczytywany jest tekst główny i proste tabele.
 Opcja `--parts` porównuje także tekst w dodatkowych częściach, cele hiperłączy
 oraz kolejność odsyłaczy przypisów dolnych i końcowych. Przy identycznym
-tekście głównym sprawdza również położenie tych odsyłaczy oraz zakres
-hiperłączy prowadzących w to samo miejsce.
+tekście głównym sprawdza również położenie tych odsyłaczy, zakresy
+hiperłączy prowadzących w to samo miejsce i fragmenty objęte komentarzami.
+Po zmianie tekstu sprawdź zaznaczenia w edytorze.
 Opcja `--revisions` czyta jeden plik z prostymi wstawieniami i skreśleniami.
 Raport `--html` zawiera cytaty, także usunięte fragmenty. Działa offline.
 W trybie `--strict` różnica w dodatkach daje kod 2. Jeśli nie ma sygnałów

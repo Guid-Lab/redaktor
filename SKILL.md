@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.10.4"
+  version: "1.10.5"
   language: pl
 ---
 
@@ -141,7 +141,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    razem z sygnałami `changes`, możliwymi parafrazami `paraphrases` i zakresem analizy `coverage`.
    Pliki DOCX odczytuj zgodnie z [ograniczeniami odczytu](references/pliki.md).
    Przy śledzeniu zmian użyj `--revisions`. Dodatki w dwóch plikach sprawdź przez `--parts`.
-   Porównaj cel łącza i słowa, które można kliknąć.
+   Porównaj cel łącza i słowa, które można kliknąć. Sprawdź też, czy komentarze
+   nadal odnoszą się do właściwych fragmentów, zwłaszcza po przesunięciu tekstu.
    W tabelach porównaj etykiety, jednostki i wartości, również po sortowaniu.
    Jeśli skonfigurowano Morfeusza, użyj `--morfeusz` przy trudnej odmianie, zaimkach lub zmianie ról.
    Przy zaimku podaj naturalny odczyt, jeśli wynika z kontekstu, i zaznacz inne realne możliwości.

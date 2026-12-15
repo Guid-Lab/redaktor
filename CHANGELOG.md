@@ -2,6 +2,12 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.10.5] - 2026-12-16
+
+### Fixed
+- Przy niezmienionym tekście głównym `--parts` wykrywa przesunięcie zakresu lub odsyłacza komentarza w DOCX. Niepełne i powtórzone znaczniki kieruje do ręcznej kontroli.
+- W opisach zaznaczeń i łączy raport podaje rzeczywisty akapit i położenie w tekście. Usunięto mylący numer wiersza przy zakresach.
+
 ## [1.10.4] - 2026-12-16
 
 ### Fixed

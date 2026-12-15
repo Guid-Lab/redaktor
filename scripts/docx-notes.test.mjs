@@ -128,3 +128,58 @@ test("inna długość tekstu przed tym samym łączem DOCX",{skip},ctx=>{
   const body = para(run(t("Kolor "))+link(blue)+or+red);
   assert.deepEqual(check(ctx,"",[colors,body],["--parts"],3).parts,[]);
 });
+
+const start = id=>'<w:commentRangeStart w:id="'+id+'"/>';
+const end = id=>'<w:commentRangeEnd w:id="'+id+'"/>';
+const point = id=>run('<w:commentReference w:id="'+id+'"/>');
+const mark = (id,s)=>start(id)+s+end(id)+point(id);
+const single = para(mark(1,blue)+or+red);
+const tableCell = s=>"<w:tbl><w:tr><w:tc>"+para(s)+"</w:tc></w:tr></w:tbl>";
+for (const [label,a,b,count] of [
+  ["inne słowo",single,para(blue+or+mark(1,red)),1],
+  ["zmiana początku przy tym samym końcu",para(blue+or+mark(1,red)),para(mark(1,blue+or+red)),1],
+  ["zamiana miejsc",para(mark(1,blue)+or+mark(2,red)),para(mark(2,blue)+or+mark(1,red)),2],
+  ["tabela",tableCell(mark(1,red)+or+red),tableCell(red+or+mark(1,red)),1],
+  ["punkt",para(point(1)+red),para(red+point(1)),1],
+  ["utrata znacznika",single,para(blue+or+red),1],
+  ["kolejny akapit",para(mark(1,red))+para(red),para(red)+para(mark(1,red)),1],
+  ["dwa akapity",para(start(1)+blue)+para(red+end(1)+point(1)),para(blue)+para(mark(1,red)),1],
+  ["nakładanie",para(start(1)+blue+start(2)+or+end(1)+point(1)+red+end(2)+point(2)),
+    para(mark(1,blue)+mark(2,or+red)),1],
+]) test("komentarz DOCX: "+label,{skip},ctx=>{
+  const r = check(ctx,"comment",[a,b],["--parts"],2);
+  assert.deepEqual(r.changes,[]);
+  assert.equal(r.parts.length,count);
+  assert.equal(r.parts[0].part,"commentRange#1");
+  assert.doesNotMatch(JSON.stringify(r.parts),/Nota|niebieski|czerwony/u);
+});
+test("komentarz przy tekście w kilku fragmentach",{skip},ctx=>{
+  const b = para(mark(1,run(t("nie"))+run(t("bieski")))+or+red);
+  assert.deepEqual(check(ctx,"comment",[single,b],["--parts"],3).parts,[]);
+});
+test("komentarz po zmianie długości tekstu",{skip},ctx=>{
+  const b = para(run(t("Kolor "))+mark(1,blue)+or+red);
+  assert.deepEqual(check(ctx,"comment",[single,b],["--parts"],3).parts,[]);
+});
+test("niepełny zakres komentarza do ręcznego sprawdzenia",{skip},ctx=>{
+  const b = para(start(1)+blue+point(1)+or+red);
+  const r = check(ctx,"comment",[b,b],["--parts"],3);
+  assert.ok(r.sources.before.warnings.some(w=>w.includes("zakres komentarza")));
+});
+for(const [label,marks] of [
+  ["odwrócone",end(1)+blue+start(1)+point(1)],
+  ["podwójne",start(1)+start(1)+blue+end(1)+point(1)],
+  ["nieznane",mark(5,blue)],
+]) test("niepewne oznaczenia komentarza: "+label,{skip},ctx=>{
+  const b=para(marks+or+red);
+  const r=check(ctx,"comment",[b,b],["--parts"],3);
+  assert.ok(r.sources.after.warnings.some(w=>w.includes("zakres komentarza")));
+  assert.deepEqual(r.parts,[]);
+});
+test("pozycja komentarza po pojedynczym emoji",{skip},ctx=>{
+  const emoji=run(t("🌱"));
+  const r=check(ctx,"comment",[para(emoji+mark(1,red)),para(mark(1,emoji+red))],["--parts"],2);
+  assert.match(r.parts[0].before,/po 1 znaku\b/u);
+  assert.match(r.parts[0].after,/początek akapitu/u);
+  assert.doesNotMatch(r.parts[0].before,/po 1 znakach/u);
+});

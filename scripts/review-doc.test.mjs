@@ -146,3 +146,11 @@ for (const morfeusz of process.env.REDAKTOR_TEST_MORFEUSZ === "1" ? [false, true
       assert.ok(audit(a, c, { morfeusz }).changes.some((x) => x.id === "ROLE"));
     });
 }
+
+test("raport bez sztucznego wiersza 1 przy zakresie w innym akapicie",()=>{
+  const r=audit("To jest tekst.","To jest tekst.");
+  r.parts=["linkRange#1","commentRange#2","word/comments.xml#2"].map(part=>({part,line:1,before:"akapit 5",after:"akapit 6"}));
+  const text=reportAudit(r);
+  assert.doesNotMatch(text,/Range#\d · wiersz/u);
+  assert.match(text,/comments.xml#2 · wiersz 1/u);
+});
