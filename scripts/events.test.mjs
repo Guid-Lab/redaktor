@@ -111,3 +111,30 @@ test("przy zamianie strony dopasuj formę po przez tylko przy zgodnej czynności
   const unsure = inspect("Jan przekazał Ewie plan.", "List został przekazany Ewie przez Jana.");
   assert.deepEqual(unsure.unresolved, {before:1,after:1});
 });
+
+for (const [a,b] of [
+  ["Anna przekazała Oli mapę.", "Mapę Anna przekazała Adzie."],
+  ["Ewa nie wysłała Oli listu.", "Listu Ewa nie wysłała Izie."],
+  ["Jan przesłał Adzie dokument.", "Dokument Jan przesłał Izie."],
+  ["Marek wręczył Ewie różę.", "Różę Marek wręczył Oli."],
+]) test("możliwa zmiana odbiorcy po przestawieniu dopełnienia " + a, () => {
+  for (const [x,y] of [[a,b],[b,a]]) {
+    const r = inspect(x,y);
+    assert.deepEqual(ids(r),["ODBIORCA"]);
+    assert.equal(r.changes[0].possibleFronting,true);
+    assert.equal(r.changes[0].before.frag,x);
+    assert.equal(r.changes[0].after.frag,y);
+    assert.deepEqual(r.unresolved,{before:1,after:1});
+    assert.equal(r.events.pairs.length,0);
+    assert.match(reportAudit(r),/Sprawdź.*nazwisk/u);
+  }
+});
+for (const b of [
+  "Mapę Anna przekazała Oli.", "Zdjęcie Anna przekazała Adzie.", "Mapę Anna przekazała jej.",
+  "Mapę Anna przekazała Adzie kopię.", "Mapę Ewa przekazała Adzie.",
+  "Mapę Anna przesłała Adzie.", "Mapę Anna przekazała Adzie i Izie.",
+  "Mapę Anna przekazała Adzie. Mapę Anna przekazała Izie.",
+  "Mapę Anna przekazała Adzie po spotkaniu.", "„Mapę Anna przekazała Adzie.”",
+]) test("bez hipotezy o odbiorcy " + b, () => {
+  assert.ok(!ids(inspect("Anna przekazała Oli mapę.",b)).includes("ODBIORCA"));
+});

@@ -10,7 +10,7 @@ import { compareTables } from "./tables.mjs";
 import { morphology } from "./morphology.mjs";
 import { readDocument, sourceNotes } from "./lint-pl.mjs";
 import { maskCode, proseLines, protectQuotes, sentencesOf } from "./prose.mjs";
-import { wrappedTransfer, readEvents, alignEvents, changedFields, describeEvent, alignHints } from "./events.mjs";
+import { possibleRecipientChange, wrappedTransfer, readEvents, alignEvents, changedFields, describeEvent, alignHints } from "./events.mjs";
 import { compareListScopes, readMeaning, compareMeaning, possibleParaphrase } from "./meaning.mjs";
 import { register, introduced } from "./register.mjs";
 import { circumstance, compareCircumstances } from "./syntax.mjs";
@@ -400,6 +400,8 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
       compareItems(a[field], b[field], changes, keys);
     }
   }
+  const possibleRecipient = possibleRecipientChange(match);
+  if (possibleRecipient) changes.push(possibleRecipient);
   const onlyOneSide = !match.left.length || !match.right.length;
   if (match.pairs.length && onlyOneSide) {
     for (const e of match.left) changes.push({ id: "ZDARZENIE", before: e.location, after: null });
@@ -560,6 +562,8 @@ export function reportAudit({ evidence: blocks, revisions, parts, glossary, stag
       [before,after].map(s=>s.type+" ("+visible(s.from)+" → "+visible(s.to)+")").join(", ")+". "+
       (reversed ? "Sprawdź też zamianę ról." : "Te same role nie potwierdzają tego samego etapu.")),
     ...new Set(changes.map(c => prompts[c.id]).filter(Boolean)),
+    ...(changes.some(c => c.possibleFronting)
+      ? ["Sprawdź, czy początek zdania zawiera nazwisko, czy nazwę przekazywanej rzeczy. Dopasowanie jest niepewne."] : []),
     ...(changes.some(c => ["KWOTA", "CENA-POZYCJI"].includes(c.id) && [c.before, c.after].some(x => /\.\d{3}(?!\d)/.test(x?.frag ?? "")))
       ? ["Sprawdź, czy kropka w kwocie oddziela tysiące, czy część dziesiętną."] : []),
     ...(paraphrases.length ? ["Możliwe parafrazy. Potwierdź sens w kontekście.", ...paraphrases.map(c =>

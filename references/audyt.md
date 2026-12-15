@@ -203,6 +203,14 @@ W drugim oczekuje dwóch wyrazów zapisanych małymi literami i kropki.
 Sprawdź, czy w źródle to jeden akapit. Przy wartościach liczbowych,
 zaimkach i rozbudowanych nazwach sprawdź całe zdanie ręcznie.
 
+W parze „Anna przekazała Oli mapę” i „Mapę Anna przekazała Adzie”
+porównaj „Oli” z „Adzie”. Pierwsze dwa słowa drugiego zdania mogą trafić
+razem do pola `from`. Jeśli po zwykłym dopasowaniu pozostaje po jednym zdaniu
+z tym samym czasownikiem i możliwym przesunięciem jednego wyrazu, sygnał
+`ODBIORCA` może zawierać `possibleFronting: true`. Sprawdź obie wersje.
+Nie rozdzielaj mechanicznie imienia i nazwiska. Przy zaimku, liście osób
+lub kilku niedopasowanych zdaniach ustal zakres porównania samodzielnie.
+
 ### Dopasowanie czynności
 
 Gdy występuje kilka osób lub kilka zobowiązań, użyj

@@ -276,6 +276,9 @@ zawierają nierozpoznane po drugiej stronie czynności. Przy niepewnym dopasowan
 fragmentów bez dopasowania (`unmatchedBefore`, `unmatchedAfter`) lub bez rozpoznanych
 ról (`skippedBefore`, `skippedAfter`). Obejmuje tylko wybrane czasowniki.
 Liczby `contextBefore` i `contextAfter` dotyczą dodatkowych relacji w krótkich zdaniach.
+Przy sygnale `ODBIORCA` z `possibleFronting: true` sprawdź, czy pierwszy wyraz
+jest nazwą przekazywanej rzeczy. Skrypt zachowuje wtedy oba zdania wśród
+niedopasowanych. Początek pola `from` może zawierać także dopełnienie.
 
 **Granice analizy.** Skrypt rozpoznaje wybrane polskie czasowniki przekazania
 i płatności, wybrane formy bezosobowe, wykonawcę z nazwą jedno- lub dwuwyrazową

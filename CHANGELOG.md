@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.10.2] - 2026-12-16
+
+### Fixed
+- Przy przeniesieniu nazwy przedmiotu przed imię audyt ostrzega o możliwej zmianie odbiorcy. Zachowuje niepewność dopasowania i nie rozdziela automatycznie nazwisk.
+
 ## [1.10.1] - 2026-12-16
 
 ### Fixed

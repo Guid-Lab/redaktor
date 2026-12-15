@@ -453,6 +453,21 @@ export function alignEvents(before, after) {
   return { pairs, left: [...left], right: [...right] };
 }
 
+// „Mapę Anna” może wyglądać jak dwuczłonowa nazwa. Wskazujemy
+// różnicę w adresacie, nie zmieniając odczytu nazw ani pokrycia.
+export function possibleRecipientChange({ left, right }) {
+  if (left.length !== 1 || right.length !== 1) return;
+  const [a] = left, [b] = right;
+  if (a.verb !== b.verb || a.to === b.to || a.frame !== b.frame || a.when !== b.when) return;
+  if ([a, b].some(e => e.voice !== "active" || !e.from || !e.to || e.reference || e.recipients
+      || e.qualifier || e.fields.some(f => f.id !== "NEGACJA"))) return;
+  const [plain, moved] = a.object ? [a, b] : [b, a];
+  if (moved.object || !/^\p{Ll}+$/u.test(plain.object) || plain.from.includes(" ")) return;
+  const first = plain.object[0].toUpperCase() + plain.object.slice(1);
+  if (moved.from !== first + " " + plain.from) return;
+  return { id: "ODBIORCA", before: a.location, after: b.location, possibleFronting: true };
+}
+
 export function changedFields(a, b) {
   const ids = [];
   if (reversed(a, b)) ids.push("ROLE");

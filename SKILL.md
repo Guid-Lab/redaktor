@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.10.1"
+  version: "1.10.2"
   language: pl
 ---
 
@@ -129,7 +129,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    i formę w zdaniu. W razie nierozstrzygniętej wieloznaczności pozostaw zapis autora.
 5. **Sprawdź sens w obu kierunkach** według [procedury audytu](references/audyt.md).
    Porównaj wykonawców, odbiorców, etapy, warunki, liczby i zakres negacji lub wyłączności.
-   Przeczytaj całe zdanie także po zmianie szyku lub złamaniu wiersza.
+   Po przestawieniu wyrazów odróżnij dopełnienie od części nazwiska.
+   Przeczytaj całe zdanie także po złamaniu wiersza.
    W wyliczeniu sprawdź zakres każdego warunku i wyjątku po zmianie numeracji.
    W korekcie sprawdź każde zmienione miejsce, w pisaniu z zarysu porównuj z notatkami.
    Gdy masz pliki i Node, uruchom także `node scripts/audit-pl.mjs oryginal.md wynik.md`
