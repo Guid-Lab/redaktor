@@ -480,6 +480,9 @@ function compareFunctions(first, second, left, right, changes, morph, sources, d
   }
 }
 
+const face = (x) => JSON.stringify({ ...x, location: undefined });
+const copies = (rows) => rows.every((x) => face(x) === face(rows[0]));
+
 export function compareMeaning(before, after, changes, startsBefore, startsAfter, sources, deadlineKeys, documents, morph) {
   comparePaperwork(before, after, sources, changes);
   compareImpersonal(sources, changes, documents);
@@ -490,7 +493,8 @@ export function compareMeaning(before, after, changes, startsBefore, startsAfter
       b = index(right, key);
     for (const [k, rows] of a) {
       const other = b.get(k);
-      if (!other || (!exact && (rows.length !== 1 || other.length !== 1))) continue;
+      // Tyle samo kopii tego samego zdania łącz według kolejności. Każda mogła zmienić sens.
+      if (!other || (!exact && (rows.length !== 1 || other.length !== 1) && !(rows.length === other.length && copies(rows) && copies(other)))) continue;
       for (let i = 0; i < Math.min(rows.length, other.length); i++) {
         const x = rows[i],
           y = other[i];

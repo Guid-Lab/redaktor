@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.51"
+  version: "1.17.52"
   language: pl
 ---
 
@@ -182,6 +182,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    Zdanie z wyróżnionym słowem sprawdź tak samo jak zdanie bez wyróżnień.
    Zdanie złamane między wierszami akapitu przeczytaj w całości. Gdy wiersz bez
    kropki poprzedza wiersz zaczęty wielką literą, ustal, czy to tytuł, czy dalszy ciąg zdania.
+   Zdanie powtórzone w dokumencie sprawdź w każdym wystąpieniu, a punkt wykazu
+   i zdanie po etykiecie, np. „Uwaga:”, tak jak zwykłe zdanie.
    W regulaminach zestaw zasady osobno dla każdego miejsca, dnia i grupy osób.
    Sprawdź, czy zgoda nie stała się zakazem lub usługa bezpłatna stała się płatna.
    Dla każdej funkcji sprawdź czynność, jej przedmiot i różnicę między

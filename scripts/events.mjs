@@ -305,6 +305,10 @@ export function wrappedTransfer(lines, i, location, morph) {
   if (entry?.to === receiver && entry.object === object) return entry;
 }
 
+// Znacznik punktu i etykieta uwagi stoją przed zdaniem. Liczby i myślnik przed liczbą zostają.
+const marker =
+  /^(?:(?:[-*+•–—·‣▪◦●○☐☑]|\(?(?:\d{1,3}|\p{L})\))(?: +\[[ xX]\])? +(?=\p{L}))?(?:(?:Uwaga|UWAGA|Ważne|WAŻNE|Pamiętaj|Zastrzeżenie|Wyjątek|Ostrzeżenie|Wskazówka|Przypomnienie|Informacja|Przykład): +(?=\p{Lu}))?/u;
+
 // Współrzędne dopasowań liczymy w UTF-16, kolumny raportu w znakach Unicode.
 export function readEvents(line, original, row, tokens, events, skipped, inspect, morph) {
   let cursor = 0,
@@ -315,9 +319,12 @@ export function readEvents(line, original, row, tokens, events, skipped, inspect
       .slice(start, end)
       .replace(/, +a +(?=\p{Lu}\p{Ll}+ )/gu, (s) => ";".repeat(s.length));
     for (const part of sentence.matchAll(/[^;]+/gu)) {
-      const raw = part[0].trim();
-      if (!raw) continue;
-      const at = start + part.index + part[0].indexOf(raw);
+      const whole = part[0].trim();
+      if (!whole) continue;
+      // Znacznik punktu wykazu nie należy do zdania. Podmiot stoi dopiero za nim.
+      const lead = whole.match(marker)?.[0].length ?? 0;
+      const raw = whole.slice(lead);
+      const at = start + part.index + part[0].indexOf(whole) + lead;
       column += [...line.slice(last, at)].length;
       last = at;
       const fields = [],
@@ -449,7 +456,8 @@ function join(left, right, key, many = false) {
     b = group(right, key);
   for (const [k, rows] of a) {
     const other = b.get(k);
-    if (!other || (!many && (rows.length !== 1 || other.length !== 1))) continue;
+    // Tyle samo kopii tej samej czynności łącz według kolejności.
+    if (!other || (!many && (rows.length !== 1 || other.length !== 1) && !(rows.length === other.length && copies(rows) && copies(other)))) continue;
     for (let i = 0; i < Math.min(rows.length, other.length); i++) {
       pairs.push([rows[i], other[i]]);
       left.delete(rows[i]);
@@ -463,6 +471,8 @@ const identity = (e) => [e.action, e.from, recipient(e), e.qualifier, e.object];
 const values = (fields) => fields.map((x) => [x.id, x.key]);
 const stamp = (e) =>
   JSON.stringify([identity(e), e.verb, e.when, e.frame, values(e.fields), values(e.conditions)]);
+
+const copies = (rows) => rows.every((e) => stamp(e) === stamp(rows[0]));
 
 export function alignEvents(before, after) {
   const left = new Set(before),

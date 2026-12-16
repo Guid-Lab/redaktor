@@ -422,6 +422,18 @@ wierszy przez pusty wiersz, twarde złamanie, punkt listy, tabelę, nagłówek,
 wiersz w układzie „etykieta: wartość” ani po znakach `. ! ? … : ;`. Zdanie
 złamane w dwuwierszowym akapicie przed nazwą własną, np. `Anna przekazała`
 i `Piotrowi klucze do biura.`, porównaj ręcznie.
+Zdanie powtórzone w dokumencie audyt porównuje w każdym wystąpieniu. Gdy obie
+wersje mają tyle samo jednakowych kopii, łączy je według kolejności i zgłasza
+zmianę sensu przy każdej kopii z jej wierszem. Gdy liczba kopii się różni albo
+kopie zmieniono każdą inaczej, porównaj je ręcznie. Raport może wtedy podać
+niedopasowane czynności.
+Znacznik punktu wykazu, np. `-`, `*`, `•`, `–`, `1)`, `a)`, `(b)` i pole wyboru
+`[ ]`, oraz etykieta uwagi przed zdaniem, np. „Uwaga:”, „Ważne:” i „Wyjątek:”,
+nie należą do zdania. Audyt wykrywa za nimi zmianę wykonawcy, ról i zaimka tak
+jak w zwykłym zdaniu, a miejsce w raporcie zaczyna się za znacznikiem. Zmiana
+samego znacznika nie jest różnicą sensu. Zmiana numeru punktu pozostaje
+zgłaszana jako liczba. Inne etykiety przed dwukropkiem, np. nazwa strony
+umowy, zostają częścią zdania.
 Porównuje też czas wyrażony przymiotnikiem z liczbą, np. „dwugodzinna przerwa” i „120 minut”.
 W wyrażeniach takich jak „przez rok”, „obowiązuje miesiąc”, „trwa godzinę”
 i „potrwa tydzień” rozpoznaje czas także bez liczebnika, m.in. na końcu

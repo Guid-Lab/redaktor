@@ -2,6 +2,19 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.52] - 2026-12-16
+
+### Fixed
+- Audyt zgłasza zmianę sensu w każdej kopii zdania powtórzonego w dokumencie, np. gdy `Najemca musi zapłacić czynsz do 10 dnia miesiąca.` występuje trzy razy i w każdym miejscu zmieniono „Najemca” na „Wynajmujący”. Dotyczy to wykonawcy, ról, zaimka, wyjątku, spójnika i kolejności zdarzeń. Wcześniej taka zmiana w powtórzonym zdaniu mogła przejść bez alarmu.
+- Znacznik punktu wykazu i etykieta uwagi nie zasłaniają już zmiany wykonawcy, ról ani zaimka, np. `- Najemca musi zapłacić czynsz` wobec `- Wynajmujący musi zapłacić czynsz` oraz `Uwaga: Anna przekazała Piotrowi klucze` wobec `Uwaga: Piotr przekazał Annie klucze`. Dotyczy to znaczników `-`, `*`, `+`, `•`, `–`, `—`, `·`, `1)`, `a)`, `(b)`, pól wyboru `[ ]` i `[x]` oraz etykiet „Uwaga”, „Ważne”, „Pamiętaj”, „Zastrzeżenie”, „Wyjątek”, „Ostrzeżenie”, „Wskazówka”, „Przypomnienie”, „Informacja” i „Przykład”.
+- Przestawienie punktów wykazu numerowanego zapisem `1)`, `2)` nie daje już fałszywych alarmów o zmianie liczby w zdaniach tych punktów.
+
+### Changed
+- Jednakowe kopie zdania audyt łączy według kolejności, gdy obie wersje mają ich tyle samo. Raport podaje osobną różnicę z wierszem dla każdej kopii. Gdy liczba kopii się różni albo kopie zmieniono każdą inaczej, pozostają do ręcznego porównania, a raport może podać niedopasowane czynności.
+- Miejsce i fragment w raporcie zaczynają się za znacznikiem punktu i za etykietą uwagi. Zmiana samego znacznika, np. `-` na `*`, nie jest różnicą sensu. Zmiana numeru punktu, np. `1)` na `2)`, pozostaje zgłaszana jako liczba.
+- Liczba na początku punktu, np. `- 5 osób`, zostaje wartością. Inne etykiety przed dwukropkiem, np. nazwa strony umowy, zostają częścią zdania.
+- Po przestawieniu punktów wykazu audyt może zgłosić zmianę kolejności albo odwołania tam, gdzie wcześniej milczał, np. gdy zaimek „mu” po etykiecie „Uwaga:” wskazuje teraz inną osobę.
+
 ## [1.17.51] - 2026-12-16
 
 ### Fixed
