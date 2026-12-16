@@ -2,6 +2,12 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.11] - 2026-12-16
+
+### Fixed
+- Przy porównywaniu cen i limitów audyt rozróżnia grupy odbiorców. Gdy w działach „Dla firm” i „Dla szkół” powtarza się nazwa pakietu ze słownika, skrypt sprawdza każdą ofertę w jej dziale. Obejmuje to nagłówki Markdown i konspekt DOCX.
+- Określenie czasu w chronionej nazwie, np. „Taryfa Jutro”, nie zakłóca dopasowania cen, gdy nazwa jest identyczna w obu nagłówkach.
+
 ## [1.17.10] - 2026-12-16
 
 ### Fixed

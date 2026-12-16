@@ -190,6 +190,10 @@ Skrypt sygnalizuje też zmiany liczby wystąpień i wybrane zamiany nazw w wiers
 W krótkich ofertach porównuje także wartość pod chronionym nagłówkiem,
 np. „Pakiet Leśny” i „Limit: 20 GB”. W Markdown i DOCX rozpoznaje wybrane
 dwuwyrazowe nazwy na tym samym poziomie i jedną wartość pod każdą z nich.
+Ten sam pakiet może mieć różne ceny w działach „Dla szkół” i „Dla firm”.
+Po przestawieniu działów skrypt porównuje wartości w obrębie tej samej grupy.
+W niezmienionym nagłówku ze słownika, np. „Taryfa Jutro”, słowo „Jutro”
+nie przeszkadza w dopasowaniu ceny.
 Dokładne warunki opisuje [instrukcja słownika](references/slownik.md).
 
 Gdy wśród powtórzeń jedno wystąpienie zostaje bez pary, raport wskazuje

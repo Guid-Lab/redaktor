@@ -742,3 +742,13 @@ test("DOCX, znaki Markdown w zwykłym akapicie nie określają nazw ofert",{skip
   const r = check(ctx,"",[x+y,part("Lato",false)+y],[],0);
   assert.deepEqual(r.changes.filter(x=>x.id==="ZAKRES-WYLICZENIA"),[]);
 });
+
+test("DOCX, ten sam pakiet dla dwóch grup odbiorców",{skip},ctx=>{
+  const section = (group,n) => numberedP(outline(0),run(t(group)))
+    +numberedP(outline(1),run(t("Panel Pro")))+para(run(t("W cenie: "+n+" GB")));
+  const x = section("Dla firm",20), y = section("Dla szkół",40);
+  assert.deepEqual(check(ctx,"",[x+y,y+x],glossary,0).changes,[]);
+  const swapped = section("Dla szkół",20)+section("Dla firm",40);
+  const r = check(ctx,"",[x+y,swapped],glossary,2);
+  assert.deepEqual(r.changes.map(c=>[c.id,c.before.line,c.after.line]),[["MIARA",5,11],["MIARA",11,5]]);
+});

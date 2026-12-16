@@ -60,17 +60,28 @@ wskazuje wartości do porównania. Przeczytaj także nagłówek nad każdą z ni
 
 - Skrypt rozpoznaje 2–12 ofert w tekście do 60 wierszy i 2400 jednostek UTF-16.
   Cały nagłówek musi pasować do chronionej nazwy lub jej dozwolonej formy.
-  Każde hasło może wystąpić tylko raz. Pierwsze słowo to „Pakiet”, „Plan”,
+  W obrębie grupy każde hasło może wystąpić tylko raz. Pierwsze słowo to „Pakiet”, „Plan”,
   „Taryfa”, „Abonament”, „Panel” lub „Karta”. Drugie składa się z liter
-  i zaczyna się wielką literą. Wszystkie nagłówki muszą mieć ten sam poziom
+  i zaczyna się wielką literą. Wszystkie nazwy ofert muszą mieć ten sam poziom
   w Markdown lub w konspekcie DOCX.
-- Pod każdym nagłówkiem może być tylko jeden niepusty wiersz z liczbą
+- Możesz podzielić oferty na co najmniej dwie grupy. Każda musi mieć
+  własny nagłówek o jeden poziom wyżej, np. „Dla firm” lub „Dla małych szkół”.
+  Po „Dla” skrypt rozpoznaje od jednego do czterech słów zapisanych małymi
+  literami. Zachowaj te same nagłówki w obu wersjach. Jeśli w dziale „Dla firm”
+  plan ma limit 20 GB, a w dziale „Dla szkół” 50 GB, sprawdź oba przypisania.
+  Sama obecność liczb 20 i 50 w obu tekstach nie wystarczy.
+- Pod każdą nazwą oferty może być tylko jeden niepusty wiersz z liczbą
   całkowitą do ośmiu cyfr i jednostką GB, MB, dni, godzin, zł lub PLN.
   Przed wartością dopuszczalne są „Limit:”, „Cena:” lub „W cenie:” ze spacją po dwukropku.
   Przy danej nazwie zachowaj tę samą etykietę w obu wersjach.
+- Przed porównaniem cen odróżnij „Taryfa Jutro” od „Zamów jutro”.
+  Skrypt pomija określenie czasu przy dopasowaniu ofert tylko wtedy,
+  gdy cała chroniona nazwa w nagłówku pozostała bez zmian. Jeśli zmieniła
+  się forma nazwy lub obok pojawił się termin, sprawdź oba zapisy ręcznie.
 - Przy `KONFLIKT-WARTOSCI` porównaj nagłówki. W rozpoznanych ofertach
   „W cenie” może oznaczać 10 GB w jednej i 20 GB w drugiej. Jeśli oba
   zapisy dotyczą tego samego pakietu i okresu, wyjaśnij różnicę.
-- Gdy powtarza się nazwa, zmienia rodzaj wartości lub oferta ma kilka
-  warunków, porównaj je ręcznie. Sprawdź również kolejność, jeśli decyduje
+- Jeśli ta sama nazwa występuje dwa razy bez podziału na grupy lub w jednej
+  grupie, porównaj obie oferty ręcznie. Zrób to też przy zmianie rodzaju
+  wartości lub kilku warunkach w ofercie. Sprawdź kolejność, jeśli decyduje
   o wyborze domyślnego pakietu.

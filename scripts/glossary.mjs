@@ -273,29 +273,51 @@ export const offerName = /^(?:Pakiet|Plan|Taryfa|Abonament|Panel|Karta) +\p{Lu}\
 export function offerCards(lines, glossary, places) {
   if (!glossary || lines.length > 60 || lines.join("\n").length > 2400) return;
   const rows = lines.map((line,i)=>({line:line.trimEnd(),i})).filter(row=>row.line);
-  if (rows.length < 4 || rows.length > 24 || rows.length % 2) return;
-  const cards = new Map();
-  let level;
-  for (let j=0; j<rows.length; j+=2) {
-    const title = rows[j], body = rows[j+1];
-    if (places?.[body.i]?.headingLevel) return;
+  if (rows.length < 4 || rows.length > 36) return;
+  const cards = new Map(), groups = new Set();
+  let level, group = "", emptyGroup = false;
+  for (let j=0; j<rows.length;) {
+    const title = rows[j++];
     const match = places ? null : title.line.match(/^(#{1,6}) (.+)$/u);
     const depth = places?.[title.i]?.headingLevel ?? match?.[1].length;
-    if (!depth || (level && level !== depth)) return;
-    level = depth;
+    if (!depth) return;
     const name = match ? match[2] : title.line;
+    if (/^Dla \p{Ll}+(?: \p{Ll}+){0,3}$/u.test(name)) {
+      if (emptyGroup || groups.has(name) || (level && (!group || depth+1 !== level))) return;
+      groups.add(name);
+      group = name;
+      level = depth+1;
+      emptyGroup = true;
+      continue;
+    }
+    const body = rows[j++];
+    if (!body || places?.[body.i]?.headingLevel || (level && level !== depth)) return;
+    level = depth;
     if (!offerName.test(name)) return;
     const [hit] = glossaryHits([name],glossary);
-    if (!hit?.protect || hit.avoid || hit.location.frag !== name || cards.has(hit.term)) return;
+    if (!hit?.protect || hit.avoid || hit.location.frag !== name) return;
+    const key = JSON.stringify([group,hit.term]);
+    if (cards.has(key) || cards.size >= 12) return;
     const field = normalized(body.line).match(/^((?:Limit|Cena|W cenie): )?(\d{1,8} (?:GB|MB|dni|godzin|zł|PLN))$/u);
     if (!field) return;
-    cards.set(hit.term,{level,label:field[1],value:field[2],line:body.i+1,index:j/2});
+    cards.set(key,{level,name,heading:title.i+1,label:field[1],value:field[2],line:body.i+1,index:cards.size});
+    emptyGroup = false;
   }
+  if (emptyGroup || groups.size === 1) return;
   return cards;
 }
 
 export function compareOffers([a,b], [left,right], changes) {
-  if (!a || !b || a.size !== b.size || a.size !== left.length || b.size !== right.length) return false;
+  if (!a || !b || a.size !== b.size) return false;
+  // „Jutro” w pełnej, niezmienionej nazwie taryfy nie wyznacza terminu.
+  const values = (items, cards, other) => {
+    const titles = new Set();
+    for (const [key,x] of cards) if (x.name === other.get(key)?.name) titles.add(x.heading);
+    return items.filter(x => x.id !== "TERMIN" || !titles.has(x.location.line) || x.location.endLine);
+  };
+  left = values(left,a,b);
+  right = values(right,b,a);
+  if (a.size !== left.length || b.size !== right.length) return false;
   const pairs = [];
   for (const [term,x] of a) {
     const y = b.get(term);

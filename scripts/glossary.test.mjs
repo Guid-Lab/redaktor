@@ -439,3 +439,62 @@ test("zastrzeżona nazwa po ulec w następnym wierszu",()=>{
     assert.ok(!lint("Plan może ulec\nzmianie.","doc","redakcja",{glossary}).hits.some(h=>h.id==="PERYFRAZA-analityczna"));
   }
 });
+
+const tariff = (group,value,label="Limit: ",unit="GB") =>
+  "## Dla "+group+"\n### Pakiet Morski\n"+label+value+" "+unit;
+for (const [label,unit,id] of [
+  ["Cena: ","zł","KWOTA"], ["W cenie: ","dni","MIARA"], ["","MB","MIARA"],
+]) test("oferta dla różnych odbiorców, "+unit,()=>{
+  const text = (a,b) => tariff(a,10,label,unit)+"\n"+tariff(b,20,label,unit);
+  const x = text("firm","szkół"), y = text("szkół","firm");
+  const check = (v) => audit(x,v,{glossary:offers}).changes;
+  assert.deepEqual(check(y).map(c=>[c.id,c.before.line,c.after.line]),[[id,3,6],[id,6,3]]);
+  assert.deepEqual(check(tariff("szkół",20,label,unit)+"\n"+tariff("firm",10,label,unit)),[]);
+});
+test("kolejność odbiorców i planów w ramach działu",()=>{
+  const section = (group,a,b) => tariff(group,a)+"\n### Pakiet Leśny\nLimit: "+b+" GB";
+  const x = section("firm",10,20)+"\n"+section("małych szkół",30,40);
+  const y = section("małych szkół",30,40)+"\n## Dla firm\n### Pakiet Leśny\nLimit: 20 GB\n### Pakiet Morski\nLimit: 50 GB";
+  assert.deepEqual(audit(x,y,{glossary:offers}).changes.map(c=>[c.id,c.before.line,c.after.line]),[["MIARA",3,10]]);
+});
+for (const [reason,modify] of [
+  ["poziom",s=>s.replaceAll("### ","#### ")],
+  ["powtórka",s=>s.replace("Dla szkół","Dla firm")],
+  ["pusta grupa",s=>"## Dla dzieci\n"+s],
+  ["bez grupy",s=>s.replace("## Dla firm\n","")],
+  ["opis grupy",s=>s.replace("Dla firm","Najpierw firmy")],
+  ["dwa takie same pakiety",s=>s.replace("## Dla szkół","### Pakiet Morski\nLimit: 17 GB\n## Dla szkół")],
+]) test("niejednoznaczne grupy w cenniku, "+reason,()=>{
+  const a=tariff("firm",10),b=tariff("szkół",20);
+  assert.ok(audit(modify(a+"\n"+b),modify(b+"\n"+a),{glossary:offers}).changes.some(c=>c.id==="MIARA"));
+});
+test("oferty dla grup, wspólne hasło i forma dozwolona",()=>{
+  const text = tariff("firm",10,"W cenie: ")+"\n"+tariff("szkół",20,"W cenie: ");
+  const alt = tariff("szkół",20,"W cenie: ")+"\n"+tariff("firm",10,"W cenie: ");
+  const glossary = compileGlossary([{term:"Pakiet Morski",forms:["Plan Morski"]}]);
+  assert.deepEqual(audit(text,alt.replaceAll("Pakiet","Plan"),{glossary}).changes,[]);
+  const conflicts = s=>lint(s,"doc","audyt",{glossary}).hits.filter(h=>h.id==="KONFLIKT-WARTOSCI");
+  assert.deepEqual(conflicts(text),[]);
+  assert.equal(conflicts(text.replace("szkół","firm")).length,1);
+});
+test("zmiana jednostki, etykiety albo grupy nie pozwala uznać cennika za przestawiony",()=>{
+  const a=tariff("firm",10,"Cena: ","zł"),b=tariff("szkół",20,"Cena: ","zł");
+  for (const edit of [b.replace("szkół","studentów"),b.replace("20 zł","20 GB"),b.replace("Cena","Limit")])
+    assert.ok(audit(a+"\n"+b,edit+"\n"+a,{glossary:offers}).changes.length);
+});
+
+for (const day of ["Jutro","Dziś","Piątek"]) test("nazwa taryfy zawiera określenie czasu "+day,()=>{
+  const t = "Taryfa "+day, u = "Karta Mewa";
+  const glossary = compileGlossary([{term:t},{term:u}]);
+  const offer = (name,n)=>"## "+name+"\nLimit: "+n+" GB";
+  const a = offer(t,5), b = offer(u,10), text = a+"\n"+b;
+  assert.deepEqual(audit(text,b+"\n"+a,{glossary}).changes,[]);
+  assert.deepEqual(audit(text,offer(u,5)+"\n"+offer(t,10),{glossary}).changes.map(c=>[c.id,c.before.line,c.after.line]),[["MIARA",2,4],["MIARA",4,2]]);
+  assert.ok(audit(text,b+"\n"+a).changes.length);
+  assert.ok(audit(text+"\nZgłoś się jutro.",text+"\nZgłoś się dziś.",{glossary}).changes.some(c=>c.id==="TERMIN"));
+});
+test("zmiana określenia czasu w nazwie mimo wspólnego hasła",()=>{
+  const glossary=compileGlossary([{term:"Plan Jutro",forms:["Plan Wczoraj"]},{term:"Plan Ogród"}]);
+  const a="## Plan Jutro\n5 GB\n## Plan Ogród\n10 GB";
+  assert.ok(audit(a,a.replace("Jutro","Wczoraj"),{glossary}).changes.some(c=>c.id==="TERMIN"));
+});
