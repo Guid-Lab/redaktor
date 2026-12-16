@@ -412,6 +412,10 @@ trzeciego roku życia” znaczą to samo, a „do 3 roku życia” → „do 3 m
 życia” i „w 3 dniu roboczym” → „w 3 dniu kalendarzowym” dają sygnał
 `LICZBA`. Rok kalendarzowy w zapisach „w 2019 roku”, „w 2019 r.” i „w roku
 2019” to ta sama liczba.
+Jednostkę czasu czyta też w miejscowniku i narzędniku liczby mnogiej: „po 5
+dniach” → „po 5 tygodniach” i „przed 5 dniami” → „przed 5 tygodniami” dają
+sygnał `MIARA`, a „po 5 dniach”, „po pięciu dniach” i „po upływie 5 dni”
+znaczą to samo.
 Datę i godzinę słownie czyta jak zapis cyfrowy: „piątego maja” i „5 maja”
 oraz „o ósmej” i „8:00” nie dają alarmu, a „piątego maja” → „szóstego maja”
 daje sygnał `DATA`. Kwotę i procent słownie audyt czyta jak zapis cyfrowy:

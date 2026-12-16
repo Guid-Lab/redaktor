@@ -562,10 +562,36 @@ tabeli skrypt nie zrównuje: „3 rok” i „3. rok” w komórce dostają alar
 „do **dziesiątego** dnia miesiąca” wobec „do 10 dnia miesiąca”, dostaje
 alarm `GRANICA`. Zapis „2,5 roku” wobec „dwa i pół roku” dostaje alarmy
 `LICZBA` i `MIARA`, a „1/2 roku” wobec „pół roku” też dostaje alarm.
-Jednostek czasu w miejscowniku i narzędniku liczby mnogiej skrypt nie
-czyta jako miary: „po 5 dniach” → „po 5 tygodniach”, „po 2 latach” → „po
-2 miesiącach” i „przed 5 dniami” → „przed 5 tygodniami” przechodzą bez
-zgłoszenia. Sprawdź je ręcznie.
+
+Jednostki czasu skrypt czyta jako miarę także w miejscowniku i narzędniku
+liczby mnogiej: „dniach”, „dniami”, „tygodniach”, „tygodniami”,
+„miesiącach”, „miesiącami”, „latach”, „latami”, „laty”, „dobach”, „dobami”,
+„kwadransach” i „kwadransami”. Alarm `MIARA` dostają: inna jednostka, np.
+„po 5 dniach” → „po 5 tygodniach”, „po dwóch latach” → „po dwóch
+miesiącach” i „przed 5 dniami” → „przed 5 tygodniami”, oraz inny rodzaj
+dnia, np. „po 5 dniach roboczych” → „po 5 dniach kalendarzowych”. Ta sama
+miara w innym przypadku albo zapisie nie jest zmianą: „po 5 dniach”, „po
+pięciu dniach” i „po upływie 5 dni”, „po 24 miesiącach” i „po 2 latach”,
+„po 14 dniach” i „po dwóch tygodniach”, „po 1,5 dniach” i „po półtora
+dnia”. Przymiotnik z zamkniętej listy
+należy do miary jak przy dopełniaczu: „po 3 pełnych latach”, „w ostatnich
+3 latach” i „w ostatnich trzech latach”. Skrypt czyta też „po kilku
+dniach” → „po kilku tygodniach”.
+
+Ograniczenia tych form. Skrypt porównuje jednostkę, a nie związek czasu:
+„po 5 dniach” → „przed upływem 5 dni”, „po 30 dniach” → „w ciągu 30 dni”
+i „po 30 dniach” → „za 30 dni” przechodzą bez zgłoszenia. Sam okres po
+przyimku nie jest miarą, więc „po roku” → „po miesiącu” przechodzi bez
+zgłoszenia, a „po 12 miesiącach” wobec „po roku” albo „po upływie roku”
+i „po 1 tygodniu” wobec „po tygodniu” dostają alarm. Zapis „po 1 dniu” wobec „po jednym dniu”
+dostaje alarm `LICZBA`, „po 2,5 latach” wobec „po dwóch i pół roku” alarmy
+`LICZBA` i `MIARA`, a „przed 5 dniami” wobec „5 dni temu” alarm `TERMIN`.
+Kwartałów i półroczy jako miary skrypt nie czyta w żadnym przypadku: „po
+3 kwartałach” → „po 3 półroczach” i „w ciągu 3 kwartałów” → „w ciągu 3
+półroczy” przechodzą bez zgłoszenia. Te miejsca sprawdź ręcznie.
+Miara w miejscowniku przestawiona względem innej miary, np. „Po kilku
+dniach wyślemy 2 kg próbek” → „2 kg próbek wyślemy po kilku dniach”,
+dostaje alarm `MIARA` tak jak miara w dopełniaczu.
 
 Ograniczenia granicy przed liczbą, takie same dla słów i cyfr: zwykłe
 „od” przy czasie i „do” przy ruchu dostają alarm `GRANICA`, gdy znikną

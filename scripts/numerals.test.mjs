@@ -902,3 +902,80 @@ test("numer okresu nie podwaja zgłoszeń o zamienionych zwykłych liczbach", ()
   // Zmieniona zwykła liczba przy zgodnym numerze okresu też.
   for (const [a, b] of both("W 3 kwartale sprzedano 20 maszyn.", "W 3 kwartale sprzedano 30 maszyn.")) assert.deepEqual(ids(a, b), ["LICZBA"]);
 });
+
+test("jednostka czasu w miejscowniku i narzędniku liczby mnogiej jest miarą", () => {
+  for (const [a, b] of [
+    ["Odpowiemy po 5 dniach.", "Odpowiemy po 5 tygodniach."],
+    ["Odpowiemy po 5 dniach.", "Odpowiemy po 6 dniach."],
+    ["Wróci po 2 latach.", "Wróci po 2 miesiącach."],
+    ["Wróci po dwóch latach.", "Wróci po dwóch miesiącach."],
+    ["Wróci po dwóch latach.", "Wróci po trzech latach."],
+    ["Wysłano przed 5 dniami.", "Wysłano przed 5 tygodniami."],
+    ["Wysłano przed pięcioma dniami.", "Wysłano przed pięcioma tygodniami."],
+    ["Kara rośnie z każdymi 7 dniami zwłoki.", "Kara rośnie z każdymi 7 tygodniami zwłoki."],
+    ["Po 2 dobach lek przestaje działać.", "Po 2 dniach lek przestaje działać."],
+    ["Po 3 kwadransach wyszedł.", "Po 3 godzinach wyszedł."],
+    ["Po dwudziestu pięciu latach wrócił.", "Po dwudziestu pięciu dniach wrócił."],
+    ["Przed 20 laty mieszkał tu.", "Przed 20 miesiącami mieszkał tu."],
+  ]) for (const [x, y] of both(a, b)) assert.deepEqual(ids(x, y), ["MIARA"], x + " → " + y);
+});
+
+test("ta sama miara w miejscowniku, narzędniku i dopełniaczu", () => {
+  for (const [a, b] of [
+    ["Odpowiemy po 5 dniach.", "Odpowiemy po pięciu dniach."],
+    ["Po 30 dniach umowa wygasa.", "Po upływie 30 dni umowa wygasa."],
+    ["Po 2 tygodniach odpowiemy.", "Po 14 dniach odpowiemy."],
+    ["Przed 2 laty wyjechał.", "Przed 24 miesiącami wyjechał."],
+    ["Przed 20 laty mieszkał tu.", "Przed dwudziestu laty mieszkał tu."],
+    ["Przed 20 laty mieszkał tu.", "Przed 20 latami mieszkał tu."],
+    ["Po 3 kwadransach wyszedł.", "Po 45 minutach wyszedł."],
+    ["Po 2 dobach lek przestaje działać.", "Po 48 godzinach lek przestaje działać."],
+    ["Po 1 000 dniach wojny.", "Po tysiącu dni wojny."],
+    ["Po 100 latach samotności.", "Po stu latach samotności."],
+    ["Po 1,5 dniach wrócił.", "Po półtora dnia wrócił."],
+    ["Po **5 dniach** odpowiemy.", "Po 5 dniach odpowiemy."],
+    ["Po 2–3 dniach objawy mijają.", "Po 2-3 dniach objawy mijają."],
+    ["W latach 2019–2021 pracował w banku.", "W latach 2019-2021 pracował w banku."],
+    ["W dniach 3–5 maja biuro jest zamknięte.", "Biuro jest zamknięte w dniach 3–5 maja."],
+  ]) for (const [x, y] of both(a, b)) assert.deepEqual(ids(x, y), [], x + " → " + y);
+});
+
+test("rodzaj dnia i przymiotnik przy jednostce w miejscowniku", () => {
+  for (const [a, b] of [
+    ["Odpowiemy po 5 dniach roboczych.", "Odpowiemy po 5 dniach kalendarzowych."],
+    ["Odpowiemy po 5 dniach roboczych.", "Odpowiemy po 5 dniach."],
+    ["Odpowiemy po pięciu dniach roboczych.", "Odpowiemy po pięciu dniach kalendarzowych."],
+    ["Wysłano je przed 5 dniami roboczymi.", "Wysłano je przed 5 dniami kalendarzowymi."],
+    ["W ostatnich 3 latach sprzedaż rosła.", "W ostatnich 3 miesiącach sprzedaż rosła."],
+    ["Po 3 pełnych latach pracy dostaje premię.", "Po 3 pełnych miesiącach pracy dostaje premię."],
+    ["Po 5 kolejnych dniach nieobecności tracisz miejsce.", "Po 5 dniach nieobecności tracisz miejsce."],
+  ]) for (const [x, y] of both(a, b)) assert.deepEqual(ids(x, y), ["MIARA"], x + " → " + y);
+  for (const [a, b] of [
+    ["Odpowiemy po 5 dniach roboczych.", "Odpowiemy po pięciu dniach roboczych."],
+    ["Wysłano je przed 5 dniami roboczymi.", "Wysłano je przed pięcioma dniami roboczymi."],
+    ["W 3 dniach roboczych odpowiemy.", "W ciągu 3 dni roboczych odpowiemy."],
+    ["W ostatnich 3 latach sprzedaż rosła.", "W ostatnich trzech latach sprzedaż rosła."],
+    ["Po 3 pełnych latach pracy dostaje premię.", "Po trzech pełnych latach pracy dostaje premię."],
+    ["Po 5 kolejnych dniach nieobecności tracisz miejsce.", "Po pięciu kolejnych dniach nieobecności tracisz miejsce."],
+  ]) for (const [x, y] of both(a, b)) assert.deepEqual(ids(x, y), [], x + " → " + y);
+});
+
+test("jednostka w miejscowniku po końcu wiersza, w wykazie i w nagłówku", () => {
+  for (const [a, b] of [
+    ["Odpowiemy po 5\ndniach roboczych od zgłoszenia.", "Odpowiemy po 5 dniach roboczych od zgłoszenia."],
+    ["Odpowiemy po pięciu\ndniach roboczych od zgłoszenia.", "Odpowiemy po 5 dniach roboczych od zgłoszenia."],
+    ["Po 14\ndniach zwrot nie jest możliwy.", "Po 14 dniach zwrot\nnie jest możliwy."],
+    ["- po 3 dniach: przypomnienie\n- po 7 dniach: wezwanie", "* po 3 dniach: przypomnienie\n* po 7 dniach: wezwanie"],
+  ]) for (const [x, y] of both(a, b)) assert.deepEqual(ids(x, y), [], x + " → " + y);
+  for (const [a, b] of [
+    ["Odpowiemy po 5\ndniach roboczych od zgłoszenia.", "Odpowiemy po 5 dniach kalendarzowych od zgłoszenia."],
+    ["Po 14\ndniach zwrot nie jest możliwy.", "Po 14 tygodniach zwrot\nnie jest możliwy."],
+    ["- po 3 dniach: przypomnienie\n- po 7 dniach: wezwanie", "- po 3 dniach: przypomnienie\n- po 7 tygodniach: wezwanie"],
+    ["## Po 30 dniach\n\nUmowa wygasa.", "## Po 30 miesiącach\n\nUmowa wygasa."],
+  ]) for (const [x, y] of both(a, b)) assert.deepEqual(ids(x, y), ["MIARA"], x + " → " + y);
+});
+
+test("wielka litera po numerze punktu nie jest jednostką w miejscowniku", () => {
+  for (const text of ["1. Dniami wolnymi są soboty.\n2. Latami pracy są lata zatrudnienia.", "W tabeli 2 Latami oznaczono okresy."])
+    assert.ok(!audit(text, text.replace("soboty", "niedziele").replace("okresy", "etapy"), { markdown: [true, true] }).changes.some(c => c.id === "MIARA"), text);
+});

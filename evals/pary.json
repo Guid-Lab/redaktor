@@ -36,6 +36,8 @@
 ["liczebnik nieokreślony z jednostką","Dodaj kilka kilogramów mąki.","Dodaj kilka kg mąki.","Dodaj kilka gramów mąki.","MIARA"],
 ["liczebnik porządkowy","Raport składa się w drugim kwartale.","Raport składa się w II kwartale.","Raport składa się w trzecim kwartale.","LICZBA"],
 ["numer okresu: zmiana okresu","Zasiłek przysługuje do 3 roku życia dziecka.","Zasiłek przysługuje do trzeciego roku życia dziecka.","Zasiłek przysługuje do 3 miesiąca życia dziecka.","LICZBA"],
+["jednostka czasu w miejscowniku","Towar wysyłamy po 5 dniach od zamówienia.","Towar wysyłamy po pięciu dniach od zamówienia.","Towar wysyłamy po 5 tygodniach od zamówienia.","MIARA"],
+["jednostka czasu w narzędniku","Umowę podpisano przed dwoma tygodniami.","Umowę podpisano przed 2 tygodniami.","Umowę podpisano przed dwoma miesiącami.","MIARA"],
 ["numer okresu: rodzaj dnia","Wypłata następuje w trzecim dniu roboczym.","Wypłata następuje w 3. dniu roboczym.","Wypłata następuje w 3 dniu kalendarzowym.","LICZBA"],
 ["rok kalendarzowy w innym zapisie","Spółka powstała w 2019 roku.","Spółka powstała w roku 2019.","Spółka powstała w 2020 roku.","LICZBA"],
 ["data słownie","Termin mija piątego maja.","Termin mija 5 maja.","Termin mija szóstego maja.","DATA"],

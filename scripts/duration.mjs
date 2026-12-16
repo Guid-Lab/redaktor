@@ -99,7 +99,7 @@ export function duration(key) {
   const parts = key
     ?.replace(/^adj:/u, "")
     .match(
-      /^(\d{1,12})(?:\.(\d{1,6}))?(h|min|s|dni|dzień|tydzień|tygodni[ae]?|kwadrans(?:a|e|ów)?|dob[ęy]|dób|miesiąc(?:a|e)?|miesięcy|rok(?:u)?|lat(?:a)?)$/u,
+      /^(\d{1,12})(?:\.(\d{1,6}))?(h|min|s|dni|dnia|dzień|tydzień|tygodni[ae]?|kwadrans(?:a|e|ów)?|dob[ęy]|dób|miesiąc(?:a|e)?|miesięcy|rok(?:u)?|lat(?:a)?)$/u,
     );
   if (!parts) return;
   const [, whole, decimal = "", unit] = parts;
@@ -109,7 +109,7 @@ export function duration(key) {
   else if (/^(rok|lat|mies)/u.test(unit)) {
     family = "months";
     factor = unit.startsWith("mies") ? 1 : 12;
-  } else if (!["dni", "dzień"].includes(unit)) {
+  } else if (!["dni", "dnia", "dzień"].includes(unit)) {
     family = "seconds";
     factor = { h: 3600, min: 60, s: 1 }[unit] ?? (unit.startsWith("kwadrans") ? 900 : 86400);
   }

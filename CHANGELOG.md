@@ -2,7 +2,21 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
-## [1.17.63] - 2026-12-16
+## [1.17.64] - 2026-12-16
+
+### Added
+- Audyt czyta jednostki czasu w miejscowniku i narzędniku liczby mnogiej jako miarę: `dniach`, `dniami`, `tygodniach`, `tygodniami`, `miesiącach`, `miesiącami`, `latach`, `latami`, `laty`, `dobach`, `dobami`, `kwadransach` i `kwadransami`. Zmiana jednostki daje alarm `MIARA`: `po 5 dniach` wobec `po 5 tygodniach`, `po dwóch latach` wobec `po dwóch miesiącach`, `przed 5 dniami` wobec `przed 5 tygodniami`. Dotąd takie zmiany przechodziły bez zgłoszenia.
+- Słowo `roboczych` albo `kalendarzowych` należy do miary także w tych przypadkach: `po 5 dniach roboczych` wobec `po 5 dniach kalendarzowych` daje alarm `MIARA`.
+- Ta sama miara w innym przypadku nie jest zmianą: `po 5 dniach` i `po upływie 5 dni`, `po 5 dniach` i `po pięciu dniach`, `przed dwoma tygodniami` i `przed 2 tygodniami`, `po 24 miesiącach` i `po 2 latach`, `po 14 dniach` i `po dwóch tygodniach`.
+- Przymiotnik z zamkniętej listy czyta się jak przy dopełniaczu: `po 3 pełnych latach`, `w ostatnich 3 latach` i `w ostatnich trzech latach`.
+- Liczebnik nieokreślony przed taką jednostką: `po kilku dniach` wobec `po kilku tygodniach` daje alarm `MIARA`.
+
+### Fixed
+- `Po 1,5 dniach` i `Po półtora dnia` to ta sama miara.
+
+### Changed
+- Miara w miejscowniku albo narzędniku przestawiona w zdaniu względem innej miary dostaje alarm `MIARA` tak jak miara w dopełniaczu, np. `Po kilku dniach wyślemy 2 kg próbek` wobec `2 kg próbek wyślemy po kilku dniach`. Dotąd takie przestawienie dawało `KOLEJNOSC` albo przechodziło bez zgłoszenia.
+
 
 ### Added
 - Audyt czyta numer okresu razem z nazwą okresu. Okresem jest dzień, tydzień, miesiąc, kwartał, półrocze i rok. Zapisy `3 roku`, `3. roku`, `III roku` i `trzeciego roku` znaczą to samo, więc `do 3 roku życia` wobec `do trzeciego roku życia`, `do 10 dnia miesiąca` wobec `do dziesiątego dnia miesiąca` i `w 12 tygodniu ciąży` wobec `w dwunastym tygodniu ciąży` nie dają już alarmów `MIARA` i `LICZBA`.

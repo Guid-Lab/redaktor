@@ -183,6 +183,15 @@ const pattern = new RegExp('(?<![\\p{L}\\p{N}_])(?:' + alternatives.join('|') + 
 const wordUnits = ["KWOTA", "PROCENT"].map(id => [id, new RegExp("^(?:" + rules[id] + ")(?![\\p{L}\\p{N}_])", "iu")]);
 // Liczba słowna przed jednostką miary: „pięć kilogramów” i „5 kg”. Sama litera po liczebniku nie jest jednostką.
 wordUnits.push(["MIARA", new RegExp("^" + number + "(?:" + betweenPart + ")? *(?=\\p{L}{2})(?:" + units + ")(?![\\p{L}\\p{N}_])", "iu")]);
+// Jednostki czasu w miejscowniku i narzędniku liczby mnogiej: „po 5 dniach”, „przed 5 dniami”, „po dwóch latach”.
+// Stoją poza głównym wzorcem. Klucz jest taki jak w dopełniaczu, więc „po 5 dniach” i „po upływie 5 dni” to ta sama miara.
+const caseForms = { dni: "dniach|dniami", tygodni: "tygodniach|tygodniami", "miesięcy": "miesiącach|miesiącami", lat: "latach|latami|laty", "dób": "dobach|dobami", "kwadransów": "kwadransach|kwadransami" };
+const caseUnit = "(" + Object.values(caseForms).join("|") + ")(?![\\p{L}\\p{N}_])(?: +(robocz|kalendarzow)(?:ych|ymi)(?![\\p{L}\\p{N}_]))?";
+const caseTail = new RegExp(" " + caseUnit + "$", "u");
+const caseKey = text => text.replace(caseTail, (all, unit, kind) => " " + Object.keys(caseForms).find(name => caseForms[name].split("|").includes(unit)) + (kind ? " " + kind + "ych" : ""));
+// Przymiotnik z zamkniętej listy jak przy dopełniaczu: „po 3 pełnych latach” i „w ostatnich 3 latach”.
+wordUnits.push(["MIARA", new RegExp("^" + number + "(?: +" + betweenWord(false) + ")? +" + caseUnit, "iu")]);
+const caseHint = /\d[*_]{0,3} +(?:\p{L}+ +)?[*_]{0,3}(?:dni|tygodni|miesiąc|lat|dob|kwadrans)(?:ach|ami|y)(?![\p{L}\p{N}_])/iu;
 // Skrót „mA” jest jednostką tylko w tym zapisie wielkości liter, bo „5 ma” to zwykłe zdanie.
 const strictUnit = new RegExp("(?<![\\p{L}\\p{N}_])" + number + " ?mA(?![\\p{L}\\p{N}_])", "gu");
 // Przymiotnik przy liczbie zapisanej cyframi czytamy z zachowaniem wielkości liter: w nagłówku
@@ -190,6 +199,7 @@ const strictUnit = new RegExp("(?<![\\p{L}\\p{N}_])" + number + " ?mA(?![\\p{L}\
 const capital = stems => stems.split("|").map(x => "[" + x[0] + x[0].toUpperCase() + "]" + x.slice(1)).join("|");
 const describedUnit = new RegExp("(?<![\\p{L}\\p{N}_])(?:" + number + betweenPart + "|(?:(?:" + capital(between) + ")(?:e|ych)|(?:" + capital(betweenSoft) + ")(?:ie|ich)) +" + number + ")"
   + " *(?:(?:" + scale + ") *)?(?:" + units + ")(?![\\p{L}\\p{N}_])", "gu");
+const casePart = new RegExp("(?<![\\p{L}\\p{N}_])(?:(?:(?:" + capital(between) + ")ych|(?:" + capital(betweenSoft) + ")ich) +)?" + number + "(?:[*_]{0,3} +[*_]{0,3}| +" + betweenWord(false) + " +)" + caseUnit, "gu");
 const describedHint = new RegExp("(?:" + between + ")(?:e|ych)|(?:" + betweenSoft + ")(?:ie|ich)", "iu");
 // Jednostka czasu w liczbie pojedynczej jest miarą tylko po „1” i po ułamku: „1 rok”, „1 dnia”, „1,5 roku”, „0,5 tygodnia”.
 // Liczba całkowita od 2 przed tą formą jest numerem („do 3 roku życia”, „do 10 dnia miesiąca”, „w 2019 roku”, „5 dzień”),
@@ -245,10 +255,11 @@ function turns(text) {
 }
 const measureOf = m => ({ id: "MIARA", key: keyOf("MIARA", m[0].replace(/[*_]/gu, "")), at: m.index, size: m[0].length });
 const singleMeasures = text => singleHint.test(text) ? Array.from(text.matchAll(singlePart), measureOf) : [];
+const caseMeasures = text => caseHint.test(text) ? Array.from(text.matchAll(casePart), measureOf) : [];
 const strictMeasures = text => [
   ...(text.includes("mA") ? text.matchAll(strictUnit) : []),
   ...(describedHint.test(text) ? text.matchAll(describedUnit) : []),
-].map(measureOf).concat(singleMeasures(text));
+].map(measureOf).concat(singleMeasures(text), caseMeasures(text));
 // Granica przed samą jednostką czasu: „do roku” i „do tygodnia” znaczą „do jednego roku” i „do jednego tygodnia”.
 // Po jednostce musi stać koniec członu, nawias, myślnik, spójnik albo słowo z zamkniętej listy, bo „do roku szkolnego”, „do roku 2019”
 // i „do godziny rozpoczęcia” nazywają chwilę, a nie okres. „Od roku” podaje początek, „co do minuty” dokładność,
@@ -379,7 +390,7 @@ function wrappedPhrase(line, next, consumed, lines, i) {
     return { id, at: start + m.index, key: keyOf(id,m[0]), end: next.length - right.length + size };
   }
   // „1” albo numer na końcu wiersza przed jednostką czasu w następnym: „do 10” i „dnia miesiąca”, „1,5” i „roku”.
-  const split = [...singleMeasures(joined), ...turns(joined)].find(x => x.at < boundary && x.at + x.size > boundary + 1 && !(start > consumed && x.at === 0));
+  const split = [...singleMeasures(joined), ...caseMeasures(joined), ...turns(joined)].find(x => x.at < boundary && x.at + x.size > boundary + 1 && !(start > consumed && x.at === 0));
   if (split) return { id: split.id, at: start + split.at, key: split.key, word: split.value, end: next.length - right.length + split.at + split.size - boundary - 1 };
 }
 
@@ -427,7 +438,8 @@ function periodKey(text) {
 }
 
 function keyOf(id, raw) {
-  const lower = raw.toLowerCase().replace(/ +/g, " ");
+  const plain = raw.toLowerCase().replace(/ +/g, " ");
+  const lower = id === "MIARA" ? caseKey(plain) : plain;
   if (id === "DATA") return dateKey(lower);
   if (id === "MIARA") { const duration = adjectiveKey(lower); if (duration) return duration; }
   // Bit i bajt różnią się wielkością litery: „100 Mb/s” to nie „100 MB/s”.
