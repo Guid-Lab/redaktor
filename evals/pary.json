@@ -27,5 +27,7 @@
 ["liczby zamienione","Zamów pięć krzeseł i dwa stoły.","Zamów dwa stoły i pięć krzeseł.","Zamów dwa krzesła i pięć stołów.","LICZBA"],
 ["granica słowna","Wejść mogą najwyżej dwie osoby.","Wejść mogą co najwyżej dwie osoby.","Wejść mogą najmniej dwie osoby.","GRANICA"],
 ["kwota słownie","Kara umowna wynosi pięćset złotych.","Kara umowna wynosi 500 zł.","Kara umowna wynosi pięćset euro.","KWOTA"],
-["procent słownie","Rabat wynosi dziesięć procent.","Rabat wynosi 10%.","Rabat wynosi dziesięć promili.","PROCENT"]
+["procent słownie","Rabat wynosi dziesięć procent.","Rabat wynosi 10%.","Rabat wynosi dziesięć promili.","PROCENT"],
+["miara słownie","Paczka waży pięć kilogramów.","Paczka waży 5 kg.","Paczka waży pięć gramów.","MIARA"],
+["miara słownie z mnożnikiem","Trasa ma dwa tysiące kilometrów.","Trasa ma 2 tys. km.","Trasa ma dwa tysiące metrów.","MIARA"]
 ]

@@ -20,11 +20,11 @@ for (const [a, b] of [
   ["Zespół liczy dwunastu inżynierów.", "Zespół liczy dwudziestu inżynierów."],
   ["Firma zatrudnia dwanaście tysięcy osób.", "Firma zatrudnia dwadzieścia tysięcy osób."],
   ["Hala pomieści sto osób.", "Hala pomieści tysiąc osób."],
-  ["Sprzedano dwadzieścia pięć sztuk.", "Sprzedano dwadzieścia sześć sztuk."],
+  ["Sprzedano dwadzieścia pięć biletów.", "Sprzedano dwadzieścia sześć biletów."],
   ["Zwrócono połowę zaliczki.", "Zwrócono jedną trzecią zaliczki."],
   ["Wykonano jedną czwartą prac.", "Wykonano trzy czwarte prac."],
   ["Zbiornik jest pełny w ćwierci.", "Zbiornik jest pełny w połowie."],
-  ["Dodaj półtora litra wody.", "Dodaj pół litra wody."],
+  ["Dodaj półtorej szklanki wody.", "Dodaj pół szklanki wody."],
   ["Awaria dotknęła kilku klientów.", "Awaria dotknęła kilkunastu klientów."],
   ["Wysłano kilkaset zaproszeń.", "Wysłano kilkadziesiąt zaproszeń."],
   ["Zamówiono pokój dwuosobowy.", "Zamówiono pokój trzyosobowy."],
@@ -85,7 +85,7 @@ for (const [a, b] of [
 // Słowo zastąpione inną liczbą zapisaną cyframi i odwrotnie: jeden alarm, nie dwa.
 for (const [a, b] of [
   ["Na szkolenie przyjdzie pięć osób.", "Na szkolenie przyjdzie 6 osób."],
-  ["Rocznie sprzedajemy 2 tysiące sztuk.", "Rocznie sprzedajemy trzy tysiące sztuk."],
+  ["Rocznie sprzedajemy 2 tysiące biletów.", "Rocznie sprzedajemy trzy tysiące biletów."],
   ["Umowę sporządzono w dwóch egzemplarzach.", "Umowę sporządzono w 3 egzemplarzach."],
 ]) test("słowo i inna liczba cyframi: " + a + " → " + b, () => {
   for (const [x, y] of both(a, b)) for (const markdown of [true, false]) assert.deepEqual(ids(x, y, markdown), ["LICZBA"]);
@@ -258,4 +258,76 @@ test("wzorzec słów liczby przyjmuje całe słowa, a nie ich początki", () => 
   const whole = new RegExp("^(?:" + numberWords + ")$", "u");
   for (const word of ["sto", "stu", "dwa", "dwudziestu", "dwoje", "pięciorga", "tysiąc", "tysiąca", "tysięcy", "milionów", "miliardach", "pół", "półtora", "półtorej"]) assert.ok(whole.test(word), word);
   for (const word of ["st", "dw", "dwudziest", "tysi", "milio", "półt", "stoo", "tys", "mln", "", "złotych"]) assert.ok(!whole.test(word), word);
+});
+
+// Miara słownie i pełna nazwa jednostki: ta sama wartość to cisza, inna liczba albo jednostka to jeden alarm MIARA.
+for (const [a, b] of [
+  ["Paczka waży pięć kilogramów.", "Paczka waży 5 kg."],
+  ["Paczka waży 5 kilogramów.", "Paczka waży 5 kg."],
+  ["Dolej dwa litry wody.", "Dolej 2 l wody."],
+  ["Dolej 2 litry wody.", "Dolej 2 l wody."],
+  ["Trasa ma dwanaście kilometrów.", "Trasa ma 12 km."],
+  ["Odstęp wynosi trzy centymetry.", "Odstęp wynosi 3 cm."],
+  ["Termin wynosi sto dwadzieścia dni.", "Termin wynosi 120 dni."],
+  ["Ma sto dwa lata.", "Ma 102 lata."],
+  ["Zamów dwieście sztuk.", "Zamów 200 szt."],
+  ["Zamów 200 sztuk.", "Zamów 200 szt."],
+  ["Dawka to pięć miligramów.", "Dawka to 5 mg."],
+  ["Bak mieści pół litra.", "Bak mieści 0,5 l."],
+  ["Bak mieści półtora litra.", "Bak mieści 1,5 l."],
+  ["Limit to dwa tysiące kilometrów rocznie.", "Limit to 2000 km rocznie."],
+  ["Limit to dwa tysiące kilometrów rocznie.", "Limit to 2 tys. km rocznie."],
+  ["Limit to 2 tys. km rocznie.", "Limit to 2000 km rocznie."],
+  ["Zużycie to sto kilowatogodzin.", "Zużycie to 100 kWh."],
+  ["Dysk ma pięćset gigabajtów.", "Dysk ma 500 GB."],
+  ["Kup pięć ton węgla.", "Kup 5 ton węgla."],
+  ["Po dwóch godzinach wróć.", "Po 2 godzinach wróć."],
+  ["Paczka waży pięć kilogramów, a koperta dwa gramy.", "Paczka waży 5 kg, a koperta 2 g."],
+  ["Kabel ma **pięć** metrów.", "Kabel ma 5 m."],
+  ["Trasa ma sto\nkilometrów.", "Trasa ma 100 km."],
+  ["| Waga | pięć kilogramów |\n|---|---|\n| Cena | 5 zł |", "| Waga | 5 kg |\n|---|---|\n| Cena | 5 zł |"],
+  ["Zmień ton wypowiedzi w dwa dni.", "Zmień ton wypowiedzi w 2 dni."],
+]) test("ta sama miara w innym zapisie: " + a + " → " + b, () => {
+  for (const [x, y] of both(a, b)) assert.deepEqual(ids(x, y), [], x + " → " + y);
+});
+
+for (const [a, b] of [
+  ["Paczka waży pięć kilogramów.", "Paczka waży pięć gramów."],
+  ["Paczka waży pięć kilogramów.", "Paczka waży sześć kilogramów."],
+  ["Paczka waży pięć kilogramów.", "Paczka waży 6 kg."],
+  ["Paczka waży 5 kilogramów.", "Paczka waży 5 gramów."],
+  ["Dolej dwa litry wody.", "Dolej dwa mililitry wody."],
+  ["Trasa ma dwanaście kilometrów.", "Trasa ma dwanaście metrów."],
+  ["Odstęp wynosi trzy metry.", "Odstęp wynosi 3 cm."],
+  ["Termin wynosi sto dwadzieścia dni.", "Termin wynosi sto dwadzieścia godzin."],
+  ["Termin wynosi sto dwadzieścia dni.", "Termin wynosi 210 dni."],
+  ["Ma sto dwa lata.", "Ma 120 lat."],
+  ["Sprzedano dwadzieścia pięć sztuk.", "Sprzedano dwadzieścia sześć sztuk."],
+  ["Rocznie sprzedajemy 2 tysiące sztuk.", "Rocznie sprzedajemy trzy tysiące sztuk."],
+  ["Dawka to pięć miligramów.", "Dawka to 5 g."],
+  ["Bak mieści pół litra.", "Bak mieści półtora litra."],
+  ["Limit to dwa tysiące kilometrów rocznie.", "Limit to dwa tysiące metrów rocznie."],
+  ["Limit to 2 tys. km rocznie.", "Limit to 3 tys. km rocznie."],
+  ["Kup pięć ton węgla.", "Kup pięć kilogramów węgla."],
+  ["Po dwóch godzinach wróć.", "Po trzech godzinach wróć."],
+  ["Kabel ma **pięć** metrów.", "Kabel ma 6 m."],
+  ["Trasa ma sto\nkilometrów.", "Trasa ma 100 m."],
+  ["| Waga | pięć kilogramów |\n|---|---|\n| Cena | 5 zł |", "| Waga | pięć gramów |\n|---|---|\n| Cena | 5 zł |"],
+]) test("zmieniona miara słownie: " + a + " → " + b, () => {
+  for (const [x, y] of both(a, b)) assert.deepEqual(ids(x, y), ["MIARA"], x + " → " + y);
+});
+
+test("miary słowne zamienione miejscami i położenie zgłoszenia", () => {
+  for (const [a, b] of [
+    ["Paczka waży pięć kilogramów, a koperta dwa gramy.", "Paczka waży dwa gramy, a koperta pięć kilogramów."],
+    ["Paczka waży pięć kilogramów, a koperta 2 g.", "Paczka waży 2 g, a koperta pięć kilogramów."],
+    ["Weź dwa gramy soli i trzy litry wody.", "Weź trzy gramy soli i dwa litry wody."],
+  ]) for (const [x, y] of both(a, b)) assert.deepEqual(ids(x, y), ["MIARA", "MIARA"], x + " → " + y);
+  const [change] = audit("Sprzedano dwadzieścia pięć sztuk.", "Sprzedano dwadzieścia sześć sztuk.").changes;
+  assert.deepEqual([change.id, change.before.frag, change.after.frag], ["MIARA", "dwadzieścia pięć sztuk", "dwadzieścia sześć sztuk"]);
+});
+
+test("sama litera po liczebniku i skrót „t.j.” nie są jednostką", () => {
+  assert.deepEqual(ids("Dz. U. z 2024 r. poz. 5 t.j.", "Dz. U. z 2024 r. poz. 6 t.j."), ["LICZBA"]);
+  assert.deepEqual(ids("Wariant dwa a) i b).", "Wariant trzy a) i b)."), ["LICZBA"]);
 });

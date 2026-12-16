@@ -160,7 +160,13 @@ function read(words, i) {
 
 // Słowa wiersza albo zdania małymi literami, z położeniem. Fragmenty w „skip” należą już do innego sygnału.
 function scan(raw, skip) {
-  const plain = skip ? raw.replace(skip, m => "¦".repeat(m.length)) : raw;
+  // Miara po słowie liczby jest końcem dłuższej liczby, np. „sto dwadzieścia dni”. Wtedy czytamy całość.
+  let plain = raw;
+  if (skip) for (const m of raw.matchAll(skip)) {
+    const before = /(\p{L}+) +$/u.exec(raw.slice(Math.max(0, m.index - 40), m.index))?.[1].toLowerCase();
+    if (before && (value.has(before) || scales.has(before))) continue;
+    plain = plain.slice(0, m.index) + "¦".repeat(m[0].length) + plain.slice(m.index + m[0].length);
+  }
   const lower = plain.toLowerCase();
   const tokens = Array.from(lower.matchAll(/\p{L}+|\d+|[^\s\p{L}\d]/gu));
   return { lower, words: tokens.map(m => m[0]), starts: tokens.map(m => m.index) };

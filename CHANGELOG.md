@@ -2,6 +2,23 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.57] - 2026-12-16
+
+### Added
+- Audyt czyta miary zapisane słownie tak jak zapis cyfrowy, z jednostką i kolejnością. Alarm `MIARA` dostają np. `Paczka waży pięć kilogramów.` wobec `Paczka waży pięć gramów.`, `Dolej pół litra wody.` wobec `Dolej pół mililitra wody.`, `Odcinek ma trzy metry.` wobec `Odcinek ma trzy centymetry.` oraz `Limit to dwadzieścia gigabajtów.` wobec `Limit to dwadzieścia megabajtów.`. Dotąd takie zmiany przechodziły bez zgłoszenia.
+- Sygnał `MIARA` zna pełne nazwy jednostek: kilogram, dekagram, gram, miligram, tona, litr, mililitr, sztuka, gigabajt, megabajt i kilowatogodzina, oraz skrót `dag`. Alarm dostają np. `5 kilogramów` wobec `5 gramów` i `2 tony` wobec `2 kilogramy`.
+- Audyt zgłasza miary słowne zamienione miejscami, także w zapisie mieszanym, np. `Kup pięć kilogramów jabłek i 2 kg gruszek.` wobec `Kup 2 kg jabłek i pięć kilogramów gruszek.`. Zgłoszenie wskazuje samą miarę, np. `dwadzieścia pięć sztuk`.
+
+### Fixed
+- Ta sama miara w innym zapisie nie daje już alarmu: `Paczka waży pięć kilogramów.` wobec `Paczka waży 5 kg.`, `5 kilogramów` wobec `5 kg`, `pół litra` wobec `0,5 l`, `dwadzieścia gigabajtów` wobec `20 GB`, `sto kilowatogodzin` wobec `100 kWh` i `siedem sztuk` wobec `7 szt.`.
+- Liczba słowna złożona z kilku słów przed jednostką czasu jest czytana w całości: `sto dwadzieścia dni` i `120 dni` znaczą to samo, a `sto dwadzieścia dni` wobec `sto trzydzieści dni` daje jeden alarm `MIARA`.
+- Miara ze skrótem mnożnika ma tę samą wartość co pełna liczba: `2 tys. km`, `2000 km` i `dwa tysiące kilometrów`.
+
+### Changed
+- Zapis `7 sztuk` jest sygnałem `MIARA`, a nie `LICZBA`. Zmiana `7 sztuk` na `8 sztuk` daje alarm `MIARA`, zmiana na `7 palet` daje alarmy `MIARA` i `LICZBA`, a `7 sztuk` i `7 szt.` znaczą to samo.
+- Miary słowne przestawione w zdaniu razem z rzeczownikami, np. `Kup pięć kilogramów jabłek i dwa litry mleka.` wobec `Kup dwa litry mleka i pięć kilogramów jabłek.`, dostają alarm tak jak zapis cyfrowy. Tak samo miara słowna przestawiona względem terminu.
+- Pojedynczej litery po liczebniku, np. `pięć m`, oraz skrótu `t` audyt nie czyta jako jednostki. Para `o połowę` i `o 50%` nadal dostaje alarm.
+
 ## [1.17.56] - 2026-12-16
 
 ### Added

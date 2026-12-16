@@ -358,10 +358,30 @@ złotych netto”. Para „20 dolarów” i „20 USD” dostaje alarm, bo dolar
 musi być amerykański. Zapis „pięć złotych medali” skrypt czyta jak kwotę,
 więc zmiana liczby daje tu alarm `KWOTA`.
 
+Miarę słownie skrypt też czyta jak zapis cyfrowy, z jednostką
+i kolejnością. Zapisy „pięć kilogramów”, „5 kilogramów” i „5 kg” znaczą to
+samo. Tak samo „pół litra” i „0,5 l”, „sto dwadzieścia dni” i „120 dni”,
+„dwadzieścia gigabajtów” i „20 GB”, „siedem sztuk” i „7 szt.” oraz „dwa
+tysiące kilometrów”, „2 tys. km” i „2000 km”. Pełne nazwy skrypt zna dla
+jednostek: kg, dag, g, mg, tona, l, ml, szt., GB, MB, kWh, km, m, cm i mm
+oraz dla jednostek czasu. Alarm `MIARA` dostają: inna wartość, np. „pięć
+kilogramów” → „sześć kilogramów”, inna jednostka, np. „pięć kilogramów” →
+„pięć gramów” albo „trzy metry” → „trzy centymetry”, oraz miary zamienione
+miejscami. Zgłoszenie wskazuje samą miarę, np. „pięć kilogramów”. Zapis „7
+sztuk” jest miarą, więc zmiana „7 sztuk” na „8 sztuk” daje alarm `MIARA`,
+a nie `LICZBA`. Zmiana „7 sztuk” na „7 palet” daje dwa alarmy: `MIARA`
+i `LICZBA`. Zapis „pięć sztuk teatralnych” skrypt też czyta jak miarę.
+
 Ograniczenia: skrypt nie czyta liczebników porządkowych, np. „drugi
-wspólnik” → „trzeci wspólnik”, więc porównaj je ręcznie. Miara słownie wobec
-cyfr, np. „pięć kilogramów” i „5 kg”, oraz „o połowę” i „o 50%” dostają alarm
-`MIARA` albo `PROCENT`, choć zmienił się tylko zapis. Kwoty przybliżonej, np.
+wspólnik” → „trzeci wspólnik”, więc porównaj je ręcznie. Para „o połowę”
+i „o 50%” dostaje alarm `PROCENT`, choć zmienił się tylko zapis. Pojedynczej
+litery po liczebniku, np. „pięć m”, skrypt nie czyta jako jednostki. Skrótu
+„t” po liczbie też nie, bo tak samo wygląda początek skrótu „t.j.”. Para
+„pięć ton” i „5 t” dostaje więc alarm. Dwie miary albo dwie kwoty
+przestawione w zdaniu razem z rzeczownikami, np. „5 kg jabłek i 2 l mleka”
+→ „2 l mleka i 5 kg jabłek”, dostają alarm, choć sens się nie zmienił.
+Tak samo miara przestawiona względem terminu, np. „5 kg jabłek kup w maju”
+→ „W maju kup 5 kg jabłek”. Kwoty przybliżonej, np.
 „kilka złotych”, i złożonej, np. „5 złotych i 50 groszy” wobec „5,50 zł”,
 skrypt nie przelicza. Gdy zamieniono liczby bez waluty i procentu
 i jednocześnie jedną zapisano cyframi albo przebudowano zdanie, alarmu może

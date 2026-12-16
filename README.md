@@ -406,9 +406,14 @@ znaczy to samo co skrót: „100 złotych”, „100 zł” i „100 PLN”, „
 i „2‰”, „3 punkty procentowe” i „3 p.p.”. Zmiana „sto złotych” na „sto euro”
 albo „dziesięć procent” na „dziesięć promili” daje alarm `KWOTA` albo
 `PROCENT`. Para „20 dolarów” i „20 USD” też dostaje alarm, bo dolar nie musi
-być amerykański. Miara słownie wobec cyfr, np. „pięć kilogramów” i „5 kg”,
-oraz „o połowę” i „o 50%” nadal dostają alarm. Sprawdź wtedy, czy zmienił
-się tylko zapis.
+być amerykański. Miarę słownie audyt też czyta jak zapis cyfrowy: „pięć
+kilogramów”, „5 kilogramów” i „5 kg”, „sto dwadzieścia dni” i „120 dni” oraz
+„dwa tysiące kilometrów”, „2 tys. km” i „2000 km” znaczą to samo. Zmiana
+„pięć kilogramów” na „pięć gramów” albo „sześć kilogramów” daje alarm
+`MIARA`. Dwie miary albo dwie kwoty zamienione miejscami w zdaniu też dają
+alarm, także gdy razem z liczbą przeniesiono rzeczownik. Sprawdź wtedy, czy
+każda wartość nadal dotyczy tej samej rzeczy. Para „o połowę” i „o 50%”
+nadal dostaje alarm, a skrótu „t” po liczbie audyt nie czyta jako tony.
 W Markdown audyt rozpoznaje też proste wyróżnienia po liczbie zapisanej cyframi,
 np. `20 **zł**`, `50 _procent_`, `12 **km**` i `1 _maja_ 2026`. Sprawdza te
 połączenia również po zwykłym złamaniu wiersza przed wyróżnionym słowem.

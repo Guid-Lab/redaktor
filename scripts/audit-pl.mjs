@@ -33,11 +33,22 @@ const unitForms = {
   m: "m|metr(?:y|ów|a|em|ach|ami)?",
   cm: "cm|centymetr(?:y|ów|a|em|ach|ami)?",
   mm: "mm|milimetr(?:y|ów|a|em|ach|ami)?",
+  kg: "kg|kilogram(?:y|ów|a|em|ie|ach|ami)?",
+  dag: "dag|dekagram(?:y|ów|a|em|ie|ach|ami)?",
+  mg: "mg|miligram(?:y|ów|a|em|ie|ach|ami)?",
+  g: "g|gram(?:y|ów|a|em|ie|ach|ami)?",
+  t: "ton(?:a|y|ę|ie|ą|ach|ami)?",
+  ml: "ml|mililitr(?:y|ów|a|em|ze|ach|ami)?",
+  l: "l|litr(?:y|ów|a|em|ze|ach|ami)?",
+  szt: "szt|sztuk(?:a|i|ę|ą|ach|ami)?",
+  GB: "GB|gigabajt(?:y|ów|a|em|ach|ami)?",
+  MB: "MB|megabajt(?:y|ów|a|em|ach|ami)?",
+  kwh: "kWh|kilowatogodzin(?:a|y|ę|ie|ach|ami)?",
 };
 const aliases = Object.entries(unitForms).map(([key, forms]) => [key, new RegExp("^(?:" + forms + ")$", "u")]);
 const units = [
   "dni robocz(?:ych|e)|dni kalendarzow(?:ych|e)|dni|dzień roboczy|dzień kalendarzowy|dzień|dnia|dób",
-  "tygodni(?:e|a)?|tydzień|kwadrans(?:a|e|ów)?|dob(?:ę|y)|miesięcy|miesiące|miesiąc|lat|rok|roku|lata|kg|mg|g|ml|l|GB|MB|kWh|szt",
+  "tygodni(?:e|a)?|tydzień|kwadrans(?:a|e|ów)?|dob(?:ę|y)|miesięcy|miesiące|miesiąc|lat|rok|roku|lata",
   ...Object.values(unitForms),
 ].join("|");
 const dayNumbers = "jeden dwa trzy cztery pięć sześć siedem osiem dziewięć dziesięć jedenaście dwanaście".split(" ");
@@ -86,7 +97,7 @@ const rules = {
   GODZINA: String.raw`\d{1,2}:\d{2}(?::\d{2})?`,
   KWOTA: String.raw`${number} *(?:(?:${scale}) *)?(?:zł|złot(?:y|e|ych|ego|ymi)|pln|eur|euro|usd|dolar(?:y|ów|a|ami)?|[$€])(?: (?:netto|brutto))?`,
   PROCENT: String.raw`${number} *(?:%|‰|proc|procent(?:y|ów|a|u)?|promil(?:e|i|a)?|punkt(?:y|ów|u|a)? +procentow(?:e|ych|y|ego)|pkt +proc|p\.p)`,
-  MIARA: String.raw`${durationPattern}|${number} *(?:${units})|${dayWords}|${period}(?= *[.,;!?…]| +${periodFollow}(?: +|$)| *$)|kwadrans|dobę`,
+  MIARA: String.raw`${durationPattern}|${number} *(?:(?:${scale}) *)?(?:${units})|${dayWords}|${period}(?= *[.,;!?…]| +${periodFollow}(?: +|$)| *$)|kwadrans|dobę`,
   ROZLICZENIE: "netto|brutto",
   LICZBA: String.raw`${number}(?: (?:${scale}))?`,
   GRANICA: "nie +mniej +niż|nie +więcej +niż|nie +później +niż|nie +wcześniej +niż|co +najmniej|przynajmniej|co +najwyżej|najpóźniej|najwcześniej|minimum|maksimum|maksymalnie|minimalnie|około|ok\\.|ponad|powyżej|poniżej|mniej +niż|więcej +niż|(?:mniejsz|większ)[aye] +niż(?= +[−+-]?[0-9])|(?:od|do)(?= +[−+-]?\\d)|(?:najmniej|najwyżej|najwięcej)(?= +(?:[−+-]?\\d|" + wordStart + "))|od(?= +" + rangeEnd + " +do +(?:[−+-]?\\d+(?![\\p{L}\\p{N}_])|" + wordStart + "))|(?<=(?<![\\p{L}\\p{N}_])od +" + rangeEnd + " +)do(?= +" + wordStart + ")",
@@ -100,8 +111,10 @@ const pattern = new RegExp('(?<![\\p{L}\\p{N}_])(?:' + alternatives.join('|') + 
 // Liczebnik przed jednostką czasu należy do sygnału MIARA.
 // Liczba słowna przed walutą albo procentem dostaje ten sam klucz co zapis cyfrowy: „sto złotych” i „100 zł”.
 const wordUnits = ["KWOTA", "PROCENT"].map(id => [id, new RegExp("^(?:" + rules[id] + ")(?![\\p{L}\\p{N}_])", "iu")]);
-// Szybkie sito: bez żadnego z tych zapisów w wierszu nie ma kwoty ani procentu.
-const unitHint = /zł|pln|eur|usd|dolar|proc|promil|p\.p|[$€%‰]/iu;
+// Liczba słowna przed jednostką miary: „pięć kilogramów” i „5 kg”. Sama litera po liczebniku nie jest jednostką.
+wordUnits.push(["MIARA", new RegExp("^" + number + " *(?=\\p{L}{2})(?:" + units + ")(?![\\p{L}\\p{N}_])", "iu")]);
+// Szybkie sito: wiersz bez słowa liczby nie ma kwoty, procentu ani miary słownie.
+const wordHint = new RegExp("(?<![\\p{L}\\p{N}_])" + wordStart, "iu");
 function wordAmount(value, rest) {
   const lead = rest.length - rest.trimStart().length;
   const text = value.replace(".", ",") + " " + rest.slice(lead);
@@ -624,7 +637,7 @@ function extract(text, morph, places, glossary, markdown) {
     if (wrapped) found.push({ ...wrapped, raw: line.slice(wrapped.at, wrapped.end ? line.length : wrapped.stop ?? normalized.trimEnd().length) });
     // Kwota słowna, np. „sto złotych netto”, wchodzi do porównania jak „100 zł netto”, chyba że należy do innego sygnału.
     const direct = Array.from(normalized.matchAll(pattern));
-    const spoken = !unitHint.test(normalized) ? [] : wordAmounts(normalized, measuredWords, wordAmount).filter(x => x.at >= consumed && !(wrapped && x.at + x.size > wrapped.at)
+    const spoken = !wordHint.test(normalized) ? [] : wordAmounts(normalized, measuredWords, wordAmount).filter(x => x.at >= consumed && !(wrapped && x.at + x.size > wrapped.at)
       && !values.some(v => v.at < x.at + x.size && v.stop > x.at) && !direct.some(m => m.index < x.at && m.index + m[0].length > x.at));
     for (const x of spoken) add(x.id, x.at, line.slice(x.at, x.at + x.size), x.key, x.value);
     for (const m of direct) {
