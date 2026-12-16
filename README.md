@@ -202,6 +202,7 @@ Przy sygnale `ZAKRES-MOZLIWOSCI` sprawdź, której funkcji dotyczy opis.
 
 W krótkich zdaniach `DECYZJA` sygnalizuje m.in. zmianę „wystąpił o zgodę”
 na „uzyskał zgodę” i „przyjęto wniosek” na „odrzucono wniosek”.
+Sprawdza też wybrane nazwy instytucji, np. „stowarzyszenie” i „ministerstwo”.
 Przy `STRONY-ZGODY` ustal, kto udzielił zgody lub jej odmówił i kogo dotyczyła
 decyzja. Wynik wymaga sprawdzenia w obu tekstach.
 
@@ -274,6 +275,9 @@ tabel, punktów, sekcji i rozdziałów. Sygnał odwołania wymaga sprawdzenia ce
 Jeśli w dwóch wersjach te same punkty występują w innej kolejności, sprawdź,
 czy zastrzeżenie nadal dotyczy tej samej pozycji. Sygnał `ZAKRES-WYLICZENIA`
 obejmuje też przeniesienie warunku z wprowadzenia do jednego punktu.
+Przykładowo, po zmianie „kajaki, jeśli minie burza” na „rowery, jeżeli minie
+burza” skrypt wskazuje zmianę przypisania, o ile obie listy zawierają te
+same pozycje i można je jednoznacznie połączyć.
 Między wstępem a punktami i między punktami może być jeden pusty wiersz.
 W DOCX działa to przy oznaczeniach wpisanych w tekst, np. „1)” albo „•”.
 Numerację automatyczną i odesłania sprawdź osobno.

@@ -282,3 +282,14 @@ for(const [kind,wrap] of [["",s=>link(s)],["comment",s=>mark(1,s)],["endnote",s=
     assert.notEqual(r.parts[0].before,r.parts[0].after);
   });
 }
+for(const [word,other] of [["jeśli","jeżeli"],["pod warunkiem, że","pod warunkiem że"],["chyba że","chyba że"]]){
+  test("przeniesienie warunku między akapitami listy DOCX, "+word,{skip},ctx=>{
+    const doc=(first,second,marker)=>p(t("Dostarczymy:"))+p(t("• "+first+", "+marker+" kurs odwołano,"))+p(t("• "+second+"."));
+    const a=doc("paczki","listy",word);
+    const b=doc("listy","paczki",other);
+    const r=check(ctx,"",[a,b],[],2);
+    const changes=r.changes.filter(x=>x.id==="ZAKRES-WYLICZENIA");
+    assert.deepEqual(changes.map(x=>[x.before.line,x.after.line]),[[3,3]]);
+    assert.equal(r.sources.after.lines[2].paragraph,2);
+  });
+}

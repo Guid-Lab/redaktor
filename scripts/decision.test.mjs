@@ -83,3 +83,32 @@ for (const [a,b] of [
 ]) test("bez utożsamiania przedmiotów lub osób " + a + " / " + b, () => {
   assert.deepEqual(check(a,b),[]);
 });
+
+for(const [actor,recipient] of [
+  ["Stowarzyszenie","stowarzyszeniu"],["Miasto","miastu"],
+  ["Ministerstwo","ministerstwu"],["Starostwo","starostwu"],
+  ["Biuro","biuru"],["Przedsiębiorstwo","przedsiębiorstwu"],
+  ["Przedszkole","przedszkolu"],["Nadleśnictwo","nadleśnictwu"],
+  ["Muzeum"],["Centrum"],["Wnioskodawczyni"],
+]){
+  const end = actor==="Wnioskodawczyni"?"a":"o";
+  test("wniosek o zgodę i jej uzyskanie, "+actor,()=>{
+    const a=actor+" wystąpił"+end+" o zgodę na festyn.";
+    const b=actor+" uzyskał"+end+" zgodę na festyn.";
+    const c="O zgodę na festyn wystąpił"+end+" "+actor.toLowerCase()+".";
+    assert.deepEqual(check(a,c),[]);
+    assert.deepEqual(check(a,b.replace("festyn","wyjazd")),[]);
+    assert.deepEqual(check(a,"Fundacja uzyskała zgodę na festyn."),[]);
+    for (const [x,y] of [[a,b],[b,c]]) assert.deepEqual(check(x,y).map(r=>r.id),["DECYZJA"]);
+  });
+  if(recipient) test("zamiana stron, "+actor,()=>{
+    const a=actor+" udzieliło zgody gminie.";
+    const b="Gmina udzieliła zgody "+recipient+".";
+    assert.deepEqual(check(a,b).map(r=>r.id),["STRONY-ZGODY"]);
+    assert.deepEqual(check(a,"Gminie udzieliło zgody "+actor.toLowerCase()+"."),[]);
+  });
+  else test("niejednoznaczna forma przy udzieleniu, "+actor,()=>{
+    const a=actor+" udzielił"+end+" zgody.";
+    assert.deepEqual(check(a,actor+" odmówił"+end+" zgody."),[]);
+  });
+}

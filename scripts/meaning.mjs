@@ -252,8 +252,9 @@ export function possibleParaphrase({ id, before, after }, keys) {
 // W krótkich, płaskich wyliczeniach porównuj treść punktu, nie jego numer.
 // Powtarzające się ograniczenia i różne zestawy pozycji nie wyznaczają pary.
 const bullet = /^( {0,3})([-*+•]|\d{1,4}[.)]|\p{L}\))\p{Zs}+(.+)$/u;
-const restriction = /(?:^|,? +)(jeśli|jeżeli|gdy|o ile|z wyjątkiem|z wyłączeniem|oprócz) +([^,;:]+)$/iu;
-const introductory = /^(jeśli|jeżeli|gdy|o ile|z wyjątkiem|z wyłączeniem|oprócz) +([^,;:]+), +(.+)$/iu;
+const listMarker = "(tylko wtedy,? gdy|nawet jeśli|chyba że|jeśli|jeżeli|gdy|o ile|pod warunkiem,? że|w razie|w przypadku|z wyjątkiem|z wyłączeniem|oprócz)";
+const restriction = new RegExp("(?:^|,? +)" + listMarker + " +([^,;:]+)$", "iu");
+const introductory = new RegExp("^" + listMarker + " +([^,;:]+), +(.+)$", "iu");
 
 function continues(previous, next) {
   if (previous.length === 1) return previous === next;
@@ -264,7 +265,7 @@ function continues(previous, next) {
 }
 
 function listScopes({ lines, rows }) {
-  const scopes = new Map();
+  const exact = new Map(), related = new Map();
   const plain = s => clean(s.normalize("NFC").replace(/\p{Zs}/gu, " ")).replace(/[.,;:]+$/u, "");
   for (let i = 0; i < lines.length; i++) {
     const header = lines[i];
@@ -308,21 +309,28 @@ function listScopes({ lines, rows }) {
       items.push(value);
     }
     if (!valid || !scope || items.length < 2 || new Set(items).size !== items.length) continue;
-    const key = JSON.stringify([title,items.sort(),scope.clause]);
+    const [marker, content] = scope.clause;
+    const key = JSON.stringify([title,items.sort(),marker,content]);
+    const family = JSON.stringify([title,items,classes.get(marker) ?? marker.replace(",",""),content]);
     const line = lines[scope.row];
     const location = { line: scope.row + 1, column: line.search(/\S/u) + 1, frag: line.trim() };
-    scopes.set(key, scopes.has(key) ? null : { target: scope.target, location });
+    const entry = { target: scope.target, location, family };
+    exact.set(key, exact.has(key) ? null : entry);
+    related.set(family, related.has(family) ? null : entry);
   }
-  return scopes;
+  return { exact, related };
 }
 
 export function compareListScopes(left, right, changes) {
   const a = listScopes(left);
-  if (!a.size) return;
+  if (!a.exact.size) return;
   const b = listScopes(right);
-  for (const [key,x] of a) {
-    const y = b.get(key);
-    if (x && y && x.target !== y.target)
+  for (const [key,x] of a.exact) {
+    if (!x) continue;
+    // Zmieniony zwrot porównuj tylko przy jednym kandydacie po obu stronach.
+    const y = b.exact.has(key) ? b.exact.get(key) :
+      a.related.get(x.family) && b.related.get(x.family);
+    if (y && x.target !== y.target)
       changes.push({id:"ZAKRES-WYLICZENIA", before:x.location, after:y.location});
   }
 }

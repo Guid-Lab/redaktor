@@ -211,9 +211,21 @@ for (const [stage, form, variants] of [
 const documents = new Set("wniosek projekt uchwałę raport plan protokół aneks regulamin ofertę skargę odwołanie".split(" "));
 const requestTargets = new Set("zgodę pozwolenie zezwolenie zwrot dopłatę dofinansowanie".split(" "));
 
+const decisionRoles = new Map();
+for (const [subject, recipient] of [
+  ["klub", "klubowi"], ["wójt", "wójtowi"],
+  ["stowarzyszenie", "stowarzyszeniu"], ["miasto", "miastu"],
+  ["ministerstwo", "ministerstwu"], ["starostwo", "starostwu"],
+  ["biuro", "biuru"], ["przedsiębiorstwo", "przedsiębiorstwu"],
+  ["przedszkole", "przedszkolu"], ["nadleśnictwo", "nadleśnictwu"],
+  ["muzeum", "muzeum"], ["centrum", "centrum"],
+]) {
+  decisionRoles.set(subject, [subject, subject === recipient ? subject : null]);
+  if (subject !== recipient) decisionRoles.set(recipient, [null, subject]);
+}
+
 function decisionRole(word, grammaticalCase) {
-  if (["klub", "wójt"].includes(word)) return grammaticalCase === 0 ? word : null;
-  if (["klubowi", "wójtowi"].includes(word)) return grammaticalCase === 1 ? word.slice(0,-3) : null;
+  if (decisionRoles.has(word)) return decisionRoles.get(word)[grammaticalCase];
   const role = people.get(word)?.find(x => x.who.role && x.case === grammaticalCase);
   return role?.who.name;
 }
@@ -261,9 +273,11 @@ function decisionResult(raw, list, location) {
     object = permissions.get(word);
   }
   let who = "", other = "";
+  // „Wnioskodawczyni” może też być adresatką udzielonej zgody.
+  const applicant = stage === "wniosek" || stage === "uzyskanie";
   for (const word of words) {
     const subject = decisionRole(word,0), recipient = decisionRole(word,1);
-    if (!unnamed && !who && subject && !recipient) who = subject;
+    if (!unnamed && !who && subject && (!recipient || applicant)) who = subject;
     else if (!other && recipient && !subject && form === "zgody") other = recipient;
     else return;
   }

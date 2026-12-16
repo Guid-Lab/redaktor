@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.10.13] - 2026-12-16
+
+### Fixed
+- Audyt wykrywa przeniesienie warunku lub wyjątku na inną pozycję listy także przy wybranych zmianach sformułowania, np. z „jeśli” na „jeżeli”. Przy kilku możliwych parach zachowuje pierwszeństwo dosłownego dopasowania.
+- W wyliczeniach uwzględnia pełne zwroty „tylko wtedy, gdy”, „nawet jeśli”, „chyba że” oraz „pod warunkiem że”. Porównuje też warunki wprowadzone przez „w razie” i „w przypadku”.
+- Kontrola decyzji odróżnia wystąpienie o zgodę od jej uzyskania także dla wnioskodawczyni i wybranych instytucji, w tym stowarzyszenia, miasta i muzeum.
+
 ## [1.10.12] - 2026-12-16
 
 ### Fixed

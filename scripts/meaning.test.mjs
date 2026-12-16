@@ -247,3 +247,61 @@ for (const clause of [", jeśli wiatr osłabnie",", o ile będzie jasno"," z wyj
     assert.deepEqual(scopes(a,b.replace("ogród","ogród"+clause)),[]);
   });
 }
+
+const bikes = (clause,move=false) =>
+  "Udostępniamy:\n- "+(move?"rowery":"kajaki")+clause+",\n- "+(move?"kajaki":"rowery")+".";
+for (const [first,second] of [
+  [", jeśli minie burza",", jeżeli minie burza"],
+  [", o ile będzie ciepło",", jeśli będzie ciepło"],
+  [", pod warunkiem że są miejsca",", pod warunkiem, że są miejsca"],
+  [" z wyjątkiem ferii"," z wyłączeniem ferii"],
+  [" oprócz poniedziałków"," z wyjątkiem poniedziałków"],
+  [" z wyłączeniem nocy"," oprócz nocy"],
+  [" w razie awarii"," w przypadku awarii"],
+]) {
+  const a = bikes(first), b = bikes(second,true);
+  test("ruch zastrzeżenia przy zmianie wyrażenia"+first,()=>{
+    for (const [x,y] of [[a,b],[b,a]]) {
+      const shifts = scopes(x,y);
+      assert.equal(shifts.length,1);
+      assert.equal(shifts[0].before.line,2);
+      assert.equal(shifts[0].after.line,2);
+      assert.equal(shifts[0].before.frag,x.split("\n")[1]);
+      assert.equal(shifts[0].after.frag,y.split("\n")[1]);
+    }
+    assert.deepEqual(scopes(a,bikes(second)),[]);
+    assert.deepEqual(scopes(a,"Udostępniamy:\n1) rowery,\n2) kajaki"+second+"."),[]);
+  });
+  test("zmiana ze wspólnego wstępu na punkt"+second,()=>{
+    const intro = first.replace(/^,? /,"")+", udostępniamy:\n\na) kajaki,\n\nb) rowery.";
+    assert.deepEqual(scopes(intro,b).map(c=>[c.before.line,c.after.line]),[[1,2]]);
+    assert.deepEqual(scopes(a,"Udostępniamy"+second+":\n- kajaki,\n- rowery.").map(c=>[c.before.line,c.after.line]),[[2,1]]);
+  });
+}
+for(const [a,b] of [
+  [" z wyjątkiem ferii"," w razie ferii"],
+  [", jeśli minie burza",", jeżeli minie ulewa"],
+  [" oprócz nocy"," z wyłączeniem świąt"],
+  [" w razie burzy"," w razie mgły"],
+]) test("nie paruj odmiennych zastrzeżeń"+a,()=>{
+  assert.deepEqual(scopes(bikes(a),bikes(b,true)),[]);
+});
+test("najpierw dokładne dopasowanie, bez zgadywania przy powtórkach",()=>{
+  const a=bikes(", jeśli pada"), b=bikes(", jeżeli pada"), c=bikes(", jeśli pada",true);
+  assert.deepEqual(scopes(a+"\n"+b,bikes(", o ile pada",true)),[]);
+  assert.deepEqual(scopes(a,b+"\n"+b),[]);
+  assert.deepEqual(scopes(a+"\n"+a,c),[]);
+  assert.deepEqual(scopes(a+"\n"+b,c+"\n"+b).map(x=>x.before.line),[2]);
+});
+for(const word of ["nawet jeśli","tylko wtedy, gdy","tylko wtedy gdy","chyba że"]){
+  const clause = ", "+word+" deszcz ustąpi";
+  const a = bikes(clause), b = bikes(clause,true);
+  test("pełne zastrzeżenie w wyliczeniu "+word,()=>{
+    const lead = word+" deszcz ustąpi, udostępniamy:\n- kajaki,\n- rowery.";
+    assert.equal(scopes(a,b).length,1);
+    assert.equal(scopes(b,lead).length,1);
+    assert.equal(scopes(lead,a).length,1);
+    assert.deepEqual(scopes(a,bikes(", jeśli deszcz ustąpi",true)),[]);
+    assert.deepEqual(scopes(lead,lead.replace("kajaki","łódki")),[]);
+  });
+}

@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.10.12"
+  version: "1.10.13"
   language: pl
 ---
 
@@ -141,8 +141,9 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    Z samego przyjęcia wniosku nie wnioskuj, że wnioskodawca uzyskał zgodę.
    Po złamaniu wiersza przeczytaj razem warunek i skutek. Sprawdź, co musi
    się wydarzyć, kto ma wtedy działać i czy warunek obejmuje wszystkie czynności.
-   Czytaj wstęp z każdym punktem, także po pustym wierszu. Sprawdź, czy po zmianie
-   numeracji warunek lub wyjątek nadal dotyczy tych samych pozycji.
+   Czytaj wstęp z każdym punktem, także po pustym wierszu. Po zmianie numeracji
+   lub zamianie „jeśli” na „jeżeli” sprawdź, czy warunek obejmuje te same punkty.
+   Zachowaj pełne zastrzeżenie, np. „tylko wtedy, gdy”. Sprawdź też wyjątki.
    W korekcie sprawdź każde zmienione miejsce, w pisaniu z zarysu porównuj z notatkami.
    Gdy masz pliki i Node, uruchom także `node scripts/audit-pl.mjs oryginal.md wynik.md`
    na samym tekście, przy wielu czynnościach dodaj `--events`. Przy porównywaniu

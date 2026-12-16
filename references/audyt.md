@@ -305,6 +305,9 @@ Przy `STRONY-ZGODY` odszukaj osobno wydającego decyzję i drugą stronę.
 „Gmina udzieliła spółce pozwolenia” i „Spółce udzieliła pozwolenia gmina”
 mogą opisywać tę samą relację. W zwrocie „zgody fundacji” sprawdź w kontekście,
 czy to fundacja wyraża zgodę, czy ktoś udziela jej zgody.
+Przy formach „muzeum”, „centrum” czy „wnioskodawczyni” ustal rolę z całego
+zdania. Odróżnij „Muzeum uzyskało zgodę” od „Muzeum udzielono zgody”.
+Nie przypisuj wydania decyzji instytucji tylko dlatego, że otwiera zdanie.
 
 Skrypt porównuje krótkie zdania oznajmujące w czasie przeszłym, do ośmiu
 wyrazów i 150 jednostek UTF-16. Używa wybranych nazw dokumentów i ról.
@@ -324,7 +327,13 @@ i między punktami. Po odstępie oczekuje tego samego znaku wypunktowania
 albo kolejnej liczby lub litery z takim samym zakończeniem. Sprawdź ręcznie,
 czy dwa bloki z identycznymi znakami rzeczywiście stanowią jedno wyliczenie.
 Wymaga zgodności treści punktów po oddzieleniu oznaczeń i zastrzeżenia.
-Zagnieżdżenia, powtórzenia i inne sformułowania sprawdź samodzielnie.
+Najpierw szuka takiego samego zastrzeżenia. Gdy nie ma dosłownej pary,
+porównuje też wybrane zwroty, np. „jeśli” i „jeżeli” lub „z wyjątkiem”
+i „z wyłączeniem”. Wymaga wtedy jednej pasującej listy po każdej stronie
+i identycznego dalszego ciągu zastrzeżenia. Sprawdź znaczenie tych słów
+w kontekście. Ustal, czy „oprócz” wprowadza wyjątek, czy dodatkową pozycję.
+Przy zwrotach takich jak „nawet jeśli”, „chyba że” i „tylko wtedy, gdy”
+sprawdź całe zastrzeżenie. Zagnieżdżenia, powtórzenia i inne sformułowania sprawdź samodzielnie.
 
 ### Ten sam wyraz może mieć inny zakres
 
