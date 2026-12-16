@@ -138,3 +138,115 @@ for (const b of [
 ]) test("bez hipotezy o odbiorcy " + b, () => {
   assert.ok(!ids(inspect("Anna przekazała Oli mapę.",b)).includes("ODBIORCA"));
 });
+
+for (const [lead, sender, other, to, target] of [
+  ["Czytając protokół", "Nina", "Ola", "Adzie", "Ewie"],
+  ["Sprawdziwszy dane", "autorka", "tłumaczka", "redaktorce", "lektorce"],
+  ["Wróciwszy z dyżuru", "lekarka", "pielęgniarka", "lekarzowi", "kierownikowi"],
+  ["Przeglądając nowe akta", "Anna Nowak", "Zofia Kozak", "Ewie", "Oli"],
+]) test("wykonawca i adresat po frazie „" + lead + "”", () => {
+  const make = (from, dest) => lead + ", " + from + " przekazała " + dest + " plan.";
+  const a = make(sender, to);
+  for (const [b, id] of [[make(other, to), "NADAWCA"], [make(sender, target), "ODBIORCA"]]) {
+    for (const [x, y] of [[a,b], [b,a]]) {
+      const r = inspect(x, y);
+      assert.deepEqual(ids(r), [id]);
+      assert.equal(r.changes[0].before.frag, x);
+      assert.equal(r.changes[0].after.frag, y);
+      assert.equal(r.events.pairs[0].before.frame, lead.toLowerCase());
+    }
+  }
+  const reordered = inspect(a, lead + ", " + sender + " przekazała plan " + to + ".");
+  assert.deepEqual(ids(reordered), []);
+  assert.equal(reordered.events.pairs.length, 1);
+});
+
+test("przeniesienie frazy i dopełnienia zachowuje plan, wykonawcę i adresata", () => {
+  const a = "Czytając protokół, Nina przekazała Adzie plan.";
+  for (const b of [
+    "Nina, czytając protokół, przekazała Adzie plan.",
+    "Nina przekazała Adzie plan, czytając protokół.",
+    "Czytając protokół, plan Nina przekazała Adzie.",
+  ]) {
+    const r = inspect(a, b);
+    assert.deepEqual(ids(r), []);
+    assert.equal(r.events.pairs[0].after.object, "plan");
+    assert.deepEqual(ids(inspect(a, b.replace("Nina", "Ola"))), ["NADAWCA"]);
+  }
+  assert.deepEqual(ids(inspect(a, a.replace("Czytając", "Przeczytawszy"))), ["KONTEKST-ZDARZENIA"]);
+  const r = inspect(a, a.replace("Adzie", "jej"));
+  assert.deepEqual(ids(r), ["ZAIMEK"]);
+  assert.equal(r.events.pairs[0].after.to, null);
+});
+
+test("data i kwota zachowują pozycje po wydzieleniu frazy", () => {
+  const a = "Ewa, wracając z biura, zapłaciła Janowi 60 zł 3 maja.";
+  const b = "Wracając z biura, Ewa zapłaciła Janowi 80 zł 3 maja.";
+  const r = inspect(a, b);
+  assert.deepEqual(ids(r), ["KWOTA"]);
+  assert.equal(r.changes[0].before.column, a.indexOf("60") + 1);
+  assert.equal(r.changes[0].after.column, b.indexOf("80") + 1);
+});
+
+for (const head of ["Miesiąc", "Wyjąwszy urlop", "Czytając list od Ewy", "Pierwszy", "Czytając list i pisząc raport"])
+  test("bez przypisania frazy do przekazania " + head, () => {
+    const a = head + ", Ewa przekazała Oli list.";
+    const r = inspect(a, a.replace("Ewa", "Marta"));
+    assert.equal(r.events.pairs.length, 0);
+    assert.ok(!ids(r).includes("NADAWCA"));
+  });
+
+for (const [to, other] of [
+  ["Adzie Nowak", "Oli Nowak"],
+  ["Janowi Wolskiemu", "Piotrowi Wolskiemu"],
+  ["Marii Polnej", "Marii Zimnej"],
+  ["Ewie Zając", "Adzie Kłos"],
+]) test("adresat z nazwiskiem i jawny przedmiot " + to, () => {
+  for (const head of ["", "Sprawdziwszy akta, "]) {
+    const intro = head + "Anna Nowak przekazała ";
+    const a = intro + to + " plan.";
+    const b = intro + "plan " + to + ".";
+    const stable = inspect(a, b);
+    assert.deepEqual(ids(stable), []);
+    assert.equal(stable.events.pairs[0].after.to, to);
+    assert.deepEqual(ids(inspect(a, b.replace(to, to.replace(" ", "  ")))), []);
+    assert.equal(stable.events.pairs[0].before.object, "plan");
+    assert.deepEqual(ids(inspect(a, b.replace(to, other))), ["ODBIORCA"]);
+    assert.deepEqual(ids(inspect(b, a.replace("Anna Nowak", "Zofia Kozak"))), ["NADAWCA"]);
+  }
+});
+
+for (const tail of ["Adzie Atlas", "Ewie i Oli plan", "Adzie Ewie plan", "Adzie Nowak", "Oli Nowak za projekt", "Annie Nowak lub Ewie Zając list", "Oli Nowak-Polnej plan", "Adzie 20 zł Nowak", "Adzie Raport roczny"])
+  test("bez łączenia dwóch wyrazów w nazwisko " + tail, () => {
+    const s = "Marta przekazała " + tail + ".";
+    const pair = inspect(s, s).events.pairs[0];
+    assert.ok(!pair || pair.before.recipients || !pair.before.to?.includes(" "));
+  });
+
+for (const phrase of [
+  "Sprawdziwszy dane, Iga przekazała Oli list.",
+  "Przeglądając dokumentację, Iga wysłała Oli Nowak raport.",
+  "Iga, czytając pismo, pokazała Oli mapę.",
+  "Iga oddała Oli klucz, wracając z biura.",
+]) test("obie role po podziale wiersza w zdaniu „" + phrase + "”", () => {
+  for (const {index} of phrase.matchAll(/ /gu)) {
+    const split = phrase.slice(0,index) + "\n" + phrase.slice(index+1);
+    const stable = inspect(phrase,split);
+    assert.deepEqual(ids(stable), []);
+    assert.equal(stable.events.pairs.length, 1);
+    for (const [b, id] of [[split.replace("Iga","Nina"), "NADAWCA"], [split.replace("Oli","Ewie"), "ODBIORCA"]]) {
+      const r = inspect(phrase,b);
+      assert.deepEqual(ids(r), [id]);
+      assert.deepEqual(r.changes[0].after, {line:1, column:1, endLine:2, frag:b});
+      assert.deepEqual(ids(inspect(b,phrase)), [id]);
+    }
+  }
+});
+
+for (const gap of ["\n\n","  \n","\t\n","\\\n","\n- ","\n# ","\n    ","\n> "," |\n"])
+  test("bez łączenia imiesłowu przez " + JSON.stringify(gap), () => {
+    const a = "Czytając list, Iga podała Oli klucz.";
+    const b = "Czytając list," + gap + "Nina podała Oli klucz.";
+    const r = inspect(a,b);
+    assert.ok(!r.events.pairs.some(p => p.after.location.endLine === 2));
+  });

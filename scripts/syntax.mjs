@@ -238,6 +238,26 @@ const clause =
   /^(?:gdy|kiedy|zanim|ponieważ|chociaż|choć|jak tylko|po tym jak|dopiero gdy|mimo że|skoro|jeśli|jeżeli) +[^,;:]{3,110}, +/iu;
 const aside =
   /, +(?:(na +(?:wniosek|prośbę|wezwanie|polecenie|zlecenie|żądanie))|któr[ayez]\p{L}*|po|mimo|jak|choć|ponieważ|zanim|gdy|zgodnie z|kiedy|zamiast|wracając|korzystając|mając|zakończywszy|obecnie|zajmując\p{L}*) +[^,;:]{2,100}, +/iu;
+
+// Lista form wyklucza m.in. przyimkowe „wyjąwszy” i rzeczownik „miesiąc”.
+const adverbial = /^(?:czytając|przeglądając|analizując|sprawdzając|podpisując|wracając|korzystając|przeczytawszy|sprawdziwszy|podpisawszy|zakończywszy|wróciwszy|przyszedłszy)$/iu;
+export function transferFrame(text) {
+  const comma = text.indexOf(",");
+  if (comma < 0) return frame(text);
+  for (const at of [0, comma]) {
+    const part = text.slice(at).match(/^(?:, +)?(\p{L}+)(?: +(?!i |oraz |albo |lub |ale |a |że )\p{Ll}{1,30}){0,4}(?:, +|[.!?]?$)/u);
+    if (!part || !adverbial.test(part[1])) continue;
+    const end = at + part[0].length;
+    if (!at && end < text.length)
+      return { start: end, main: text.slice(end), intro: part[0], participial: true };
+    if (at) {
+      const gap = { at, length: part[0].length };
+      return { start: 0, gap, main: text.slice(0, at) + " " + text.slice(end), aside: part[0], participial: true };
+    }
+  }
+  return frame(text);
+}
+
 export function frame(text) {
   let start = 0,
     gap,

@@ -1,6 +1,6 @@
 import { durationIntro } from "./duration.mjs";
-import { frame } from "./syntax.mjs";
-import { roleEvent } from "./people.mjs";
+import { transferFrame } from "./syntax.mjs";
+import { basicPerson, lookup, roleEvent } from "./people.mjs";
 import { sentencesOf } from "./prose.mjs";
 
 const verbs = new Map();
@@ -121,7 +121,7 @@ function parse(raw, location, tokens, morph) {
       return event;
     }
   }
-  const { start, gap, main, intro, aside } = frame(raw);
+  const { start, gap, main, intro = "", aside = "", participial } = transferFrame(raw);
   if (condition.test(raw) && !gap) return parseSimple(raw, location, tokens, morph);
   const front = !start && !gap ? (raw.match(initialTime)?.[0] ?? "") : "";
   const back = !start && !gap && !front ? (raw.match(finalTime)?.[0] ?? "") : "";
@@ -135,7 +135,7 @@ function parse(raw, location, tokens, morph) {
       outside.push(item.item);
     else inside.push({ ...item, offset: pos - from - (gap && pos > gap.at ? gap.length - 1 : 0) });
   }
-  const action = parseSimple(main.slice(front.length, main.length - back.length), location, inside, morph);
+  const action = parseSimple(main.slice(front.length, main.length - back.length), location, inside, morph, participial);
   if (!action) return parseSimple(raw, location, tokens, morph);
   action.role = location;
   action.conditions.push(...outside);
@@ -153,7 +153,19 @@ function parse(raw, location, tokens, morph) {
   return action;
 }
 
-function parseSimple(raw, location, tokens, morph) {
+const singleObject = /^(?:plan|list|klucz|mapę|raport|umowę|projekt|wniosek|dokument|protokół)$/u;
+
+// „Ewie Atlas” może oznaczać adresatkę i tytuł. Wymagamy osobnego przedmiotu.
+function namedRecipient(rest, [first, last]) {
+  const end = last.index + last[0].length;
+  if (!/^ +$/u.test(rest.slice(first.index + first[0].length, last.index))) return;
+  if (!basicPerson(first[0])?.cases.has("dat") || lookup(first[0]).role || lookup(last[0])) return;
+  const before = rest.slice(0, first.index), after = rest.slice(end);
+  if ((before && after) || !singleObject.test((before || after).trim())) return;
+  return rest.slice(first.index, end);
+}
+
+function parseSimple(raw, location, tokens, morph, participial = false) {
   if (raw.length > 420 || raw.includes("\uFFFC")) return;
   const text = raw
     .trim()
@@ -194,9 +206,10 @@ function parseSimple(raw, location, tokens, morph) {
   if (joins !== (two ? 1 : 0)) return;
   const pronoun = rest.split(" ", 1)[0];
   const reference = names.length === 0 && pronouns.has(pronoun) ? pronoun : "";
-  if (!reference && !two && names.length !== 1) return;
+  const full = !two && names.length === 2 && namedRecipient(rest, names);
+  if (!reference && !two && !full && names.length !== 1) return;
   const index = reference ? 0 : names[0].index;
-  const to = two ? rest.slice(index, names[1].index + names[1][0].length) : reference || names[0][0];
+  const to = two ? rest.slice(index, names[1].index + names[1][0].length) : reference || full || names[0][0];
   const pre = rest.slice(0, index);
   if (
     /(?:^| )do /u.test(pre) ||
@@ -216,11 +229,15 @@ function parseSimple(raw, location, tokens, morph) {
     if (offset >= restAt && offset < restAt + rest.length)
       chars.fill(" ", offset - restAt, offset - restAt + size);
   }
-  const object = chars
+  let object = chars
     .join("")
     .trim()
     .replace(/ +/g, " ")
     .replace(/(?:^| )(?:w|we|o|od|do|za|na|z)$/u, "");
+  if (participial && lead) {
+    if (object || !singleObject.test(lead.trim())) return;
+    object = lead.trim();
+  }
   if (object.split(" ").length > 6 || [...object.matchAll(/\p{L}+/gu)].some((m) => verbs.has(m[0]))) return;
   const roleAt = start + lead.length;
   const role = {
@@ -236,7 +253,7 @@ function parseSimple(raw, location, tokens, morph) {
   }
   return {
     from,
-    to,
+    to: full ? to.replace(/ +/gu, " ") : to,
     recipients: two ? names.map((m) => m[0]) : undefined,
     verb,
     action: verbs.get(verb),
@@ -253,10 +270,18 @@ function parseSimple(raw, location, tokens, morph) {
 }
 
 // W obu wierszach musi się mieścić całe zdanie z prostym przekazaniem.
-export function conditionalTransfer(head, tail) {
+export function splitTransfer(head, tail, following) {
   if (!tail || head.length + tail.length > 138 || !/^\p{Lu}/u.test(head)
       || !/^[\p{L} ,]+$/u.test(head) || !/^[\p{L} ,]+[.!]$/u.test(tail)) return false;
   const text = head + " " + tail.slice(0,-1);
+  if (!text.includes(",")) return false;
+  const frame = transferFrame(text);
+  if (frame.participial) {
+    if (/^ *(?:=+|-+) *$/u.test(following ?? "")) return false;
+    const event = parseSimple(frame.main, {column: 1, frag: text}, [], null, true);
+    return !!event?.from && !!event.to && !event.reference && !event.recipients &&
+      event.voice === "active" && singleObject.test(event.object);
+  }
   if (text.split(",").length !== 2) return false;
   const main = text.match(condition)?.[2] ?? text.match(suffix)?.[1];
   const parts = main?.match(/^(\p{Lu}\p{Ll}+) +(\p{Ll}+) +\p{Lu}\p{Ll}+(?: +\p{Ll}+){1,3}$/u);

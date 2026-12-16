@@ -526,9 +526,20 @@ Przy sygnale `ODBIORCA` z `possibleFronting: true` sprawdź, czy pierwszy wyraz
 jest nazwą przekazywanej rzeczy. Skrypt zachowuje wtedy oba zdania wśród
 niedopasowanych. Początek pola `from` może zawierać także dopełnienie.
 
+W zdaniu „Sprawdziwszy dane, Anna przekazała Ewie Nowak raport” audyt
+porównuje osobno nadawcę, adresatkę i raport. Przeniesienie „sprawdziwszy dane”
+po imieniu Anny zachowuje te role. Zmiana Anny na Igę daje sygnał `NADAWCA`.
+Sprawdź wtedy również, kto sprawdził dane. Pole `frame` zawiera rozpoznaną
+frazę, a cytat zachowuje jej miejsce w zdaniu. Gdy krótkie zdanie z takim
+imiesłowem i nazwą rzeczy zajmuje dwa wiersze, sprawdź też pole `endLine`.
+
 **Granice analizy.** Skrypt rozpoznaje wybrane polskie czasowniki przekazania
 i płatności, wybrane formy bezosobowe, wykonawcę z nazwą jedno- lub dwuwyrazową
 i maksymalnie dwóch odbiorców połączonych „i” lub „oraz”.
+Obsługuje wybrane krótkie frazy imiesłowowe. Imię z nazwiskiem adresata
+łączy tylko przy znanej formie imienia w celowniku i osobno wskazanej rzeczy
+z krótkiej listy, np. „plan” lub „raport”. Sprawdź odmianę nazwiska w tekście.
+Sam zapis „Ewie Atlas” może też zawierać tytuł.
 W zdaniu „Wydano wnioskodawcy decyzję” zna adresata, a pole `from` pozostawia
 puste. Dopisanie wykonawcy może dać sygnał `NADAWCA`. Przy podpisaniu lub
 zatwierdzeniu dokumentu sprawdź też `PODMIOT` i przeczytaj wtrącenia.

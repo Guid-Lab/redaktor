@@ -29,6 +29,8 @@ chyba że autor wyraźnie zlecił modernizację. Nie zmieniaj cytatów po cichu.
 
 ## Formy i znaczenia
 
+- [ZPE, Imiesłów przysłówkowy](https://zpe.gov.pl/watek/LP17S4zgSJ/7/a/imieslow-przyslowkowy/D8VcRm2NS) omawia wspólny podmiot i kolejność czynności. Kto jest wykonawcą w konkretnym dokumencie, ustal na podstawie tekstu. Gdy możliwe są dwa odczytania, zaznacz wątpliwość.
+
 Sprawdź konkretne znaczenie w WSJP PAN, kwalifikator, składnię i uwagi
 o poprawności. Sam przykład użycia w słowniku lub korpusie nie przesądza o normie.
 Porada ekspercka ma zastosowanie do opisanej konstrukcji.

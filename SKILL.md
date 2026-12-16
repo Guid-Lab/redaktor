@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.36"
+  version: "1.17.37"
   language: pl
 ---
 
@@ -180,6 +180,9 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    otrzymał. Nie dopisuj brakujących osób.
    Przy wtrąceniu „na prośbę” odróżnij proszącego od wykonawcy. Po zmianie
    szyku odróżnij dopełnienie od części nazwiska.
+   Przy imiesłowie przysłówkowym sprawdź, kto wykonuje obie czynności.
+   W zdaniu „Czytając list, Anna podała Ewie klucz” czyta Anna. Po przeróbce
+   na dwa zdania upewnij się, że czytania nie przypisano Ewie.
    Rozróżnij złożenie, przyjęcie i rozpatrzenie wniosku oraz rozstrzygnięcie.
    Samo przyjęcie wniosku nie potwierdza uzyskania zgody.
    Każdy termin połącz z czynnością, odbiorcą i zdarzeniem, od którego biegnie.

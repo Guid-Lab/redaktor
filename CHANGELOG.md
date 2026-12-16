@@ -2,6 +2,12 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.37] - 2026-12-16
+
+### Fixed
+- Przy krótkiej frazie imiesłowowej audyt porównuje wykonawcę i adresata przekazania także po przeniesieniu frazy. Zachowuje położenie kwot. Dla prostego przekazania rzeczy łączy dwa wiersze i pokazuje pełny cytat również w DOCX.
+- W zdaniach z wyraźnie wskazanym przedmiotem audyt rozpoznaje wybrane imiona w celowniku z nazwiskiem. Dodatkowy odstęp między nimi nie wywołuje alarmu.
+
 ## [1.17.36] - 2026-12-16
 
 ### Fixed

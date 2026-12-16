@@ -1000,3 +1000,23 @@ test("CRLF w osobnych akapitach nie tworzy pary",{skip},ctx=>{
   const b=p("<w:br/>")+para(softBreak+link(blue));
   assert.deepEqual(check(ctx,"",[a,b],["--parts"],3).parts,[]);
 });
+
+test("DOCX, zmiana wykonawcy po imiesłowie przy stałym adresacie z nazwiskiem", {skip}, ctx => {
+  const body = '<w:p><w:r>'+t("Sprawdziwszy dane, ")+'</w:r>'+
+    '<w:del><w:r><w:delText>Anna</w:delText></w:r></w:del>'+
+    '<w:ins><w:r>'+t("Iga")+'</w:r></w:ins><w:r>'+t(" przekazała Ewie ")+
+    '</w:r><w:r>'+t("Nowak raport.")+'</w:r></w:p>';
+  const r = check(ctx,"",[body],["--revisions"],2);
+  assert.deepEqual(r.changes.map(c => c.id), ["NADAWCA"]);
+  assert.equal(r.changes[0].before.frag, "Sprawdziwszy dane, Anna przekazała Ewie Nowak raport.");
+  assert.equal(r.changes[0].after.frag, "Sprawdziwszy dane, Iga przekazała Ewie Nowak raport.");
+});
+
+test("DOCX, zmiana adresata po przełamaniu nazwiska w dwóch fragmentach", {skip}, ctx => {
+  const a = p(t("Podpisawszy umowę, Ewa przekazała Janowi Majowi klucz."));
+  const b = p(t("Podpisawszy umowę, Ewa przekazała Adamowi") + "<w:br/>" + t("Majowi klucz."));
+  const r = check(ctx,"",[a,b],[],2);
+  assert.deepEqual(r.changes.map(c => c.id), ["ODBIORCA"]);
+  assert.equal(r.changes[0].after.frag, "Podpisawszy umowę, Ewa przekazała Adamowi\nMajowi klucz.");
+  assert.equal(r.changes[0].after.endLine, 2);
+});

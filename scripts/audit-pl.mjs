@@ -10,7 +10,7 @@ import { compareTables } from "./tables.mjs";
 import { morphology } from "./morphology.mjs";
 import { readDocument, sourceNotes } from "./lint-pl.mjs";
 import { maskCode, proseLines, protectQuotes, sentencesOf, startsListItem } from "./prose.mjs";
-import { parcel, possibleRecipientChange, conditionalTransfer, wrappedTransfer, readEvents, alignEvents, changedFields, describeEvent, alignHints } from "./events.mjs";
+import { parcel, possibleRecipientChange, splitTransfer, wrappedTransfer, readEvents, alignEvents, changedFields, describeEvent, alignHints } from "./events.mjs";
 import { movedDay, compareOrdinalScope, compareDeadlines, compareWorkTimes, compareListScopes, readLogic, wrappedCondition, readOpening, readMeaning, compareMeaning, requirementPattern, requirementContent, possibleParaphrase } from "./meaning.mjs";
 import { register, introduced, changedRules } from "./register.mjs";
 import { circumstance, compareCircumstances } from "./syntax.mjs";
@@ -437,7 +437,7 @@ function extract(text, morph, places, glossary, markdown) {
       tokens.push({ item, at, size: raw.length, extra: hint });
     }
     if (!pending && i !== conditionEnd && next && next === plain[i+1] &&
-        (conditionalTransfer(normalized,next) || wrappedSignature(normalized,next))) {
+        (splitTransfer(normalized,next,plain[i+2]) || wrappedSignature(normalized,next))) {
       pending = { normalized, line, tokens };
       continue;
     }
