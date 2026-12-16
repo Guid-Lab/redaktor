@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.45] - 2026-12-16
+
+### Fixed
+- Słownik w Markdown nie łączy już sąsiedniego słowa z nazwą pliku w rodzaju `_Pro_.pdf` w jedno hasło. Kropka na końcu zdania nadal pozwala rozpoznać wyróżnienie.
+
 ## [1.17.44] - 2026-12-16
 
 ### Fixed

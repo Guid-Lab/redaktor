@@ -813,3 +813,35 @@ test("zapis dosłowny w słowniku i poza Markdown", () => {
   assert.equal(lint(text,"doc","audyt",{glossary:emphasis}).glossary.matches,0);
   assert.equal(lint("**Strefa\npróbna**.","doc","audyt",{glossary,markdown:true}).glossary.matches,1);
 });
+
+for (const mark of ["*", "**", "_", "__"]) {
+  test("rozszerzenie po znaczniku nie łączy członów nazwy " + mark, () => {
+    for (const gap of [" ", "\n"]) {
+      const file = "Strefa" + gap + mark + "próbna" + mark + ".pdf";
+      const r = mdPair("Strefa próbna.", file);
+      assert.equal(r.glossary.after, 0);
+      assert.ok(r.changes.some(h => h.id === "TERMIN-CHRONIONY"));
+      const other = "Strefa" + gap + mark + "testowa" + mark + ".7z";
+      const scan = lint(other, "doc", "audyt", {glossary:emphasis, markdown:true});
+      assert.equal(scan.glossary.matches, 0);
+      assert.equal(mdPair("Brak.", other).glossary.after, 0);
+    }
+  });
+
+  test("kropka kończąca zdanie po znaczniku " + mark, () => {
+    for (const end of [".", ". Dalej.", "...", ".\nDalej."]) {
+      const name = "Strefa " + mark + "próbna" + mark;
+      const r = mdPair("🧭 " + name + end, "Brak.");
+      const c = r.changes.find(h => h.id === "TERMIN-CHRONIONY");
+      assert.deepEqual(c.before, {line:1, column:3, frag:name});
+    }
+  });
+}
+
+test("dosłowna nazwa pliku obok wyróżnionego hasła", () => {
+  const glossary = compileGlossary([{term:"Arkusz"}, {term:"_Arkusz_.ods"}]);
+  const r = audit("_Arkusz_.ods i **Arkusz**.", "_Arkusz_.ods", {glossary,markdown:[true,true]});
+  assert.equal(r.glossary.before, 2);
+  assert.equal(r.glossary.after, 1);
+  assert.equal(r.changes.find(h => h.id === "TERMIN-CHRONIONY").before.frag, "**Arkusz**");
+});

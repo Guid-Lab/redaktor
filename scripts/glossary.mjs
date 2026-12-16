@@ -8,11 +8,11 @@ function markdownTokens(stars, underscores) {
   if (!marks.length) return { marked: tokens, emphasis: null };
   const word = String.raw`\p{L}[\p{L}\p{M}]*`;
   const phrase = String.raw`(${word}(?:[\p{Zs}\t]+${word})*)`;
-  const wrapped = String.raw`(?<!\S)(${marks.join("|")})${phrase}\1(?=$|[\s.,;:!?])`;
+  const wrapped = inner => String.raw`(?<!\S)(${marks.join("|")})${inner}\1(?=$|[\s.,;:!?])(?!\.[\p{L}\p{N}_])`;
   return {
-    split: new RegExp(String.raw`(?<!\S)(${marks.join("|")})${phrase} ?\n {0,2}${phrase}\1(?=$|[\s.,;:!?])(?!\.[\p{L}\p{N}_])`, "u"),
-    marked: new RegExp(wrapped + "|" + tokens.source, "gu"),
-    emphasis: new RegExp(wrapped + String.raw`(?!\.[\p{L}\p{N}_])`, "gu"),
+    split: new RegExp(wrapped(String.raw`${phrase} ?\n {0,2}${phrase}`), "u"),
+    marked: new RegExp(wrapped(phrase) + "|" + tokens.source, "gu"),
+    emphasis: new RegExp(wrapped(phrase), "gu"),
   };
 }
 const defaultMarks = markdownTokens(true, true);

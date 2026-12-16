@@ -202,8 +202,9 @@ Własne nazwy, formy odmiany i odradzane zapisy możesz wskazać w [pliku JSON](
 Przykład do skopiowania znajduje się w [slownik-przyklad.json](references/slownik-przyklad.json).
 W plikach `.md` i `.markdown` słownik rozpoznaje np. `Panel **Pro**`,
 `*Panel* Pro` i `__Panel Pro__` jako „Panel Pro”. Podkreślenie w środku
-nazwy, np. `Panel_Pro`, pozostaje częścią zapisu. Sprawdź wyjątki dla
-słowników z dosłownymi znacznikami.
+nazwy, np. `Panel_Pro`, pozostaje częścią zapisu. W tekście `Panel _Pro_.pdf`
+słownik zachowa podkreślenia i nie połączy obu słów w nazwę „Panel Pro”.
+Sprawdź wyjątki dla słowników z dosłownymi znacznikami.
 Skrypt sygnalizuje też zmiany liczby wystąpień i wybrane zamiany nazw w wierszach cennika.
 W krótkich ofertach porównuje także wartość pod chronionym nagłówkiem,
 np. „Pakiet Leśny” i „Limit: 20 GB”. Uwzględnia też grosze w cenach zapisanych
