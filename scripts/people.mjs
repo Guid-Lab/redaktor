@@ -1,4 +1,4 @@
-import { sentencesOf } from "./prose.mjs";
+import { continuedStatement, sentencesOf } from "./prose.mjs";
 import { frame, extendedGroup, inferredRole, otherReference } from "./syntax.mjs";
 // Formy są wskazówkami do porównania tekstów. Nie stanowią słownika poprawności.
 import { morphPair } from "./morphology.mjs";
@@ -195,12 +195,11 @@ const impersonalStep = "(?:przyjęto|wydano|otwarto|zatwierdzono|podpisano|wysł
 const initialPermission = new RegExp("^" + afterPermission + "(?: " + impersonalStep + ")?$", "iu");
 const finalPermission = new RegExp("^" + impersonalStep + " " + afterPermission + "$", "iu");
 
-function permissionActor(raw, list, location, next) {
-  if (!location.endLine && !/[.!?;]$/u.test(raw) && /^ *\p{Ll}/u.test(next)) {
-    const tail = next.match(/^ *\p{Ll}[\p{Ll} ]*[.!](?= |$)/u)?.[0];
-    if (!tail || raw.length + tail.length > 150) return;
-    raw += " " + tail;
-    location = { ...location, endLine:location.line+1, frag:location.frag + "\n" + tail };
+function permissionActor(raw, list, location, next, trailing) {
+  if (!location.endLine && !/[.!?;]$/u.test(raw) && /^\p{Zs}*\p{Ll}/u.test(next)) {
+    const joined = continuedStatement(raw,location,next,trailing,150);
+    if (!joined) return;
+    ({raw,location} = joined);
   }
   const text = raw.toLowerCase().replace(/[.!;]+$/u, "").replace(/ +/g," ");
   const statement = text.match(directPermission) ?? text.match(frontedPermission);
@@ -510,7 +509,7 @@ export function compareSigners(a,b,changes) {
 
 const decisions =
   /(?<!\p{L})(zatwierdza|zatwierdził[ao]?|zatwierdzi|otwiera|sporządza|zgłasza|wzywa|nadaje|podpisuje|podpisał[ao]?|podpisze|sprawdza|weryfikuje|rejestruje|rozpatruje|przyjmuje|odnotowuje|opłaca|akceptuje|wykonuje|prowadzi|nadzoruje|pokrywa|ponosi)(?!\p{L})/giu;
-export function decisionActor(text, list, location, next = "") {
+export function decisionActor(text, list, location, next = "", trailing = "") {
   const { main, gap, start, initiative, aside } = frame(text);
   const simple = initiative && !start && text.length <= 150 && !/[,?!:]/u.test(main);
   const initial = list.length;
@@ -520,7 +519,7 @@ export function decisionActor(text, list, location, next = "") {
     list.push({ id: "KONTEKST-ZDARZENIA", context: normalize(main), value: normalize(aside), location });
   }
   if (/(?:uzyska|otrzyma)/iu.test(text) || (next && /(?:uzyska|otrzyma)/iu.test(next)))
-    permissionActor(simple ? main : text, list, location, next);
+    permissionActor(simple ? main : text, list, location, next, trailing);
   const statement = (gap ? main : text).replace(/[.!?;]+$/u, "");
   const signature = signatureInfo(gap ? main : text);
   if (signature) {

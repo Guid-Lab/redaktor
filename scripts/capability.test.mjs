@@ -303,3 +303,31 @@ if (process.env.REDAKTOR_TEST_MORFEUSZ === "1") {
       assert.equal(count(a,"Panel sortuje karty. Panel "+tail+"."),0);
     });
 }
+
+for (const sep of ["\n", " \n", "\u00a0\n", "\n  ", "\n\u00a0", "\r\n"]) {
+  test("pełny opis funkcji po podziale " + JSON.stringify(sep), () => {
+    const start = "🧩 Opis. ";
+    const first = "Panel pozwala" + sep + "zapisywać pliki.";
+    const second = "Panel" + sep + "pozwala wysyłać raporty.";
+    const a = start + first + " Panel wysyła raporty.";
+    const b = "Panel zapisuje pliki. " + second + " Koniec.";
+    const x = {line:1, column:9, endLine:2, frag:first.replace("\r","")};
+    const y = {line:1, column:23, endLine:2, frag:second.replace("\r","")};
+    assert.deepEqual(context(a,b),[{id:"ZAKRES-MOZLIWOSCI",before:x,after:y}]);
+    assert.deepEqual(context(b,a),[{id:"ZAKRES-MOZLIWOSCI",before:y,after:x}]);
+    assert.deepEqual(context(a,pairSource),[]);
+    assert.equal(context(pairSource,pairTarget.replace("zapisuje ","zapisuje"+sep)).length,1);
+  });
+}
+for (const sep of ["\n\n","  \n","\n- ","\n> ","\n# ","\n| ","\n    "])
+  test("granica między słowami opisu " + JSON.stringify(sep), () => {
+    assert.deepEqual(context(pairSource,pairTarget.replace("wysyłać ","wysyłać"+sep)),[]);
+  });
+for(const sep of [" \n","\u00a0\n","\n\u00a0","\n  ","\n"]) {
+  test("oryginalny odstęp w opisie zgody "+JSON.stringify(sep),()=>{
+    const first = "Otrzymano zgodę"+sep+"rady.";
+    const second = "Fundacja uzyskała zgodę rady.";
+    const r = actor(first+" Otwarto punkt.",second+" Otwarto punkt.");
+    assert.deepEqual(r[0]?.before,{line:1,column:1,endLine:2,frag:first});
+  });
+}

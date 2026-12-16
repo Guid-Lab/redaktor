@@ -785,3 +785,14 @@ test("zgoda rady i jej odbiorca po złamaniu wiersza w DOCX",{skip},ctx=>{
   const split = p(t("Fundacja otrzymała")) + p(t("zgodę rady. Otwarto salę."));
   assert.deepEqual(check(ctx,"",[before,split],[],0).changes,[]);
 });
+
+test("dwie funkcje po miękkim podziale wiersza w DOCX",{skip},ctx=>{
+  const before = p(t("Moduł pozwala sortować dane. Moduł drukuje dane."));
+  const first = p(t("Moduł sortuje dane."));
+  const head = t("Moduł pozwala");
+  const tail = t("drukować dane.");
+  const r = check(ctx,"",[before,first+p(head+"<w:br/>"+tail)],[],2);
+  assert.deepEqual(r.changes.find(x=>x.id==="ZAKRES-MOZLIWOSCI").after,
+    {line:3,column:1,endLine:4,frag:"Moduł pozwala\ndrukować dane."});
+  assert.deepEqual(check(ctx,"",[before,first+p(head)+p(tail)],[],0).changes,[]);
+});

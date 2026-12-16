@@ -11,7 +11,7 @@ import { morphology } from "./morphology.mjs";
 import { readDocument, sourceNotes } from "./lint-pl.mjs";
 import { maskCode, proseLines, protectQuotes, sentencesOf, startsListItem } from "./prose.mjs";
 import { parcel, possibleRecipientChange, conditionalTransfer, wrappedTransfer, readEvents, alignEvents, changedFields, describeEvent, alignHints } from "./events.mjs";
-import { compareOrdinalScope, compareDeadlines, compareWorkTimes, compareListScopes, readLogic, wrappedCondition, readMeaning, compareMeaning, requirementPattern, requirementContent, possibleParaphrase } from "./meaning.mjs";
+import { compareOrdinalScope, compareDeadlines, compareWorkTimes, compareListScopes, readLogic, wrappedCondition, readOpening, readMeaning, compareMeaning, requirementPattern, requirementContent, possibleParaphrase } from "./meaning.mjs";
 import { register, introduced, changedRules } from "./register.mjs";
 import { circumstance, compareCircumstances } from "./syntax.mjs";
 import { compareDocumentSeries, compareSignatureRecords, compareSigners, lookup, trackReferences, compareReferences, decisionActor, wrappedSignature } from "./people.mjs";
@@ -413,19 +413,14 @@ function extract(text, morph, places, glossary) {
         if (entry) entry.role = location;
       }
       references.read(raw,location,entry);
-      if (openings) {
-        const word = raw.match(/^(\p{Lu}\p{L}+) +/u)?.[1].toLowerCase();
-        if (word) {
-          if (!openings.has(word)) openings.set(word, []);
-          openings.get(word).push({ raw, location });
-        }
-      }
+      const following = end === lineEnd ? next : "";
+      const trailing = following ? source.slice(end) : "";
+      readOpening(raw, location, following, openings, meaning, trailing);
       if (raw.length>420) return;
       const frame = circumstance(raw,location,fields,lookup);
       if(frame) circumstances.push(frame);
       const original = source.slice(end - raw.length, end);
-      const following = end === lineEnd ? next : "";
-      if (!entry && !raw.includes("\uFFFC")) decisionActor(raw,meaning,location,following);
+      if (!entry && !raw.includes("\uFFFC")) decisionActor(raw,meaning,location,following,trailing);
       readMeaning(raw, location, entry, meaning, original, following);
       if (i === conditionEnd) {
         conditionEnd = -1;

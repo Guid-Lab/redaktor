@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.18] - 2026-12-16
+
+### Fixed
+- Po złamaniu wiersza w opisie funkcji audyt sprawdza zamianę możliwości i działania także w DOCX. Wskazuje obie części zdania w jednym akapicie. W opisach funkcji i zgód zachowuje oryginalne odstępy po obu stronach podziału.
+
 ## [1.17.17] - 2026-12-16
 
 ### Fixed

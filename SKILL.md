@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.17"
+  version: "1.17.18"
   language: pl
 ---
 
@@ -166,8 +166,9 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    W regulaminach zestaw zasady osobno dla każdego miejsca, dnia i grupy osób.
    Sprawdź, czy zgoda nie stała się zakazem lub usługa bezpłatna stała się płatna.
    Dla każdej funkcji sprawdź czynność, jej przedmiot i różnicę między
-   „pozwala pobrać” a „pobiera”. Przy podziale zdania sprawdź, kto wystąpił
-   o zgodę, kto jej udzielił i kto ją otrzymał. Nie dopisuj brakujących osób.
+   „pozwala pobrać” a „pobiera”, także gdy opis zajmuje dwa wiersze.
+   Przy podziale zdania sprawdź, kto wystąpił o zgodę, kto jej udzielił i kto ją
+   otrzymał. Nie dopisuj brakujących osób.
    Przy wtrąceniu „na prośbę” odróżnij proszącego od wykonawcy. Po zmianie
    szyku odróżnij dopełnienie od części nazwiska.
    Rozróżnij złożenie, przyjęcie i rozpatrzenie wniosku oraz rozstrzygnięcie.

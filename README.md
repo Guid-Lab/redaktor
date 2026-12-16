@@ -274,7 +274,10 @@ jednowyrazowa nazwa rozpoczyna dokładnie dwa pełne zdania. Obejmuje wybrane
 formy z „pozwala” i „pozwalają”. Opcja `--morfeusz` rozszerza listę czasowników
 i pozwala zestawić „umożliwia drukowanie etykiet” lub „daje możliwość
 drukowania etykiet” z „drukuje etykiety”. Skrypt szuka potwierdzenia zamiany
-obu funkcji. Złożone opisy, zaimki i zmianę nazwy czynności sprawdź ręcznie.
+obu funkcji. Krótki opis może zajmować dwa wiersze prozy w jednym akapicie.
+Jeśli drugie zdanie zaczyna się w tym samym wierszu, wskazanie kończy się
+na kropce lub wykrzykniku pierwszego. Złożone opisy, zaimki i zmianę nazwy
+czynności sprawdź ręcznie.
 
 „Wymagane jest dołączenie kopii decyzji” wyraża obowiązek. „Dołączono kopię
 decyzji” opisuje wykonanie. Audyt sygnalizuje tę różnicę jako `MODALNOSC`.

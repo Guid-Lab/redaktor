@@ -1,4 +1,4 @@
-import { sentencesOf } from "./prose.mjs";
+import { continuedStatement, sentencesOf } from "./prose.mjs";
 import { offerName } from "./glossary.mjs";
 import { duration } from "./duration.mjs";
 // Poszlaki dla krótkich zdań. Paruj po kontekście, bez zgadywania kolejności
@@ -162,6 +162,27 @@ function execution(raw, location, list, original, next) {
   list.push({ id: "WYKONANIE", context: clean(subject + " " + past + " " + object), value: !!auxiliary, location: place });
 }
 
+// Połącz tylko opis funkcji. Pozostałe reguły nadal widzą oryginalne zdania.
+export function readOpening(raw, location, next, openings, list, trailing) {
+  if (openings && next && !location.endLine && raw.length < 140 &&
+      /^\p{Lu}\p{Ll}+(?: +\p{Ll}+)*$/u.test(raw)) {
+    const joined = continuedStatement(raw,location,next,trailing,139);
+    if (joined) ({raw,location} = joined);
+  }
+  if (openings) {
+    const word = raw.match(/^(\p{Lu}\p{L}+) +/u)?.[1].toLowerCase();
+    if (word) {
+      if (!openings.has(word)) openings.set(word, []);
+      openings.get(word).push({ raw, location });
+    }
+  }
+  if (raw.length > 420 || raw.includes("\uFFFC")) return;
+  const lower = clean(raw.replace(/[.!?;]+$/u, ""));
+  const capability = lower.match(/^(\p{L}+) +(?:pozwala(?:ją)?|umożliwia(?:ją)?|(?:daje|dają) +możliwość) +([\p{L} ]+)$/u);
+  if (capability && !/^(?:to|także|teraz|dziś|nadal|czy|nie|już)$/u.test(capability[1]))
+    list.push({ id:"ZAKRES-MOZLIWOSCI", context:capability[2], value:capability[1], location });
+}
+
 export function readMeaning(raw, location, entry, list, original = raw, next = "") {
   const text = raw.replace(/[.!?;]+$/u, "").trim();
   const add = (id, context, value) => list.push({ id, context: clean(context), value, location });
@@ -181,9 +202,6 @@ export function readMeaning(raw, location, entry, list, original = raw, next = "
     ))
       add("ZAIMEK", m[1], m[2]);
   }
-  const capability = lower.match(/^(\p{L}+) +(?:pozwala(?:ją)?|umożliwia(?:ją)?|(?:daje|dają) +możliwość) +([\p{L} ]+)$/u);
-  if (capability && !/^(?:to|także|teraz|dziś|nadal|czy|nie|już)$/u.test(capability[1]))
-    add("ZAKRES-MOZLIWOSCI", capability[2], capability[1]);
   const party = text.match(modal);
   if (party && !entry && !/^(?:To|Teraz|Dziś|Jutro|Wtedy|Każdy z|Czy|Tam|Tu|Wczoraj|Może)$/u.test(party[1]))
     add("PODMIOT", party[3], party[1]);
