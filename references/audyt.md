@@ -48,7 +48,10 @@ sprawdź sygnały. Nie łącz wersji w opowieść o kolejnych zdarzeniach.
   czy wystarczy jedna z nich.
   Jeśli rodzice mają 3 dni na odesłanie formularza, a uczniowie 7, po zmianie
   układu odszukaj najpierw obie grupy. Porównaj liczbę dni pod każdym tytułem.
-  Przy tytułach powtórzonych sprawdź też nazwę działu nadrzędnego.
+  Przy powtórzonym podtytule „Dla czytelników” sprawdź też nazwę filii.
+  Jeśli obie filie zamieniły się miejscami, termin zwrotu w Gdyni porównaj
+  z terminem w Gdyni. Osobno sprawdź drugą filię. Nawet przy dwóch terminach
+  po 5 dni sprawdź, kto liczy je od złożenia wniosku, a kto od doręczenia decyzji.
 - Przy zmianie układu przeczytaj razem wiersze z `line` i `endLine`. Skan łączy
   m.in. „ma prawo”, „w razie”, „nie później niż”, „bez zbędnej zwłoki”, wybrane
   daty z nazwą miesiąca, kwoty i jednostki po jednym złamaniu wiersza w prozie.

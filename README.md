@@ -561,7 +561,14 @@ W krótkich tekstach złożonych z 2–12 prostych zdań typu „Wyślij kod w c
 czynności i podstawie terminu. Obie części muszą pasować jednoznacznie.
 Gdy w każdej sekcji jest jedno takie polecenie w jednym wierszu, skrypt
 uwzględnia też wybrane nagłówki adresatów, np. „Dla rodziców” i „Dla uczniów”.
-Tytuły muszą być różne i mieć ten sam poziom w Markdown lub w konspekcie DOCX.
+Nagłówki grup muszą mieć ten sam poziom w Markdown lub w konspekcie DOCX.
+Nazwa grupy może się powtarzać w różnych miejscach. Skrypt rozpoznaje m.in.
+„Czytelnię”, „Wypożyczalnię”, „Salę A” i „Filię w Opolu” w nagłówkach o jeden
+poziom wyższych. Każde miejsce może mieć jeden dział, a w nim po jednym
+podtytule dla każdej grupy. Jeśli czynność się nie zmieniła, a skrypt rozpoznał
+całą podstawę terminu, porównuje osobno liczbę dni i zdarzenie. Sprawdza np.,
+czy dla danej grupy termin nadal biegnie od otrzymania decyzji, czy już
+od otrzymania wezwania.
 Przy innych nagłówkach, warunkach i oznaczeniach etapów sprawdź przypisanie
 terminów ręcznie. Sama zmiana szyku może wtedy dać sygnał `MIARA`.
 

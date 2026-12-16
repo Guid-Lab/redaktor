@@ -248,7 +248,7 @@ function comparePaperwork(before, after, sources, changes) {
     changes.push({id:"WYKONANIE", before:a.location, after:b.location});
 }
 
-export function compareMeaning(before, after, changes, startsBefore, startsAfter, sources) {
+export function compareMeaning(before, after, changes, startsBefore, startsAfter, sources, deadlineKeys) {
   comparePaperwork(before, after, sources, changes);
   const left = new Set(before),
     right = new Set(after);
@@ -284,6 +284,7 @@ export function compareMeaning(before, after, changes, startsBefore, startsAfter
       }
     }
   }
+  if (deadlineKeys?.size) pair(x => deadlineKeys.get(x) ?? x);
   pair((x) => JSON.stringify([x.id, x.context, x.value, x.document]), true);
   pair((x) => JSON.stringify([x.id, x.context]));
   // Nie alarmuj po przeniesieniu odwołania razem z opisem lub redakcji otoczenia.
@@ -504,27 +505,46 @@ function timedWork(source, items) {
 // W krótkich regulaminach to samo polecenie może mieć inny termin dla każdej grupy.
 function recipientSections(text, items, places) {
   const rows = text.split("\n").map((line,i)=>({line:line.trimEnd(),i})).filter(row=>row.line);
-  if (rows.length !== 2 * items.length) return;
-  const labels = new Set(), sections = [];
-  let level;
-  for (const [j,item] of items.entries()) {
-    const {line,i} = rows[2*j], body = rows[2*j+1];
-    const heading = places?.[i]?.headingLevel;
-    const match = places ? null : line.match(/^(#{1,6}) (.+)$/u);
-    const depth = heading ?? match?.[1].length;
-    if (!depth || (level && depth !== level) || places?.[body.i]?.headingLevel || body.i+1 !== item.location.line) return;
-    level = depth;
-    const label = match ? match[2] : line;
-    if (!/^(?:Dla \p{L}[\p{L} -]{0,58}\p{L}|Najemca|Wynajmujący|Pracownicy|Wolontariusze|Uczniowie|Rodzice|Nauczyciele)$/u.test(label)) return;
-    const title = clean(label);
-    if (labels.has(title)) return;
-    labels.add(title);
-    sections.push({scope:depth+" "+title,frag:body.line.trim()});
+  if (rows.length < 2 * items.length || rows.length > 3 * items.length) return;
+  const heading = row => {
+    if (!row) return;
+    if (places) {
+      const depth = places[row.i]?.headingLevel;
+      if (depth) return {depth,label:row.line};
+    } else {
+      const match = row.line.match(/^(#{1,6}) (.+)$/u);
+      if (match) return {depth:match[1].length,label:match[2]};
+    }
+  };
+  const location = /^(?:Galeria|Czytelnia|Wypożyczalnia|Biblioteka|Sala \p{Lu}|(?:Filia|Oddział) (?:w |we )?\p{Lu}[\p{Ll}-]{1,39})$/u;
+  const nested = rows.length > 2 * items.length;
+  const parents = new Set(), labels = new Set(), sections = [];
+  let level, parent = "", index = 0;
+  for (const item of items) {
+    let title = heading(rows[index++]);
+    if (!title) return;
+    if (nested && location.test(title.label)) {
+      parent = clean(title.label);
+      if (parents.has(parent) || (level && title.depth !== level-1)) return;
+      parents.add(parent);
+      level = title.depth+1;
+      title = heading(rows[index++]);
+    }
+    if (!title || (nested && !parent) || (level && title.depth !== level)) return;
+    level = title.depth;
+    if (!/^(?:Dla \p{L}[\p{L} -]{0,58}\p{L}|Najemca|Wynajmujący|Pracownicy|Wolontariusze|Uczniowie|Rodzice|Nauczyciele)$/u.test(title.label)) return;
+    const body = rows[index++];
+    if (!body || heading(body) || body.i+1 !== item.location.line) return;
+    const scope = [level,parent,clean(title.label)];
+    const key = JSON.stringify(scope);
+    if (labels.has(key)) return;
+    labels.add(key);
+    sections.push({scope,frag:body.line.trim()});
   }
-  return sections;
+  if (index === rows.length) return sections;
 }
 
-function timedInstructions(source, items, places) {
+function timedInstructions(source, items, places, meanings) {
   if (items.length < 2 || items.length > 12 || source.length > 2400 || items.some(x => x.id !== "MIARA")) return;
   const text = source.replace(/\r\n/gu, "\n");
   const parts = recipientSections(text,items,places) ?? sentencesOf(text).map(({start,end}) =>
@@ -538,21 +558,26 @@ function timedInstructions(source, items, places) {
     if (!match || /(?:^| )(?:potem|następnie|wcześniej|najpierw|jeśli|gdy|albo|lub|i|oraz|tylko|tego|jego|jej|ich|go|ją|to|ten|tę|je|mu|im)(?: |$)/iu.test(sentence)) return;
     const [, action, limit, basis] = match;
     if (items[i].location.frag.replace(/[\p{Zs}\n]+/gu, " ") !== limit) return;
-    const key = JSON.stringify([scope,action,basis]);
+    // Przy znanej grupie i czynności można niezależnie porównać obie części terminu.
+    const start = scope && meanings.find(x => x.id === "POCZATEK-TERMINU" && x.complete && x.document
+      && x.location.line === items[i].location.line && clean(x.location.frag) === clean(basis));
+    const key = JSON.stringify([scope,action,start ? null : basis]);
     if (instructions.has(key)) return;
-    instructions.set(key, items[i]);
+    instructions.set(key, {item:items[i],start});
   }
   return instructions;
 }
 
-export function compareDeadlineLengths(sources, remaining, changes, documents = []) {
-  const [a,b] = sources.map((text,i) => timedInstructions(text,remaining[i],documents[i]?.lines));
-  if (!a || !b || a.size !== b.size || [...a.keys()].some(key => !b.has(key))) return false;
-  for (const [key,item] of a) {
+export function compareDeadlines(sources, remaining, changes, documents, meanings) {
+  const [a,b] = sources.map((text,i) => timedInstructions(text,remaining[i],documents[i]?.lines,meanings[i]));
+  if (!a || !b || a.size !== b.size || [...a.keys()].some(key => !b.has(key))) return;
+  const keys = new Map();
+  for (const [key,{item,start}] of a) {
     const other = b.get(key);
-    if (item.key !== other.key) changes.push({id:"MIARA",before:item.location,after:other.location});
+    if (item.key !== other.item.key) changes.push({id:"MIARA",before:item.location,after:other.item.location});
+    if (start) keys.set(start,key).set(other.start,key);
   }
-  return true;
+  return keys;
 }
 
 export function compareWorkTimes(sources, remaining, changes) {

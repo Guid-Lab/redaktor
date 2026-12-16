@@ -681,3 +681,27 @@ test("kratka w akapicie DOCX nie wystarcza do wyznaczenia adresata terminu",{ski
   const a = part("rodziców",3), b = part("uczniów",7);
   assert.ok(check(ctx,"",[a+b,b+a],[],2).changes.some(x=>x.id==="MIARA"));
 });
+
+test("DOCX, wspólny podtytuł w różnych filiach i zmiana poziomu konspektu",{skip},ctx=>{
+  const part = (city,n,props=styleRef("Strefa")) => numberedP(outline(0),run(t("Filia w "+city)))
+    +numberedP(props,run(t("Dla czytelników")))
+    +para(run(t("Zwróć książkę w ciągu "+n+" dni od otrzymania wezwania.")));
+  const a = part("Toruniu",3), b = part("Gdyni",8);
+  const compare = (next,status) => check(ctx,"",[a+b,next],[],status,[outlineStyles,outlineStyles]);
+  assert.deepEqual(compare(b+a,0).changes,[]);
+  const wrong = compare(part("Gdyni",3)+part("Toruniu",8),2);
+  assert.deepEqual(wrong.changes.map(c=>[c.id,c.before.line,c.after.line]),[["MIARA",5,11],["MIARA",11,5]]);
+  for (const props of [outline(0),outline(2),""])
+    assert.ok(compare(part("Gdyni",8,props)+a,2).changes.some(c=>c.id==="MIARA"));
+});
+
+test("DOCX, zamiana podstawy terminu w dwóch sekcjach o tym samym czasie",{skip},ctx=>{
+  const part = (name,doc) => numberedP(outline(0),run(t(name)))
+    +para(run(t("Wnieś opłatę w ciągu 5 dni od otrzymania "+doc+".")));
+  const a = part("Rodzice","decyzji")+part("Uczniowie","wezwania");
+  const b = part("Uczniowie","decyzji")+part("Rodzice","wezwania");
+  const r = check(ctx,"",[a,b],[],2);
+  assert.deepEqual(r.changes.map(c=>[c.id,c.before.line,c.after.line]),[
+    ["POCZATEK-TERMINU",3,7],["POCZATEK-TERMINU",7,3],
+  ]);
+});

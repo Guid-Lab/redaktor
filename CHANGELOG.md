@@ -2,6 +2,12 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.5] - 2026-12-16
+
+### Fixed
+- Przy powtarzającym się podtytule grupy audyt uwzględnia też miejsce, np. filię biblioteki. W Markdown i DOCX rozróżnia przeniesienie całego działu i zamianę liczby dni między działami.
+- W krótkich sekcjach dla różnych grup audyt przypisuje początek terminu do adresata i czynności. Wykrywa np. zamianę decyzji z wezwaniem, nawet gdy obie grupy mają po 5 dni. Nie zgłasza dodatkowo zmiany etapu między grupami, gdy porównał już oba zdarzenia w pełnych podstawach terminów.
+
 ## [1.17.4] - 2026-12-16
 
 ### Fixed

@@ -11,7 +11,7 @@ import { morphology } from "./morphology.mjs";
 import { readDocument, sourceNotes } from "./lint-pl.mjs";
 import { maskCode, proseLines, protectQuotes, sentencesOf, startsListItem } from "./prose.mjs";
 import { parcel, possibleRecipientChange, conditionalTransfer, wrappedTransfer, readEvents, alignEvents, changedFields, describeEvent, alignHints } from "./events.mjs";
-import { compareOrdinalScope, compareDeadlineLengths, compareWorkTimes, compareListScopes, readLogic, wrappedCondition, readMeaning, compareMeaning, requirementPattern, requirementContent, possibleParaphrase } from "./meaning.mjs";
+import { compareOrdinalScope, compareDeadlines, compareWorkTimes, compareListScopes, readLogic, wrappedCondition, readMeaning, compareMeaning, requirementPattern, requirementContent, possibleParaphrase } from "./meaning.mjs";
 import { register, introduced, changedRules } from "./register.mjs";
 import { circumstance, compareCircumstances } from "./syntax.mjs";
 import { compareDocumentSeries, compareSignatureRecords, compareSigners, lookup, trackReferences, compareReferences, decisionActor, wrappedSignature } from "./people.mjs";
@@ -630,16 +630,28 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
   });
   if (glossary && comparePriceList(remaining,prices,changes))
     remaining = remaining.map(rows => rows.filter(x => x.id !== "KWOTA"));
-  if (!compareWorkTimes([before,after],remaining,changes) && !compareDeadlineLengths([before,after],remaining,changes,sources))
-    compareItems(remaining[0], remaining[1], changes, keys, stable);
-  const meanings = doc => records ? doc.meaning.filter(x => x.id !== "PODMIOT") : doc.meaning;
-  compareMeaning(meanings(first), meanings(second), changes, first.openings, second.openings, [before, after]);
+  const meanings = [first,second].map(doc => records ? doc.meaning.filter(x => x.id !== "PODMIOT") : doc.meaning);
+  let deadlineKeys;
+  if (!compareWorkTimes([before,after],remaining,changes)) {
+    deadlineKeys = compareDeadlines([before,after],remaining,changes,sources,meanings);
+    if (!deadlineKeys) compareItems(remaining[0], remaining[1], changes, keys, stable);
+  }
+  compareMeaning(...meanings, changes, first.openings, second.openings, [before, after], deadlineKeys);
   compareSigners(first,second,changes);
   if (!records) compareDocumentSeries(first,second,changes);
   compareListScopes(first, second, changes);
   const equivalents=compareCircumstances(first.circumstances,second.circumstances,changes);
   const {uncertain,hints:referenceHints,redundant}=compareReferences(first.references,second.references,changes);
   const stages = compareRelations(first.lines,second.lines,morph,changes,uncertain);
+  // Początek terminu zawiera już etap. Dopasowanie samego „otrzymania”
+  // po nazwie pisma może połączyć dwie różne grupy.
+  if (deadlineKeys?.size) {
+    const inside = (side,loc) => loc && side.some(x => deadlineKeys.has(x)
+      && x.location.line === loc.line && x.location.column <= loc.column
+      && x.location.column + [...x.location.frag].length >= loc.column + [...loc.frag].length);
+    for (const c of changes)
+      if (c.id === "ETAP" && inside(meanings[0],c.before) && inside(meanings[1],c.after)) redundant.add(c);
+  }
   // Przy dwóch kandydatach zmiana zaimka na imię wymaga oceny, a nie
   // równoczesnego alarmu o pewnej podmianie osoby.
   const possible = new Map();

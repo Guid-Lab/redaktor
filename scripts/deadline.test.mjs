@@ -269,3 +269,75 @@ for (const [a,b] of [
   const doc = (x,y,n,m) => [x,instruction(n),y,instruction(m)].join("\n");
   assert.ok(durations(doc(a,b,3,7),doc(b,a,7,3)).length);
 });
+
+for (const [a,b] of [["Czytelnia","Wypożyczalnia"],["Sala A","Sala B"],["Filia w Opolu","Filia w Łodzi"]])
+  test("ten sam adresat w dwóch miejscach, "+a,()=>{
+    const section = (name,n) => ["## "+name,"### Dla gości",instruction(n)].join("\r\n\r\n");
+    const doc = (x,y,n,m) => section(x,n)+"\r\n\r\n"+section(y,m);
+    const original = doc(a,b,3,7);
+    assert.deepEqual(durations(original,doc(b,a,7,3)),[]);
+    assert.deepEqual(durations(original,doc(b,a,3,7)).map(c=>[c.before.line,c.after.line]),[[5,11],[11,5]]);
+    assert.equal(durations(original,doc(b,a,7,4)).length,1);
+  });
+test("dwie grupy w każdym miejscu",()=>{
+  const section = (name,n,m) => ["# "+name,"## Rodzice",instruction(n),"## Uczniowie",instruction(m)].join("\n");
+  const pair = (a,b) => a+"\n"+b;
+  const x = section("Oddział Północ",2,4), y = section("Oddział Zachód",6,8);
+  assert.deepEqual(durations(pair(x,y),pair(y,x)),[]);
+  assert.deepEqual(durations(pair(x,y),pair(section("Oddział Zachód",2,8),section("Oddział Północ",6,4)))
+    .map(c=>[c.before.line,c.after.line]),[[3,8],[8,3]]);
+});
+for (const [a,b,group] of [
+  ["# Etap pierwszy","# Etap drugi","## Dla gości"],
+  ["# Reguła","# Wyjątki","## Rodzice"],
+  ["# Sala A","# Sala A","## Uczniowie"],
+  ["# Sala A","# Sala B","### Uczniowie"],
+  ["# Sala A","# Sala B","## Wyjątki"],
+  ["# Sala A","## Sala B","## Rodzice"],
+  ["Sala A","Sala B","## Dla dzieci"],
+]) test("niejednoznaczny dział "+a+" / "+b+" / "+group,()=>{
+  const x = [a,group,instruction(3)].join("\n"), y = [b,group,instruction(7)].join("\n");
+  assert.ok(durations(x+"\n"+y,y+"\n"+x).length);
+});
+
+for (const [left,right] of [
+  ["# Uczniowie","# Nauczyciele"],
+  ["# Sala A\n## Dla gości","# Sala B\n## Dla gości"],
+]) for (const [a,b] of [
+  ["otrzymania wezwania","otrzymania decyzji"],
+  ["otrzymania wpłaty","otrzymania potwierdzenia wpłaty"],
+  ["otrzymania kaucji","otrzymania zadatku"],
+  ["złożenia wniosku","doręczenia wniosku"],
+]) test("początek terminu w sekcji "+left+" od "+a,()=>{
+  const part = (h,n,start) => h+"\nOdeślij formularz w ciągu "+n+" dni od "+start+".";
+  const pair = (x,y) => x+"\n"+y;
+  for (const days of [3,8]) {
+    const x = part(left,3,a), y = part(right,days,b), orig = pair(x,y);
+    assert.deepEqual(signals(orig,pair(y,x)),[]);
+    const next = pair(part(right,days,a),part(left,3,b));
+    assert.deepEqual(durations(orig,next),[]);
+    assert.deepEqual(signals(orig,next).map(c=>[c.before.frag,c.after.frag]),[
+      ["od "+a,"od "+b],["od "+b,"od "+a],
+    ]);
+    const one = pair(y,part(left,7,b));
+    assert.equal(durations(orig,one).length,1);
+    assert.equal(signals(orig,one).length,1);
+  }
+});
+test("nie utożsamiaj zmiany miejsca ze zmianą zdarzenia",()=>{
+  const a = "# Rodzice\n"+instruction(4), b = "# Uczniowie\n"+instruction(7);
+  assert.ok(durations(a+"\n"+b,b.replace("Uczniowie","Nauczyciele")+"\n"+a).length);
+});
+
+test("nie łącz etapów z różnych filii na podstawie wspólnego dokumentu",()=>{
+  const section = (name,n,event) => "# "+name+"\n## Dla dzieci\nWyślij kopię w ciągu "+n+" dni od "+event+".";
+  const make = (a,b,c) => [section("Galeria",4,a),section("Czytelnia",4,b),section("Biblioteka",7,c)].join("\n");
+  const x = "otrzymania pisma", y = "otrzymania faktury", z = "doręczenia pisma";
+  const changes = audit(make(x,y,z),make(y,z,x)).changes;
+  assert.deepEqual(changes.map(c=>[c.id,c.before.line,c.after.line]),[3,6,9].map(n=>["POCZATEK-TERMINU",n,n]));
+});
+test("etap bez przypisanej podstawy terminu wciąż wymaga porównania",()=>{
+  const a = "# Rodzice\nZadzwoń po otrzymaniu pisma.\n# Uczniowie\n"+instruction(4);
+  const c = audit(a,a.replace("otrzymaniu","doręczeniu")).changes;
+  assert.ok(c.some(x=>x.id==="ETAP"));
+});

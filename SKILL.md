@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.4"
+  version: "1.17.5"
   language: pl
 ---
 
@@ -162,6 +162,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    czynność z właściwą wpłatą i jej odbiorcą. Po przestawieniu zdań sprawdź,
    czy liczba dni nadal dotyczy tej samej czynności. Gdy grupy mają różne
    terminy, przeczytaj każde polecenie razem z nagłówkiem wskazującym adresata.
+   Jeśli podtytuł się powtarza, ustal też, w którym dziale obowiązuje termin.
+   Nawet gdy liczba dni się zgadza, porównaj zdarzenia, od których biegną terminy.
    Przy wtrąceniu „na prośbę” sprawdź osobno, kto poprosił, a kto wykonał czynność.
    Po złamaniu wiersza przeczytaj razem warunek i skutek. Sprawdź, co musi
    się wydarzyć, kto ma wtedy działać i czy warunek obejmuje wszystkie czynności.
