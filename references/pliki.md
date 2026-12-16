@@ -94,8 +94,9 @@ oznacza brak oznaczenia w tekście. Treść sprawdź w `word/comments.xml#`.
 Niejasne znaczniki wymagają edytora. Odczyt nie obejmuje historii dyskusji.
 
 Pozycje odsyłaczy oraz zakresy łączy i komentarzy są porównywane przy identycznym
-tekście głównym. W dokumentach bez tabel skrypt liczy znaki od początku
-odczytanego tekstu. W takim zapisie dwa złamania wiersza mogą wyglądać
+tekście głównym. Skrypt liczy znaki od początku odczytanego tekstu.
+Uwzględnia też znaki użyte do zapisania tabeli, w tym separatory komórek
+oraz wiersz oddzielający nagłówek od danych. W takim zapisie dwa złamania wiersza mogą wyglądać
 tak samo jak granica akapitów. Sprawdź układ dokumentu w edytorze.
 
 Jeżeli tekst się zmienił, skrypt porównuje pozycje w jednym niezmienionym

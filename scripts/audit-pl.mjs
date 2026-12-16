@@ -14,7 +14,7 @@ import { possibleRecipientChange, conditionalTransfer, wrappedTransfer, readEven
 import { compareListScopes, readLogic, wrappedCondition, readMeaning, compareMeaning, possibleParaphrase } from "./meaning.mjs";
 import { register, introduced } from "./register.mjs";
 import { circumstance, compareCircumstances } from "./syntax.mjs";
-import { lookup, trackReferences, compareReferences, decisionActor } from "./people.mjs";
+import { lookup, trackReferences, compareReferences, decisionActor, wrappedSignature } from "./people.mjs";
 import { visible } from "./unicode.mjs";
 
 const months = "stycznia lutego marca kwietnia maja czerwca lipca sierpnia września października listopada grudnia".split(" ");
@@ -284,7 +284,8 @@ function extract(text, morph) {
       } else items.push(item);
       tokens.push({ item, at, size: raw.length, extra: hint });
     }
-    if (!pending && i !== conditionEnd && next && next === plain[i+1] && conditionalTransfer(normalized,next)) {
+    if (!pending && i !== conditionEnd && next && next === plain[i+1] &&
+        (conditionalTransfer(normalized,next) || wrappedSignature(normalized,next))) {
       pending = { normalized, line, tokens };
       continue;
     }

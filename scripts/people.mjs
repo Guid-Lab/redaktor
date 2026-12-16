@@ -289,6 +289,53 @@ function decisionResult(raw, list, location) {
     value:[who,other].join("/"), location });
 }
 
+// W „po uzyskaniu zgody prezesa” nie ma informacji o tym, kto podpisał dokument.
+const approval = "po (?:uzyskaniu|otrzymaniu) (?:zgody|pozwolenia|zezwolenia)" +
+  "(?: (?:rady|komisji|zarządu|prezesa|dyrektora|dyrektorki|kierownika)(?: spółki| szkoły)?)?";
+const aroundSignature = new RegExp(`^${approval} | ${approval}$`, "iu");
+
+function signatureClause(text) {
+  if (!/(?:podpis|zatwierdz)/iu.test(text) || text.includes("?")) return {};
+  const words = text.replace(/ +/gu, " ").replace(/[.!;]+$/u, "");
+  const shared = words.match(
+    /^(\p{L}+(?: spółki| szkoły)?) (?:uzyskał[ao]?|otrzymał[ao]?) (?:zgodę|pozwolenie|zezwolenie) (?:i|oraz) ((?:podpisał[ao]?|zatwierdził[ao]?) \p{L}+)$/iu,
+  );
+  if (shared) return { signature: shared[1] + " " + shared[2], withApproval: true };
+  const phrase = words.match(aroundSignature)?.[0];
+  const grantor = phrase?.trim().toLowerCase().split(" ").slice(3).join(" ");
+  return { signature: phrase ? words.replace(phrase, "") : words, grantor, withApproval: !!phrase };
+}
+
+function signatureInfo(text) {
+  const { signature = "", grantor, withApproval } = signatureClause(text);
+  const fronted = signature.match(
+    /^(zgodę|aneks|wniosek|projekt|umowę|protokół|decyzję|plan|raport|porozumienie) +(zatwierdz(?:ono|ił[ao]?)|podpis(?:ano|ał[ao]?))(?: +(\p{L}+(?: spółki| szkoły)?))?$/iu,
+  );
+  const past = fronted ?? signature.match(
+    /^(?:(\p{L}+(?: spółki| szkoły)?) +)?(zatwierdz(?:ono|ił[ao]?)|podpis(?:ano|ał[ao]?)) +([\p{L} ]+)$/iu,
+  );
+  if (past) {
+    const [, first, verb, last] = past;
+    const [actor, object] = fronted ? [last, first] : [first, last];
+    const stem = verb.toLowerCase().startsWith("podpis") ? "podpis" : "zatwierdz";
+    const unnamed = /no$/iu.test(verb);
+    const [title, unit] = actor?.split(" ") ?? [];
+    const role = title && participants(title, true)[0];
+    if ((!actor && unnamed) || (!unnamed && role?.who.role && role.cases.includes(0))) {
+      const context = (stem + " " + object).toLowerCase();
+      const value = unnamed ? null : [role.who.name, unit?.toLowerCase()].filter(Boolean).join(" ");
+      return { context, value, grantor, object, withApproval };
+    }
+  }
+}
+
+export function wrappedSignature(head, tail) {
+  if (head.length + tail.length > 150 || !/^\p{Lu}[\p{Ll} ]*$/u.test(head) ||
+      !/^ *\p{Ll}[\p{Ll} ]*[.!]$/u.test(tail)) return false;
+  const info = signatureInfo(head + " " + tail);
+  return !!info?.withApproval && !info.object.includes(" ");
+}
+
 const decisions =
   /(?<!\p{L})(zatwierdza|zatwierdził[ao]?|zatwierdzi|otwiera|sporządza|zgłasza|wzywa|nadaje|podpisuje|podpisał[ao]?|podpisze|sprawdza|weryfikuje|rejestruje|rozpatruje|przyjmuje|odnotowuje|opłaca|akceptuje|wykonuje|prowadzi|nadzoruje|pokrywa|ponosi)(?!\p{L})/giu;
 export function decisionActor(text, list, location) {
@@ -302,23 +349,12 @@ export function decisionActor(text, list, location) {
   }
   if (/uzyska/iu.test(text)) permissionActor(text,list,location);
   const statement = (gap ? main : text).replace(/[.!?;]+$/u, "");
-  const fronted = statement.match(
-    /^(zgodę|aneks|wniosek|projekt|umowę|protokół|decyzję|plan|raport|porozumienie) +(zatwierdz(?:ono|ił[ao]?)|podpis(?:ano|ał[ao]?))(?: +(\p{L}+))?$/iu,
-  );
-  const past = fronted ?? statement.match(
-    /^(?:(\p{L}+) +)?(zatwierdz(?:ono|ił[ao]?)|podpis(?:ano|ał[ao]?)) +([\p{L} ]+)$/iu,
-  );
-  if (past) {
-    const [, first, verb, last] = past;
-    const [actor, object] = fronted ? [last, first] : [first, last];
-    const stem = verb.toLowerCase().startsWith("podpis") ? "podpis" : "zatwierdz";
-    const unnamed = /no$/iu.test(verb);
-    const role = actor && participants(actor, true)[0];
-    if ((!actor && unnamed) || (!unnamed && role?.who.role && role.cases.includes(0))) {
-      list.push({ id: "PODMIOT", context: (stem + " " + object).toLowerCase(),
-        value: unnamed ? null : role.who.name, location });
-      return;
-    }
+  const signature = signatureInfo(gap ? main : text);
+  if (signature) {
+    const { context, value, grantor } = signature;
+    list.push({ id: "PODMIOT", context, value, location });
+    if (grantor) list.push({ id: "KONTEKST-ZDARZENIA", context: context + "/" + (value ?? ""), value: grantor, location });
+    return;
   }
   for (const clause of statement.split(/, */u)) {
     const transfer = clause.match(

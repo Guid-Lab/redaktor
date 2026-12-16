@@ -217,7 +217,10 @@ Porównuje też czas wyrażony przymiotnikiem z liczbą, np. „dwugodzinna prze
 Wynik przeliczenia trafia do możliwych parafraz. Dni robocze pozostają osobno.
 Przy sygnale `POCZATEK-TERMINU` porównaj zdarzenie i dokument. Skrypt rozróżnia
 np. „od doręczenia pisma” i „od doręczenia wezwania”. Obsługuje wybrane nazwy
-i jedno zwykłe złamanie wiersza w takim wyrażeniu.
+i jedno zwykłe złamanie wiersza w takim wyrażeniu. Sprawdza także, czego
+dotyczy kopia, odpis, oryginał, aneks lub potwierdzenie. W zdaniu „Masz 5 dni
+od otrzymania potwierdzenia wpływu wniosku” liczy się otrzymanie potwierdzenia.
+Gdy w drugiej wersji zostaje tylko „tego wniosku”, sprawdź jego odniesienie ręcznie.
 Audyt rozpoznaje też wybrane zwroty, daty i wartości rozdzielone między dwa
 wiersze prozy, np. „ma obowiązek”, „co najmniej”, „5 maja” i „20 zł netto”.
 W JSON pole `endLine` wskazuje drugi wiersz dopasowania. Typowe wypunktowania,
@@ -320,6 +323,11 @@ i maksymalnie dwóch odbiorców połączonych „i” lub „oraz”.
 W zdaniu „Wydano wnioskodawcy decyzję” zna adresata, a pole `from` pozostawia
 puste. Dopisanie wykonawcy może dać sygnał `NADAWCA`. Przy podpisaniu lub
 zatwierdzeniu dokumentu sprawdź też `PODMIOT` i przeczytaj wtrącenia.
+Przykładowo „Po uzyskaniu zgody prezesa podpisano umowę” pozostawia
+podpisującego bez nazwy. Audyt ostrzega, gdy redakcja przypisuje podpis
+prezesowi. Rozpoznaje też krótkie zdania tego typu po jednym zwykłym
+złamaniu wiersza, jeśli przedmiot to jedno słowo. Przy tym samym podpisującym i dokumencie zmiana „zgody prezesa”
+na „zgody rady” może dać sygnał `KONTEKST-ZDARZENIA`.
 Sygnał `UZYSKANIE` pomaga zauważyć dopisanego wykonawcę po podziale zdania.
 Z „po uzyskaniu zgody” nie wynika jeszcze, że uzyskała ją wnioskodawczyni.
 Audyt rozpoznaje również wybrane zdania z odwróconym szykiem, np.
@@ -413,6 +421,8 @@ Opcja `--parts` porównuje także tekst w dodatkowych częściach, cele hiperł�
 oraz kolejność odsyłaczy przypisów dolnych i końcowych. Przy identycznym
 tekście głównym sprawdza również położenie tych odsyłaczy, zakresy
 hiperłączy prowadzących w to samo miejsce i fragmenty objęte komentarzami.
+Przy identycznym odczycie tekstu zmiana dwóch złamań wiersza na granicę
+akapitów nie przesuwa tych oznaczeń, także gdy w dokumencie jest tabela.
 Po zmianie innego fragmentu skrypt nadal porównuje pozycje w jednym
 niezmienionym akapicie. Jeżeli zmienił się jego numer lub liczba akapitów,
 treść tego akapitu musi wystąpić dokładnie raz w każdej wersji.

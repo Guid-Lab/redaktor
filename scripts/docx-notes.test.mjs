@@ -293,3 +293,35 @@ for(const [word,other] of [["jeśli","jeżeli"],["pod warunkiem, że","pod warun
     assert.equal(r.sources.after.lines[2].paragraph,2);
   });
 }
+
+const twoRows = content => {
+  const row = value => "<w:tr><w:tc>" + para(heading) + "</w:tc><w:tc>" + para(value) + "</w:tc></w:tr>";
+  return "<w:tbl>" + row(red) + row(content) + "</w:tbl>";
+};
+for (const [label,kind,wrap] of [
+  ["łącze","",s=>link(s)], ["komentarz","comment",s=>mark(1,s)],
+  ["dolny","footnote",s=>noteAt("footnote",s)], ["końcowy","endnote",s=>noteAt("endnote",s)],
+]) {
+  const marked = wrap(blue);
+  const a = para(heading) + para(marked + breaks + blue);
+  const b = para(heading + breaks + marked + breaks + blue);
+  const c = para(heading + breaks + blue) + para(marked);
+  for (const [place,render] of [
+    ["przed",s=>twoRows(blue)+s], ["po",s=>s+twoRows(blue)],
+  ]) {
+    test("tabela " + place + " zmianą podziału, " + label,{skip},ctx=>{
+      assert.deepEqual(check(ctx,kind,[render(a),render(b)],["--parts"],3).parts,[]);
+      const r = check(ctx,kind,[render(a),render(c)],["--parts"],2);
+      assert.equal(r.parts.length,1);
+      assert.notEqual(r.parts[0].before,r.parts[0].after);
+    });
+  }
+  test("pozycja w komórce po zmianie liczby akapitów, " + label,{skip},ctx=>{
+    const x = para(heading) + para(red) + twoRows(marked + or + blue);
+    const y = para(heading + breaks + red);
+    assert.deepEqual(check(ctx,kind,[x,y+twoRows(marked+or+blue)],["--parts"],3).parts,[]);
+    const r = check(ctx,kind,[x,y+twoRows(blue+or+marked)],["--parts"],2);
+    assert.equal(r.parts.length,1);
+    assert.notEqual(r.parts[0].before,r.parts[0].after);
+  });
+}

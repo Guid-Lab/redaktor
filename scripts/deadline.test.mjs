@@ -87,3 +87,48 @@ for (const s of [
 ]) test("jawny termin lub data " + s, () => {
   assert.equal(signals(s, s.replace("pisma","decyzji")).length, 1);
 });
+
+for (const [a, b] of [
+  ["od otrzymania kopii umowy", "od otrzymania kopii decyzji"],
+  ["od doręczenia odpisu postanowienia", "od doręczenia oryginału postanowienia"],
+  ["od przekazania kopii raportu", "od przekazania raportu"],
+  ["od podpisania aneksu do umowy", "od podpisania aneksu do protokołu"],
+  ["od podpisania protokołu odbioru przesyłki", "od podpisania protokołu odbioru zamówienia"],
+  ["od otrzymania potwierdzenia wpływu wniosku", "od otrzymania potwierdzenia złożenia wniosku"],
+  ["od otrzymania potwierdzenia odbioru pisma", "od otrzymania potwierdzenia odbioru wezwania"],
+  ["od złożenia wniosku o wydanie zaświadczenia", "od złożenia wniosku o wydanie pozwolenia"],
+  ["od doręczenia kopii wniosku o wydanie decyzji", "od doręczenia kopii wniosku o wydanie pozwolenia"],
+]) test("pełna podstawa terminu " + a, () => {
+  for (const [x, y] of [[a, b], [b, a]]) {
+    const marks = signals(sentence(x), sentence(y));
+    assert.deepEqual(marks.map(m => [m.before?.frag, m.after?.frag]), [[x, y]]);
+    assert.deepEqual(signals(sentence(x), sentence(x.replace("od ", "od daty "))), []);
+  }
+  for (const split of a.matchAll(/ /gu)) {
+    const wrapped = a.slice(0, split.index) + "\n " + a.slice(split.index + 1);
+    assert.deepEqual(signals(sentence(a), sentence(wrapped)), []);
+    const [mark] = signals(sentence(b), sentence(wrapped));
+    assert.equal(mark.after.frag, wrapped);
+    assert.equal(mark.after.endLine, 2);
+  }
+});
+
+for (const [a, b] of [
+  ["od otrzymania kopii pisma", "od otrzymania kopii tego pisma"],
+  ["od otrzymania kopii pisma", "od otrzymania jego kopii"],
+  ["od złożenia wniosku o wydanie decyzji", "od złożenia tego wniosku"],
+  ["od podpisania protokołu odbioru przesyłki", "od podpisania protokołu"],
+  ["od otrzymania potwierdzenia odbioru pisma", "od otrzymania potwierdzenia  odbioru pisma"],
+  ["od podpisania aneksu do umowy", "od podpisania aneksu do tej umowy"],
+  ["od doręczenia kopii pisma", "od doręczenia kopii pisma_spornego"],
+]) test("bez pewnej podmiany " + b, () => {
+  assert.deepEqual(signals(sentence(a), sentence(b)), []);
+  assert.deepEqual(signals(sentence(b), sentence(a)), []);
+});
+
+test("przeniesienie albo zamiana kopii w dwóch zdaniach", () => {
+  const x = "Odpisz w ciągu 5 dni od otrzymania kopii pisma.";
+  const y = "Zadzwoń w ciągu 5 dni od otrzymania kopii umowy.";
+  assert.deepEqual(signals(x + " " + y, y + " " + x), []);
+  assert.equal(signals(x + " " + y, x.replace("pisma", "umowy") + " " + y.replace("umowy", "pisma")).length, 2);
+});

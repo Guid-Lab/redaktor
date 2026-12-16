@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.10.14"
+  version: "1.10.15"
   language: pl
 ---
 
@@ -124,7 +124,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    Nie dopisuj wykonawcy ani odbiorcy. Zachowaj pełne nazwy i różnice między rolami.
    Po podziale zdania zachowaj wspólne warunki, początek biegu terminów i stopień
    powinności. Porównaj też dokumenty, których dotyczy zdarzenie wyznaczające
-   początek terminu. Nie wyodrębniaj osobnego działania z opisu skutku. Gdy przepis
+   początek terminu. Odróżnij złożenie wniosku od otrzymania potwierdzenia jego złożenia.
+   Nie wyodrębniaj osobnego działania z opisu skutku. Gdy przepis
    jest złożony, uprość układ wyliczenia i zostaw precyzyjne sformułowania.
    Najpierw uprość budowę zdania. Zachowaj termin fachowy, jeśli jego objaśnienie
    obejmuje tylko część przypadków. Testuj parafrazę w obie strony. Czy istnieje
@@ -154,7 +155,7 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    Przy śledzeniu zmian użyj `--revisions`. Dodatki w dwóch plikach sprawdź przez `--parts`.
    Porównaj cel łącza i słowa, które można kliknąć. Sprawdź też, czy komentarze
    i przypisy nadal odnoszą się do właściwych fragmentów. Po dodaniu akapitu
-   odszukaj zaznaczone słowa. Sama zmiana numeru akapitu nie przesądza o błędzie.
+   odszukaj zaznaczone słowa także w komórkach tabel. Sama zmiana numeru akapitu nie przesądza o błędzie.
    W tabelach porównaj etykiety, jednostki i wartości, również po sortowaniu.
    Jeśli skonfigurowano Morfeusza, użyj `--morfeusz` przy trudnej odmianie, zaimkach lub zmianie ról.
    Przy zaimku podaj naturalny odczyt, jeśli wynika z kontekstu, i zaznacz inne realne możliwości.

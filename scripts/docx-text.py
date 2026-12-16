@@ -134,7 +134,7 @@ COMMENT_MARKS = {W+"commentRangeStart": "start", W+"commentRangeEnd": "end",
                  W+"commentReference": "reference"}
 
 
-def references(body, parts, warnings):
+def references(body, parts, warnings, positions):
     counts = {"footnote": 0, "endnote": 0}
     refs = {}
     ranges = []
@@ -191,16 +191,13 @@ def references(body, parts, warnings):
     occurrences = dict.fromkeys(hashes.values(), 0)
     starts = {}
     if occurrences:
-        plain = body.find(W+"tbl") is None
-        cursor = 0
         for n, p in enumerate(body.iter(W+"p"), 1):
             value = paragraph(p)
             digest = hashes.get(n) or hashlib.sha256(value.encode()).hexdigest()
             if digest in occurrences:
                 occurrences[digest] += 1
-            if plain and n in hashes:
-                starts[n] = cursor
-            cursor += len(value) + 2  # render oddziela akapity pustym wierszem
+            if n in hashes and p in positions:
+                starts[n] = positions[p]
     unique = {n: True for n, digest in hashes.items() if occurrences[digest] == 1}
     return dict(noteReferences=refs, linkRanges=ranges, commentRanges=comments,
                 paragraphHashes=hashes, paragraphCount=number, uniqueParagraphs=unique,
@@ -232,15 +229,16 @@ def extract(path, mode):
             return dict(views=views, edits=edits)
         if tags & CHANGES:
             raise ValueError("Dokument zawiera śledzone zmiany. Użyj audytu --revisions dla prostych zmian tekstu.")
-        result = render(body, names, tags, mode)
+        positions = {} if mode == "--parts" else None
+        result = render(body, names, tags, mode, positions)
         if mode == "--parts":
             result["parts"] = extras(archive, names, body, budget)
-            result.update(references(body, result["parts"], result["source"]["warnings"]))
+            result.update(references(body, result["parts"], result["source"]["warnings"], positions))
             result["source"]["partCount"] = len(result["parts"])
         return result
 
 
-def render(body, names, tags, mode):
+def render(body, names, tags, mode, positions=None):
     warnings = []
     if mode == "--parts":
         warnings.append("Dodatki według nazw i identyfikatorów XML. Sprawdź ręcznie przypisanie do stron, miejsc i sekcji.")
@@ -260,7 +258,12 @@ def render(body, names, tags, mode):
     lines, places = [], []
     tables = paragraphs = 0
 
+    # Początek kolejnego wiersza w tym samym tekście, który trafi do audytu.
+    cursor = 0
+
     def add(text, **place):
+        nonlocal cursor
+        cursor += len(text) + 1
         for line in text.split("\n"):
             lines.append(line)
             places.append(place)
@@ -272,6 +275,8 @@ def render(body, names, tags, mode):
             add("")
         if element.tag == W+"p":
             paragraphs += 1
+            if positions is not None:
+                positions[element] = cursor
             add(paragraph(element), paragraph=paragraphs)
         elif element.tag == W+"tbl":
             tables += 1
@@ -281,6 +286,7 @@ def render(body, names, tags, mode):
             rows = element.findall(W+"tr")
             for row, tr in enumerate(rows, 1):
                 cells = []
+                column = 2  # początkowe "| "
                 for tc in tr.findall(W+"tc"):
                     ps = tc.findall(W+"p")
                     if len(ps)!=1 or tc.find(W+"tbl") is not None:
@@ -288,6 +294,9 @@ def render(body, names, tags, mode):
                     value = paragraph(ps[0])
                     if any(c in value for c in "|\n"):
                         raise ValueError("Nie można jednoznacznie odczytać granic komórek.")
+                    if positions is not None:
+                        positions[ps[0]] = cursor + column
+                        column += len(value) + 3  # separator " | "
                     cells.append(value)
                 if width and width != len(cells) or not cells:
                     raise ValueError("Nieregularna tabela.")

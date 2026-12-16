@@ -190,3 +190,81 @@ for(const lead of ["na prośbę","na wezwanie","na polecenie","na zlecenie","na 
     assert.deepEqual(ids(a,a),[]);
   });
 }
+
+const subjectChanges = (a,b) => audit(a,b).changes.filter(c => c.id === "PODMIOT");
+for (const phrase of [
+  "po uzyskaniu zgody prezesa spółki", "po uzyskaniu zgody rady",
+  "po otrzymaniu pozwolenia", "po uzyskaniu zezwolenia",
+  "po otrzymaniu zgody dyrektora", "po uzyskaniu zgody komisji",
+]) test("zgoda nie wskazuje podpisującego " + phrase, () => {
+  const start = "P" + phrase.slice(1);
+  const a = start + " podpisano umowę.";
+  const b = "Umowę podpisano " + phrase + ".";
+  const c = start + " dyrektor podpisał umowę.";
+  const d = "Umowę podpisał dyrektor " + phrase + ".";
+  assert.deepEqual(subjectChanges(a,b), []);
+  assert.deepEqual(subjectChanges(c,d), []);
+  for (const [x,y] of [[a,c], [d,b], [b,c], [a,d], [c,a], [a,"Dyrektor podpisał umowę."]]) {
+    assert.deepEqual(subjectChanges(x,y).map(m => [m.before.frag,m.after.frag]), [[x,y]]);
+  }
+});
+
+for (const [a,b] of [
+  ["Po uzyskaniu zgody prezesa spółki podpisano umowę.", "Prezes spółki uzyskał zgodę i podpisał umowę."],
+  ["Zatwierdzono projekt po otrzymaniu zgody rady.", "Rada otrzymała zgodę i zatwierdziła projekt."],
+  ["Po uzyskaniu zezwolenia podpisano aneks.", "Dyrektorka uzyskała zezwolenie i podpisała aneks."],
+]) test("wspólny podmiot po scaleniu " + b, () => {
+  assert.equal(subjectChanges(a,b).length,1);
+  assert.equal(subjectChanges(b,a).length,1);
+});
+
+for (const b of [
+  "Po uzyskaniu zgody prezesa spółki podpisano aneks.",
+  "Po uzyskaniu zgody prezesa spółki prezes podpisał aneks.",
+  "Po uzyskaniu zgody prezesa spółki nie podpisano umowy.",
+  "Po uzyskaniu zgody przez prezesa podpisano umowę.",
+  "Prezes spółki uzyskał zgodę i podpisał aneks.",
+  "Prezes spółki uzyskał zgodę i dyrektor podpisał umowę.",
+  "On uzyskał zgodę i podpisał umowę.",
+  "„Dyrektorka podpisała umowę”.", "Dyrektorka podpisała umowę?",
+  "Gdy prezes uzyskał zgodę, podpisał umowę.",
+]) test("bez przypisania podpisu " + b, () => {
+  assert.deepEqual(subjectChanges("Po uzyskaniu zgody prezesa spółki podpisano umowę.",b), []);
+});
+
+for (const [a,b,id] of [
+  ["Po uzyskaniu zgody prezesa spółki podpisano umowę.", "Umowę podpisano po uzyskaniu zgody rady.", "KONTEKST-ZDARZENIA"],
+  ["Po uzyskaniu zgody komisji dyrektor podpisał umowę.", "Dyrektor podpisał umowę po otrzymaniu zgody zarządu.", "KONTEKST-ZDARZENIA"],
+  ["Po uzyskaniu zgody podpisano umowę.", "Dyrektor szkoły podpisał umowę.", "PODMIOT"],
+  ["Podpisano umowę.", "Umowę podpisał prezes spółki.", "PODMIOT"],
+  ["Dyrektor szkoły uzyskał zgodę i podpisał umowę.", "Dyrektor spółki uzyskał zgodę i podpisał umowę.", "PODMIOT"],
+]) test("funkcja i instytucja " + b, () => {
+  assert.deepEqual(ids(a,b),[id]);
+  assert.deepEqual(ids(b,a),[id]);
+});
+for (const [a,b] of [
+  ["Po uzyskaniu zgody prezesa podpisano umowę.", "Umowę podpisano po otrzymaniu zgody prezesa."],
+  ["Po uzyskaniu zgody rady podpisano aneks.", "Po uzyskaniu zgody komisji podpisano umowę."],
+  ["Dyrektor szkoły podpisał umowę.", "Umowę podpisał dyrektor szkoły."],
+  ["Po uzyskaniu zgody komisji podpisano umowę.", "Podpisano umowę po uzyskaniu zgody."],
+]) test("bez podmiany funkcji " + b, () => assert.deepEqual(ids(a,b),[]));
+
+for (const [a,b,id] of [
+  ["Po uzyskaniu zgody prezesa podpisano umowę.", "Po uzyskaniu zgody prezesa dyrektor podpisał umowę.", "PODMIOT"],
+  ["Po uzyskaniu zgody komisji podpisano umowę.", "Umowę podpisano po uzyskaniu zgody rady.", "KONTEKST-ZDARZENIA"],
+  ["Projekt zatwierdzono po otrzymaniu pozwolenia.", "Dyrektorka uzyskała pozwolenie i zatwierdziła projekt.", "PODMIOT"],
+]) for (const [x,y] of [[a,b],[b,a]]) test("zgoda po podziale " + x, () => {
+  for (const m of x.matchAll(/ /gu)) {
+    const split = x.slice(0,m.index) + "\n  " + x.slice(m.index+1);
+    assert.deepEqual(ids(split,x),[]);
+    assert.deepEqual(ids(x,split),[]);
+    const changes = audit(y,split.replace("\n","\r\n")).changes;
+    assert.deepEqual(changes.map(c => c.id),[id]);
+    assert.deepEqual(changes[0].after,{line:1,column:1,endLine:2,frag:split});
+  }
+});
+for (const sep of ["\n\n","  \n","\\\n","\n- ","\n# ","\n> ","\n| ","\n\t","\n1. ","\n`"])
+  test("granica przy zgodzie " + JSON.stringify(sep), () => {
+    const x = "Po uzyskaniu zgody prezesa podpisano" + sep + "umowę.";
+    assert.deepEqual(subjectChanges(x,"Dyrektor podpisał umowę."),[]);
+  });

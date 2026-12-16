@@ -24,9 +24,26 @@ const events = "wystawienia|doręczenia|dostarczenia|otrzymania|wysłania|nadani
 const additional = "wydania|zatwierdzenia|odebrania|opłacenia|rozwiązania|uprawomocnienia +się";
 const documents = "decyzji|wezwania|pisma|umowy|wniosku|faktury|protokołu|przesyłki|zawiadomienia|postanowienia|odwołania|zamówienia|zgłoszenia|zaświadczenia|pozwolenia|raportu|skargi";
 const boundary = String.raw`(?![\p{L}\p{M}\p{N}_])`;
+const namedDocument = `(?:(?:tej|tego) +)?(?:${documents})`;
+const subject = [
+  `potwierdzenia +(?:wpływu|złożenia|odbioru|nadania|wysłania|doręczenia) +${namedDocument}`,
+  `protokołu +odbioru +${namedDocument}`,
+  `aneksu +do +${namedDocument}`,
+  `wniosku +o +wydanie +${namedDocument}`,
+  documents,
+].join("|");
+const deadlineDocument = `(?:(?:kopii|odpisu|oryginału) +(?:(?:tej|tego) +)?)?(?:${subject})`;
+const documentKey = s => clean(s).replace(/ (?:tej|tego) /gu, " ");
+
+// „Tego wniosku” może odsyłać do wcześniej opisanego wniosku o wydanie decyzji.
+function differentDocuments(a, b) {
+  if (!a || !b || a === b) return false;
+  return !a.startsWith(b + " ") && !b.startsWith(a + " ");
+}
+
 const trigger = new RegExp(
   `(?<!\\S)od +(?:(dnia|momentu|daty|chwili) +)?(?:jej +|jego +|ich +)?` +
-  `(?:(${events})|(${additional}))${boundary}(?: +(?:(?:tej|tego) +)?(${documents})${boundary})?`, "giu");
+  `(?:(${events})|(${additional}))${boundary}(?: +(?:(?:tej|tego) +)?(${deadlineDocument})${boundary})?`, "giu");
 const dependency = /(?:^| )(?:zależy|zależą|zaczęli(?:śmy)?|zaczęły(?:śmy)?|zacznij(?:my)?|zaczynamy)(?: +to)? +$/iu;
 
 function deadlines(raw, location, list, original, next) {
@@ -50,7 +67,7 @@ function deadlines(raw, location, list, original, next) {
       place.endLine = location.line + 1;
       place.frag += "\n" + next.slice(0, end - raw.length - 1);
     }
-    list.push({ id: "POCZATEK-TERMINU", value: clean(event ?? extra), document: document?.toLowerCase(),
+    list.push({ id: "POCZATEK-TERMINU", value: clean(event ?? extra), document: document && documentKey(document),
       context: clean(prefix + "#" + rest), location: place });
   }
 }
@@ -176,7 +193,7 @@ export function compareMeaning(before, after, changes, startsBefore, startsAfter
           y = other[i];
         left.delete(x);
         right.delete(y);
-        const changedDocument = x.document && y.document && x.document !== y.document;
+        const changedDocument = differentDocuments(x.document, y.document);
         if (x.value === y.value && !changedDocument) continue;
         const id = x.id;
         if (id === "WYJATEK" && (movedDay(x, y) || movedDay(y, x))) continue;

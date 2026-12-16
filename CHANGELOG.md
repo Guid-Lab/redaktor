@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.10.15] - 2026-12-16
+
+### Fixed
+- Przy porównaniu początku terminu audyt sprawdza też wybrane złożone nazwy dokumentów, w tym kopie wniosków, aneksy i potwierdzenia odbioru. Pokazuje całą rozpoznaną frazę.
+- W krótkich zdaniach o podpisie lub zatwierdzeniu dokumentu audyt odróżnia wykonawcę od osoby udzielającej zgody. Wskazuje też dopisanie wspólnego podmiotu po połączeniu czynności. Rozpoznaje wybrane zdania z jednym miękkim złamaniem wiersza, także w DOCX.
+- W DOCX z tabelą audyt `--parts` odróżnia przeniesienie przypisu, komentarza lub łącza od zmiany podziału akapitów przy identycznym odczycie tekstu.
+
 ## [1.10.14] - 2026-12-16
 
 ### Fixed
