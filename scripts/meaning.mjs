@@ -1,4 +1,5 @@
 import { sentencesOf } from "./prose.mjs";
+import { offerName } from "./glossary.mjs";
 import { duration } from "./duration.mjs";
 // Poszlaki dla krótkich zdań. Paruj po kontekście, bez zgadywania kolejności
 // powtarzających się etykiet. Treść cytatów i kodu jest już zamaskowana.
@@ -786,7 +787,7 @@ function listScopes({ lines, rows }) {
     const header = lines[i];
     if (header.length > 300 || !header.trimEnd().endsWith(":") || /[|\t\uFFFC]/u.test(header)) continue;
     const items = [];
-    let indent, scope, previous;
+    let indent, scope, previous, last;
     let title = plain(header);
     const lead = title.match(introductory);
     const end = title.match(restriction);
@@ -832,6 +833,7 @@ function listScopes({ lines, rows }) {
         scope = { clause: [tail[1],tail[2]], target: value, row: start, last: j };
       }
       items.push(value);
+      last = j;
     }
     if (!valid || !scope || items.length < 2 || new Set(items).size !== items.length) continue;
     const [marker, content] = scope.clause;
@@ -843,23 +845,67 @@ function listScopes({ lines, rows }) {
       location.endLine = scope.last + 1;
       location.frag = rows.slice(scope.row, scope.last + 1).join("\n").trim();
     }
-    const entry = { target: scope.target, location, family };
-    exact.set(key, exact.has(key) ? null : entry);
+    const entry = { target: scope.target, location, family, start:i, last };
+    if (!exact.has(key)) exact.set(key, []);
+    exact.get(key).push(entry);
     related.set(family, related.has(family) ? null : entry);
   }
   return { exact, related };
 }
 
-export function compareListScopes(left, right, changes) {
+// Przy powtórzeniu wymagaj całych, płaskich zestawień tych samych ofert.
+function offerLists({rows}, entries, places) {
+  if (entries.length > 12) return;
+  const offers = new Map(), names = new Set();
+  let next = 0, level;
+  for (const entry of entries) {
+    while (next < entry.start && !rows[next].trim()) next++;
+    const title = rows[next].trimEnd();
+    const match = places ? null : title.match(/^(#{1,6}) (.+)$/u);
+    const depth = places?.[next]?.headingLevel ?? match?.[1].length;
+    const name = (match ? match[2] : title).normalize("NFC").replace(/ +/g, " ");
+    if (!depth || (level && level !== depth) || !offerName.test(name) || names.has(clean(name))) return;
+    if (next + 1 !== entry.start && !(next + 2 === entry.start && !rows[next+1].trim())) return;
+    if (places) {
+      for (let i = entry.start; i <= entry.last; i++) if (places[i]?.headingLevel) return;
+    }
+    level = depth;
+    names.add(clean(name));
+    offers.set(name, entry);
+    next = entry.last+1;
+  }
+  if (rows.slice(next).some(row=>row.trim())) return;
+  return {level, offers};
+}
+
+export function compareListScopes(left, right, changes, sources = []) {
   const a = listScopes(left);
   if (!a.exact.size) return;
   const b = listScopes(right);
-  for (const [key,x] of a.exact) {
-    if (!x) continue;
-    // Zmieniony zwrot porównuj tylko przy jednym kandydacie po obu stronach.
-    const y = b.exact.has(key) ? b.exact.get(key) :
-      a.related.get(x.family) && b.related.get(x.family);
+  function compare(x, y) {
     if (y && x.target !== y.target)
       changes.push({id:"ZAKRES-WYLICZENIA", before:x.location, after:y.location});
+  }
+  for (const [key, entries] of a.exact) {
+    const matches = b.exact.get(key);
+    if (entries.length > 1) {
+      if (matches?.length !== entries.length || a.exact.size !== 1 || b.exact.size !== 1) continue;
+      const from = offerLists(left, entries, sources[0]?.lines);
+      const to = offerLists(right, matches, sources[1]?.lines);
+      if (!from || !to || from.level !== to.level) continue;
+      if ([...from.offers.keys()].some(name=>!to.offers.has(name))) continue;
+      for (const [name, x] of from.offers) compare(x, to.offers.get(name));
+      // Przy zmianie kolejności ofert wspólny wiersz może pochodzić z innego pakietu.
+      const onlyClauses = (doc, lists) => {
+        const words = doc.items.filter(x => x.id === "WARUNEK");
+        return words.length === lists.length && words.every(({location, key}, i) =>
+          key === words[0].key && location.line === lists[i].location.line);
+      };
+      return onlyClauses(left, entries) && onlyClauses(right, matches);
+    }
+    const [x] = entries;
+    // Zmieniony zwrot porównuj tylko przy jednym kandydacie po obu stronach.
+    if (!matches) compare(x, a.related.get(x.family) && b.related.get(x.family));
+    else if (matches.length === 1) compare(x, matches[0]);
   }
 }

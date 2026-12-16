@@ -506,12 +506,12 @@ function comparePrices(left, right, changes) {
   return true;
 }
 
-function compareItems(left, right, changes, keys, stable) {
+function compareItems(left, right, changes, keys, stable, pairedConditions) {
   const count = changes.length;
   for (const id of new Set([...left, ...right].map(x => x.id))) {
     const a = left.filter(x => x.id === id), b = right.filter(x => x.id === id);
     if (id === "KWOTA" && comparePrices(a, b, changes)) continue;
-    if (!stable || (a.length < 2 && b.length < 2)) {
+    if (!stable || (pairedConditions && id === "WARUNEK") || (a.length < 2 && b.length < 2)) {
       compare(id, a, b, changes);
       continue;
     }
@@ -634,15 +634,15 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
   else if (glossary && comparePriceList(remaining,prices,changes))
     remaining = remaining.map(rows => rows.filter(x => x.id !== "KWOTA"));
   const meanings = [first,second].map(doc => records ? doc.meaning.filter(x => x.id !== "PODMIOT") : doc.meaning);
+  const pairedConditions = compareListScopes(first, second, changes, sources);
   let deadlineKeys;
   if (!compareWorkTimes([before,after],remaining,changes)) {
     deadlineKeys = compareDeadlines([before,after],remaining,changes,sources,meanings);
-    if (!deadlineKeys) compareItems(remaining[0], remaining[1], changes, keys, stable);
+    if (!deadlineKeys) compareItems(remaining[0], remaining[1], changes, keys, stable, pairedConditions);
   }
   compareMeaning(...meanings, changes, first.openings, second.openings, [before, after], deadlineKeys);
   compareSigners(first,second,changes);
   if (!records) compareDocumentSeries(first,second,changes);
-  compareListScopes(first, second, changes);
   const equivalents=compareCircumstances(first.circumstances,second.circumstances,changes);
   const {uncertain,hints:referenceHints,redundant}=compareReferences(first.references,second.references,changes);
   const stages = compareRelations(first.lines,second.lines,morph,changes,uncertain);

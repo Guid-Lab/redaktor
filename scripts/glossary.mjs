@@ -267,6 +267,8 @@ export function comparePriceList(items, prices, changes) {
   return true;
 }
 
+export const offerName = /^(?:Pakiet|Plan|Taryfa|Abonament|Panel|Karta) +\p{Lu}\p{L}*$/u;
+
 // Krótkie karty ofert. Nazwą musi być cały nagłówek ze słownika.
 export function offerCards(lines, glossary, places) {
   if (!glossary || lines.length > 60 || lines.join("\n").length > 2400) return;
@@ -282,7 +284,7 @@ export function offerCards(lines, glossary, places) {
     if (!depth || (level && level !== depth)) return;
     level = depth;
     const name = match ? match[2] : title.line;
-    if (!/^(?:Pakiet|Plan|Taryfa|Abonament|Panel|Karta) +\p{Lu}\p{L}*$/u.test(name)) return;
+    if (!offerName.test(name)) return;
     const [hit] = glossaryHits([name],glossary);
     if (!hit?.protect || hit.avoid || hit.location.frag !== name || cards.has(hit.term)) return;
     const field = normalized(body.line).match(/^((?:Limit|Cena|W cenie): )?(\d{1,8} (?:GB|MB|dni|godzin|zł|PLN))$/u);

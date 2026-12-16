@@ -406,7 +406,16 @@ i „z wyłączeniem”. Wymaga wtedy jednej pasującej listy po każdej stronie
 i identycznego dalszego ciągu zastrzeżenia. Sprawdź znaczenie tych słów
 w kontekście. Ustal, czy „oprócz” wprowadza wyjątek, czy dodatkową pozycję.
 Przy zwrotach takich jak „nawet jeśli”, „chyba że” i „tylko wtedy, gdy”
-sprawdź całe zastrzeżenie. Zagnieżdżenia, powtórzenia i inne sformułowania sprawdź samodzielnie.
+sprawdź całe zastrzeżenie. Zagnieżdżenia i inne sformułowania sprawdź samodzielnie.
+
+Jeśli listy się powtarzają, skrypt rozróżnia od 2 do 12 ofert w dokumencie
+złożonym wyłącznie z tych wykazów. Wymaga tego samego wstępu, zbioru punktów
+i zastrzeżenia. Każda nazwa musi być unikatowym nagłówkiem tego samego poziomu
+w Markdown lub DOCX, np. „Pakiet Lato” i „Pakiet Zima”. Po słowie „Pakiet”,
+„Plan”, „Taryfa”, „Abonament”, „Panel” lub „Karta” musi stać jedno słowo
+zaczynające się wielką literą. W obu wersjach sprawdź komplet nazw. Przy
+powtórzonej nazwie, dodatkowym opisie lub innej strukturze porównaj wykazy
+ręcznie. Znaki `##` wpisane w zwykłym akapicie DOCX nie tworzą nagłówka.
 
 ### Odwołanie pod listą
 

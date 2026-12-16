@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.8"
+  version: "1.17.9"
   language: pl
 ---
 
@@ -174,6 +174,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    Czytaj wstęp z każdym punktem, także po pustym wierszu. Po zmianie numeracji
    lub zamianie „jeśli” na „jeżeli” sprawdź, czy warunek obejmuje te same punkty.
    Zachowaj pełne zastrzeżenie, np. „tylko wtedy, gdy”. Sprawdź też wyjątki.
+   Jeśli kilka pakietów ma takie same listy usług, porównuj je po nazwach
+   pakietów. Sprawdź, której usługi dotyczy wyjątek w każdym pakiecie.
    Po przestawieniu punktów sprawdź, co oznacza „pierwsza pozycja” przed
    redakcją i po niej. Sprawdź odwołania pod listą. W wykazie załączników
    porównaj pełne oznaczenia wskazanych dokumentów. W rankingu sprawdź

@@ -58,3 +58,47 @@ for (const [label, text] of [
     assert.deepEqual(scopes(text, edited), []);
     assert.deepEqual(scopes(edited, text), []);
   });
+
+const benefits = (name,idx,marker="## ") => [marker+name,"Zapewniamy:",
+  "- transport"+(idx===0?" z wyjątkiem piątków":"")+";",
+  "- serwis"+(idx===1?" z wyjątkiem piątków":"")+"."].join("\n");
+for(const sep of ["\n","\n\n"]) test("dwa identyczne wyliczenia w ofertach "+JSON.stringify(sep),()=>{
+  const x = benefits("Pakiet Zima",0), y = benefits("Pakiet Lato",1);
+  const a = x+sep+y;
+  const b = y+sep+benefits("Pakiet Zima",1);
+  assert.deepEqual(scopes(a,b).map(c=>[c.before.line,c.after.line]),[[3,7+sep.length]]);
+  assert.deepEqual(audit(a,y+sep+x).changes,[]);
+  assert.equal(scopes(a,benefits("Pakiet Lato",0)+sep+benefits("Pakiet Zima",1)).length,2);
+});
+for (const [name,marker] of [["Pakiet Zima","## "],["Pakiet Lato","### "],["Pakiet Lato",""],["Etap drugi","## "]])
+  test("nierozstrzygnięte dopasowanie list "+marker+name,()=>{
+    const second = benefits(name,1,marker);
+    assert.deepEqual(scopes(benefits("Pakiet Zima",0)+"\n"+second,benefits("Pakiet Zima",1)+"\n"+second),[]);
+  });
+
+const winter = benefits("Pakiet Zima",0), summer = benefits("Pakiet Lato",1);
+const both = winter+"\n"+summer;
+for (const [reason,edit] of [
+  ["inna nazwa", text => text.replace("Lato","Maj")],
+  ["zmiana poziomu", text => text.replaceAll("## ", "# ")],
+  ["powtórka ze spacją", text => text.replace("Pakiet Lato","Pakiet  Zima")],
+  ["dodatkowy dział", text => "# Wycieczki\n"+text],
+  ["treść po ofertach", text => text+"\nSprawdź zakres."],
+  ["kod", text => "```\n"+text+"\n```"],
+  ["inny warunek", text => text.replace("piątków","sobót")],
+  ["tylko jedna oferta", text => text.split("\n").slice(0,4).join("\n")],
+]) test("nie łącz ofert, "+reason,()=>{
+  const edited = edit(benefits("Pakiet Zima",1)+"\n"+summer);
+  assert.deepEqual(scopes(both,edited),[]);
+  assert.deepEqual(scopes(edited,both),[]);
+});
+test("trzy oferty, warunek przeszedł ze wstępu do punktu",()=>{
+  const third = benefits("Plan Plus",0);
+  const a = third.replace(" z wyjątkiem piątków","").replace("Zapewniamy:", "Zapewniamy z wyjątkiem piątków:");
+  assert.deepEqual(scopes(a+"\n"+both,both+"\n"+third).map(c=>[c.before.line,c.after.line]),[[2,11]]);
+});
+test("po przestawieniu pakietów pozostaje sygnał o zmianie kwoty",()=>{
+  const text = both.replaceAll("transport","transport za 25 zł");
+  const edit = (summer+"\n"+winter).replace("transport","transport za 27 zł").replace("transport z","transport za 25 zł z");
+  assert.ok(audit(text,edit).changes.some(c=>c.id==="KWOTA"));
+});

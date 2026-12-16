@@ -725,3 +725,20 @@ test("DOCX, utrata wykonawcy po skróceniu opisu analizy wyników",{skip},ctx=>{
   ]);
   assert.deepEqual(check(ctx,"",[revise("Przeanalizowałyśmy wyniki.")],["--revisions"],3).changes,[]);
 });
+
+test("DOCX, przeniesienie wyjątku w jednej z dwóch ofert",{skip},ctx=>{
+  const part = (name,one) => numberedP(outline(1),run(t(name)))+p(t("Zapewniamy:"))
+    +p(t("- transport"+(one?" z wyjątkiem piątków":"")+";"))
+    +p(t("- serwis"+(one?"":" z wyjątkiem piątków")+"."));
+  const x = part("Pakiet Lato",true), y = part("Pakiet Zima",false);
+  const r = check(ctx,"",[x+y,y+part("Pakiet Lato",false)],[],2);
+  assert.deepEqual(r.changes.filter(x=>x.id==="ZAKRES-WYLICZENIA").map(c=>[c.before.line,c.after.line]),[[5,15]]);
+});
+test("DOCX, znaki Markdown w zwykłym akapicie nie określają nazw ofert",{skip},ctx=>{
+  const part = (name,one) => p(t("## Pakiet "+name))+p(t("Zapewniamy:"))
+    +p(t("- transport"+(one?" z wyjątkiem piątków":"")+";"))
+    +p(t("- serwis"+(one?"":" z wyjątkiem piątków")+"."));
+  const x = part("Lato",true), y = part("Zima",false);
+  const r = check(ctx,"",[x+y,part("Lato",false)+y],[],0);
+  assert.deepEqual(r.changes.filter(x=>x.id==="ZAKRES-WYLICZENIA"),[]);
+});

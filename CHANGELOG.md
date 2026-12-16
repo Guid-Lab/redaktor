@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.9] - 2026-12-16
+
+### Fixed
+- Przy identycznych listach usług w kilku ofertach audyt wskazuje, w której ofercie warunek lub wyjątek przeszedł na inny punkt. Rozpoznaje nagłówki Markdown i DOCX. Sama zmiana kolejności pakietów z jednym takim samym warunkiem nie oznacza jego usunięcia.
+
 ## [1.17.8] - 2026-12-16
 
 ### Fixed

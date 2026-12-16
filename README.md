@@ -396,6 +396,11 @@ obejmuje też przeniesienie warunku z wprowadzenia do jednego punktu.
 Przykładowo, po zmianie „kajaki, jeśli minie burza” na „rowery, jeżeli minie
 burza” skrypt wskazuje zmianę przypisania, o ile obie listy zawierają te
 same pozycje i można je jednoznacznie połączyć.
+Jeśli kilka pakietów ma te same usługi i zastrzeżenie, audyt rozróżnia
+krótkie wykazy po nagłówkach. Na przykład w ofercie „Pakiet Lato”
+wyjątek „z wyjątkiem piątków” mógł przejść z transportu na serwis.
+Sprawdź tę ofertę, nawet jeśli „Pakiet Zima” zawiera taki sam wyjątek.
+[Warunki dopasowania wykazów](references/audyt.md#warunek-lub-wyjątek-w-wyliczeniu).
 Między wstępem a punktami i między punktami może być jeden pusty wiersz.
 Skrypt uwzględnia też zastrzeżenie w kolejnym wierszu wewnątrz punktu.
 
