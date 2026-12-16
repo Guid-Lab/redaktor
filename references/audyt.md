@@ -38,7 +38,9 @@ sprawdź sygnały. Nie łącz wersji w opowieść o kolejnych zdarzeniach.
   pisma” i „od doręczenia wezwania” ustal, czy chodzi o ten sam dokument.
   Skan rozpoznaje wybrane nazwy po zdarzeniu i jedno złamanie wiersza w prozie.
   Sprawdź ręcznie zaimki, dłuższe opisy i terminy powtórzone w różnych punktach.
-  Nie wyliczaj daty na podstawie samego sygnału.
+  Przy wpłacie ustal, czy termin biegnie od otrzymania pieniędzy, czy dowodu
+  wpłaty. Zobacz [przykład skracania zdania](skladnia.md). Nie wyliczaj daty
+  na podstawie samego sygnału.
 - Przy zmianie układu przeczytaj razem wiersze z `line` i `endLine`. Skan łączy
   m.in. „ma prawo”, „w razie”, „nie później niż”, „bez zbędnej zwłoki”, wybrane
   daty z nazwą miesiąca, kwoty i jednostki po jednym złamaniu wiersza w prozie.
@@ -493,7 +495,9 @@ których nie ma w indeksie. W długim tekście zachowaj tę samą numerację wie
 
 1. Zestaw wskazane fragmenty, jednostki, daty i zakres. Cena sprzed promocji
    i cena po zmianie mogą się różnić. Zweryfikuj też, której strony i którego
-   wariantu oferty dotyczą. Oddziel zakaz od braku obowiązku.
+   wariantu oferty dotyczą. Przy `KONFLIKT-ZASADY` sprawdź tytuły części
+   i ich zakres. Zakaz w jednej strefie i zgoda w innej mogą być zgodne
+   z regulaminem. Oddziel zakaz od braku obowiązku.
 2. Przy powtarzającym się numerze ustal, czy nowy rozdział nie rozpoczyna
    osobnej numeracji. Jeśli celu nie widać, sprawdź odwołania zewnętrzne.
 3. Porównaj liczbę pozycji z wyliczeniem, przelicz sumę i sprawdź kolejność
@@ -511,8 +515,9 @@ obejmują wyłącznie część przypadków.
 - **NIESPOJNY-ZAPIS** porównuje wybrane formy słów „e-mail”, „online”,
   „offline” i „webinar”. Upewnij się, że warianty mają to samo znaczenie.
   Przy komunikacji produktowej respektuj zapis przyjęty w interfejsie.
-- **PODWOJNE-SLOWO** wskazuje dwie takie same formy obok siebie w wierszu.
-  Sprawdź, czy powtórzenie nie jest zamierzone.
+- **PODWOJNE-SLOWO** wskazuje dwie takie same formy obok siebie, również
+  po pojedynczym złamaniu wiersza w prozie. Gdy widzisz `previousLine`,
+  odczytaj oba wiersze. Sprawdź, czy powtórzenie jest zamierzone.
 - **POWTORZONY-POCZATEK** wskazuje te same trzy pierwsze słowa w sąsiednich
   akapitach. **POWTORZENIE-AKAPIT** wskazuje powtórzenie na styku akapitów
   lub pierwszy z co najmniej dwóch różnych wspólnych wyrazów. Uwzględnia

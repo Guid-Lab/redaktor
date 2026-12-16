@@ -722,7 +722,7 @@ const prompts = {
   "KOLEJNOSC-WYKAZU": "Czy zmiana pierwszeństwa jest zamierzona? Sprawdź pierwszą różnicę w kolejności i dalsze pozycje.",
   "ZAKRES-WYLICZENIA": "Czy warunek lub wyjątek dotyczy całej listy czy tego samego punktu co wcześniej?",
   "ZAKRES-WARUNKU": "Czy warunek obejmuje te same czynności, również po połączeniu zdań?",
-  "POCZATEK-TERMINU": "Od jakiego zdarzenia liczy się termin i którego dokumentu ono dotyczy?",
+  "POCZATEK-TERMINU": "Od jakiego zdarzenia liczy się termin? Sprawdź, co otrzymano i którego dokumentu dotyczy zapis.",
   "OZNACZENIE-DOKUMENTU": "Czy zmiana liter przed numerem dokumentu jest zamierzona? Sprawdź rejestr i pełne oznaczenie.",
   PODPIS: "Kto podpisał dokument? Sprawdź, czy wskazano tę samą osobę lub instytucję.",
   "POTWIERDZENIE-PODPISU": "Kto potwierdził podpis? Sprawdź tę rolę oddzielnie od osoby podpisującej dokument.",

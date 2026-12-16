@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.1"
+  version: "1.17.2"
   language: pl
 ---
 
@@ -157,6 +157,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    przypisujesz uzyskanie zgody. Po zmianie szyku odróżnij dopełnienie od części nazwiska.
    Odróżnij złożenie wniosku, jego przyjęcie, rozpatrzenie i rozstrzygnięcie.
    Z samego przyjęcia wniosku nie wnioskuj, że wnioskodawca uzyskał zgodę.
+   Przy skracaniu podstawy terminu odróżnij otrzymanie wpłaty od otrzymania
+   jej potwierdzenia. Zachowaj też rodzaj wpłaty i osobę, która ją otrzymała.
    Przy wtrąceniu „na prośbę” sprawdź osobno, kto poprosił, a kto wykonał czynność.
    Po złamaniu wiersza przeczytaj razem warunek i skutek. Sprawdź, co musi
    się wydarzyć, kto ma wtedy działać i czy warunek obejmuje wszystkie czynności.

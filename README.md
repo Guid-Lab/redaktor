@@ -549,6 +549,11 @@ Uwzględnia proste pogrubienia i wybrane zdania złamane na dwa wiersze.
 W jednym dokumencie `KONFLIKT-ZASADY` sygnalizuje sprzeczne zapisy
 w obrębie sekcji. Zakres wyjątków sprawdź ręcznie.
 
+Sygnał `POCZATEK-TERMINU` obejmuje też zamianę „od otrzymania wpłaty”
+na „od otrzymania potwierdzenia wpłaty” i odwrotnie. To samo dotyczy
+wybranych określeń przelewu, płatności i dowodu zapłaty. Sprawdź osobno
+rodzaj wpłaty. Brak sygnału nie potwierdza równoważności dwóch opisów.
+
 `KONFLIKT-LICZENIA` zwraca uwagę na wybrane różnice między liczbą początkową,
 zużyciem i resztą albo liczbą grup, przydziałem i zamówieniem. Obsługuje
 krótkie konstrukcje z liczbami całkowitymi, w tym wybrane liczebniki słowne.

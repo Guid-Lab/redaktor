@@ -2,6 +2,12 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.2] - 2026-12-16
+
+### Fixed
+- Przy sprawdzaniu początku terminu audyt odróżnia otrzymanie pieniędzy od otrzymania dowodu lub potwierdzenia wpłaty. Zachowuje lokalizację całej rozpoznanej frazy także po złamaniu wiersza.
+- Instrukcja audytu uwzględnia zakres sekcji przy ocenie sprzecznych zasad oraz wskazania powtórzeń na granicy wierszy.
+
 ## [1.17.1] - 2026-12-16
 
 ### Fixed

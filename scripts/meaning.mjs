@@ -26,7 +26,11 @@ const additional = "wydania|zatwierdzenia|odebrania|opłacenia|rozwiązania|upra
 const documents = "decyzji|wezwania|pisma|umowy|wniosku|faktury|protokołu|przesyłki|zawiadomienia|postanowienia|odwołania|zamówienia|zgłoszenia|zaświadczenia|pozwolenia|raportu|skargi";
 const boundary = String.raw`(?![\p{L}\p{M}\p{N}_])`;
 const namedDocument = `(?:(?:tej|tego) +)?(?:${documents})`;
+const payment = "(?:wpłaty(?: +(?:zaliczki|kaucji|składki|raty|zadatku))?|zapłaty|płatności|przelewu)";
+const proof = "(?:potwierdzenia|dowodu) +(?:(?:dokonania|wykonania) +)?(?:(?:tej|tego) +)?";
+const paymentBasis = new RegExp(`^(${proof})?${payment}$`, "u");
 const subject = [
+  `(?:${proof})?${payment}`,
   `potwierdzenia +(?:wpływu|złożenia|odbioru|nadania|wysłania|doręczenia) +${namedDocument}`,
   `protokołu +odbioru +${namedDocument}`,
   `aneksu +do +${namedDocument}`,
@@ -39,6 +43,8 @@ const documentKey = s => clean(s).replace(/ (?:tej|tego) /gu, " ");
 // „Tego wniosku” może odsyłać do wcześniej opisanego wniosku o wydanie decyzji.
 function differentDocuments(a, b) {
   if (!a || !b || a === b) return false;
+  const left = a.match(paymentBasis), right = b.match(paymentBasis);
+  if (left && right) return Boolean(left[1]) !== Boolean(right[1]);
   return !a.startsWith(b + " ") && !b.startsWith(a + " ");
 }
 

@@ -132,3 +132,44 @@ test("przeniesienie albo zamiana kopii w dwóch zdaniach", () => {
   assert.deepEqual(signals(x + " " + y, y + " " + x), []);
   assert.equal(signals(x + " " + y, x.replace("pisma", "umowy") + " " + y.replace("umowy", "pisma")).length, 2);
 });
+
+for (const [a,b] of [
+  ["od otrzymania wpłaty","od otrzymania potwierdzenia wpłaty"],
+  ["od dnia otrzymania wpłaty kaucji","od dnia otrzymania dowodu wpłaty kaucji"],
+  ["od wpływu przelewu","od wpływu potwierdzenia wykonania przelewu"],
+  ["od otrzymania wpłaty zaliczki","od otrzymania potwierdzenia dokonania wpłaty zaliczki"],
+  ["od otrzymania tej wpłaty","od otrzymania potwierdzenia tej wpłaty"],
+  ["od otrzymania przelewu","od otrzymania dowodu wykonania tego przelewu"],
+  ["od otrzymania zapłaty","od otrzymania potwierdzenia zapłaty"],
+]) test("pieniądze i dokument, "+b,()=>{
+  for (const [x,y] of [[a,b],[b,a]]) {
+    const risks = signals(sentence(x),sentence(y));
+    assert.deepEqual(risks.map(c=>[c.before.frag,c.after.frag]),[[x,y]]);
+  }
+  for(const split of b.matchAll(/ /gu)) {
+    const wrapped = b.slice(0,split.index)+"\n  "+b.slice(split.index+1);
+    const [risk] = signals(sentence(a),sentence(wrapped));
+    assert.equal(risk.after.endLine,2);
+    assert.equal(risk.after.frag,wrapped);
+    assert.deepEqual(signals(sentence(b),sentence(wrapped)),[]);
+  }
+});
+for(const [a,b] of [
+  ["dowodu przelewu","potwierdzenia wykonania przelewu"],
+  ["potwierdzenia wpłaty","potwierdzenia tej wpłaty"],
+  ["potwierdzenia wpłaty zaliczki","tego potwierdzenia"],
+  ["przelewu","płatności"],
+  ["wpłaty","potwierdzenia wpłaty_testowej"],
+  ["wpłaty","potwierdzenia wpłaty2"],
+  ["wpłaty","potwierdzenia rezerwacji"],
+]) test("bez przesądzenia o podmianie wpłaty, "+b,()=>{
+  const text = x=>sentence("od otrzymania "+x);
+  assert.deepEqual(signals(text(a),text(b)),[]);
+  assert.deepEqual(signals(text(b),text(a)),[]);
+});
+test("dwa terminy, obrót zdań z potwierdzeniem wpłaty",()=>{
+  const a="Prześlij kod w ciągu 5 dni od otrzymania wpłaty.";
+  const b="Zadzwoń w ciągu 5 dni od otrzymania potwierdzenia wpłaty.";
+  assert.deepEqual(signals(a+" "+b,b+" "+a),[]);
+  assert.equal(signals(a+" "+b,a.replace("wpłaty","potwierdzenia wpłaty")+" "+b.replace("potwierdzenia ","")).length,2);
+});
