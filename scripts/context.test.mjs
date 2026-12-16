@@ -137,3 +137,95 @@ test("powiązanie pierwszego i ostatniego akapitu", () => {
   const a = "Limit zespołu: 12 osób.\n\n" + "Kolejny akapit.\n\n".repeat(2000) + "Limit zespołu: 13 osób.";
   assert.equal(scan(a).issues[0].location.line, 4003);
 });
+
+const policyChanges = (a,b) => audit(a,b).changes.filter(c=>c.id==="ZMIANA-ZASADY");
+for (const [a,b] of [
+  ["Połów jest dozwolony.", "Połów jest zabroniony."],
+  ["Kąpiel dozwolona.", "Kąpiel zakazana."],
+  ["Grillowanie jest dozwolone w lesie.", "Grillowanie w lesie jest niedozwolone."],
+  ["Wrota są otwarte.", "Wrota są zamknięte."],
+  ["Szatnia jest bezpłatna.", "Szatnia jest płatna."],
+  ["Konto jest aktywne.", "Konto jest nieaktywne."],
+]) test("odwrócenie zasady, "+a,()=>{
+  for (const [left,right] of [[a,b],[b,a]]) {
+    const changes = policyChanges(left,right);
+    assert.deepEqual(changes,[{id:"ZMIANA-ZASADY",before:{line:1,column:1,frag:left},after:{line:1,column:1,frag:right}}]);
+    assert.match(reportAudit(audit(left,right)),/ZMIANA-ZASADY/u);
+    assert.deepEqual(scan(left+" "+right).issues.map(i=>i.id),["KONFLIKT-ZASADY"]);
+  }
+});
+const allowed = "Wjazd jest dozwolony.", banned = "Wjazd jest zakazany.";
+for (const [a,b] of [
+  [banned,"Wjazd jest zabroniony."],
+  [banned,"Wjazd jest niedozwolony."],
+  [allowed,"Wjazd jest zakazany w maju."],
+  [allowed,"Wyjazd jest zakazany."],
+  [allowed+" "+allowed,banned],
+  [allowed,banned+" "+allowed],
+  ["# Lipiec\n## Park\n"+allowed,"# Sierpień\n## Park\n"+banned],
+  ["„"+allowed+"”","„"+banned+"”"],
+  ["`"+allowed+"`","`"+banned+"`"],
+  ["Jeśli pada, wjazd jest dozwolony.","Jeśli pada, wjazd jest zakazany."],
+  ["Wjazd jest dozwolony?","Wjazd jest zakazany?"],
+  ["Wjazd nie jest dozwolony.",banned],
+  ["Wjazd jest dozwolony w maju i zakazany w lipcu.", "Wjazd jest zakazany w maju i zakazany w lipcu."],
+  ["On jest aktywny.","On jest nieaktywny."],
+  ["Karnet jest wymagany.", "Karnet jest niewymagany."],
+]) test("bez przypisania zmiany zasady, "+a+" / "+b,()=>{
+  assert.deepEqual(policyChanges(a,b),[]);
+  assert.deepEqual(policyChanges(b,a),[]);
+});
+test("zakaz i jego synonimy w jednym dokumencie",()=>{
+  assert.deepEqual(scan(banned+" Wjazd jest zabroniony. Wjazd jest niedozwolony.").issues,[]);
+});
+test("zasady, dwa okresy i zmiana kolejności",()=>{
+  const a = "Wstęp jest dozwolony w środy.", b = "Wstęp jest zabroniony w soboty.";
+  assert.deepEqual(policyChanges(a+" "+b,b+" "+a),[]);
+  const r = policyChanges(a+" "+b,"Wstęp jest zakazany w środy. Wstęp jest dozwolony w soboty.");
+  assert.deepEqual(r.map(x=>[x.before.column,x.after.column]),[[1,1],[a.length+2,30]]);
+});
+test("zasady, zamiana nagłówków i spacje nierozdzielające",()=>{
+  const x = "# Zachód\r\n"+allowed+"\r\n# Wschód\r\n"+banned;
+  const y = "# Wschód\n"+banned+"\n# Zachód\n"+allowed;
+  assert.deepEqual(policyChanges(x,y),[]);
+  const next = banned.replaceAll(" ","\u00a0");
+  assert.deepEqual(policyChanges(x,y.replace(allowed,next)).map(c=>[c.before.line,c.after.line,c.after.frag]),[[2,4,next]]);
+});
+test("sprzeczność tylko w tym samym zakresie zasad",()=>{
+  const text = "# Środy\n## Park\n"+allowed+"\n# Soboty\n## Park\n"+banned;
+  assert.deepEqual(scan(text).issues,[]);
+  assert.deepEqual(ids(text.replace(banned,allowed),text),["ZMIANA-ZASADY"]);
+  assert.deepEqual(scan(text+" "+allowed).issues.map(i=>i.id),["KONFLIKT-ZASADY"]);
+});
+test("wspólne dni w jednej zasadzie",()=>{
+  const a = "Basen jest otwarty w czwartki i soboty.", b = a.replace("otwarty","zamknięty");
+  assert.deepEqual(ids(a,b),["ZMIANA-ZASADY"]);
+  assert.deepEqual(scan(a+" "+b).issues.map(i=>i.id),["KONFLIKT-ZASADY"]);
+});
+for (const b of [
+  "Wjazd jest\nzakazany.", "Wjazd\njest zakazany.", "Wjazd jest **zakazany**.", "**Wjazd jest zakazany.**",
+]) test("zapis zasady, "+b,()=>{
+  const text = b.replace("\n","\r\n");
+  const [risk] = policyChanges(allowed,text);
+  assert.equal(risk.after.line,1);
+  assert.equal(risk.after.endLine,b.includes("\n") ? 2 : undefined);
+  assert.equal(risk.after.frag,b);
+  assert.deepEqual(policyChanges(allowed,text.replace("zakazany","dozwolony")),[]);
+});
+for (const [a,b] of [
+  ["Wejście\njest dozwolone.","Parkowanie\njest zakazane."],
+  ["Wjazd jest dozwolony\nw środy.","Wjazd jest zabroniony\nw piątki."],
+  ["Wjazd jest dozwolony\ntylko z psem.","Wjazd jest zakazany\ntylko z przyczepą."],
+  ["Wjazd jest dozwolony\nw środy.","Wjazd jest zakazany\nw środy\ni piątki."],
+  [allowed,"Wjazd jest zabroniony\n**w środy**."],
+  [allowed,"Wjazd jest\n\nzakazany."],
+  [allowed,"Wjazd jest\n- zakazany."],
+  [allowed,"# Wjazd jest\nzakazany."],
+  [allowed,"Wjazd jest\nzakazany?"],
+  [allowed,"Wjazd jest\n`zakazany`."],
+]) test("granica zapisu zasady, "+b,()=>assert.deepEqual(policyChanges(a,b),[]));
+test("określenie dnia przechodzi do następnego wiersza",()=>{
+  const b = "Wjazd jest zakazany\nw czwartki.";
+  const [risk] = policyChanges("Wjazd jest dozwolony w czwartki.",b+" Szlak zamknięty.");
+  assert.deepEqual(risk.after,{line:1,column:1,endLine:2,frag:b});
+});

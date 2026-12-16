@@ -2,6 +2,14 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.0] - 2026-12-16
+
+### Added
+- Audyt dwóch wersji wskazuje zmianę zgody na zakaz i odwrotnie, także przy przestawieniu zdań. Porównuje też odpłatność, otwarcie i aktywność w krótkich, jednoznacznych zapisach, w tym po pogrubieniu lub złamaniu zdania na dwa wiersze.
+
+### Fixed
+- Przy sprawdzaniu sprzeczności w jednym dokumencie skrypt odróżnia sekcje wyznaczone nagłówkami Markdown. Traktuje „zakazany”, „zabroniony” i „niedozwolony” jako ten sam zakaz.
+
 ## [1.16.2] - 2026-12-16
 
 ### Fixed

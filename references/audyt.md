@@ -20,6 +20,13 @@ sprawdź sygnały. Nie łącz wersji w opowieść o kolejnych zdarzeniach.
   Nawet identyczny zestaw słów może opisywać inną sytuację.
 - Gdy znika wykonawca, nazwij utraconą informację. Unikaj zbędnych ocen
   gramatycznych. Osobno sprawdź, kto był adresatem i czy potwierdzono odbiór.
+- Przy `ZMIANA-ZASADY` przeczytaj razem nagłówek i obie wskazane wypowiedzi.
+  „Parking jest płatny w soboty” różni się od „Parking jest bezpłatny w soboty”.
+  Gdy jedna zasada dotyczy gości, a druga mieszkańców, ustal najpierw adresata.
+  Skrypt porównuje jednoznaczne, krótkie zapisy, również po złamaniu
+  przed „jest” lub „są”, po tych słowach i przed określeniem dnia z „w”.
+  Powtórzenia, warunki, zdania rozbite na więcej wierszy i nagłówki
+  zapisane stylem DOCX sprawdź osobno.
 - `changes` wskazuje ryzyko zmiany. Sprawdź, czy dowodzą jej oba fragmenty.
 - `paraphrases` zawiera możliwe odpowiedniki. „Może” może oznaczać przypuszczenie,
   możliwość lub uprawnienie. Sprawdź, czy „ma prawo” pasuje do tego użycia.

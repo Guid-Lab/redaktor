@@ -12,7 +12,7 @@ import { readDocument, sourceNotes } from "./lint-pl.mjs";
 import { maskCode, proseLines, protectQuotes, sentencesOf, startsListItem } from "./prose.mjs";
 import { parcel, possibleRecipientChange, conditionalTransfer, wrappedTransfer, readEvents, alignEvents, changedFields, describeEvent, alignHints } from "./events.mjs";
 import { compareOrdinalScope, compareWorkTimes, compareListScopes, readLogic, wrappedCondition, readMeaning, compareMeaning, requirementPattern, requirementContent, possibleParaphrase } from "./meaning.mjs";
-import { register, introduced } from "./register.mjs";
+import { register, introduced, changedRules } from "./register.mjs";
 import { circumstance, compareCircumstances } from "./syntax.mjs";
 import { compareDocumentSeries, compareSignatureRecords, compareSigners, lookup, trackReferences, compareReferences, decisionActor, wrappedSignature } from "./people.mjs";
 import { visible } from "./unicode.mjs";
@@ -656,6 +656,7 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
        c.before.frag.includes(matches[0].before.raw) && c.after.frag.includes(matches[0].after.raw))
       redundant.add(c);
   }
+  for (const change of changedRules(first.registry,second.registry)) changes.push(change);
   const added= introduced(first.registry,second.registry);
   for(const item of added) changes.push({id:item.id,before:null,after:item.location,related:item.first});
   changes.sort((a, b) => {
@@ -713,6 +714,7 @@ const prompts = {
   "KONFLIKT-OKRESU":"Czy czas obowiązywania i moment wygaśnięcia dotyczą tej samej rzeczy i liczą się od tego samego dnia?",
   "KONFLIKT-MIEJSCA":"Czy wskazano tę samą lokalizację, czy dwa różne etapy?",
   "KONFLIKT-WARTOSCI":"Sprawdź, czy obie wartości dotyczą tej samej pozycji i okresu.",
+  "ZMIANA-ZASADY":"Porównaj zgodę i zakaz, dostępność, odpłatność lub aktywność. Czy oba zapisy dotyczą tej samej sytuacji?",
   "KONFLIKT-ZASADY":"Czy oba stwierdzenia dotyczą tego samego przypadku i nie mają różnych wyjątków?",
   "KONFLIKT-SKROTU":"Czy skrót ma oznaczać dwie różne nazwy?",
   "BRAK-CELU":"Sprawdź odwołanie poza dokumentem i w nagłówkach o innym formacie.",

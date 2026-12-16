@@ -1,4 +1,4 @@
-import { sentencesOf } from "./prose.mjs";
+import { proseRow, sentencesOf } from "./prose.mjs";
 
 const fold = (s) => s.normalize("NFC").toLowerCase().trim().replace(/\s+/gu, " ");
 const section =
@@ -49,8 +49,6 @@ function typedValue(value) {
   if (/^\d{1,2}:\d\d$/u.test(value)) return ["godzina", value.padStart(5, "0")];
   return null;
 }
-const rule =
-  /^(.{2,85}?) (?:jest |są )?(dozwolon[aye]|zabronion[aye]|wymagan[aye]|niewymagan[aye]|obowiązkow[aye]|dobrowoln[aye]|otwart[aye]|zamknięt[aye]|bezpłatn[aye]|płatn[aye]|aktywna|aktywny|nieaktywny|nieaktywna)$/u;
 const opposites = [
   ["dozwolon", "zabronion"],
   ["wymagan", "niewymagan"],
@@ -59,6 +57,33 @@ const opposites = [
   ["bezpłatn", "płatn"],
   ["aktywn", "nieaktywn"],
 ];
+const rule =
+  /^(.{2,85}?) (?:jest |są )?((?:dozwolon|niedozwolon|zabronion|zakazan|wymagan|niewymagan|obowiązkow|dobrowoln|otwart|zamknięt|bezpłatn|płatn|aktywn|nieaktywn)[aye])( w .+)?$/u;
+const compared = new Set(["dozwolon", "zabronion", "otwart", "zamknięt", "bezpłatn", "płatn", "aktywn", "nieaktywn"]);
+
+function uniqueRules({ facts }) {
+  const rules = new Map();
+  for (const item of facts) {
+    if (item.section?.some(title => title?.includes("\uFFFC"))) continue;
+    if (!compared.has(item.value) || /^(?:on|ona|ono|oni|one|to|ten|ta|te)(?: |$)/u.test(item.label)) continue;
+    if (/[|:#]|(?:^| )(?:albo|lub|lecz|ale|natomiast|jednak)(?: |$)/u.test(item.label)) continue;
+    const key = JSON.stringify([item.section, item.label, item.group]);
+    rules.set(key, rules.has(key) ? null : item);
+  }
+  return rules;
+}
+
+export function changedRules(previous, next) {
+  const changes = [];
+  const before = uniqueRules(previous);
+  for (const [key, item] of uniqueRules(next)) {
+    const old = before.get(key);
+    if (item && old && old.value !== item.value)
+      changes.push({ id: "ZMIANA-ZASADY", before: old.location, after: item.location });
+  }
+  return changes;
+}
+
 const modal =
   /^(.{2,55}?) (może|nie może|musi|nie musi|ma obowiązek|nie ma obowiązku|ma prawo|nie ma prawa) (\p{L}+ć(?: .{1,80})?)$/u;
 
@@ -72,12 +97,15 @@ function fact(raw) {
     )
   )
     return;
-  const policy = text.match(rule);
+  const policy = text.replace(/\*\*([^*\n]+)\*\*/gu, "$1").replace(/[.!]+$/u, "").match(rule);
   if (policy) {
-    const [, label, state] = policy;
-    if (label.includes(",") || /(?:^| )nie$/u.test(label)) return;
-    const group = opposites.findIndex((options) => options.some((x) => state.startsWith(x)));
-    if (group >= 0) return ["KONFLIKT-ZASADY", label, "stan" + group, state.slice(0, -1)];
+    const [, label, state, suffix = ""] = policy;
+    if (/^(?:jest|są)$/u.test(label) || text.includes(",") || /(?:^| )nie(?: |$)/u.test(text)) return;
+    if (suffix && rule.test(suffix.trim())) return;
+    const stem = state.slice(0, -1);
+    const value = ["zakazan", "niedozwolon"].includes(stem) ? "zabronion" : stem;
+    const group = opposites.findIndex(options => options.includes(value));
+    if (group >= 0) return ["KONFLIKT-ZASADY", label + suffix, "stan" + group, value];
   }
   const permission = text.match(modal);
   if (permission && !text.includes(",")) {
@@ -90,14 +118,6 @@ function fact(raw) {
       verb.startsWith("nie ") ? "nie" : "tak",
     ];
   }
-  const literal = text.match(
-    /^(.{2,65}?) (?:jest |są )?(otwart[aye]|zamknięt[aye]|dozwolon[aye]|zabronion[aye]) (w .+)$/u,
-  );
-  if (literal) {
-    const [, label, state, period] = literal;
-    const group = opposites.findIndex((options) => options.some((x) => state.startsWith(x)));
-    return ["KONFLIKT-ZASADY", label + " " + period, "stan" + group, state.slice(0, -1)];
-  }
   const statement = text.match(
     /^(.{2,90}?)(?: *: *| +(?:wynosi|wynoszą|kosztuje|trwa|to|jest równ[ay]|ustalono na|przypada na|kończy się|rozpoczyna się o|ma) +)(.+)$/u,
   );
@@ -109,6 +129,28 @@ function fact(raw) {
     return;
   const value = typedValue(statement[2]);
   if (value) return ["KONFLIKT-WARTOSCI", statement[1], ...value];
+}
+
+const isState = parsed => parsed?.[0] === "KONFLIKT-ZASADY" && compared.has(parsed[3]);
+
+function continues(lines, row, str) {
+  return lines[row + 1] && !/[.!?](?:\*\*)?$/u.test(str)
+    && proseRow(lines, row) && proseRow(lines, row + 1)
+    && /^\s*(?:\*\*)?\p{Ll}/u.test(lines[row + 1]);
+}
+
+function factAt(lines, row, str, last) {
+  const parsed = fact(str);
+  const single = { parsed };
+  if (!last || !continues(lines, row, str)) return single;
+  const next = lines[row + 1];
+  if (!isState(parsed) && !/\s(?:jest|są)$/iu.test(str) && !/^\s*(?:jest|są)\s/u.test(next)) return single;
+  // Urwana zasada bez dalszego ograniczenia mogłaby odwrócić sens porównania.
+  const fallback = isState(parsed) ? {} : single;
+  const size = sentencesOf(next)[0]?.end;
+  if (!size || str.length + size > 419 || (size === next.length && continues(lines, row + 1, next.trim()))) return fallback;
+  const full = fact(str + " " + next.slice(0, size));
+  return isState(full) ? { parsed: full, size } : fallback;
 }
 
 // Porównania lokalne wymagają dwóch sąsiednich stwierdzeń, bez zmiany sekcji.
@@ -314,6 +356,7 @@ export function register(lines, original) {
     references = [],
     definitions = [],
     issues = [];
+  const trail = [];
   const seen = new Map(),
     headings = new Map(),
     types = new Set();
@@ -321,8 +364,10 @@ export function register(lines, original) {
     issues.push({ id, key, first: first?.location ?? null, location: last.location });
   }
   function record(id, label, group, value, location) {
-    const key = JSON.stringify([id, label, group]);
     const item = { label, group, value, location };
+    const scoped = id === "KONFLIKT-ZASADY" && trail.length;
+    if (scoped) item.section = trail.slice();
+    const key = JSON.stringify(scoped ? [id, label, group, trail] : [id, label, group]);
     (id === "KONFLIKT-SKROTU" ? definitions : facts).push(item);
     if (!seen.has(key)) seen.set(key, new Map());
     const bucket = seen.get(key);
@@ -338,6 +383,11 @@ export function register(lines, original) {
   }
   for (const [row, line] of lines.entries()) {
     if (!line.trim()) continue;
+    const heading = line.match(/^ {0,3}(#{1,6})\s+(.+)$/u);
+    if (heading) {
+      trail.length = heading[1].length;
+      trail[trail.length - 1] = fold(heading[2]);
+    }
     let pos = 0,
       column = 1;
     function loc(at, size) {
@@ -361,8 +411,15 @@ export function register(lines, original) {
         previous = current;
       }
       if (str.length <= 420) {
-        const parsed = fact(str);
-        if (parsed) record(...parsed, loc(at, str.length));
+        const { parsed, size } = factAt(lines, row, str, end === line.length);
+        if (parsed) {
+          const place = loc(at, str.length);
+          if (size) {
+            place.endLine = row + 2;
+            place.frag = original[row].slice(at) + "\n" + original[row + 1].slice(0, size);
+          }
+          record(...parsed, place);
+        }
         const acronym = str.match(
           /^(?:#{1,6}\s+)?(\p{Lu}[\p{L}-]+(?:\s+(?:[\p{L}-]+)){1,7})\s+\((?:dalej:?\s*)?(\p{Lu}{2,10})\)/u,
         );

@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.16.2"
+  version: "1.17.0"
   language: pl
 ---
 
@@ -151,6 +151,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    Porównaj wykonawców, odbiorców, etapy, warunki, liczby i zakres negacji lub wyłączności.
    Na końcu wiersza odczytaj całą frazę z dalszym ciągiem, np. „nie więcej niż”
    albo „ma obowiązek”. Sprawdź też jednostkę i walutę w następnym wierszu.
+   W regulaminach zestaw zasady osobno dla każdego miejsca, dnia i grupy osób.
+   Sprawdź, czy zgoda nie stała się zakazem lub usługa bezpłatna stała się płatna.
    Rozróżnij „pozwala pobrać” i „pobiera”. Przy podziale zdania sprawdź, komu
    przypisujesz uzyskanie zgody. Po zmianie szyku odróżnij dopełnienie od części nazwiska.
    Odróżnij złożenie wniosku, jego przyjęcie, rozpatrzenie i rozstrzygnięcie.

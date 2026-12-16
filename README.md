@@ -540,6 +540,14 @@ z dwóch propozycji oraz celu przeniesienia. Końcówki bywają mylące. Mechani
 nie zastępuje pełnej analizy składniowej. Przy powtarzających się zdaniach
 może zrezygnować z przypisania. Brak alarmu nie oznacza potwierdzenia sensu.
 
+Przy porównywaniu dwóch wersji `ZMIANA-ZASADY` wskazuje odwrócenie
+prostego zapisu, np. „Wstęp jest dozwolony w środy” i „Wstęp jest zakazany
+w środy”. Audyt rozróżnia też otwarcie i zamknięcie, odpłatność oraz
+aktywność. Porównuje pojedyncze zapisy w tej samej sekcji Markdown.
+Uwzględnia proste pogrubienia i wybrane zdania złamane na dwa wiersze.
+W jednym dokumencie `KONFLIKT-ZASADY` sygnalizuje sprzeczne zapisy
+w obrębie sekcji. Zakres wyjątków sprawdź ręcznie.
+
 `KONFLIKT-LICZENIA` zwraca uwagę na wybrane różnice między liczbą początkową,
 zużyciem i resztą albo liczbą grup, przydziałem i zamówieniem. Obsługuje
 krótkie konstrukcje z liczbami całkowitymi, w tym wybrane liczebniki słowne.
