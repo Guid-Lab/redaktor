@@ -187,6 +187,7 @@ celem odsyłacza. Zgłoś utratę tej funkcji, nawet gdy sam fakt pozostał.
 | Sygnał | Przykład | Co ustalić |
 |---|---|---|
 | MODALNOSC, NEGACJA | „nie musi” → „musi” | Czy obowiązek jest ten sam? |
+| WYKONANIE | „Pomiar miał potwierdzić odchylenie” → „Pomiar potwierdził odchylenie” | Czy źródło potwierdza wynik? |
 | TRESC-WYMOGU | „Trzeba dołączyć kopię decyzji” → „Trzeba dołączyć kopię raportu” | Czy trzeba zrobić to samo z tym samym dokumentem? |
 | GRANICA, WARUNEK, ZAKRES | „do 5 osób” → „5 osób” | Czy liczba jest limitem? |
 | KWOTA, ROZLICZENIE, PROCENT | „10%” → „10‰” | Czy stawka i podstawa się zgadzają? |
@@ -218,6 +219,10 @@ podano. „Oględziny miały ustalić miejsce przecieku” nie przesądza, czy j
 ustalono. Przy zamianie rzeczownika na czasownik sprawdź, czy oryginał
 potwierdza wykonanie czynności. Dotyczy to także możliwych parafraz
 i fragmentów bez ostrzeżeń.
+
+„Miał odebrać paczkę” może opisywać umówioną czynność albo informację
+z drugiej ręki. Sprawdź, kto ją podaje. Jeśli dalszy tekst potwierdza odbiór,
+zachowaj zarówno pierwotne ustalenie, jak i wynik, o ile zlecenie tego wymaga.
 
 Skrypt może połączyć dwa krótkie wiersze po czasowniku przekazania.
 W drugim oczekuje dwóch wyrazów zapisanych małymi literami i kropki.

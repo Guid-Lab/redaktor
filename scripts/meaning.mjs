@@ -109,6 +109,42 @@ export function readLogic(raw, location, list) {
     );
 }
 
+// Porównujemy np. „miała przeprowadzić” z „przeprowadziła”. Samo
+// „miała” może mówić o planie, obowiązku albo cudzej relacji.
+const auxiliaries = ["miał", "miała", "miało", "miały", "mieli"];
+const pastEndings = ["ł", "ła", "ło", "ły", "li"];
+const pastForms = new Map([
+  ["podjąć", ["podjął", "podjęła", "podjęło", "podjęły", "podjęli"]],
+  ["znaleźć", ["znalazł", "znalazła", "znalazło", "znalazły", "znaleźli"]],
+  ["wyjść", ["wyszedł", "wyszła", "wyszło", "wyszły", "wyszli"]],
+  ["usunąć", ["usunął", "usunęła", "usunęło", "usunęły", "usunęli"]],
+  ["zamknąć", ["zamknął", "zamknęła", "zamknęło", "zamknęły", "zamknęli"]],
+]);
+
+function execution(raw, location, list, original, next) {
+  if (raw.length > 150 || !/^\p{Lu}\p{Ll}+(?: |$)/u.test(raw)) return;
+  let text = raw, place = location;
+  if (!/[.!]$/u.test(raw)) {
+    const tail = next.match(/^\p{Zs}*\p{Ll}[^.!?;:]*[.!](?=\s|$)/u)?.[0];
+    if (!tail || raw.length + tail.length > 150) return;
+    text += " " + tail.replace(/\p{Zs}/gu, " ");
+    place = { ...location, endLine: location.line + 1, frag: original + "\n" + tail };
+  }
+  const m = text.match(/^(\p{Lu}\p{Ll}+) +(?:(miał[aoy]?|mieli) +)?(\p{Ll}{3,}) +(\p{Ll}+(?: +\p{Ll}+){0,3})[.!]$/u);
+  if (!m) return;
+  const [, subject, auxiliary, verb, object] = m;
+  if (/(?:^| )(?:i|ale|albo|lub|czy|oraz|by|żeby|jeśli|gdy|nie)(?: |$)/u.test(object)) return;
+  let past = verb;
+  if (auxiliary) {
+    const form = auxiliaries.indexOf(auxiliary);
+    const special = pastForms.get(verb);
+    if (special) past = special[form];
+    else if (/[aiy]ć$/u.test(verb)) past = verb.slice(0,-1) + pastEndings[form];
+    else return;
+  } else if (!/(?:ł[ayo]?|li)$/u.test(verb)) return;
+  list.push({ id: "WYKONANIE", context: clean(subject + " " + past + " " + object), value: !!auxiliary, location: place });
+}
+
 export function readMeaning(raw, location, entry, list, original = raw, next = "") {
   const text = raw.replace(/[.!?;]+$/u, "").trim();
   const add = (id, context, value) => list.push({ id, context: clean(context), value, location });
@@ -121,6 +157,7 @@ export function readMeaning(raw, location, entry, list, original = raw, next = "
   }
   if (text.includes("\uFFFC")) return;
   deadlines(raw, location, list, original, next);
+  execution(raw, location, list, original, next);
   if (!entry) {
     for (const m of lower.matchAll(
       /(?<!\p{L})((?:odesła|wysła|przesła|odda|przekaza|wręczy|zwróci|dostarczy|zapłaci)(?:ł(?:a|em|am)?|li(?:śmy)?|ły(?:śmy)?|no)) +(jej|mu|im|nam|wam|mi|ci)(?!\p{L})/gu,

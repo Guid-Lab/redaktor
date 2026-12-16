@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.10.17"
+  version: "1.10.18"
   language: pl
 ---
 
@@ -125,6 +125,7 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    Nie dopisuj wykonawcy ani odbiorcy. Zachowaj pełne nazwy i różnice między rolami.
    Po podziale zdania zachowaj wspólne warunki, początek biegu terminów i stopień
    powinności. Wymóg dostarczenia dokumentu nie potwierdza, że go dostarczono.
+   Sprawdź, czy skrócenie „miał zrobić” do „zrobił” ma potwierdzenie w źródle.
    Porównaj też dokumenty, których dotyczy zdarzenie wyznaczające
    początek terminu. Odróżnij złożenie wniosku od otrzymania potwierdzenia jego złożenia.
    Nie wyodrębniaj osobnego działania z opisu skutku. Gdy przepis

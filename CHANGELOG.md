@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.10.18] - 2026-12-16
+
+### Fixed
+- Audyt wskazuje zmianę „miała wykryć” na „wykryła” i odwrotną w krótkich zdaniach o tej samej czynności. Uwzględnia wybrane czasowniki o zmiennym temacie i jedno złamanie wiersza. Znaczenie słowa „miała” trzeba ustalić z kontekstu.
+
 ## [1.10.17] - 2026-12-16
 
 ### Fixed

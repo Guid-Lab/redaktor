@@ -212,6 +212,13 @@ decyzji na kopię raportu daje `TRESC-WYMOGU`. Ta kontrola obejmuje wybrane
 krótkie zdania zakończone kropką lub wykrzyknikiem w jednym lub dwóch
 wierszach prozy. Warunki, listy i złożone obowiązki porównaj ręcznie.
 
+Sygnał `WYKONANIE` zwraca uwagę na różnicę między „Kontrola miała wykryć
+błędy” a „Kontrola wykryła błędy”. Pierwsza wersja może opisywać cel albo
+przytaczać cudzą relację. Poszukaj potwierdzenia wyniku w źródle. Skrypt
+porównuje krótkie zdania z tym samym pierwszym słowem, rozpoznaną parą form
+czasownika i takim samym zakończeniem. Obsługuje jedno zwykłe złamanie wiersza.
+Zmiany szyku, rozbudowane opisy i wypowiedzi przytoczone sprawdź ręcznie.
+
 W krótkich zdaniach `DECYZJA` sygnalizuje m.in. zmianę „wystąpił o zgodę”
 na „uzyskał zgodę” i „przyjęto wniosek” na „odrzucono wniosek”.
 Sprawdza też wybrane nazwy instytucji, np. „stowarzyszenie” i „ministerstwo”.
