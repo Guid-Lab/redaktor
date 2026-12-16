@@ -2,6 +2,14 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.15.0] - 2026-12-16
+
+### Added
+- Audyt wskazuje zmianę liter w oznaczeniu dokumentu, nawet gdy cyfry się nie zmieniły. Po przestawieniu zdań porównuje oznaczenia przy tych samych czynnościach.
+
+### Fixed
+- Przy porównywaniu podpisów i potwierdzeń podpisu audyt uwzględnia też polskie wielkie litery i nierozdzielające łączniki w numerach dokumentów.
+
 ## [1.14.3] - 2026-12-16
 
 ### Fixed

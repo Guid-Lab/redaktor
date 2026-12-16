@@ -458,6 +458,14 @@ musi mieścić się w jednym wierszu. Rodzaj i pełny numer (np. R-7/2026) musz�
 wyznaczać tę samą, jedyną parę w obu wersjach. Przy powtórzeniach, nagłówkach
 lub brakach pozostaje ogólny audyt. Sprawdź wtedy rejestr i wykonawców ręcznie.
 
+Przy zmianie „Przesłano aneks nr Ł-008/26.” na „Przesłano aneks nr L-008/26.”
+audyt zgłasza `OZNACZENIE-DOKUMENTU`. Sprawdza dodanie, usunięcie lub zmianę
+wielkich liter przed łącznikiem, również nierozdzielającym z DOCX.
+Rozpoznaje wybrane nazwy dokumentów w krótkich
+zdaniach zakończonych numerem i kropką. Pozostałe słowa i cyfry muszą się
+zgadzać, a zdanie bez liter serii musi być jednoznaczne w obu tekstach.
+Przy kilku możliwych dopasowaniach lub innej budowie numeru porównaj go ręcznie.
+
 Sygnał `UZYSKANIE` pomaga zauważyć dopisanego wykonawcę po podziale zdania.
 Z „po uzyskaniu zgody” nie wynika jeszcze, że uzyskała ją wnioskodawczyni.
 Audyt rozpoznaje również wybrane zdania z odwróconym szykiem, np.

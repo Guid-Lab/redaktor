@@ -351,6 +351,45 @@ const onDocument = new Map([
   ["oświadczeniu", "oświadczenie"], ["piśmie", "pismo"], ["zaświadczeniu", "zaświadczenie"],
 ]);
 
+// Zmiana liter przy tym samym numerze nie daje sygnału LICZBA.
+// Porównaj tylko pełne zdania z jednym oznaczeniem i identyczną resztą.
+function documentSeries({lines, rows}) {
+  const groups = new Map();
+  for (const [i,line] of lines.entries()) {
+    if (!line.includes("nr") || line !== rows[i] || line.length > 2000 || /[|\t\uFFFC]|^ {3}/u.test(line)) continue;
+    let column = 1, last = 0;
+    for (const {start,end} of sentencesOf(line)) {
+      const frag = line.slice(start,end).trim();
+      const at = line.indexOf(frag,start);
+      column += [...line.slice(last,at)].length;
+      last = at;
+      if (frag.length > 160) continue;
+      const match = frag.replace(/\p{Zs}+/gu," ").match(
+        /^(\p{Lu}[\p{L} ]*?) (\p{L}+) nr (?:(\p{Lu}{1,8})([\p{Pd}−/]))?(\d{1,12}(?:\/\d{1,6})?)\.$/u,
+      );
+      if (!match) continue;
+      const [,lead,noun,series,separator,number] = match;
+      if (!signedObjects.has(noun) && !onDocument.has(noun)) continue;
+      const key = lead+" "+noun+" "+number;
+      const location = {line:i+1,column,frag};
+      const ambiguous = groups.has(key) || (separator && !/[-‐‑]/u.test(separator));
+      groups.set(key, ambiguous ? null : {series,location});
+    }
+  }
+  return groups;
+}
+
+export function compareDocumentSeries(first,second,changes) {
+  const a = documentSeries(first);
+  if (!a.size) return;
+  const b = documentSeries(second);
+  for (const [key,x] of a) {
+    const y = b.get(key);
+    if (x && y && x.series !== y.series)
+      changes.push({id:"OZNACZENIE-DOKUMENTU",before:x.location,after:y.location});
+  }
+}
+
 // Każdy dokument musi mieć jeden jawny podpis i jedno potwierdzenie.
 // Zachowaj prefiks, zera wiodące i rok. Nie łącz wpisów z różnych rejestrów.
 function signatureRecords({ rows, lines }) {
@@ -365,7 +404,7 @@ function signatureRecords({ rows, lines }) {
       const part = line.slice(start,end);
       const frag = part.trim();
       const entry = frag.replace(/\p{Zs}+/gu," ").match(
-        /^(\p{L}+) (podpisała?|potwierdziła? podpis na) (\p{L}+) nr ((?:[A-Z]{1,8}-)?\d{1,12}(?:\/\d{1,6})?)\.$/u,
+        /^(\p{L}+) (podpisała?|potwierdziła? podpis na) (\p{L}+) nr ((?:\p{Lu}{1,8}[-‐‑])?\d{1,12}(?:\/\d{1,6})?)\.$/u,
       );
       if (!entry) return;
       const [, subject, action, noun, number] = entry;
@@ -374,7 +413,7 @@ function signatureRecords({ rows, lines }) {
       const signed = action.startsWith("podpisał");
       const object = signed ? noun : onDocument.get(noun);
       if (!signedObjects.has(object)) return;
-      const key = object + " " + number;
+      const key = object + " " + number.replace(/[‐‑]/gu,"-");
       if (!records.has(key)) records.set(key, {});
       const record = records.get(key);
       const id = signed ? "PODPIS" : "POTWIERDZENIE-PODPISU";

@@ -14,7 +14,7 @@ import { parcel, possibleRecipientChange, conditionalTransfer, wrappedTransfer, 
 import { compareOrdinalScope, compareWorkTimes, compareListScopes, readLogic, wrappedCondition, readMeaning, compareMeaning, requirementPattern, requirementContent, possibleParaphrase } from "./meaning.mjs";
 import { register, introduced } from "./register.mjs";
 import { circumstance, compareCircumstances } from "./syntax.mjs";
-import { compareSignatureRecords, compareSigners, lookup, trackReferences, compareReferences, decisionActor, wrappedSignature } from "./people.mjs";
+import { compareDocumentSeries, compareSignatureRecords, compareSigners, lookup, trackReferences, compareReferences, decisionActor, wrappedSignature } from "./people.mjs";
 import { visible } from "./unicode.mjs";
 
 const months = "stycznia lutego marca kwietnia maja czerwca lipca sierpnia września października listopada grudnia".split(" ");
@@ -635,6 +635,7 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
   const meanings = doc => records ? doc.meaning.filter(x => x.id !== "PODMIOT") : doc.meaning;
   compareMeaning(meanings(first), meanings(second), changes, first.openings, second.openings, [before, after]);
   compareSigners(first,second,changes);
+  if (!records) compareDocumentSeries(first,second,changes);
   compareListScopes(first, second, changes);
   const equivalents=compareCircumstances(first.circumstances,second.circumstances,changes);
   const {uncertain,hints:referenceHints,redundant}=compareReferences(first.references,second.references,changes);
@@ -719,6 +720,7 @@ const prompts = {
   "ZAKRES-WYLICZENIA": "Czy warunek lub wyjątek dotyczy całej listy czy tego samego punktu co wcześniej?",
   "ZAKRES-WARUNKU": "Czy warunek obejmuje te same czynności, również po połączeniu zdań?",
   "POCZATEK-TERMINU": "Od jakiego zdarzenia liczy się termin i którego dokumentu ono dotyczy?",
+  "OZNACZENIE-DOKUMENTU": "Czy zmiana liter przed numerem dokumentu jest zamierzona? Sprawdź rejestr i pełne oznaczenie.",
   PODPIS: "Kto podpisał dokument? Sprawdź, czy wskazano tę samą osobę lub instytucję.",
   "POTWIERDZENIE-PODPISU": "Kto potwierdził podpis? Sprawdź tę rolę oddzielnie od osoby podpisującej dokument.",
   PODMIOT: "Kto wykonuje czynność lub ma do niej prawo? Czy oryginał wskazuje tę osobę?",

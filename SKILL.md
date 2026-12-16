@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.14.3"
+  version: "1.15.0"
   language: pl
 ---
 
@@ -189,6 +189,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    przedstawiła, od podpisującej i od tej, która potwierdziła podpis.
    Przy kilku dokumentach sprawdź rodzaj, rejestr i pełny numer z rokiem,
    zanim przypiszesz każdą z tych czynności konkretnej osobie.
+   Zachowaj też litery i zera wiodące. Numery Ł-008/26 i L-008/26 mogą
+   wskazywać różne dokumenty.
    Ustal, czego dotyczy decyzja. Przyjęcie wniosku o zatwierdzenie planu naprawy
    nie potwierdza zatwierdzenia planu ani wykonania naprawy.
    Po zmianie kolejności zdań sprawdź osobno, kiedy zatwierdzono plan lub zlecono

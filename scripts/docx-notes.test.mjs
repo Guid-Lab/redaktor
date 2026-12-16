@@ -468,3 +468,21 @@ test("odwołanie do pozycji na przestawionej liście DOCX",{skip},ctx=>{
   assert.deepEqual([c.previousBefore.line,c.before.line],[3,7]);
   assert.deepEqual(check(ctx,"",[x,z],[],0).changes,[]);
 });
+
+test("DOCX, zmiana samej litery w numerze aneksu", {skip}, ctx => {
+  const body = '<w:p><w:r>'+t("Wysłano aneks nr ")+'</w:r>'+
+    '<w:del><w:r><w:delText>Ł</w:delText></w:r></w:del>'+
+    '<w:ins><w:r>'+t("L")+'</w:r></w:ins><w:r>'+t("-008/26.")+'</w:r></w:p>';
+  const r = check(ctx,"",[body],["--revisions"],2);
+  assert.deepEqual(r.changes.map(c => c.id),["OZNACZENIE-DOKUMENTU"]);
+  assert.equal(r.changes[0].before.frag,"Wysłano aneks nr Ł-008/26.");
+  assert.equal(r.changes[0].after.frag,"Wysłano aneks nr L-008/26.");
+});
+
+test("DOCX, litery przed nierozdzielającym łącznikiem", {skip}, ctx => {
+  const bodies = ["ŚL","SL"].map(s => p(t("Odczytano pismo nr "+s)+"<w:noBreakHyphen/>"+t("007/25.")));
+  const r = check(ctx,"",bodies,[],2);
+  assert.deepEqual(r.changes.map(c => c.id),["OZNACZENIE-DOKUMENTU"]);
+  assert.equal(r.changes[0].before.frag,"Odczytano pismo nr ŚL‑007/25.");
+  assert.equal(r.changes[0].after.frag,"Odczytano pismo nr SL‑007/25.");
+});
