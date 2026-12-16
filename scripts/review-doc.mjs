@@ -29,8 +29,12 @@ export function compareParts(a, b) {
   return changes;
 }
 
+function offsetLabel(offset, unit) {
+  return offset === 0 ? "początek " + unit : offset === 1 ? "po 1 znaku" : "po " + offset + " znakach";
+}
+
 function position(doc, other, sameText, number, offset) {
-  const place = offset === 0 ? "początek akapitu" : offset === 1 ? "po 1 znaku" : "po " + offset + " znakach";
+  const place = offsetLabel(offset, "akapitu");
   const start = doc.paragraphStarts?.[number], second = other.paragraphStarts?.[number];
   const detail = start != null && second != null && start !== second && sameText
     ? ", liczba znaków od początku tekstu " + (start + offset) : "";
@@ -90,6 +94,13 @@ export function compareLinkRanges(a, b) {
     if (!y || a.parts[key] !== b.parts[key]) continue;
     if (moved(a,b,x,y,sameText))
       changes.push({part:"linkRange#" + (i+1), line:1, before:describe(x,a,b), after:describe(y,b,a)});
+  }
+  const describePart = r => offsetLabel(r.offset, "części") + ", długość " + r.length;
+  for (const [key,x] of Object.entries(a.partLinkRanges ?? {})) {
+    const y = b.partLinkRanges?.[key];
+    if (!y || a.parts[key] !== b.parts[key] || a.parts[x.part] !== b.parts[x.part]) continue;
+    if (x.offset !== y.offset || x.length !== y.length)
+      changes.push({part:key.replace("link#", "linkRange#"), line:1, before:describePart(x), after:describePart(y)});
   }
   return changes;
 }

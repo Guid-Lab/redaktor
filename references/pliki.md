@@ -77,10 +77,19 @@ rewizje wymagają edytora. Nie zatwierdzaj zmian w oryginale.
 
 `node scripts/audit-pl.mjs --parts przed.docx po.docx --json` sprawdza dodatkowo
 nagłówki i stopki, przypisy dolne i końcowe, komentarze oraz cele zwykłych
-hiperłączy w tekście głównym. `parts` pokazuje pierwszą różnicę w każdej
+hiperłączy w tekście głównym i każdej z tych części. `parts` pokazuje pierwszą różnicę w każdej
 zmienionej części lub notatce. Łącza porównywane są według kolejności.
 Wpis `linkRange#` wskazuje zmianę akapitu, początku lub długości klikalnego
 fragmentu przy tym samym celu. Przy zmianie celu (`link#`) porównaj zakres ręcznie.
+
+W dodatkowych częściach numeracja łączy zaczyna się od 1 osobno w każdym
+nagłówku, stopce, przypisie i komentarzu. Na przykład `link#2@word/footnotes.xml#7`
+oznacza drugie łącze w przypisie o identyfikatorze 7. Sprawdź też
+`linkRange#2@word/footnotes.xml#7`. Liczba znaków przed łączem odnosi się
+do początku tego przypisu. Granica akapitu liczy się jako jeden znak.
+Zakres porównujemy tylko wtedy, gdy zgadzają się cel i cały odczytany tekst
+danej części lub notatki. Po zmianie tekstu sprawdź zakres w edytorze.
+Limit 5000 łączy obejmuje łącznie tekst główny i dodatki.
 
 Odsyłacze w tekście głównym są liczone osobno dla przypisów dolnych
 (`footnoteReference`) i końcowych (`endnoteReference`). Sprawdź ich identyfikatory

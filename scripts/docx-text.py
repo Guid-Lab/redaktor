@@ -82,9 +82,51 @@ def revision_views(body):
             node[:] = content
 
 
+def link_relations(archive, names, name, budget):
+    rels = {}
+    relfile = "word/_rels/" + Path(name).name + ".rels"
+    if relfile in names:
+        for rel in xml(archive, relfile, budget):
+            if rel.get("Type", "").endswith("/hyperlink"):
+                key = rel.get("Id")
+                if not key or key in rels:
+                    raise ValueError("Nie można zidentyfikować łącza.")
+                rels[key] = rel.get("Target")
+    return rels
+
+
+def link_digest(link, rels):
+    key = link.get(R+"id")
+    anchor = link.get(W+"anchor", "")
+    if key and not rels.get(key) or not key and not anchor:
+        raise ValueError("Nieznany cel łącza w dokumencie.")
+    target = json.dumps([rels.get(key), anchor])
+    return hashlib.sha256(target.encode()).hexdigest()
+
+
+def part_links(item, key, rels, parts, ranges):
+    # Pozycje w odczytanym tekście tej jednej części, z jednym LF między akapitami.
+    index = offset = 0
+    for p in item.iter(W+"p"):
+        for node in p.iter():
+            if node.tag == W+"t":
+                offset += len(node.text or "")
+            elif node.tag in SPECIAL:
+                offset += len(SPECIAL[node.tag])
+            elif node.tag == W+"hyperlink":
+                if len(ranges) >= 5000 or node.find(".//"+W+"hyperlink") is not None:
+                    raise ValueError("Za dużo łączy lub zagnieżdżone łącza.")
+                index += 1
+                label = f"link#{index}@{key}"
+                parts[label] = link_digest(node, rels)
+                ranges[label] = dict(part=key, offset=offset, length=len(paragraph(node)))
+        offset += 1
+
+
 def extras(archive, names, body, budget):
     # Dodatków nie sklejamy z treścią główną. Porównujemy je według części XML.
     parts = {}
+    ranges = {}
     for name in sorted(names):
         if not re.fullmatch(r"word/(?:(?:header|footer)\d*|footnotes|endnotes|comments)\.xml", name):
             continue
@@ -95,6 +137,7 @@ def extras(archive, names, body, budget):
         note = {"footnotes": "footnote", "endnotes": "endnote", "comments": "comment"}.get(Path(name).stem)
         if note and root.tag != W+note+"s" or not note and root.tag not in (W+"hdr", W+"ftr"):
             raise ValueError("Nieobsługiwany format osobnej części.")
+        rels = link_relations(archive, names, name, budget) if W+"hyperlink" in tags else None
         for item in root.findall(W+note) if note else [root]:
             if item.get(W+"type") in ("separator", "continuationSeparator", "continuationNotice"):
                 continue
@@ -104,30 +147,19 @@ def extras(archive, names, body, budget):
                 if not re.fullmatch(r"-?\d{1,12}", ident):
                     raise ValueError("Brak identyfikatora przypisu lub komentarza.")
                 key += "#" + ident
-            if key in parts or len(parts) >= 5000:
+            if key in parts or len(parts) - len(ranges) >= 5000:
                 raise ValueError("Powtarzający się identyfikator lub za dużo osobnych części.")
             parts[key] = "\n".join(paragraph(p) for p in item.iter(W+"p"))
-    # Adresy mogą zawierać dane prywatne. Nie zapisujemy ich w raporcie.
+            if rels is not None:
+                part_links(item, key, rels, parts, ranges)
     links = list(body.iter(W+"hyperlink"))
-    rels = {}
-    relfile = "word/_rels/document.xml.rels"
-    if links and relfile in names:
-        for rel in xml(archive, relfile, budget):
-            if rel.get("Type", "").endswith("/hyperlink"):
-                key = rel.get("Id")
-                if not key or key in rels:
-                    raise ValueError("Nie można zidentyfikować łącza.")
-                rels[key] = rel.get("Target")
-    if len(links) > 5000:
+    if len(links) + len(ranges) > 5000:
         raise ValueError("Za dużo łączy.")
-    for i, link in enumerate(links, 1):
-        key = link.get(R+"id")
-        anchor = link.get(W+"anchor", "")
-        if key and not rels.get(key) or not key and not anchor:
-            raise ValueError("Nieznany cel łącza w dokumencie.")
-        target = json.dumps([rels.get(key), anchor])
-        parts["link#"+str(i)] = hashlib.sha256(target.encode()).hexdigest()
-    return parts
+    if links:
+        rels = link_relations(archive, names, "word/document.xml", budget)
+        for i, link in enumerate(links, 1):
+            parts["link#"+str(i)] = link_digest(link, rels)
+    return parts, ranges
 
 
 COMMENT_MARKS = {W+"commentRangeStart": "start", W+"commentRangeEnd": "end",
@@ -237,7 +269,7 @@ def extract(path, mode):
         positions = {} if mode == "--parts" else None
         result = render(body, names, tags, mode, positions)
         if mode == "--parts":
-            result["parts"] = extras(archive, names, body, budget)
+            result["parts"], result["partLinkRanges"] = extras(archive, names, body, budget)
             result.update(references(body, result["parts"], result["source"]["warnings"], positions))
             result["source"]["partCount"] = len(result["parts"])
         return result

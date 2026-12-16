@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.13.0"
+  version: "1.14.0"
   language: pl
 ---
 
@@ -166,7 +166,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    razem z sygnałami `changes`, możliwymi parafrazami `paraphrases` i zakresem analizy `coverage`.
    Pliki DOCX odczytuj zgodnie z [ograniczeniami odczytu](references/pliki.md).
    Przy śledzeniu zmian użyj `--revisions`. Dodatki w dwóch plikach sprawdź przez `--parts`.
-   Porównaj cel łącza i słowa, które można kliknąć. Sprawdź też, czy komentarze
+   Porównaj cel łącza i słowa, które można kliknąć, również w przypisach,
+   komentarzach, nagłówkach i stopkach. Sprawdź też, czy komentarze
    i przypisy nadal odnoszą się do właściwych fragmentów. Nawet przy korekcie
    samego wstępu odsyłacz mógł trafić do innego akapitu. Po dodaniu akapitu
    odszukaj zaznaczone słowa także w komórkach tabel. Sama zmiana numeru akapitu nie przesądza o błędzie.
@@ -180,6 +181,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    sprawdź po redakcji, czy sposób zwrotu nadal pasuje do każdej z nich.
    Gdy rozwijasz opis podpisanego dokumentu, odróżnij osobę, która go
    przedstawiła, od podpisującej i od tej, która potwierdziła podpis.
+   Przy kilku dokumentach sprawdź rodzaj, rejestr i pełny numer z rokiem,
+   zanim przypiszesz każdą z tych czynności konkretnej osobie.
    Ustal, czego dotyczy decyzja. Przyjęcie wniosku o zatwierdzenie planu naprawy
    nie potwierdza zatwierdzenia planu ani wykonania naprawy.
    Po zmianie kolejności zdań sprawdź osobno, kiedy zatwierdzono plan lub zlecono

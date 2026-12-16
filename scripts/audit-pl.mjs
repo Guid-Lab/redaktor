@@ -14,7 +14,7 @@ import { parcel, possibleRecipientChange, conditionalTransfer, wrappedTransfer, 
 import { compareWorkTimes, compareListScopes, readLogic, wrappedCondition, readMeaning, compareMeaning, requirementPattern, requirementContent, possibleParaphrase } from "./meaning.mjs";
 import { register, introduced } from "./register.mjs";
 import { circumstance, compareCircumstances } from "./syntax.mjs";
-import { compareSigners, lookup, trackReferences, compareReferences, decisionActor, wrappedSignature } from "./people.mjs";
+import { compareSignatureRecords, compareSigners, lookup, trackReferences, compareReferences, decisionActor, wrappedSignature } from "./people.mjs";
 import { visible } from "./unicode.mjs";
 
 const months = "stycznia lutego marca kwietnia maja czerwca lipca sierpnia września października listopada grudnia".split(" ");
@@ -622,15 +622,17 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
     ? unchangedLines(before, after, first.lines.length) : null;
   const prices = [[],[]];
   const terminology = glossary && compareGlossary(first.lines,second.lines,glossary,changes,[first.rows,second.rows],prices);
+  const records = compareSignatureRecords(first, second, changes);
   let remaining = [first,second].map((doc,i) => {
-    const items = doc.items.filter(x => !bound.has(x));
+    const items = doc.items.filter(x => !bound.has(x) && !(records && x.id === "LICZBA"));
     return glossary ? joinPriceGroups(doc.rows,items,prices[i],value=>keyOf("KWOTA",value)) : items;
   });
   if (glossary && comparePriceList(remaining,prices,changes))
     remaining = remaining.map(rows => rows.filter(x => x.id !== "KWOTA"));
   if (!compareWorkTimes([before,after],remaining,changes))
     compareItems(remaining[0], remaining[1], changes, keys, stable);
-  compareMeaning(first.meaning, second.meaning, changes, first.openings, second.openings, [before, after]);
+  const meanings = doc => records ? doc.meaning.filter(x => x.id !== "PODMIOT") : doc.meaning;
+  compareMeaning(meanings(first), meanings(second), changes, first.openings, second.openings, [before, after]);
   compareSigners(first,second,changes);
   compareListScopes(first, second, changes);
   const equivalents=compareCircumstances(first.circumstances,second.circumstances,changes);
@@ -716,7 +718,8 @@ const prompts = {
   "ZAKRES-WYLICZENIA": "Czy warunek lub wyjątek dotyczy całej listy czy tego samego punktu co wcześniej?",
   "ZAKRES-WARUNKU": "Czy warunek obejmuje te same czynności, również po połączeniu zdań?",
   "POCZATEK-TERMINU": "Od jakiego zdarzenia liczy się termin i którego dokumentu ono dotyczy?",
-  PODPIS: "Kto podpisał dokument? Sprawdź, czy po rozwinięciu opisu wskazano tę samą osobę lub instytucję.",
+  PODPIS: "Kto podpisał dokument? Sprawdź, czy wskazano tę samą osobę lub instytucję.",
+  "POTWIERDZENIE-PODPISU": "Kto potwierdził podpis? Sprawdź tę rolę oddzielnie od osoby podpisującej dokument.",
   PODMIOT: "Kto wykonuje czynność lub ma do niej prawo? Czy oryginał wskazuje tę osobę?",
   SPOJNIK: "Czy trzeba spełnić warunki łącznie, czy wystarczy jeden?",
   WYJATEK: "Kogo lub co wyłączono z reguły?",

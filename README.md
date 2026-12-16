@@ -426,6 +426,14 @@ po jednym zwykłym złamaniu wiersza. Rozpoznaje wybrane nazwy dokumentów
 i ról. Zaimek, rozbudowany tytuł lub potwierdzenie podpisania dokumentu
 wymagają ręcznego porównania.
 
+W krótkim zestawieniu „Dyrektor podpisał aneks nr 7/2026. Sekretarz potwierdził
+podpis na aneksie nr 7/2026” audyt rozróżnia `PODPIS` i `POTWIERDZENIE-PODPISU`.
+Porównuje funkcje także po przestawieniu zdań. Oba teksty muszą składać się
+z takich pełnych par z rozpoznanymi nazwami ról i dokumentów. Każde zdanie
+musi mieścić się w jednym wierszu. Rodzaj i pełny numer (np. R-7/2026) muszą
+wyznaczać tę samą, jedyną parę w obu wersjach. Przy powtórzeniach, nagłówkach
+lub brakach pozostaje ogólny audyt. Sprawdź wtedy rejestr i wykonawców ręcznie.
+
 Sygnał `UZYSKANIE` pomaga zauważyć dopisanego wykonawcę po podziale zdania.
 Z „po uzyskaniu zgody” nie wynika jeszcze, że uzyskała ją wnioskodawczyni.
 Audyt rozpoznaje również wybrane zdania z odwróconym szykiem, np.
@@ -516,7 +524,10 @@ node scripts/audit-pl.mjs --revisions tekst.docx --json
 
 DOCX wymaga Pythona 3. Domyślnie odczytywany jest tekst główny i proste tabele.
 Opcja `--parts` porównuje także tekst w dodatkowych częściach, cele hiperłączy
-oraz kolejność odsyłaczy przypisów dolnych i końcowych. Przy identycznym
+oraz kolejność odsyłaczy przypisów dolnych i końcowych. W nagłówkach,
+stopkach, przypisach i komentarzach wykrywa zmianę celu łącza także przy
+niezmienionym napisie. Przy tym samym celu i identycznym tekście danej
+części sprawdza również, które słowa można kliknąć. Przy identycznym
 tekście głównym sprawdza również położenie tych odsyłaczy, zakresy
 hiperłączy prowadzących w to samo miejsce i fragmenty objęte komentarzami.
 Przy identycznym odczycie tekstu zmiana dwóch złamań wiersza na granicę

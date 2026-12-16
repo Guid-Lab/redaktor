@@ -11,23 +11,26 @@ const skip = spawnSync(python, ["-I", "-B", "-c", "import zipfile"]).error?.code
 const path = name => fileURLToPath(new URL(name, import.meta.url));
 const build = `
 import sys, zipfile
-name, kind, body = sys.argv[1:]
+name, kind, body, extra = sys.argv[1:]
+import json
 ns = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
 with zipfile.ZipFile(name, "w") as z:
     z.writestr("[Content_Types].xml", "<Types/>")
     z.writestr("word/document.xml", f'<w:document xmlns:w="{ns}"><w:body>{body}</w:body></w:document>')
+    for part, content in json.loads(extra).items():
+        z.writestr(part, content)
     if kind:
         notes = "".join(f'<w:{kind} w:id="{i}"><w:p><w:r><w:t>Nota {i}</w:t></w:r></w:p></w:{kind}>' for i in [1,2])
         z.writestr(f"word/{kind}s.xml", f'<w:{kind}s xmlns:w="{ns}">{notes}</w:{kind}s>')
 `;
 const p = s => "<w:p><w:r>" + s + "</w:r></w:p>";
 const t = s => "<w:t>" + s + "</w:t>";
-function check(ctx, kind, bodies, flags, status) {
+function check(ctx, kind, bodies, flags, status, extras = []) {
   const dir = mkdtempSync(join(tmpdir(),"redaktor-docx-"));
   ctx.after(()=>rmSync(dir,{recursive:true,force:true}));
   const files = bodies.map((body,i)=>{
     const file = join(dir,i+".docx");
-    const r = spawnSync(python,["-I","-B","-c",build,file,kind,body],{encoding:"utf8"});
+    const r = spawnSync(python,["-I","-B","-c",build,file,kind,body,JSON.stringify(extras[i] ?? {})],{encoding:"utf8"});
     assert.equal(r.status,0,r.stderr);
     return file;
   });
@@ -365,3 +368,71 @@ for (const [kind,wrap,part] of [
     assert.deepEqual(check(ctx,kind,[intro+a,revised+b],["--parts"],3).parts,[]);
   });
 }
+
+const rel = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+function extraPart(file, root, kind, { target="jedna", id="rId3", tail=false, split=false, prefix="", anchor="", extra="" } = {}) {
+  const part = "word/" + file + ".xml";
+  const label = split ? run(t("ta"))+run(t("m")) : run(t("tam"));
+  const address = anchor ? 'w:anchor="'+anchor+'"' : 'r:id="'+id+'"';
+  const linked = "<w:hyperlink "+address+">"+label+"</w:hyperlink>";
+  const text = prefix + para(run(t("🏠 "))+(tail ? label+or+linked : linked+or+label)) + extra;
+  const item = kind ? '<w:'+kind+' w:id="7">'+text+'</w:'+kind+'>' : text;
+  return {
+    [part]: '<w:'+root+' xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="'+rel+'">'+item+'</w:'+root+'>',
+    ["word/_rels/"+file+".xml.rels"]: '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+      '<Relationship Type="'+rel+'/hyperlink" Id="'+id+'" TargetMode="External" Target="https://example.invalid/'+target+'"/></Relationships>',
+  };
+}
+for (const spec of [
+  ["header1","hdr",""], ["footer3","ftr",""], ["footnotes","footnotes","footnote"],
+  ["endnotes","endnotes","endnote"], ["comments","comments","comment"],
+]) {
+  const key = "word/"+spec[0]+".xml"+(spec[2] ? "#7" : "");
+  const compare = (ctx,x,y,status) => check(ctx,"",[colors,colors],["--parts"],status,
+    [extraPart(...spec,x),extraPart(...spec,y)]);
+  test("cel łącza w "+key,{skip},ctx=>{
+    const r = compare(ctx,{}, {target:"druga"},2);
+    assert.deepEqual(r.parts.map(x=>x.part),["link#1@"+key]);
+    assert.match(r.parts[0].before,/^cel [a-f0-9]{12}$/u);
+    assert.doesNotMatch(JSON.stringify(r),/example\.invalid|jedna|druga/u);
+  });
+  test("zmiana zaznaczenia w "+key,{skip},ctx=>{
+    const r = compare(ctx,{}, {tail:true},2);
+    assert.deepEqual(r.parts.map(x=>x.part),["linkRange#1@"+key]);
+    assert.match(r.parts[0].before,/po 2 znakach, długość 3/u);
+    assert.match(r.parts[0].after,/po 10 znakach, długość 3/u);
+    assert.doesNotMatch(JSON.stringify(r.parts),/tam/u);
+  });
+  test("nowy identyfikator relacji i podział tekstu w "+key,{skip},ctx=>{
+    assert.deepEqual(compare(ctx,{}, {id:"rId81",split:true},3).parts,[]);
+  });
+}
+test("łącze wewnętrzne przypisu nie zdradza nazwy zakładki",{skip},ctx=>{
+  const parts = ["rozdzial_a","rozdzial_b"].map(anchor=>extraPart("footnotes","footnotes","footnote",{anchor}));
+  const r = check(ctx,"",[colors,colors],["--parts"],2,parts);
+  assert.deepEqual(r.parts.map(x=>x.part),["link#1@word/footnotes.xml#7"]);
+  assert.doesNotMatch(JSON.stringify(r),/rozdzial_/u);
+});
+test("zmiana wstępu stopki nie jest przeniesieniem łącza",{skip},ctx=>{
+  const parts = ["A","Tekst"].map(s=>extraPart("footer1","ftr","",{prefix:para(run(t(s)))}));
+  const r = check(ctx,"",[colors,colors],["--parts"],2,parts);
+  assert.deepEqual(r.parts.map(x=>x.part),["word/footer1.xml"]);
+});
+test("ten sam numer relacji w różnych częściach, dwa przypisy", {skip},ctx=>{
+  function extra(target, reversed) {
+    const header = extraPart("header2","hdr","",{target:"staly"});
+    const foot = extraPart("footnotes","footnotes","footnote",{target});
+    const key = "word/footnotes.xml";
+    const other = '<w:footnote w:id="8">'+para(link(run(t("drugie źródło"))))+'</w:footnote>';
+    foot[key] = reversed ? foot[key].replace("<w:footnote ",other+"<w:footnote ")
+                         : foot[key].replace("</w:footnotes>",other+"</w:footnotes>");
+    return {...header,...foot};
+  }
+  const r = check(ctx,"",[colors,colors],["--parts"],2,[extra("start",false),extra("koniec",true)]);
+  assert.deepEqual(r.parts.map(x=>x.part),["link#1@word/footnotes.xml#7"]);
+});
+test("zmiana celu i zakresu daje jeden wpis",{skip},ctx=>{
+  const parts = [{},{target:"inny",tail:true}].map(opts=>extraPart("comments","comments","comment",opts));
+  const r = check(ctx,"",[colors,colors],["--parts"],2,parts);
+  assert.deepEqual(r.parts.map(x=>x.part),["link#1@word/comments.xml#7"]);
+});

@@ -2,6 +2,12 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.14.0] - 2026-12-16
+
+### Added
+- W zestawieniach dokumentów z numerami audyt rozróżnia zmianę podpisującego (`PODPIS`) i osoby potwierdzającej podpis (`POTWIERDZENIE-PODPISU`). Przy pełnych, jednoznacznych parach porównuje funkcje według rodzaju i numeru dokumentu także po zmianie kolejności zdań.
+- W DOCX opcja `--parts` sprawdza cele zwykłych hiperłączy także w nagłówkach, stopkach, przypisach i komentarzach. Gdy cel i tekst danej części się nie zmieniły, wskazuje też zmianę zakresu łącza.
+
 ## [1.13.0] - 2026-12-16
 
 ### Added

@@ -1,3 +1,4 @@
+import { sentencesOf } from "./prose.mjs";
 import { frame, extendedGroup, inferredRole, otherReference } from "./syntax.mjs";
 // Formy są wskazówkami do porównania tekstów. Nie stanowią słownika poprawności.
 import { morphPair } from "./morphology.mjs";
@@ -341,6 +342,67 @@ const signedObjects = new Map([
   ...["umowę","decyzję","uchwałę","opinię","deklarację"].map(s=>[s,["podpisaną","którą"]]),
   ...["porozumienie","oświadczenie","pismo","zaświadczenie"].map(s=>[s,["podpisane","które"]]),
 ]);
+
+const onDocument = new Map([
+  ["protokole", "protokół"], ["aneksie", "aneks"], ["wniosku", "wniosek"],
+  ["raporcie", "raport"], ["dokumencie", "dokument"],
+  ["umowie", "umowę"], ["decyzji", "decyzję"], ["uchwale", "uchwałę"],
+  ["opinii", "opinię"], ["deklaracji", "deklarację"], ["porozumieniu", "porozumienie"],
+  ["oświadczeniu", "oświadczenie"], ["piśmie", "pismo"], ["zaświadczeniu", "zaświadczenie"],
+]);
+
+// Każdy dokument musi mieć jeden jawny podpis i jedno potwierdzenie.
+// Zachowaj prefiks, zera wiodące i rok. Nie łącz wpisów z różnych rejestrów.
+function signatureRecords({ rows, lines }) {
+  if (rows.length > 200 || !lines.some(line => /potwierdziła?\p{Zs}+podpis/u.test(line))) return;
+  const records = new Map();
+  for (const [i, line] of lines.entries()) {
+    if (!rows[i].trim()) continue;
+    if (line !== rows[i] || line.length > 2400 || /[\t\uFFFC]|^ {3}/u.test(line)) return;
+    let column = 1;
+    for (const {start, end} of sentencesOf(line)) {
+      if (start !== column - 1) return;
+      const part = line.slice(start,end);
+      const frag = part.trim();
+      const entry = frag.replace(/\p{Zs}+/gu," ").match(
+        /^(\p{L}+) (podpisała?|potwierdziła? podpis na) (\p{L}+) nr ((?:[A-Z]{1,8}-)?\d{1,12}(?:\/\d{1,6})?)\.$/u,
+      );
+      if (!entry) return;
+      const [, subject, action, noun, number] = entry;
+      const actor = people.get(subject.toLowerCase())?.find(x => x.case === 0 && x.who.role)?.who;
+      if (!actor || actor.gender !== (action.split(" ")[0].endsWith("a") ? "f" : "m")) return;
+      const signed = action.startsWith("podpisał");
+      const object = signed ? noun : onDocument.get(noun);
+      if (!signedObjects.has(object)) return;
+      const key = object + " " + number;
+      if (!records.has(key)) records.set(key, {});
+      const record = records.get(key);
+      const id = signed ? "PODPIS" : "POTWIERDZENIE-PODPISU";
+      if (record[id]) return;
+      record[id] = { actor: actor.name, location: { line: i+1, column: column + part.indexOf(frag), frag } };
+      column += part.length;
+    }
+    if (line.slice(column - 1).trim()) return;
+  }
+  for (const record of records.values())
+    if (!record.PODPIS || !record["POTWIERDZENIE-PODPISU"]) return;
+  return records;
+}
+
+export function compareSignatureRecords(first, second, changes) {
+  const a = signatureRecords(first);
+  if (!a) return false;
+  const b = signatureRecords(second);
+  if (!b || a.size !== b.size || [...a.keys()].some(key => !b.has(key))) return false;
+  for (const [key, record] of a) {
+    for (const [id, before] of Object.entries(record)) {
+      const after = b.get(key)[id];
+      if (before.actor !== after.actor)
+        changes.push({id, before: before.location, after: after.location});
+    }
+  }
+  return true;
+}
 
 // Porównaj wykonawcę tylko w samodzielnym opisie jednego dokumentu.
 // W „potwierdzeniu podpisania umowy przez ...” przyimek może dotyczyć potwierdzenia.
