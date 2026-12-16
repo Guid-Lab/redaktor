@@ -362,7 +362,8 @@ export function wordAmounts(raw, skip, measure, lead = "") {
       && (hit ? !hit.ord && (unit || (!hit.weak && !governed(text.words[i - 1], lead + text.lower.slice(0, text.starts[i - 1]))))
         : text.words[i] === "¦" && limited(/^\p{L}+/u.exec(raw.slice(text.starts[i]).toLowerCase())?.[0])))
       list.push({ id: "GRANICA", key: text.words[i - 1], at: text.starts[i - 1], size: 2 });
-    if (unit && !unit.marked) list.push({ id: unit.id, key: unit.key, at: unit.at, size: unit.size, value: hit.key });
+    // Numer okresu po „pierwszy” i „drugi” zostaje liczbą słowną zdania: porównanie zdań paruje go z zapisem cyfrowym.
+    if (unit && !unit.marked && !(unit.turn && hit.weak)) list.push({ id: unit.id, key: unit.key, at: unit.at, size: unit.size, value: hit.key });
     i = hit ? unit?.next ?? hit.next : i + 1;
   }
   return list;
@@ -395,7 +396,8 @@ export function readNumerals(raw, location, list, skip, measure) {
       const stem = k => /^\p{L}{3}/u.test(words[k] ?? "") ? words[k].replace(/ó/gu, "o").slice(0, 4) : "";
       const further = [hit.next + 1, hit.next + 2].map(stem).find(Boolean) ?? "";
       const unit = unitOf(hit, i, text, measure);
-      if (unit) hit = { ...hit, value: hit.key, key: unit.id + ":" + unit.key, unit, weak: false, next: unit.next ?? hit.next };
+      // „Pierwszy dzień” i „drugi rok” to numer okresu, ale samo ich zniknięcie nie jest zmianą, jak przy „pierwszy” bez okresu.
+      if (unit) hit = { ...hit, value: hit.key, key: unit.id + ":" + unit.key, unit, weak: Boolean(unit.turn && hit.weak), next: unit.next ?? hit.next };
       hit.prev = stem(i - 1);
       found.push([hit, frame.length, stem(hit.next), further]);
       if (hit.ord) order.set(frame.length, hit.ord + ".");
@@ -540,12 +542,14 @@ export function compareNumerals(before, after, items, changes, rows) {
     function keep(word) {
       const near = (a, b) => Math.abs(a.location.line - word.location.line) - Math.abs(b.location.line - word.location.line);
       // Kwota albo procent słownie wobec tej samej wartości cyframi, np. „sto złotych” i „100 zł”.
-      const same = word.unit && (timed(word) ? dated : measured)[other].filter(x => x.id === word.unit.id && x.key === word.unit.key).sort(near)[0];
+      const same = word.unit && (timed(word) ? dated : word.unit.id === "LICZBA" ? digits : measured)[other].filter(x => x.id === word.unit.id && x.key === word.unit.key).sort(near)[0];
       if (same) {
         drop(other, same);
         return false;
       }
-      if (word.unit) return true;
+      // Numer okresu bez pary: gdy druga wersja ma inny numer okresu, to zmiana. Dalej jak zwykły numer słownie.
+      if (word.unit?.turn && (rest[other].some(x => x.unit?.turn) || digits[other].some(x => x.key.startsWith("nr")))) return true;
+      if (word.unit && !word.unit.turn) return true;
       const clock = word.hour && dated[other].filter(x => x.id === "GODZINA" && x.key === word.hour).sort(near)[0];
       if (clock) {
         drop(other, clock);
@@ -596,7 +600,7 @@ export function compareNumerals(before, after, items, changes, rows) {
     const near = (a, b) => Math.abs(a.location.line - word.location.line) - Math.abs(b.location.line - word.location.line);
     // Kwota słowna szuka najpierw kwoty cyframi: „sto złotych” i „200 zł” to jedna zmiana kwoty.
     const pool = timed(word) ? [dated[other].filter(x => x.id === word.unit.id)]
-      : word.unit ? [measured[other].filter(x => x.id === word.unit.id), measured[other], digits[other]]
+      : word.unit && !word.unit.turn ? [measured[other].filter(x => x.id === word.unit.id), measured[other], digits[other]]
       : word.hour ? [dated[other].filter(x => x.id === "GODZINA"), digits[other]] : [digits[other]];
     const digit = pool.find(list => list.length)?.sort(near)[0];
     if (digit) drop(other, digit);

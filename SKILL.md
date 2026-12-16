@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.62"
+  version: "1.17.63"
   language: pl
 ---
 
@@ -177,7 +177,9 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    Liczby zapisane słownie porównaj tak jak cyfry, np. „w dwóch egzemplarzach” i „w trzech
    egzemplarzach”, „połowa” i „jedna trzecia”, „kilku” i „kilkunastu”, „drugi” i „trzeci”.
    Numer słownie, liczbą rzymską i cyframi to ten sam numer, np. „drugi kwartał”, „II kwartał”
-   i „2. kwartał”. Datę i godzinę słownie porównaj z cyframi, np. „piątego maja” i „5 maja”,
+   i „2. kwartał”, „do 3 roku życia” i „do trzeciego roku życia”. Numer okresu porównaj razem
+   z okresem: „do 3 roku życia” i „do 3 miesiąca życia” albo „w 3 dniu roboczym” i „w 3 dniu
+   kalendarzowym” różnią się sensem, a „3 lata” (długość) to nie „3 rok” (numer). Datę i godzinę słownie porównaj z cyframi, np. „piątego maja” i „5 maja”,
    „o ósmej” i „8:00”. Słowo „od” albo „do” przed liczbą słownie jest limitem jak przed cyfrą,
    np. „do pięciu dni” i „w pięć dni” różnią się sensem, a „do pięciu dni” i „do 5 dni” nie.
    Limitem jest też „do” przed „jeden” z jednostką i przed samą jednostką czasu, np. „do jednego

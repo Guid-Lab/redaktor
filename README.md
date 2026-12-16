@@ -406,6 +406,12 @@ i „do 1 roku” znaczą to samo. Przyimek przy czasowniku, np. „zwrócił si
 do trzech firm” i „zależy od dwóch czynników”, granicą nie jest. Audyt czyta też liczebniki porządkowe i liczby rzymskie:
 „drugi wspólnik” → „trzeci wspólnik” i „XXI wiek” → „XX wiek” dają sygnał
 `LICZBA`, a „drugi kwartał”, „II kwartał” i „2. kwartał” znaczą to samo.
+Numer okresu (dnia, tygodnia, miesiąca, kwartału, półrocza, roku) czyta
+razem z nazwą okresu: „do 3 roku życia”, „do 3. roku życia” i „do
+trzeciego roku życia” znaczą to samo, a „do 3 roku życia” → „do 3 miesiąca
+życia” i „w 3 dniu roboczym” → „w 3 dniu kalendarzowym” dają sygnał
+`LICZBA`. Rok kalendarzowy w zapisach „w 2019 roku”, „w 2019 r.” i „w roku
+2019” to ta sama liczba.
 Datę i godzinę słownie czyta jak zapis cyfrowy: „piątego maja” i „5 maja”
 oraz „o ósmej” i „8:00” nie dają alarmu, a „piątego maja” → „szóstego maja”
 daje sygnał `DATA`. Kwotę i procent słownie audyt czyta jak zapis cyfrowy:

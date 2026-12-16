@@ -2,6 +2,25 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.63] - 2026-12-16
+
+### Added
+- Audyt czyta numer okresu razem z nazwą okresu. Okresem jest dzień, tydzień, miesiąc, kwartał, półrocze i rok. Zapisy `3 roku`, `3. roku`, `III roku` i `trzeciego roku` znaczą to samo, więc `do 3 roku życia` wobec `do trzeciego roku życia`, `do 10 dnia miesiąca` wobec `do dziesiątego dnia miesiąca` i `w 12 tygodniu ciąży` wobec `w dwunastym tygodniu ciąży` nie dają już alarmów `MIARA` i `LICZBA`.
+- Zmiana okresu po numerze daje alarm `LICZBA`: `do 3 roku życia` wobec `do 3 miesiąca życia`, `do drugiego roku życia` wobec `do drugiego miesiąca życia`, `w pierwszym kwartale` wobec `w pierwszym półroczu`. Dotąd takie zmiany po liczbie od 2 i po liczebniku porządkowym przechodziły bez zgłoszenia.
+- Słowo `roboczy` albo `kalendarzowy` należy do numeru dnia: `w 3 dniu roboczym` wobec `w 3 dniu kalendarzowym` daje alarm `LICZBA`.
+- Numer od 100 przed dniem, tygodniem i miesiącem: `w 100 dniu` wobec `w setnym dniu` to ten sam numer, a `w 100 dniu` wobec `w 100 tygodniu` daje alarm `LICZBA`.
+- Liczba lat i numer roku to różne rzeczy: `Po upływie 3 roku` wobec `Po upływie 3 lat` daje alarm, dotąd przechodziło bez zgłoszenia.
+
+### Fixed
+- Rok kalendarzowy w innym zapisie nie daje już alarmów `MIARA` i `LICZBA`: `w 2019 roku`, `w 2019 r.`, `w roku 2019` i `w 2019`, `na 2025 rok` i `na rok 2025`, `Rok 2019` i `2019 rok`, `W 3 kwartale 2024 roku` i `W III kwartale 2024 r.`.
+- `Pierwszego dnia miesiąca` i `1 dnia miesiąca`, `w pierwszym roku działalności` i `w 1 roku działalności`, `na I roku` i `na 1 roku` znaczą to samo.
+
+### Changed
+- Formy `dzień`, `dnia`, `tydzień`, `tygodnia`, `miesiąc`, `rok` i `roku` po liczbie całkowitej od 2 są numerem okresu z alarmem `LICZBA`, a nie miarą. Miarą zostają po `1` i po ułamku dziesiętnym, np. `1 rok`, `w ciągu 1 dnia`, `1,5 roku`.
+- Słowa `pierwszy` i `drugi` przed okresem są numerem, ale samo ich zniknięcie nie daje alarmu, np. `Pierwszy dzień urlopu` wobec `Początek urlopu`. Alarm pojawia się, gdy druga wersja ma inny numer okresu.
+- Numer okresu i zwykła liczba, które zamieniły się miejscami, to zmiana szyku: `W 2024 roku, w 3 kwartale` wobec `W 3 kwartale 2024 r.` nie daje alarmu, a zamienione akapity dostają `KOLEJNOSC`. Numery okresu i zwykłe liczby audyt porównuje osobno, więc niezmieniony numer okresu nie podwaja zgłoszeń o zwykłych liczbach.
+- Samego `X` przed `rok`, `dzień`, `tydzień` i `miesiąc` audyt nie czyta jako liczby rzymskiej, np. `pan X rok temu wyjechał`.
+
 ## [1.17.62] - 2026-12-16
 
 ### Added

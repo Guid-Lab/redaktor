@@ -752,3 +752,153 @@ test("granica przed „jeden” i przed samą jednostką działa także przez ko
   for (const [a, b] of both("Kara wynosi do\nroku.", "Kara wynosi\nrok.")) assert.ok(ids(a, b).includes("GRANICA"), ids(a, b).join(","));
   for (const [a, b] of both("Kara wynosi do roku\ni jest wysoka.", "Kara wynosi rok\ni jest wysoka.")) assert.ok(ids(a, b).includes("GRANICA"), ids(a, b).join(","));
 });
+
+test("numer okresu: cyfra, cyfra z kropką, liczba rzymska i słowo znaczą to samo", () => {
+  for (const [a, b] of [
+    ["Zasiłek przysługuje do 3 roku życia dziecka.", "Zasiłek przysługuje do 3. roku życia dziecka."],
+    ["Zasiłek przysługuje do 3 roku życia dziecka.", "Zasiłek przysługuje do trzeciego roku życia dziecka."],
+    ["Studenci 3 roku zdają egzamin.", "Studenci III roku zdają egzamin."],
+    ["Studenci drugiego roku zdają egzamin.", "Studenci II roku zdają egzamin."],
+    ["Na V roku medycyny są staże.", "Na piątym roku medycyny są staże."],
+    ["Do 12 tygodnia ciąży badanie jest bezpłatne.", "Do dwunastego tygodnia ciąży badanie jest bezpłatne."],
+    ["W XI tygodniu ciąży wykonaj badanie.", "W 11. tygodniu ciąży wykonaj badanie."],
+    ["Zapłać do 10 dnia miesiąca.", "Zapłać do dziesiątego dnia miesiąca."],
+    ["To już 5 dzień strajku.", "To już piąty dzień strajku."],
+    ["Mija 6 miesiąc umowy.", "Mija 6. miesiąc umowy."],
+    ["Raport złóż w 2 kwartale.", "Raport złóż w II kwartale."],
+    ["Raport za drugie półrocze 2024 r.", "Raport za II półrocze 2024 r."],
+    ["I kwartał był dobry.", "Pierwszy kwartał był dobry."],
+    ["W pierwszym roku działalności firma miała stratę.", "W 1 roku działalności firma miała stratę."],
+    ["Płatność pierwszego dnia miesiąca.", "Płatność 1 dnia miesiąca."],
+    ["Do pierwszego dnia roboczego miesiąca.", "Do 1 dnia roboczego miesiąca."],
+    ["Do końca pierwszego tygodnia stycznia.", "Do końca 1 tygodnia stycznia."],
+    ["Wypłata następuje w trzecim dniu roboczym.", "Wypłata następuje w 3. dniu roboczym."],
+    ["W 90 dniu trwania umowy.", "W dziewięćdziesiątym dniu trwania umowy."],
+    ["## 3 rok studiów\n\nZajęcia są w sali.", "## III rok studiów\n\nZajęcia są w sali."],
+    ["Zapłać do **10 dnia** miesiąca.", "Zapłać do 10. dnia miesiąca."],
+  ]) for (const [x, y] of both(a, b)) assert.deepEqual(ids(x, y), [], x + " → " + y);
+});
+
+test("numer okresu: inny numer, inny okres albo inny rodzaj dnia to jedna zmiana liczby", () => {
+  for (const [a, b] of [
+    ["Zasiłek przysługuje do 3 roku życia dziecka.", "Zasiłek przysługuje do 3 miesiąca życia dziecka."],
+    ["Zasiłek przysługuje do 3 roku życia dziecka.", "Zasiłek przysługuje do 4 roku życia dziecka."],
+    ["Zasiłek przysługuje do trzeciego roku życia dziecka.", "Zasiłek przysługuje do trzeciego miesiąca życia dziecka."],
+    ["Świadczenie przysługuje do drugiego roku życia.", "Świadczenie przysługuje do drugiego miesiąca życia."],
+    ["Do 12 tygodnia ciąży badanie jest bezpłatne.", "Do 12 dnia ciąży badanie jest bezpłatne."],
+    ["Studenci drugiego roku zdają egzamin.", "Studenci 3 roku zdają egzamin."],
+    ["Na V roku medycyny są staże.", "Na VI roku medycyny są staże."],
+    ["Wynik podamy w pierwszym kwartale.", "Wynik podamy w pierwszym półroczu."],
+    ["Wynik podamy w pierwszym kwartale.", "Wynik podamy w II kwartale."],
+    ["W pierwszym roku działalności firma miała stratę.", "W 1 miesiącu działalności firma miała stratę."],
+    ["Wypłata następuje w trzecim dniu roboczym.", "Wypłata następuje w 3 dniu kalendarzowym."],
+    ["Wypłata następuje do 5 dnia roboczego miesiąca.", "Wypłata następuje do 5 dnia miesiąca."],
+    ["W 90 dniu trwania umowy.", "W 60 dniu trwania umowy."],
+    ["## 3 rok studiów\n\nZajęcia są w sali.", "## 2 rok studiów\n\nZajęcia są w sali."],
+  ]) for (const [x, y] of both(a, b)) assert.deepEqual(ids(x, y), ["LICZBA"], x + " → " + y);
+});
+
+test("rok kalendarzowy: „w 2019 roku”, „w 2019 r.” i „w roku 2019” znaczą to samo", () => {
+  for (const [a, b] of [
+    ["Spółka powstała w 2019 roku.", "Spółka powstała w 2019 r."],
+    ["Spółka powstała w 2019 roku.", "Spółka powstała w roku 2019."],
+    ["Spółka powstała w 2019 roku.", "Spółka powstała w 2019."],
+    ["Budżet na 2025 rok wynosi 3 mln zł.", "Budżet na rok 2025 wynosi 3 mln zł."],
+    ["Rok 2019 był dobry.", "2019 rok był dobry."],
+    ["W 3 kwartale 2024 roku sprzedaż wzrosła.", "W III kwartale 2024 r. sprzedaż wzrosła."],
+    ["Urodzony 5 maja 2019 roku.", "Urodzony 5 maja 2019 r."],
+  ]) for (const [x, y] of both(a, b)) assert.deepEqual(ids(x, y), [], x + " → " + y);
+  for (const [a, b] of both("Spółka powstała w 2019 roku.", "Spółka powstała w 2020 roku.")) assert.deepEqual(ids(a, b), ["LICZBA"]);
+  for (const [a, b] of both("Spółka powstała w roku 2019.", "Spółka powstała w 2020 r.")) assert.deepEqual(ids(a, b), ["LICZBA"]);
+});
+
+test("„1 rok”, „1 dnia” i ułamek przed jednostką zostają miarą", () => {
+  for (const [a, b] of [
+    ["Gwarancja wynosi 1 rok.", "Gwarancja wynosi jeden rok."],
+    ["Odpowiadamy w ciągu 1 dnia roboczego.", "Odpowiadamy w ciągu jednego dnia roboczego."],
+    ["Trwało to 1,5 roku.", "Trwało to półtora roku."],
+    ["Trwało to 0,5 dnia.", "Trwało to pół dnia."],
+    ["Trwało to 1,5 tygodnia.", "Trwało to półtora tygodnia."],
+  ]) for (const [x, y] of both(a, b)) assert.deepEqual(ids(x, y), [], x + " → " + y);
+  for (const [a, b] of [
+    ["Gwarancja wynosi 1 rok.", "Gwarancja wynosi 2 lata."],
+    ["Odpowiadamy w ciągu 1 dnia.", "Odpowiadamy w ciągu 2 dni."],
+    ["Trwało to 2,5 roku.", "Trwało to 3,5 roku."],
+    ["Urlop trwa 1 dzień roboczy.", "Urlop trwa 1 dzień kalendarzowy."],
+  ]) for (const [x, y] of both(a, b)) assert.deepEqual(ids(x, y), ["MIARA"], x + " → " + y);
+  // Liczba lat i numer roku to różne rzeczy.
+  for (const [a, b] of both("Kara do 3 lat.", "Kara do 3 roku.")) assert.ok(ids(a, b).includes("MIARA"), ids(a, b).join(","));
+  for (const [a, b] of both("Dziecko ma 2 lata.", "Dziecko jest w drugim roku życia.")) assert.ok(ids(a, b).includes("MIARA"), ids(a, b).join(","));
+});
+
+test("„pierwszy” i „drugi” przed okresem: samo zniknięcie słowa nie jest zmianą liczby", () => {
+  for (const [a, b] of [
+    ["Pierwszy dzień urlopu był udany.", "Początek urlopu był udany."],
+    ["Drugiego dnia wrócił.", "Nazajutrz wrócił."],
+    ["W pierwszym roku działalności firma miała stratę.", "W początkowym okresie działalności firma miała stratę."],
+    ["Pierwszy rok umowy jest darmowy, drugi rok kosztuje 100 zł.", "Pierwszy rok umowy jest darmowy, kolejny rok kosztuje 100 zł."],
+    ["Pierwszy rok umowy jest darmowy, drugi rok kosztuje 100 zł.", "1. rok umowy jest darmowy, 2. rok kosztuje 100 zł."],
+  ]) for (const [x, y] of both(a, b)) assert.deepEqual(ids(x, y), [], x + " → " + y);
+  for (const [a, b] of [
+    ["Wynik podamy w pierwszym kwartale.", "Wynik podamy w drugim kwartale."],
+    ["Płatność pierwszego dnia miesiąca.", "Płatność 2 dnia miesiąca."],
+    ["W 2. dniu szkolenia są ćwiczenia.", "W pierwszym dniu szkolenia są ćwiczenia."],
+    ["W 2. dniu szkolenia są ćwiczenia.", "W drugim tygodniu szkolenia są ćwiczenia."],
+  ]) for (const [x, y] of both(a, b)) assert.deepEqual(ids(x, y), ["LICZBA"], x + " → " + y);
+});
+
+test("litera i numer punktu przed nazwą okresu nie są numerem okresu", () => {
+  for (const [a, b] of [
+    ["I rok później firma upadła.", "Rok później firma upadła."],
+    ["Pan X rok temu wyjechał.", "Pan X wyjechał rok temu."],
+    ["Rozdział 2. Rok obrotowy trwa 12 miesięcy.", "Rozdział 2. Rok obrotowy trwa dwanaście miesięcy."],
+    ["Etap 2. Dzień próbny.", "Etap drugi. Dzień próbny."],
+    ["Z drugiej strony rok był dobry.", "Jednak rok był dobry."],
+  ]) for (const [x, y] of both(a, b)) assert.deepEqual(ids(x, y), [], x + " → " + y);
+});
+
+test("numer okresu i „1 rok” przez koniec wiersza", () => {
+  for (const [a, b] of [
+    ["Zapłać czynsz do 10\ndnia miesiąca.", "Zapłać czynsz do dziesiątego dnia miesiąca."],
+    ["Zapłać czynsz do 10.\ndnia miesiąca.", "Zapłać czynsz do 10 dnia miesiąca."],
+    ["Raport złóż w II\nkwartale tego roku.", "Raport złóż w 2 kwartale tego roku."],
+    ["Zasiłek przysługuje do trzeciego\nroku życia dziecka.", "Zasiłek przysługuje do 3 roku życia dziecka."],
+    ["Wypłata następuje w 3 dniu\nroboczym.", "Wypłata następuje w 3 dniu roboczym."],
+    ["Spółka powstała w 2019\nroku w Gdańsku.", "Spółka powstała w 2019 roku w Gdańsku."],
+    ["Trwało to 1\nrok bez przerwy.", "Trwało to 1 rok bez przerwy."],
+    ["Trwało to 1,5\nroku bez przerwy.", "Trwało to półtora roku bez przerwy."],
+  ]) for (const [x, y] of both(a, b)) assert.deepEqual(ids(x, y), [], x + " → " + y);
+  for (const [a, b] of [
+    ["Zasiłek przysługuje do 3\nroku życia dziecka.", "Zasiłek przysługuje do 3 miesiąca życia dziecka."],
+    ["Wypłata następuje w 3\ndniu roboczym.", "Wypłata następuje w 3 dniu kalendarzowym."],
+  ]) for (const [x, y] of both(a, b)) assert.deepEqual(ids(x, y), ["LICZBA"], x + " → " + y);
+});
+
+test("numer okresu od 100, samo „X” i zamiana miejsc z rokiem", () => {
+  for (const [a, b] of [
+    ["W 100 dniu trwania umowy.", "W setnym dniu trwania umowy."],
+    ["W 100 dniu trwania umowy.", "W 100. dniu trwania umowy."],
+    ["W X tygodniu kursu są testy.", "W 10 tygodniu kursu są testy."],
+    ["W 2024 roku, w 3 kwartale, sprzedaż wzrosła o 5%.", "W 3 kwartale 2024 r. sprzedaż wzrosła o 5%."],
+  ]) for (const [x, y] of both(a, b)) assert.deepEqual(ids(x, y), [], x + " → " + y);
+  for (const [a, b] of [
+    ["W 100 dniu trwania umowy.", "W 100 tygodniu trwania umowy."],
+    ["W 120 dniu trwania umowy.", "W 121 dniu trwania umowy."],
+    ["W X tygodniu kursu są testy.", "W XI tygodniu kursu są testy."],
+  ]) for (const [x, y] of both(a, b)) assert.deepEqual(ids(x, y), ["LICZBA"], x + " → " + y);
+  // Zamienione akapity z numerem okresu i zwykłą liczbą to zmiana szyku.
+  for (const [a, b] of both("Zapłać do 10 dnia miesiąca.\n\nUmowę sporządzono w 2 egzemplarzach.", "Umowę sporządzono w 2 egzemplarzach.\n\nZapłać do 10 dnia miesiąca."))
+    assert.deepEqual(ids(a, b), ["KOLEJNOSC"]);
+  for (const [a, b] of both("W 2024 roku, w 3 kwartale, sprzedaż wzrosła o 5%.", "W 2 kwartale 2024 r. sprzedaż wzrosła o 5%.")) assert.ok(ids(a, b).includes("LICZBA"), ids(a, b).join(","));
+});
+
+test("numer okresu nie podwaja zgłoszeń o zamienionych zwykłych liczbach", () => {
+  // Numer okresu stoi bez zmian, a zamieniły się dwie zwykłe liczby: zgłoszenia jak bez numeru okresu.
+  const plain = ["Załącznik nr 2 opisuje cennik.\n\nPunkt 7 pozostaje bez zmian.", "Punkt 7 pozostaje bez zmian.\n\nZałącznik nr 2 opisuje cennik."];
+  const withTurn = ["Najemca płaci do 10 dnia miesiąca.\n\n" + plain[0], plain[1] + "\n\nNajemca płaci do 10 dnia miesiąca."];
+  for (const [a, b] of both(...withTurn)) assert.deepEqual(ids(a, b), ids(...plain), a + " → " + b);
+  // Zmieniony numer okresu przy zgodnych zwykłych liczbach daje jedno zgłoszenie.
+  for (const [a, b] of both("W 3 kwartale sprzedano 20 maszyn i 5 aut.", "W 4 kwartale sprzedano 20 maszyn i 5 aut.")) assert.deepEqual(ids(a, b), ["LICZBA"]);
+  // Zmieniona zwykła liczba przy zgodnym numerze okresu też.
+  for (const [a, b] of both("W 3 kwartale sprzedano 20 maszyn.", "W 3 kwartale sprzedano 30 maszyn.")) assert.deepEqual(ids(a, b), ["LICZBA"]);
+});

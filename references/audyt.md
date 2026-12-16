@@ -390,8 +390,11 @@ jednostką („od roku”) oznacza początek i granicą nie jest. Skrypt czyta
 też „do” i „do jednego” na końcu wiersza przed jednostką w następnym.
 
 Zapisy „1 miesiąca” i „1,5 miesiąca” to miara, tak jak „jednego miesiąca”
-i „półtora miesiąca”. Liczba całkowita od 2 przed tą formą jest numerem,
-np. „do 3 miesiąca życia”.
+i „półtora miesiąca”. To samo dotyczy form „dzień”, „dnia”, „tydzień”,
+„tygodnia”, „miesiąc”, „rok” i „roku”: po „1” i po ułamku dziesiętnym są
+miarą, np. „1 rok”, „w ciągu 1 dnia” i „1,5 roku”. Liczba całkowita od 2
+przed taką formą jest numerem okresu, np. „do 3 miesiąca życia” (zob.
+niżej).
 
 Kwotę i procent słownie skrypt czyta jak zapis cyfrowy, z walutą,
 jednostką i kolejnością. Zapisy „sto złotych”, „100 złotych”, „100 zł”
@@ -472,6 +475,46 @@ uczestnik”, „w roku dwa tysiące dwudziestym piątym” i „w 2025 roku”.
 zastępuje liczebnik porządkowy tylko przy tym samym słowie: po usunięciu
 zdania „w drugim kwartale” dopisane „2 osoby” nadal dostaje alarm.
 
+Numer okresu skrypt czyta razem z nazwą okresu. Okresem jest dzień,
+tydzień, miesiąc, kwartał, półrocze i rok. Zapisy „3 roku”, „3. roku”,
+„III roku” i „trzeciego roku” znaczą to samo, więc pary „do 3 roku życia”
+i „do trzeciego roku życia”, „do 10 dnia miesiąca” i „do dziesiątego dnia
+miesiąca”, „w 12 tygodniu ciąży” i „w XII tygodniu ciąży”, „na V roku”
+i „na piątym roku” przechodzą bez alarmu. Zmiana numeru albo okresu
+dostaje jeden alarm `LICZBA`: „do 3 roku życia” → „do 4 roku życia”, „do
+3 roku życia” → „do 3 miesiąca życia”, „w pierwszym kwartale” → „w
+pierwszym półroczu”. Do numeru dnia należy słowo „roboczy” albo
+„kalendarzowy”: „w 3 dniu roboczym” → „w 3 dniu kalendarzowym” też
+dostaje alarm `LICZBA`. Skrypt czyta numer okresu także przez koniec
+wiersza i w wyróżnieniu, np. „do **10 dnia** miesiąca”.
+
+Numer od 100 skrypt czyta przed dniem, tygodniem i miesiącem, np. „w 100
+dniu wojny” i „w setnym dniu wojny”. Liczba od 100 przed „rok” i „roku”
+to rok kalendarzowy i zostaje zwykłą liczbą: „w 2019 roku”, „w 2019 r.”,
+„w roku 2019” i „w 2019” znaczą to samo, a „w 2019 roku” → „w 2020 roku”
+dostaje alarm `LICZBA`.
+
+Liczba „1” przed okresem jest zwykle miarą („1 rok”, „1 dnia”). Numerem
+jest w zapisach „w 1 roku” i „na 1 roku”, w miejscowniku („w 1 dniu”,
+„w 1 tygodniu”) oraz przed słowem, które nazywa okres
+liczony numerami: „życia”, „studiów”, „nauki”, „ciąży”, „miesiąca”,
+„kwartału”, „roku”, nazwą miesiąca („1 tygodnia stycznia”) oraz „każdego”,
+„danego”, „następnego”, „kolejnego” i „bieżącego”. Dzięki temu „pierwszego
+dnia miesiąca” i „1 dnia miesiąca” znaczą to samo.
+
+Słowa „pierwszy” i „drugi” przed okresem też są numerem, ale samo ich
+zniknięcie nie daje alarmu: „Pierwszy dzień urlopu był udany.” wobec
+„Początek urlopu był udany.” i „Drugiego dnia wrócił.” wobec „Nazajutrz
+wrócił.”. Alarm `LICZBA` pojawia się, gdy druga wersja ma inny numer
+okresu, np. „w pierwszym kwartale” → „w II kwartale” albo „w pierwszym
+roku działalności” → „w pierwszym miesiącu działalności”.
+
+Numer okresu i zwykła liczba, które zamieniły się miejscami, to zmiana
+szyku, a nie dwóch liczb: „W 2024 roku, w 3 kwartale” wobec „W 3 kwartale
+2024 r.” przechodzi bez alarmu, a zamienione akapity dostają `KOLEJNOSC`.
+Numery okresu i zwykłe liczby skrypt porównuje osobno. Gdy numery okresu
+są zgodne, zgłasza tylko różnice zwykłych liczb, i odwrotnie.
+
 Dzień miesiąca słownie skrypt czyta jak datę, a godzinę słownie jak godzinę.
 Pary „piątego maja” i „5 maja”, „do piętnastego marca 2027” i „do
 15.03.2027”, „o godzinie dziewiątej” i „o 9:00”, „o siódmej trzydzieści”
@@ -503,6 +546,27 @@ też liczb rzymskich od XL wzwyż, zapisu „XXX” ani liczby wewnątrz
 oznaczenia, np. „DK/IV/25”. W komórce tabeli „piątego maja” i „5 maja” to
 nadal różne zapisy i dostają alarm `KOMORKA-TABELI`.
 
+Ograniczenia numeru okresu: „1” przed okresem bez słowa z listy skrypt
+czyta jako miarę, więc „1 dnia urlopu” wobec „pierwszego dnia urlopu”
+dostaje alarm `MIARA`, a „1 rok” wobec „1. rok” w wykazie alarmy `MIARA`
+i `LICZBA`. Słowo po okresie do numeru nie należy: „do 10 dnia miesiąca” → „do 10
+dnia kwartału” przechodzi bez zgłoszenia. Litery „I” na początku zdania
+przed „rok”, „dzień”, „tydzień” i „miesiąc” skrypt nie czyta jako numeru
+(„I rok później…”), więc „I rok studiów jest trudny.” wobec „1 rok
+studiów jest trudny.” dostaje alarm `LICZBA`; „I kwartał” i „I półrocze”
+czyta zawsze. Samego „X” przed „rok”, „dzień”, „tydzień” i „miesiąc” też
+nie czyta, bo częściej zastępuje nazwę („pan X rok temu wyjechał”).
+Okresu pisanego wielką literą po liczbie („3 Roku”) i numeru w komórce
+tabeli skrypt nie zrównuje: „3 rok” i „3. rok” w komórce dostają alarm
+`KOMORKA-TABELI`. Liczebnik porządkowy w wyróżnieniu przed okresem, np.
+„do **dziesiątego** dnia miesiąca” wobec „do 10 dnia miesiąca”, dostaje
+alarm `GRANICA`. Zapis „2,5 roku” wobec „dwa i pół roku” dostaje alarmy
+`LICZBA` i `MIARA`, a „1/2 roku” wobec „pół roku” też dostaje alarm.
+Jednostek czasu w miejscowniku i narzędniku liczby mnogiej skrypt nie
+czyta jako miary: „po 5 dniach” → „po 5 tygodniach”, „po 2 latach” → „po
+2 miesiącach” i „przed 5 dniami” → „przed 5 tygodniami” przechodzą bez
+zgłoszenia. Sprawdź je ręcznie.
+
 Ograniczenia granicy przed liczbą, takie same dla słów i cyfr: zwykłe
 „od” przy czasie i „do” przy ruchu dostają alarm `GRANICA`, gdy znikną
 w redakcji, np. „Od trzech lat prowadzimy sklep.” → „Prowadzimy sklep trzy
@@ -523,13 +587,10 @@ Zmiana „do roku” na „od roku” dostaje trzy alarmy: `RELACJA-CZASU`,
 czasowniku innym niż „trwać”, np. „Kara wynosi rok.”, obok alarmu
 `GRANICA` pojawia się `MIARA`. Dwie granice zamienione miejscami razem
 z podmiotami, np. „naprawa do tygodnia, a wymiana do miesiąca”, dostają
-alarmy `MIARA`, tak jak przy liczbach. Liczba całkowita od 2 przed
-jednostką w dopełniaczu liczby pojedynczej jest numerem, a nie miarą,
-ale po dopisaniu kropki albo zapisie słownie nadal dostaje alarm:
-„do 3 roku życia” wobec „do 3. roku życia” i „do 10 dnia miesiąca” wobec
-„do dziesiątego dnia miesiąca”. Szyk „do lat 3” wobec „do 3 lat” i zapis
-„do roku 2019” wobec „do 2019 roku” też dostają alarm. Skrót jednej litery
-po liczbie, np. „2 t”, nie jest czytany jako jednostka.
+alarmy `MIARA`, tak jak przy liczbach. Szyk „do lat 3” wobec „do 3 lat”
+i zapis „do roku 2019” albo „od roku 2019” wobec „do 2019 roku” i „od
+2019 roku” dostają alarm `GRANICA`. Skrót jednej litery po liczbie, np.
+„2 t”, nie jest czytany jako jednostka.
 
 Pozostałe ograniczenia: para „o połowę”
 i „o 50%” dostaje alarm `PROCENT`, choć zmienił się tylko zapis. Pojedynczej

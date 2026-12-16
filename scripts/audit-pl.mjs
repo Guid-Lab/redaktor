@@ -99,8 +99,8 @@ unitForms.dm = "dm|decymetr(?:y|ów|a|em|ach|ami)?";
 const aliases = Object.entries({ ...compoundForms, ...unitForms }).map(([key, forms]) => [key, new RegExp("^(?:" + forms + ")$", "iu")]);
 const units = [
   ...Object.values(compoundForms),
-  "dni robocz(?:ych|e)|dni kalendarzow(?:ych|e)|dni|dzień roboczy|dzień kalendarzowy|dzień|dnia|dób",
-  "tygodni(?:e|a)?|tydzień|kwadrans(?:a|e|ów)?|dob(?:ę|y)|miesięcy|miesiące|miesiąc|lat|rok|roku|lata",
+  "dni robocz(?:ych|e)|dni kalendarzow(?:ych|e)|dni|dób",
+  "tygodnie?|kwadrans(?:a|e|ów)?|dob(?:ę|y)|miesięcy|miesiące|lat|lata",
   ...Object.values(unitForms),
 ].join("|");
 // Przymiotnik między liczbą a jednostką, np. „5 pełnych litrów” i „3 dodatkowe dni”. Lista jest zamknięta,
@@ -191,14 +191,64 @@ const capital = stems => stems.split("|").map(x => "[" + x[0] + x[0].toUpperCase
 const describedUnit = new RegExp("(?<![\\p{L}\\p{N}_])(?:" + number + betweenPart + "|(?:(?:" + capital(between) + ")(?:e|ych)|(?:" + capital(betweenSoft) + ")(?:ie|ich)) +" + number + ")"
   + " *(?:(?:" + scale + ") *)?(?:" + units + ")(?![\\p{L}\\p{N}_])", "gu");
 const describedHint = new RegExp("(?:" + between + ")(?:e|ych)|(?:" + betweenSoft + ")(?:ie|ich)", "iu");
-// „1 miesiąca” i „1,5 miesiąca” to miara jak „jednego miesiąca” i „półtora miesiąca”. Liczba całkowita od 2 przed tą
-// formą jest numerem („do 3 miesiąca życia”), dlatego formy nie ma wśród jednostek głównego wzorca.
-const monthPart = /(?<![\p{L}\p{N}_.,])(?:1|\d+,\d+) +miesiąca(?![\p{L}\p{N}_])(?! +życia)/giu;
+// Jednostka czasu w liczbie pojedynczej jest miarą tylko po „1” i po ułamku: „1 rok”, „1 dnia”, „1,5 roku”, „0,5 tygodnia”.
+// Liczba całkowita od 2 przed tą formą jest numerem („do 3 roku życia”, „do 10 dnia miesiąca”, „w 2019 roku”, „5 dzień”),
+// dlatego form nie ma wśród jednostek głównego wzorca. Numerem jest też „1” w zapisie „w 1 roku”, „na 1 roku”
+// i przed słowem, które nazywa okres liczony numerami, np. „1 dnia miesiąca”, „1 tygodnia stycznia” i „1 roku życia”.
+const monthGenitive = "stycznia|lutego|marca|kwietnia|maja|czerwca|lipca|sierpnia|września|października|listopada|grudnia";
+const singleUnit = "dzień roboczy|dzień kalendarzowy|dzień|dnia|tydzień|tygodnia|miesiąc|miesiąca|rok|roku";
+const singlePart = new RegExp("(?<![\\p{L}\\p{N}_.,/:–-])(?:1|\\d+[.,]\\d+)[*_]{0,3} +[*_]{0,3}(?:" + singleUnit + ")(?![\\p{L}\\p{N}_])"
+  + "(?<!(?<![\\p{L}\\p{N}_])(?:we?|na) +1 +roku)"
+  + "(?! +(?:(?:robocz|kalendarzow)(?:y|ego|ym) +)?(?:życia|studiów|nauki|ciąży|miesiąca|kwartału|roku|każdego|danego|następnego|kolejnego|bieżącego|" + monthGenitive + ")(?![\\p{L}\\p{N}_]))", "giu");
+const singleHint = new RegExp("\\d[*_]{0,3} +[*_]{0,3}(?:" + singleUnit + ")", "iu");
+// Numer okresu: „3 roku”, „3. roku”, „III roku” i „trzeciego roku” mają jeden klucz z numerem i nazwą okresu,
+// więc zmiana zapisu numeru nie daje zgłoszenia, a zmiana numeru albo okresu („do 3 miesiąca życia”) daje.
+// Liczba od 100 przed „roku” to zwykle rok kalendarzowy i zostaje liczbą: „w 2019 roku”, „w 2019 r.” i „w roku 2019”.
+const turnForms = { "dzień": "dzień|dnia|dniu|dniem", "tydzień": "tydzień|tygodnia|tygodniu|tygodniem", "miesiąc": "miesiąc|miesiąca|miesiącu|miesiącem",
+  "kwartał": "kwartał|kwartału|kwartale|kwartałem", "półrocze": "półrocze|półrocza|półroczu|półroczem", "rok": "rok|roku|rokiem" };
+const turnUnit = Object.values(turnForms).join("|");
+const turnName = word => Object.keys(turnForms).find(name => turnForms[name].split("|").includes(word));
+// „3 dzień roboczy” i „3 dzień kalendarzowy” to różne dni, więc rodzaj dnia należy do klucza.
+const turnKind = " +(robocz|kalendarzow)(?:y|ego|ym)(?![\\p{L}\\p{N}_])";
+const turnKey = (n, word, kind) => "nr" + n + " " + turnName(word) + (kind ? " " + kind : "");
+// Jednostka pisana małą literą: „2. Rok obrotowy” to numer punktu i początek zdania.
+const turnDigit = new RegExp("(?<![\\p{L}\\p{N}_.,/:–-])(?:(\\d{1,4})|([IVX]{1,6})(?![IVX]))(\\.?)[*_]{0,3} +[*_]{0,3}(" + turnUnit + ")(?![\\p{L}\\p{N}_])(?:" + turnKind + ")?", "gu");
+const turnHint = new RegExp("[\\dIVX]\\.?[*_]{0,3} +[*_]{0,3}(?:" + turnUnit + ")", "u");
+// Numer od 100 jest numerem dnia, tygodnia albo miesiąca („w 100 dniu wojny”). Przed „roku” to rok kalendarzowy.
+const longTurn = /^(?:d|t|m)/u;
+const turnWord = new RegExp("^ +(" + turnUnit + ")(?![\\p{L}\\p{N}_])(?:" + turnKind + ")?", "u");
+const romanDigits = { I: 1, V: 5, X: 10 };
+function romanNumber(text) {
+  let sum = 0;
+  for (let i = 0; i < text.length; i++) sum += romanDigits[text[i]] < (romanDigits[text[i + 1]] ?? 0) ? -romanDigits[text[i]] : romanDigits[text[i]];
+  return /^(?:X{0,3})(?:IX|IV|V?I{0,3})$/u.test(text) && sum > 0 ? sum : null;
+}
+function turns(text) {
+  const list = [];
+  if (!turnHint.test(text)) return list;
+  const measures = new Set(Array.from(text.matchAll(singlePart), m => m.index));
+  for (const m of text.matchAll(turnDigit)) {
+    const [, digits, letters, , unit, kind] = m;
+    if (measures.has(m.index)) continue;
+    let n = digits && Number(digits);
+    if (letters) {
+      n = romanNumber(letters);
+      // „I rok później”: pojedyncza litera na początku zdania bywa spójnikiem. „I kwartał” i „I półrocze” to zawsze numer.
+      // Samo „X” przed „rok”, „dzień”, „tydzień” i „miesiąc” częściej zastępuje nazwę („pan X rok temu wyjechał”) niż znaczy dziesięć.
+      const lead = /(?:^|[.!?…:;] *|^[\s>#*_-]+)$/u.test(text.slice(0, m.index));
+      if (!n || (letters === "X" && /^(?:rok|dzień|tydzień|miesiąc)$/u.test(unit)) || (letters === "I" && lead && !/^(?:kwartał|półrocz)/u.test(unit))) continue;
+    }
+    if (!n || (n > 99 && !longTurn.test(unit))) continue;
+    list.push({ id: "LICZBA", key: turnKey(n, unit, kind), at: m.index, size: m[0].length, value: letters ? n + "." : undefined });
+  }
+  return list;
+}
+const measureOf = m => ({ id: "MIARA", key: keyOf("MIARA", m[0].replace(/[*_]/gu, "")), at: m.index, size: m[0].length });
+const singleMeasures = text => singleHint.test(text) ? Array.from(text.matchAll(singlePart), measureOf) : [];
 const strictMeasures = text => [
   ...(text.includes("mA") ? text.matchAll(strictUnit) : []),
-  ...(/miesiąca/iu.test(text) ? text.matchAll(monthPart) : []),
   ...(describedHint.test(text) ? text.matchAll(describedUnit) : []),
-].map(m => ({ id: "MIARA", key: keyOf("MIARA", m[0]), at: m.index, size: m[0].length }));
+].map(measureOf).concat(singleMeasures(text));
 // Granica przed samą jednostką czasu: „do roku” i „do tygodnia” znaczą „do jednego roku” i „do jednego tygodnia”.
 // Po jednostce musi stać koniec członu, nawias, myślnik, spójnik albo słowo z zamkniętej listy, bo „do roku szkolnego”, „do roku 2019”
 // i „do godziny rozpoczęcia” nazywają chwilę, a nie okres. „Od roku” podaje początek, „co do minuty” dokładność,
@@ -234,7 +284,10 @@ const spokenDate = new RegExp("^ +(" + months.join("|") + ")(?: +(\\d{4}))?(?![\
 function wordAmount(value, rest, before, hazy, ordinal) {
   if (ordinal) {
     const found = Number(value) <= 31 ? spokenDate.exec(rest) : null;
-    return found ? { id: "DATA", key: dateKey(value + " " + found[1].toLowerCase() + (found[2] ? " " + found[2] : "")), size: found[0].length } : null;
+    if (found) return { id: "DATA", key: dateKey(value + " " + found[1].toLowerCase() + (found[2] ? " " + found[2] : "")), size: found[0].length };
+    // Numer okresu słownie: „trzeciego roku” i „3 roku”.
+    const turn = turnWord.exec(rest);
+    return turn && (Number(value) <= 99 || longTurn.test(turn[1])) ? { id: "LICZBA", key: turnKey(value, turn[1], turn[2]), size: turn[0].length, turn: true } : null;
   }
   const lead = rest.length - rest.trimStart().length;
   const text = value.replace(".", ",") + " " + rest.slice(lead);
@@ -325,6 +378,9 @@ function wrappedPhrase(line, next, consumed, lines, i) {
     if (!phrases.has(id) || (start > consumed && m.index === 0)) return;
     return { id, at: start + m.index, key: keyOf(id,m[0]), end: next.length - right.length + size };
   }
+  // „1” albo numer na końcu wiersza przed jednostką czasu w następnym: „do 10” i „dnia miesiąca”, „1,5” i „roku”.
+  const split = [...singleMeasures(joined), ...turns(joined)].find(x => x.at < boundary && x.at + x.size > boundary + 1 && !(start > consumed && x.at === 0));
+  if (split) return { id: split.id, at: start + split.at, key: split.key, word: split.value, end: next.length - right.length + split.at + split.size - boundary - 1 };
 }
 
 function dateKey(value) {
@@ -794,7 +850,7 @@ function extract(text, morph, places, glossary, markdown) {
       const hung = head && bareLimits("do " + whole.slice(indent), head.input.slice(0, head.index), 3 + normalized.trimEnd().length - indent).find(x => x.at === 0);
       if (hung) bare.push({ id: "MIARA", key: hung.key, at: indent, size: hung.size });
     }
-    const spoken = [...(wordHint.test(normalized) ? wordAmounts(normalized, measuredWords, wordAmount, prior) : []), ...strictMeasures(normalized), ...bare].filter(x => x.at >= consumed && !(wrapped && x.at + x.size > wrapped.at)
+    const spoken = [...(wordHint.test(normalized) ? wordAmounts(normalized, measuredWords, wordAmount, prior) : []), ...strictMeasures(normalized), ...turns(normalized), ...bare].filter(x => x.at >= consumed && !(wrapped && x.at + x.size > wrapped.at)
       && !values.some(v => v.at < x.at + x.size && v.stop > x.at) && !direct.some(m => m.index < x.at && m.index + m[0].length > x.at));
     for (const x of spoken) add(x.id, x.at, line.slice(x.at, x.at + x.size), x.key, x.value);
     // „Do” na końcu wiersza przed liczbą słownie w następnym: granica jak w jednym wierszu.
@@ -1032,11 +1088,26 @@ function comparePrices(left, right, changes) {
   return true;
 }
 
+// Numer okresu i zwykła liczba, które zamieniły się miejscami, to zmiana szyku, a nie dwie zmiany liczb.
+// Obie grupy porównujemy osobno, np. „w 2024 roku, w 3 kwartale” i „w 3 kwartale 2024 r.”.
+// Wynik: true przy pełnej zgodności, para list z tą grupą, która się różni, albo null, gdy różnią się obie.
+const isTurn = x => x.key.startsWith("nr");
+function turnParts(left, right) {
+  const both = [...left, ...right];
+  if (!both.some(isTurn) || both.every(isTurn)) return null;
+  const [turns, rest] = [true, false].map(turn => [left, right].map(side => side.filter(x => isTurn(x) === turn)));
+  const same = ([a, b]) => a.length === b.length && a.every((x, i) => x.key === b[i].key);
+  return same(turns) ? same(rest) || rest : same(rest) ? turns : null;
+}
+
 function compareItems(left, right, changes, keys, stable, pairedConditions) {
   const count = changes.length;
   for (const id of new Set([...left, ...right].map(x => x.id))) {
-    const a = left.filter(x => x.id === id), b = right.filter(x => x.id === id);
+    let a = left.filter(x => x.id === id), b = right.filter(x => x.id === id);
     if (id === "KWOTA" && comparePrices(a, b, changes)) continue;
+    const parts = id === "LICZBA" ? turnParts(a, b) : null;
+    if (parts === true) continue;
+    if (parts) [a, b] = parts;
     if (!stable || (pairedConditions && id === "WARUNEK") || (a.length < 2 && b.length < 2)) {
       compare(id, a, b, changes);
       continue;
@@ -1062,7 +1133,8 @@ function compareItems(left, right, changes, keys, stable, pairedConditions) {
     // Miesiąc i czas trwania mogą wystąpić w dowolnym szyku. Obie wartości
     // porównaliśmy osobno, więc nie gubimy np. zmiany trzech dni na cztery.
     const role = x => (x.id === "TERMIN" && /^we? /.test(x.key))
-      || (x.id === "MIARA" && /^(?:(?:adj:)?\d+|(?:cał|pełn)\p{L}+:\d+:)(?:dni|dzień|tydzień|tygodni)/u.test(x.key)) ? "KALENDARZ" : x.id;
+      || (x.id === "MIARA" && /^(?:(?:adj:)?\d+|(?:cał|pełn)\p{L}+:\d+:)(?:dni|dzień|tydzień|tygodni)/u.test(x.key))
+      || (x.id === "LICZBA" && /^nr\d+ (?:dzień|tydzień)(?: |$)/u.test(x.key)) ? "KALENDARZ" : x.id;
     // „Kilka dni” to luźne określenie: jego miejsce w zdaniu nie daje wskazówki o szyku.
     const [a, b] = [left, right].map(side => side.filter(x => !/^kilk\p{L}+(?:\*\d+)?×/u.test(x.key)));
     const moved = a.findIndex((x, i) => role(x) !== role(b[i]));
