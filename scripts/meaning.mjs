@@ -1,5 +1,5 @@
 import { continuedStatement, sentencesOf } from "./prose.mjs";
-import { offerName } from "./glossary.mjs";
+import { offerName, unmarkStyle } from "./glossary.mjs";
 import { duration } from "./duration.mjs";
 // Poszlaki dla krótkich zdań. Paruj po kontekście, bez zgadywania kolejności
 // powtarzających się etykiet. Treść cytatów i kodu jest już zamaskowana.
@@ -907,18 +907,18 @@ function continues(previous, next) {
 
 // Wcięte dopowiedzenie przed następnym punktem. Po ostatnim punkcie
 // zastrzeżenie może dotyczyć całego wyliczenia.
-function continuedRestriction(lines, rows, j, item, plain) {
+function continuedRestriction(lines, rows, j, item, plain, visible) {
   const head = lines[j], tail = lines[j+1];
   const next = lines[rows[j+2]?.trim() ? j+2 : j+3]?.match(bullet);
   if (!tail || !next || next[1] !== item[1] || !continues(item[2],next[2])) return;
   if (head.length + tail.length > 300 || /(?: {2}|\\)$/u.test(head) ||
       /[.;:!?]$/u.test(head.trimEnd()) || !/[,;]$/u.test(tail.trimEnd())) return;
   const indent = head.length - item[3].length;
-  if (!tail.startsWith(" ".repeat(indent)) || !/^\p{Ll}/u.test(tail.slice(indent)) ||
-      /[|\t\uFFFC]/u.test(tail)) return;
+  if (!tail.startsWith(" ".repeat(indent)) || !/^\p{Ll}/u.test(visible(tail).slice(indent)) ||
+      /[.!?|\t\uFFFC]/u.test(tail)) return;
   const clause = plain(tail);
   const match = clause.match(restriction);
-  if (match?.index !== 0 || !/\p{L}/u.test(match[2]) || /[.!?]/u.test(match[2])) return;
+  if (match?.index !== 0 || !/\p{L}/u.test(match[2])) return;
   return clause;
 }
 
@@ -1000,9 +1000,10 @@ export function compareOrdinalScope(first,second,changes) {
   return true;
 }
 
-function listScopes({ lines, rows }) {
+function listScopes({ lines, rows }, markdown, glossary) {
   const exact = new Map(), related = new Map();
-  const plain = s => clean(s.normalize("NFC").replace(/\p{Zs}/gu, " ")).replace(/[.,;:]+$/u, "");
+  const visible = s => markdown ? unmarkStyle(s, glossary)?.text ?? s : s;
+  const plain = s => clean(visible(s).normalize("NFC").replace(/\p{Zs}/gu, " ")).replace(/[.,;:]+$/u, "");
   for (let i = 0; i < lines.length; i++) {
     const header = lines[i];
     if (header.length > 300 || !header.trimEnd().endsWith(":") || /[|\t\uFFFC]/u.test(header)) continue;
@@ -1034,7 +1035,7 @@ function listScopes({ lines, rows }) {
       }
       let value = plain(m[3]);
       const start = j;
-      const continuation = continuedRestriction(lines, rows, j, m, plain);
+      const continuation = continuedRestriction(lines, rows, j, m, plain, visible);
       if (continuation) {
         if (value.match(restriction)) {
           valid = false;
@@ -1098,10 +1099,10 @@ function offerLists({rows}, entries, places) {
   return {level, offers};
 }
 
-export function compareListScopes(left, right, changes, sources = []) {
-  const a = listScopes(left);
+export function compareListScopes(left, right, changes, sources = [], markdown = [], glossary) {
+  const a = listScopes(left, markdown[0], glossary);
   if (!a.exact.size) return;
-  const b = listScopes(right);
+  const b = listScopes(right, markdown[1], glossary);
   function compare(x, y) {
     if (y && x.target !== y.target)
       changes.push({id:"ZAKRES-WYLICZENIA", before:x.location, after:y.location});

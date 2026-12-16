@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.42"
+  version: "1.17.43"
   language: pl
 ---
 
@@ -199,8 +199,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    się podtytuły z nazwą działu.
    Po złamaniu wiersza przeczytaj razem warunek i skutek. Sprawdź, co musi
    się wydarzyć, kto ma wtedy działać i czy warunek obejmuje wszystkie czynności.
-   Czytaj wstęp z każdym punktem, także po pustym wierszu. Po zmianie numeracji
-   lub zamianie „jeśli” na „jeżeli” sprawdź, czy warunek obejmuje te same punkty.
+   Czytaj wstęp z każdym punktem, także po pustym wierszu. Po zmianie
+   numeracji, wyróżnień lub spójnika sprawdź, czy warunek obejmuje te same punkty.
    Zachowaj pełne zastrzeżenie, np. „tylko wtedy, gdy”. Sprawdź też wyjątki.
    Jeśli kilka pakietów ma takie same listy usług, porównuj je po nazwach
    pakietów. Sprawdź, której usługi dotyczy wyjątek w każdym pakiecie.

@@ -479,6 +479,9 @@ obejmuje też przeniesienie warunku z wprowadzenia do jednego punktu.
 Przykładowo, po zmianie „kajaki, jeśli minie burza” na „rowery, jeżeli minie
 burza” skrypt wskazuje zmianę przypisania, o ile obie listy zawierają te
 same pozycje i można je jednoznacznie połączyć.
+W Markdown audyt rozpozna też tę samą pozycję po zmianie wyróżnienia.
+Jeśli np. wyjątek przeszedł z „przewozu rowerów” na „dowóz sprzętu”,
+raport wskaże oba punkty, nawet gdy nazwę usługi pogrubiono.
 Jeśli kilka pakietów ma te same usługi i zastrzeżenie, audyt rozróżnia
 krótkie wykazy po nagłówkach. Na przykład w ofercie „Pakiet Lato”
 wyjątek „z wyjątkiem piątków” mógł przejść z transportu na serwis.

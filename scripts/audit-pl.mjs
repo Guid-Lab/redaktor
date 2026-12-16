@@ -674,7 +674,7 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
   else if (glossary && comparePriceList(remaining,prices,changes))
     remaining = remaining.map(rows => rows.filter(x => x.id !== "KWOTA"));
   const meanings = [first,second].map(doc => records ? doc.meaning.filter(x => x.id !== "PODMIOT") : doc.meaning);
-  const pairedConditions = compareListScopes(first, second, changes, sources);
+  const pairedConditions = compareListScopes(first, second, changes, sources, markdown, glossary);
   let deadlineKeys;
   if (!compareWorkTimes([before,after],remaining,changes)) {
     deadlineKeys = compareDeadlines([before,after],remaining,changes,sources,meanings);

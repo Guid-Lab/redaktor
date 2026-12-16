@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { audit, reportAudit } from "./audit-pl.mjs";
+import { compileGlossary } from "./glossary.mjs";
 
 const scopes = (a, b) => audit(a, b).changes.filter((c) => c.id === "ZAKRES-WYLICZENIA");
 for (const [a, b] of [
@@ -101,4 +102,72 @@ test("po przestawieniu pakietów pozostaje sygnał o zmianie kwoty",()=>{
   const text = both.replaceAll("transport","transport za 25 zł");
   const edit = (summer+"\n"+winter).replace("transport","transport za 27 zł").replace("transport z","transport za 25 zł z");
   assert.ok(audit(text,edit).changes.some(c=>c.id==="KWOTA"));
+});
+
+const scopeMD = (a,b,options={}) =>
+  audit(a,b,{markdown:[true,true],...options}).changes.filter(h=>h.id==="ZAKRES-WYLICZENIA");
+
+for (const mark of ["*", "**", "_", "__"]) {
+  for (const [part,tail] of [
+    ["przewóz rowerów"," z wyjątkiem wtorków"],
+    ["sprzętu"," oprócz dni wolnych"],
+    ["Oferujemy",", jeśli wieje wiatr"],
+    ["jest ślisko",", chyba że jest ślisko"],
+    ["z wyjątkiem", " z wyjątkiem wtorków"],
+    ["oprócz świąt"," oprócz świąt"]
+  ]) test("zakres po wyróżnieniu " + mark + part + mark, () => {
+    const source = "Oferujemy:\n- przewóz rowerów"+tail+";\n- dowóz sprzętu.";
+    const edit = pos => ("Oferujemy:\n1. dowóz sprzętu"+(pos===1?tail:"")+";\n2. przewóz rowerów"+(pos===2?tail:"")+".")
+      .replace(part,mark+part+mark);
+    const target = edit(1);
+    const [change] = scopeMD(source,target);
+    assert.deepEqual(change?.after,{line:2,column:1,frag:target.split("\n")[1]});
+    assert.equal(scopeMD(target,source).length,1);
+    assert.deepEqual(scopeMD(source,edit(2)),[]);
+    assert.deepEqual(scopes(source,target),[]);
+  });
+}
+
+const trips = "Zwiedzamy:\n- muzeum oprócz sobót;\n- zamek.";
+const moved = "Zwiedzamy:\n- muzeum;\n- **zamek** oprócz sobót.";
+test("oznaczenia tylko po stronie Markdown", () => {
+  assert.equal(scopeMD(trips,moved,{markdown:[false,true]}).length,1);
+  assert.equal(scopeMD(moved,trips,{markdown:[true,false]}).length,1);
+  assert.deepEqual(scopeMD(trips,moved,{markdown:[true,false]}),[]);
+  assert.deepEqual(scopeMD(moved,trips,{markdown:[false,true]}),[]);
+});
+
+test("gwiazdka w słowniku wyłącza tylko ten rodzaj wyróżnienia", () => {
+  const glossary = compileGlossary([{term:"A*B"}]);
+  assert.deepEqual(scopeMD(trips,moved,{glossary}),[]);
+  assert.equal(scopeMD(trips,moved.replaceAll("**","__"),{glossary}).length,1);
+});
+for (const value of ["**zamek*","***zamek***","zamek_","_zamek_kod","**zamek**.pl","_zamek_ południowy","`zamek`","„zamek”","[zamek](https://example.org)"]) {
+  test("bez utożsamienia z pozycją zamek przy " + value,()=>{
+    assert.deepEqual(scopeMD(trips,moved.replace("**zamek**",value)),[]);
+  });
+}
+test("pominięcie znaczników nie może połączyć dwóch identycznych pozycji",()=>{
+  const text = trips.replace("zamek","_muzeum_");
+  assert.deepEqual(scopeMD(text,moved.replace("**zamek**","_muzeum_")),[]);
+});
+test("wyróżnienie i warunek ze wstępu przeniesiony do punktu",()=>{
+  const before = "Jeśli jest ciepło, otwieramy:\n- basen;\n- ogród.";
+  const after = "Otwieramy:\n- **ogród**;\n- basen, _jeżeli_ jest ciepło.";
+  assert.deepEqual(scopeMD(before,after).map(h=>[h.before.line,h.after.line]),[[1,3]]);
+});
+test("zmiana dnia pozostaje widoczna przy wyróżnieniu",()=>{
+  const result = audit(trips,moved.replace("sobót","wtorków"),{markdown:[true,true]});
+  assert.ok(result.changes.length);
+  assert.ok(!result.changes.some(h=>h.id==="ZAKRES-WYLICZENIA"));
+});
+for(const [part,expected] of [
+  ["_oprócz_ sobót",1],["**oprócz sobót**",1],["oprócz __sobót__",1],
+  ["**Oprócz sobót**",0],["**oprócz sobót",0],["* oprócz sobót",0],
+  ["**oprócz piątków**",0],["**oprócz sobót**.",0],
+]) test("wyjątek w kolejnym wierszu " + part,()=>{
+  const text = "Zwiedzamy:\n- muzeum\n  "+part+";\n- zamek.";
+  const changes = scopeMD(text,moved);
+  assert.equal(changes.length,expected);
+  if (expected) assert.deepEqual(changes[0].before,{line:2,column:1,endLine:3,frag:"- muzeum\n  "+part+";"});
 });

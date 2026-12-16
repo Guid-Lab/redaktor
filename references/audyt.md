@@ -446,6 +446,11 @@ i między punktami. Po odstępie oczekuje tego samego znaku wypunktowania
 albo kolejnej liczby lub litery z takim samym zakończeniem. Sprawdź ręcznie,
 czy dwa bloki z identycznymi znakami rzeczywiście stanowią jedno wyliczenie.
 Wymaga zgodności treści punktów po oddzieleniu oznaczeń i zastrzeżenia.
+W Markdown skrypt pomija przy tym proste wyróżnienia słów w jednym wierszu
+wstępu, punktu lub wciętego zastrzeżenia. W raporcie pozostawia oryginalny
+zapis. Obowiązują [ograniczenia znaczników ze słownika](slownik.md).
+Jeśli po pominięciu wyróżnień dwie pozycje mają tę samą nazwę, oceń ich
+zakres ręcznie.
 Najpierw szuka takiego samego zastrzeżenia. Gdy nie ma dosłownej pary,
 porównuje też wybrane zwroty, np. „jeśli” i „jeżeli” lub „z wyjątkiem”
 i „z wyłączeniem”. Wymaga wtedy jednej pasującej listy po każdej stronie

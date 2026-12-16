@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.43] - 2026-12-16
+
+### Fixed
+- W Markdown audyt wskazuje przeniesienie warunku lub wyjątku między punktami także po zmianie prostych wyróżnień. Zachowuje pisownię i położenie obu fragmentów.
+
 ## [1.17.42] - 2026-12-16
 
 ### Fixed
