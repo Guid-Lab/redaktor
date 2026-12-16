@@ -209,3 +209,117 @@ for (const [a, b] of [
 test("zmiana okresu przy „przez” zostaje zmianą miary", () => {
   for (const [x, y] of both("Lek stosuj przez 30 dni.", "Lek stosuj przez 30 tygodni.")) assert.deepEqual(ids(x, y), ["MIARA"]);
 });
+
+// Okres bez liczby („po roku”, „w ciągu tygodnia”, „za godzinę”) to ten sam związek czasu co przy liczbie.
+for (const [a, b] of [
+  ["Wrócił po roku.", "Wrócił w ciągu roku."],
+  ["Po roku pracy przysługuje premia.", "W ciągu roku pracy przysługuje premia."],
+  ["Reklamację złóż w ciągu roku.", "Reklamację złóż po roku."],
+  ["Opatrunek zmień po dobie.", "Opatrunek zmień w ciągu doby."],
+  ["Zadzwoń za godzinę.", "Zadzwoń w ciągu godziny."],
+  ["Wynik będzie za tydzień.", "Wynik będzie w tydzień."],
+  ["Po kwadransie zdejmij garnek z ognia.", "W ciągu kwadransa zdejmij garnek z ognia."],
+  ["Po minucie dodaj masło.", "W ciągu minuty dodaj masło."],
+  ["Decyzja zapadnie w ciągu miesiąca.", "Decyzja zapadnie po miesiącu."],
+  ["Zamówienie zrealizujemy w ciągu tygodnia.", "Zamówienie zrealizujemy po upływie tygodnia."],
+  ["Reklamację złóż w terminie miesiąca.", "Reklamację złóż po upływie miesiąca."],
+  ["Po kwartale rozliczamy premię.", "W ciągu kwartału rozliczamy premię."],
+  ["Po półroczu rozliczamy premię.", "W ciągu półrocza rozliczamy premię."],
+  ["Po upływie miesiąca złóż wniosek.", "Przed upływem miesiąca złóż wniosek."],
+  ["W okresie roku od zakupu przysługuje zwrot.", "Po okresie roku od zakupu przysługuje zwrot."],
+  ["Gwarancja wygasa po roku od zakupu.", "Gwarancja wygasa w ciągu roku od zakupu."],
+  ["W rok sprzedano milion egzemplarzy.", "Po roku sprzedano milion egzemplarzy."],
+  ["W ciągu dnia pij dużo wody.", "Po dniu pij dużo wody."],
+  ["Po ponad roku wrócił.", "W ponad rok wrócił."],
+  ["Po roku szkolnym wyjedź na wakacje.", "W ciągu roku szkolnego wyjedź na wakacje."],
+  ["W czasie godziny lekcyjnej napisz pracę.", "Po godzinie lekcyjnej napisz pracę."],
+  ["Przez rok płacisz mniej.", "Po roku płacisz mniej."],
+  ["Przez tydzień obowiązuje promocja.", "Po tygodniu obowiązuje promocja."],
+  ["**Po roku** umowa wygasa.", "**W ciągu roku** umowa wygasa."],
+  ["Po **roku** umowa wygasa.", "W ciągu **roku** umowa wygasa."],
+  ["- Wróć po tygodniu.\n- Zwrot po miesiącu.", "- Wróć w ciągu tygodnia.\n- Zwrot po miesiącu."],
+  ["Zwrot nastąpi w ciągu tygodnia. Po roku konto wygasa.", "Zwrot nastąpi po tygodniu. Po roku konto wygasa."],
+]) test("związek czasu przy okresie bez liczby: " + a + " → " + b, () => {
+  for (const [x, y] of both(a, b)) for (const markdown of modes) {
+    assert.deepEqual(ids(x, y, markdown), ["RELACJA-CZASU"]);
+    assert.deepEqual(ids(x, x, markdown), []);
+  }
+});
+
+// „Pół roku” i „półtorej godziny” nie zmieniają formy po „przez”, „w” i „za”, więc związek czytamy z samego przyimka.
+for (const [a, b] of [
+  ["Po pół roku wrócił.", "W pół roku wrócił."],
+  ["Po półtora roku wrócił.", "W półtora roku wrócił."],
+  ["Po półtorej godziny wyjmij ciasto.", "W półtorej godziny wyjmij ciasto."],
+  ["Przez pół godziny mieszaj.", "Po pół godziny mieszaj."],
+  ["Przez pół roku płacisz mniej.", "Po pół roku płacisz mniej."],
+  ["Za pół roku wracam.", "W pół roku wracam."],
+]) test("związek czasu przy „pół” i „półtora”: " + a + " → " + b, () => {
+  for (const [x, y] of both(a, b)) for (const markdown of modes) {
+    assert.deepEqual(ids(x, y, markdown), ["RELACJA-CZASU"]);
+    assert.deepEqual(ids(x, x, markdown), []);
+  }
+});
+
+// Ten sam związek innymi słowami, zwroty stałe, nazwane chwile i stawki zostają bez zgłoszenia.
+for (const [a, b] of [
+  ["Po upływie roku umowa wygasa.", "Po roku umowa wygasa."],
+  ["Z upływem roku umowa wygasa.", "Po roku umowa wygasa."],
+  ["W przeciągu miesiąca odpowiemy.", "W ciągu miesiąca odpowiemy."],
+  ["Reklamację rozpatrzymy w tydzień.", "Reklamację rozpatrzymy w ciągu tygodnia."],
+  ["W ciągu roku od dnia zawarcia umowy możesz odstąpić.", "W terminie roku od dnia zawarcia umowy możesz odstąpić."],
+  ["Przez rok płacisz mniej.", "Przez okres roku płacisz mniej."],
+  ["Wynik będzie za tydzień.", "Wynik będzie po tygodniu."],
+  ["Po kwadransie zdejmij garnek z ognia.", "Garnek zdejmij z ognia po kwadransie."],
+  ["Przed upływem roku złóż wniosek.", "Wniosek złóż przed upływem roku."],
+  ["Ciasto piecz przez godzinę w 180 stopniach.", "Przez godzinę piecz ciasto w 180 stopniach."],
+  ["Po roku pracy awansował, a w ciągu roku nauki zdał egzamin.", "W ciągu roku nauki zdał egzamin, a po roku pracy awansował."],
+  ["W 5 dni po operacji wrócił do pracy.", "Po 5 dniach od operacji wrócił do pracy."],
+  ["W rok po premierze sprzedano milion egzemplarzy.", "Po roku od premiery sprzedano milion egzemplarzy."],
+  ["W godzinę po podaniu leku zmierz temperaturę.", "Po godzinie od podania leku zmierz temperaturę."],
+  ["W miesiąc po ślubie wyjechali za granicę.", "Miesiąc po ślubie wyjechali za granicę."],
+  ["W rok później wrócił do kraju.", "Rok później wrócił do kraju."],
+  ["Rok po roku rosną ceny.", "Ceny rosną rok po roku."],
+  ["Dzień po dniu wracał do zdrowia.", "Wracał do zdrowia dzień po dniu."],
+  ["Pracował dzień w dzień bez przerwy.", "Bez przerwy pracował dzień w dzień."],
+  ["W tygodniu pracuję, a w weekend odpoczywam.", "Pracuję w tygodniu, a odpoczywam w weekend."],
+  ["Raz w roku wykonaj przegląd kotła.", "Przegląd kotła wykonaj raz w roku."],
+  ["Raz w tygodniu podlewaj kwiaty.", "Kwiaty podlewaj raz na tydzień."],
+  ["W ciągu dnia pij dużo wody.", "Za dnia pij dużo wody."],
+  ["W dniu dzisiejszym urząd jest nieczynny.", "Dzisiaj urząd jest nieczynny."],
+  ["W roku 2024 spółka zarobiła więcej.", "Spółka zarobiła więcej w roku 2024."],
+  ["Po roku 2020 ceny wzrosły.", "Ceny wzrosły po roku 2020."],
+  ["Po I kwartale wynik był dodatni.", "Wynik był dodatni po I kwartale."],
+  ["Po godzinie szesnastej biuro jest zamknięte.", "Biuro jest zamknięte po godzinie szesnastej."],
+  ["Po dobie hotelowej trzeba opuścić pokój.", "Pokój trzeba opuścić po dobie hotelowej."],
+  ["Za dzień pracy płacimy 300 zł.", "Płacimy 300 zł za dzień pracy."],
+  ["Zapłacił 200 zł za miesiąc najmu.", "Za miesiąc najmu zapłacił 200 zł."],
+  ["Po roku przerwy wrócił do gry.", "Wrócił do gry po rocznej przerwie."],
+]) test("okres bez liczby bez zmiany związku: " + a + " → " + b, () => {
+  for (const [x, y] of both(a, b)) for (const markdown of modes) assert.deepEqual(ids(x, y, markdown), []);
+});
+
+// Nazwana chwila zostaje pod starszym odczytem: „po godzinie 16” wobec „przed godziną 16” to nadal zmiana.
+for (const [a, b] of [
+  ["Po godzinie 16 biuro jest zamknięte.", "Przed godziną 16 biuro jest zamknięte."],
+  ["Po dniu doręczenia decyzji wnieś odwołanie.", "Przed dniem doręczenia decyzji wnieś odwołanie."],
+]) test("nazwana chwila zostaje zmianą związku: " + a + " → " + b, () => {
+  for (const [x, y] of both(a, b)) for (const markdown of modes) assert.deepEqual(ids(x, y, markdown), ["RELACJA-CZASU"]);
+});
+
+// Zamiana jednostki w okresie bez liczby to zmiana miary, także gdy związek czasu zostaje.
+for (const [a, b] of [
+  ["Wróć po tygodniu.", "Wróć po miesiącu."],
+  ["W ciągu tygodnia odpowiemy.", "W ciągu miesiąca odpowiemy."],
+  ["Gwarancja wygasa po roku od zakupu.", "Gwarancja wygasa po kwartale od zakupu."],
+  ["Wróć za godzinę.", "Wróć za minutę."],
+  ["Mieszaj przez minutę.", "Mieszaj przez godzinę."],
+  ["Przez rok płacisz mniej.", "Przez miesiąc płacisz mniej."],
+  ["Po upływie roku umowa wygasa.", "Po upływie miesiąca umowa wygasa."],
+  ["Opatrunek zmień po dobie.", "Opatrunek zmień po tygodniu."],
+  ["Za dzień pracy płacimy 300 zł.", "Za godzinę pracy płacimy 300 zł."],
+  ["Decyzja zapadnie w ciągu miesiąca.", "Decyzja zapadnie w ciągu kwartału."],
+  ["Gwarancja obowiązuje przez\nrok.", "Gwarancja obowiązuje przez\nmiesiąc."],
+]) test("zamiana jednostki w okresie bez liczby: " + a + " → " + b, () => {
+  for (const [x, y] of both(a, b)) for (const markdown of modes) assert.deepEqual(ids(x, y, markdown), ["MIARA"]);
+});

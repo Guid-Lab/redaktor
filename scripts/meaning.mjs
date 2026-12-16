@@ -252,7 +252,9 @@ export function anchorStem(word) {
 // Słowo przybliżenia („po około 5 dniach”) stoi między zwrotem a miarą i związku nie zmienia.
 // „Przez 5 dni” znaczy „w trakcie okresu”. Zmianę zgłaszamy tylko wobec „po”, bo „przez 30 dni” i „w ciągu
 // 30 dni” bywają tym samym terminem („ofertę można złożyć przez 30 dni”).
-const periodLead = /(?<![\p{L}\p{N}_])(po(?: +(?:upływie|okresie))?|z +upływem|za|przez(?: +okres)?|przed +upływem|w +(?:ciągu|przeciągu|terminie|okresie|czasie)|na +przestrzeni|w)( +(?:około|ok\.|ponad|niespełna|prawie|blisko|zaledwie|co +najmniej|minimum|więcej +niż))? +[*_]{0,3}$/iu;
+const leadWords = "po(?: +(?:upływie|okresie))?|z +upływem|za|przez(?: +okres)?|przed +upływem|w +(?:ciągu|przeciągu|terminie|okresie|czasie)|na +przestrzeni|w";
+const leadApprox = "(?:około|ok\\.|ponad|niespełna|prawie|blisko|zaledwie|co +najmniej|minimum|więcej +niż)";
+const periodLead = new RegExp("(?<![\\p{L}\\p{N}_])(" + leadWords + ")( +" + leadApprox + ")? +[*_]{0,3}$", "iu");
 // „Najpóźniej po 5 dniach” znaczy prawie to samo co „w ciągu 5 dni”, więc takiej frazy nie czytamy.
 const lateLimit = /(?<![\p{L}\p{N}_])(?:najpóźniej|najdalej|maksymalnie|najwyżej|nie +później +niż|nie +dłużej +niż) +$/iu;
 // Klucz miary czasu bywa złożony: „14dniroboczych”, „kilka×dni”, „pełnych:3:lat”, „30dni~kolejn”.
@@ -260,28 +262,75 @@ const timeKey = /(?:^|[\d×:])(?:dni|dnia|dzień|tydzień|tygodni[ae]?|miesiąc[
 // „Po 5 dni urlopu” znaczy „każdemu 5 dni”, więc po samym „po” musi stać miejscownik albo skrót.
 const locative = /(?:ach|dniu|tygodniu|miesiącu|roku|godzinie|minucie|sekundzie|dobie|kwadransie|\d *(?:h|min|s|godz\.?))(?: +(?:robocz|kalendarzow)\p{L}+)?$/iu;
 const accusative = /(?:dni|tygodnie|tygodni|miesiące|miesięcy|lata|lat|godziny|godzin|minuty|minut|sekundy|sekund|doby|dób|kwadranse|kwadransów|\d *(?:h|min|s|godz\.?))(?: +(?:robocz|kalendarzow)\p{L}+)?$/iu;
+// „Pół roku”, „półtora roku” i „półtorej godziny” stoją w dopełniaczu po każdym przyimku, więc przypadek nic nie mówi.
+// „3 razy po pół godziny” i „każdemu po pół roku” rozdzielają, a nie podają chwili.
+const halfMeasure = /^[*_]{0,3}(?:pół|półtora|półtorej) +\p{L}+/iu;
+const shared = /(?<![\p{L}\p{N}_])(?:razy?|krotnie|każd\p{L}+|×|x)(?: +\p{L}+){0,2} +$/iu;
+// „W 5 dni po operacji” i „w tydzień po zabiegu” znaczą „po 5 dniach od operacji”, a nie „w ciągu”.
+const afterEvent = /^[*_]{0,3} +po +(?!\d)[\p{L}]/iu;
+// Okres bez liczby znaczy jeden okres: „po tygodniu”, „w ciągu tygodnia”, „za tydzień”, „przez miesiąc”.
+// Kolumny: biernik (po „za”, „przez”, „w”), dopełniacz (po zwrocie złożonym), miejscownik (po „po”), klucz miary.
+const bareUnits = [
+  ["dzień", "dnia", "dniu", "1dzień"], ["tydzień", "tygodnia", "tygodniu", "1tydzień"], ["miesiąc", "miesiąca", "miesiącu", "1miesiąc"],
+  ["rok", "roku", "roku", "1rok"], ["kwartał", "kwartału", "kwartale", "1kwartał"], ["półrocze", "półrocza", "półroczu", "1półrocze"],
+  ["godzinę", "godziny", "godzinie", "1h"], ["minutę", "minuty", "minucie", "1min"], ["sekundę", "sekundy", "sekundzie", "1s"],
+  ["dobę", "doby", "dobie", "1dobę"], ["kwadrans", "kwadransa", "kwadransie", "1kwadrans"],
+];
+const barePeriod = new RegExp("(?<![\\p{L}\\p{N}_])(" + leadWords + ")( +" + leadApprox + ")? +[*_]{0,3}("
+  + [...new Set(bareUnits.flatMap(row => row.slice(0, 3)))].join("|") + ")(?![\\p{L}\\p{N}_])", "giu");
+const bareHint = /(?:dzień|dni[au]|tydzień|tygodni[au]|miesiąc|rok|kwarta[lł]|półrocz|godzin[ęyi]|minu[tc]|sekund|dob[ęyi]|kwadrans)/iu;
+// „Po roku 2020”, „po dniu 15 maja” i „po godzinie szesnastej” nazywają chwilę, a nie okres.
+const namedMoment = /^[*_]{0,3} +(?:\d|[IVX]+(?![\p{L}\p{N}_]))/u;
+const namedHour = /^[*_]{0,3} +(?:pierwsz|drug|trzeci|czwart|piąt|szóst|siódm|ósm|dziewiąt|dziesiąt|\p{L}+nast|dwudziest)(?:ej|ą)(?![\p{L}\p{N}_])/iu;
+// „Rok po roku”, „dzień w dzień” i „krok po kroku” to zwroty stałe.
+const repeated = /(?<![\p{L}\p{N}_])(?:dzień|tydzień|miesiąc|rok|kwartał|godzina|minuta|sekunda|doba) +$/iu;
+// „50 zł za godzinę” podaje stawkę, a nie chwilę.
+const rate = /(?:\d|zł|złotych|złote|złoty|gr|groszy|euro|PLN|EUR|USD|%|procent|proc\.)[*_]{0,3} +$/iu;
+const relationValue = (words, after) => /^(?:po|z|za)$/u.test(words[0]) || (words.length === 1 && words[0] === "w" && afterEvent.test(after))
+  ? "po" : words[0] === "przez" ? "przez" : "przed";
 export function readPeriodRelations(text, start, end, marks, list, location, from) {
+  const taken = [], measured = [];
+  const replace = (first, value) => {
+    const old = first ? list.findIndex((x, n) => n >= from && x.id === "RELACJA-CZASU" && x.value === value && x.context === anchorStem(first)) : -1;
+    if (old >= 0) list.splice(old, 1);
+  };
   for (const { item, at, size } of marks) {
     if (at < start || at >= end) continue;
     // „Przed rokiem” znaczy „rok temu”. Tę zmianę zgłasza TERMIN, a związek „przed” byłby drugim zgłoszeniem.
-    if (item.id === "TERMIN" && item.key === "temu" && /^przed$/iu.test(text.slice(at, at + size))) {
-      const first = clean(text.slice(at + size, end)).match(/^ *([\p{L}\d]+)/u)?.[1];
-      const old = first ? list.findIndex((x, n) => n >= from && x.id === "RELACJA-CZASU" && x.value === "przed" && x.context === anchorStem(first)) : -1;
-      if (old >= 0) list.splice(old, 1);
-    }
+    if (item.id === "TERMIN" && item.key === "temu" && /^przed$/iu.test(text.slice(at, at + size)))
+      replace(clean(text.slice(at + size, end)).match(/^ *([\p{L}\d]+)/u)?.[1], "przed");
     if (item.id !== "MIARA") continue;
+    measured.push([at, at + size, item.key]);
     const key = duration(item.key) ?? (timeKey.test(item.key) ? item.key : undefined);
     const lead = key && periodLead.exec(text.slice(start, at));
     if (!lead || lateLimit.test(text.slice(start, start + lead.index))) continue;
     const words = lead[1].toLowerCase().split(/ +/u), measure = text.slice(at, at + size);
-    if (words.length === 1 && !(words[0] === "po" ? locative : accusative).test(measure)) continue;
+    if (words.length === 1 && (halfMeasure.test(measure)
+      ? words[0] === "po" && shared.test(text.slice(start, start + lead.index))
+      : !(words[0] === "po" ? locative : accusative).test(measure))) continue;
     // Ten sam przyimek czyta też starszy czytnik relacji. Zostaw jeden wpis, inaczej zmiana dałaby dwa zgłoszenia.
-    if (words[0] === "po" || words[0] === "przed") {
-      const first = clean(words[1] ?? lead[2] ?? measure).match(/[\p{L}\d]+/u)?.[0];
-      const old = first ? list.findIndex((x, n) => n >= from && x.id === "RELACJA-CZASU" && x.value === words[0] && x.context === anchorStem(first)) : -1;
-      if (old >= 0) list.splice(old, 1);
-    }
-    list.push({ id: "RELACJA-CZASU", context: "okres " + key, value: /^(?:po|z|za)$/u.test(words[0]) ? "po" : words[0] === "przez" ? "przez" : "przed", location });
+    if (words[0] === "po" || words[0] === "przed")
+      replace(clean(words[1] ?? lead[2] ?? measure).match(/[\p{L}\d]+/u)?.[0], words[0]);
+    taken.push([at, at + size]);
+    list.push({ id: "RELACJA-CZASU", context: "okres " + key, value: relationValue(words, text.slice(at + size, end)), location });
+  }
+  const sentence = text.slice(start, end);
+  if (!bareHint.test(sentence)) return;
+  for (const m of sentence.matchAll(barePeriod)) {
+    const words = m[1].toLowerCase().split(/ +/u), unit = m[3].toLowerCase();
+    const at = start + m.index + m[0].length - m[3].length, before = sentence.slice(0, m.index), after = sentence.slice(m.index + m[0].length);
+    const row = bareUnits.find(forms => forms[words.length > 1 ? 1 : words[0] === "po" ? 2 : 0] === unit);
+    // Po podziale wiersza znak miary kończy się przed jednostką, dlatego ten sam okres tuż za znakiem też jest już odczytany.
+    const inside = spans => spans.some(([a, b, key]) => at >= a && (at < b || (key === row?.[3] && at <= b + 1)));
+    if (!row || inside(taken) || lateLimit.test(before) || namedMoment.test(after)) continue;
+    if (row[3] === "1h" && namedHour.test(after)) continue;
+    if (words.length === 1 && (repeated.test(before) || (words[0] === "w" && unit === "dzień") || (words[0] === "za" && rate.test(before)))) continue;
+    // Starszy czytnik zna „po upływie” i „przed upływem”. Wpis przy samym „po” zostaje, bo „po dniu doręczenia” nazywa chwilę.
+    if (words.length > 1 && (words[0] === "po" || words[0] === "przed")) replace(words[1], words[0]);
+    const key = duration(row[3]);
+    list.push({ id: "RELACJA-CZASU", context: "okres " + key, value: relationValue(words, after), location });
+    // Sam okres też może się zmienić: „po tygodniu” i „po miesiącu” w tym samym zdaniu. Okres znany audytowi miar zgłasza on sam.
+    if (!inside(measured)) list.push({ id: "MIARA", context: "okres bez liczby " + clean(before + "#" + after), value: key, location });
   }
 }
 

@@ -605,6 +605,33 @@ dni.”), a bywa zmianą („Lek stosuj przez 30 dni.” → „Lek stosuj w ci�
 30 dni.”). Tę parę sprawdź samodzielnie. Samo „przez” przy czasie trwania
 można pominąć: „Gotuj przez 20 minut.” i „Gotuj 20 minut.” znaczą to samo.
 
+Związek czasu skrypt czyta też przy okresie bez liczby, czyli przy samej
+jednostce: dzień, tydzień, miesiąc, rok, kwartał, półrocze, godzina,
+minuta, sekunda, doba i kwadrans. „Po roku”, „po upływie roku” i „za
+godzinę” należą do grupy „po”, „w ciągu tygodnia”, „w terminie miesiąca”,
+„przed upływem roku” i „w tydzień” do grupy „przed końcem”, a „przez
+rok” znaczy cały okres. Alarm `RELACJA-CZASU` dostają np. „Reklamację złóż
+w ciągu roku.” → „Reklamację złóż po roku.”, „Zadzwoń za godzinę.” →
+„Zadzwoń w ciągu godziny.” i „Przez rok płacisz mniej.” → „Po roku
+płacisz mniej.”. Tak samo skrypt czyta „pół” i „półtora” po „przez”, „w”
+i „za”: „Za pół roku wracam.” → „W pół roku wracam.”. Zamiana samej
+jednostki dostaje alarm `MIARA`, np. „Wróć po tygodniu.” → „Wróć po
+miesiącu.”. Gdy zmienia się i jednostka, i związek („Wróć po tygodniu.”
+→ „Wróć w ciągu miesiąca.”), skrypt zgłasza samą `MIARA`.
+
+Samo „w” z okresem, po którym stoi „po” ze zdarzeniem, znaczy „po
+okresie”: „W 5 dni po operacji wrócił do pracy.” i „Po 5 dniach od
+operacji wrócił do pracy.” to ten sam sens.
+
+Okresem nie jest nazwana chwila („po roku 2020”, „po dniu 15 maja”, „po
+godzinie szesnastej”, „po I kwartale”), zwrot stały („rok po roku”,
+„dzień w dzień”), częstość („raz w roku”, „3 razy po pół godziny”) ani
+stawka („300 zł za dzień”). Zamiana „po godzinie 16” na „przed godziną
+16” dostaje alarm jak dotąd. Okresu bez liczby skrypt nie zrównuje
+z okresem z liczbą: „Wróć po tygodniu.” → „Wróć po 7 dniach.” i „po roku”
+→ „po 12 miesiącach” dostają alarm `MIARA`, choć sens się nie zmienia.
+Taką parę oceń samodzielnie.
+
 „Przed 5 dniami”, „przed dwoma tygodniami”, „przed rokiem”, „przed laty”
 i „przed chwilą” skrypt czyta jak „5 dni temu”, „dwa tygodnie temu”, „rok
 temu”, „lata temu” i „chwilę temu”. Zamiana takiego zwrotu na „po 5

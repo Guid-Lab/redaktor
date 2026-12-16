@@ -2,6 +2,19 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.67] - 2026-12-16
+
+### Added
+- Audyt czyta związek czasu także przy okresie bez liczby: `po roku`, `po upływie roku`, `za godzinę`, `w ciągu tygodnia`, `w terminie miesiąca`, `w tydzień`, `przed upływem roku`, `przez rok`. Zamiana między grupami daje alarm `RELACJA-CZASU`: `Reklamację złóż w ciągu roku` wobec `Reklamację złóż po roku`, `Zadzwoń za godzinę` wobec `Zadzwoń w ciągu godziny`, `Po kwadransie zdejmij garnek z ognia` wobec `W ciągu kwadransa zdejmij garnek z ognia`, `Przez rok płacisz mniej` wobec `Po roku płacisz mniej`. Jednostki: dzień, tydzień, miesiąc, rok, kwartał, półrocze, godzina, minuta, sekunda, doba i kwadrans. Działa też przy słowie przybliżenia, w wyróżnieniu i w wierszu listy.
+- Związek czasu przy `pół` i `półtora` po `przez`, `w` i `za`: `Przez pół godziny mieszaj` wobec `Po pół godziny mieszaj`, `Za pół roku wracam` wobec `W pół roku wracam`, `Po półtora roku wrócił` wobec `W półtora roku wrócił`.
+- Zamiana jednostki w okresie bez liczby daje alarm `MIARA`: `Wróć po tygodniu` wobec `Wróć po miesiącu`, `W ciągu tygodnia odpowiemy` wobec `W ciągu miesiąca odpowiemy`, `Wróć za godzinę` wobec `Wróć za minutę`.
+
+### Fixed
+- `W 5 dni po operacji wrócił do pracy` i `Po 5 dniach od operacji wrócił do pracy` znaczą to samo i nie dają już alarmu `RELACJA-CZASU`. Samo `w` z okresem i następującym po nim `po` ze zdarzeniem audyt czyta jak „po okresie”.
+
+### Known limitations
+- Okresu bez liczby audyt nie zrównuje z okresem z liczbą: `Wróć po tygodniu` wobec `Wróć po 7 dniach` i `po roku` wobec `po 12 miesiącach` nadal dają alarm `MIARA`. To zachowanie sprzed tej wersji. `references/audyt.md` i `docs/porownanie.md` każą ocenić taką parę samodzielnie.
+
 ## [1.17.66] - 2026-12-16
 
 ### Added

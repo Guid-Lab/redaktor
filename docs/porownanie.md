@@ -239,6 +239,20 @@ przetwarzamy po upływie 3 lat” też dają sygnał `RELACJA-CZASU`. „Przez 3
 i „w ciągu 30 dni” bywają tym samym terminem („ofertę można złożyć przez 30
 dni”), więc tej zamiany audyt nie zgłasza. Sprawdź ją samodzielnie.
 
+Związek czasu audyt czyta też przy okresie bez liczby: „reklamację złóż w ciągu
+roku” → „reklamację złóż po roku”, „zadzwoń za godzinę” → „zadzwoń w ciągu
+godziny” i „przez rok płacisz mniej” → „po roku płacisz mniej” dają sygnał
+`RELACJA-CZASU`. To samo dotyczy „pół roku” i „półtorej godziny”: „za pół roku
+wracam” → „w pół roku wracam”. Zamiana samej jednostki, np. „wróć po tygodniu” →
+„wróć po miesiącu”, daje sygnał `MIARA`. „Po roku” i „po upływie roku” znaczą to
+samo, tak jak „w 5 dni po operacji” i „po 5 dniach od operacji”.
+
+Audyt nie czyta jako okresu nazwanej chwili („po roku 2020”, „po godzinie
+szesnastej”, „po I kwartale”), zwrotów stałych („rok po roku”, „dzień w dzień”),
+częstości („raz w roku”) ani stawki („300 zł za dzień”). Okresu bez liczby nie
+zrównuje też z okresem z liczbą: „wróć po tygodniu” → „wróć po 7 dniach” daje
+sygnał `MIARA`, choć sens jest ten sam. Taką parę oceń samodzielnie.
+
 ### Daty, kwoty i miary słownie
 
 Datę i godzinę słownie audyt czyta jak zapis cyfrowy: „piątego maja” i „5 maja”
