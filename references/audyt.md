@@ -387,6 +387,25 @@ w kontekście. Ustal, czy „oprócz” wprowadza wyjątek, czy dodatkową pozyc
 Przy zwrotach takich jak „nawet jeśli”, „chyba że” i „tylko wtedy, gdy”
 sprawdź całe zastrzeżenie. Zagnieżdżenia, powtórzenia i inne sformułowania sprawdź samodzielnie.
 
+### Odwołanie pod listą
+
+„Oferujemy przewóz i nocleg” podzielono na dwie pozycje, najpierw przewóz,
+potem nocleg. Pod listą jest zdanie „Rabat dotyczy tylko pierwszej pozycji
+z powyższej listy”. Jeśli nocleg trafi na początek, utrzymanie rabatu na
+przewóz wymaga wskazania drugiej pozycji. Gdy układ może się jeszcze zmienić,
+rozważ „Rabat dotyczy tylko przewozu”, o ile źródło rozstrzyga tę kwestię.
+
+W takim zestawieniu `ZAKRES-WYLICZENIA` pokazuje punkt i odwołanie po obu
+stronach. W JSON `previousBefore` i `previousAfter` zawierają wskazane
+punkty, a `before` i `after` wiersze z odwołaniem. Skrypt wymaga jednego
+wykazu po krótkim wprowadzeniu z dwukropkiem. Sprawdza 2–5 różnych,
+krótkich pozycji, po jednej w wierszu, zakończonych przecinkiem lub średnikiem
+i kropką na końcu listy. Obsługuje m.in. numerację od 1, litery od a)
+i jednakowe punktory. Odwołanie musi wprost wskazywać pozycję z powyższej
+listy. Może je poprzedzać jedno krótkie zdanie. Treść pozycji i pozostały
+tekst muszą się zgadzać. Przy kilku listach, wyjątkach, odwołaniu do numeru
+punktu lub innym brzmieniu porównaj wskazane fragmenty ręcznie.
+
 ### Ten sam wyraz może mieć inny zakres
 
 - Porównaj „Nie wszystkie zgłoszenia rozpatrzono” ze zdaniem „Zgłoszeń nie

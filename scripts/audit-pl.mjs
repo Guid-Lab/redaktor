@@ -11,7 +11,7 @@ import { morphology } from "./morphology.mjs";
 import { readDocument, sourceNotes } from "./lint-pl.mjs";
 import { maskCode, proseLines, protectQuotes, sentencesOf, startsListItem } from "./prose.mjs";
 import { parcel, possibleRecipientChange, conditionalTransfer, wrappedTransfer, readEvents, alignEvents, changedFields, describeEvent, alignHints } from "./events.mjs";
-import { compareWorkTimes, compareListScopes, readLogic, wrappedCondition, readMeaning, compareMeaning, requirementPattern, requirementContent, possibleParaphrase } from "./meaning.mjs";
+import { compareOrdinalScope, compareWorkTimes, compareListScopes, readLogic, wrappedCondition, readMeaning, compareMeaning, requirementPattern, requirementContent, possibleParaphrase } from "./meaning.mjs";
 import { register, introduced } from "./register.mjs";
 import { circumstance, compareCircumstances } from "./syntax.mjs";
 import { compareSignatureRecords, compareSigners, lookup, trackReferences, compareReferences, decisionActor, wrappedSignature } from "./people.mjs";
@@ -599,6 +599,7 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
   pairReturn(second, first);
   let pairs = match.pairs.length;
   for (const [id, hints] of first.extra) {
+    if (id === "ZAKRES-TYLKO" && compareOrdinalScope(first, second, changes)) { pairs++; continue; }
     for (const [a, b, parcelPair] of alignHints(id, hints, second.extra.get(id) ?? [])) {
       pairs++;
       if (a.context && a.context === b.context && a.scope && b.scope) {

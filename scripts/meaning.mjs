@@ -565,6 +565,65 @@ function continuedRestriction(lines, rows, j, item, plain) {
   return clause;
 }
 
+const ordinals = ["pierwszej", "drugiej", "trzeciej", "czwartej", "piątej"];
+const ordinalReference = /^(?:(?:ten )?(?:wymóg|warunek|wyjątek|rabat)|(?:ta )?(?:zasada|opłata)|(?:to )?ograniczenie) dotyczy (?:tylko|wyłącznie|jedynie) (\p{L}+) pozycji z powyższej listy\.$/iu;
+
+// „Pierwszej pozycji” wskazuje treść, którą można przenieść razem z odwołaniem.
+// Wymagaj jednego wykazu od początku i jednego wyraźnego odwołania po nim.
+function ordinalScope({lines, rows, extra}) {
+  const hints = extra.get("ZAKRES-TYLKO");
+  if (hints?.length !== 1 || rows.length > 18) return;
+  const entries = [];
+  for (const [i,raw] of rows.entries()) {
+    if (!raw.trim()) continue;
+    if (entries.length && i - entries.at(-1).line > 1) return;
+    if (raw !== lines[i] || raw.length > 240 || /[|\t\uFFFC]|^ {3}/u.test(raw)) return;
+    entries.push({line:i+1, column:raw.search(/\S/u)+1, frag:raw.trim()});
+  }
+  if (entries.length < 4) return;
+  const header = entries.shift().frag;
+  if (!/^\p{Lu}[\p{L} ]+:$/u.test(header)) return;
+  const reference = entries.pop();
+  if (reference.line !== hints[0].location.line) return;
+  const parts = reference.frag.split(/(?<=\.) +/u);
+  const statement = parts.pop();
+  if (!parts.length && !bullet.test(entries.at(-1).frag)) parts.push(entries.pop().frag);
+  if (parts.length > 1 || (parts.length && !/^\p{Lu}[\p{L} ]+\.$/u.test(parts[0]))) return;
+  const match = statement.match(ordinalReference);
+  if (!match) return;
+  const index = ordinals.indexOf(match[1].toLowerCase());
+  if (index < 0 || index >= entries.length || entries.length < 2 || entries.length > 5) return;
+  const names = [];
+  let previous;
+  for (const entry of entries) {
+    const item = entry.frag.match(bullet);
+    if (!item || entry.column !== entries[0].column) return;
+    const [, , marker, text] = item;
+    if (entry === entries.at(-1) ? !text.endsWith(".") : !/[,;]$/u.test(text)) return;
+    if (previous ? !continues(previous,marker) : !/^(?:1[.)]|a\)|[-+*•])$/u.test(marker)) return;
+    previous = marker;
+    if (!/^\p{L}+(?:[ -]\p{L}+){0,4}[,;.]$/u.test(text)) return;
+    const name = text.slice(0,-1);
+    if (names.some(x => clean(x) === clean(name)) || restriction.test(name) ||
+        /(?:^| )(?:i|albo|lub|oraz|ani|bądź|bez|poza)(?: |$)/iu.test(name)) return;
+    names.push(name);
+  }
+  const context = JSON.stringify([header, parts, statement.replace(" "+match[1]+" ", " # "), names.slice().sort()]);
+  return {context, reference, entry:entries[index], name:names[index]};
+}
+
+export function compareOrdinalScope(first,second,changes) {
+  const a = ordinalScope(first);
+  if (!a) return false;
+  const b = ordinalScope(second);
+  if (!b || a.context !== b.context) return false;
+  if (a.name !== b.name) changes.push({
+    id:"ZAKRES-WYLICZENIA", before:a.reference, after:b.reference,
+    previousBefore:a.entry, previousAfter:b.entry,
+  });
+  return true;
+}
+
 function listScopes({ lines, rows }) {
   const exact = new Map(), related = new Map();
   const plain = s => clean(s.normalize("NFC").replace(/\p{Zs}/gu, " ")).replace(/[.,;:]+$/u, "");

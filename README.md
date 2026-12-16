@@ -394,7 +394,12 @@ zastrzeżenia do treści punktu. Po przecinku lub średniku kończącym ten
 wiersz musi następować kolejny punkt tej samej listy. Kontynuację po ostatnim
 punkcie sprawdź ręcznie, bo może dotyczyć całego wyliczenia.
 W DOCX działa to przy oznaczeniach wpisanych w tekst, np. „1)” albo „•”.
-Numerację automatyczną i odesłania sprawdź osobno.
+Przy odwołaniu „Rabat dotyczy tylko pierwszej pozycji z powyższej listy”
+skrypt porównuje treść wskazanych pozycji. Jeśli przewóz i nocleg zamienią się
+miejscami, sprawdź, która usługa nadal ma być tańsza. Kontrola obejmuje
+jeden samodzielny wykaz z 2–5 różnymi pozycjami i wybrane zdania końcowe.
+[Zakres kontroli](references/audyt.md) opisuje również przypadki niejednoznaczne.
+Numerację automatyczną i pozostałe odesłania sprawdź osobno.
 
 ### Kto komu co przekazuje
 

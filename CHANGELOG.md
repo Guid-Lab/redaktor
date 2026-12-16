@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.14.3] - 2026-12-16
+
+### Fixed
+- Po zmianie kolejności krótkiej listy audyt sprawdza, do czego odsyła np. „tylko pierwszej pozycji z powyższej listy”. Pokazuje obie pozycje i zdania z odwołaniami. Zmiana „pierwszej” na „drugiej” nie wywołuje alarmu, gdy odwołanie nadal wskazuje tę samą usługę w rozpoznanym wykazie.
+
 ## [1.14.2] - 2026-12-16
 
 ### Fixed

@@ -452,3 +452,19 @@ test("zastrzeżenie w kolejnym wierszu tego samego punktu DOCX",{skip},ctx=>{
   const result = check(ctx,"",[separate,after],[],2);
   assert.ok(!result.changes.some(x=>x.id==="ZAKRES-WYLICZENIA"));
 });
+
+test("odwołanie do pozycji na przestawionej liście DOCX",{skip},ctx=>{
+  function offer(a,b,which) {
+    return ["Oferujemy:", "a) "+a+",", "b) "+b+".",
+      "Rabat dotyczy tylko "+which+" pozycji z powyższej listy."].map(s=>p(t(s))).join("");
+  }
+  const x = offer("przewóz","nocleg","pierwszej");
+  const y = offer("nocleg","przewóz","pierwszej");
+  const z = offer("nocleg","przewóz","drugiej");
+  const r = check(ctx,"",[x,y],[],2);
+  assert.deepEqual(r.changes.map(c=>c.id),["ZAKRES-WYLICZENIA"]);
+  const c = r.changes[0];
+  assert.deepEqual([c.previousBefore.frag,c.previousAfter.frag],["a) przewóz,","a) nocleg,"]);
+  assert.deepEqual([c.previousBefore.line,c.before.line],[3,7]);
+  assert.deepEqual(check(ctx,"",[x,z],[],0).changes,[]);
+});

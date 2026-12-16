@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.14.2"
+  version: "1.14.3"
   language: pl
 ---
 
@@ -161,6 +161,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    Czytaj wstęp z każdym punktem, także po pustym wierszu. Po zmianie numeracji
    lub zamianie „jeśli” na „jeżeli” sprawdź, czy warunek obejmuje te same punkty.
    Zachowaj pełne zastrzeżenie, np. „tylko wtedy, gdy”. Sprawdź też wyjątki.
+   Po przestawieniu punktów sprawdź, co oznacza „pierwsza pozycja” przed
+   redakcją i po niej. Odszukaj wskazaną treść także w odwołaniach pod listą.
    Przeczytaj każdy punkt razem z wciętą kontynuacją. Jeśli osobny wiersz
    kończy listę, ustal z treści, czy dotyczy ostatniego punktu, czy całości.
    W korekcie sprawdź każde zmienione miejsce, w pisaniu z zarysu porównuj z notatkami.
