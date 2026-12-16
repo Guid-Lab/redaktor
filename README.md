@@ -417,6 +417,15 @@ podpisującego bez nazwy. Audyt ostrzega, gdy redakcja przypisuje podpis
 prezesowi. Rozpoznaje też krótkie zdania tego typu po jednym zwykłym
 złamaniu wiersza, jeśli przedmiot to jedno słowo. Przy tym samym podpisującym i dokumencie zmiana „zgody prezesa”
 na „zgody rady” może dać sygnał `KONTEKST-ZDARZENIA`.
+Sygnał `PODPIS` wskazuje zmianę osoby lub instytucji podanej przy podpisie.
+Przykładowo „Okazano protokół podpisany przez komisję” i „Okazano protokół,
+który podpisała rada” różnią się nazwą organu. Sprawdź tę zmianę w źródle.
+Nazwy ról nie wystarczą do ustalenia tożsamości osób. Kontrola obejmuje
+samodzielne, krótkie zdania z tą samą czynnością i nazwą dokumentu, także
+po jednym zwykłym złamaniu wiersza. Rozpoznaje wybrane nazwy dokumentów
+i ról. Zaimek, rozbudowany tytuł lub potwierdzenie podpisania dokumentu
+wymagają ręcznego porównania.
+
 Sygnał `UZYSKANIE` pomaga zauważyć dopisanego wykonawcę po podziale zdania.
 Z „po uzyskaniu zgody” nie wynika jeszcze, że uzyskała ją wnioskodawczyni.
 Audyt rozpoznaje również wybrane zdania z odwróconym szykiem, np.

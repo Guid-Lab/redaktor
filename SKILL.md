@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.12.3"
+  version: "1.13.0"
   language: pl
 ---
 
@@ -178,6 +178,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    Jeśli tekst mówi o zwrocie, zachowaj kierunek. Sposób zwrotu podaj tylko wtedy,
    gdy wskazuje go źródło. Gdy jedną rzecz zwrócono osobiście, a drugą pocztą,
    sprawdź po redakcji, czy sposób zwrotu nadal pasuje do każdej z nich.
+   Gdy rozwijasz opis podpisanego dokumentu, odróżnij osobę, która go
+   przedstawiła, od podpisującej i od tej, która potwierdziła podpis.
    Ustal, czego dotyczy decyzja. Przyjęcie wniosku o zatwierdzenie planu naprawy
    nie potwierdza zatwierdzenia planu ani wykonania naprawy.
    Po zmianie kolejności zdań sprawdź osobno, kiedy zatwierdzono plan lub zlecono

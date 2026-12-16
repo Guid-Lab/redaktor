@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.13.0] - 2026-12-16
+
+### Added
+- Audyt wskazuje sygnałem `PODPIS` zmianę podpisującego przy rozwijaniu określenia dokumentu w zdanie względne. Sprawdza opisy w obu kierunkach i rozpoznaje wybrane nazwy osób według funkcji oraz nazwy instytucji.
+
 ## [1.12.3] - 2026-12-16
 
 ### Fixed

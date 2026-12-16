@@ -336,6 +336,58 @@ export function wrappedSignature(head, tail) {
   return !!info?.withApproval && !info.object.includes(" ");
 }
 
+const signedObjects = new Map([
+  ...["protokół","aneks","wniosek","raport","dokument","list"].map(s=>[s,["podpisany","który"]]),
+  ...["umowę","decyzję","uchwałę","opinię","deklarację"].map(s=>[s,["podpisaną","którą"]]),
+  ...["porozumienie","oświadczenie","pismo","zaświadczenie"].map(s=>[s,["podpisane","które"]]),
+]);
+
+// Porównaj wykonawcę tylko w samodzielnym opisie jednego dokumentu.
+// W „potwierdzeniu podpisania umowy przez ...” przyimek może dotyczyć potwierdzenia.
+function signer({lines,rows}) {
+  if (rows.length > 12) return;
+  let start=0, end=rows.length;
+  while (start<end && !rows[start].trim()) start++;
+  while (end>start && !rows[end-1].trim()) end--;
+  if (start===end || end-start>2) return;
+  const body = lines.slice(start,end);
+  if (body.some(s=>s.length>160 || /^(?: {3}|\s*$)|[\t\uFFFC]|  $/u.test(s))) return;
+  const text = body.join(" ").trim().replace(/\p{Zs}+/gu," ").toLowerCase();
+  const match = text.match(/^(pokazano|okazano|przedstawiono|przesłano|otrzymano|dołączono|odczytano) (\p{L}+)(.+)\.$/u);
+  if (!match) return;
+  const [,verb,object,tail] = match;
+  const forms = signedObjects.get(object);
+  if (!forms) return;
+  const description = " "+forms[0]+" przez ";
+  const relative = ", "+forms[1]+" ";
+  const passive = tail.startsWith(description);
+  let name, past;
+  if (passive) name = tail.slice(description.length);
+  else {
+    if (!tail.startsWith(relative)) return;
+    const clause = tail.slice(relative.length);
+    const active = clause.match(/^(?:(podpisała?) (\p{L}+)|(\p{L}+) (podpisała?))$/u);
+    if (!active) return;
+    name = active[2] ?? active[3];
+    past = active[1] ?? active[4];
+  }
+  const who = people.get(name)?.find(x=>x.who.role && x.case === (passive ? 2 : 0))?.who;
+  if (!who || !["m","f"].includes(who.gender) || (!passive && past !== (who.gender==="f" ? "podpisała" : "podpisał"))) return;
+  const column = rows[start].length-rows[start].trimStart().length+1;
+  const location = {line:start+1,column,frag:rows.slice(start,end).join("\n").trim()};
+  if (body.length === 2) location.endLine = end;
+  return {verb,object,actor:who.name,location};
+}
+
+export function compareSigners(a,b,changes) {
+  const x = signer(a);
+  if (!x) return;
+  const y = signer(b);
+  if (y && x.verb === y.verb && x.object === y.object && x.actor !== y.actor &&
+      !changes.some(c=>c.id==="PODMIOT"))
+    changes.push({id:"PODPIS",before:x.location,after:y.location});
+}
+
 const decisions =
   /(?<!\p{L})(zatwierdza|zatwierdził[ao]?|zatwierdzi|otwiera|sporządza|zgłasza|wzywa|nadaje|podpisuje|podpisał[ao]?|podpisze|sprawdza|weryfikuje|rejestruje|rozpatruje|przyjmuje|odnotowuje|opłaca|akceptuje|wykonuje|prowadzi|nadzoruje|pokrywa|ponosi)(?!\p{L})/giu;
 export function decisionActor(text, list, location) {

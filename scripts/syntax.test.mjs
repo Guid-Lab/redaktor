@@ -268,3 +268,55 @@ for (const sep of ["\n\n","  \n","\\\n","\n- ","\n# ","\n> ","\n| ","\n\t","\n1.
     const x = "Po uzyskaniu zgody prezesa podpisano" + sep + "umowę.";
     assert.deepEqual(subjectChanges(x,"Dyrektor podpisał umowę."),[]);
   });
+
+for(const [object,part,relative] of [
+  ["protokół","podpisany","który"],["umowę","podpisaną","którą"],
+  ["porozumienie","podpisane","które"],["aneks","podpisany","który"],
+  ["decyzję","podpisaną","którą"],["oświadczenie","podpisane","które"],
+]) for(const [role,actor,other] of [
+  ["zarząd","podpisał zarząd","podpisała komisja"],
+  ["sekretarza","sekretarz podpisał","dyrektor podpisał"],
+  ["kierowniczkę","podpisała kierowniczka","podpisała dyrektorka"],
+  ["radę","rada podpisała","zarząd podpisał"],
+]) test("kto podpisał dokument "+object+" przez "+role,()=>{
+  const base = "Przedstawiono "+object;
+  const x = base+" "+part+" przez "+role+".";
+  const y = base+", "+relative+" "+actor+".";
+  const z = base+", "+relative+" "+other+".";
+  assert.deepEqual(ids(x,y),[]);
+  assert.deepEqual(ids(y,x),[]);
+  for (const [a,b] of [[x,z],[z,x]]) {
+    const r = audit(a,b);
+    assert.deepEqual(r.changes.map(c=>[c.id,c.before.frag,c.after.frag]),[["PODPIS",a,b]]);
+    assert.match(reportAudit(r),/kto podpisał/iu);
+    for(const m of a.matchAll(/ /gu)){
+      const wrap=a.slice(0,m.index)+"\r\n  "+a.slice(m.index+1);
+      const c=audit(wrap,b).changes.find(c=>c.id==="PODPIS");
+      assert.deepEqual(c?.before,{line:1,column:1,endLine:2,frag:wrap.replace("\r","")});
+    }
+  }
+});
+
+for (const y of [
+  "Okazano protokół, który podpisał zarząd.", "Pokazano aneks, który podpisał zarząd.",
+  "Pokazano protokół, który podpisała zarząd.", "Pokazano protokół, którą podpisała rada.",
+  "Pokazano protokół, który zarząd podpisał?", "Pokazano protokół, który podpisał on.",
+  "Pokazano protokół, którego nie podpisała rada.", "Pokazano protokół, który podpisały rada i komisja.",
+  "Pokazano protokół, który podpisała rada szkoły.", "Pokazano protokół, który podpisał zarząd. Odwołano posiedzenie.",
+  "Pokazano potwierdzenie podpisania protokołu przez radę.", "Pokazano protokół, który ma podpisać rada.",
+  "Pokazano protokół, który podpisał\n\nzarząd.", "Pokazano protokół, który podpisał  \nzarząd.",
+  "Pokazano protokół, który podpisał\n- zarząd.", "Pokazano protokół, który podpisał\n    zarząd.",
+  "„Pokazano protokół, który podpisał zarząd.”", "`Pokazano protokół, który podpisał zarząd.`",
+]) test("nie wskazuj podpisującego "+y,()=>{
+  const x = "Pokazano protokół podpisany przez komisję.";
+  for(const [a,b] of [[x,y],[y,x]]) assert.ok(!ids(a,b).includes("PODPIS"));
+});
+
+test("położenie podpisu po pustych wierszach i przed końcem pliku",()=>{
+  const x = "\n  Dołączono uchwałę podpisaną\nprzez radę.\n\n";
+  const y = "Dołączono uchwałę, którą podpisał dyrektor.\r\n";
+  const [risk] = audit(x,y).changes;
+  assert.equal(risk?.id,"PODPIS");
+  assert.deepEqual(risk.before,{line:2,column:3,endLine:3,frag:x.trim()});
+  assert.deepEqual(risk.after,{line:1,column:1,frag:y.trim()});
+});
