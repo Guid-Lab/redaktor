@@ -436,3 +436,19 @@ test("zmiana celu i zakresu daje jeden wpis",{skip},ctx=>{
   const r = check(ctx,"",[colors,colors],["--parts"],2,parts);
   assert.deepEqual(r.parts.map(x=>x.part),["link#1@word/comments.xml#7"]);
 });
+
+test("zastrzeżenie w kolejnym wierszu tego samego punktu DOCX",{skip},ctx=>{
+  const intro = p(t("Otwieramy:"));
+  const first = t("1. taras,");
+  const clause = '<w:t xml:space="preserve">   jeśli jest ciepło;</w:t>';
+  const last = p(t("2. ogród."));
+  const before = intro + p(first+"<w:br/>"+clause) + last;
+  const after = intro + p(t("1. taras;")) + p(t("2. ogród, jeśli jest ciepło."));
+  const r = check(ctx,"",[before,after],[],2);
+  const c = r.changes.find(x=>x.id==="ZAKRES-WYLICZENIA");
+  assert.deepEqual([c.before.line,c.before.endLine,c.after.line],[3,4,5]);
+  assert.equal(r.sources.before.lines[3].paragraph,2);
+  const separate = intro + p(first) + p(clause) + last;
+  const result = check(ctx,"",[separate,after],[],2);
+  assert.ok(!result.changes.some(x=>x.id==="ZAKRES-WYLICZENIA"));
+});

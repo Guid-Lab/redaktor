@@ -379,6 +379,20 @@ Przykładowo, po zmianie „kajaki, jeśli minie burza” na „rowery, jeżeli 
 burza” skrypt wskazuje zmianę przypisania, o ile obie listy zawierają te
 same pozycje i można je jednoznacznie połączyć.
 Między wstępem a punktami i między punktami może być jeden pusty wiersz.
+Skrypt uwzględnia też zastrzeżenie w kolejnym wierszu wewnątrz punktu.
+
+~~~text
+Udostępniamy:
+1. taras,
+   jeśli jest ciepło;
+2. ogród.
+~~~
+
+W tym przykładzie po przeniesieniu warunku do punktu o ogrodzie raport
+pokaże obie linie pierwszego punktu. Wcięcie musi wyrównywać początek
+zastrzeżenia do treści punktu. Po przecinku lub średniku kończącym ten
+wiersz musi następować kolejny punkt tej samej listy. Kontynuację po ostatnim
+punkcie sprawdź ręcznie, bo może dotyczyć całego wyliczenia.
 W DOCX działa to przy oznaczeniach wpisanych w tekst, np. „1)” albo „•”.
 Numerację automatyczną i odesłania sprawdź osobno.
 

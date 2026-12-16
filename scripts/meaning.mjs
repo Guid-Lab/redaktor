@@ -548,6 +548,23 @@ function continues(previous, next) {
   return b.codePointAt(0) === a.codePointAt(0) + 1;
 }
 
+// Wcięte dopowiedzenie przed następnym punktem. Po ostatnim punkcie
+// zastrzeżenie może dotyczyć całego wyliczenia.
+function continuedRestriction(lines, rows, j, item, plain) {
+  const head = lines[j], tail = lines[j+1];
+  const next = lines[rows[j+2]?.trim() ? j+2 : j+3]?.match(bullet);
+  if (!tail || !next || next[1] !== item[1] || !continues(item[2],next[2])) return;
+  if (head.length + tail.length > 300 || /(?: {2}|\\)$/u.test(head) ||
+      /[.;:!?]$/u.test(head.trimEnd()) || !/[,;]$/u.test(tail.trimEnd())) return;
+  const indent = head.length - item[3].length;
+  if (!tail.startsWith(" ".repeat(indent)) || !/^\p{Ll}/u.test(tail.slice(indent)) ||
+      /[|\t\uFFFC]/u.test(tail)) return;
+  const clause = plain(tail);
+  const match = clause.match(restriction);
+  if (match?.index !== 0 || !/\p{L}/u.test(match[2]) || /[.!?]/u.test(match[2])) return;
+  return clause;
+}
+
 function listScopes({ lines, rows }) {
   const exact = new Map(), related = new Map();
   const plain = s => clean(s.normalize("NFC").replace(/\p{Zs}/gu, " ")).replace(/[.,;:]+$/u, "");
@@ -581,6 +598,16 @@ function listScopes({ lines, rows }) {
         break;
       }
       let value = plain(m[3]);
+      const start = j;
+      const continuation = continuedRestriction(lines, rows, j, m, plain);
+      if (continuation) {
+        if (value.match(restriction)) {
+          valid = false;
+          break;
+        }
+        value += " " + continuation;
+        j++;
+      }
       const tail = value.match(restriction);
       if (tail) {
         if (scope || !tail.index) {
@@ -588,7 +615,7 @@ function listScopes({ lines, rows }) {
           break;
         }
         value = value.slice(0,tail.index).trim();
-        scope = { clause: [tail[1],tail[2]], target: value, row: j };
+        scope = { clause: [tail[1],tail[2]], target: value, row: start, last: j };
       }
       items.push(value);
     }
@@ -598,6 +625,10 @@ function listScopes({ lines, rows }) {
     const family = JSON.stringify([title,items,classes.get(marker) ?? marker.replace(",",""),content]);
     const line = lines[scope.row];
     const location = { line: scope.row + 1, column: line.search(/\S/u) + 1, frag: line.trim() };
+    if (scope.last > scope.row) {
+      location.endLine = scope.last + 1;
+      location.frag = rows.slice(scope.row, scope.last + 1).join("\n").trim();
+    }
     const entry = { target: scope.target, location, family };
     exact.set(key, exact.has(key) ? null : entry);
     related.set(family, related.has(family) ? null : entry);

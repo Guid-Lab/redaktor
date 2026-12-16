@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.14.2] - 2026-12-16
+
+### Fixed
+- Sygnał `ZAKRES-WYLICZENIA` uwzględnia warunek lub wyjątek przeniesiony do wciętego wiersza przed kolejnym punktem. Raport zachowuje oba wiersze. W DOCX rozróżnia złamanie wiersza wewnątrz punktu i odrębny akapit.
+
 ## [1.14.1] - 2026-12-16
 
 ### Fixed
