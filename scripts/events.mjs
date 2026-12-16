@@ -301,7 +301,7 @@ export function readEvents(line, original, row, tokens, events, skipped, inspect
         const { item, at: pos, size, extra } = tokens[cursor++];
         if (pos < at) continue;
         if (extra) {
-          item.context = raw.length <= 420 ? raw : "";
+          item.context ??= raw.length <= 420 ? raw : "";
           if (item.id === "ZAKRES-TYLKO") hints.push(item);
         } else fields.push({ item, offset: pos - at, size });
       }
@@ -516,9 +516,37 @@ export function describeEvent(e) {
   };
 }
 
+// Dwa krótkie człony bez wykonawców. Sam szyk nie rozstrzyga,
+// czy zmienił się etap listu, czy paczki.
+export const parcel = /^(?:list|paczkę|przesyłkę|pismo|wniosek|formularz|dokument|zawiadomienie|wiadomość|fakturę|umowę|protokół|zamówienie|rachunek)$/iu;
+const impersonalStage = /^(?:nadano|wysłano|przesłano|odesłano|doręczono|dostarczono|odebrano|otrzymano|zwrócono)$/u;
+
+function parcelStages(items) {
+  if (items.length !== 2 || !items[0].context || items[0].context !== items[1].context) return;
+  const text = items[0].context.toLowerCase();
+  if (!/[.!]$/u.test(text)) return;
+  const parts = text.slice(0,-1).split(/(?:, +a| +i| +oraz) +/u);
+  if (parts.length !== 2) return;
+  const result = new Map();
+  for (const [i, part] of parts.entries()) {
+    const words = part.split(/ +/u);
+    const verb = items[i].location.frag.toLowerCase();
+    if (words.length !== 2 || !impersonalStage.test(verb)) return;
+    const name = words[0] === verb ? words[1] : words[1] === verb ? words[0] : "";
+    if (!parcel.test(name) || result.has(name)) return;
+    result.set(name, items[i]);
+  }
+  return result;
+}
+
 // Po usunięciu identycznych zdań rozpoznaj np. zamianę „wysłano” na „odebrano”
 // po pozostałej treści. Nie dopasowuj wielu identycznych kandydatów według pozycji.
 export function alignHints(id, before, after) {
+  if (id === "ETAP") {
+    const a = parcelStages(before), b = parcelStages(after);
+    if (a && b && [...a.keys()].every(name => b.has(name)))
+      return [...a].map(([name,item]) => [item,b.get(name)]);
+  }
   const left = new Set(before),
     right = new Set(after);
   const pairs = join(left, right, (x) => JSON.stringify([x.context, x.key]), true);

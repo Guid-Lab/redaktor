@@ -128,6 +128,19 @@ nazwę. Przy zmianie kierunku użyj w uzasadnieniu czasownika z danej wersji.
 zdaniu ustal osobno etap i role, także gdy samo porównanie nazw nie daje ostrzeżeń.
 Sprawdź też określenia stanowiska. Dyrektor i zastępca dyrektora to różne role.
 
+Jeśli w tekście są i list, i paczka, odszukaj informację o każdym z nich.
+„Po nadaniu listu” i „po odbiorze paczki” można przestawić razem z opisem
+danej czynności. Zamiana samego „nadaniu” na „odbiorze” zmienia warunek.
+Przy `ETAP` skrypt rozpoznaje także wybrane samodzielne zdania z jednym
+złamaniem wiersza, np. między „została” a „doręczona”.
+
+„List wysłano, a paczkę odebrano” oraz „Odebrano paczkę i wysłano list”
+opisują te same etapy. W wersji „Odebrano list i wysłano paczkę” zmieniają
+się oba. Skrypt porównuje w ten sposób dwa rozpoznane etapy połączone
+przez „i”, „oraz” lub „, a”, gdy każdy człon składa się z formy bezosobowej
+i innej nazwy przesyłki. Przy większej liczbie etapów, powtórzonych nazwach
+lub informacji o kolejności przyporządkuj czynności ręcznie.
+
 Przy `ODNIESIENIE` przeczytaj razem zdanie z zaimkiem i zdanie poprzedzające.
 Sprawdź również domyślny podmiot ukryty w końcówce czasownika. Kolejność osób
 ma znaczenie przy „pierwszy” i „ostatni”. Zmiana „jej” na nazwisko może usuwać

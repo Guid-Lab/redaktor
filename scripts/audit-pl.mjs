@@ -10,7 +10,7 @@ import { compareTables } from "./tables.mjs";
 import { morphology } from "./morphology.mjs";
 import { readDocument, sourceNotes } from "./lint-pl.mjs";
 import { maskCode, proseLines, protectQuotes, sentencesOf, startsListItem } from "./prose.mjs";
-import { possibleRecipientChange, conditionalTransfer, wrappedTransfer, readEvents, alignEvents, changedFields, describeEvent, alignHints } from "./events.mjs";
+import { parcel, possibleRecipientChange, conditionalTransfer, wrappedTransfer, readEvents, alignEvents, changedFields, describeEvent, alignHints } from "./events.mjs";
 import { compareListScopes, readLogic, wrappedCondition, readMeaning, compareMeaning, requirementPattern, requirementContent, possibleParaphrase } from "./meaning.mjs";
 import { register, introduced } from "./register.mjs";
 import { circumstance, compareCircumstances } from "./syntax.mjs";
@@ -180,11 +180,11 @@ function recognizeTimes(line, items) {
   }
 }
 
-const stage = /(?<![\p{L}\p{N}_])(?:(wysła|nada|przesła|odesła)|(zwróci)|(dostarczy|doręczy)|odebra|otrzyma|dosta)(?:ł(?:[ae][mś]|[ao]|y(?:śmy|ście)?)?|li(?:śmy|ście)?|no)(?![\p{L}\p{N}_])/giu;
+const stage = /(?<![\p{L}\p{N}_])(?:(wysła|nada|przesła|odesła)|(zwróci)|(dostarczy|doręczy)|odebra|otrzyma|dosta)(?:ł(?:[ae][mś]|[ao]|y(?:śmy|ście)?)?|li(?:śmy|ście)?|(?<![iy])no)(?![\p{L}\p{N}_])/giu;
 const focus = /(?<![\p{L}\p{N}_])(?:tylko|wyłącznie|jedynie) +(\p{L}{1,40})(?![\p{L}\p{N}_])/giu;
 
 // Porównuj tylko jednoznacznie sparowane sygnały, osobno od kolejności liczb i dat.
-function relations(plain, add) {
+function stages(plain, add) {
   // Nazwę etapu wiążemy z przesyłką.
   for (const m of plain.matchAll(/(?<!\p{L})(nadani[aeu]|nadaniem|wysłani[aeu]|wysłaniem|otrzymani[aeu]|otrzymaniem|odbiór|odbior(?:u|ze|em)|doręczeni[aeu]|doręczeniem|dostarczeni[aeu]|dostarczeniem)(?= +(?:paczki|listu|przesyłki|pisma|wniosku|zawiadomienia|zamówienia|dokumentu|wiadomości|rachunku|faktury|potwierdzenia|formularza|umowy|protokołu)(?!\p{L}))/giu)) {
     const kind = /^(?:nadani|wysłani)/iu.test(m[0]) ? "nadanie" : /^(?:odb|otrzym)/iu.test(m[0]) ? "odbiór" : "doręczenie";
@@ -198,11 +198,29 @@ function relations(plain, add) {
   }
   for (const m of plain.matchAll(/(?<!\p{L})((?:wy|prze|od)syła(?:ją|m|my|sz|cie)?|(?:wy|prze|ode)śl(?:e|ę|ą|emy|esz|ecie)|otrzymuj(?:e|ę|ą|emy|esz|ecie)|dostaj(?:e|ę|ą|emy|esz|ecie)|otrzyma(?:m|my|ją|sz|cie)?|dostan(?:ie|ę|ą|iemy|iesz|iecie))(?!\p{L})(?! +się(?!\p{L}))/giu))
     add("ETAP",m.index,m[0],/^(?:otrzym|dosta)/iu.test(m[0])?"odbiór":"nadanie");
+  for (const m of plain.matchAll(/(?<![\p{L}\p{N}_])zwrócono(?![\p{L}\p{N}_])/giu)) {
+    const before = plain.slice(Math.max(0, m.index - 48), m.index).match(/(?<![\p{L}\p{M}\p{N}_])(\p{L}+) +$/u)?.[1];
+    const tail = plain.slice(m.index + m[0].length);
+    const after = tail.match(/^ +(\p{L}+)(?![\p{L}\p{M}\p{N}_])/u)?.[1];
+    if (parcel.test(after) || (parcel.test(before) && /^ *(?:[.,;!]|$|(?:i|oraz) +)/iu.test(tail)))
+      add("ETAP", m.index, m[0], "zwrot");
+  }
   for (const m of plain.matchAll(stage)) {
     if (/^dosta/iu.test(m[0]) && /^ +się(?!\p{L})/iu.test(plain.slice(m.index+m[0].length))) continue;
     if (m[2] && /^ +uwag[ęi]/iu.test(plain.slice(m.index + m[0].length))) continue;
     add("ETAP", m.index, m[0], m[1] ? "nadanie" : m[2] ? "zwrot" : m[3] ? "doręczenie" : "odbiór");
   }
+}
+
+// W dwóch krótkich wierszach prozy porównuj etap w kontekście całego zdania.
+function stageSentence(line, next) {
+  if (!next || line.length + next.length > 240) return;
+  if (!/^ *\p{Lu}[^.!?;:\uFFFC]*$/u.test(line) ||
+      !/^\p{Zs}*\p{Ll}[^.!?;:\uFFFC]*[.!]\p{Zs}*$/u.test(next)) return;
+  return line.trim() + " " + next.trim().replace(/\p{Zs}/gu, " ");
+}
+
+function focusHints(plain, add) {
   for (const m of plain.matchAll(focus)) {
     const next = m[1].toLowerCase();
     if (!["wtedy", "gdy", "jeśli"].includes(next)) add("ZAKRES-TYLKO", m.index, m[0], next);
@@ -241,7 +259,7 @@ function extract(text, morph) {
   const prose = proseLines(code);
   const plain = protectQuotes(prose, true);
   const references = trackReferences(), circumstances = [];
-  let consumed = 0, conditionEnd = -1, pending;
+  let consumed = 0, conditionEnd = -1, pending, stageTail;
   for (const [i, line] of rows.entries()) {
     const found = [];
     function add(id, at, raw, key = raw) {
@@ -271,12 +289,28 @@ function extract(text, morph) {
       add(id, m.index, line.slice(m.index, m.index + m[0].length), key);
     }
     consumed = wrapped?.end ?? 0;
-    relations(normalized, (id, at, raw, key) => add(id, at, line.slice(at, at + raw.length), key));
+    const localHint = (id, at, raw, key) => add(id, at, line.slice(at, at + raw.length), key);
+    focusHints(normalized, localHint);
+    const joined = next === plain[i+1] && stageSentence(normalized, next);
+    if (stageTail) {
+      found.push(...stageTail);
+      stageTail = undefined;
+    } else if (joined) {
+      // Zachowaj pierwotne współrzędne słów. Druga część trafi do następnego wiersza.
+      const cut = normalized.trim().length;
+      stageTail = [];
+      stages(joined, (id, start, raw, key) => {
+        const second = start > cut;
+        const row = second ? next : normalized;
+        const at = (second ? start - cut - 1 : start) + row.length - row.trimStart().length;
+        (second ? stageTail : found).push({ id, at, raw, key, context: joined });
+      });
+    } else stages(normalized, localHint);
     found.sort((a, b) => a.at - b.at);
     recognizeTimes(normalized, found);
     const tokens = [];
     let previous = 0, column = 1;
-    for (const { id, at, raw, key, end } of found) {
+    for (const { id, at, raw, key, end, context } of found) {
       while (previous < at) {
         previous += line.codePointAt(previous) > 0xFFFF ? 2 : 1;
         column++;
@@ -288,6 +322,7 @@ function extract(text, morph) {
         location.frag += "\n" + rows[i+1].slice(0, end);
       }
       const item = { id, key, location };
+      if (context) item.context = context;
       if (id === "MODALNOSC") readRequirement(item, plain, i, next, meaning);
       if (id === "KWOTA") {
         // Krótkie oznaczenia w cennikach, np. „A kosztuje 80 zł, B 90 zł”.

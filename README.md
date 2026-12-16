@@ -222,6 +222,13 @@ decyzji na kopię raportu daje `TRESC-WYMOGU`. Ta kontrola obejmuje wybrane
 krótkie zdania zakończone kropką lub wykrzyknikiem w jednym lub dwóch
 wierszach prozy. Warunki, listy i złożone obowiązki porównaj ręcznie.
 
+Sygnał `ETAP` pozwala wychwycić np. zmianę „Po nadaniu listu” na
+„Po odbiorze listu”. W krótkim zdaniu podzielonym na dwa wiersze prozy
+audyt uwzględnia obie części i wskazuje słowo w oryginalnym wierszu.
+W prostym opisie dwóch różnych przesyłek, np. „List wysłano, a paczkę
+odebrano”, skrypt dopasowuje wybrane nazwy po przestawieniu członów.
+Przy kilku podobnych przesyłkach sprawdź ręcznie, której dotyczy zmiana.
+
 Sygnał `WYKONANIE` zwraca uwagę na różnicę między „Kontrola miała wykryć
 błędy” a „Kontrola wykryła błędy”. Pierwsza wersja może opisywać cel albo
 przytaczać cudzą relację. Poszukaj potwierdzenia wyniku w źródle. Skrypt

@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.10.24] - 2026-12-16
+
+### Fixed
+- Przy dwóch przesyłkach w prostym zdaniu audyt porównuje etapy według nazwy przesyłki. Rozpoznaje też „zwrócono” przy wybranych nazwach.
+- Przy porównywaniu etapów przesyłki audyt uwzględnia obie części krótkiego zdania rozdzielonego złamaniem wiersza. Dzięki temu lepiej rozpoznaje zmianę nadania na odbiór i przestawienie całych zdań o różnych przesyłkach.
+- W takim zdaniu podział wyrażeń „zwróciła uwagę” i „dostał się” nie wywołuje już fałszywego sygnału o zwrocie lub odbiorze.
+
 ## [1.10.23] - 2026-12-16
 
 ### Fixed

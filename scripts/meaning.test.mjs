@@ -305,3 +305,78 @@ for(const word of ["nawet jeśli","tylko wtedy, gdy","tylko wtedy gdy","chyba ż
     assert.deepEqual(scopes(lead,lead.replace("kajaki","łódki")),[]);
   });
 }
+
+const stageChanges = (a,b) => audit(a,b).changes.filter(c=>c.id === "ETAP");
+const lineVariants = text => [text, ...[...text.matchAll(/ /gu)].map(m =>
+  text.slice(0,m.index) + "\n  " + text.slice(m.index+1))];
+for (const [a,b,x,y] of [
+  ["Przed nadaniem listu.", "Przed odbiorem listu.", "nadaniem", "odbiorem"],
+  ["Czekamy na wysłanie paczki.", "Czekamy na doręczenie paczki.", "wysłanie", "doręczenie"],
+  ["Po nadaniu zamówienia.", "Po otrzymaniu zamówienia.", "nadaniu", "otrzymaniu"],
+  ["Koszt nadania pisma.", "Koszt dostarczenia pisma.", "nadania", "dostarczenia"],
+  ["Wiadomość została wysłana.", "Wiadomość została doręczona.", "wysłana", "doręczona"],
+  ["List został nadany.", "List został odebrany.", "nadany", "odebrany"],
+  ["Pismo wysłano rano.", "Pismo dotarło rano.", "wysłano", "dotarło"],
+  ["List nadano.", "List dotarł.", "nadano", "dotarł"],
+]) test("etap w dwóch wierszach " + a, () => {
+  const location = (text,frag) => {
+    const lines = text.slice(0,text.indexOf(frag)).split("\n");
+    return {line:lines.length,column:[...lines.at(-1)].length+1,frag};
+  };
+  for (const left of lineVariants(a)) {
+    assert.deepEqual(stageChanges(left,a),[]);
+    for (const right of lineVariants(b)) {
+      assert.deepEqual(stageChanges(left,right),[
+        {id:"ETAP",before:location(left,x),after:location(right,y)}
+      ]);
+    }
+  }
+});
+
+test("przeniesione zdania o różnych przesyłkach po podziale", () => {
+  const a = "Po nadaniu listu.\n\nPo odbiorze paczki.";
+  const b = "Po\nodbiorze paczki.\n\nPo nadaniu\nlistu.";
+  assert.deepEqual(stageChanges(a,b),[]);
+  assert.deepEqual(stageChanges(a,b.replace("nadaniu","odbiorze")).map(c=>c.after),
+    [{line:4,column:4,frag:"odbiorze"}]);
+});
+
+for (const gap of ["\n\n","  \n","\\\n","\n# ","\n> ","\n- ","\n| ","\n1. ",".\n"])
+  test("granica opisu przesyłki " + JSON.stringify(gap), () => {
+    assert.deepEqual(stageChanges("Po nadaniu"+gap+"listu.","Po odbiorze listu."),[]);
+    assert.deepEqual(stageChanges("List został"+gap+"nadany.","List został odebrany."),[]);
+  });
+
+for (const text of ["Zwróciła\nuwagę.", "Dostał\nsię do szkoły.", "Po nadaniu\nimienia.", "Po odbiorze\nfilmu."])
+  test("bez etapu " + text, () => assert.deepEqual(stageChanges(text,"Wysłano list."),[]));
+
+for (const connector of [", a ", " i ", " oraz "]) {
+  const x = "List wysłano" + connector + "paczkę odebrano.";
+  for (const [left,right,expected] of [
+    ["Paczkę odebrano","wysłano list",[]],
+    ["Odebrano paczkę","list doręczono",[["wysłano","doręczono"]]],
+    ["Zwrócono paczkę","list wysłano",[["odebrano","Zwrócono"]]],
+    ["Wysłano paczkę","list odebrano",[["wysłano","odebrano"],["odebrano","Wysłano"]]],
+  ]) test("dwie przesyłki " + left + connector + right, () => {
+    const y = left + connector + right + ".";
+    for (const after of lineVariants(y))
+      assert.deepEqual(stageChanges(x,after).map(c=>[c.before.frag,c.after.frag]),expected);
+  });
+}
+
+for (const [text, expected] of [
+  ["Pismo zwrócono.",1], ["Zwrócono pismo.",1], ["Zwrócono\npismo.",1],
+  ["Zwrócono się do biura.",0], ["Na pismo zwrócono uwagę.",0],
+  ["Na pismo zwrócono szczególną uwagę.",0], ["Zwrócono sprzęt.",0],
+  ["Pismo zwrócino.",0], ["Pismo dostarczyno.",0], ["Pismo doręczyno.",0],
+]) test("etap zwrotu " + text, () => assert.equal(stageChanges(text,"Wysłano pismo.").length,expected));
+
+for (const y of [
+  "Wysłano list i odebrano list.",
+  "Odebrano formularz i wysłano umowę.",
+  "Odebrano list lub wysłano paczkę.",
+  "Odebrano list i wysłano paczkę?",
+  "Odebrano list i wysłano nową paczkę.",
+  "Odebrano list i wysłano paczkę. Potem wysłano wniosek.",
+]) test("bez jednoznacznego przypisania " + y, () =>
+  assert.deepEqual(stageChanges("List wysłano i paczkę odebrano.",y),[]));

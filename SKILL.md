@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.10.23"
+  version: "1.10.24"
   language: pl
 ---
 
@@ -165,6 +165,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    W tabelach porównaj etykiety, jednostki i wartości, również po sortowaniu.
    Jeśli skonfigurowano Morfeusza, użyj `--morfeusz` przy trudnej odmianie, zaimkach lub zmianie ról.
    Przy zaimku podaj naturalny odczyt, jeśli wynika z kontekstu, i zaznacz inne realne możliwości.
+   Przy kilku przesyłkach ustal dla każdej z osobna, czy potwierdzono nadanie,
+   doręczenie czy odbiór. Po przestawieniu zdań porównaj te same przesyłki.
    Odróżnij zlecenie pracy od jej wykonania. Zanim napiszesz „Dach został naprawiony”,
    sprawdź, czy źródło potwierdza wynik, kto go podaje i czy zlecenia nie odwołano.
    Odróżnij wnioskodawcę, decydenta i świadka. Sprawdź również, czy zmieniła się
