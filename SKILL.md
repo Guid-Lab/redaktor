@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.24"
+  version: "1.17.25"
   language: pl
 ---
 
@@ -65,6 +65,9 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
      „realizować", kalka, maniera AI).
    Bez źródła normatywnego: najwyżej **[STYL]**, nigdy [BŁĄD]. **Częstość nie
    zmienia werdyktu.** Sprawdź dosłowne znaczenie zwrotu przed skróceniem.
+   Sprawdź długość okresu także wtedy, gdy brakuje liczebnika. „Przez rok”
+   i „przez miesiąc” oznaczają różne okresy. Przy zmianie „przez rok” na
+   „przez 12 miesięcy” porównaj też początek okresu i sposób jego liczenia.
    W „miesiącu zakupu” usunięcie słowa „miesiąc” zmieni okres rozliczenia.
 3. **Rejestr wygrywa**: reguły prostoty/anty-AI ustępują wymogom gatunku
    (prawniczy/naukowy zostawia stronę bierną, hedging, powtarzalne terminy).

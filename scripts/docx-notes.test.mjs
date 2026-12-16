@@ -866,3 +866,13 @@ test("DOCX, podpis przy przeniesionym numerze i granicy akapitu", {skip}, ctx =>
   const z = check(ctx,"",[x,p(start)+p(item)+confirm],[],2);
   assert.ok(!z.changes.some(c=>c.id === "PODPIS"));
 });
+
+test("DOCX, zmiana okresu bez liczebnika w rewizji", {skip}, ctx => {
+  const body = '<w:p><w:r>'+t("Gwarancja obowiązuje przez")+'<w:br/></w:r>'+
+    '<w:del><w:r><w:delText>rok</w:delText></w:r></w:del>'+
+    '<w:ins><w:r>'+t("miesiąc")+'</w:r></w:ins><w:r>'+t(".")+'</w:r></w:p>';
+  const r = check(ctx,"",[body],["--revisions"],2);
+  assert.deepEqual(r.changes.map(c=>c.id),["MIARA"]);
+  assert.equal(r.changes[0].before.frag,"przez\nrok");
+  assert.equal(r.changes[0].after.frag,"przez\nmiesiąc");
+});

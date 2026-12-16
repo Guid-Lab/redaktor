@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.25] - 2026-12-16
+
+### Fixed
+- Audyt wskazuje zmianę „przez rok” na „przez miesiąc”, także przy przeniesieniu jednostki do kolejnego wiersza. Zmianę „przez rok” na „przez 12 miesięcy” pokazuje wśród możliwych parafraz.
+
 ## [1.17.24] - 2026-12-16
 
 ### Fixed

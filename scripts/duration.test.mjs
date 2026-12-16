@@ -132,3 +132,43 @@ test("kwadrans we wtrąceniu", () => {
   assert.deepEqual(ids(a, b), []);
   assert.deepEqual(ids(a, b.replace("piętnastominutowej", "dziesięciominutowej")), ["MIARA"]);
 });
+
+test("czas bez liczebnika na końcu zdania", () => {
+  const text = s => "Oferta obowiązuje przez " + s + ".";
+  for (const [unit, equivalent, other] of [
+    ["rok","12 miesięcy","miesiąc"], ["tydzień","7 dni","dzień"],
+    ["godzinę","60 minut","minutę"], ["minutę","60 sekund","sekundę"],
+  ]) {
+    const x = text(unit);
+    for (const [a,b] of [[x,text(equivalent)], [text(equivalent),x]]) {
+      const r = audit(a,b);
+      assert.deepEqual(r.changes, []);
+      assert.equal(r.paraphrases[0]?.id, "MIARA");
+    }
+    const y = text(other).replace("przez ","przez \n  ");
+    const [change] = audit(x,y).changes;
+    assert.equal(change.id, "MIARA");
+    assert.equal(change.before.frag, "przez " + unit);
+    assert.deepEqual(change.after, {line:1, column:19, endLine:2, frag:"przez \n  "+other});
+  }
+  assert.deepEqual(ids(text("miesiąc"), text("30 dni")), ["MIARA"]);
+  assert.deepEqual(ids(text("dzień"), text("dobę")), ["MIARA"]);
+  assert.deepEqual(ids(text("rok"),text("jeden rok")), []);
+});
+
+test("ograniczona interpretacja pojedynczej jednostki czasu", () => {
+  for (const x of ["Rok szkolny.", "Przez rok szkolny.", "Przez miesiąc i tydzień.",
+    "Przez\n\nrok.", "Przez  \nrok.", "Przez\n- rok.", "Przez\n# rok.", "Poprzez rok.",
+    "„Przez miesiąc.”", "`przez dzień.`", "> Przez tydzień.", "Przez dzień roboczy."])
+    assert.ok(!ids(x,"Koniec.").includes("MIARA"), x);
+});
+
+test("pojedyncza jednostka przy zmianie szyku i dalszym określeniu", () => {
+  const x = "Umowa obowiązuje przez rok.";
+  for (const y of ["Umowa obowiązuje rok", "Umowa obowiązuje\nrok.", x.slice(0,-1)+"…",
+    "Umowa obowiązuje rok\nod podpisania umowy.", "Umowa obowiązuje rok, chyba że wygasła."])
+    assert.ok(!ids(x,y).includes("MIARA"), y);
+  for (const y of ["Przez\nrok\nszkolny.", "Umowa obowiązuje rok\n2026.", "Kurs potrwa\nrok\nakademicki."])
+    assert.ok(!ids(y,"Koniec.").includes("MIARA"), y);
+  assert.deepEqual(ids("Kurs trwa miesiąc.", "Kurs potrwa\ntydzień."), ["MIARA"]);
+});

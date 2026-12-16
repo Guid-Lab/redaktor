@@ -369,6 +369,10 @@ cytaty, adresy i kod. Pomija wybrane różnice zapisu, np. „1 200,50 zł”
 i „1200,5 PLN”, „w dniu dzisiejszym” i „dziś”. Uwzględnia wybrane nazwy
 miesięcy oraz wybrane liczebniki słowne do 99 przy jednostkach czasu.
 Porównuje też czas wyrażony przymiotnikiem z liczbą, np. „dwugodzinna przerwa” i „120 minut”.
+W wyrażeniach takich jak „przez rok”, „obowiązuje miesiąc”, „trwa godzinę”
+i „potrwa tydzień” rozpoznaje czas także bez liczebnika, m.in. na końcu
+zdania i przed „od”. Przy zwykłym złamaniu wiersza zachowuje obie części.
+Wyrażenia z dalszym określeniem, np. „przez rok szkolny”, sprawdź ręcznie.
 Wynik przeliczenia trafia do możliwych parafraz. Dni robocze pozostają osobno.
 Przy sygnale `POCZATEK-TERMINU` porównaj zdarzenie i dokument. Skrypt rozróżnia
 np. „od doręczenia pisma” i „od doręczenia wezwania”. Obsługuje wybrane nazwy
