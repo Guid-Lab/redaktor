@@ -267,6 +267,47 @@ export function comparePriceList(items, prices, changes) {
   return true;
 }
 
+// Krótkie karty ofert. Nazwą musi być cały nagłówek ze słownika.
+export function offerCards(lines, glossary, places) {
+  if (!glossary || lines.length > 60 || lines.join("\n").length > 2400) return;
+  const rows = lines.map((line,i)=>({line:line.trimEnd(),i})).filter(row=>row.line);
+  if (rows.length < 4 || rows.length > 24 || rows.length % 2) return;
+  const cards = new Map();
+  let level;
+  for (let j=0; j<rows.length; j+=2) {
+    const title = rows[j], body = rows[j+1];
+    if (places?.[body.i]?.headingLevel) return;
+    const match = places ? null : title.line.match(/^(#{1,6}) (.+)$/u);
+    const depth = places?.[title.i]?.headingLevel ?? match?.[1].length;
+    if (!depth || (level && level !== depth)) return;
+    level = depth;
+    const name = match ? match[2] : title.line;
+    if (!/^(?:Pakiet|Plan|Taryfa|Abonament|Panel|Karta) +\p{Lu}\p{L}*$/u.test(name)) return;
+    const [hit] = glossaryHits([name],glossary);
+    if (!hit?.protect || hit.avoid || hit.location.frag !== name || cards.has(hit.term)) return;
+    const field = normalized(body.line).match(/^((?:Limit|Cena|W cenie): )?(\d{1,8} (?:GB|MB|dni|godzin|zł|PLN))$/u);
+    if (!field) return;
+    cards.set(hit.term,{level,label:field[1],value:field[2],line:body.i+1,index:j/2});
+  }
+  return cards;
+}
+
+export function compareOffers([a,b], [left,right], changes) {
+  if (!a || !b || a.size !== b.size || a.size !== left.length || b.size !== right.length) return false;
+  const pairs = [];
+  for (const [term,x] of a) {
+    const y = b.get(term);
+    if (!y || x.level !== y.level || x.label !== y.label) return false;
+    const first = left[x.index], last = right[y.index];
+    if (!["MIARA","KWOTA"].includes(first.id) || first.id !== last.id ||
+        x.line !== first.location.line || y.line !== last.location.line ||
+        x.value !== normalized(first.location.frag) || y.value !== normalized(last.location.frag)) return false;
+    if (first.key !== last.key) pairs.push({id:first.id,before:first.location,after:last.location});
+  }
+  changes.push(...pairs);
+  return true;
+}
+
 // Jeden przykład bez pary po uwzględnieniu wszystkich niezmienionych wystąpień.
 // Porządek wierszy może być inny. Identycznych kopii nie rozróżniamy po numerze.
 function unmatchedExample(positions, rows) {

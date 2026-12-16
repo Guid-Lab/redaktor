@@ -349,7 +349,7 @@ function nearby(previous, current, warn) {
 
 // Zachowaj pierwsze wystąpienie i po jednym przykładzie każdej odmiennej wartości.
 // Klucz rozróżnia przedmiot, typ stwierdzenia i kwalifikator (np. netto/brutto).
-export function register(lines, original, places) {
+export function register(lines, original, places, cards) {
   let previous;
   const facts = [],
     targets = [],
@@ -365,7 +365,8 @@ export function register(lines, original, places) {
   }
   function record(id, label, group, value, location) {
     const item = { label, group, value, location };
-    const scoped = id === "KONFLIKT-ZASADY" && trail.length;
+    const scoped = trail.length && (id === "KONFLIKT-ZASADY" ||
+      (cards && id === "KONFLIKT-WARTOSCI" && label === "w cenie"));
     if (scoped) item.section = trail.slice();
     const key = JSON.stringify(scoped ? [id, label, group, trail] : [id, label, group]);
     (id === "KONFLIKT-SKROTU" ? definitions : facts).push(item);

@@ -392,3 +392,43 @@ test("chroniona nazwa czynności po czasowniku dokonać",()=>{
       assert.ok(!lint(text,"doc","redakcja",{glossary:compileGlossary([{term}])}).hits.some(h=>h.id==="PERYFRAZA-analityczna"));
   }
 });
+
+const offers = compileGlossary([{term:"Pakiet Morski",avoid:["PakietMorski"]},{term:"Pakiet Leśny"}]);
+for (const [label,unit,id] of [
+  ["Limit: ","GB","MIARA"], ["Cena: ","zł","KWOTA"], ["","dni","MIARA"], ["W cenie: ","godzin","MIARA"],
+]) test("wartość pod nazwą pakietu ze słownika "+unit,()=>{
+  const entry = (title,n) => "## Pakiet "+title+"\r\n\r\n"+label+n+" "+unit;
+  const pair = (a,b) => a+"\r\n\r\n"+b;
+  const x = entry("Morski",10), y = entry("Leśny",20);
+  const check = (a,b) => audit(pair(x,y),pair(a,b),{glossary:offers}).changes;
+  assert.deepEqual(check(y,x),[]);
+  assert.deepEqual(check(entry("Leśny",10),entry("Morski",20)).map(c=>[c.id,c.before.line,c.after.line]),[[id,3,7],[id,7,3]]);
+  assert.equal(check(y,entry("Morski",30)).length,1);
+});
+for (const [x,y] of [
+  ["# Pakiet Morski","## Pakiet Leśny"],["# Pakiet Morski","# Pakiet Morski"],
+  ["Pakiet Morski","Pakiet Leśny"],["# PakietMorski","# Pakiet Leśny"],
+  ["# Etap pierwszy","# Etap drugi"],["# Pakiet Morski dla szkół","# Pakiet Leśny dla szkół"],
+]) test("niepewne przypisanie limitu "+x+" / "+y,()=>{
+  const a = x+"\nLimit: 5 GB", b = y+"\nLimit: 10 GB";
+  const terms = x.includes("Etap") ? compileGlossary([{term:"Etap pierwszy"},{term:"Etap drugi"}]) : offers;
+  assert.ok(audit(a+"\n"+b,b+"\n"+a,{glossary:terms}).changes.some(c=>c.id==="MIARA"));
+});
+
+test("W cenie przy różnych ofertach i przy dwóch nazwach tej samej oferty",()=>{
+  const text = "# Pakiet Morski\nW cenie: 5 GB\n# Pakiet Leśny\nW cenie: 10 GB";
+  const conflicts = (s,g) => lint(s,"doc","audyt",{glossary:g}).hits.filter(h=>h.id==="KONFLIKT-WARTOSCI");
+  assert.deepEqual(conflicts(text,offers),[]);
+  assert.equal(conflicts(text).length,1);
+  assert.equal(conflicts(text,compileGlossary([{term:"Pakiet Morski",forms:["Pakiet Leśny"]}])).length,1);
+  assert.equal(conflicts(text.replace("Leśny","Morski"),offers).length,1);
+  assert.equal(conflicts(text.replace("Pakiet Leśny","Uwaga"),offers).length,1);
+});
+test("przeniesienie ofert nie ukrywa zmiany jednostki ani etykiety",()=>{
+  const x = "# Pakiet Morski\nLimit: 12 MB", y = "# Pakiet Leśny\nLimit: 30 MB";
+  const check = next => audit(x+"\n"+y,y+"\n"+next,{glossary:offers}).changes;
+  const delta = check(x.replace("MB","GB"));
+  assert.deepEqual(delta.map(c=>[c.id,c.before.frag,c.after.frag]),[["MIARA","12 MB","12 GB"]]);
+  assert.ok(check(x.replace("Limit","W cenie")).length);
+  assert.ok(check(x+"\nDo wykorzystania w weekend.").length);
+});

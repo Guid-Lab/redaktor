@@ -2,7 +2,7 @@
 import { realpathSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { evidence, evidenceNotes, unchangedLines } from "./evidence.mjs";
-import { readGlossary, displayFragment, compareGlossary, joinPriceGroups, comparePriceList } from "./glossary.mjs";
+import { readGlossary, displayFragment, compareGlossary, joinPriceGroups, offerCards, compareOffers, comparePriceList } from "./glossary.mjs";
 import { durationPattern, adjectiveKey } from "./duration.mjs";
 import { compareRelations } from "./relations.mjs";
 import { compareCommentRanges, compareLinkRanges, compareNoteReferences, compareParts, notes, htmlReport } from "./review-doc.mjs";
@@ -299,7 +299,7 @@ function readRequirement(item, lines, i, next, meaning) {
 }
 
 // Z każdej warstwy bierzemy tylko nowo zasłonięte fragmenty, z oryginalną pisownią.
-function extract(text, morph, places) {
+function extract(text, morph, places, glossary) {
   const rows = text.split(/\r?\n/);
   const items = [], extra = new Map(), events = [], skipped = [], meaning = [];
   const openings = text.length <= 2400 ? new Map() : null;
@@ -450,7 +450,8 @@ function extract(text, morph, places) {
     if (remaining < skipped.length) events.sort((a,b) => a.location.line - b.location.line);
     skipped.length = remaining;
   }
-  return { rows, lines:plain, openings, items, extra, events, skipped, meaning, circumstances, references:references.records, registry:register(plain,rows,places) };
+  const cards = offerCards(rows,glossary,places);
+  return { rows, cards, lines:plain, openings, items, extra, events, skipped, meaning, circumstances, references:references.records, registry:register(plain,rows,places,cards) };
 }
 
 // Pozycje są ułożone od końca. Każdą zużytą pozycję zdejmujemy tylko raz,
@@ -566,7 +567,7 @@ function sentenceOrder(a, b) {
 
 export function audit(before, after, { events = false, morfeusz = false, glossary, sources = [] } = {}) {
   const morph = morfeusz === true ? morphology([before,after]) : morfeusz || null;
-  const first = extract(before,morph,sources[0]?.lines), second = extract(after,morph,sources[1]?.lines), changes = [];
+  const first = extract(before,morph,sources[0]?.lines,glossary), second = extract(after,morph,sources[1]?.lines,glossary), changes = [];
   const keys = new Map([...first.items,...second.items].map(x => [x.location,x.requirement ?? x.key]));
   const match = alignEvents(first.events, second.events);
   const bound = new Set(), changedVerbs = new Set();
@@ -628,7 +629,9 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
     const items = doc.items.filter(x => !bound.has(x) && !(records && x.id === "LICZBA"));
     return glossary ? joinPriceGroups(doc.rows,items,prices[i],value=>keyOf("KWOTA",value)) : items;
   });
-  if (glossary && comparePriceList(remaining,prices,changes))
+  if (glossary && compareOffers([first.cards,second.cards],remaining,changes))
+    remaining = [[],[]];
+  else if (glossary && comparePriceList(remaining,prices,changes))
     remaining = remaining.map(rows => rows.filter(x => x.id !== "KWOTA"));
   const meanings = [first,second].map(doc => records ? doc.meaning.filter(x => x.id !== "PODMIOT") : doc.meaning);
   let deadlineKeys;

@@ -182,6 +182,11 @@ dopełnienia](references/norma.md).
 Własne nazwy, formy odmiany i odradzane zapisy możesz wskazać w [pliku JSON](references/slownik.md).
 Przykład do skopiowania znajduje się w [slownik-przyklad.json](references/slownik-przyklad.json).
 Skrypt sygnalizuje też zmiany liczby wystąpień i wybrane zamiany nazw w wierszach cennika.
+W krótkich ofertach porównuje także wartość pod chronionym nagłówkiem,
+np. „Pakiet Leśny” i „Limit: 20 GB”. W Markdown i DOCX rozpoznaje wybrane
+dwuwyrazowe nazwy na tym samym poziomie i jedną wartość pod każdą z nich.
+Dokładne warunki opisuje [instrukcja słownika](references/slownik.md).
+
 Gdy wśród powtórzeń jedno wystąpienie zostaje bez pary, raport wskazuje
 jego pozycję, o ile pozostałe wystąpienia zachowały te same wiersze i kolumny.
 W razie wątpliwości podaje przykłady. Porównaj wtedy całe zdania.

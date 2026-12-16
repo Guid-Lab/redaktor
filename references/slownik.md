@@ -50,3 +50,24 @@ node scripts/audit-pl.mjs przed.docx po.docx --glossary moj-slownik.json --html 
 - Złamanie wiersza w prozie może zastąpić spację. Skrypt nie łączy przez pusty wiersz, typowe wypunktowanie, nagłówek, pionową kreskę, tabulator, trzy zwykłe spacje ani dwie spacje na końcu wiersza. Sąsiednie etykiety bez oznaczeń mogą wyglądać jak proza. Sprawdź układ źródła.
 - W JSON `line` i `column` wskazują początek. Przy dopasowaniu wielowierszowym `endLine` wskazuje ostatni wiersz, a `frag` zachowuje podział z końcami wierszy LF. W raporcie tekstowym podział zastępuje spacja.
 - Zgłoszenie może wynikać z poprawnej odmiany, zmiany szyku lub zamówionego skrócenia. Sprawdź zdanie przed propozycją poprawki. Ustalenie projektu nie stanowi podstawy werdyktu o błędzie językowym.
+
+## Nazwa oferty w nagłówku
+
+Gdy „Pakiet Leśny” ma 10 GB, a „Pakiet Morski” 20 GB, po przestawieniu
+sekcji sprawdź obie nazwy z ich limitami. Jeśli teraz „Pakiet Leśny” ma
+20 GB, sama zgodność kolejności liczb nie wystarcza. `MIARA` lub `KWOTA`
+wskazuje wartości do porównania. Przeczytaj także nagłówek nad każdą z nich.
+
+- Skrypt rozpoznaje 2–12 ofert w tekście do 60 wierszy i 2400 jednostek UTF-16.
+  Cały nagłówek musi pasować do chronionej nazwy lub jej dozwolonej formy.
+  Każde hasło może wystąpić tylko raz. Pierwsze słowo to „Pakiet”, „Plan”,
+  „Taryfa”, „Abonament”, „Panel” lub „Karta”. Drugie składa się z liter
+  i zaczyna się wielką literą. Wszystkie nagłówki muszą mieć ten sam poziom
+  w Markdown lub w konspekcie DOCX.
+- Pod każdym nagłówkiem może być tylko jeden niepusty wiersz z liczbą
+  całkowitą do ośmiu cyfr i jednostką GB, MB, dni, godzin, zł lub PLN.
+  Przed wartością dopuszczalne są „Limit:”, „Cena:” lub „W cenie:” ze spacją po dwukropku.
+  Przy danej nazwie zachowaj tę samą etykietę w obu wersjach.
+- Gdy powtarza się nazwa, zmienia rodzaj wartości lub oferta ma kilka
+  warunków, porównaj je ręcznie. Sprawdź również kolejność, jeśli decyduje
+  o wyborze domyślnego pakietu.

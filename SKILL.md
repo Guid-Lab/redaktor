@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.6"
+  version: "1.17.7"
   language: pl
 ---
 
@@ -105,7 +105,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    Gdy liczba wystąpień się zmienia, zacznij od miejsca bez pary, jeśli
    raport je wskazuje. Przeczytaj też sąsiednie zdania w obu wersjach.
    W cenniku porównaj każdą pozycję z jej ceną, walutą i warunkami. Ten sam
-   zestaw kwot może ukrywać zamianę cen między usługami.
+   zestaw kwot może ukrywać zamianę cen między usługami. Jeśli nazwa pakietu
+   jest nagłówkiem, porównaj pod nim również limity z tej samej oferty.
    Gdy uwaga dotyczy całego zdania lub powtórzenia, zachowaj chronioną nazwę.
    W razie potrzeby zmień jej otoczenie.
 3. Przed oceną sprawdź [zakres źródeł i wyjątki](references/zrodla.md).

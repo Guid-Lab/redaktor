@@ -705,3 +705,13 @@ test("DOCX, zamiana podstawy terminu w dwóch sekcjach o tym samym czasie",{skip
     ["POCZATEK-TERMINU",3,7],["POCZATEK-TERMINU",7,3],
   ]);
 });
+
+test("DOCX, cena pod chronioną nazwą w konspekcie",{skip},ctx=>{
+  const section = (name,n,props) => numberedP(props,run(t(name)))+para(run(t("Cena: "+n+" zł")));
+  const x = section("Karta Serwisowa",35,outline(1)), y = section("Panel Pro",80,outline(1));
+  assert.deepEqual(check(ctx,"",[x+y,y+x],glossary,0).changes,[]);
+  const swapped = section("Panel Pro",35,outline(1))+section("Karta Serwisowa",80,outline(1));
+  const result = check(ctx,"",[x+y,swapped],glossary,2);
+  assert.deepEqual(result.changes.map(c=>[c.id,c.before.line,c.after.line]),[["KWOTA",3,7],["KWOTA",7,3]]);
+  assert.ok(check(ctx,"",[x+y,section("Panel Pro",80,outline(0))+x],glossary,2).changes.length);
+});

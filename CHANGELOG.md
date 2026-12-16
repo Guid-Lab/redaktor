@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.7] - 2026-12-16
+
+### Fixed
+- Po przestawieniu ofert w Markdown i DOCX audyt porównuje cenę lub limit przy właściwej nazwie ze słownika. W jednoznacznych ofertach różne wartości pod etykietą „W cenie” nie powodują ostrzeżenia o sprzeczności.
+
 ## [1.17.6] - 2026-12-16
 
 ### Fixed
