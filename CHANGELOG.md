@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.32] - 2026-12-16
+
+### Fixed
+- W plikach Markdown pogrubienie lub kursywa w jednym słowie nazwy, np. `Panel **Pro**`, nie powoduje już zgłoszenia utraty terminu. Raport zachowuje gwiazdki i pozycję w źródle. Gdy słownik zawiera gwiazdkę, nadal obowiązuje dopasowanie dosłowne.
+
 ## [1.17.31] - 2026-12-16
 
 ### Fixed

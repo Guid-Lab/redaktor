@@ -604,7 +604,7 @@ function sentenceOrder(a, b) {
   return first.map(x => second.indexOf(x) + 1);
 }
 
-export function audit(before, after, { events = false, morfeusz = false, glossary, sources = [] } = {}) {
+export function audit(before, after, { events = false, morfeusz = false, glossary, sources = [], markdown = [] } = {}) {
   const morph = morfeusz === true ? morphology([before,after]) : morfeusz || null;
   const first = extract(before,morph,sources[0]?.lines,glossary), second = extract(after,morph,sources[1]?.lines,glossary), changes = [];
   const keys = new Map([...first.items,...second.items].map(x => [x.location,x.requirement ?? x.key]));
@@ -662,7 +662,7 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
   const stable = first.lines.length >= 5 && second.lines.length >= 5
     ? unchangedLines(before, after, first.lines.length) : null;
   const prices = [[],[]];
-  const terminology = glossary && compareGlossary(first.lines,second.lines,glossary,changes,[first.rows,second.rows],prices);
+  const terminology = glossary && compareGlossary(first.lines,second.lines,glossary,changes,[first.rows,second.rows],prices,markdown);
   const records = compareSignatureRecords(first, second, changes);
   let remaining = [first,second].map((doc,i) => {
     const items = doc.items.filter(x => !bound.has(x) && !(records && x.id === "LICZBA"));
@@ -896,7 +896,7 @@ function main(args) {
   const texts = docs.map(d=>d.text);
   if (texts.some(t => (!revisions && !t.trim()) || t.includes("\uFFFD"))) throw new Error("Sprawdź zawartość i kodowanie plików.");
   const events = args.includes("--events");
-  const result = audit(...texts, { events, glossary, sources:docs.map(d=>d.source), morfeusz:args.includes("--morfeusz") });
+  const result = audit(...texts, { events, glossary, sources:docs.map(d=>d.source), markdown:docs.map(d=>d.markdown), morfeusz:args.includes("--morfeusz") });
   if(docs.some(d=>d.source)) result.sources={before:docs[0].source??null,after:docs[1].source??null};
   if (args.includes("--evidence")) result.evidence = evidence(...texts);
   if (revisions) result.revisions = pair.edits;

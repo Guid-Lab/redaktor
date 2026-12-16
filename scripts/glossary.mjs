@@ -3,6 +3,9 @@ import { readFileSync, statSync } from "node:fs";
 
 // Tylko dosłowne formy podane przez użytkownika. Nie uruchamiamy wzorców ze słownika.
 const tokens = /[\p{L}\p{M}\p{N}_]+|[\p{Zs}\t]+|./gu;
+const markedTokens = new RegExp(
+  String.raw`(?<!\S)(\*{1,2})(\p{L}[\p{L}\p{M}]*)\1(?=$|[\s.,;:!?])|` + tokens.source, "gu"
+);
 const key = (s) => (/^[\p{Zs}\t]/u.test(s) ? " " : s.normalize("NFC"));
 const error = (message) => new Error("Słownik. " + message);
 const limit = 512 * 1024;
@@ -24,7 +27,7 @@ export function compileGlossary(rows) {
   if (!Array.isArray(rows) || !rows.length || rows.length > 1000)
     throw error("Potrzebna tablica od 1 do 1000 haseł.");
   const root = new Map();
-  let total = 0;
+  let total = 0, literalStars = false;
   for (const [i, row] of rows.entries()) {
     const invalid = () => error("Sprawdź pola i zapisy hasła nr " + (i + 1) + ".");
     if (
@@ -51,6 +54,7 @@ export function compileGlossary(rows) {
         )
           throw invalid();
         if (++total > 5000) throw error("Przekroczono 5000 zapisów.");
+        if (form.includes("*")) literalStars = true;
         let node = root;
         for (const [word] of form.matchAll(tokens)) {
           const part = key(word);
@@ -59,25 +63,27 @@ export function compileGlossary(rows) {
         }
         if (node.entry) throw error("Powtórzony zapis w haśle nr " + (i + 1) + ".");
         node.entry = { term: row.term, avoid, protect: row.protect !== false };
+        if (avoid) node.entry.spelling = normalized(form);
       }
     }
   }
-  return { root, size: rows.length };
+  return { root, size: rows.length, literalStars };
 }
 const spaces = /[\p{Zs}\t\n]+/gu;
 const normalized = s => s.normalize("NFC").replace(spaces, " ");
 
 // Przerwa techniczna (null) zatrzymuje szukanie nawet w środku długiego hasła.
-function* items(lines, original) {
+function* items(lines, original, markdown) {
   let carry = false;
   for (const [row, line] of lines.entries()) {
     const plain = proseRow(lines, row);
     if (row) yield carry && plain ? { key: " " } : null;
     carry = plain && !/(?: {2}|\\)$/u.test(line);
     let column = 1;
-    for (const { 0: word, index } of line.matchAll(tokens)) {
+    const pattern = markdown && line.includes("*") ? markedTokens : tokens;
+    for (const { 0: word, 2: inner, index } of line.matchAll(pattern)) {
       const end = index + word.length;
-      const part = key(word);
+      const part = key(inner ?? word);
       if (part !== " " || (index && end !== line.length))
         yield { key: part, row, index, end, column };
       // Maska ma długość UTF-16 oryginału, lecz emoji zajmuje jedną kolumnę.
@@ -91,9 +97,9 @@ export function displayFragment(location) {
   return location.endLine ? location.frag.split("\n").map(line => line.trim()).join(" ") : location.frag;
 }
 
-export function glossaryHits(lines, glossary, original = lines) {
+export function glossaryHits(lines, glossary, original = lines, markdown = false) {
   const hits = [];
-  const stream = items(lines, original);
+  const stream = items(lines, original, markdown && !glossary.literalStars);
   const buffer = [];
   // Przechowuj najwyżej bieżący prefiks słownika i jeden element wyprzedzenia.
   function peek(i) {
@@ -374,21 +380,21 @@ function unmatchedExample(positions, rows, paragraphs = false) {
   return example && (side ? { after: example, unmatched: "after" } : { before: example, unmatched: "before" });
 }
 
-export function compareGlossary(left, right, glossary, changes, originals = [], prices = [[],[]]) {
+export function compareGlossary(left, right, glossary, changes, originals = [], prices = [[],[]], markdown = []) {
   const groups = new Map();
   const totals = [],
     bindings = [];
   for (const [i, lines] of [left, right].entries()) {
-    const hits = glossaryHits(lines, glossary, originals[i]);
+    const hits = glossaryHits(lines, glossary, originals[i], markdown[i]);
     totals.push(hits.length);
     bindings.push(contexts(lines, hits, prices[i]));
-    for (const { term, location, avoid, protect } of hits) {
+    for (const { term, location, avoid, protect, spelling } of hits) {
       if (!avoid && !protect) continue;
       const id = avoid ? "ZAPIS-SLOWNIKA" : "TERMIN-CHRONIONY";
       const group = JSON.stringify([
         id,
         term,
-        avoid ? normalized(location.frag) : "",
+        spelling ?? "",
       ]);
       if (!groups.has(group)) groups.set(group, { id, term, positions: [[], []] });
       groups.get(group).positions[i].push(location);

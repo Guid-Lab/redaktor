@@ -516,3 +516,57 @@ test("chroniony człon dwuwyrazowej peryfrazy", () => {
     assert.equal(count({term:"inna forma", avoid:[noun]}), 1);
   }
 });
+
+const emphasis = compileGlossary([{term:"Strefa próbna",avoid:["Strefa testowa","Strefa prób"]}]);
+const mdPair = (x,y) => audit(x,y,{glossary:emphasis,markdown:[true,true]});
+for (const name of ["**Strefa** próbna","Strefa *próbna*","**Strefa** **próbna**",
+  "Strefa\n**próbna**","*Strefa* próbna","**Strefa**\r\n*próbna*"]) {
+  test("wyróżniony człon nazwy w Markdown "+JSON.stringify(name),()=>{
+    const s="🌳 "+name+".";
+    const r=mdPair("🌳 Strefa próbna.",s);
+    assert.deepEqual(r.changes,[]);
+    const c=mdPair(s,"🌳 Strefa.").changes.find(c=>c.id==="TERMIN-CHRONIONY");
+    assert.equal(c.before.frag,name.replace("\r",""));
+    assert.equal(c.before.column,3);
+    assert.equal(c.before.endLine,name.includes("\n")?2:undefined);
+    assert.equal(lint(s,"doc","korekta",{glossary:emphasis,markdown:true}).glossary.matches,1);
+  });
+}
+for (const s of ["Strefa ***próbna***","Strefa **próbna*","Strefa \\*próbna*",
+  "Strefa `**próbna**`","Strefa „**próbna**”","Strefa *próbna*X","Strefa\n\n**próbna**",
+  "Strefa\n- **próbna**","Strefa | **próbna**","Strefa https://example.test/**próbna**"]) {
+  test("nie łącz nazwy w Markdown "+JSON.stringify(s),()=>{
+    assert.equal(mdPair("Strefa próbna",s).glossary.after,0);
+  });
+}
+test("forma niezalecana z wyróżnieniem, ta sama i różna",()=>{
+  const text="🌳 **Strefa** testowa.";
+  assert.deepEqual(mdPair("🌳 Strefa testowa.",text).changes,[]);
+  const r=mdPair("🌳 Strefa prób.",text);
+  assert.deepEqual(r.changes.map(c=>c.id),["ZAPIS-SLOWNIKA"]);
+  assert.deepEqual(r.changes[0].after,{line:1,column:3,frag:"**Strefa** testowa"});
+});
+test("gwiazdki wpisane do słownika pozostają dosłowne",()=>{
+  const glossary=compileGlossary([{term:"Strefa próbna"},{term:"Strefa **próbna**"}]);
+  const r=audit("Strefa próbna","Strefa **próbna**",{glossary,markdown:[true,true]});
+  assert.equal(r.changes.filter(x=>x.id==="TERMIN-CHRONIONY").length,2);
+});
+test("tylko plik Markdown traktuje gwiazdki jako wyróżnienie",()=>{
+  const s="Strefa **próbna**.";
+  const r=audit(s,s,{glossary:emphasis,markdown:[false,true]});
+  assert.equal(r.glossary.before,0);
+  assert.equal(r.glossary.after,1);
+  assert.equal(lint(s,"doc","audyt",{glossary:emphasis}).glossary.matches,0);
+});
+test("wyróżnienie i zamiana cen w Markdown",()=>{
+  const a="Panel Pro kosztuje 14 zł.\nKarta Serwisowa kosztuje 8 zł.";
+  const b="**Karta** Serwisowa kosztuje 14 zł.\nPanel *Pro* kosztuje 8 zł.";
+  const r=audit(a,b,{glossary,markdown:[true,true]});
+  assert.deepEqual(r.changes.map(c=>c.id),["TERMIN-WARTOSC","TERMIN-WARTOSC"]);
+});
+test("wyróżnienie i dłuższa nazwa ze słownika",()=>{
+  const glossary=compileGlossary([{term:"Karta"},{term:"Karta próby"}]);
+  const r=audit("Karta próby.","**Karta** *próby*.",{glossary,markdown:[true,true]});
+  assert.deepEqual(r.changes,[]);
+  assert.equal(r.glossary.after,1);
+});

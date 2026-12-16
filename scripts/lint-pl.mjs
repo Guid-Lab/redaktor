@@ -218,7 +218,7 @@ const KTORY = re(`${B0}któr[a-ząćęłńóśźż]+${B1}`, "giu");
 const modes = ["redakcja", "korekta", "audyt"];
 const preferences = new Set(["EM-DASH", "EN-DASH-jako-mysl", "CUDZYSLOW-ang"]);
 
-export function lint(text, genre = "doc", mode = "redakcja", { index = false, morfeusz = false, glossary, source } = {}) {
+export function lint(text, genre = "doc", mode = "redakcja", { index = false, morfeusz = false, glossary, source, markdown = false } = {}) {
   if (!modes.includes(mode)) throw new Error("Nieznany tryb. Dozwolone: " + modes.join(", "));
   const g = Object.hasOwn(GENRES, genre) && GENRES[genre];
   if (!g) throw new Error(`Nieznany gatunek "${genre}". Dozwolone: ${Object.keys(GENRES).join(", ")}`);
@@ -244,7 +244,7 @@ export function lint(text, genre = "doc", mode = "redakcja", { index = false, mo
   const outsideCode = maskCode(original, (i, at, mark) => push(i, at, "NIEDOMKNIETY-KOD", "SPRAWDŹ", mark));
   const lines = proseLines(outsideCode);
   const plainLines = protectQuotes(lines);
-  const terms=glossary ? glossaryHits(protectQuotes(lines,true),glossary,original) : [];
+  const terms=glossary ? glossaryHits(protectQuotes(lines,true),glossary,original,markdown) : [];
   const protectedAt = protectedSpans(terms);
   for(const {term,avoid,location} of terms) if(avoid)
     hits.push({...location,term,id:"ZAPIS-SLOWNIKA",cls:"SPRAWDŹ"});
@@ -370,7 +370,7 @@ export function report(r) {
 }
 
 export function readDocument(path, mode = "") {
-  if(!/\.docx$/iu.test(path))return {text:readText(path)};
+  if(!/\.docx$/iu.test(path))return {text:readText(path), markdown:/\.(?:md|markdown)$/iu.test(path)};
   const result=spawnSync(process.env.REDAKTOR_PYTHON||"python3",["-I","-B",fileURLToPath(new URL("./docx-text.py",import.meta.url)),path,mode],{
     encoding:"utf8",timeout:30000,maxBuffer:40*1024*1024
   });
@@ -396,7 +396,7 @@ export function readText(path) {
 
 function main(argv) {
   const fail = msg => { console.error(msg); process.exit(1); };
-  let text, source, glossaryPath, genre = "doc", mode = "redakcja", json = false, index = false, morfeusz = false;
+  let text, source, markdown, glossaryPath, genre = "doc", mode = "redakcja", json = false, index = false, morfeusz = false;
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === "--help" || arg === "-h") {
@@ -432,14 +432,14 @@ function main(argv) {
     if (arg === "--text") text = argv[++i];
     else if (arg.startsWith("--text=")) text = arg.slice("--text=".length);
     else {
-      try { ({text,source} = readDocument(arg)); }
+      try { ({text,source,markdown} = readDocument(arg)); }
       catch (e) { fail("Nie mogę odczytać " + arg + ". " + e.message); }
     }
     if (!text.trim()) fail("Podaj niepusty tekst.");
   }
   if (text === undefined) fail("Podaj plik albo --text.");
   let r;
-  try { r = lint(text, genre, mode, {index,morfeusz,source,glossary:glossaryPath?readGlossary(glossaryPath):undefined}); }
+  try { r = lint(text, genre, mode, {index,morfeusz,source,markdown,glossary:glossaryPath?readGlossary(glossaryPath):undefined}); }
   catch (e) { console.error(e.message); process.exit(1); }
   if(source) r.source=source;
   console.log(json ? JSON.stringify(r) : report(r));

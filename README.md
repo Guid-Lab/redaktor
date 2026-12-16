@@ -200,6 +200,8 @@ dopełnienia](references/norma.md).
 
 Własne nazwy, formy odmiany i odradzane zapisy możesz wskazać w [pliku JSON](references/slownik.md).
 Przykład do skopiowania znajduje się w [slownik-przyklad.json](references/slownik-przyklad.json).
+W plikach `.md` i `.markdown` słownik rozpoznaje też np. `Panel **Pro**`
+i `*Panel* Pro` jako „Panel Pro”, o ile żaden wpis nie zawiera gwiazdki.
 Skrypt sygnalizuje też zmiany liczby wystąpień i wybrane zamiany nazw w wierszach cennika.
 W krótkich ofertach porównuje także wartość pod chronionym nagłówkiem,
 np. „Pakiet Leśny” i „Limit: 20 GB”. W Markdown i DOCX rozpoznaje wybrane
