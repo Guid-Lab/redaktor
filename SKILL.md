@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.10.22"
+  version: "1.10.23"
   language: pl
 ---
 
@@ -90,6 +90,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    do oceny, nie jako prawdę. Patrz [scripts/lint-pl.mjs](scripts/lint-pl.mjs).
    Przy sygnałach Unicode sprawdź kontekst w [references/kalki.md](references/kalki.md).
    Nie zmieniaj cytatów, obcych nazw, symboli ani kodu. Sam alert nie jest dowodem błędu.
+   Przy uwadze o stylu przeczytaj całą frazę. Zachowaj określenie, jeśli wskazuje
+   konkretną cechę, zakres usługi lub kryterium oceny.
    Przy `NIEDOMKNIETY-KOD` ustal granice kodu przed oceną dalszych wierszy.
    Reguły `RJP-*` obejmują tylko wybrane przykłady. Sprawdź pisownię także wtedy,
    gdy linter milczy.

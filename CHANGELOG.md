@@ -2,6 +2,12 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.10.23] - 2026-12-16
+
+### Fixed
+- Skan stylu odróżnia formy „supermocarstwa” od „supermocy”, a „rolkę” i „rolnika” od „roli”. Rozpoznaje też „kluczowych ról” i „kluczowym elemencie”.
+- Wskazania dotyczące przymiotników pomijają pokrewne rzeczowniki i przysłówki. Skan uwzględnia formę „nowocześni”.
+
 ## [1.10.22] - 2026-12-16
 
 ### Fixed

@@ -32,6 +32,11 @@ Test: „jeśli przymiotnik znika bez straty znaczenia, był watą".
 WYJĄTEK kontekstowy: „kompleksowa obsługa/usługa" bywa rzeczowym opisem usługi
 (zostaw); „kompleksowe rozwiązanie/podejście/budownictwo" flaguj.
 
+Przy opisie usługi sprawdź, co obejmuje oferta. Jeśli „kompleksowa obsługa”
+oznacza pomiar, dostawę i montaż, zachowaj te trzy czynności. Nie uzupełniaj
+listy na podstawie samego przymiotnika. W zdaniu „Komisja ocenia innowacyjność
+projektu” usunięcie rzeczownika zmienia kryterium oceny.
+
 ## 3b. Slogany i pytania
 
 „Rozwiązania na światowym poziomie” i „przełomowa technologia” są mało

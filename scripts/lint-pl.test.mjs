@@ -232,3 +232,27 @@ for (const [a,b,id = "KALKA/wata"] of [
   assert.equal(full.length,1);
   assert.deepEqual(frags(lint(a + "\n" + b),id),full);
 });
+
+for (const [id, keep, skip] of [
+  ["HYPE/marketing-slop",
+    ["supermoc", "supermocą", "supermocami", "supermocny", "supermocne"],
+    ["supermocarstwo", "supermocarstwa", "supermocarstwami", "supermocarstwowej"]],
+  ["OTWARCIE/ZAMKNIECIE-AI",
+    ["kluczową rolę", "kluczowych ról", "kluczowej roli", "kluczowe elementy", "kluczowym elemencie"],
+    ["kluczowy elementarz", "kluczowych rolników", "kluczowa roleta", "kluczową rolkę"]],
+  ["PRZYMIOTNIK-wata",
+    ["innowacyjni", "kompleksowego", "nowocześni", "synergicznym", "wszechstronną", "przełomowe"],
+    ["innowacyjność", "kompleksowo", "nowoczesnością", "synergicznie", "wszechstronności", "przełomowość"]],
+]) {
+  for (const phrase of keep) test("zachowaj wskazanie stylu " + phrase, () => {
+    const target = phrase.toUpperCase().replace(" ", "\u00a0");
+    const text = "📌 " + target + ".";
+    assert.deepEqual(ids(lint(text),id).map(h=>[h.column,h.frag]),[[3,target]]);
+    assert.deepEqual(frags(lint(text,"doc","korekta"),id),[]);
+    assert.deepEqual(frags(lint("„" + text + "”"),id),[]);
+  });
+  for (const phrase of skip) test("odróżnij podobne słowa " + phrase, () => {
+    const text = phrase + ". " + keep[0] + ".";
+    assert.deepEqual(frags(lint(text),id),[keep[0]]);
+  });
+}

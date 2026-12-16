@@ -97,7 +97,9 @@ wybrany tryb. Przy imporcie skryptu użyj np. `lint(tekst, "doc", "korekta")`.
 
 Wskazania stylu wymagają lektury zdania. „W miesiącu zakupu” określa okres,
 a „pod kątem 30°” opisuje położenie. Skan rozpoznaje wybrane takie użycia
-i pomija je przy szukaniu zbędnych słów.
+i pomija je przy szukaniu zbędnych słów. Rozróżnia „supermoc” i „supermocarstwo”
+oraz „kluczowy element” i „kluczowy elementarz”. Wskazanie przy przymiotniku
+„innowacyjny” nie obejmuje rzeczownika „innowacyjność”.
 
 ### Jak czytać raport
 

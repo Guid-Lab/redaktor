@@ -51,6 +51,11 @@ const defeat = "(?:(?:dotkliw|kolejn|pierwsz|bolesn|wysok|sromotn)[ąe] +)?pora�
 const influence = "(?:(?:duży|wielki|znaczny|istotny|decydujący|bezpośredni|negatywny|pozytywny) +)?wpływ";
 const phrase = (verb, noun) => `(?:(?:${verb}) +${noun}|${noun} +(?:${verb}))`;
 
+const adjectiveEnding = "(?:ego|emu|ych|ymi|ym|ej|y|a|e|ą|i)";
+const styleAdjective = `(?:kompleksow|holistyczn|synergiczn|rewolucyjn|innowacyjn|wszechstronn|nowoczesn(?!i)|przełomow)${adjectiveEnding}|nowocześni`;
+const keyPhrase = `kluczow${adjectiveEnding} +(?:element(?:u|owi|em|y|ów|om|ami|ach)?|elemencie|rol(?:a|i|ę|ą|e|o|om|ami|ach)|ról)`;
+const superpower = `supermoc(?:y|ą|e|om|ami|ach|en|n${adjectiveEnding})?`;
+
 const monthIn = "styczniu|lutym|marcu|kwietniu|maju|czerwcu|lipcu|sierpniu|wrześniu|październiku|listopadzie|grudniu";
 const angle = /^ +(?:(?:prostym|ostrym|rozwartym|półpełnym|pełnym)(?![\p{L}\p{N}_])|(?:[+−-]?\d+(?:[.,]\d+)?|jednego|dwóch|trzech|czterech|pięciu|sześciu|siedmiu|ośmiu|dziewięciu|dziesięciu|\p{L}+(?:nastu|dziestu|dziesięciu)) *(?:°|stop(?:ień|nia|ni)(?![\p{L}\p{N}_])))/iu;
 
@@ -123,9 +128,9 @@ const PAT = [
   [re("„"), "NIEDOMKNIETY-CUDZYSLOW", "SPRAWDŹ"],
   [re("  +"), "PODWOJNA-SPACJA", "TYPO"],
   [word(`w oparciu o|na dzień dzisiejszy|na chwilę obecną|w chwili obecnej|z uwagi na fakt|pomimo faktu|celem(?= ${L}+nia)|posiada(?!cz|ni|ń)${L}*|dedykowan${L}+|(?:za)?adresować|dostarczać wartość|na koniec dnia|w kontekście|na poziomie`), "KALKA/wata", "STYL"],
-  [word(`warto (zauważyć|podkreślić)|należy (zauważyć|podkreślić)|kluczow${L}+ (element|rol)${L}*|w dzisiejszym|w dobie|w erze|nie ulega wątpliwości|podsumowując|reasumując|w tym artykule`), "OTWARCIE/ZAMKNIECIE-AI", "STYL"],
-  [word(`kompleksow${L}+|holistyczn${L}+|synergiczn${L}+|rewolucyjn${L}+|innowacyjn${L}+|wszechstronn${L}+|nowoczesn${L}+|przełomow${L}+`), "PRZYMIOTNIK-wata", "STYL"],
-  [word(`rewolucjoniz${L}+|zmiana reguł gry|tajn${L}+ broń|supermoc${L}*|wynieść na wyższy poziom|wystrzelić w górę|głębokie zanurzenie|metryki próżności|na światowym poziomie|najnowocześniejsz${L}+`), "HYPE/marketing-slop", "STYL"],
+  [word(`warto (zauważyć|podkreślić)|należy (zauważyć|podkreślić)|${keyPhrase}|w dzisiejszym|w dobie|w erze|nie ulega wątpliwości|podsumowując|reasumując|w tym artykule`), "OTWARCIE/ZAMKNIECIE-AI", "STYL"],
+  [word(styleAdjective), "PRZYMIOTNIK-wata", "STYL"],
+  [word(`rewolucjoniz${L}+|zmiana reguł gry|tajn${L}+ broń|${superpower}|wynieść na wyższy poziom|wystrzelić w górę|głębokie zanurzenie|metryki próżności|na światowym poziomie|najnowocześniejsz${L}+`), "HYPE/marketing-slop", "STYL"],
   [word(`A (co by było, )?gdyby|czy zastanawiał${L}+ się kiedyś`), "PYTANIE-retoryczne", "STYL"],
   [re("[→⇒➔]|(^|\\s)->(\\s|$)"), "STRZALKA-w-tekscie", "STYL"],
   [word(`dokonać|przeprowadz(?!k|ce|ek)${L}+|podjąć decyzj${L}*|udzielić|ulec ${L}+|składać (podpis|wniosek)`), "PERYFRAZA-analityczna", "STYL"],
