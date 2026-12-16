@@ -1,3 +1,4 @@
+import { sentencesOf } from "./prose.mjs";
 import { duration } from "./duration.mjs";
 // Poszlaki dla krótkich zdań. Paruj po kontekście, bez zgadywania kolejności
 // powtarzających się etykiet. Treść cytatów i kodu jest już zamaskowana.
@@ -443,6 +444,58 @@ function commission(text, location, list) {
     if (!completedObjects.has(object)) return;
   }
   if (object) list.push({ id: "ZLECENIE", context: action + " " + object, value: ordered, location, passive: !!passive, confirmed });
+}
+
+// Po zamianie kolejności etapów lista dat może wyglądać dokładnie tak samo.
+function timedWork(source, items) {
+  if (source.length > 420 || items.length !== 2 ||
+      !items.every(x => ["DATA","TERMIN","GODZINA"].includes(x.id))) return;
+  const text = source.replace(/\r\n/gu,"\n");
+  if (/\t|^ {4}/mu.test(text)) return;
+  const parts = sentencesOf(text);
+  if (parts.length !== 2 || parts[0].start || text.slice(parts[1].end).trim()) return;
+  const stages = [];
+  for (const [i,{start,end}] of parts.entries()) {
+    const frag = text.slice(start,end).trim();
+    if (!frag.endsWith(".") || /  \n|\n.*\n/u.test(frag)) return;
+    const prefix = text.slice(0,end-frag.length).split("\n");
+    const location = {line:prefix.length, column:[...prefix.at(-1)].length+1, frag};
+    if (frag.includes("\n")) location.endLine = location.line+1;
+    const stamp = items[i];
+    const normalize = s => clean(s.replace(/[\p{Zs}\n]/gu," "));
+    let sentence = normalize(frag.slice(0,-1));
+    let time = normalize(stamp.location.frag);
+    if (stamp.id === "GODZINA") {
+      sentence = sentence.replace(/(?:^| )o (?:godz\.|godzinie) /u, " o ").trim();
+      time = "o "+time;
+    }
+    if (/^(?:poniedziałek|wtorek|środę|czwartek|piątek|sobotę|niedzielę)$/u.test(time))
+      time = (time === "wtorek" ? "we " : "w ")+time;
+    if (sentence.startsWith(time+" ")) sentence = sentence.slice(time.length+1);
+    else if (sentence.endsWith(" "+time)) sentence = sentence.slice(0,-time.length-1);
+    else return;
+    sentence = sentence.replace(/^((?:plan|harmonogram) .+) (zatwierdzono|przyjęto)$/u, "$2 $1");
+    const entries = [];
+    commission(sentence+".", location, entries);
+    const entry = entries[0];
+    if (!entry || entry.confirmed) return;
+    stages.push({ ...entry, stamp });
+  }
+  const plan = stages.find(x=>x.value);
+  const done = stages.find(x=>!x.value);
+  if (!plan || !done || (plan.work ?? plan.context) !== done.context) return;
+  return [plan,done];
+}
+
+export function compareWorkTimes(sources, remaining, changes) {
+  const [a,b] = sources.map((s,i)=>timedWork(s,remaining[i]));
+  if (!a || !b || a[0].id !== b[0].id || a[0].context !== b[0].context) return false;
+  for (const [i,stage] of a.entries()) {
+    const other = b[i];
+    if (stage.stamp.id !== other.stamp.id || stage.stamp.key !== other.stamp.key)
+      changes.push({id:"TERMIN-ETAPU",before:stage.location,after:other.location});
+  }
+  return true;
 }
 
 const classes = new Map();

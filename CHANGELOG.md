@@ -2,6 +2,15 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.12.0] - 2026-12-16
+
+### Added
+- Sygnał `TERMIN-ETAPU` wykrywa zamianę terminów decyzji lub zlecenia i wykonania pracy, nawet gdy daty występują w tej samej kolejności.
+
+### Fixed
+- Przy rozpoznanych etapach przestawienie pełnych zdań z datami, także w osobnych akapitach DOCX, nie wywołuje już ostrzeżeń o zmianie dat.
+- Godzina w zapisie „o 9.40” pozostaje godziną po przeniesieniu liczby do nowego wiersza.
+
 ## [1.11.3] - 2026-12-16
 
 ### Fixed

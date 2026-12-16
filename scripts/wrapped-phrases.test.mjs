@@ -240,3 +240,20 @@ for (const [a,b] of [
 ]) test("bez podmiany przy niepewnej składni " + b, () => {
   assert.ok(!audit(a,b).changes.some(c=>c.id==="TRESC-WYMOGU"));
 });
+
+for (const lead of ["o", "o godz.", "o godzinie", "od godziny", "O"]) {
+  test("godzina po miękkim złamaniu " + lead, () => {
+    const start = "Spotkanie " + lead;
+    const a = start+" 9.40 w sali.";
+    const b = start+"\r\n  9.40 w sali.";
+    assert.deepEqual(audit(a,b).changes,[]);
+    const time = audit(a,b.replace("9.40","10.25")).changes.filter(c=>c.id === "GODZINA");
+    assert.deepEqual(time.map(c=>c.after),[{line:2,column:3,frag:"10.25"}]);
+    assert.deepEqual(audit(b,start+" 09:40 w sali.").changes,[]);
+  });
+}
+for (const lead of ["O\n\n","O  \n","| o |\n","- Spotkanie o\n","# Spotkanie o\n","Kod o\n    ","Wersja\n","Do wersji\n","`spotkanie o`\n","„O”\n"]) {
+  test("granica przed liczbą " + lead, () => {
+    assert.deepEqual(audit(lead+"8.30",lead+"8.45").changes.map(c=>c.id),["LICZBA"]);
+  });
+}

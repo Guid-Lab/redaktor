@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.11.3"
+  version: "1.12.0"
   language: pl
 ---
 
@@ -175,6 +175,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    sprawdź po redakcji, czy sposób zwrotu nadal pasuje do każdej z nich.
    Ustal, czego dotyczy decyzja. Przyjęcie wniosku o zatwierdzenie planu naprawy
    nie potwierdza zatwierdzenia planu ani wykonania naprawy.
+   Po zmianie kolejności zdań sprawdź osobno, kiedy zatwierdzono plan lub zlecono
+   pracę i kiedy ją wykonano. Obie daty mogą pozostać w tekście przy innych czynnościach.
    Odróżnij zlecenie pracy od jej wykonania. Zanim napiszesz „Dach został naprawiony”,
    sprawdź, czy źródło potwierdza wynik, kto go podaje i czy zlecenia nie odwołano.
    Odróżnij wnioskodawcę, decydenta i świadka. Sprawdź również, czy zmieniła się

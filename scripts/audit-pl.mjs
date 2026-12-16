@@ -11,7 +11,7 @@ import { morphology } from "./morphology.mjs";
 import { readDocument, sourceNotes } from "./lint-pl.mjs";
 import { maskCode, proseLines, protectQuotes, sentencesOf, startsListItem } from "./prose.mjs";
 import { parcel, possibleRecipientChange, conditionalTransfer, wrappedTransfer, readEvents, alignEvents, changedFields, describeEvent, alignHints } from "./events.mjs";
-import { compareListScopes, readLogic, wrappedCondition, readMeaning, compareMeaning, requirementPattern, requirementContent, possibleParaphrase } from "./meaning.mjs";
+import { compareWorkTimes, compareListScopes, readLogic, wrappedCondition, readMeaning, compareMeaning, requirementPattern, requirementContent, possibleParaphrase } from "./meaning.mjs";
 import { register, introduced } from "./register.mjs";
 import { circumstance, compareCircumstances } from "./syntax.mjs";
 import { lookup, trackReferences, compareReferences, decisionActor, wrappedSignature } from "./people.mjs";
@@ -162,7 +162,7 @@ function keyOf(id, raw) {
 }
 
 // Kwoty i jednostki wyodrębniono już wcześniej. Samo „9.00” jest niejednoznaczne.
-function recognizeTimes(line, items) {
+function recognizeTimes(line, items, lines, row) {
   function pair(a, b) {
     return a && b && (a.id === "GODZINA" || dotted(a)) && (b.id === "GODZINA" || dotted(b))
       && /^ *[–—-] *$/u.test(line.slice(a.at + a.raw.length, b.at));
@@ -172,7 +172,9 @@ function recognizeTimes(line, items) {
   }
   for (const [i, item] of items.entries()) {
     if (!dotted(item)) continue;
-    const prefix = line.slice(Math.max(0, item.at - 32), item.at);
+    let prefix = line.slice(Math.max(0, item.at - 32), item.at);
+    if (row && item.at <= 2 && !prefix.trim() && continuation(lines, row-1))
+      prefix = lines[row-1].slice(-32).replace(/\p{Zs}/gu, " ") + " ";
     if (!/(?:^|[^\p{L}])(?:godz\.?|godzinie|godziny|o|od|do) +$/iu.test(prefix)
         && !pair(items[i - 1], item) && !pair(item, items[i + 1])) continue;
     item.id = "GODZINA";
@@ -357,7 +359,7 @@ function extract(text, morph) {
       }
     } else stages(normalized, localHint);
     found.sort((a, b) => a.at - b.at);
-    recognizeTimes(normalized, found);
+    recognizeTimes(normalized, found, plain, i);
     const tokens = [];
     let previous = 0, column = 1;
     for (const { id, at, raw, key, end, context } of found) {
@@ -623,7 +625,8 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
   let remaining = [first,second].map(doc => doc.items.filter(x => !bound.has(x)));
   if (glossary && samePriceList(remaining,prices))
     remaining = remaining.map(rows => rows.filter(x => x.id !== "KWOTA"));
-  compareItems(remaining[0], remaining[1], changes, keys, stable);
+  if (!compareWorkTimes([before,after],remaining,changes))
+    compareItems(remaining[0], remaining[1], changes, keys, stable);
   compareMeaning(first.meaning, second.meaning, changes, first.openings, second.openings, [before, after]);
   compareListScopes(first, second, changes);
   const equivalents=compareCircumstances(first.circumstances,second.circumstances,changes);
@@ -730,6 +733,7 @@ const prompts = {
   "ZAKRES-TYLKO": "Sprawdź osobno, kogo wyklucza „tylko” lub „wyłącznie” i czego jest „część”. Sama wyłączność grupy nie oznacza udziału wszystkich jej członków.",
   "CENA-POZYCJI": "Czy kwota nadal dotyczy tej samej pozycji?",
   ZLECENIE: "Czy źródło potwierdza wykonanie pracy, czy tylko jej zlecenie?",
+  "TERMIN-ETAPU": "Czy termin dotyczy właściwego etapu? Porównaj datę decyzji lub zlecenia z datą wykonania pracy.",
   WYKONANIE: "Czy źródło potwierdza wykonanie czynności? Sprawdź, czy opisuje plan, harmonogram, wniosek lub cudzą relację. Przy formach „miał” i „miała” sprawdź ich znaczenie w zdaniu.",
   "TRESC-WYMOGU": "Jakiej czynności i jakiego przedmiotu dotyczy wymaganie?",
   MODALNOSC: "Czy możliwość stała się pewnością lub obowiązkiem?",

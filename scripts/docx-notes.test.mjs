@@ -325,3 +325,14 @@ for (const [label,kind,wrap] of [
     assert.notEqual(r.parts[0].before,r.parts[0].after);
   });
 }
+
+for (const swap of [true,false]) test("terminy decyzji i wykonania w osobnych akapitach, zmiana dat " + swap,{skip},ctx=>{
+  const change = (a,b) => '<w:p><w:del><w:r><w:delText>'+a+'</w:delText></w:r></w:del><w:ins><w:r>'+t(b)+'</w:r></w:ins></w:p>';
+  const plan = "zatwierdzono plan aktualizacji mapy.";
+  const done = "zaktualizowano mapę.";
+  const body = change("2 maja "+plan,(swap ? "2" : "8")+" maja "+done) +
+    change("8 maja "+done,(swap ? "8" : "2")+" maja "+plan);
+  const r = check(ctx,"",[body],["--revisions"],swap ? 2 : 3);
+  assert.deepEqual(r.changes.map(c=>[c.id,c.before.line,c.after.line]),swap ?
+    [["TERMIN-ETAPU",1,3],["TERMIN-ETAPU",3,1]] : []);
+});

@@ -256,6 +256,17 @@ np. „Zatwierdzono plan naprawy dachu” i „Dach został naprawiony”.
 Ta kontrola działa w obie strony dla ośmiu wybranych nazw prac w samodzielnych
 zdaniach. W dłuższym tekście sprawdź, czy inne zdanie potwierdza wykonanie.
 
+`TERMIN-ETAPU` wiąże datę, dzień lub godzinę z etapem tej samej pracy.
+W zdaniach „3 maja zatwierdzono plan naprawy dachu. 8 maja naprawiono dach.”
+można przestawić całe zdania. Jeśli po przestawieniu naprawa przypada na
+3 maja, a decyzja na 8 maja, raport pokaże oba zdania przy właściwych etapach.
+Kontrola obejmuje dwa krótkie zdania (łącznie do 420 znaków), każde z jednym
+określeniem czasu na początku lub końcu. Zdania mogą zajmować osobne
+akapity, także w rewizjach DOCX. Kontrola działa dla wybranych planów,
+harmonogramów, wniosków i zleceń z jednoznacznym wynikiem. W innych
+opisach porównaj terminy ręcznie. Audyt rozpoznaje też godzinę z kropką
+po zwykłym złamaniu wiersza, np. „o godz.” i „9.40” w kolejnym wierszu.
+
 Sygnał `ZLECENIE` wskazuje zamianę „Zlecono sporządzenie protokołu” na
 „Sporządzono protokół” albo „Protokół sporządzono”, również w drugą stronę.
 Skrypt rozpoznaje wybrane nazwy czynności i ich przedmioty w krótkich

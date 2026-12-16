@@ -260,3 +260,45 @@ for (const x of [
   assert.deepEqual(marks(x,"Dach został naprawiony."),[]);
   assert.deepEqual(marks("Naprawiono dach.",x),[]);
 });
+
+const deadlines = (a,b) => audit(a,b).changes.filter(c => c.id === "TERMIN-ETAPU");
+for (const [early,late] of [
+  ["12 maja","17 maja"], ["Wczoraj","Dziś"], ["W środę","W piątek"], ["O 8:00","O 14:15"],
+]) for (const [plan,moved,done,passive] of [
+  ["zatwierdzono plan oczyszczenia kanału","Plan oczyszczenia kanału zatwierdzono","oczyszczono kanał","Kanał został oczyszczony"],
+  ["przyjęto harmonogram naprawy instalacji","Harmonogram naprawy instalacji przyjęto","naprawiono instalację","Instalację naprawiono"],
+  ["zlecono sporządzenie protokołu","Zlecono sporządzenie protokołu","sporządzono protokół","Protokół został sporządzony"],
+]) test("termin przypisany do czynności " + early + " " + plan, () => {
+  const x = early+" "+plan+".", y = late+" "+done+".";
+  const a = x+" "+y;
+  const b = passive+" "+early.toLowerCase()+".\r\n"+moved+" "+late.toLowerCase()+".";
+  const changes = deadlines(a,b);
+  assert.deepEqual(changes.map(c=>[c.before.frag,c.after.line]),[[x,2],[y,1]]);
+  assert.equal(changes[1].before.column,x.length+2);
+  assert.equal(deadlines(b,a).length,2);
+  assert.match(reportAudit(audit(a,b)),/termin.*etapu/iu);
+  assert.deepEqual(audit(a,y+" "+x).changes,[]);
+  assert.deepEqual(audit(a,passive+" "+late.toLowerCase()+". "+moved+" "+early.toLowerCase()+".").changes,[]);
+  assert.deepEqual(deadlines(a,early+" "+done+". "+late+" "+plan+".").length,2);
+  assert.equal(deadlines(a,x+" "+early+" "+done+".").length,1);
+});
+
+for (const altered of [
+  "naprawiono dach szkoły", "naprawiono ją", "naprawiono instalację", "naprawiono dach i komin",
+  "nie naprawiono dachu", "potwierdzono, że naprawiono dach", "naprawiono dach?",
+  "naprawiono dach. Odrzucono plan", "naprawiono\n\ndach", "naprawiono  \ndach",
+  "„naprawiono dach”", "`naprawiono dach`", "naprawiono dach o 12:00", "odnowiono dach",
+  "zatwierdzono plan naprawy dachu",
+]) test("nie przypisuj terminu do niepewnego etapu " + altered, () => {
+  const a = "Wczoraj zatwierdzono plan naprawy dachu. Dziś naprawiono dach.";
+  const b = "Wczoraj "+altered+". Dziś zatwierdzono plan naprawy dachu.";
+  assert.deepEqual(deadlines(a,b),[]);
+  assert.deepEqual(deadlines(b,a),[]);
+});
+
+test("przeniesienie godziny przy dwóch etapach", () => {
+  const x = "O godz. 8.15 zlecono naprawę dachu. O godzinie 9.40 naprawiono dach.";
+  const y = "Dach naprawiono o 08:15. Zlecono naprawę dachu o godz.\n 9.40.";
+  assert.deepEqual(deadlines(x,y).map(c=>c.after.endLine),[2,undefined]);
+  assert.deepEqual(audit(x,"Dach naprawiono o 09:40. Zlecono naprawę dachu o\n 8.15.").changes,[]);
+});
