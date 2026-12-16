@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.19] - 2026-12-16
+
+### Fixed
+- Gdy opis narzędzia powtarza się w kilku działach, audyt sprawdza zamianę możliwości i działania osobno dla każdego z nich. Rozpoznaje jednoznaczne nagłówki na tym samym poziomie w Markdown i DOCX, także po zmianie kolejności działów.
+
 ## [1.17.18] - 2026-12-16
 
 ### Fixed

@@ -796,3 +796,15 @@ test("dwie funkcje po miękkim podziale wiersza w DOCX",{skip},ctx=>{
     {line:3,column:1,endLine:4,frag:"Moduł pozwala\ndrukować dane."});
   assert.deepEqual(check(ctx,"",[before,first+p(head)+p(tail)],[],0).changes,[]);
 });
+
+test("dwie funkcje panelu w każdym dziale DOCX, także po przeniesieniu działu",{skip},ctx=>{
+  const part = (title,swap,props) => numberedP(props,run(t(title)))+
+    p(t(swap ? "Panel zapisuje pliki." : "Panel pozwala zapisywać pliki."))+
+    p(t(swap ? "Panel pozwala wysyłać raporty." : "Panel wysyła raporty."));
+  const doc = (first,props) => part(first,false,props)+part(first==="Noc"?"Dzień":"Noc",true,props);
+  for (const props of [outline(1),""]) {
+    const r = check(ctx,"",[doc("Noc",props),doc("Dzień",props)],[],props?2:3);
+    const pairs = r.changes.filter(x=>x.id==="ZAKRES-MOZLIWOSCI").map(x=>[x.before.line,x.after.line]);
+    assert.deepEqual(pairs,props ? [[3,11],[11,3]] : []);
+  }
+});

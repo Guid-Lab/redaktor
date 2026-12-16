@@ -365,11 +365,63 @@ function matchesAction([modal, verb, object, ...tail], [action, noun, ...rest], 
     x.lemma === y.lemma && x.numbers.some(n => y.numbers.includes(n))));
 }
 
-function compareFunctions(first, second, left, right, changes, morph) {
+// Powtórzoną nazwę narzędzia rozdzielaj tylko przy pełnym zestawie
+// jednoznacznych działów. Zmiana kolejności nie zmienia tożsamości działu.
+function functionSections(text, places, rows) {
+  const groups = new Map(), lines = [];
+  let depth, group;
+  for (const [i,line] of text.split(/\r?\n/u).entries()) {
+    if (!line.trim()) continue;
+    const md = places ? null : line.match(/^(#{1,6}) (.+)$/u);
+    const level = places ? places[i]?.headingLevel : md?.[1].length;
+    if (level) {
+      const title = places ? line : md[2];
+      if ((depth && depth !== level) || !/^\p{Lu}[\p{L} -]{1,58}\p{L}$/u.test(title)) return;
+      depth = level;
+      const key = depth + ":" + clean(title);
+      if (groups.has(key)) return;
+      group = [];
+      groups.set(key,group);
+    } else {
+      if (!group || !/^[\p{L}\p{Zs}.!,]+$/u.test(line)) return;
+      lines[i+1] = group;
+    }
+  }
+  if (groups.size < 2 || groups.size * 2 !== rows.length) return;
+  for (const row of rows) {
+    const target = lines[row.location.line];
+    if (!target || target.length >= 2) return;
+    target.push(row);
+  }
+  return groups;
+}
+
+function sectionPairs(one, two, sources, documents) {
+  const first = functionSections(sources[0],documents?.[0]?.lines,one);
+  const second = functionSections(sources[1],documents?.[1]?.lines,two);
+  const pairs = new Map();
+  if (!first || !second || [...first.keys()].some(k=>!second.has(k))) return pairs;
+  for (const [key,rows] of first) {
+    const a = functionsOf(rows), b = functionsOf(second.get(key));
+    if (a && b) pairs.set(a.location,[a,b]);
+  }
+  return pairs;
+}
+
+function compareFunctions(first, second, left, right, changes, morph, sources, documents) {
+  const sections = new Map();
   for (const x of left) {
     if (x.id !== "ZAKRES-MOZLIWOSCI" ||
         /^(?:on|ona|ono|oni|one|kto|co|tu|tam|tutaj|wtedy|następnie|później|potem|zawsze|często|zwykle)$/u.test(x.value)) continue;
-    const a = functionsOf(first.get(x.value)), b = functionsOf(second.get(x.value));
+    const one = first.get(x.value), two = second.get(x.value);
+    let a, b;
+    if (one?.length >= 4 && one.length === two?.length) {
+      if (!sections.has(x.value)) sections.set(x.value,sectionPairs(one,two,sources,documents));
+      [a,b] = sections.get(x.value).get(x.location) ?? [];
+    } else {
+      a = functionsOf(one);
+      b = functionsOf(two);
+    }
     if (!a || !b || a.location !== x.location ||
         !matchesAction(a.possible, b.actual, morph) || !matchesAction(b.possible, a.actual, morph) ||
         matchesAction(a.possible, a.actual, morph) || matchesAction(b.possible, b.actual, morph)) continue;
@@ -418,7 +470,7 @@ export function compareMeaning(before, after, changes, startsBefore, startsAfter
       }
     }
   }
-  if (startsBefore && startsAfter) compareFunctions(startsBefore, startsAfter, left, right, changes, morph);
+  if (startsBefore && startsAfter) compareFunctions(startsBefore, startsAfter, left, right, changes, morph, sources, documents);
   if (deadlineKeys?.size) pair(x => deadlineKeys.get(x) ?? x);
   pair((x) => JSON.stringify([x.id, x.context, x.value, x.document]), true);
   pair((x) => JSON.stringify([x.id, x.context]));

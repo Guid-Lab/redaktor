@@ -331,3 +331,35 @@ for(const sep of [" \n","\u00a0\n","\n\u00a0","\n  ","\n"]) {
     assert.deepEqual(r[0]?.before,{line:1,column:1,endLine:2,frag:first});
   });
 }
+
+const modes = (one, two, a = pairSource, b = pairTarget) =>
+  "## " + one + "\n" + a + "\n\n## " + two + "\n" + b;
+test("dwie podmiany funkcji między trybami, te same zdania w obu wersjach", () => {
+  const x = modes("Tryb dzienny","Tryb nocny");
+  const y = modes("Tryb nocny","Tryb dzienny");
+  const lines = (a,b) => context(a,b).map(c=>[c.before.line,c.after.line]);
+  assert.deepEqual(lines(x,y),[[2,5],[5,2]]);
+  assert.deepEqual(lines(y,x),[[2,5],[5,2]]);
+  assert.deepEqual(lines(x,modes("Tryb nocny","Tryb dzienny",pairTarget,pairSource)),[]);
+});
+test("zmiana tylko w jednej grupie i podział wiersza", () => {
+  const a = modes("Dla gości","Dla członków");
+  const b = modes("Dla członków","Dla gości",pairTarget,pairTarget.replace("pozwala ","pozwala\n"));
+  const [change] = context(a,b.replaceAll("\n","\r\n"));
+  assert.deepEqual(change.before,{line:2,column:1,frag:"Panel pozwala zapisywać pliki."});
+  assert.deepEqual(change.after,{line:5,column:23,endLine:6,frag:"Panel pozwala\nwysyłać raporty."});
+});
+for (const [a,b] of [
+  ["Tryb","Tryb"], ["Tryb","TRYB"], ["1","2"], ["[Tryb](a)","[Tryb](b)"],
+  ["`Test`","`Pokaz`"], ["Dział A","Dział B\n### Podtytuł"], ["A","B"],
+]) test("niepewne nazwy działów " + a + " i " + b, () => {
+  assert.deepEqual(context(modes(a,b),modes(a,b,pairTarget,pairSource)),[]);
+});
+test("inne nagłówki albo niepełna para w jednym z działów", () => {
+  const doc = modes("Dla gości","Dla członków");
+  const other = modes("Dla członków","Dla gości");
+  for (const variant of [
+    other.replace("gości","widzów"), other.replaceAll("##","#"),
+    other + " Panel sprawdza pisownię.", "Wstęp.\n"+other, other.replace("## "," ## "),
+  ]) assert.deepEqual(context(doc,variant),[]);
+});

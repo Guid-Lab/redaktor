@@ -373,7 +373,10 @@ Przy dwóch zdaniach o tym samym narzędziu sprawdź obie funkcje. „Moduł daj
 możliwość sortowania kart. Moduł drukuje wyniki” nie uzasadnia wersji
 „Moduł sortuje karty. Moduł daje możliwość drukowania wyników”. W krótkich
 tekstach skrypt porównuje także takie pary, jeśli jednowyrazowa nazwa
-rozpoczyna dokładnie dwa zdania. Dla „umożliwia” i „daje możliwość” wymaga
+rozpoczyna dokładnie dwa zdania w całym tekście lub po dwa w każdym dziale.
+Zestaw tryb nocny z nocnym, a dzienny z dziennym, nawet gdy zmieniła się
+kolejność działów. Przy powtarzających się tytułach ustal też nadrzędny dział.
+Dla „umożliwia” i „daje możliwość” skrypt wymaga
 opcji `--morfeusz`. Sprawdź ręcznie czas, przeczenie i to, czego dotyczy czynność.
 Nie wyprowadzaj z samego „drukuje” wniosku o drukowaniu bez udziału człowieka.
 

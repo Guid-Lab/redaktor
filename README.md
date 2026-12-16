@@ -270,7 +270,13 @@ panelu. Audyt łączy czynności z ich przedmiotami także po zmianie kolejnośc
 zdań. Wskazuje w obu wersjach zdanie mówiące o możliwości.
 
 Ta kontrola dotyczy krótkich tekstów (do 2400 jednostek UTF-16), w których ta sama
-jednowyrazowa nazwa rozpoczyna dokładnie dwa pełne zdania. Obejmuje wybrane
+jednowyrazowa nazwa rozpoczyna dokładnie dwa pełne zdania w tekście albo po
+dwa w każdym dziale. W drugim przypadku skrypt szuka tych samych nazw działów
+na jednym poziomie. Rozpoznaje proste nagłówki Markdown z `#` i nagłówki
+konspektu DOCX. Zmiana kolejności całych działów nie wywołuje tego sygnału.
+Numery, powtarzające się tytuły i zagnieżdżone działy sprawdź ręcznie.
+
+Audyt rozpoznaje wybrane
 formy z „pozwala” i „pozwalają”. Opcja `--morfeusz` rozszerza listę czasowników
 i pozwala zestawić „umożliwia drukowanie etykiet” lub „daje możliwość
 drukowania etykiet” z „drukuje etykiety”. Skrypt szuka potwierdzenia zamiany
