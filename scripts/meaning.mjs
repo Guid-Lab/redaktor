@@ -2,6 +2,7 @@ import { continuedStatement, sentencesOf } from "./prose.mjs";
 import { offerName, unmarkStyle } from "./glossary.mjs";
 import { duration } from "./duration.mjs";
 import { countWord, governed, oneWord } from "./numerals.mjs";
+import { plainLimits } from "./limits.mjs";
 // Poszlaki dla krótkich zdań. Paruj po kontekście, bez zgadywania kolejności
 // powtarzających się etykiet. Treść cytatów i kodu jest już zamaskowana.
 const modal =
@@ -146,31 +147,38 @@ export function wrappedCondition(raw, next) {
 
 const openEnd = /(\d(?:[ ,.]?\d)*(?: *[%€$]| +[\p{L}²³]+\.?){0,2}) +(?:i|oraz|albo|bądź) +(więcej|mniej|dłużej|krócej|starsz\p{L}+|młodsz\p{L}+)(?= *(?:$|[.,;:)])| +(?:osób|rodzin|firm|sztuk|lat|dni|godzin)(?!\p{L}))/giu;
 
-export function readLogic(raw, location, list) {
+export function readLogic(raw, location, list, plain = plainLimits) {
   // „500 zł i więcej” to to samo co „500 zł lub więcej”.
   const lower = clean(raw.replace(/[.!?;]+$/u, "")).replace(openEnd, "$1 lub $2");
   const add = (id, context, value) => list.push({ id, context: clean(context), value, location });
   const condition = lower.match(cond);
+  let parts = [lower];
   if (condition) {
-    const consequence = lower.replace(condition[0], "").replace(/^, */u, "");
+    condition[1] = plain(condition[1]);
+    const end = condition.index + condition[0].length;
+    const consequence = [lower.slice(0, condition.index), lower.slice(end)].map(x => clean(plain(x)).trim().replace(/^, *|,$/g, ""))
+      .filter(Boolean).join(" # ");
     const shared = [...consequence.matchAll(/ +(i|oraz|lub|albo|bądź|a) +/gu)].length;
     add("ZAKRES-WARUNKU", logic(condition[1]), shared + ":" + (/^, *a /u.test(condition[0]) ? "część" : "całość"));
-    add("TRESC-WARUNKU", lower.replace(condition[0], "#").replace(/^#,? *|,? *#$/g, ""), logic(condition[1]));
+    add("TRESC-WARUNKU", consequence, logic(condition[1]));
+    parts = [condition[1], ...consequence.split(" # ")];
   }
-  const phrase = condition?.[1] ?? lower;
-  const leading = phrase.match(/^(i|oraz|lub|albo|bądź) +(.+)$/u);
-  if (leading) add("SPOJNIK", "# " + leading[2], logic(leading[1]));
-  const connectors = [...phrase.matchAll(/ +(i|oraz|lub|albo|bądź) +/gu)];
-  if (connectors.length)
-    add(
-      "SPOJNIK",
-      phrase
-        .replace(/ +(i|oraz|lub|albo|bądź) +/gu, " # ")
-        .split(" ")
-        .sort()
-        .join(" "),
-      connectors.map((m) => logic(m[1])).join(" "),
-    );
+  // Spójnik liczy się i w warunku, i w skutku: „wyślemy towar i fakturę, jeśli…” wobec „towar lub fakturę, jeśli…”.
+  for (const phrase of parts) {
+    const leading = phrase.match(/^(i|oraz|lub|albo|bądź) +(.+)$/u);
+    if (leading) add("SPOJNIK", "# " + leading[2], logic(leading[1]));
+    const connectors = [...phrase.matchAll(/ +(i|oraz|lub|albo|bądź) +/gu)];
+    if (connectors.length)
+      add(
+        "SPOJNIK",
+        phrase
+          .replace(/ +(i|oraz|lub|albo|bądź) +/gu, " # ")
+          .split(" ")
+          .sort()
+          .join(" "),
+        connectors.map((m) => logic(m[1])).join(" "),
+      );
+  }
 }
 
 // Porównujemy np. „miała przeprowadzić” z „przeprowadziła”. Samo

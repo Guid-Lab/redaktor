@@ -2,6 +2,20 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.71] - 2026-12-16
+
+### Fixed
+- Zmiana samego zapisu granicy, liczby, kwoty, miary, godziny lub daty w zdaniu z warunkiem nie daje już alarmu `TRESC-WARUNKU` ani `ZAKRES-WARUNKU`: `Jeśli kupisz 10 sztuk lub więcej` wobec `Jeśli kupisz co najmniej 10 sztuk`, `Jeśli kwota przekracza 500 zł` wobec `Jeśli kwota jest wyższa niż 500 zł`, `Gdy przyjdzie 20 osób` wobec `Gdy przyjdzie dwadzieścia osób`, `Jeżeli umowa trwa rok` wobec `Jeżeli umowa trwa 12 miesięcy`.
+- To samo dotyczy zdań z wykonawcą i odbiorcą: `Bank wysyła klientowi pismo, jeśli zaległość przekracza 30 dni` wobec `jeśli zaległość jest dłuższa niż 30 dni`.
+- Audyt czyta granicę po liczbie także przed spójnikiem: `10 osób lub więcej i sala jest wolna`.
+- Audyt widzi zamianę `i` na `lub` także w skutku warunku, a nie tylko w samym warunku: `Jeśli wpłacisz zaliczkę, wyślemy towar i fakturę` wobec `wyślemy towar lub fakturę` daje alarm `SPOJNIK`.
+
+### Added
+- Testy `scripts/condition-values.test.mjs`.
+
+### Known limitations
+- Zmiana szyku albo doboru słów w warunku nadal daje alarm `TRESC-WARUNKU`. Opis jest w `references/audyt.md`.
+
 ## [1.17.70] - 2026-12-16
 
 ### Added

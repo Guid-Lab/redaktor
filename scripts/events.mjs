@@ -467,6 +467,8 @@ function join(left, right, key, many = false) {
   return pairs;
 }
 
+// Warunek z liczbami i granicami w jednym zapisie: „przekracza 30 dni” i „jest dłuższa niż 30 dni” to to samo.
+const whenKey = (e) => e.whenKey ?? e.when.replace(/ +/g, " ");
 const identity = (e) => [e.action, e.from, recipient(e), e.qualifier, e.object];
 const values = (fields) => fields.map((x) => [x.id, x.key]);
 const stamp = (e) =>
@@ -480,7 +482,7 @@ export function alignEvents(before, after) {
   const pairs = join(left, right, stamp, true);
   for (const select of [
     (e) => [...identity(e), values(e.fields.filter((x) => ["DATA", "TERMIN", "GODZINA"].includes(x.id)))],
-    (e) => [...identity(e), e.when],
+    (e) => [...identity(e), whenKey(e)],
     identity,
     (e) => [e.action, e.from, e.to],
     (e) => [e.action, e.from, e.object],
@@ -544,7 +546,7 @@ export function changedFields(a, b) {
   else if (a.time && b.time && a.time !== b.time) ids.push("CZAS");
   if (!sameObject(a, b)) ids.push("PRZEDMIOT");
   if (a.frame !== b.frame) ids.push("KONTEKST-ZDARZENIA");
-  if (a.when && b.when && a.when.replace(/ +/g, " ") !== b.when.replace(/ +/g, " "))
+  if (a.when && b.when && whenKey(a) !== whenKey(b))
     ids.push("TRESC-WARUNKU");
   return ids;
 }

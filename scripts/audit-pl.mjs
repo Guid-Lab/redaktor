@@ -3,12 +3,12 @@ import { realpathSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { evidence, evidenceNotes, unchangedLines } from "./evidence.mjs";
 import { unmarkStyle, padStyle, splitMarks, looseMarks, maskMarks, readGlossary, displayFragment, compareGlossary, joinPriceGroups, offerCards, compareOffers, comparePriceList } from "./glossary.mjs";
-import { durationPattern, adjectiveKey } from "./duration.mjs";
+import { duration, durationPattern, adjectiveKey } from "./duration.mjs";
 import { approximations } from "./approx.mjs";
-import { limits } from "./limits.mjs";
+import { limits, plainLimits } from "./limits.mjs";
 import { compareRelations } from "./relations.mjs";
 import { readOpposites, compareOpposites, repeatedOpposites } from "./opposites.mjs";
-import { readNumerals, compareNumerals, numberWords, wordAmounts, dropCaptured, ordinalStems, governed } from "./numerals.mjs";
+import { readNumerals, compareNumerals, numberWords, wordAmounts, wordValues, dropCaptured, ordinalStems, governed } from "./numerals.mjs";
 import { compareCommentRanges, compareLinkRanges, compareNoteReferences, compareParts, notes, htmlReport } from "./review-doc.mjs";
 import { compareTables } from "./tables.mjs";
 import { morphology } from "./morphology.mjs";
@@ -650,6 +650,27 @@ function readingKey(id, m, text, next) {
     ? "być może" : keyOf(id, m[0]);
 }
 
+// Treść warunku porównujemy z liczbami, miarami i granicami w jednym zapisie. „Jeśli przyjdzie dwadzieścia osób”
+// i „jeśli przyjdzie 20 osób” to ten sam warunek. Zmianę samej wartości pokazuje jej własny sygnał.
+const amounts = new Set(["KWOTA", "MIARA", "PROCENT", "GODZINA", "LICZBA", "DATA"]);
+function plainValues(raw) {
+  const text = plainLimits(raw).replace(/(?<=(?<![\p{L}\p{N}_])(?:o|godz\.|godzinie|godziny) +(?:[01]?\d|2[0-3]))\.(?=[0-5]\d(?![\p{N}.,]))(?! *(?:zł|%|proc))/giu, ":");
+  const list = Array.from(text.matchAll(pattern), m => ({ m, id: fieldOf(m) })).filter(x => amounts.has(x.id))
+    .map(({ m, id }) => ({ id, at: m.index, size: m[0].length, key: readingKey(id, m, text, "") }))
+    .concat(strictMeasures(text), wordHint.test(text) ? wordValues(text, measuredWords, wordAmount) : [])
+    .sort((a, b) => a.at - b.at || b.size - a.size);
+  let out = "", last = 0;
+  for (const { id, at, size, key } of list) {
+    if (at < last || key === undefined) continue;
+    // „Trwa rok” i „trwa 12 miesięcy”: wzorzec okresu obejmuje czasownik, który należy do treści.
+    const verb = id === "MIARA" && periodPhrase.test(text.slice(at, at + size)) ? text.slice(at, at + size).match(/^\p{L}+/u)[0] + " " : "";
+    out += text.slice(last, at) + verb + "‹" + ((id === "MIARA" && duration(key)) || key) + "›";
+    last = at + size;
+    if (text[last] === "." && /(?:proc|godz|min|sek|tyg|mies|szt)$/iu.test(text.slice(at, last))) last++;
+  }
+  return (out + text.slice(last)).replace(/(?<=(?:trwa|potrwa|obowiązuje|trwał[aoy]?|potrwał[aoy]?) +)przez +(?=‹)/giu, "");
+}
+
 // Czytaj wiersz tak, jak po usunięciu pewnych wyróżnień, ale pokaż zapis wraz ze
 // znacznikami. Gwiazdki i podkreślniki poza wyróżnieniem zostają dosłowne.
 function markedValues(line, next, glossary, consumed, lines, i, loose) {
@@ -1028,6 +1049,7 @@ function extract(text, morph, places, glossary, markdown) {
         if (last !== partAt(end - raw.length)) location.endLine = parts[last].index + 1;
       }
       references.read(raw,location,entry);
+      if (entry?.when) entry.whenKey = plainValues(entry.when).replace(/ +/g, " ");
       const following = end === lineEnd && cut < 0 ? after : "";
       const trailing = following ? source.slice(end) : "";
       const opening = prefix || carried || view || scan === normalized ? raw : scan.slice(end - raw.length, end).trim();
@@ -1050,8 +1072,8 @@ function extract(text, morph, places, glossary, markdown) {
         const joined = wrappedCondition(raw, following);
         if (joined) {
           conditionEnd = i + 1;
-          readLogic(joined.text, { ...location, endLine: i+2, frag: original + "\n" + joined.tail }, meaning);
-        } else readLogic(raw, location, meaning);
+          readLogic(joined.text, { ...location, endLine: i+2, frag: original + "\n" + joined.tail }, meaning, plainValues);
+        } else readLogic(raw, location, meaning, plainValues);
       }
     }, morph);
     if (moved) {

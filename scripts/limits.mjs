@@ -16,7 +16,7 @@ const noun = "(?: *(?:%|‰|[$€]|°(?: *[CF])?)| *\\p{L}[\\p{L}/]*[²³23]?\\.
 const more = "więcej|dłużej|wyżej|drożej|powyżej|wzwyż|większ\\p{L}+|starsz\\p{L}+|dłuższ\\p{L}+|wyższ\\p{L}+|droższ\\p{L}+|cięższ\\p{L}+";
 const less = "mniej|krócej|niżej|taniej|poniżej|mniejsz\\p{L}+|młodsz\\p{L}+|krótsz\\p{L}+|niższ\\p{L}+|tańsz\\p{L}+|lżejsz\\p{L}+";
 // „Lub więcej” kończy człon albo stoi przed przyimkiem, czasownikiem lub określeniem czasu. „Lub więcej osób rezygnuje” to inne zdanie.
-const follow = "(?=" + mark + "(?: *(?:$|[.,;:!?)\\]…|„”\"–—/])| +(?:we?|ze?|na|za|od|do|o|przez|przy|po|dla|netto|brutto|dziennie|tygodniowo|miesięcznie|rocznie|łącznie|jest|są|ma|mają|oznacza|wymaga|wystarcz[ay]|trwa|daje|dostaje|otrzymuje|przysługuje|stanowi|należy|trzeba|może|mogą|musi|muszą|nie|\\p{L}+(?:ją|uje|ał[aoy]?|ił[aoy]?|ali|ili))" + edge + "))";
+const follow = "(?=" + mark + "(?: *(?:$|[.,;:!?)\\]…|„”\"–—/])| +(?:we?|ze?|na|za|od|do|o|przez|przy|po|dla|netto|brutto|dziennie|tygodniowo|miesięcznie|rocznie|łącznie|jest|są|ma|mają|oznacza|wymaga|wystarcz[ay]|trwa|daje|dostaje|otrzymuje|przysługuje|stanowi|należy|trzeba|może|mogą|musi|muszą|nie|i|oraz|lub|albo|bądź|a|ale|gdy|jeśli|jeżeli|\\p{L}+(?:ją|uje|ał[aoy]?|ił[aoy]?|ali|ili))" + edge + "))";
 const followed = new RegExp("^" + follow, "iu");
 const joined = "(?:lub|albo|bądź|i|oraz|czy)(?: +i)? +";
 
@@ -92,4 +92,50 @@ export function limits(text, end = text.length) {
   }
   for (const m of text.matchAll(sign)) add(m[1] ? "co najwyżej" : m[2] ? "co najmniej" : m[3] ? "poniżej" : "ponad", m);
   return list;
+}
+
+const bounds = {
+  "co najmniej": "nie +mniej +niż|co +najmniej|przynajmniej|minimum|minimalnie|najmniej",
+  "co najwyżej": "nie +więcej +niż|co +najwyżej|maksimum|maksymalnie|najwyżej|najwięcej",
+  ponad: "ponad|powyżej|więcej +niż",
+  "poniżej": "poniżej|mniej +niż",
+};
+const named = Object.entries(bounds).map(([key, words]) =>
+  new RegExp(start + "(?:" + words + ")(?= +" + count + ")", "giu")).map((rx, i) => [Object.keys(bounds)[i], rx]);
+const keys = Object.keys(bounds).join("|");
+// Łącznik przed granicą nic nie dodaje: „wynosi ponad 14 dni” znaczy „przekracza 14 dni”. Czas przeszły zostaje.
+const linking = new RegExp(start + "(?:(?:wynosi|wynoszą|wyniesie|wyniosą|jest|są|będzie|będą|ma|mają)(?: +równ\\p{L}+)?|(wynosił[aoy]?|wyniósł|wyniosł[aoy]|był[aoy]?|miał[aoy]?|mieli)) +(?=(?:był +)?(?:" + keys + ") )", "giu");
+
+// Sprowadza zapisy granicy do jednej postaci, żeby porównanie treści warunku nie zgłaszało samej redakcji.
+export function plainLimits(text) {
+  const cuts = [];
+  for (const x of limits(text)) {
+    const raw = text.slice(x.at, x.at + x.size);
+    const from = x.skip ?? x.at;
+    let to = x.at + x.size, next = x.key;
+    if (x.behind) {
+      const amount = raw.match(new RegExp("^" + value, "iu"))?.[0];
+      if (!amount) continue;
+      const rest = x.amount === undefined
+        ? raw.slice(amount.length).replace(new RegExp(gap + "(?:" + joined + "(?:" + more + "|" + less + ")|z +\\p{L}+)$", "iu"), "").replace(/^\+$/u, "")
+        : "";
+      next += " " + amount + rest;
+    } else {
+      if (/^przekrocz(?:eni|on)|ając|wszy/iu.test(raw)) continue;
+      if (/ł\p{L}*by|łby/iu.test(raw)) next = "byłby " + next;
+      else if (/^(?:przekr|przewyż|sięg)\p{L}*(?:ł|li)/iu.test(raw)) next = "był " + next;
+      if (/\p{N}/u.test(text[to] ?? "")) next += " ";
+    }
+    cuts.push([from, to, next]);
+  }
+  cuts.sort((a, b) => a[0] - b[0]);
+  let out = "", last = 0;
+  for (const [from, to, next] of cuts) {
+    if (from < last) continue;
+    out += text.slice(last, from) + next;
+    last = to;
+  }
+  out += text.slice(last);
+  for (const [key, rx] of named) out = out.replace(rx, key);
+  return out.replace(linking, (_, past) => past ? "był " : "").replace(/był +był /gu, "był ");
 }

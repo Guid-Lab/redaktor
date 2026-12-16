@@ -5,6 +5,7 @@
 ["obowiązek","Zamawiający musi zgłosić usterkę.","Zamawiający ma obowiązek zgłosić usterkę.","Wykonawca ma obowiązek zgłosić usterkę.","PODMIOT"],
 ["uprawnienie","Klient może anulować zamówienie.","Klient ma prawo anulować zamówienie.","Sprzedawca ma prawo anulować zamówienie.","PODMIOT"],
 ["spójnik","Wpuszczamy gości, jeśli mają zgodę i dowód.","Wpuszczamy gości, jeżeli mają zgodę oraz dowód.","Wpuszczamy gości, jeżeli mają zgodę lub dowód.","SPOJNIK"],
+["spójnik w skutku warunku","Jeśli wpłacisz zaliczkę, wyślemy towar i fakturę.","Wyślemy towar oraz fakturę, jeśli wpłacisz zaliczkę.","Jeśli wpłacisz zaliczkę, wyślemy towar lub fakturę.","SPOJNIK"],
 ["wyjątek","Biuro jest otwarte codziennie z wyjątkiem sobót.","Biuro jest czynne codziennie z wyjątkiem sobót.","Biuro jest czynne codziennie z wyjątkiem niedziel.","WYJATEK"],
 ["kolejność","Konto aktywujemy po weryfikacji.","Konto uruchamiamy po weryfikacji.","Konto uruchamiamy przed weryfikacją.","RELACJA-CZASU"],
 ["dni","Szkolenie trwa 14 dni.","Szkolenie trwa dwa tygodnie.","Szkolenie trwa trzy tygodnie.","MIARA"],
@@ -55,5 +56,7 @@
 ["przybliżenie przy kwocie","Naprawa kosztuje prawie 500 zł.","Naprawa kosztuje niemal 500 zł.","Naprawa kosztuje 500 zł.","GRANICA"],
 ["„dopiero” przy okresie","Decyzję dostaniesz dopiero po 5 dniach.","Dopiero po 5 dniach dostaniesz decyzję.","Decyzję dostaniesz po 5 dniach.","WARUNEK"],
 ["granica po liczbie","Pomoc dostaje rodzina, która ma 3 dzieci lub więcej.","Pomoc dostaje rodzina, która ma co najmniej 3 dzieci.","Pomoc dostaje rodzina, która ma 3 dzieci.","GRANICA"],
-["granica w czasowniku","Waga bagażu nie przekracza 20 kg.","Waga bagażu to najwyżej 20 kg.","Waga bagażu przekracza 20 kg.","GRANICA"]
+["granica w czasowniku","Waga bagażu nie przekracza 20 kg.","Waga bagażu to najwyżej 20 kg.","Waga bagażu przekracza 20 kg.","GRANICA"],
+["granica w warunku","Jeśli kupisz 10 sztuk lub więcej, dostaniesz rabat.","Jeśli kupisz co najmniej 10 sztuk, dostaniesz rabat.","Jeśli zwrócisz 10 sztuk lub więcej, dostaniesz rabat.","TRESC-WARUNKU"],
+["miara w warunku","Jeżeli umowa trwa rok, opłata jest niższa.","Jeżeli umowa trwa 12 miesięcy, opłata jest niższa.","Jeżeli promocja trwa rok, opłata jest niższa.","TRESC-WARUNKU"]
 ]

@@ -277,7 +277,7 @@ celem odsyłacza. Zgłoś utratę tej funkcji, nawet gdy sam fakt pozostał.
 | ZAKRES-MOZLIWOSCI | „Panel pozwala wybrać opcję” → „Menu pozwala wybrać opcję” | Gdzie można wybrać opcję? |
 | PODMIOT | „Dostawca musi” → „Klient musi” | Kogo dotyczy obowiązek? |
 | PODMIOT | „Sprawdziliśmy wnioski” → „Sprawdzono wnioski” | Czy po skróceniu nadal wiadomo, kto działał? |
-| SPOJNIK, WYJATEK | „i” → „lub”, „oprócz sobót” → „oprócz niedziel” | Co wystarcza i jakie są wyjątki? |
+| SPOJNIK, WYJATEK | „i” → „lub” w warunku i w jego skutku, „oprócz sobót” → „oprócz niedziel” | Co wystarcza i jakie są wyjątki? |
 | ODWOLANIE | „tabela A” → „tabela B” | Czy treść nadal odpowiada odsyłaczowi? |
 | RELACJA-CZASU, ZAKRES-NEGACJI | „przed” → „po”, przesunięcie „nie” | Czy dotyczą tej samej czynności? |
 | PRZECIWIENSTWO | „wynik dodatni” → „wynik ujemny”, „z Krakowa do Warszawy” → „z Warszawy do Krakowa” | Czy obie wersje mówią to samo o stronie, kierunku i zmianie? |
@@ -770,11 +770,22 @@ Skrypt pomija te same słowa w innym znaczeniu: „przekroczył prędkość o 20
 „przekroczyli granicę 5 maja”, „zamów 5 sztuk i więcej nie dzwoń”, nazwę programu
 „500+” i strzałkę „->”.
 
-Ograniczenia. W zdaniu z warunkiem zamiana zapisu granicy daje alarm
-`TRESC-WARUNKU`, choć znaczenie zostaje: „Jeśli kupisz 10 sztuk lub więcej” wobec
-„Jeśli kupisz co najmniej 10 sztuk”. Tak samo `MODALNOSC` przy „nie może być
-niższa niż 5°C” wobec „musi wynosić co najmniej 5°C”. Takie pary porównaj
-samodzielnie.
+W zdaniu z „jeśli”, „gdy”, „o ile” i „pod warunkiem, że” skrypt porównuje treść
+warunku po sprowadzeniu granic, liczb, kwot, miar, godzin i dat do jednego
+zapisu. Bez alarmu `TRESC-WARUNKU` przechodzi więc zamiana „jeśli kupisz 10 sztuk
+lub więcej” na „jeśli kupisz co najmniej 10 sztuk”, „gdy przyjdzie 20 osób” na
+„gdy przyjdzie dwadzieścia osób” i „jeżeli umowa trwa rok” na „jeżeli umowa trwa
+12 miesięcy”. Czasownik „wynosi” albo „jest” przed granicą nic nie dodaje:
+„kwota przekracza 500 zł” i „kwota jest wyższa niż 500 zł” to ten sam warunek.
+Czas przeszły i tryb przypuszczający zostają różnicą: „przekroczyło 60 minut”
+wobec „przekroczy 60 minut” daje alarm.
+
+Ograniczenia. Alarm `TRESC-WARUNKU` zostaje, gdy zmienia się też szyk albo dobór
+słów w warunku: „dochód na osobę nie przekracza 2000 zł” wobec „dochód nie
+przekracza 2000 zł na osobę”, „kolejka przekracza 20 osób” wobec „w kolejce jest
+ponad 20 osób”. Alarm `MODALNOSC` daje „nie może być niższa niż 5°C” wobec „musi
+wynosić co najmniej 5°C”, a `NEGACJA` i `GRANICA` „nie trwa dłużej niż 75 minut”
+wobec „trwa najwyżej 75 minut”. Takie pary porównaj samodzielnie.
 
 ### Szyk w jednym członie zdania
 

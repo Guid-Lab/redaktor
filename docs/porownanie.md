@@ -243,8 +243,10 @@ sygnał `GRANICA`.
 Zapisy o tym samym znaczeniu możesz zamieniać bez alarmu: „nie przekracza 500
 zł” i „najwyżej 500 zł”, „500 zł lub więcej” i „co najmniej 500 zł”, „10 lub
 więcej sztuk” i „co najmniej 10 sztuk”, „≤ 5 mg” i „nie więcej niż 5 mg”.
-W zdaniu z „jeśli” taka zamiana daje sygnał `TRESC-WARUNKU`, bo audyt porównuje
-brzmienie warunku. Porównaj wtedy oba zdania samodzielnie.
+W zdaniu z „jeśli” działa to tak samo, także przy liczbach słownie i miarach
+czasu: „jeżeli umowa trwa rok” i „jeżeli umowa trwa 12 miesięcy”. Gdy w warunku
+zmieni się też szyk albo dobór słów, zostaje sygnał `TRESC-WARUNKU`. Porównaj
+wtedy oba zdania samodzielnie.
 
 ### Miary czasu w odmianie i związek czasu
 

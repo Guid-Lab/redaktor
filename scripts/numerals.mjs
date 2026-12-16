@@ -369,6 +369,21 @@ export function wordAmounts(raw, skip, measure, lead = "") {
   return list;
 }
 
+// Położenie i klucz każdej liczby słownej, samej albo z jednostką. „Jeden”, „oba” i numery porządkowe bez okresu zostają słowami.
+export function wordValues(raw, skip, measure) {
+  const text = scan(raw, skip), list = [];
+  if (text.lower.length !== raw.length) return list;
+  for (let i = 0; i < text.words.length;) {
+    const hit = readAt(text, i);
+    const unit = hit && unitOf(hit, i, text, measure);
+    if (unit && !(unit.turn && hit.weak)) list.push({ id: unit.id, key: unit.key, at: unit.at, size: unit.size });
+    else if (hit && !hit.weak && !hit.ord)
+      list.push({ id: "LICZBA", key: hit.key, at: text.starts[i], size: text.starts[hit.next - 1] + text.words[hit.next - 1].length - text.starts[i] });
+    i = hit ? unit?.next ?? hit.next : i + 1;
+  }
+  return list;
+}
+
 // Kwota słowna przeczytana już w wierszu nie wraca drugi raz jako liczba słowna zdania.
 export function dropCaptured(numbers, items) {
   for (const item of items) {
