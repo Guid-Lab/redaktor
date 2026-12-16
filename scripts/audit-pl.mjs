@@ -824,6 +824,11 @@ const prompts = {
 export function reportAudit({ evidence: blocks, revisions, parts, glossary, stages = [], changes, checked, unresolved, paraphrases = [], coverage, sources, tables, sentencePositions, uncertain = [], morphology: info }) {
   const describe = x => x ? x.line + ":" + x.column + " „" + visible(displayFragment(x)) + "”" : "brak";
   function changeText(c) {
+    if (c.explicitRecipient) {
+      const note = c.explicitRecipient === "after" ? "W wyniku wskazano odbiorcę." : "W oryginale wskazano odbiorcę.";
+      return describe(c.before) + " → " + describe(c.after) + " " + note +
+        (c.objectChanged ? " Sprawdź, czy zmienił się przedmiot odbioru." : "");
+    }
     if (c.unmatched === "before") return "Bez pary w oryginale " + describe(c.before);
     if (c.unmatched === "after") return "Bez pary w wyniku " + describe(c.after);
     if (Object.hasOwn(c,"related"))

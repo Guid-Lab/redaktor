@@ -38,6 +38,11 @@ sprawdź sygnały. Nie łącz wersji w opowieść o kolejnych zdarzeniach.
   pisma” i „od doręczenia wezwania” ustal, czy chodzi o ten sam dokument.
   Skan rozpoznaje wybrane nazwy po zdarzeniu i jedno złamanie wiersza w prozie.
   Sprawdź ręcznie zaimki, dłuższe opisy i terminy powtórzone w różnych punktach.
+  Przy zmianie „od otrzymania” na „od chwili, gdy otrzymasz” sprawdź, czy
+  adresat rzeczywiście jest odbiorcą. Porównaj też oba dopełnienia, nawet
+  jeśli zgadza się liczba dni. W parze „potwierdzenie złożenia skargi”
+  i „skarga” nazwy dotyczą różnych dokumentów. Sygnał `WARUNEK` przy „gdy”
+  może tu dotyczyć określenia czasu.
   Przy wpłacie ustal, czy termin biegnie od otrzymania pieniędzy, czy dowodu
   wpłaty. W zdaniu „Masz 5 dni od otrzymania przez biuro potwierdzenia wpłaty”
   biuro otrzymuje potwierdzenie. Nie wiadomo, kto otrzymał pieniądze. Gdy

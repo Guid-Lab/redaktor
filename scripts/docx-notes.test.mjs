@@ -893,3 +893,14 @@ test("DOCX, pełne lata i miesiące z liczbą zapisaną słownie", {skip}, ctx =
   assert.equal(r.changes[0].before.frag,"przez dwa pełne lata");
   assert.equal(r.changes[0].after.frag,"przez dwa\npełne miesiące");
 });
+
+test("DOCX, przy rozwinięciu terminu zniknęło potwierdzenie", {skip}, ctx => {
+  const x = p(t("Masz 7 dni od otrzymania potwierdzenia złożenia skargi."));
+  const y = p(t("Masz 7 dni od chwili, gdy otrzymasz")+"<w:br/>"+t("skargę."));
+  const r = check(ctx,"",[x,y],[],2);
+  const c = r.changes.find(c=>c.id==="POCZATEK-TERMINU");
+  assert.equal(c.explicitRecipient,"after");
+  assert.equal(c.objectChanged,true);
+  assert.equal(c.after.frag,"od chwili, gdy otrzymasz\nskargę");
+  assert.ok(r.changes.some(c=>c.id==="WARUNEK"));
+});

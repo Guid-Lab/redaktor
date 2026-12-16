@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.27"
+  version: "1.17.28"
   language: pl
 ---
 
@@ -162,6 +162,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    Sprawdź, czy skrócenie „miał zrobić” do „zrobił” ma potwierdzenie w źródle.
    Porównaj też dokumenty, których dotyczy zdarzenie wyznaczające
    początek terminu. Odróżnij złożenie wniosku od otrzymania potwierdzenia jego złożenia.
+   Zanim napiszesz „gdy otrzymasz”, upewnij się, że źródło wskazuje właśnie
+   adresata. Porównaj też oba cytaty. Czy ma otrzymać wniosek, czy potwierdzenie?
    Nie wyodrębniaj osobnego działania z opisu skutku. Gdy przepis
    jest złożony, uprość układ wyliczenia i zostaw precyzyjne sformułowania.
    Najpierw uprość budowę zdania. Zachowaj termin fachowy, jeśli jego objaśnienie

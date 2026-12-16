@@ -56,6 +56,43 @@ function differentDocuments(a, b, complete) {
   return !a.startsWith(b + " ") && !b.startsWith(a + " ");
 }
 
+const receivedForms = new Map([
+  ["potwierdzenie","potwierdzenia"], ["kopię","kopii"], ["odpis","odpisu"],
+  ["oryginał","oryginału"], ["dowód","dowodu"], ["wpłatę","wpłaty"],
+  ["zaliczkę","zaliczki"], ["ratę","raty"], ["kaucję","kaucji"], ["składkę","składki"],
+  ["decyzję","decyzji"], ["umowę","umowy"], ["skargę","skargi"],
+  ["wniosek","wniosku"], ["przesyłkę","przesyłki"], ["pismo","pisma"], ["fakturę","faktury"],
+]);
+const receiptName = new RegExp("^(?:" + deadlineDocument + ")$", "u");
+
+// Dopowiedziany odbiorca wymaga kontroli nawet przy niezmienionym przedmiocie.
+function receiptPair(change, sources) {
+  const side = change.before ? "after" : "before";
+  const nominal = change.before ?? change.after;
+  const [a,b] = side === "after" ? sources : [sources[1],sources[0]];
+  if (!nominal || !a || !b || a.length > 240 || b.length > 240) return;
+  const normalize = s => clean(s.replace(/[\p{Zs}\n]/gu," "));
+  const text = s => s.replace(/\r\n/gu,"\n").trimEnd();
+  const x = text(a), y = text(b);
+  if ([x,y].some(s => s.split("\n").length > 2 || /[\t|\uFFFC]| {2}\n|^ {3}/mu.test(s))) return;
+  const original = normalize(x).match(/^([\p{L} ]+ \d+ (?:dni|tygodni|godzin)) (od otrzymania ([\p{L} ]+))[.!]$/u);
+  if (!original || original[2] !== normalize(nominal.frag) || !receiptName.test(original[3])) return;
+  const target = y.match(/^([\p{L}\p{Zs}\d\n]+?[\p{Zs}\n])(od[\p{Zs}\n]+chwili,[\p{Zs}\n]+gdy[\p{Zs}\n]+otrzymasz[\p{Zs}\n]+([\p{L}\p{Zs}\n]+))[.!]\p{Zs}*$/iu);
+  if (!target || normalize(target[1]) !== original[1]) return;
+  const [,lead,frag,object] = target;
+  const [noun,...rest] = normalize(object).split(" ");
+  const form = receivedForms.get(noun);
+  if (!form) return;
+  const document = [form,...rest].join(" ");
+  if (!receiptName.test(document)) return;
+  const prefix = lead.split("\n");
+  const line = prefix.length;
+  change[side] = {line,column:[...prefix.at(-1)].length+1,frag};
+  if (frag.includes("\n")) change[side].endLine = line+1;
+  change.explicitRecipient = side;
+  if (differentDocuments(documentKey(original[3]),documentKey(document),true)) change.objectChanged = true;
+}
+
 const trigger = new RegExp(
   `(?<!\\S)od +(?:(dnia|momentu|daty|chwili) +)?(?:jej +|jego +|ich +)?` +
   `(?:(${events})|(${additional}))${boundary}(?: +(?:(?:tej|tego) +)?(${deadlineDocument})${boundary})?`, "giu");
@@ -510,8 +547,12 @@ export function compareMeaning(before, after, changes, startsBefore, startsAfter
     ["after", right],
   ]) {
     for (const x of items)
-      if (["ODWOLANIE", "POCZATEK-TERMINU"].includes(x.id))
-        changes.push({ id: x.id, before: null, after: null, [side]: x.location });
+      if (["ODWOLANIE", "POCZATEK-TERMINU"].includes(x.id)) {
+        const change = { id: x.id, before: null, after: null, [side]: x.location };
+        if (x.id === "POCZATEK-TERMINU" && x.value === "otrzymania" && sources)
+          receiptPair(change, sources);
+        changes.push(change);
+      }
   }
 }
 

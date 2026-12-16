@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.28] - 2026-12-16
+
+### Fixed
+- Przy rozwinięciu „od otrzymania” do „od chwili, gdy otrzymasz” audyt może pokazać oba cytaty początku terminu. Wskazuje, gdzie pojawił się odbiorca, i osobno sygnalizuje możliwą zmianę tego, co ma otrzymać.
+
 ## [1.17.27] - 2026-12-16
 
 ### Fixed

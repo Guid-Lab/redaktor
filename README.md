@@ -386,6 +386,13 @@ np. „od doręczenia pisma” i „od doręczenia wezwania”. Obsługuje wybra
 i jedno zwykłe złamanie wiersza w takim wyrażeniu. Sprawdza także, czego
 dotyczy kopia, odpis, oryginał, aneks lub potwierdzenie. W zdaniu „Masz 5 dni
 od otrzymania potwierdzenia wpływu wniosku” liczy się otrzymanie potwierdzenia.
+Przy zmianie „Masz 7 dni od otrzymania potwierdzenia złożenia skargi” na
+„Masz 7 dni od chwili, gdy otrzymasz skargę” audyt pokazuje oba cytaty.
+Pole `explicitRecipient` wskazuje stronę z „otrzymasz” (`before` lub `after`).
+Pole `objectChanged` o wartości `true` zwraca uwagę na różnicę w nazwie
+przedmiotu odbioru. Brak tego pola nie potwierdza zgodności.
+Dotyczy to jednego krótkiego zdania z takim samym początkiem i terminem
+w obu tekstach, także po jednym zwykłym złamaniu wiersza.
 Gdy w drugiej wersji zostaje tylko „tego wniosku”, sprawdź jego odniesienie ręcznie.
 Audyt rozpoznaje też wybrane zwroty, daty i wartości rozdzielone między dwa
 wiersze prozy, np. „ma obowiązek”, „co najmniej”, „5 maja” i „20 zł netto”.

@@ -415,3 +415,54 @@ test("brak dopełnień nie usuwa ostrzeżenia o zmianie liczby zdarzeń ani ich 
     assert.ok(signals(other,a).length);
   }
 });
+
+test("przy rozwinięciu początku terminu sprawdź odbiorcę i przedmiot osobno", () => {
+  for (const [noun,same,other] of [
+    ["potwierdzenia złożenia skargi","potwierdzenie złożenia skargi","skargę"],
+    ["potwierdzenia wpłaty raty","potwierdzenie wpłaty raty","ratę"],
+    ["kopii decyzji","kopię decyzji","decyzję"],
+  ]) {
+    const x = sentence("od otrzymania "+noun);
+    for (const [obj,changed] of [[same,false],[other,true]]) {
+      const phrase = "od chwili, gdy otrzymasz \n  "+obj;
+      const y = sentence(phrase);
+      for (const [a,b,side] of [[x,y,"after"],[y,x,"before"]]) {
+        const r = audit(a,b);
+        const [c] = signals(a,b);
+        assert.equal(c[side].frag,phrase);
+        assert.equal(c[side].endLine,2);
+        assert.equal(c.explicitRecipient,side);
+        assert.equal(!!c.objectChanged,changed);
+        assert.ok(r.changes.some(c=>c.id==="WARUNEK"));
+        assert.match(reportAudit(r),/odbiorc/u);
+        assert.equal(reportAudit(r).includes("Sprawdź, czy zmienił się przedmiot"),changed);
+      }
+    }
+  }
+});
+
+test("przy rozpoznanym odbiorcy oddziel zaimek od zmiany dokumentu", () => {
+  for (const [a,b,changed] of [
+    ["kopii tej decyzji","kopię decyzji",false],
+    ["potwierdzenia złożenia tego wniosku","potwierdzenie złożenia wniosku",false],
+    ["potwierdzenia wpłaty","dowód wpłaty",false],
+    ["potwierdzenia wpłaty raty","potwierdzenie wpłaty zaliczki",true],
+    ["potwierdzenia złożenia skargi","potwierdzenie złożenia wniosku",true],
+  ]) {
+    const [c] = signals(sentence("od otrzymania "+a)+"\r\n",sentence("od chwili, gdy\r\notrzymasz "+b)+"\r\n");
+    assert.equal(c.explicitRecipient,"after");
+    assert.equal(!!c.objectChanged,changed);
+  }
+});
+
+test("nie uzupełniaj cytatu z innego terminu ani urwanego zdania", () => {
+  const x = sentence("od otrzymania potwierdzenia złożenia skargi");
+  const y = sentence("od chwili, gdy otrzymasz skargę");
+  for (const t of [y.replace("5","6"),y.replace("gdy","gdy nie"),y.replace("gdy ","gdy\n\n"),
+      y.replace("gdy ","gdy  \n"),y.replace("gdy ","gdy\n> "),y+" "+y,"„"+y+"”",y.replace("skargę","skargę i wniosek")]) {
+    const [c] = signals(x,t);
+    assert.ok(c.before);
+    assert.equal(c.after,null);
+    assert.ok(!c.explicitRecipient);
+  }
+});
