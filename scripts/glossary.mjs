@@ -44,6 +44,16 @@ export function maskMarks(line, spans, fill = " ") {
   return line;
 }
 
+// Zachowaj indeksy wiersza przy analizie fraz. Nie zmieniaj znaków dosłownych.
+export function padStyle(line, glossary) {
+  const { emphasis } = glossary ?? defaultMarks;
+  if (!emphasis || !/[*_]/u.test(line)) return line;
+  return line.replace(emphasis, (_, mark, inner) => {
+    const pad = " ".repeat(mark.length);
+    return pad + inner + pad;
+  });
+}
+
 // Usunięcie wyróżnienia nie zmienia odstępów. Pozycje raportujemy w oryginale.
 export function unmarkStyle(line, glossary) {
   const { emphasis } = glossary ?? defaultMarks;

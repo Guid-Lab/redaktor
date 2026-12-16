@@ -176,12 +176,12 @@ export function protectQuotes(lines, whole = false) {
 }
 
 // Porównuj odstępy jak zwykłe spacje, ale w raporcie pokaż zapis z obu wierszy.
-export function continuedStatement(raw, location, next, trailing, limit) {
+export function continuedStatement(raw, location, next, trailing, limit, original = next) {
   const tail = next.match(/^\p{Zs}*\p{Ll}[\p{Ll}\p{Zs}]*[.!](?=\p{Zs}|$)/u)?.[0];
   if (!tail || raw.length + tail.length > limit) return;
   return {
     raw: raw + " " + tail.replace(/\p{Zs}/gu, " "),
-    location: { ...location, endLine:location.line+1, frag:location.frag + trailing + "\n" + tail },
+    location: { ...location, endLine:location.line+1, frag:location.frag + trailing + "\n" + original.slice(0,tail.length) },
   };
 }
 

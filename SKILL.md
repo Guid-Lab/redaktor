@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.45"
+  version: "1.17.46"
   language: pl
 ---
 
@@ -180,6 +180,7 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    Sprawdź, czy zgoda nie stała się zakazem lub usługa bezpłatna stała się płatna.
    Dla każdej funkcji sprawdź czynność, jej przedmiot i różnicę między
    „pozwala pobrać” a „pobiera”, także gdy opis zajmuje dwa wiersze.
+   Po zmianie wyróżnień w Markdown sprawdź, do której czynności odnosi się „pozwala”.
    Jeśli narzędzie ma kilka trybów, porównaj jego funkcje w każdym z nich.
    Przy podziale zdania sprawdź, kto wystąpił o zgodę, kto jej udzielił i kto ją
    otrzymał. Nie dopisuj brakujących osób.

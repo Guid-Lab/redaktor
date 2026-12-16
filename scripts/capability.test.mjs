@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { audit, reportAudit } from "./audit-pl.mjs";
+import { compileGlossary } from "./glossary.mjs";
 
 for (const [source, rewrite, effect] of [
   ["Opcja pozwala zmienić adres.", "Opcja umożliwia zmianę adresu.", "Opcja zmienia adres."],
@@ -363,3 +364,78 @@ test("inne nagłówki albo niepełna para w jednym z działów", () => {
     other + " Panel sprawdza pisownię.", "Wstęp.\n"+other, other.replace("## "," ## "),
   ]) assert.deepEqual(context(doc,variant),[]);
 });
+
+const mdChanges = (a,b,markdown = [true,true],glossary) =>
+  audit(a,b,{markdown,glossary}).changes.filter(x=>["MODALNOSC","ZAKRES-MOZLIWOSCI"].includes(x.id));
+const sourceFn = "Serwer pozwala wysyłać faktury. Serwer drukuje etykiety.";
+const targetFn = "Serwer wysyła faktury. Serwer pozwala drukować etykiety.";
+for (const mark of ["*", "**", "_", "__"]) {
+  const wrap = s => mark + s + mark;
+  for (const word of ["Serwer", "pozwala", "wysyłać faktury", "drukuje"]) {
+    test("zakres funkcji mimo wyróżnienia " + wrap(word), () => {
+      const a = sourceFn.replaceAll(word,wrap(word));
+      const x = {line:1,column:1,frag:a.split(". ")[0]+"."};
+      const y = {line:1,column:24,frag:"Serwer pozwala drukować etykiety."};
+      assert.deepEqual(mdChanges(a,targetFn,[true,false]),[{id:"ZAKRES-MOZLIWOSCI",before:x,after:y}]);
+      assert.deepEqual(mdChanges(targetFn,a,[false,true]),[{id:"ZAKRES-MOZLIWOSCI",before:y,after:x}]);
+      assert.deepEqual(mdChanges(a,sourceFn),[]);
+    });
+  }
+  test("miejsce funkcji w drugim wierszu " + mark, () => {
+    const frag = wrap("Serwer")+" pozwala \n  "+wrap("wysyłać")+" faktury.";
+    const a = "🧰 Opis. " + frag + " Serwer drukuje etykiety.";
+    const b = "Serwer wysyła faktury. Serwer\n"+wrap("pozwala drukować")+" etykiety.";
+    const x = {line:1,column:9,endLine:2,frag};
+    const y = {line:1,column:24,endLine:2,frag:b.slice(23)};
+    assert.deepEqual(mdChanges(a,b),[{id:"ZAKRES-MOZLIWOSCI",before:x,after:y}]);
+    for (const sep of ["\n\n","  \n","\n- ","\n| ","\n> "])
+      assert.deepEqual(mdChanges(a.replace(" \n  ",sep),b),[]);
+  });
+  test("zamiana funkcji w wyróżnionym opisie dwóch trybów " + mark, () => {
+    const a = modes("Druk","Archiwum",sourceFn,targetFn).replaceAll("Serwer",wrap("Serwer"));
+    const b = modes("Archiwum","Druk",sourceFn,targetFn);
+    assert.deepEqual(mdChanges(a,b).map(c=>[c.before.line,c.after.line]),[[2,5],[5,2]]);
+    assert.deepEqual(mdChanges(a,modes("Archiwum","Druk",targetFn,sourceFn)),[]);
+  });
+}
+test("dosłowne oznaczenia, kod i cytat nie tworzą pary funkcji", () => {
+  for (const token of ["***Serwer***","_Serwer*","**Serwer**.pdf","_Serwer_2","\u0060Serwer\u0060","„Serwer”"])
+    assert.deepEqual(mdChanges(sourceFn.replaceAll("Serwer",token),targetFn),[]);
+  const a = sourceFn.replaceAll("Serwer","_Serwer_");
+  assert.deepEqual(mdChanges(a,targetFn,[false,true]),[]);
+});
+
+for (const mark of ["*", "**", "_", "__"]) {
+  test("wyróżnienie w dwóch wierszach opisu " + mark, () => {
+    const frag = "Serwer " + mark + "pozwala\nwysyłać" + mark + " faktury.";
+    const a = frag + " Serwer drukuje etykiety.";
+    const [change] = mdChanges(a,targetFn);
+    assert.deepEqual(change?.before,{line:1,column:1,endLine:2,frag});
+    assert.deepEqual(mdChanges(a,sourceFn),[]);
+  });
+  test("słownik zachowuje dosłowny znak " + mark, () => {
+    const glossary = compileGlossary([{term:mark+"Serwer"+mark}]);
+    const a = sourceFn.replaceAll("Serwer",mark+"Serwer"+mark);
+    assert.deepEqual(mdChanges(a,targetFn,[true,true],glossary),[]);
+  });
+}
+for (const phrase of ["_pozwala_", "**umożliwia**", "_daje możliwość_", "_daje_ **możliwość**",
+    "daje\n_możliwość_", "__daje\nmożliwość__", "**daje**\n_możliwość_"]) {
+  test("możliwość i skutek po zmianie znaków " + JSON.stringify(phrase), () => {
+    const action = phrase.includes("pozwala") ? "zapisać" : phrase.includes("umożliwia") ? "zapisanie" : "zapisania";
+    const a = "Edytor " + phrase + " " + action + (action === "zapisać" ? " dane." : " danych.");
+    const b = a.replace(/[*_]/gu,"");
+    assert.deepEqual(mdChanges(a,b),[]);
+    assert.deepEqual(mdChanges(a,"Edytor zapisuje dane.").map(x=>x.id),["MODALNOSC"]);
+  });
+}
+
+for (const gap of [" ", "\n", "\n  "]) {
+  test("dwa oddzielne wyróżnienia w treści alarmu " + JSON.stringify(gap), () => {
+    const frag = "_daje_" + gap + "**możliwość**";
+    const a = "🔑 Klucz " + frag + " wejścia.";
+    const before = {line:1,column:9,frag};
+    if (gap.includes("\n")) before.endLine = 2;
+    assert.deepEqual(mdChanges(a,"Klucz otwiera drzwi."),[{id:"MODALNOSC",before,after:null}]);
+  });
+}

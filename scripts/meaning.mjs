@@ -207,10 +207,10 @@ function execution(raw, location, list, original, next) {
 }
 
 // Połącz tylko opis funkcji. Pozostałe reguły nadal widzą oryginalne zdania.
-export function readOpening(raw, location, next, openings, list, trailing) {
+export function readOpening(raw, location, next, openings, list, trailing, originalNext) {
   if (openings && next && !location.endLine && raw.length < 140 &&
       /^\p{Lu}\p{Ll}+(?: +\p{Ll}+)*$/u.test(raw)) {
-    const joined = continuedStatement(raw,location,next,trailing,139);
+    const joined = continuedStatement(raw,location,next,trailing,139,originalNext);
     if (joined) ({raw,location} = joined);
   }
   if (openings) {
@@ -411,10 +411,10 @@ function matchesAction([modal, verb, object, ...tail], [action, noun, ...rest], 
 
 // Powtórzoną nazwę narzędzia rozdzielaj tylko przy pełnym zestawie
 // jednoznacznych działów. Zmiana kolejności nie zmienia tożsamości działu.
-function functionSections(text, places, rows) {
+function functionSections(source, places, rows) {
   const groups = new Map(), lines = [];
   let depth, group;
-  for (const [i,line] of text.split(/\r?\n/u).entries()) {
+  for (const [i,line] of source.entries()) {
     if (!line.trim()) continue;
     const md = places ? null : line.match(/^(#{1,6}) (.+)$/u);
     const level = places ? places[i]?.headingLevel : md?.[1].length;
@@ -516,7 +516,8 @@ export function compareMeaning(before, after, changes, startsBefore, startsAfter
       }
     }
   }
-  if (startsBefore && startsAfter) compareFunctions(startsBefore, startsAfter, left, right, changes, morph, sources, documents);
+  if (startsBefore && startsAfter) compareFunctions(startsBefore.byName, startsAfter.byName, left, right, changes, morph,
+    [startsBefore.lines, startsAfter.lines], documents);
   if (deadlineKeys?.size) pair(x => deadlineKeys.get(x) ?? x);
   pair((x) => JSON.stringify([x.id, x.context, x.value, x.document, x.recipient]), true);
   pair((x) => JSON.stringify([x.id, x.context]));
@@ -538,7 +539,7 @@ export function compareMeaning(before, after, changes, startsBefore, startsAfter
     const rest = set => [...set].filter(x=>x.id === "ZAKRES-MOZLIWOSCI");
     const a = rest(left), b = rest(right);
     if (a.length === 1 && b.length === 1 &&
-        [a[0], b[0]].every(x=>startsBefore.get(x.value)?.length === 1 && startsAfter.get(x.value)?.length === 1))
+        [a[0], b[0]].every(x=>startsBefore.byName.get(x.value)?.length === 1 && startsAfter.byName.get(x.value)?.length === 1))
       changes.push({id:a[0].id, before:a[0].location, after:b[0].location});
   }
   pair((x) => (x.value !== null && ["POCZATEK-TERMINU", "WYJATEK", "PODMIOT", "KIERUNEK", "ODWOLANIE", "TRESC-WARUNKU"].includes(x.id) ? x.id : x));

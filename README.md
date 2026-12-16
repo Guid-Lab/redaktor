@@ -288,7 +288,10 @@ obietnicą działania. Sygnał `MODALNOSC` wskazuje też zniknięcie lub dodanie
 Przy sygnale `ZAKRES-MOZLIWOSCI` sprawdź, której funkcji dotyczy opis.
 „Panel pozwala zapisywać pliki. Panel wysyła raporty” po zmianie na
 „Panel zapisuje pliki. Panel pozwala wysyłać raporty” opisuje inne działanie
-panelu. Audyt łączy czynności z ich przedmiotami także po zmianie kolejności
+panelu. W plikach Markdown audyt rozpoznaje też proste wyróżnienia, np.
+`**Panel** _pozwala_ zapisywać pliki`. W raporcie zachowuje oryginalny zapis
+zdania. Nie interpretuje w ten sposób gwiazdek i podkreślników w TXT ani DOCX.
+Audyt łączy czynności z ich przedmiotami także po zmianie kolejności
 zdań. Wskazuje w obu wersjach zdanie mówiące o możliwości.
 
 Ta kontrola dotyczy krótkich tekstów (do 2400 jednostek UTF-16), w których ta sama

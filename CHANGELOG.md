@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.46] - 2026-12-16
+
+### Fixed
+- Audyt wykrywa zamianę „pozwala zapisać” na „zapisuje” także wtedy, gdy w Markdown zmieniono wyróżnienia i przeniesiono „pozwala” do opisu innej funkcji. Samo dodanie kursywy do słowa „pozwala” nie wywołuje już alarmu.
+
 ## [1.17.45] - 2026-12-16
 
 ### Fixed

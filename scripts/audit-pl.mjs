@@ -2,7 +2,7 @@
 import { realpathSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { evidence, evidenceNotes, unchangedLines } from "./evidence.mjs";
-import { readGlossary, displayFragment, compareGlossary, joinPriceGroups, offerCards, compareOffers, comparePriceList } from "./glossary.mjs";
+import { padStyle, splitMarks, maskMarks, readGlossary, displayFragment, compareGlossary, joinPriceGroups, offerCards, compareOffers, comparePriceList } from "./glossary.mjs";
 import { durationPattern, adjectiveKey } from "./duration.mjs";
 import { compareRelations } from "./relations.mjs";
 import { compareCommentRanges, compareLinkRanges, compareNoteReferences, compareParts, notes, htmlReport } from "./review-doc.mjs";
@@ -70,6 +70,7 @@ const periodBoundary = new RegExp("^" + periodFollow + "(?: +|$)", "iu");
 const periodPhrase = new RegExp("^" + period + "$", "iu");
 const monthName = "we? +(?:styczniu|lutym|marcu|kwietniu|maju|czerwcu|lipcu|sierpniu|wrześniu|październiku|listopadzie|grudniu)";
 const quantifier = "każd(?:y|a|e|ego|emu|ej|ą|ym|ych|ymi)|wszyscy|wszystk(?:ie|ich|im|imi|o)|zawsze";
+const ability = "pozwala(?:ją)?|umożliwia(?:ją)?|(?:daje|dają) +możliwość";
 const rules = {
   DATA: date,
   TERMIN: monthName + "|niezwłocznie|bezzwłocznie|natychmiast|bez +zbędnej +zwłoki|w +dniu +dzisiejszym|temu|dziś|dzisiaj|jutro|pojutrze|wczoraj|przedwczoraj|poniedziałek|wtorek|środ[ęa]|czwartek|piątek|sobot[ęa]|niedziel[ęa]",
@@ -82,12 +83,13 @@ const rules = {
   LICZBA: String.raw`${number}(?: (?:${scale}))?`,
   GRANICA: "nie +mniej +niż|nie +więcej +niż|nie +później +niż|nie +wcześniej +niż|co +najmniej|przynajmniej|co +najwyżej|najpóźniej|najwcześniej|minimum|maksimum|maksymalnie|minimalnie|około|ok\\.|ponad|powyżej|poniżej|mniej +niż|więcej +niż|(?:mniejsz|większ)[aye] +niż(?= +[−+-]?[0-9])|(?:od|do)(?= +[−+-]?\\d)",
   WARUNEK: "tylko +wtedy,? +gdy|gdy|kiedy(?= +[^,.;!?]{2,100},)|nawet +jeśli|w +miarę +możliwości|pod +warunkiem(?:,? +że)?|o +ile|jeśli|jeżeli|chyba +że|z +wyjątkiem|w +razie|w +przypadku|wyłącznie|tylko|jedynie|oprócz|z +wyłączeniem",
-  MODALNOSC: requirementPattern + "|pozwala(?:ją)?|umożliwia(?:ją)?|(?:daje|dają) +możliwość|prawdopodobnie|przypuszczalnie|być +może|może|możesz|możecie|możemy|mogę|mogą|można|mógłby|mogłaby|mogliby|powinien|powinna|powinni|powinno|powinny|musi|musisz|musicie|musimy|muszę|muszą|należy|trzeba|wolno|(?:ma|mam|masz|mamy|macie|mają) +(?:obowiązek|prawo|obowiązku|prawa)|jest +zobowiązan[aye]|zobowiązuje +się|dopuszcza +się|wymaga +się|zakazuje +się",
+  MODALNOSC: requirementPattern + "|" + ability + "|prawdopodobnie|przypuszczalnie|być +może|może|możesz|możecie|możemy|mogę|mogą|można|mógłby|mogłaby|mogliby|powinien|powinna|powinni|powinno|powinny|musi|musisz|musicie|musimy|muszę|muszą|należy|trzeba|wolno|(?:ma|mam|masz|mamy|macie|mają) +(?:obowiązek|prawo|obowiązku|prawa)|jest +zobowiązan[aye]|zobowiązuje +się|dopuszcza +się|wymaga +się|zakazuje +się",
   NEGACJA: `nie +(?:${quantifier})|nie|nigdy|bez|brak|żaden|żadna|żadne|nikt|nic`,
   ZAKRES: "każdego dnia|codziennie|oba|obie|obaj|jeden z nich|jedna z nich|" + quantifier + "|większość|większości|mniejszość|mniejszości|co do zasady|niektórzy|niektóre|czasami|zwykle|zazwyczaj|część|dowolny|dowolna|dowolne",
 };
 const alternatives = Object.entries(rules).map(([id, pattern]) => '(?<' + id + '>' + pattern + ')');
 const pattern = new RegExp('(?<![\\p{L}\\p{N}_])(?:' + alternatives.join('|') + ')(?![\\p{L}\\p{N}_])', 'giu');
+const abilityMarker = new RegExp(String.raw`(?<![\p{L}\p{N}_])(?:${ability})(?![\p{L}\p{N}_])`, "giu");
 const phrases = new Set(["DATA", "TERMIN", "GRANICA", "WARUNEK", "MODALNOSC", "KWOTA", "MIARA", "PROCENT"]);
 
 function continuation(lines, i) {
@@ -337,14 +339,41 @@ function readRequirement(item, lines, i, next, meaning) {
   meaning.push({ id: "TRESC-WYMOGU", context: key, value: content, location: place });
 }
 
+// Uzupełnij tylko pominięte określenia możliwości. Odstępy w miejscu
+// znaczników nie mogą zmienić odczytu dat, kwot ani jednostek.
+function markedAbilities(line, next, rows, i, found) {
+  const seen = new Set(found.filter(x=>x.id === "MODALNOSC").map(x=>x.at));
+  const joined = next ? line + " " + next.replace(/\p{Zs}/gu, " ") : line;
+  for (const m of joined.matchAll(abilityMarker)) {
+    let at = m.index;
+    if (at >= line.length) break;
+    if (seen.has(at)) continue;
+    let stop = at + m[0].length;
+    if (m[0].includes(" ")) {
+      // Gdy każde słowo ma własne wyróżnienie, pokaż obie pary znaków.
+      const last = stop > line.length ? rows[i+1] : rows[i];
+      const offset = stop > line.length ? stop - line.length - 1 : stop;
+      const open = rows[i].slice(Math.max(0,at-2),at).match(/[*_]+$/u)?.[0];
+      const close = last.slice(offset,offset+2).match(/^[*_]+/u)?.[0];
+      if (open && rows[i].startsWith(open,at+m[0].indexOf(" "))) at -= open.length;
+      if (close && last.slice(0,offset-"możliwość".length).endsWith(close)) stop += close.length;
+    }
+    const end = Math.max(0,stop - line.length - 1);
+    const raw = rows[i].slice(at,stop);
+    found.push({id:"MODALNOSC", at, raw, key:keyOf("MODALNOSC",m[0]), end});
+  }
+}
+
 // Z każdej warstwy bierzemy tylko nowo zasłonięte fragmenty, z oryginalną pisownią.
 function extract(text, morph, places, glossary, markdown) {
   const rows = text.split(/\r?\n/);
   const items = [], extra = new Map(), events = [], skipped = [], meaning = [];
-  const openings = text.length <= 2400 ? new Map() : null;
   const code = maskCode(rows, () => {});
   const prose = proseLines(code);
   const plain = protectQuotes(prose, true);
+  const split = markdown ? splitMarks(plain,glossary) : null;
+  const words = markdown ? plain.map((line,i) => maskMarks(padStyle(line,glossary),split.get(i))) : plain;
+  const openings = text.length <= 2400 ? { byName:new Map(), lines:markdown ? rows.map((row,i) => plain[i] === row ? words[i] : row) : rows } : null;
   const references = trackReferences(), circumstances = [];
   let consumed = 0, conditionEnd = -1, pending, stageTail;
   for (const [i, line] of rows.entries()) {
@@ -365,6 +394,8 @@ function extract(text, morph, places, glossary, markdown) {
     protectedParts(prose[i], plain[i], "CYTAT");
     const normalized = plain[i].replace(/[\p{Zs}\t]/gu, " ");
     const next = continuation(plain, i);
+    const scan = words[i] === plain[i] ? normalized : words[i].replace(/[\p{Zs}\t]/gu, " ");
+    const tail = next ? words[i+1].slice(0,next.length) : "";
     const wrapped = wrappedPhrase(normalized, next, consumed, plain, i);
     if (wrapped) found.push({ ...wrapped, raw: line.slice(wrapped.at, wrapped.end ? line.length : normalized.trimEnd().length) });
     for (const m of normalized.matchAll(pattern)) {
@@ -377,6 +408,8 @@ function extract(text, morph, places, glossary, markdown) {
         ? "być może" : keyOf(id, m[0]);
       add(id, m.index, line.slice(m.index, m.index + m[0].length), key);
     }
+    if (scan !== normalized || tail !== next)
+      markedAbilities(scan, tail, rows, i, found);
     consumed = wrapped?.end ?? 0;
     const localHint = (id, at, raw, key) => add(id, at, line.slice(at, at + raw.length), key);
     focusHints(normalized, localHint);
@@ -456,7 +489,8 @@ function extract(text, morph, places, glossary, markdown) {
       references.read(raw,location,entry);
       const following = end === lineEnd ? next : "";
       const trailing = following ? source.slice(end) : "";
-      readOpening(raw, location, following, openings, meaning, trailing);
+      const opening = prefix || scan === normalized ? raw : scan.slice(end - raw.length, end).trim();
+      readOpening(opening, location, following && tail, openings?.byName, meaning, trailing, following);
       if (raw.length>420) return;
       const frame = circumstance(raw,location,fields,lookup);
       if(frame) circumstances.push(frame);
