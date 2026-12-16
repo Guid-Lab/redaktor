@@ -160,6 +160,17 @@ i **NIEWIDOCZNY** również w cytatach i adresach. Takie miejsca sprawdź osobno
 bez ingerencji w oryginał. Zagnieżdżenia Markdown, granice zdań i skróty
 rozpoznaje w przybliżeniu.
 
+W redakcji i audycie zwykłego tekstu lub interfejsu `PERYFRAZA-analityczna`
+wskazuje też wybrane połączenia, np. „dokonała analizy” i „po dokonaniu oceny”.
+To wskazówka stylistyczna. Zachowaj nazwę czynności, gdy stanowi nazwę
+procedury lub pola. W tekstach prawnych i naukowych ta wskazówka jest wyłączona.
+
+W porównaniu dwóch samodzielnych zdań `PODMIOT` sygnalizuje też dopisanie
+lub usunięcie wykonawcy „my”, np. „Dokonano oceny projektu” i „Oceniliśmy
+projekt”. Skrypt rozpoznaje wybrane nazwy czynności i dokumentów oraz jedno
+zwykłe złamanie wiersza. W dłuższym tekście ustal, kto działa, na podstawie
+całego opisu. Zobacz [przykłady skracania](references/anty-ai.md).
+
 Reguła `FRAZEOLOGIA` wskazuje wybrane formy połączeń „odnieść porażkę”,
 „odegrać wpływ” i „odgrywać pierwsze skrzypce”. Sprawdź znaczenie i rejestr
 w [przykładach z poradni i słownika](references/kalki.md). Cytaty i kod pozostają

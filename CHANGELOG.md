@@ -2,6 +2,12 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.6] - 2026-12-16
+
+### Fixed
+- Linter wskazuje wybrane połączenia odmienionych form „dokonać” z nazwami czynności. Uwzględnia zwykłe złamanie wiersza i pomija chronione nazwy.
+- Przy skracaniu pojedynczych komunikatów audyt sprawdza, czy zamiast formy bezosobowej pojawiło się „my” lub odwrotnie. Przykłady w poradniku zachowują informację o wykonawcy.
+
 ## [1.17.5] - 2026-12-16
 
 ### Fixed

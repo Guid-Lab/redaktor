@@ -490,3 +490,38 @@ for (const y of [
 ]) test("bez pewnej zmiany sposobu " + y, () => {
   assert.deepEqual(methods("Zwrócono pismo pocztą.",y),[]);
 });
+
+for (const [neutral,actor,plain] of [
+  ["Nastąpi wysłanie pisma.","Wyślemy pismo.","Pismo zostanie wysłane."],
+  ["Nastąpi wysłanie decyzji.","Wyślemy decyzję.","Decyzja zostanie wysłana."],
+  ["Dokonano oceny projektu.","Oceniliśmy projekt.","Oceniono projekt."],
+  ["Dokonano analizy raportu.","Przeanalizowałyśmy raport.","Przeanalizowano raport."],
+  ["Dokonano sprawdzenia umowy.","Sprawdziliśmy umowę.","Sprawdzono umowę."],
+  ["Dokonano weryfikacji wniosku.","Zweryfikowałyśmy wniosek.","Zweryfikowano wniosek."],
+  ["Dokonano zatwierdzenia planu.","Zatwierdziliśmy plan.","Zatwierdzono plan."],
+]) test("kto po uproszczeniu zdania "+neutral,()=>{
+  const subjects = (a,b) => audit(a,b).changes.filter(c=>c.id==="PODMIOT");
+  for (const [a,b] of [[neutral,actor],[actor,neutral]]) {
+    const marks = subjects(a,b);
+    assert.deepEqual(marks.map(c=>[c.before.frag,c.after.frag]),[[a,b]]);
+    assert.equal(subjects("„"+a+"”","„"+b+"”").length,0);
+    assert.equal(subjects("To nasze zadanie. "+a,b).length,0);
+  }
+  assert.deepEqual(subjects(neutral,plain),[]);
+});
+for (const [a,b] of [
+  ["Dokonano oceny projektu.","Oceniliśmy plan."],
+  ["Dokonano oceny wniosku.","Zatwierdziliśmy wniosek."],
+  ["Nastąpi wysłanie decyzji.","Wyślemy pismo."],
+  ["Nastąpi wysłanie decyzji?","Wyślemy decyzję?"],
+  ["Dokonano oceny planu i projektu.","Oceniliśmy projekt."],
+  ["`Dokonano oceny planu.`","Oceniliśmy plan."],
+]) test("brak pewnej pary wykonawców "+a,()=>assert.ok(!ids(audit(a,b)).includes("PODMIOT")));
+test("wykonawca po zwykłym złamaniu wiersza",()=>{
+  const a = "Dokonano\r\noceny projektu.", b = "Oceniliśmy\nprojekt.";
+  const marks = audit(a,b).changes.filter(c=>c.id==="PODMIOT");
+  assert.deepEqual(marks.map(c=>[c.before.line,c.before.endLine,c.after.endLine]),[[1,2,2]]);
+  for (const sep of ["\n\n","  \n","\n# ","\n- "])
+    assert.ok(!ids(audit(a.replace("\r\n",sep),b)).includes("PODMIOT"));
+  assert.ok(!ids(audit("    Dokonano oceny projektu.",b)).includes("PODMIOT"));
+});

@@ -80,7 +80,8 @@ const closingTime = /^ +(?:roboczego|pracy)(?= *(?:[.,!?:;)]|$))/iu;
 function styleContext(lines, i, line) {
   let left = "", right = "";
   const boundary = row => /(?: {2}|\\)$/u.test(lines[row]);
-  if (proseRow(lines, i)) {
+  const prose = proseRow(lines, i);
+  if (prose) {
     for (let j=i-1; j>=0 && left.length<100; j--) {
       if (boundary(j) || !proseRow(lines,j)) break;
       left = lines[j].slice(-100).replace(/\p{Zs}/gu, " ") + " " + left;
@@ -90,7 +91,23 @@ function styleContext(lines, i, line) {
       right += " " + lines[j].slice(0,100).replace(/\p{Zs}/gu, " ");
     }
   }
-  return { text: left + line + right, offset: left.length };
+  return { text: left + line + right, offset: left.length, prose };
+}
+
+const doneForm = "dokona(?:ł(?:[ae][mś]|[ao]|y(?:śmy|ście)?)?|li(?:śmy|ście)?|no|nia|niu)";
+const actionName = /^( +)(analizy|oceny|weryfikacji|aktualizacji|sprawdzenia|porównania|zatwierdzenia|potwierdzenia)(?=[ .,;:!?)]|$)/u;
+
+function analyticPhrase(context, hit, width, i, protectedAt) {
+  if (!context.prose) return false;
+  const before = context.text.slice(Math.max(0, hit.index-80),hit.index);
+  if (/^dokonania$/iu.test(hit[0]) && !/(?:^| )wymaga(?:ją|ło)? +(?:uprzedniego +)?$/iu.test(before)) return false;
+  if (/^dokonaniu$/iu.test(hit[0]) && !/(?:^| )po +$/iu.test(before)) return false;
+  const end = hit.index + hit[0].length;
+  const noun = context.text.slice(end).match(actionName);
+  if (!noun) return false;
+  const offset = end + noun[1].length - context.offset;
+  const next = offset > width;
+  return !protectedAt(next ? i+1 : i, next ? offset-width-1 : offset, noun[2].length);
 }
 
 // W opisie celu rzeczownik „cel” może stać przed łącznikiem lub po nim.
@@ -163,7 +180,7 @@ const PAT = [
   [word(`rewolucjoniz${L}+|zmiana reguł gry|tajn${L}+ broń|${superpower}|wynieść na wyższy poziom|wystrzelić w górę|głębokie zanurzenie|metryki próżności|na światowym poziomie|najnowocześniejsz${L}+`), "HYPE/marketing-slop", "STYL"],
   [word(`A (co by było, )?gdyby|czy zastanawiał${L}+ się kiedyś`), "PYTANIE-retoryczne", "STYL"],
   [re("[→⇒➔]|(^|\\s)->(\\s|$)"), "STRZALKA-w-tekscie", "STYL"],
-  [word(`dokonać|przeprowadz(?!k|ce|ek)${L}+|podjąć decyzj${L}*|udzielić|ulec ${L}+|składać (podpis|wniosek)`), "PERYFRAZA-analityczna", "STYL"],
+  [word(`dokonać|${doneForm}|przeprowadz(?!k|ce|ek)${L}+|podjąć decyzj${L}*|udzielić|ulec ${L}+|składać (podpis|wniosek)`), "PERYFRAZA-analityczna", "STYL"],
   [re(`^\\s*Oto${B1}|${B0}(?:mam nadzieję, że to pomoże|świetne pytanie|masz (całkowitą )?rację)${B1}`, "giu"), "ARTEFAKT-asystenta", "STYL"],
   [re(`${B0}to nie ${L}+,? to\\s|${B0}nie tylko${B1}.*${B0}ale${B1}`, "giu"), "KONTRAST-binarny", "STYL"],
   [word(`pod kątem|co przekłada się na|dlaczego warto|upewnij się, że|świadczy o`), "MANIERA-bielika", "STYL"],
@@ -232,6 +249,7 @@ export function lint(text, genre = "doc", mode = "redakcja", { index = false, mo
           context ??= styleContext(plainLines, i, normalized);
           const hit = { 0: m[0], index: context.offset + m.index };
           if (id === "KALKA/wata" && literalPhrase(context.text, hit)) continue;
+          if (/^dokona(?!ć)/iu.test(m[0]) && !analyticPhrase(context, hit, plain.length, i, protectedAt)) continue;
           if (/^przeprowadz/iu.test(m[0]) && literalMove(context.text, hit)) continue;
           if (/^pod kątem$/iu.test(m[0]) && angle.test(context.text.slice(hit.index + m[0].length))) continue;
         }

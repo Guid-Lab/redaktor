@@ -232,6 +232,29 @@ function movedDay(a, b) {
   return match && last === match[2] + " " + match[1];
 }
 
+// Porównuj wyłącznie samodzielny komunikat. Inne zdanie może już podawać wykonawcę.
+const editorialActions = new Map([
+  ["oceny","oceni"], ["analizy","przeanalizowa"], ["weryfikacji","zweryfikowa"],
+  ["sprawdzenia","sprawdzi"], ["zatwierdzenia","zatwierdzi"], ["aktualizacji","zaktualizowa"],
+]);
+
+function compareImpersonal(sources, changes) {
+  if (!sources || sources.some(text => text.length > 150)) return;
+  const fragments = sources.map(s => s.replace(/\r\n/gu,"\n").trimEnd());
+  if (fragments.some(s => !/^\p{Lu}\p{Ll}+(?:[ \u00a0]+\p{Ll}+|\n\p{Ll}+){1,2}\.$/u.test(s) || /\n.*\n/u.test(s))) return;
+  const texts = fragments.map(s => clean(s.replace(/[\u00a0\n]/gu," ")));
+  const index = texts.findIndex(s=>s.startsWith("dokonano ") || s.startsWith("nastąpi wysłanie "));
+  if (index < 0) return;
+  const [verb,noun,object] = texts[index].slice(0,-1).split(" ");
+  const target = objects.get(object) ?? approvalForms.get(object);
+  if (!target) return;
+  const stem = editorialActions.get(noun);
+  const variants = verb === "nastąpi" ? ["wyślemy"] : stem ? [stem+"liśmy",stem+"łyśmy"] : [];
+  if (!variants.some(form=>texts[1-index] === form+" "+target+".")) return;
+  const [before,after] = fragments.map(frag=>({line:1,column:1,frag,...(frag.includes("\n") && {endLine:2})}));
+  changes.push({id:"PODMIOT",before,after});
+}
+
 // Inne zdanie może potwierdzać wynik. Sprawdzaj wyłącznie samodzielny opis.
 function comparePaperwork(before, after, sources, changes) {
   if (!sources || sources.some(text => text.length > 240)) return;
@@ -250,6 +273,7 @@ function comparePaperwork(before, after, sources, changes) {
 
 export function compareMeaning(before, after, changes, startsBefore, startsAfter, sources, deadlineKeys) {
   comparePaperwork(before, after, sources, changes);
+  compareImpersonal(sources, changes);
   const left = new Set(before),
     right = new Set(after);
   function pair(key, exact = false) {

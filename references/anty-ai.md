@@ -51,10 +51,19 @@ w stanowcze twierdzenie. Sprawdź, co faktycznie wynika z materiału.
 stanowi → jest/to; posiadać → mieć; pełni funkcję / odgrywa rolę → jest; jawi się
 jako; charakteryzuje się; może poszczycić się.
 
-## 5. Peryfrazy analityczne → czasownik; wata do wycięcia
-dokonać analizy → przeanalizować; przeprowadzić aktualizację → zaktualizować;
-podjąć decyzję → zdecydować; udzielić informacji → poinformować; ulec uszkodzeniu →
-uszkodzić się; zostać poinformowanym → dowiedzieć się; nastąpi wysłanie → wyślemy.
+## 5. Kiedy nazwę czynności można zastąpić czasownikiem
+
+Przeczytaj całe zdanie i sprawdź, kto działa. Zachowaj warunki i czas czynności.
+
+- „Komisja dokonała analizy ofert” → „Komisja przeanalizowała oferty”.
+- „Dokonano oceny projektu” → „Oceniono projekt”. Forma „oceniliśmy” dodaje wykonawcę.
+- „Nastąpi wysłanie pisma” → „Pismo zostanie wysłane”. Napisz „Wyślemy pismo” tylko wtedy, gdy wiadomo, że wysyła je nadawca komunikatu.
+- „Chcę zostać poinformowany o zmianie” wyraża oczekiwanie powiadomienia. „Chcę dowiedzieć się o zmianie” nie mówi, jak informacja ma dotrzeć.
+
+Jeśli „Ocena projektu” jest nazwą etapu lub pola, zachowaj tę nazwę.
+Rozważ też skróty „przeprowadzić aktualizację” → „zaktualizować”,
+„podjąć decyzję” → „zdecydować” i „udzielić informacji” → „poinformować”.
+
 Wata: „w celu" → „żeby"; „z uwagi na fakt, że" → „bo/ponieważ"; „w zakresie / w ramach
 / jeśli chodzi o" → często do wycięcia; „który jest" → do wycięcia.
 Pleonazmy: okres czasu, cofać się do tyłu, w pełni kompletny, w miesiącu maju,

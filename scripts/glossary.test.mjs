@@ -384,3 +384,11 @@ test("dwie unikalne ceny obok powtórzonej, bez podwójnego raportu",()=>{
   const z = list([50,50,65,46]);
   assert.ok(audit(x,z,{glossary}).changes.some(c=>c.id==="KWOTA" && c.after.frag.includes("46 zł")));
 });
+
+test("chroniona nazwa czynności po czasowniku dokonać",()=>{
+  for (const sep of [" ","\n"]) {
+    const text = "Rada dokonała"+sep+"oceny projektu.";
+    for (const term of ["oceny projektu","dokonała oceny","dokonała"])
+      assert.ok(!lint(text,"doc","redakcja",{glossary:compileGlossary([{term}])}).hits.some(h=>h.id==="PERYFRAZA-analityczna"));
+  }
+});

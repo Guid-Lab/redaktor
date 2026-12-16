@@ -331,3 +331,31 @@ test("kontekst z obu stron i kolumna po emoji w kolejnym zdaniu",()=>{
   const x = "🎵 Zbiór\nwierszy\njest\ndedykowany\nmojej\nsiostrze. 🎁 Pakiet dedykowany klientom.";
   assert.deepEqual(ids(lint(x),"KALKA/wata").map(c=>[c.line,c.column,c.frag]),[[6,20,"dedykowany"]]);
 });
+
+for (const [head,tail,fragment] of [
+  ["Komisja dokonała","zatwierdzenia wniosku.","dokonała"],
+  ["Wydanie zaświadczenia wymaga uprzedniego dokonania","potwierdzenia tożsamości.","dokonania"],
+  ["Po dokonaniu","weryfikacji danych wróć do formularza.","dokonaniu"],
+  ["Dokonaliśmy","oceny projektu.","Dokonaliśmy"],
+  ["Urzędnicy dokonali","sprawdzenia formularza.","dokonali"],
+]) test("nazwa czynności po "+head,()=>{
+  for (const sep of [" ","\u00a0","\n","\r\n"]) {
+    const s = head+sep+tail, id = "PERYFRAZA-analityczna";
+    const [hit] = ids(lint(s),id);
+    assert.deepEqual([hit?.frag,hit?.cls],[fragment,"STYL"]);
+    assert.deepEqual(frags(lint(s,"doc","audyt"),id),[fragment]);
+    for (const genre of ["legal","science"]) assert.deepEqual(frags(lint(s,genre),id),[]);
+    assert.deepEqual(frags(lint(s,"doc","korekta"),id),[]);
+  }
+});
+for (const s of [
+  "Ich dokonania naukowe opisano w raporcie.", "Dokonała trudnego wyboru.",
+  "Komisja dokonała zwrotu pieniędzy.", "Data dokonania oceny projektu.",
+  "Sposób dokonania weryfikacji.", "Komisja dokonała  \nanalizy ofert.",
+  "Komisja dokonała\n\nanalizy ofert.", "Komisja dokonała\n- analizy ofert.",
+  "Komisja dokonała\n# Analizy ofert", "„Komisja dokonała analizy ofert.”",
+  "`dokonała analizy`", "# Po dokonaniu oceny", "Dokonano analizy_danych.",
+  "Podokonali analizy.", "Dokonał analizy-porównania.",
+]) test("poza zakresem uproszczenia "+s,()=>{
+  assert.deepEqual(frags(lint(s),"PERYFRAZA-analityczna"),[]);
+});

@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.5"
+  version: "1.17.6"
   language: pl
 ---
 
@@ -93,6 +93,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    Nie zmieniaj cytatów, obcych nazw, symboli ani kodu. Sam alert nie jest dowodem błędu.
    Przy uwadze o stylu przeczytaj całą frazę. Zachowaj określenie, jeśli wskazuje
    konkretną cechę, zakres usługi lub kryterium oceny.
+   Przy skracaniu nazw czynności zachowaj osobę i czas. „Dokonano oceny”
+   możesz skrócić do „oceniono”. „Oceniliśmy” wymaga potwierdzenia, kto oceniał.
    Przy `NIEDOMKNIETY-KOD` ustal granice kodu przed oceną dalszych wierszy.
    Reguły `RJP-*` obejmują tylko wybrane przykłady. Sprawdź pisownię także wtedy,
    gdy linter milczy.
