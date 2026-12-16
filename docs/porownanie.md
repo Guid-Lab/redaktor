@@ -229,9 +229,22 @@ zł” i „niecałe 30 zł” → „ponad 30 zł” dają sygnał `GRANICA`, a
 Słowa o tym samym znaczeniu możesz zamieniać bez alarmu, np. „prawie” i „niemal”,
 „ponad” i „przeszło”, „około” i „mniej więcej”.
 
-Audyt nie widzi granicy zapisanej po liczbie ani w czasowniku, np. „500 zł lub
-więcej” i „koszt przekracza 500 zł”. Takie zdania sprawdź ręcznie. Lista słów
-jest w `references/audyt.md`, punkt „Przybliżenia i słowa »zaledwie«, »dopiero«”.
+Lista słów jest w `references/audyt.md`, punkt „Przybliżenia i słowa »zaledwie«,
+»dopiero«”.
+
+### Granice po liczbie i w czasowniku
+
+Audyt widzi granicę także wtedy, gdy stoi po liczbie („500 zł lub więcej”, „500
+zł z okładem”, „65 lat i starsze”), w czasowniku („przekracza 500 zł”, „sięga
+500 zł”, „ukończyły 18 lat”), w porównaniu („wyższa niż 500 zł”, „większa lub
+równa 5 kg”) albo w znaku („≤ 5 mg”, „> 5 mg”). Zmiana na samo „500 zł” daje
+sygnał `GRANICA`.
+
+Zapisy o tym samym znaczeniu możesz zamieniać bez alarmu: „nie przekracza 500
+zł” i „najwyżej 500 zł”, „500 zł lub więcej” i „co najmniej 500 zł”, „10 lub
+więcej sztuk” i „co najmniej 10 sztuk”, „≤ 5 mg” i „nie więcej niż 5 mg”.
+W zdaniu z „jeśli” taka zamiana daje sygnał `TRESC-WARUNKU`, bo audyt porównuje
+brzmienie warunku. Porównaj wtedy oba zdania samodzielnie.
 
 ### Miary czasu w odmianie i związek czasu
 

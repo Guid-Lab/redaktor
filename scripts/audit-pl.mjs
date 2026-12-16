@@ -5,6 +5,7 @@ import { evidence, evidenceNotes, unchangedLines } from "./evidence.mjs";
 import { unmarkStyle, padStyle, splitMarks, looseMarks, maskMarks, readGlossary, displayFragment, compareGlossary, joinPriceGroups, offerCards, compareOffers, comparePriceList } from "./glossary.mjs";
 import { durationPattern, adjectiveKey } from "./duration.mjs";
 import { approximations } from "./approx.mjs";
+import { limits } from "./limits.mjs";
 import { compareRelations } from "./relations.mjs";
 import { readOpposites, compareOpposites, repeatedOpposites } from "./opposites.mjs";
 import { readNumerals, compareNumerals, numberWords, wordAmounts, dropCaptured, ordinalStems, governed } from "./numerals.mjs";
@@ -879,10 +880,17 @@ function extract(text, morph, places, glossary, markdown) {
       const hung = head && bareLimits("do " + whole.slice(indent), head.input.slice(0, head.index), 3 + normalized.trimEnd().length - indent).find(x => x.at === 0);
       if (hung) bare.push({ id: "MIARA", key: hung.key, at: indent, size: hung.size });
     }
-    const near = approximations(whole, normalized.trimEnd().length);
+    const near = approximations(whole, normalized.trimEnd().length), bounds = limits(whole, normalized.trimEnd().length);
+    const turned = new Set(bounds.map(x => x.skip));
+    near.push(...bounds);
+    // „10 lub więcej sztuk” to granica i miara „10 sztuk”.
+    for (const x of bounds) {
+      const m = x.amount && x.amount.matchAll(pattern).next().value;
+      if (m?.index === 0 && m.groups.MIARA) near.push({ id: "MIARA", key: readingKey("MIARA", m, x.amount, ""), at: x.at, size: m[0].length + x.shift });
+    }
     const spoken = [...near.filter(x => !x.behind), ...(wordHint.test(normalized) ? wordAmounts(normalized, measuredWords, wordAmount, prior) : []), ...strictMeasures(normalized), ...turns(normalized), ...agos(normalized), ...bare].filter(x => x.at >= consumed && !(wrapped && x.at + x.size > wrapped.at)
       && !values.some(v => v.at < x.at + x.size && v.stop > x.at) && !direct.some(m => m.index < x.at && m.index + m[0].length > x.at));
-    for (const x of near) if (x.behind && x.at >= consumed && x.at + x.size <= (wrapped?.at ?? line.length)) add(x.id, x.at, line.slice(x.at, x.at + x.size), x.key);
+    for (const x of near) if (x.behind && x.at >= consumed && (x.at + x.size <= (wrapped?.at ?? line.length) || (x.id === "GRANICA" && x.at <= (wrapped?.at ?? line.length)))) add(x.id, x.at, line.slice(x.at, x.at + x.size), x.key);
     for (const x of spoken) add(x.id, x.at, line.slice(x.at, x.at + x.size), x.key, x.value);
     // „Do” na końcu wiersza przed liczbą słownie w następnym: granica jak w jednym wierszu.
     // To samo po „do jednego” na końcu wiersza przed jednostką i po „do” przed samą jednostką czasu.
@@ -904,6 +912,7 @@ function extract(text, morph, places, glossary, markdown) {
       while (valueIndex < values.length && values[valueIndex].stop <= m.index) valueIndex++;
       if (valueIndex < values.length && m.index + m[0].length > values[valueIndex].at) continue;
       if (spoken.some(x => m.index >= x.at && m.index < x.at + x.size)) continue;
+      if (turned.has(m.index) && m.groups.NEGACJA) continue;
       const id = fieldOf(m), key = readingKey(id,m,normalized,next);
       if (key === undefined) continue;
       add(id, m.index, line.slice(m.index, m.index + m[0].length), key);

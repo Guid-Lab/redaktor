@@ -26,6 +26,7 @@ redaktor/
 │   ├── duration.mjs         długość zdarzeń i jednostki czasu
 │   ├── numerals.mjs         liczby zapisane słownie
 │   ├── approx.mjs           słowa przybliżenia przy liczbach
+│   ├── limits.mjs           granice po liczbie, w czasowniku i w znaku
 │   ├── order.mjs            szyk słów w jednym członie zdania
 │   ├── opposites.mjs        słowa o przeciwnym znaczeniu
 │   ├── evidence.mjs         obszary zmian w długim tekście

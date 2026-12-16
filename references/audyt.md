@@ -744,12 +744,37 @@ miesiącu i słowach „dziś”, „jutro” oraz „wczoraj”.
 Te same wyrazy w innym znaczeniu skrypt pomija: „blisko 2 szkół”, „koło
 ratunkowe”, „szkolenie przeszło 30 osób”, „z rzędu 5 meczów”, „prawie gotowe”.
 
-Ograniczenia. Skrypt nie widzi granicy po liczbie ani w czasowniku: „500 zł lub
-więcej”, „500 zł z okładem”, „koszt przekracza 500 zł” i „koszt sięga 500 zł”
-wobec „500 zł” przechodzą bez alarmu. Odwrotnie, „nie przekracza 500 zł”
-i „najwyżej 500 zł” dostają alarm, choć znaczą to samo. Nie odróżnia też
-„niespełna” od „blisko”, choć „blisko 500 zł” bywa używane także o kwocie trochę
-większej. Takie pary porównaj samodzielnie.
+Ograniczenie. Skrypt nie odróżnia „niespełna” od „blisko”, choć „blisko 500 zł”
+bywa używane także o kwocie trochę większej. Takie pary porównaj samodzielnie.
+
+### Granice po liczbie, w czasowniku i w znaku
+
+Granica nie musi stać przed liczbą. Skrypt sprowadza te zapisy do jednego
+znaczenia i zgłasza `GRANICA`, gdy znaczenie się zmieni:
+
+| Znaczenie | Zapisy |
+|---|---|
+| co najmniej | 500 zł lub więcej, 14 dni i dłużej, 65 lat i starsze, 10 lub więcej sztuk, 500+ rodzin, ukończyły 18 lat, nie niższa niż 500 zł, większa lub równa 5 kg, ≥ 5 mg |
+| co najwyżej | 500 zł lub mniej, nie przekracza 500 zł, nie może przekroczyć 500 zł, nie wyższa niż 500 zł, mniejsza lub równa 5 kg, ≤ 5 mg |
+| więcej | przekracza 500 zł, przewyższa 500 zł, wyższa niż 500 zł, dłużej niż 2 godziny, 500 zł z okładem, > 5 mg |
+| mniej | niższa niż 500 zł, krócej niż 2 godziny, nie ukończyły 18 lat, < 5 mg |
+| do | sięga 500 zł, sięga do 500 zł |
+
+Zapisy z jednego wiersza można zamieniać bez alarmu, np. „nie przekracza 500 zł”
+i „najwyżej 500 zł”. „500 zł lub więcej” i „ponad 500 zł” to różne granice:
+druga nie obejmuje równych 500 zł. „Nie może przekraczać” zachowuje też sygnał
+`MODALNOSC`, więc wobec „nie przekracza” daje alarm. „Nie musi przekraczać”
+niczego nie ogranicza i skrypt nie czyta go jako „najwyżej”.
+
+Skrypt pomija te same słowa w innym znaczeniu: „przekroczył prędkość o 20 km/h”,
+„przekroczyli granicę 5 maja”, „zamów 5 sztuk i więcej nie dzwoń”, nazwę programu
+„500+” i strzałkę „->”.
+
+Ograniczenia. W zdaniu z warunkiem zamiana zapisu granicy daje alarm
+`TRESC-WARUNKU`, choć znaczenie zostaje: „Jeśli kupisz 10 sztuk lub więcej” wobec
+„Jeśli kupisz co najmniej 10 sztuk”. Tak samo `MODALNOSC` przy „nie może być
+niższa niż 5°C” wobec „musi wynosić co najmniej 5°C”. Takie pary porównaj
+samodzielnie.
 
 ### Szyk w jednym członie zdania
 

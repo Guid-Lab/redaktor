@@ -53,5 +53,7 @@
 ["granica przed samą jednostką","Gwarancja trwa do roku.","Gwarancja trwa do jednego roku.","Gwarancja trwa rok.","GRANICA"],
 ["sam szyk w członie zdania","Przez 30 dni nie pobieramy opłat.","Nie pobieramy opłat przez 30 dni.","Pobieramy opłaty nie przez 30 dni.","KOLEJNOSC"],
 ["przybliżenie przy kwocie","Naprawa kosztuje prawie 500 zł.","Naprawa kosztuje niemal 500 zł.","Naprawa kosztuje 500 zł.","GRANICA"],
-["„dopiero” przy okresie","Decyzję dostaniesz dopiero po 5 dniach.","Dopiero po 5 dniach dostaniesz decyzję.","Decyzję dostaniesz po 5 dniach.","WARUNEK"]
+["„dopiero” przy okresie","Decyzję dostaniesz dopiero po 5 dniach.","Dopiero po 5 dniach dostaniesz decyzję.","Decyzję dostaniesz po 5 dniach.","WARUNEK"],
+["granica po liczbie","Pomoc dostaje rodzina, która ma 3 dzieci lub więcej.","Pomoc dostaje rodzina, która ma co najmniej 3 dzieci.","Pomoc dostaje rodzina, która ma 3 dzieci.","GRANICA"],
+["granica w czasowniku","Waga bagażu nie przekracza 20 kg.","Waga bagażu to najwyżej 20 kg.","Waga bagażu przekracza 20 kg.","GRANICA"]
 ]

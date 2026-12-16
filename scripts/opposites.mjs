@@ -152,11 +152,14 @@ function routes(text) {
   return out;
 }
 
+// „50 osób lub więcej” i „nie mniej niż 50 osób” to granice liczby. Porównuje je sygnał GRANICA.
+const bound = /(?<![\p{L}\d])nie +(?:mniej|więcej) +niż +(?=\d)|(\d(?:[ ,.]?\d)*(?: *[%€$]| +[\p{L}²³]+\.?){0,2}) +(?:lub|albo|bądź|i) +(?:więcej|mniej)(?![\p{L}\d])/giu;
+
 export function readOpposites(raw, location, list) {
   // Długie zdanie urzędowe też ma jeden sens. Granica chroni tylko przed tekstem bez kropek.
   if (raw.length > 1500) return;
   const joined = raw.replace(/(?<![\p{L}\d])(?:(z) +(góry|dołu|powodu)|(na) +(skutek)|(w) +(ciągu|terminie)|(przed) +(upływem)|(po) +(upływie))(?![\p{L}\d])/giu,
-    (...m) => m.slice(1, 11).join(""));
+    (...m) => m.slice(1, 11).join("")).replace(bound, "$1");
   const lower = joined.toLowerCase();
   // Znak wyróżnienia przy słowie może być dosłowny, więc „_nie_” nie liczy się jako przeczenie.
   const tokens = lower.match(/[\p{L}\d_*`~\\]+|[,;:()–—]/gu) ?? [];

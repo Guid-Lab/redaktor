@@ -2,6 +2,19 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.70] - 2026-12-16
+
+### Added
+- Audyt widzi granicę po liczbie, w czasowniku, w porównaniu i w znaku. Jej dopisanie, usunięcie albo zmiana daje alarm `GRANICA`: `Koszt to 500 zł lub więcej` wobec `Koszt to 500 zł`, `Opóźnienie przekracza 14 dni` wobec `Opóźnienie wynosi 14 dni`, `Dawka ≤ 5 mg` wobec `Dawka < 5 mg`, `Osoby, które ukończyły 18 lat` wobec `Osoby, które nie ukończyły 18 lat`.
+- Moduł `scripts/limits.mjs` i testy `scripts/limits.test.mjs`.
+
+### Fixed
+- Różne zapisy tej samej granicy nie dają już alarmu: `nie przekracza 500 zł` i `najwyżej 500 zł`, `500 zł lub więcej` i `co najmniej 500 zł`, `10 lub więcej sztuk` i `co najmniej 10 sztuk`, `wyższa niż 500 zł` i `ponad 500 zł`, `500 zł i więcej` i `500 zł lub więcej`.
+- `50 osób lub więcej` i `nie mniej niż 50 osób` nie dają już alarmu `PRZECIWIENSTWO`.
+
+### Known limitations
+- W zdaniu z warunkiem zamiana zapisu granicy nadal daje alarm `TRESC-WARUNKU`. Opis jest w `references/audyt.md`.
+
 ## [1.17.69] - 2026-12-16
 
 ### Added

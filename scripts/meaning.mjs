@@ -144,8 +144,11 @@ export function wrappedCondition(raw, next) {
   if (sides.length === 2 && sides.every(part => part.trim())) return { text, tail };
 }
 
+const openEnd = /(\d(?:[ ,.]?\d)*(?: *[%€$]| +[\p{L}²³]+\.?){0,2}) +(?:i|oraz|albo|bądź) +(więcej|mniej|dłużej|krócej|starsz\p{L}+|młodsz\p{L}+)(?= *(?:$|[.,;:)])| +(?:osób|rodzin|firm|sztuk|lat|dni|godzin)(?!\p{L}))/giu;
+
 export function readLogic(raw, location, list) {
-  const lower = clean(raw.replace(/[.!?;]+$/u, ""));
+  // „500 zł i więcej” to to samo co „500 zł lub więcej”.
+  const lower = clean(raw.replace(/[.!?;]+$/u, "")).replace(openEnd, "$1 lub $2");
   const add = (id, context, value) => list.push({ id, context: clean(context), value, location });
   const condition = lower.match(cond);
   if (condition) {
