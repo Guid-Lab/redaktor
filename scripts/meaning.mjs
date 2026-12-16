@@ -250,7 +250,9 @@ export function anchorStem(word) {
 // a „przed upływem 5 dni”, „w ciągu 5 dni”, „w terminie 5 dni” i „w 5 dni” znaczą „przed”.
 // Kontekstem jest długość okresu, więc „po 14 dniach” i „w ciągu dwóch tygodni” tworzą parę.
 // Słowo przybliżenia („po około 5 dniach”) stoi między zwrotem a miarą i związku nie zmienia.
-const periodLead = /(?<![\p{L}\p{N}_])(po(?: +(?:upływie|okresie))?|z +upływem|za|przed +upływem|w +(?:ciągu|przeciągu|terminie|okresie|czasie)|na +przestrzeni|w)( +(?:około|ok\.|ponad|niespełna|prawie|blisko|zaledwie|co +najmniej|minimum|więcej +niż))? +[*_]{0,3}$/iu;
+// „Przez 5 dni” znaczy „w trakcie okresu”. Zmianę zgłaszamy tylko wobec „po”, bo „przez 30 dni” i „w ciągu
+// 30 dni” bywają tym samym terminem („ofertę można złożyć przez 30 dni”).
+const periodLead = /(?<![\p{L}\p{N}_])(po(?: +(?:upływie|okresie))?|z +upływem|za|przez(?: +okres)?|przed +upływem|w +(?:ciągu|przeciągu|terminie|okresie|czasie)|na +przestrzeni|w)( +(?:około|ok\.|ponad|niespełna|prawie|blisko|zaledwie|co +najmniej|minimum|więcej +niż))? +[*_]{0,3}$/iu;
 // „Najpóźniej po 5 dniach” znaczy prawie to samo co „w ciągu 5 dni”, więc takiej frazy nie czytamy.
 const lateLimit = /(?<![\p{L}\p{N}_])(?:najpóźniej|najdalej|maksymalnie|najwyżej|nie +później +niż|nie +dłużej +niż) +$/iu;
 // Klucz miary czasu bywa złożony: „14dniroboczych”, „kilka×dni”, „pełnych:3:lat”, „30dni~kolejn”.
@@ -279,7 +281,7 @@ export function readPeriodRelations(text, start, end, marks, list, location, fro
       const old = first ? list.findIndex((x, n) => n >= from && x.id === "RELACJA-CZASU" && x.value === words[0] && x.context === anchorStem(first)) : -1;
       if (old >= 0) list.splice(old, 1);
     }
-    list.push({ id: "RELACJA-CZASU", context: "okres " + key, value: /^(?:po|z|za)$/u.test(words[0]) ? "po" : "przed", location });
+    list.push({ id: "RELACJA-CZASU", context: "okres " + key, value: /^(?:po|z|za)$/u.test(words[0]) ? "po" : words[0] === "przez" ? "przez" : "przed", location });
   }
 }
 
@@ -566,7 +568,7 @@ export function compareMeaning(before, after, changes, startsBefore, startsAfter
               !(standalone(x, sources[0]) && standalone(y, sources[1]))) continue;
         }
         if (id === "WYJATEK" && (movedDay(x.location.frag, y.location.frag) || movedDay(y.location.frag, x.location.frag))) continue;
-        if (id === "RELACJA-CZASU" && !["po/przed", "przed/po", "od/do", "do/od"].includes(x.value + "/" + y.value))
+        if (id === "RELACJA-CZASU" && !["po/przed", "przed/po", "po/przez", "przez/po", "od/do", "do/od"].includes(x.value + "/" + y.value))
           continue;
         if (
           id === "TRESC-WARUNKU" &&

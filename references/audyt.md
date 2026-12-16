@@ -595,6 +595,16 @@ Zwrot na końcu wiersza skrypt łączy z okresem z następnego wiersza.
 Sam przyimek „po” wymaga miejscownika, a „w” i „za” biernika, dlatego
 „po 5 dni urlopu” i „w 3 dniu szkolenia” nie są związkiem czasu.
 
+Zwroty „przez 5 dni” i „przez okres 5 dni” mówią, że coś trwa cały
+okres. Zamiana na zwrot z grupy „po” dostaje alarm `RELACJA-CZASU`, np.
+„Lek stosuj przez 30 dni.” → „Lek stosuj po 30 dniach.” i „Dane
+przetwarzamy przez okres 3 lat.” → „Dane przetwarzamy po upływie 3 lat.”.
+Zamiany „przez 30 dni” na „w ciągu 30 dni” albo „w terminie 30 dni”
+skrypt nie zgłasza, bo bywa neutralna („Ofertę można złożyć przez 30
+dni.”), a bywa zmianą („Lek stosuj przez 30 dni.” → „Lek stosuj w ciągu
+30 dni.”). Tę parę sprawdź samodzielnie. Samo „przez” przy czasie trwania
+można pominąć: „Gotuj przez 20 minut.” i „Gotuj 20 minut.” znaczą to samo.
+
 „Przed 5 dniami”, „przed dwoma tygodniami”, „przed rokiem”, „przed laty”
 i „przed chwilą” skrypt czyta jak „5 dni temu”, „dwa tygodnie temu”, „rok
 temu”, „lata temu” i „chwilę temu”. Zamiana takiego zwrotu na „po 5

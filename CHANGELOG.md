@@ -2,6 +2,16 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.66] - 2026-12-16
+
+### Added
+- Audyt czyta `przez 5 dni` i `przez okres 5 dni` jako związek czasu „przez cały okres”. Zamiana na `po 5 dniach`, `po upływie 5 dni`, `po okresie 5 dni`, `z upływem 5 dni` albo `za 5 dni` daje alarm `RELACJA-CZASU`: `Lek stosuj przez 30 dni` wobec `Lek stosuj po 30 dniach`, `Gotuj przez 20 minut` wobec `Gotuj po 20 minutach`, `Dane przetwarzamy przez okres 3 lat` wobec `Dane przetwarzamy po upływie 3 lat`, `Gwarancja działa przez 24 miesiące` wobec `Gwarancja działa po 2 latach`. Działa też przy dniach roboczych, przy `kilku`, przy słowie przybliżenia, w wyróżnieniu i w wierszu listy.
+- Zamiany `przez 30 dni` na `w ciągu 30 dni` albo `w terminie 30 dni` audyt nie zgłasza, bo bywa neutralna (`Ofertę można złożyć przez 30 dni`). `references/audyt.md` i `docs/porownanie.md` każą sprawdzić ją samodzielnie.
+- Katalog `docs/` z ośmioma stronami i spisem `docs/README.md`: linter, słownik, porównanie dwóch wersji, czynności, zasady i terminy, DOCX i Morfeusz, kontrola redakcji, rozwój. Spis zawiera tabelę wszystkich sygnałów z odsyłaczem do strony, która dany sygnał opisuje. Paczka skilla zawiera ten katalog.
+
+### Changed
+- `README.md` jest krótkie: opis skilla, instalacja, użycie, krótko o skryptach i spis dokumentacji. Szczegóły skryptów i opisy sygnałów z wersji 1.17.45–1.17.65 są na stronach `docs/`, głównie w `docs/porownanie.md`.
+
 ## [1.17.65] - 2026-12-16
 
 ### Added

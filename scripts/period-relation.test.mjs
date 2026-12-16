@@ -155,3 +155,57 @@ for (const [a, b] of [
 test("okres przed „temu” zmieniony przy przestawieniu zostaje zmianą", () => {
   for (const [x, y] of both("Kilka dni temu wysłaliśmy fakturę na 500 zł.", "Fakturę na 500 zł wysłaliśmy kilka tygodni temu.")) assert.ok(ids(x, y).length > 0);
 });
+
+// „Przez 5 dni” trwa cały okres, „po 5 dniach” zaczyna się po nim. Miara zostaje, sens się odwraca.
+for (const [a, b] of [
+  ["Lek stosuj przez 30 dni.", "Lek stosuj po 30 dniach."],
+  ["Opatrunek noś przez dwa tygodnie.", "Opatrunek noś po dwóch tygodniach."],
+  ["Gotuj przez 20 minut.", "Gotuj po 20 minutach."],
+  ["Ciasto piecz przez 40 min.", "Ciasto piecz po 40 min."],
+  ["Dane przetwarzamy przez okres 3 lat.", "Dane przetwarzamy po okresie 3 lat."],
+  ["Kartę przechowuj przez okres 10 lat.", "Kartę przechowuj po upływie 10 lat."],
+  ["Z upływem 3 lat roszczenie wygasa.", "Przez 3 lata roszczenie wygasa."],
+  ["Roszczenie można zgłaszać przez 2 lata.", "Roszczenie można zgłaszać za 2 lata."],
+  ["Zakaz obowiązuje przez 14 dni od doręczenia.", "Zakaz obowiązuje po 14 dniach od doręczenia."],
+  ["Przez 14 dni roboczych biuro będzie zamknięte.", "Po 14 dniach roboczych biuro będzie zamknięte."],
+  ["Dostęp działa przez kilka dni.", "Dostęp działa po kilku dniach."],
+  ["Przez kolejne 30 dni konto jest aktywne.", "Po kolejnych 30 dniach konto jest aktywne."],
+  ["Mieszaj przez około 5 minut.", "Mieszaj po około 5 minutach."],
+  ["Urządzenie ładuj przez co najmniej 3 godziny.", "Urządzenie ładuj po co najmniej 3 godzinach."],
+  ["Gwarancja działa przez 24 miesiące.", "Gwarancja działa po 2 latach."],
+  ["**Przez 5 dni** nie wysyłaj ponaglenia.", "**Po 5 dniach** nie wysyłaj ponaglenia."],
+  ["Przez **5 dni** nie wysyłaj ponaglenia.", "Po **5 dniach** nie wysyłaj ponaglenia."],
+  ["- Lek stosuj przez 7 dni.\n- Kontrola po 30 dniach.", "- Lek stosuj po 7 dniach.\n- Kontrola po 30 dniach."],
+  ["Rabat obowiązuje przez 14 dni. Po 30 dniach konto wygasa.", "Rabat obowiązuje po 14 dniach. Po 30 dniach konto wygasa."],
+]) test("„przez” okres wobec „po” okresie: " + a + " → " + b, () => {
+  for (const [x, y] of both(a, b)) for (const markdown of modes) {
+    assert.deepEqual(ids(x, y, markdown), ["RELACJA-CZASU"]);
+    assert.deepEqual(ids(x, x, markdown), []);
+  }
+});
+
+// „Przez 30 dni” bywa tym samym terminem co „w ciągu 30 dni”, a samo „przez” przy czasie trwania można pominąć.
+for (const [a, b] of [
+  ["Ofertę można złożyć przez 30 dni.", "Ofertę można złożyć w terminie 30 dni."],
+  ["Lek stosuj przez 30 dni.", "Lek stosuj w ciągu 30 dni."],
+  ["Lek stosuj przez 30 dni.", "Przez 30 dni stosuj lek."],
+  ["Gwarancja obowiązuje przez 24 miesiące.", "Gwarancja obowiązuje przez 2 lata."],
+  ["Sklep jest zamknięty przez 2 tygodnie.", "Sklep jest zamknięty przez 14 dni."],
+  ["Dokumenty przechowujemy przez 5 lat.", "Dokumenty przechowujemy 5 lat."],
+  ["Dokumenty przechowujemy przez okres 5 lat.", "Dokumenty przechowujemy przez 5 lat."],
+  ["Kurs trwa przez 6 miesięcy.", "Kurs trwa pół roku."],
+  ["Mieszaj przez około 5 minut.", "Mieszaj około 5 minut."],
+  ["Lek stosuj przez 30 dni, a po 30 dniach zgłoś się do lekarza.", "Lek stosuj przez 30 dni, a do lekarza zgłoś się po 30 dniach."],
+  ["Przez 3 lata płacił, a po 3 latach przestał.", "Płacił przez 3 lata, a przestał po 3 latach."],
+  ["Po 3 latach pracy przez 2 miesiące odpoczywał.", "Po 3 latach pracy odpoczywał przez 2 miesiące."],
+  ["Przesyłkę wysłano przez kuriera 5 dni temu.", "5 dni temu przesyłkę wysłano przez kuriera."],
+  ["Przesyłkę dostarczymy przez kuriera w ciągu 5 dni.", "W ciągu 5 dni przesyłkę dostarczymy przez kuriera."],
+  ["Pomnóż stawkę przez 30 dni.", "Stawkę pomnóż przez 30 dni."],
+  ["Przejdź przez 3 etapy rekrutacji.", "Przejdź 3 etapy rekrutacji."],
+]) test("„przez” okres bez zmiany związku: " + a + " → " + b, () => {
+  for (const [x, y] of both(a, b)) for (const markdown of modes) assert.deepEqual(ids(x, y, markdown), []);
+});
+
+test("zmiana okresu przy „przez” zostaje zmianą miary", () => {
+  for (const [x, y] of both("Lek stosuj przez 30 dni.", "Lek stosuj przez 30 tygodni.")) assert.deepEqual(ids(x, y), ["MIARA"]);
+});

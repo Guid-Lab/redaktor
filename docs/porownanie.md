@@ -233,6 +233,12 @@ upływie 14 dni” → „w ciągu dwóch tygodni” i „w 3 dni” → „po 3
 sygnał `RELACJA-CZASU`. „Przed 5 dniami” i „5 dni temu” znaczą to samo, a „przed
 5 dniami” → „po 5 dniach” daje sygnał `TERMIN`.
 
+„Przez 30 dni” znaczy, że coś trwa cały okres, dlatego „lek stosuj przez 30 dni”
+→ „lek stosuj po 30 dniach” i „dane przetwarzamy przez okres 3 lat” → „dane
+przetwarzamy po upływie 3 lat” też dają sygnał `RELACJA-CZASU`. „Przez 30 dni”
+i „w ciągu 30 dni” bywają tym samym terminem („ofertę można złożyć przez 30
+dni”), więc tej zamiany audyt nie zgłasza. Sprawdź ją samodzielnie.
+
 ### Daty, kwoty i miary słownie
 
 Datę i godzinę słownie audyt czyta jak zapis cyfrowy: „piątego maja” i „5 maja”

@@ -40,6 +40,7 @@
 ["jednostka czasu w narzędniku","Umowę podpisano przed dwoma tygodniami.","Umowę podpisano przed 2 tygodniami.","Umowę podpisano przed dwoma miesiącami.","MIARA"],
 ["związek czasu przy mierze","Odpowiemy po 5 dniach.","Po pięciu dniach odpowiemy.","Odpowiemy w ciągu 5 dni.","RELACJA-CZASU"],
 ["związek czasu po przeliczeniu okresu","Towar wysyłamy w ciągu 14 dni od zamówienia.","Towar wysyłamy przed upływem dwóch tygodni od zamówienia.","Towar wysyłamy po upływie dwóch tygodni od zamówienia.","RELACJA-CZASU"],
+["„przez” okres wobec „po” okresie","Lek stosuj przez 30 dni.","Przez 30 dni stosuj lek.","Lek stosuj po 30 dniach.","RELACJA-CZASU"],
 ["„przed” z narzędnikiem jak „temu”","Umowę podpisano przed 5 dniami.","Umowę podpisano 5 dni temu.","Umowę podpisano po 5 dniach.","TERMIN"],
 ["numer okresu: rodzaj dnia","Wypłata następuje w trzecim dniu roboczym.","Wypłata następuje w 3. dniu roboczym.","Wypłata następuje w 3 dniu kalendarzowym.","LICZBA"],
 ["rok kalendarzowy w innym zapisie","Spółka powstała w 2019 roku.","Spółka powstała w roku 2019.","Spółka powstała w 2020 roku.","LICZBA"],
