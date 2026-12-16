@@ -842,3 +842,27 @@ test("DOCX, zmiana drugiej części oznaczenia po podziale wiersza", {skip}, ctx
   assert.equal(r.changes[0].before.frag,"Doręczono decyzję nr\nDK/IX/2025.");
   assert.equal(r.changes[0].after.endLine,2);
 });
+
+test("DOCX, zmiana potwierdzającego przy podobnych numerach decyzji", {skip}, ctx => {
+  const section = (code,who) => p(t("Dyrektor podpisał decyzję nr "+code+"."))+
+    p(t(who+" potwierdził podpis na decyzji nr "+code+"."));
+  const one = section("RM.IX.08","Prezes");
+  const x = one + section("RM.XI.08","Sekretarz");
+  const y = section("RM.XI.08","Inspektor") + one;
+  const r = check(ctx,"",[x,y],[],2);
+  assert.deepEqual(r.changes.map(c=>c.id),["POTWIERDZENIE-PODPISU"]);
+  assert.equal(r.changes[0].before.frag,"Sekretarz potwierdził podpis na decyzji nr RM.XI.08.");
+  assert.equal(r.changes[0].after.frag,"Inspektor potwierdził podpis na decyzji nr RM.XI.08.");
+});
+
+test("DOCX, podpis przy przeniesionym numerze i granicy akapitu", {skip}, ctx => {
+  const item = t("RM/IV/25.");
+  const confirm = p(t("Prezes potwierdził podpis na piśmie nr RM/IV/25."));
+  const x = p(t("Inspektor podpisał pismo nr RM/IV/25.")) + confirm;
+  const start = t("Dyrektor podpisał pismo nr");
+  const r = check(ctx,"",[x,p(start+"<w:br/>"+item)+confirm],[],2);
+  assert.deepEqual(r.changes.map(c=>c.id),["PODPIS"]);
+  assert.equal(r.changes[0].after.frag,"Dyrektor podpisał pismo nr\nRM/IV/25.");
+  const z = check(ctx,"",[x,p(start)+p(item)+confirm],[],2);
+  assert.ok(!z.changes.some(c=>c.id === "PODPIS"));
+});

@@ -371,7 +371,15 @@ const onDocument = new Map([
 
 // Zmiana liter przy tym samym numerze nie daje sygnału LICZBA.
 // Porównaj tylko pełne zdania z jednym oznaczeniem i identyczną resztą.
-const documentNumber = /^(\p{Lu}[\p{L} ]*?) (\p{L}+) nr ((?:\p{Lu}{1,8}[\p{Pd}−/.]){0,3})(\d{1,12}(?:\/\d{1,6})?)\.$/u;
+const documentNumber = /^((?:\p{Lu}{1,8}[\p{Pd}−/.]){0,3})(\d{1,12}(?:\/\d{1,6})?)$/u;
+
+function splitNumber(code) {
+  const match = code.match(documentNumber);
+  if (!match) return;
+  const series = match[1].replace(/[‐‑]/gu,"-");
+  const format = series.replace(/\p{Lu}+/gu,"");
+  return {series,format,number:match[2],valid:!/[^./-]/u.test(format)};
+}
 
 function seriesContinuation(lines, rows, i, head) {
   const next = lines[i+1];
@@ -397,15 +405,16 @@ function documentSeries({lines, rows}) {
       const tail = end === line.length && seriesContinuation(lines,rows,i,frag);
       if (tail) frag = line.slice(at) + "\n" + tail;
       if (frag.length > 160) continue;
-      const match = frag.replace(/[\p{Zs}\n]+/gu," ").match(documentNumber);
+      const match = frag.replace(/[\p{Zs}\n]+/gu," ").match(/^(\p{Lu}[\p{L} ]*?) (\p{L}+) nr (\S+)\.$/u);
       if (!match) continue;
-      const [,lead,noun,prefix,number] = match;
+      const [,lead,noun,code] = match;
+      const parsed = splitNumber(code);
+      if (!parsed) continue;
+      const {series,format,number,valid} = parsed;
       if (!signedObjects.has(noun) && !onDocument.has(noun)) continue;
       const key = lead+" "+noun+" "+number;
       const location = {line:i+1,column,frag,...(tail && {endLine:i+2})};
-      const series = prefix.replace(/[‐‑]/gu,"-");
-      const format = series.replace(/\p{Lu}+/gu,"");
-      const ambiguous = groups.has(key) || /[^./-]/u.test(format);
+      const ambiguous = groups.has(key) || !valid;
       groups.set(key, ambiguous ? null : {series,format,location});
     }
   }
@@ -429,30 +438,39 @@ export function compareDocumentSeries(first,second,changes) {
 function signatureRecords({ rows, lines }) {
   if (rows.length > 200 || !lines.some(line => /potwierdziła?\p{Zs}+podpis/u.test(line))) return;
   const records = new Map();
-  for (const [i, line] of lines.entries()) {
+  let consumed = 0;
+  for (const [i, row] of lines.entries()) {
+    const offset = consumed;
+    consumed = 0;
+    const line = row.slice(offset);
     if (!rows[i].trim()) continue;
-    if (line !== rows[i] || line.length > 2400 || /[\t\uFFFC]|^ {3}/u.test(line)) return;
+    if (row !== rows[i] || row.length > 2400 || /[\t\uFFFC]|^ {3}/u.test(row)) return;
     let column = 1;
     for (const {start, end} of sentencesOf(line)) {
       if (start !== column - 1) return;
       const part = line.slice(start,end);
-      const frag = part.trim();
-      const entry = frag.replace(/\p{Zs}+/gu," ").match(
-        /^(\p{L}+) (podpisała?|potwierdziła? podpis na) (\p{L}+) nr ((?:\p{Lu}{1,8}[-‐‑])?\d{1,12}(?:\/\d{1,6})?)\.$/u,
+      const head = part.trim();
+      const tail = end === line.length && seriesContinuation(lines,rows,i,head);
+      const frag = tail ? part.trimStart() + "\n" + tail : head;
+      if (tail) consumed = tail.length;
+      const entry = frag.replace(/[\p{Zs}\n]+/gu," ").match(
+        /^(\p{L}+) (podpisała?|potwierdziła? podpis na) (\p{L}+) nr (\S+)\.$/u,
       );
       if (!entry) return;
-      const [, subject, action, noun, number] = entry;
+      const [, subject, action, noun, code] = entry;
+      const parsed = splitNumber(code);
+      if (!parsed?.valid) return;
       const actor = people.get(subject.toLowerCase())?.find(x => x.case === 0 && x.who.role)?.who;
       if (!actor || actor.gender !== (action.split(" ")[0].endsWith("a") ? "f" : "m")) return;
       const signed = action.startsWith("podpisał");
       const object = signed ? noun : onDocument.get(noun);
       if (!signedObjects.has(object)) return;
-      const key = object + " " + number.replace(/[‐‑]/gu,"-");
+      const key = object + " " + parsed.series + parsed.number;
       if (!records.has(key)) records.set(key, {});
       const record = records.get(key);
       const id = signed ? "PODPIS" : "POTWIERDZENIE-PODPISU";
       if (record[id]) return;
-      record[id] = { actor: actor.name, location: { line: i+1, column: column + part.indexOf(frag), frag } };
+      record[id] = { actor: actor.name, location: { line: i+1, column: offset + column + part.indexOf(head), frag, ...(tail && {endLine:i+2}) } };
       column += part.length;
     }
     if (line.slice(column - 1).trim()) return;

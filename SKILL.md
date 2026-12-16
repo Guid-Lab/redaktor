@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.23"
+  version: "1.17.24"
   language: pl
 ---
 
@@ -228,7 +228,9 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    Zachowaj też litery i zera wiodące. Numery Ł-008/26 i L-008/26 mogą
    wskazywać różne dokumenty. Przy oznaczeniach złożonych porównaj każdą
    część, także po złamaniu wiersza. W DK/IX/2025 i DK/XI/2025 różni się
-   środkowy człon.
+   środkowy człon. Po przestawieniu wpisów odszukaj po pełnym oznaczeniu
+   zarówno podpis, jak i jego potwierdzenie. Gdy numer zaczyna nowy wiersz,
+   sprawdź w oryginale, czy to dalszy ciąg zdania, czy początek listy.
    Ustal, czego dotyczy decyzja. Przyjęcie wniosku o zatwierdzenie planu naprawy
    nie potwierdza zatwierdzenia planu ani wykonania naprawy.
    Po zmianie kolejności zdań sprawdź osobno, kiedy zatwierdzono plan lub zlecono

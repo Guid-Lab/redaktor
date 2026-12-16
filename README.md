@@ -523,8 +523,10 @@ wymagają ręcznego porównania.
 W krótkim zestawieniu „Dyrektor podpisał aneks nr 7/2026. Sekretarz potwierdził
 podpis na aneksie nr 7/2026” audyt rozróżnia `PODPIS` i `POTWIERDZENIE-PODPISU`.
 Porównuje funkcje także po przestawieniu zdań. Oba teksty muszą składać się
-z takich pełnych par z rozpoznanymi nazwami ról i dokumentów. Każde zdanie
-musi mieścić się w jednym wierszu. Rodzaj i pełny numer (np. R-7/2026) muszą
+z takich pełnych par z rozpoznanymi nazwami ról i dokumentów. W każdym zdaniu
+dopuszcza jedno zwykłe złamanie wiersza przed „nr” lub po nim. Gdy dalsza
+część wygląda jak punkt listy (np. „075. Komisja…”), sprawdź podział ręcznie.
+Rodzaj i pełny numer (np. R-7/2026 lub RM.IX.08) muszą
 wyznaczać tę samą, jedyną parę w obu wersjach. Przy powtórzeniach, nagłówkach
 lub brakach pozostaje ogólny audyt. Sprawdź wtedy rejestr i wykonawców ręcznie.
 

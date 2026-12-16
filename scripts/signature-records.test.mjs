@@ -11,6 +11,10 @@ const records = [
 const original = records.join("\n");
 for (const [a, b] of [
   ["4", "5"],
+  ["DK/IV/25", "DK/VI/25"],
+  ["ŁD.II.004", "LD.II.004"],
+  ["WN/07", "WN/7"],
+  ["R.Z-4/25", "R.Z-4/26"],
   ["T-4", "W-4"],
   ["4/25", "4/26"],
   ["R-4/2025", "R-4/2026"],
@@ -89,4 +93,38 @@ test("odstępy w zapisie ról, ta sama liczba w dwóch typach dokumentów", () =
   const changes = audit(x, y).changes;
   assert.deepEqual(changes.map(c => c.id), ["POTWIERDZENIE-PODPISU"]);
   assert.equal(changes[0].after.column, y.indexOf("Referentka") + 1);
+});
+
+test("pełne oznaczenie przy podpisie i potwierdzeniu", () => {
+  const x = pair.replaceAll("R-4/2025", "DK.IX/005");
+  const y = x.replace("Inspektor", "Sekretarz");
+  for (const other of ["DK.IX/5", "DK.IX-005", "DK.XI/005", "dk.IX/005", "DK.IX/005/26"]) {
+    for (const z of [y.replace("DK.IX/005",other), y.replaceAll("DK.IX/005",other)])
+      assert.ok(!audit(x,z).changes.some(c=>c.id === "PODPIS"));
+  }
+  assert.deepEqual(audit(x,x.replaceAll("DK.IX","DK.XI")).changes.map(c=>c.id),
+    ["OZNACZENIE-DOKUMENTU","OZNACZENIE-DOKUMENTU"]);
+});
+
+test("przeniesione oznaczenia w parze, oba cytaty i dalsza kolumna", () => {
+  const x = pair.replaceAll("R-4/2025", "DK.IX/005");
+  const y = x.replace("Inspektor", "Sekretarz").replace("Kierowniczka","Dyrektorka");
+  for (const gap of ["\nnr ", " nr\n", "\u00a0nr \n  ", " \nnr\u00a0"]) {
+    const z = y.replaceAll(" nr ",gap);
+    const changes = audit(x,z).changes;
+    assert.deepEqual(changes.map(c=>c.id), ["PODPIS", "POTWIERDZENIE-PODPISU"]);
+    const column = z.split("\n")[1].indexOf("Dyrektorka")+1;
+    const [sign,confirm] = z.split(". Dyrektorka");
+    assert.deepEqual(changes[0].after, {line:1, column:1, endLine:2, frag:sign+"."});
+    assert.deepEqual(changes[1].after, {line:2, column, endLine:3, frag:"Dyrektorka"+confirm});
+    assert.deepEqual(audit(z,x).changes.map(c=>c.before),changes.map(c=>c.after));
+  }
+  for (const gap of ["\n\nnr ", "  \nnr ", " nr\n> ", " nr\n    ", " nr\n# ", " nr\n- "])
+    assert.ok(!audit(x,y.replace(" nr ",gap)).changes.some(c=>c.id==="PODPIS"));
+});
+
+test("liczba na początku punktu listy nie uzupełnia pary", () => {
+  const x = pair.replaceAll("R-4/2025", "075");
+  const y = x.replace(" nr ", " nr\n").replace("Inspektor","Prezes");
+  assert.ok(!audit(x,y).changes.some(c=>c.id === "PODPIS"));
 });

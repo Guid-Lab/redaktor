@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.24] - 2026-12-16
+
+### Fixed
+- Przy złożonych numerach dokumentów audyt odróżnia zmianę podpisującego od zmiany osoby potwierdzającej podpis. Uwzględnia zwykłe złamanie wiersza przy „nr” i zachowuje położenie kolejnego zdania.
+
 ## [1.17.23] - 2026-12-16
 
 ### Fixed
