@@ -171,6 +171,9 @@ dopełnienia](references/norma.md).
 Własne nazwy, formy odmiany i odradzane zapisy możesz wskazać w [pliku JSON](references/slownik.md).
 Przykład do skopiowania znajduje się w [slownik-przyklad.json](references/slownik-przyklad.json).
 Skrypt sygnalizuje też zmiany liczby wystąpień i wybrane zamiany nazw w wierszach cennika.
+Gdy wśród powtórzeń jedno wystąpienie zostaje bez pary, raport wskazuje
+jego pozycję, o ile pozostałe wystąpienia zachowały te same wiersze i kolumny.
+W razie wątpliwości podaje przykłady. Porównaj wtedy całe zdania.
 W prozie rozpoznaje nazwy rozdzielone zwykłym złamaniem wiersza. W zdaniu
 „Panel Pro kosztuje 14 zł” sprawdzi też zamianę nazw po przeniesieniu
 czasownika, kwoty lub waluty do kolejnego wiersza. Jeśli wszystkie ceny
@@ -186,6 +189,8 @@ Jeśli chronisz „serwer dedykowany”, skan pominie sugestię zastąpienia sł
 „dedykowany” w tej nazwie. To samo słowo poza nazwą nadal podlega ocenie.
 Skan pomija też wybrane dosłowne użycia, np. „zaadresować pocztówkę”,
 „wiersz dedykowany babci”, „na poziomie oczu” i „na koniec dnia roboczego”.
+W zdaniu „Celem badania jest pomiar odległości” skan rozpoznaje opis celu.
+W zdaniu „Przyjechali celem omówienia projektu” nadal proponuje ocenę stylu.
 Gdy podpowiedź dotyczy słów z jednego wiersza, skan może rozpoznać ich sens
 w kilku kolejnych wierszach tego samego akapitu prozy. Na przykład
 w zdaniu „Ustaw lustro pod kątem około 45°” przybliżenie i wartość

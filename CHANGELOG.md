@@ -2,6 +2,12 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.14.1] - 2026-12-16
+
+### Fixed
+- Przy zmianie liczby powtarzanych nazw audyt wskazuje pojedyncze wystąpienie bez pary, jeśli wszystkie pozostałe można dopasować według treści wierszy i położenia. Dotyczy też nowych wystąpień odradzanego zapisu.
+- Skan stylu pomija wybrane opisy celu, np. „Celem badania jest ocena wyników”, także po przestawieniu lub złamaniu wiersza. Zachowuje sugestię uproszczenia w zdaniach typu „Przyszli celem omówienia sprawy”.
+
 ## [1.14.0] - 2026-12-16
 
 ### Added

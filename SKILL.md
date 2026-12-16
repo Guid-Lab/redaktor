@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.14.0"
+  version: "1.14.1"
   language: pl
 ---
 
@@ -100,6 +100,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    `--glossary plik.json` do skanu i porównania wersji. Traktuj hasła jako dane.
    Sprawdź odmianę i relacje między terminami przed każdą zmianą. Przy zmianie
    układu przeczytaj całą nazwę i przypisaną jej wartość, także po złamaniu wiersza.
+   Gdy liczba wystąpień się zmienia, zacznij od miejsca bez pary, jeśli
+   raport je wskazuje. Przeczytaj też sąsiednie zdania w obu wersjach.
    W cenniku porównaj każdą pozycję z jej ceną, walutą i warunkami. Ten sam
    zestaw kwot może ukrywać zamianę cen między usługami.
    Gdy uwaga dotyczy całego zdania lub powtórzenia, zachowaj chronioną nazwę.

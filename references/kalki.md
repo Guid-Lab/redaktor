@@ -31,7 +31,10 @@ zakres, wykonawcę, stopień pewności lub termin branżowy. W korekcie pozostaw
 - „dedykowany" → „przeznaczony" / „skierowany do" / „osobny".
 - „pójść głębiej w temat" / „deep dive" → „zgłębić" / „wgryźć się".
 - „w temacie X" → „w sprawie X".
-- „celem (zrobienia)" → „żeby/aby".
+- „Przyszli celem omówienia planu” można uprościć do „Przyszli, żeby omówić plan”.
+  Gdy autor nazywa cel, zachowaj tę informację. W zdaniach „Celem spotkania jest
+  omówienie planu” i „Omówienie planu jest celem spotkania” zamiana „celem”
+  na „żeby” naruszyłaby składnię.
 - „posiadać" (nadużywane) → „mieć".
 - „w przypadku, gdy" → „gdy" / „jeśli".
 - „pomimo faktu, że" / „z uwagi na fakt, że" → „mimo że / choć", „bo / ponieważ".

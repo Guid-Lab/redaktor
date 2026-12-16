@@ -753,6 +753,14 @@ const prompts = {
 
 export function reportAudit({ evidence: blocks, revisions, parts, glossary, stages = [], changes, checked, unresolved, paraphrases = [], coverage, sources, tables, sentencePositions, uncertain = [], morphology: info }) {
   const describe = x => x ? x.line + ":" + x.column + " „" + visible(displayFragment(x)) + "”" : "brak";
+  function changeText(c) {
+    if (c.unmatched === "before") return "Bez pary w oryginale " + describe(c.before);
+    if (c.unmatched === "after") return "Bez pary w wyniku " + describe(c.after);
+    if (Object.hasOwn(c,"related"))
+      return "W wyniku " + (c.related ? describe(c.related)+" ↔ " : "") + describe(c.after);
+    return (c.previousBefore ? describe(c.previousBefore)+" " : "") + describe(c.before) + " → " +
+      (c.previousAfter ? describe(c.previousAfter)+" " : "") + describe(c.after);
+  }
   const skipped = [...(coverage?.skippedBefore ?? []).map(x => "Przed " + describe(x)),
     ...(coverage?.skippedAfter ?? []).map(x => "Po " + describe(x))];
   const pending = (tables?.review.length??0) + uncertain.length + skipped.length + (unresolved?.before ?? 0) + (unresolved?.after ?? 0);
@@ -774,10 +782,7 @@ export function reportAudit({ evidence: blocks, revisions, parts, glossary, stag
     ...uncertain.map(x => "Niejednoznaczne odniesienie. " +
        (x.before.choices.length>1 ? "Możliwe odniesienia w oryginale ("+x.before.choices.map(visible).join(", ")+"). " : "") + "Przed " + describe(x.before.previous) + " " + describe(x.before.location)
        + " → po " + describe(x.after.previous) + " " + describe(x.after.location)),
-    ...changes.map(c => "[" + c.id + "] " + (c.term ? "„"+visible(c.term)+"” ("+c.counts.join(" → ")+") " : "") + (c.row ? visible(c.row)+" / "+visible(c.column)+" " : "") + (Object.hasOwn(c,"related")
-      ? "W wyniku " + (c.related ? describe(c.related)+" ↔ " : "") + describe(c.after)
-      : (c.previousBefore ? describe(c.previousBefore)+" " : "") + describe(c.before) + " → " +
-        (c.previousAfter ? describe(c.previousAfter)+" " : "") + describe(c.after))),
+    ...changes.map(c => "[" + c.id + "] " + (c.term ? "„"+visible(c.term)+"” ("+c.counts.join(" → ")+") " : "") + (c.row ? visible(c.row)+" / "+visible(c.column)+" " : "") + changeText(c)),
     ...stages.map(({before,after,reversed}) => "Kierunek według nazw i form gramatycznych ("+before.location.line+" → "+after.location.line+"). "+
       [before,after].map(s=>s.type+" ("+visible(s.from)+" → "+visible(s.to)+")").join(", ")+". "+
       (reversed ? "Sprawdź też zamianę ról." : "Te same role nie potwierdzają tego samego etapu.")),

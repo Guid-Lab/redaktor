@@ -93,10 +93,28 @@ function styleContext(lines, i, line) {
   return { text: left + line + right, offset: left.length };
 }
 
+// W opisie celu rzeczownik „cel” może stać przed łącznikiem lub po nim.
+const goalNoun = /^ +(badania|szkolenia|ćwiczenia|spotkania|zebrania|posiedzenia|przedstawienia|postępowania|zadania|działania|doświadczenia|wydarzenia|wdrożenia|wystąpienia|zajęcia|pytania)(?![\p{L}\p{M}\p{N}_])/iu;
+function statedGoal(before, after) {
+  const subject = after.match(goalNoun);
+  if (!subject) return false;
+  const tail = after.slice(subject[0].length);
+  if (/(?:^| )(?:jest|było|będzie|był|była) +$/iu.test(before) && /^ *(?:[.!?,;:]|$)/u.test(tail)) return true;
+  const match = tail.match(/^ +(jest|było|był|była|będzie) +(\p{L}+)(?![\p{L}\p{M}\p{N}_])/iu);
+  if (!match) return false;
+  const [,verb,noun] = match;
+  const present = /^(?:jest|będzie)$/iu.test(verb);
+  if (/^(?:pomiar|wybór|rozwój)$/iu.test(noun)) return present || /^był$/iu.test(verb);
+  if (/^(?:ocena|weryfikacja|analiza|poprawa|ochrona|nauka|wymiana|prezentacja)$/iu.test(noun))
+    return present || /^była$/iu.test(verb);
+  return (present || /^było$/iu.test(verb)) && /(?:anie|enie|ęcie|ycie)$/iu.test(noun);
+}
+
 function literalPhrase(line, match) {
   const end = match.index + match[0].length;
   const before = line.slice(Math.max(0, match.index - 100), match.index);
   const after = line.slice(end, end + 100);
+  if (/^celem$/iu.test(match[0])) return statedGoal(before, after);
   if (/^na poziomie$/iu.test(match[0])) return height.test(after);
   if (/^na koniec dnia$/iu.test(match[0]))
     return closingTime.test(after) || /^ +roboczego +(?:zaplanowano|wyznaczono|przewidziano)(?![\p{L}\p{N}_])/iu.test(after);

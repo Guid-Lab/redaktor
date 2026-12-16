@@ -267,6 +267,37 @@ export function comparePriceList(items, prices, changes) {
   return true;
 }
 
+// Jeden przykład bez pary po uwzględnieniu wszystkich niezmienionych wystąpień.
+// Porządek wierszy może być inny. Identycznych kopii nie rozróżniamy po numerze.
+function unmatchedExample(positions, rows) {
+  const side = positions[0].length > positions[1].length ? 0 : 1;
+  if (!positions[1-side].length || positions[side].length !== positions[1-side].length + 1) return;
+  const counts = new Map();
+  const lineIds = new Map();
+  function lineId(text) {
+    if (!lineIds.has(text)) lineIds.set(text, lineIds.size);
+    return lineIds.get(text);
+  }
+  for (const [i, places] of positions.entries()) {
+    for (const loc of places) {
+      const first = loc.line - 1, last = (loc.endLine ?? loc.line) - 1;
+      if (rows[i][first].length > 500 || rows[i][last].length > 500 || loc.frag.length > 500) return;
+      const key = loc.column + ":" + rows[i].slice(first, last + 1).map(lineId).join(",");
+      if (!counts.has(key)) counts.set(key, { times: [0, 0] });
+      const item = counts.get(key);
+      item.times[i]++;
+      if (i === side) item.location = loc;
+    }
+  }
+  let example;
+  for (const { times, location } of counts.values()) {
+    if (times[0] === times[1]) continue;
+    if (example || times[side] !== 1 || times[1-side]) return;
+    example = location;
+  }
+  return example && (side ? { after: example, unmatched: "after" } : { before: example, unmatched: "before" });
+}
+
 export function compareGlossary(left, right, glossary, changes, originals = [], prices = [[],[]]) {
   const groups = new Map();
   const totals = [],
@@ -293,9 +324,8 @@ export function compareGlossary(left, right, glossary, changes, originals = [], 
     positions: [a, b],
   } of groups.values()) {
     if (a.length === b.length || (id === "ZAPIS-SLOWNIKA" && a.length > b.length)) continue;
-    // Przy powtórzeniach tylko przykładowe miejsca. Liczba wystąpień jest pewniejsza
-    // niż przypisanie usunięcia do konkretnego wiersza.
-    changes.push({ id, term, before: a[0] ?? null, after: b[0] ?? null, counts: [a.length, b.length] });
+    const example = unmatchedExample([a, b], [originals[0] ?? left, originals[1] ?? right]);
+    changes.push({ id, term, before: a[0] ?? null, after: b[0] ?? null, counts: [a.length, b.length], ...example });
   }
   for (const [key, a] of bindings[0]) {
     const b = bindings[1].get(key);
