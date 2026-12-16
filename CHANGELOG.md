@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.12] - 2026-12-16
+
+### Fixed
+- Po skróceniu jednego zdania pod nagłówkiem „Stan sprawy” lub podobnym audyt wskazuje dopisanie lub utratę wykonawcy. W Markdown i DOCX wskazuje wiersze zdania. Przy tytule takim jak „Nasze czynności” pozostawia ocenę czytelnikowi.
+
 ## [1.17.11] - 2026-12-16
 
 ### Fixed

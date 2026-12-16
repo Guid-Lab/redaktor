@@ -176,6 +176,18 @@ Przy „tam” sprawdź miejsce docelowe, przy „ten drugi” również kolejno
 Zamiana jawnego wykonawcy na formę bezosobową usuwa informację o nim.
 Sama nie dowodzi, że czynność wykonał ktoś inny.
 
+Przeczytaj także nagłówek nad zdaniem. Pod tytułem „Stan sprawy” zmiana
+„Oceniono raporty” na „Oceniłyśmy raporty” przypisuje komuś ocenę.
+Pod tytułem „Co zrobiłyśmy” ta informacja mogła już być w tekście.
+W obu wersjach porównaj tytuł, zdanie i jego otoczenie.
+
+Przy jednym zdaniu skrypt uwzględnia wybrane identyczne nagłówki
+na tym samym poziomie w Markdown lub konspekcie DOCX. Rozpoznaje
+„Podsumowanie”, „Wynik”, „Wyniki”, „Rezultat”, „Rezultaty”, „Przebieg prac”,
+„Przebieg sprawy”, „Stan prac”, „Stan sprawy” i „Stan realizacji”.
+Może je oddzielać od zdania jeden pusty wiersz. Pozostałe tytuły,
+dodatkowe zdania i wskazówki o autorze sprawdź ręcznie.
+
 W `--events` pole `context` pokazuje wybranych kandydatów z sąsiednich zdań.
 Lista jest niepełna. Nie wykluczaj innych osób tylko dlatego, że skrypt ich
 nie uwzględnił. Pole `uncertain` pokazuje wybrane nierozstrzygnięte porównania.

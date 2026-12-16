@@ -259,13 +259,36 @@ function editorialClaim(sentence) {
   if (target && editorialNames.has(target)) return {...form,target};
 }
 
-function compareImpersonal(sources, changes) {
+// Krótki tytuł tematyczny może poprzedzać komunikat. Nagłówek
+// „Nasze czynności” sam informuje, kto wykonał pracę.
+function editorialStatement(text, places) {
+  const raw = text.replace(/\r\n/gu,"\n").trimEnd();
+  const lines = raw.split("\n");
+  const heading = places ? null : lines[0].match(/^(#{1,6}) (.+)$/u);
+  const level = places?.[0]?.headingLevel ?? heading?.[1].length;
+  let start = 0;
+  if (level) {
+    const title = heading ? heading[2] : lines[0];
+    if (!/^(?:Podsumowanie|Wyniki?|Rezultaty?|Przebieg (?:prac|sprawy)|Stan (?:prac|sprawy|realizacji))$/u.test(title)) return;
+    start = lines[1] === "" ? 2 : 1;
+    if (places && lines.slice(start).some((_,i)=>places[start+i]?.headingLevel)) return;
+  }
+  const frag = lines.slice(start).join("\n");
+  if (lines.length > start+2 || !/^\p{Lu}\p{Ll}+(?:[ \u00a0]+\p{Ll}+|\n\p{Ll}+){1,2}\.$/u.test(frag)) return;
+  const claim = editorialClaim(frag);
+  if (!claim) return;
+  const location = {line:start+1,column:1,frag};
+  if (lines.length === start+2) location.endLine = start+2;
+  return {claim,location,level,title:start ? lines[0] : ""};
+}
+
+function compareImpersonal(sources, changes, documents) {
   if (!sources || sources.some(text => text.length > 150)) return;
-  const fragments = sources.map(s => s.replace(/\r\n/gu,"\n").trimEnd());
-  if (fragments.some(s => !/^\p{Lu}\p{Ll}+(?:[ \u00a0]+\p{Ll}+|\n\p{Ll}+){1,2}\.$/u.test(s) || /\n.*\n/u.test(s))) return;
-  const [a,b] = fragments.map(editorialClaim);
-  if (!a || !b || a.noun !== b.noun || a.target !== b.target || a.named === b.named) return;
-  const [before,after] = fragments.map(frag=>({line:1,column:1,frag,...(frag.includes("\n") && {endLine:2})}));
+  const [x,y] = sources.map((s,i)=>editorialStatement(s,documents?.[i]?.lines));
+  if (!x || !y || x.title !== y.title || x.level !== y.level) return;
+  const a = x.claim, b = y.claim;
+  if (a.noun !== b.noun || a.target !== b.target || a.named === b.named) return;
+  const before = x.location, after = y.location;
   changes.push({id:"PODMIOT",before,after});
 }
 
@@ -285,9 +308,9 @@ function comparePaperwork(before, after, sources, changes) {
     changes.push({id:"WYKONANIE", before:a.location, after:b.location});
 }
 
-export function compareMeaning(before, after, changes, startsBefore, startsAfter, sources, deadlineKeys) {
+export function compareMeaning(before, after, changes, startsBefore, startsAfter, sources, deadlineKeys, documents) {
   comparePaperwork(before, after, sources, changes);
-  compareImpersonal(sources, changes);
+  compareImpersonal(sources, changes, documents);
   const left = new Set(before),
     right = new Set(after);
   function pair(key, exact = false) {

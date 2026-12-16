@@ -553,3 +553,25 @@ for (const [a,b] of [
 ]) test("brak pewnego dopasowania czynności i przedmiotu "+a,()=>{
   assert.ok(!ids(audit(a,b)).includes("PODMIOT"));
 });
+
+const evaluation = "Dokonano oceny raportów.", signedEvaluation = "Oceniłyśmy raporty.";
+for (const label of ["Stan sprawy","Przebieg prac","Podsumowanie","Wyniki"]) {
+  test("wykonawca pod neutralnym nagłówkiem "+label,()=>{
+    const heading = "## "+label+"\r\n";
+    const a=heading+evaluation, b=heading+"\r\nOceniłyśmy\r\nraporty.";
+    const marks = audit(a,b).changes.filter(c=>c.id==="PODMIOT");
+    assert.deepEqual(marks.map(c=>[c.before.line,c.before.frag,c.after.line,c.after.endLine,c.after.frag]),
+      [[2,evaluation,3,4,"Oceniłyśmy\nraporty."]]);
+    assert.deepEqual(audit(b,a).changes.filter(c=>c.id==="PODMIOT").map(c=>c.before.line),[3]);
+    assert.deepEqual(audit(a,heading+"Oceniono raporty.").changes,[]);
+  });
+}
+for (const [first,second=first] of [
+  ["## Co zrobiłyśmy"],["## Nasze czynności"],["## Wzór odpowiedzi"],["## Wyniki komisji"],
+  ["## Sprawozdanie zespołu"],["## Stan sprawy","## Wyniki"],["# Stan sprawy","## Stan sprawy"],
+  ["## Stan sprawy",""],["Stan sprawy"],["- Stan sprawy"],["## Wyniki\nTo nasza praca."],
+  ["# Podsumowanie\n## Wyniki"],["## Wyniki  "],["## Wyniki\n\n"],
+]) test("niejasny kontekst nad oceną "+JSON.stringify([first,second]),()=>{
+  const text=(h,body)=>(h?h+"\n":"")+body;
+  assert.ok(!ids(audit(text(first,evaluation),text(second,signedEvaluation))).includes("PODMIOT"));
+});

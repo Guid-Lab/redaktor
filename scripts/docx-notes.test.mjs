@@ -752,3 +752,13 @@ test("DOCX, ten sam pakiet dla dwóch grup odbiorców",{skip},ctx=>{
   const r = check(ctx,"",[x+y,swapped],glossary,2);
   assert.deepEqual(r.changes.map(c=>[c.id,c.before.line,c.after.line]),[["MIARA",5,11],["MIARA",11,5]]);
 });
+
+test("DOCX, zmiana wykonawcy pod nagłówkiem w rewizji",{skip},ctx=>{
+  const revision = para("<w:del>"+run("<w:delText>Dokonałyśmy analizy wyników.</w:delText>")
+    +"</w:del><w:ins>"+run(t("Przeanalizowano wyniki."))+"</w:ins>");
+  const title = s => numberedP(outline(1),run(t(s)));
+  const r = check(ctx,"",[title("Przebieg prac")+revision],["--revisions"],2);
+  assert.deepEqual(r.changes.map(c=>[c.id,c.before.line,c.after.line]),[["PODMIOT",3,3]]);
+  for (const header of [title("Nasze czynności"),p(t("## Przebieg prac"))])
+    assert.deepEqual(check(ctx,"",[header+revision],["--revisions"],3).changes,[]);
+});

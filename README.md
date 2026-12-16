@@ -173,7 +173,9 @@ lub usunięcie wykonawcy „my”, np. „Dokonano oceny projektu” i „Ocenil
 projekt”. Sprawdza też, czy po skróceniu „dokonałyśmy analizy wyników”
 do „przeanalizowano wyniki” zniknęła informacja o tym, kto je analizował.
 Rozpoznaje wybrane nazwy w liczbie pojedynczej i mnogiej oraz jedno
-zwykłe złamanie wiersza. W dłuższym tekście ustal, kto działa, na podstawie
+zwykłe złamanie wiersza. Zdanie może stać pod tym samym krótkim nagłówkiem,
+np. „Podsumowanie” albo „Stan sprawy” w Markdown lub DOCX.
+W dłuższym tekście ustal, kto działa, na podstawie
 całego opisu. Zobacz [przykłady skracania](references/anty-ai.md).
 
 Reguła `FRAZEOLOGIA` wskazuje wybrane formy połączeń „odnieść porażkę”,

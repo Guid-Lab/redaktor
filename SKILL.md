@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.11"
+  version: "1.17.12"
   language: pl
 ---
 
@@ -144,6 +144,7 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    opisuje reakcję, a „ulec zmianie” można często skrócić do „zmienić się”.
 4. W audycie nie przepisuj tekstu. W innych trybach stosuj tylko dozwolone poprawki.
    Nie dopisuj wykonawcy ani odbiorcy. Zachowaj pełne nazwy i różnice między rolami.
+   Sprawdź również nagłówek. „Nasze czynności” wskazuje wykonawcę, „Stan sprawy” go nie wskazuje.
    Po podziale zdania zachowaj wspólne warunki, początek biegu terminów i stopień
    powinności. Wymóg dostarczenia dokumentu nie potwierdza, że go dostarczono.
    Sprawdź, czy skrócenie „miał zrobić” do „zrobił” ma potwierdzenie w źródle.

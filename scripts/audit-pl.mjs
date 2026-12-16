@@ -640,7 +640,7 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
     deadlineKeys = compareDeadlines([before,after],remaining,changes,sources,meanings);
     if (!deadlineKeys) compareItems(remaining[0], remaining[1], changes, keys, stable, pairedConditions);
   }
-  compareMeaning(...meanings, changes, first.openings, second.openings, [before, after], deadlineKeys);
+  compareMeaning(...meanings, changes, first.openings, second.openings, [before, after], deadlineKeys, sources);
   compareSigners(first,second,changes);
   if (!records) compareDocumentSeries(first,second,changes);
   const equivalents=compareCircumstances(first.circumstances,second.circumstances,changes);
