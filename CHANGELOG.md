@@ -2,6 +2,14 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.11.0] - 2026-12-16
+
+### Added
+- Sygnał `SPOSOB-PRZEKAZANIA` wskazuje słowa „pocztą”, „kurierem” i „osobiście”, gdy po redakcji zmienia się sposób przekazania konkretnej przesyłki.
+
+### Fixed
+- Przy dwóch różnych przesyłkach audyt dopasowuje etapy także w dwóch krótkich zdaniach i przy podanym sposobie przekazania. Rozpoznaje zmianę zwrotu osobistego na odesłanie. Pomija zamianę „zwrócono” na „odesłano”, gdy obie wersje podają ten sam sposób wysyłki.
+
 ## [1.10.25] - 2026-12-16
 
 ### Fixed

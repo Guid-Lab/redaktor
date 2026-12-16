@@ -522,21 +522,28 @@ export const parcel = /^(?:list|paczkę|przesyłkę|pismo|wniosek|formularz|doku
 const impersonalStage = /^(?:nadano|wysłano|przesłano|odesłano|doręczono|dostarczono|odebrano|otrzymano|zwrócono)$/u;
 
 function parcelStages(items) {
-  if (items.length !== 2 || !items[0].context || items[0].context !== items[1].context) return;
-  const text = items[0].context.toLowerCase();
-  if (!/[.!]$/u.test(text)) return;
-  const parts = text.slice(0,-1).split(/(?:, +a| +i| +oraz) +/u);
-  if (parts.length !== 2) return;
+  if (!items.length || items.length > 2 || items.some(item => !item.context)) return;
+  const texts = [...new Set(items.map(item => item.context.toLowerCase()))];
+  if (texts.some(text => !/[.!]$/u.test(text))) return;
+  const parts = texts.flatMap(text => text.slice(0,-1).split(/(?:, +a| +i| +oraz) +/u));
+  if (parts.length !== items.length) return;
   const result = new Map();
   for (const [i, part] of parts.entries()) {
     const words = part.split(/ +/u);
     const verb = items[i].location.frag.toLowerCase();
+    const mode = words.length === 3 && /^(?:pocztą|kurierem|osobiście)$/u.test(words[2]) ? words.pop() : "";
     if (words.length !== 2 || !impersonalStage.test(verb)) return;
     const name = words[0] === verb ? words[1] : words[1] === verb ? words[0] : "";
     if (!parcel.test(name) || result.has(name)) return;
-    result.set(name, items[i]);
+    result.set(name, { item:items[i], verb, mode });
   }
   return result;
+}
+
+function sameReturn(a,b) {
+  return !!a.mode && a.mode !== "osobiście" && a.mode === b.mode &&
+    ((a.verb === "zwrócono" && b.verb === "odesłano") ||
+     (b.verb === "zwrócono" && a.verb === "odesłano"));
 }
 
 // Po usunięciu identycznych zdań rozpoznaj np. zamianę „wysłano” na „odebrano”
@@ -544,8 +551,11 @@ function parcelStages(items) {
 export function alignHints(id, before, after) {
   if (id === "ETAP") {
     const a = parcelStages(before), b = parcelStages(after);
-    if (a && b && [...a.keys()].every(name => b.has(name)))
-      return [...a].map(([name,item]) => [item,b.get(name)]);
+    if (a && b && a.size === b.size && [...a.keys()].every(name => b.has(name)))
+      return [...a].map(([name,x]) => {
+        const y = b.get(name);
+        return [x.item, y.item, { sameReturn:sameReturn(x,y), before:x.mode, after:y.mode }];
+      });
   }
   const left = new Set(before),
     right = new Set(after);

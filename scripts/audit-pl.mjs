@@ -202,7 +202,8 @@ function stages(plain, add) {
     const before = plain.slice(Math.max(0, m.index - 48), m.index).match(/(?<![\p{L}\p{M}\p{N}_])(\p{L}+) +$/u)?.[1];
     const tail = plain.slice(m.index + m[0].length);
     const after = tail.match(/^ +(\p{L}+)(?![\p{L}\p{M}\p{N}_])/u)?.[1];
-    if (parcel.test(after) || (parcel.test(before) && /^ *(?:[.,;!]|$|(?:i|oraz) +)/iu.test(tail)))
+    const end = /^(?: +(?:pocztą|kurierem|osobiście))?(?: *(?:[.,;!]|$)| +(?:i|oraz) +)/iu.test(tail);
+    if (parcel.test(after) || (parcel.test(before) && end))
       add("ETAP", m.index, m[0], "zwrot");
   }
   for (const m of plain.matchAll(stage)) {
@@ -215,9 +216,11 @@ function stages(plain, add) {
 // W dwóch krótkich wierszach prozy porównuj etap w kontekście całego zdania.
 function stageSentence(line, next) {
   if (!next || line.length + next.length > 240) return;
-  if (!/^ *\p{Lu}[^.!?;:\uFFFC]*$/u.test(line) ||
-      !/^\p{Zs}*\p{Ll}[^.!?;:\uFFFC]*[.!]\p{Zs}*$/u.test(next)) return;
-  return line.trim() + " " + next.trim().replace(/\p{Zs}/gu, " ");
+  const first = line.trim(), second = next.trim().replace(/\p{Zs}/gu, " ");
+  if (!/^\p{Lu}/u.test(first) || /[.!]$/u.test(first) || !/^\p{Ll}/u.test(second)) return;
+  const joined = first + " " + second;
+  if (/^[^.!?;:\uFFFC]+[.!]$/u.test(joined) ||
+      /^\p{Lu}[\p{L} ]+[.!] +\p{Lu}[\p{L} ]+[.!]$/u.test(joined)) return joined;
 }
 
 // Przy szyku „List zwrócono wczoraj” nie wystarcza sąsiedztwo wyrazów.
@@ -248,6 +251,19 @@ function pairReturn(doc, other) {
   const m = doc.lines[row].match(/zwrócono/iu);
   const location = { line: row + 1, column: [...doc.lines[row].slice(0, m.index)].length + 1, frag: m[0] };
   doc.extra.set("ETAP", [{ id: "ETAP", key: "zwrot", location }]);
+}
+
+// Sposób występuje po czasowniku lub po czasowniku i nazwie przesyłki.
+function modeLocation(rows, verb, mode) {
+  for (const line of [verb.line, verb.line + 1]) {
+    const row = rows[line - 1];
+    if (!row) return;
+    const start = line === verb.line ? verb.column - 1 + verb.frag.length : 0;
+    const tail = [...row].slice(start, start + 64).join("");
+    const match = tail.match(/^[\p{Zs}\t]*(?:\p{L}+[\p{Zs}\t]+)?(osobiście|pocztą|kurierem)(?!\p{L})/iu);
+    if (match?.[1].toLowerCase() === mode)
+      return { line, column:start + [...match[0]].length - match[1].length + 1, frag:match[1] };
+  }
 }
 
 function focusHints(plain, add) {
@@ -329,12 +345,16 @@ function extract(text, morph) {
       // Zachowaj pierwotne współrzędne słów. Druga część trafi do następnego wiersza.
       const cut = normalized.trim().length;
       stageTail = [];
-      stages(joined, (id, start, raw, key) => {
-        const second = start > cut;
-        const row = second ? next : normalized;
-        const at = (second ? start - cut - 1 : start) + row.length - row.trimStart().length;
-        (second ? stageTail : found).push({ id, at, raw, key, context: joined });
-      });
+      for (const {start: offset, end} of sentencesOf(joined)) {
+        const sentence = joined.slice(offset, end);
+        stages(sentence, (id, index, raw, key) => {
+          const start = offset + index;
+          const second = start > cut;
+          const row = second ? next : normalized;
+          const at = (second ? start - cut - 1 : start) + row.length - row.trimStart().length;
+          (second ? stageTail : found).push({ id, at, raw, key, context: sentence.trim() });
+        });
+      }
     } else stages(normalized, localHint);
     found.sort((a, b) => a.at - b.at);
     recognizeTimes(normalized, found);
@@ -577,12 +597,20 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
   pairReturn(second, first);
   let pairs = match.pairs.length;
   for (const [id, hints] of first.extra) {
-    for (const [a, b] of alignHints(id, hints, second.extra.get(id) ?? [])) {
+    for (const [a, b, parcelPair] of alignHints(id, hints, second.extra.get(id) ?? [])) {
       pairs++;
       if (a.context && a.context === b.context && a.scope && b.scope) {
         for (const item of [...a.scope, ...b.scope]) bound.add(item);
       }
-      if (a.key === b.key) continue;
+      if (parcelPair?.sameReturn) continue;
+      if (a.key === b.key) {
+        if (parcelPair?.before && parcelPair.after && parcelPair.before !== parcelPair.after) {
+          const left = modeLocation(first.rows, a.location, parcelPair.before);
+          const right = modeLocation(second.rows, b.location, parcelPair.after);
+          if (left && right) changes.push({id:"SPOSOB-PRZEKAZANIA", before:left, after:right});
+        }
+        continue;
+      }
       const sameVerbChange = id === "ETAP" && changedVerbs.has(
         [a.location.line, a.location.frag, b.location.line, b.location.frag].join(":"));
       if (!sameVerbChange) changes.push({ id, before: a.location, after: b.location });
@@ -694,6 +722,7 @@ const prompts = {
   CZYNNOSC: "Czy oba czasowniki opisują tę samą czynność?",
   "TRESC-WARUNKU": "Czy obie wersje stawiają ten sam warunek?",
   ZDARZENIE: "Czy czynność dodano lub pominięto? Sprawdź też zmianę szyku i zaimki.",
+  "SPOSOB-PRZEKAZANIA": "Czy sposób przekazania nadal dotyczy tej samej przesyłki? Sprawdź, co potwierdza źródło.",
   ETAP: "Co stwierdza każda wersja? Wysłanie nie potwierdza odbioru. Odbiór nie przesądza o sposobie wysłania. Zwrot nie dowodzi własności.",
   CZAS: "Czy czynność już wykonano, trwa, czy dopiero ma nastąpić?",
   "KONTEKST-ZDARZENIA": "Sprawdź, czy zmieniła się okoliczność lub treść wtrącenia i do kogo się odnosi.",

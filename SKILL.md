@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.10.25"
+  version: "1.11.0"
   language: pl
 ---
 
@@ -168,7 +168,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    Przy kilku przesyłkach ustal dla każdej z osobna, czy potwierdzono nadanie,
    doręczenie, odbiór czy zwrot. Po przestawieniu zdań porównaj te same przesyłki.
    Jeśli tekst mówi o zwrocie, zachowaj kierunek. Sposób zwrotu podaj tylko wtedy,
-   gdy wskazuje go źródło.
+   gdy wskazuje go źródło. Gdy jedną rzecz zwrócono osobiście, a drugą pocztą,
+   sprawdź po redakcji, czy sposób zwrotu nadal pasuje do każdej z nich.
    Odróżnij zlecenie pracy od jej wykonania. Zanim napiszesz „Dach został naprawiony”,
    sprawdź, czy źródło potwierdza wynik, kto go podaje i czy zlecenia nie odwołano.
    Odróżnij wnioskodawcę, decydenta i świadka. Sprawdź również, czy zmieniła się

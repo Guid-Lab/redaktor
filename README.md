@@ -229,7 +229,15 @@ W prostym opisie dwóch różnych przesyłek, np. „List wysłano, a paczkę
 odebrano”, skrypt dopasowuje wybrane nazwy po przestawieniu członów.
 W samodzielnych zdaniach porównuje też „List zwrócono wczoraj” i „Wysłano
 list wczoraj”. Wymaga tej samej nazwy i tego samego krótkiego zakończenia.
-Przy kilku podobnych przesyłkach sprawdź ręcznie, której dotyczy zmiana.
+
+Sygnał `SPOSOB-PRZEKAZANIA` wskazuje zmianę między określeniami „osobiście”,
+„pocztą” i „kurierem” przy tym samym etapie. Na przykład w zdaniu
+„Umowę zwrócono pocztą, a pismo zwrócono osobiście” sprawdza, czy po redakcji
+to nadal umowę zwrócono pocztą. Porównuje jedną lub dwie różne nazwy
+w krótkich opisach z czasownikiem bezosobowym i sposobem na końcu członu.
+Jeśli zmienił się etap, sprawdź też sposób przy sygnale `ETAP`.
+„Zwrócono pismo pocztą” i „Odesłano pismo pocztą” zachowują informację o zwrocie.
+Przy zaimkach, powtórzonych nazwach lub pominięciu sposobu porównaj teksty ręcznie.
 
 Sygnał `WYKONANIE` zwraca uwagę na różnicę między „Kontrola miała wykryć
 błędy” a „Kontrola wykryła błędy”. Pierwsza wersja może opisywać cel albo

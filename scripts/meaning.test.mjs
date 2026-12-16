@@ -420,3 +420,73 @@ for (const text of [
   "„List zwrócono wczoraj.”", "List zwrócono wczoraj i nadano ponownie.",
 ]) test("poza samodzielnym opisem zwrotu " + text, () =>
   assert.deepEqual(stageChanges(text,"List wysłano wczoraj."),[]));
+
+for (const connector of [", a ", " i ", " oraz ", ". ", ".\n"]) {
+  const join = (a,b) => a + connector + (connector.startsWith(".") ? b[0].toUpperCase()+b.slice(1) : b) + ".";
+  const x = join("Umowę nadano pocztą","rachunek odebrano osobiście");
+  for (const [label,y,expected] of [
+    ["zmiana obu",join("Rachunek nadano pocztą","umowę odebrano osobiście"),["nadano>odebrano","odebrano>nadano"]],
+    ["przestawienie",join("Odebrano rachunek osobiście","nadano umowę pocztą"),[]],
+    ["zmiana jednego",join("Odebrano rachunek osobiście","doręczono umowę kurierem"),["nadano>doręczono"]],
+    ["zaimek",join("Odebrano go osobiście","doręczono umowę kurierem"),[]],
+    ["inne nazwy",join("Odebrano rachunek osobiście","doręczono pismo kurierem"),[]],
+    ["oba etapy",join("Odebrano umowę osobiście","nadano umowę pocztą"),[]],
+  ]) test("sposób przekazania " + label + JSON.stringify(connector), () => {
+    const pairs = (a,b,reverse) => stageChanges(a,b).map(c =>
+      (reverse ? [c.after,c.before] : [c.before,c.after]).map(x=>x.frag.toLowerCase()).join(">")).sort();
+    assert.deepEqual(pairs(x,y,false),expected);
+    assert.deepEqual(pairs(y,x,true),expected);
+  });
+}
+
+for (const mode of ["pocztą","kurierem"]) {
+  for (const suffix of [".",", a pismo nadano pocztą.",". Pismo nadano pocztą."]) {
+    const x = "Formularz zwrócono osobiście"+suffix;
+    const y = "Odesłano formularz "+mode+suffix;
+    test("zwrot osobisty a odesłanie " + y, () => {
+      for (const left of lineVariants(x)) {
+        const [change] = stageChanges(left,y);
+        assert.equal(change?.before.frag,"zwrócono");
+        assert.equal(change.after.frag,"Odesłano");
+        assert.deepEqual(stageChanges(y,left).map(c=>c.after),[change.before]);
+      }
+    });
+    test("zachowany sposób zwrotu " + y, () => {
+      for (const s of ["Zwrócono formularz ","Formularz zwrócono "]) {
+        const z = s+mode+suffix;
+        assert.deepEqual(stageChanges(z,y),[]);
+        assert.deepEqual(stageChanges(y,z),[]);
+      }
+    });
+  }
+}
+
+const methods = (x,y) => audit(x,y).changes.filter(c=>c.id === "SPOSOB-PRZEKAZANIA");
+test("sposób zwrotu przypisany do nazwy po przestawieniu dwóch zdań", () => {
+  const x = "Umowę zwrócono pocztą. Rachunek zwrócono osobiście.";
+  const y = "Rachunek zwrócono pocztą. Umowę zwrócono osobiście.";
+  for (const a of lineVariants(x)) for (const b of lineVariants(y)) {
+    const changes = methods(a,b);
+    assert.deepEqual(changes.map(c=>[c.before.frag,c.after.frag]),[["pocztą","osobiście"],["osobiście","pocztą"]]);
+    for (const c of changes) for (const [loc,text] of [[c.before,a],[c.after,b]])
+      assert.ok(text.split("\n")[loc.line-1].slice(loc.column-1).startsWith(loc.frag));
+  }
+});
+
+test("położenie sposobu z uwzględnieniem symbolu i zmiany wiersza", () => {
+  const a = "📬 Status. Wysłano list\u00a0kurierem.";
+  const b = "📬 Status. List wysłano  POCZTĄ.";
+  assert.deepEqual(methods(a,b),[{id:"SPOSOB-PRZEKAZANIA",
+    before:{line:1,column:24,frag:"kurierem"},after:{line:1,column:25,frag:"POCZTĄ"}}]);
+  assert.deepEqual(methods("List wysłano\r\n  kurierem.",b)[0].before,{line:2,column:3,frag:"kurierem"});
+  assert.match(reportAudit(audit(a,b)),/sposób przekazania/u);
+});
+
+for (const y of [
+  "Pismo zwrócono pocztą.", "Wysłano pismo pocztą.", "Zwrócono pismo.",
+  "Zwrócono je osobiście.", "Zwrócono list osobiście.", "Pismo zwrócono osobiście?",
+  "Zwrócono pismo osobiście lub kurierem.", "Zwrócono pismo osobiście i nadano pismo pocztą.",
+  "Zwrócono pismo\n\nosobiście.", "Zwrócono pismo  \nosobiście.", "„Pismo zwrócono osobiście.”",
+]) test("bez pewnej zmiany sposobu " + y, () => {
+  assert.deepEqual(methods("Zwrócono pismo pocztą.",y),[]);
+});
