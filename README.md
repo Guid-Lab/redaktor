@@ -407,7 +407,13 @@ wiersze prozy, np. „ma obowiązek”, „co najmniej”, „5 maja” i „20 
 W JSON pole `endLine` wskazuje drugi wiersz dopasowania. Typowe wypunktowania,
 granice akapitów i tabele wymagają osobnego sprawdzenia.
 Przy wykrytej zmianie wysyłki na odbiór i rozpoznanej parze osób pole `stages`
-pokazuje kierunek obu relacji. To wskazówka wymagająca sprawdzenia w zdaniu. Rozróżnia
+pokazuje kierunek obu relacji. To wskazówka wymagająca sprawdzenia w zdaniu.
+Jeśli Jan Nowak wysłał list Oli Lis, a odbiór od Jana Nowaka potwierdziła
+Ola Kłos, nie zakładaj, że odebrała go adresatka. Audyt może wskazać zmianę
+etapu (`ETAP`) bez ustalania kierunku. Porównuje tylko wybrane formy imion
+i nazwisk, m.in. „Jan Nowak” i „od Jana Nowaka”.
+
+Skrypt rozróżnia
 „nie wszystkie” i samo „nie”. Rozpoznaje m.in. „10 km” i „10 kilometrów” oraz
 przedziały „9.00–17.00” i „9:00–17:00”. Gdy zmieniono kwotę z kropką przed
 trzema cyframi, np. „2.500 zł”, raport zaleca sprawdzenie separatora.

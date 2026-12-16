@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.38"
+  version: "1.17.39"
   language: pl
 ---
 
@@ -231,6 +231,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    Przy zaimku podaj naturalny odczyt, jeśli wynika z kontekstu, i zaznacz inne realne możliwości.
    Przy kilku przesyłkach ustal dla każdej z osobna, czy potwierdzono nadanie,
    doręczenie, odbiór czy zwrot. Po przestawieniu zdań porównaj te same przesyłki.
+   Przy odbiorze sprawdź, kogo wymieniono po „od”. Porównaj tę osobę z nadawcą,
+   a osobę odbierającą z adresatem. Ktoś inny mógł odebrać przesyłkę w jego imieniu.
    Jeśli tekst mówi o zwrocie, zachowaj kierunek. Sposób zwrotu podaj tylko wtedy,
    gdy wskazuje go źródło. Gdy jedną rzecz zwrócono osobiście, a drugą pocztą,
    sprawdź po redakcji, czy sposób zwrotu nadal pasuje do każdej z nich.

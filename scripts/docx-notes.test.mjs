@@ -1033,3 +1033,11 @@ test("DOCX, pełne nazwy rozstrzygają o zamianie ról", {skip}, ctx => {
   assert.deepEqual(uncertain.changes, []);
   assert.deepEqual(uncertain.unresolved, {before:1,after:1});
 });
+
+test("DOCX, zmiana nazwiska w potwierdzeniu odbioru", {skip}, ctx => {
+  const a = p(t("Jan Nowak wysłał Oli Lis list."));
+  const b = p(t("Ola ") + t("Kłos otrzymała list od Jana Nowaka."));
+  const r = check(ctx,"",[a,b],[],2);
+  assert.deepEqual(r.changes.map(c => c.id), ["ETAP"]);
+  assert.equal(r.stages, undefined);
+});

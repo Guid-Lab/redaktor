@@ -161,8 +161,16 @@ export function basicPerson(word) {
 export function personalKey(raw, form) {
   const [name, surname, extra] = raw.split(" ");
   const person = basicPerson(name);
-  if (!surname || extra || !person?.cases.has(form) || lookup(name).role || lookup(surname)) return;
+  if (!surname || extra || !person || lookup(name).role || lookup(surname)) return;
   const key = person.name + " ";
+  if (form === "gen") {
+    // Męskie imię po „od” ma tu tę samą postać co w bierniku.
+    if (person.gender !== "m" || !person.cases.has("acc")) return;
+    if (/(?:sk|ck|dzk)iego$/u.test(surname)) return key + surname.slice(0,-3) + "emu";
+    if (/[^aąeęiouóy]a$/u.test(surname)) return key + surname.slice(0,-1) + "owi";
+    return;
+  }
+  if (!person.cases.has(form)) return;
   if (form === "dat") return key + surname;
   const female = person.gender === "f";
   if (female && /(?:sk|ck|dzk)a$/u.test(surname)) return key + surname.slice(0,-1) + "iej";

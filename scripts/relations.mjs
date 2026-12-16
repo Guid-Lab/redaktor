@@ -204,7 +204,9 @@ function direction(words) {
     if (!next || next.p || !/^\p{Lu}/u.test(next.raw) || lookup(person.raw)?.role !== false) return "";
     return personalKey(person.raw + " " + next.raw, form) ?? null;
   };
-  return { type, from, to, sender: surname(from, "nom"), recipient: surname(to, "dat") };
+  const received = type === "odbiór";
+  return { type, from, to, sender: surname(from, received ? "gen" : "nom"),
+    recipient: surname(to, received ? "nom" : "dat") };
 }
 
 function indirect(words, loc) {
@@ -293,14 +295,16 @@ export function compareRelations(left, right, morph, changes, uncertain) {
   for (const [k, x] of unique(a.dirs, key)) {
     const y = dirs.get(k);
     if (!x || !y) continue;
+    const reversed = x.from === y.to && x.to === y.from;
+    const [sender, recipient] = reversed ? [y.recipient, y.sender] : [y.sender, y.recipient];
+    if ([x.sender, x.recipient, sender, recipient].includes(null) ||
+        (x.sender ?? "") !== (sender ?? "") || (x.recipient ?? "") !== (recipient ?? "")) continue;
     if ((x.type === "wysyłka" && y.type === "odbiór") || (x.type === "odbiór" && y.type === "wysyłka")) {
       add("ETAP", x.loc, y.loc);
       const snapshot = ({ type, from, to, loc }) => ({ type, from, to, location: loc });
-      stages.push({ before: snapshot(x), after: snapshot(y), reversed: x.from === y.to && x.to === y.from });
+      stages.push({ before: snapshot(x), after: snapshot(y), reversed });
     }
-    if (x.from !== y.to || x.to !== y.from) continue;
-    if ([x.sender, y.sender, x.recipient, y.recipient].includes(null) ||
-        (x.sender ?? "") !== (y.recipient ?? "") || (y.sender ?? "") !== (x.recipient ?? "")) continue;
+    if (!reversed) continue;
     const transfer = new Set(["przekazanie", "wysyłka", "odbiór"]);
     if (x.type === y.type || (transfer.has(x.type) && transfer.has(y.type))) add("ROLE", x.loc, y.loc);
   }

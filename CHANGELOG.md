@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.39] - 2026-12-16
+
+### Fixed
+- Przy porównaniu wysyłki i odbioru audyt sprawdza rozpoznane nazwiska nadawcy i odbiorcy. Gdy nazwiska nie pasują, nadal sygnalizuje zmianę etapu, ale pomija wskazanie kierunku dla tej pary.
+
 ## [1.17.38] - 2026-12-16
 
 ### Fixed

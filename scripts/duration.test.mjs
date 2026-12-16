@@ -273,3 +273,29 @@ test("przesunięcie wyjątku zachowuje zakres tylko przy tym samym dniu", () => 
     assert.ok(ids(x,y.replace("działa","nie działa")).includes("NEGACJA"));
   }
 });
+
+for (const [b, paired] of [
+  ["Ola Lis otrzymała list od Jana Borkowskiego.", true],
+  ["Ola Lis otrzymała list od Jana Dębskiego.", false],
+  ["Ola Maj otrzymała list od Jana Borkowskiego.", false],
+  ["Ola otrzymała list od Jana Borkowskiego.", false],
+  ["Ola Lis otrzymała list od Jana.", false],
+]) test("etap i pełne nazwy " + b, () => {
+  const a = "Jan Borkowski wysłał Oli Lis list.";
+  for (const [x,y] of [[a,b],[b,a]]) {
+    const r = audit(x,y);
+    assert.deepEqual(r.changes.map(c => c.id), ["ETAP"]);
+    assert.equal(r.stages?.length ?? 0, paired ? 1 : 0);
+    assert.equal(reportAudit(r).includes("Kierunek według nazw"), paired);
+  }
+});
+
+for (const [from,to] of [["Nowak","Nowaka"],["Zawadzki","Zawadzkiego"],["Dębski","Dębskiego"]])
+  test("kierunek przy dopełniaczu " + to, () => {
+    const a = "Jan " + from + " wysłał Markowi Lisowi list.";
+    const b = "Marek Lis otrzymał list od Jana " + to + ".";
+    const c = "Jan " + from + " otrzymał list od Marka Lisa.";
+    assert.equal(audit(a,b).stages?.[0].reversed, false);
+    assert.equal(audit(a,c).stages?.[0].reversed, true);
+    assert.equal(audit(a,c.replace("Lisa", "Kota")).stages, undefined);
+  });
