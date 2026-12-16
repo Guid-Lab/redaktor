@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.12.2] - 2026-12-16
+
+### Fixed
+- Przy porównywaniu cenników ze słownikiem audyt wykrywa zamianę nazw usług nawet po zmianie zapisu ceny z „1 200 zł” na „1200,00 PLN”. Samo przestawienie pełnych pozycji o równoważnych cenach nie daje ostrzeżenia o zmianie kwot.
+- Audyt zachowuje całą cenę rozbitą między grupami cyfr w rozpoznanym zdaniu cennika. Wskazuje również różnicę jednego grosza.
+- Gdy ta sama cena występuje przy kilku usługach, audyt sprawdza zmianę kwoty według nazwy. Wymaga pełnego dopasowania cennika do słownika.
+
 ## [1.12.1] - 2026-12-16
 
 ### Fixed

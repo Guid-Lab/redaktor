@@ -175,7 +175,12 @@ W prozie rozpoznaje nazwy rozdzielone zwykłym złamaniem wiersza. W zdaniu
 „Panel Pro kosztuje 14 zł” sprawdzi też zamianę nazw po przeniesieniu
 czasownika, kwoty lub waluty do kolejnego wiersza. Jeśli wszystkie ceny
 mają jednoznaczne przypisania do różnych haseł, samo przestawienie takich
-pozycji nie powoduje ostrzeżenia o zmianie kwot.
+pozycji nie powoduje ostrzeżenia o zmianie kwot. W takich zdaniach
+„1 200 zł” i „1200,00 PLN” oznaczają tę samą cenę. Audyt łączy też grupy
+cyfr rozdzielone przejściem do kolejnego wiersza, jeśli odczytał pełną
+cenę po chronionej nazwie i słowie „kosztuje” lub „kosztują”.
+Gdy kilka usług ma tę samą cenę, audyt sprawdza każdą według nazwy,
+o ile wszystkie pozycje mają jednoznaczne przypisania w obu wersjach.
 Słownik działa lokalnie i tylko po podaniu opcji.
 Jeśli chronisz „serwer dedykowany”, skan pominie sugestię zastąpienia słowa
 „dedykowany” w tej nazwie. To samo słowo poza nazwą nadal podlega ocenie.

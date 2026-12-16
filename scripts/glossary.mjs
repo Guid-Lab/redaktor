@@ -157,7 +157,7 @@ function fullLine(lines, { location: { line, endLine = line } }) {
   return lines.slice(line - 1, endLine).join("\n");
 }
 
-const price = /^kosztuj(?:e|ą) (?:\d+|\d{1,3}(?: \d{3})+)(?:,\d{2})? (?:zł|PLN)\.?$/u;
+const price = /^kosztuj(?:e|ą) (\d+|\d{1,3}(?: \d{3})+)(?:,(\d{2}))? (?:zł|PLN)\.?$/u;
 
 // Dołącz tylko pełne orzeczenie z kwotą. Sam wiersz z liczbą może należeć do innej pozycji.
 function priceTail(lines, hit, next, line, context) {
@@ -191,17 +191,51 @@ function contexts(lines, hits, prices) {
     const tail = priceTail(lines, hit, hits[i+1], line, context);
     if (tail) context[1] = tail.value;
     if (!context.some((x) => /\d/u.test(x))) continue;
-    if (!context[0] && price.test(context[1]))
-      prices.push({ term:hit.term, value:context[1], first, last:tail?.location.endLine ?? endLine });
-    const key = JSON.stringify(context);
+    const amount = !context[0] && price.exec(context[1]);
+    if (amount) prices.push({
+      term:hit.term, first, last:tail?.location.endLine ?? endLine,
+      location:{...(tail?.location ?? hit.location),column:1,
+        frag:lines.slice(first-1,tail?.location.endLine ?? endLine).join("\n")},
+      value:context[1].slice(context[1].indexOf(" ")+1).replace(/\.$/u,""),
+    });
+    // Tylko pełna cena w złotych. Zachowaj dokładną liczbę groszy i oryginalny fragment.
+    const key = amount ? "PLN:" + amount[1].replaceAll(" ","") + (amount[2] ?? "00") : JSON.stringify(context);
     const entry = tail ? { ...hit, location: tail.location } : hit;
     index.set(key, index.has(key) ? null : entry);
   }
   return index;
 }
 
+// Po złamaniu między tysiącami a setkami audyt wykrywa osobno liczbę i kwotę.
+// Połącz je wyłącznie w rozpoznanej pozycji i po sprawdzeniu całego zapisu.
+export function joinPriceGroups(rows, items, prices, amountKey) {
+  if (!prices.length) return items;
+  const result = [];
+  let i = 0;
+  for (const item of items) {
+    const {line, endLine = line, frag} = item.location;
+    while (i < prices.length && prices[i].last < line) i++;
+    const entry = prices[i];
+    result.push(item);
+    if (!entry || item.id !== "KWOTA" || line <= entry.first || endLine !== entry.last) continue;
+    const {value} = entry;
+    if (value === normalized(frag)) continue;
+    for (let j = result.length-2; j >= 0; j--) {
+      const first = result[j].location;
+      if (result[j].id !== "LICZBA" || first.line < entry.first || first.line >= line) break;
+      const start = [...rows[first.line-1]].slice(first.column-1).join("");
+      const prefix = [...rows[line-1]].slice(0,item.location.column-1).join("");
+      const raw = [start,...rows.slice(first.line,line-1),prefix+frag].join("\n");
+      if (normalized(raw) !== value) continue;
+      result.splice(j,result.length-j,{id:"KWOTA",key:amountKey(value),location:{...first,endLine,frag:raw}});
+      break;
+    }
+  }
+  return result;
+}
+
 // Pomiń porównanie kolejności tylko przy pełnym pokryciu obu list kwot.
-export function samePriceList(items, prices) {
+export function comparePriceList(items, prices, changes) {
   function labels(rows, entries) {
     const amounts = rows.filter(x => x.id === "KWOTA");
     if (amounts.length < 2 || entries.length !== amounts.length) return;
@@ -209,13 +243,28 @@ export function samePriceList(items, prices) {
     for (const [i, {term, value, first, last}] of entries.entries()) {
       const {line, endLine = line, frag} = amounts[i].location;
       if (result.has(term) || line < first || endLine > last ||
-          value.replace(/^kosztuj(?:e|ą) /u,"").replace(/\.$/u,"") !== normalized(frag)) return;
-      result.set(term,value);
+          value !== normalized(frag)) return;
+      result.set(term,{ key:amounts[i].key, location:entries[i].location });
     }
     return result;
   }
   const a = labels(items[0], prices[0]), b = labels(items[1], prices[1]);
-  return a && b && a.size === b.size && [...a].every(([term,value]) => b.get(term) === value);
+  if (!a || !b || a.size !== b.size || ![...a.keys()].every(term=>b.has(term))) return false;
+  const different = [...a].filter(([term,item]) => b.get(term).key !== item.key);
+  if (!different.length) return true;
+  // Dwie różne usługi mogą mieć tę samą cenę. Paruj po nazwie, jeżeli
+  // obu stron zmiany nie wskazały już jednoznaczne powiązania z kwotami.
+  const before = new Set(), after = new Set();
+  for (const change of changes) if (change.id === "TERMIN-WARTOSC") {
+    before.add(change.before.line);
+    after.add(change.after.line);
+  }
+  for (const [term,item] of different) {
+    const next = b.get(term);
+    if (!before.has(item.location.line) || !after.has(next.location.line))
+      changes.push({id:"KWOTA",before:item.location,after:next.location});
+  }
+  return true;
 }
 
 export function compareGlossary(left, right, glossary, changes, originals = [], prices = [[],[]]) {

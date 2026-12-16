@@ -304,3 +304,83 @@ for (const part of ["kontakt@example.org", "[plik](https://example.org/a)", "`na
     assert.deepEqual(changes(text,text.replace("PanelPro","Panel Pro")).map(c=>c.id),["CYTAT"]);
   });
 }
+
+for (const amount of ["1 200 PLN", "1200,00 zł.", "1\u202f200,00 PLN.", "1 200 zł", "1200\nzł", "1\n200,00\nPLN."]) {
+  const x = "Panel Pro kosztuje 1 200 zł.\nKarta Serwisowa kosztuje 40,50 zł.";
+  const y = "Karta Serwisowa kosztuje "+amount+"\nPanel Pro kosztuje 40,50 PLN";
+  test("zamiana nazw i nowy zapis cen "+amount, () => {
+    for (const [a,b] of [[x,y],[y,x]]) {
+      const result = changes(a,b);
+      assert.deepEqual(result.map(c=>c.id),["TERMIN-WARTOSC","TERMIN-WARTOSC"]);
+      assert.equal(result[0].before.frag,a.split("\n"+(a===x?"Karta":"Panel"))[0]);
+    }
+    const reordered = "Karta Serwisowa kosztuje 40,50 PLN\nPanel Pro kosztuje "+amount;
+    assert.deepEqual(changes(x,reordered),[]);
+    assert.deepEqual(changes(reordered,x),[]);
+    assert.ok(changes(x,reordered.replace("40,50","40,51")).some(c=>c.id==="KWOTA"));
+  });
+}
+for (const amount of ["1200,01 zł","12,00 zł","1.200 zł","1 200 EUR","1200 zł netto","1200 PLN za sztukę","1200–1300 zł","1200,00 USD","1 20 0 zł"]) {
+  test("odmienna lub niepewna kwota "+amount, () => {
+    assert.deepEqual(prices("Panel Pro kosztuje 1 200 zł.","Karta Serwisowa kosztuje "+amount),[]);
+  });
+}
+test("powtórka ceny w innym zapisie",()=>{
+  const x = "Panel Pro kosztuje 20 zł.\nKarta Serwisowa kosztuje 20,00 PLN.";
+  const y = "Karta Serwisowa kosztuje 20 zł.\nPanel Pro kosztuje 20,00 PLN.";
+  assert.deepEqual(changes(x,y),[]);
+});
+test("kwoty powyżej dokładności liczbowej JS",()=>{
+  const x = "Panel Pro kosztuje 9007199254740992,01 PLN.";
+  assert.deepEqual(prices(x,"Karta Serwisowa kosztuje 9007199254740992,02 zł."),[]);
+  assert.equal(prices(x,"Karta Serwisowa kosztuje 9 007 199 254 740 992,01 zł.").length,1);
+});
+
+test("pełny dowód różnicy jednego grosza po podziale między grupami cyfr",()=>{
+  const glossary = compileGlossary([{term:"📚 Plan 500"}]);
+  const a = "📚 Plan 500 kosztuje 2030001,92 zł.";
+  const b = "📚 Plan 500 kosztuje 2\r\n 030\r\n 001,93\r\n PLN.";
+  const result = audit(a,b,{glossary}).changes;
+  assert.deepEqual(result.map(c=>c.id),["KWOTA"]);
+  assert.deepEqual(result[0].after,{line:1,column:21,endLine:4,frag:"2\n 030\n 001,93\n PLN"});
+  assert.deepEqual(audit(a,b.replace(",93",",92"),{glossary}).changes,[]);
+});
+for (const gap of ["\n\n","  \n","\\\n","\n- ","\n# ","\n| ","\n\t"]) {
+  test("nie łącz grup cyfr przez granicę "+JSON.stringify(gap),()=>{
+    const a = "Panel Pro kosztuje 1200 zł.";
+    const b = "Panel Pro kosztuje 1"+gap+"200 zł.";
+    assert.ok(changes(a,b).some(c=>c.id==="KWOTA"));
+    assert.deepEqual(prices(a,b.replace("Panel Pro","Karta Serwisowa")),[]);
+  });
+}
+test("bez słownika lub pełnej ceny pozostaw kontrolę osobnych liczb",()=>{
+  const a = "Panel Pro kosztuje 1200 zł.", b = "Panel Pro kosztuje 1\n200 zł.";
+  assert.ok(audit(a,b).changes.some(c=>c.id==="LICZBA"));
+  assert.ok(changes(a,b+" za miesiąc").some(c=>c.id==="LICZBA"));
+  assert.ok(changes(a,b+" netto").some(c=>c.id==="KWOTA"));
+});
+
+test("dwie powtarzające się ceny przy czterech nazwach",()=>{
+  const names = ["Rysunek", "Malarstwo", "Rzeźba", "Taniec"];
+  const glossary = compileGlossary(names.map(term=>({term})));
+  const list = rows => rows.map((name,i)=>name+" kosztuje "+(i<2?"80 zł.":"160 zł.")).join("\n");
+  const a = list(names);
+  const b = list(["Rysunek","Rzeźba","Malarstwo","Taniec"]).replace("Malarstwo kosztuje 160 zł.","Malarstwo kosztuje\n160,00 PLN.");
+  const found = audit(a,b,{glossary});
+  assert.deepEqual(found.changes.map(c=>[c.id,c.before.line,c.after.line]),[["KWOTA",2,3],["KWOTA",3,2]]);
+  assert.match(reportAudit(found),/Malarstwo/u);
+  assert.equal(found.changes[0].after.endLine,4);
+  assert.deepEqual(audit(a,list(["Malarstwo","Rysunek","Taniec","Rzeźba"]),{glossary}).changes,[]);
+  assert.deepEqual(audit(a,b).changes,[]);
+  assert.deepEqual(audit(a,b,{glossary:compileGlossary([{term:"Malarstwo"}])}).changes,[]);
+});
+
+test("dwie unikalne ceny obok powtórzonej, bez podwójnego raportu",()=>{
+  const names=["Basen","Hala","Kort","Boisko"];
+  const glossary=compileGlossary(names.map(term=>({term})));
+  const list=values=>values.map((n,i)=>names[i]+" kosztuje "+n+" zł.").join("\n");
+  const x = list([50,50,45,65]), y = list([50,50,65,45]);
+  assert.deepEqual(audit(x,y,{glossary}).changes.map(c=>c.id),["TERMIN-WARTOSC","TERMIN-WARTOSC"]);
+  const z = list([50,50,65,46]);
+  assert.ok(audit(x,z,{glossary}).changes.some(c=>c.id==="KWOTA" && c.after.frag.includes("46 zł")));
+});

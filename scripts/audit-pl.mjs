@@ -2,7 +2,7 @@
 import { realpathSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { evidence, evidenceNotes, unchangedLines } from "./evidence.mjs";
-import { readGlossary, displayFragment, compareGlossary, samePriceList } from "./glossary.mjs";
+import { readGlossary, displayFragment, compareGlossary, joinPriceGroups, comparePriceList } from "./glossary.mjs";
 import { durationPattern, adjectiveKey } from "./duration.mjs";
 import { compareRelations } from "./relations.mjs";
 import { compareCommentRanges, compareLinkRanges, compareNoteReferences, compareParts, notes, htmlReport } from "./review-doc.mjs";
@@ -622,8 +622,11 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
     ? unchangedLines(before, after, first.lines.length) : null;
   const prices = [[],[]];
   const terminology = glossary && compareGlossary(first.lines,second.lines,glossary,changes,[first.rows,second.rows],prices);
-  let remaining = [first,second].map(doc => doc.items.filter(x => !bound.has(x)));
-  if (glossary && samePriceList(remaining,prices))
+  let remaining = [first,second].map((doc,i) => {
+    const items = doc.items.filter(x => !bound.has(x));
+    return glossary ? joinPriceGroups(doc.rows,items,prices[i],value=>keyOf("KWOTA",value)) : items;
+  });
+  if (glossary && comparePriceList(remaining,prices,changes))
     remaining = remaining.map(rows => rows.filter(x => x.id !== "KWOTA"));
   if (!compareWorkTimes([before,after],remaining,changes))
     compareItems(remaining[0], remaining[1], changes, keys, stable);
