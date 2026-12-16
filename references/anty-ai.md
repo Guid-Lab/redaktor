@@ -65,6 +65,13 @@ Jeśli „Ocena projektu” jest nazwą etapu lub pola, zachowaj tę nazwę.
 Rozważ też skróty „przeprowadzić aktualizację” → „zaktualizować”,
 „podjąć decyzję” → „zdecydować” i „udzielić informacji” → „poinformować”.
 
+Przy słowie „się” ustal, kto działa i co się komu udziela.
+„Powinno się udzielić odpowiedzi” można skrócić do „Powinno się odpowiedzieć”.
+„Radość może się udzielić całej grupie” znaczy, że inni też mogą poczuć
+radość. Zachowaj „udzielić się”.
+„Plan może ulec zmianie” można zastąpić zdaniem „Plan może się zmienić”.
+Zachowaj „może”. Nie przenoś tego skrótu na „ulec presji” ani „ulec rywalce”.
+
 Wata: „w celu" → „żeby"; „z uwagi na fakt, że" → „bo/ponieważ"; „w zakresie / w ramach
 / jeśli chodzi o" → często do wycięcia; „który jest" → do wycięcia.
 Pleonazmy: okres czasu, cofać się do tyłu, w pełni kompletny, w miesiącu maju,

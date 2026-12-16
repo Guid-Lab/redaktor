@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.9"
+  version: "1.17.10"
   language: pl
 ---
 
@@ -137,6 +137,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    W instrukcji „ustaw pod kątem około 30°” zachowaj także przybliżenie.
    Przy słowie „stopnie” ustal, czy chodzi o kąt, temperaturę czy np. stopnie trudności.
    Zostaw poprawne warianty, np. „tak długo, jak”.
+   Zanim skrócisz zwrot, sprawdź znaczenie czasownika. „Ulec presji”
+   opisuje reakcję, a „ulec zmianie” można często skrócić do „zmienić się”.
 4. W audycie nie przepisuj tekstu. W innych trybach stosuj tylko dozwolone poprawki.
    Nie dopisuj wykonawcy ani odbiorcy. Zachowaj pełne nazwy i różnice między rolami.
    Po podziale zdania zachowaj wspólne warunki, początek biegu terminów i stopień

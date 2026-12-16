@@ -162,6 +162,9 @@ rozpoznaje w przybliżeniu.
 
 W redakcji i audycie zwykłego tekstu lub interfejsu `PERYFRAZA-analityczna`
 wskazuje też wybrane połączenia, np. „dokonała analizy” i „po dokonaniu oceny”.
+Przy zwykłym złamaniu wiersza w „ulec zmianie” wskazuje sam czasownik.
+Pomija m.in. „ulec pokusie” i „nastrój może się udzielić”. W zdaniu
+„Powinno się udzielić odpowiedzi” nadal podpowiada, że warto rozważyć skrót.
 To wskazówka stylistyczna. Zachowaj nazwę czynności, gdy stanowi nazwę
 procedury lub pola. W tekstach prawnych i naukowych ta wskazówka jest wyłączona.
 

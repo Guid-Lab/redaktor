@@ -94,6 +94,21 @@ function styleContext(lines, i, line) {
   return { text: left + line + right, offset: left.length, prose };
 }
 
+// „Nastrój może się udzielić” ma podmiot. W „powinno się udzielić
+// odpowiedzi” samo „się” nie wystarcza do wykluczenia sugestii.
+const feeling = /(?:^|[^\p{L}\p{M}\p{N}_-])(?:nastrój|zapał|lęk|strach|niepokój|entuzjazm|radość|panika|trema|napięcie|zdenerwowanie|przygnębienie) +(?:może|mógł|mogła|mogło) +$/iu;
+const pronoun = "(?:mi|ci|mu|jej|nam|wam|im)";
+const reflexiveBefore = re(`(?:się(?: +${pronoun})?|${pronoun} +się) +$`,"iu");
+const reflexiveAfter = re(`^ +(?:${pronoun} +)?się${B1}`,"iu");
+function sharedFeeling(line, hit) {
+  const before = line.slice(Math.max(0, hit.index-80), hit.index);
+  const marker = before.match(reflexiveBefore);
+  if (marker) return feeling.test(before.slice(0,marker.index));
+  return feeling.test(before) && reflexiveAfter.test(line.slice(hit.index+hit[0].length));
+}
+
+const literalYield = /^ulec (?:pokusie|presji|złudzeniu|namowom|rywalowi|rywalce|rywalom|przeciwnikowi|przeciwniczce|przeciwnikom|gościom|gospodarzom)$/iu;
+const changeName = /^( +)(zmianie|poprawie|obniżeniu|zwiększeniu|zmniejszeniu|wydłużeniu)(?=[ .,;:!?)]|$)/u;
 const doneForm = "dokona(?:ł(?:[ae][mś]|[ao]|y(?:śmy|ście)?)?|li(?:śmy|ście)?|no|nia|niu)";
 const actionName = /^( +)(analizy|oceny|weryfikacji|aktualizacji|sprawdzenia|porównania|zatwierdzenia|potwierdzenia)(?=[ .,;:!?)]|$)/u;
 
@@ -103,7 +118,7 @@ function analyticPhrase(context, hit, width, i, protectedAt) {
   if (/^dokonania$/iu.test(hit[0]) && !/(?:^| )wymaga(?:ją|ło)? +(?:uprzedniego +)?$/iu.test(before)) return false;
   if (/^dokonaniu$/iu.test(hit[0]) && !/(?:^| )po +$/iu.test(before)) return false;
   const end = hit.index + hit[0].length;
-  const noun = context.text.slice(end).match(actionName);
+  const noun = context.text.slice(end).match(/^ulec$/iu.test(hit[0]) ? changeName : actionName);
   if (!noun) return false;
   const offset = end + noun[1].length - context.offset;
   const next = offset > width;
@@ -180,7 +195,7 @@ const PAT = [
   [word(`rewolucjoniz${L}+|zmiana reguł gry|tajn${L}+ broń|${superpower}|wynieść na wyższy poziom|wystrzelić w górę|głębokie zanurzenie|metryki próżności|na światowym poziomie|najnowocześniejsz${L}+`), "HYPE/marketing-slop", "STYL"],
   [word(`A (co by było, )?gdyby|czy zastanawiał${L}+ się kiedyś`), "PYTANIE-retoryczne", "STYL"],
   [re("[→⇒➔]|(^|\\s)->(\\s|$)"), "STRZALKA-w-tekscie", "STYL"],
-  [word(`dokonać|${doneForm}|przeprowadz(?!k|ce|ek)${L}+|podjąć decyzj${L}*|udzielić|ulec ${L}+|składać (podpis|wniosek)`), "PERYFRAZA-analityczna", "STYL"],
+  [word(`dokonać|${doneForm}|przeprowadz(?!k|ce|ek)${L}+|podjąć decyzj${L}*|udzielić|ulec ${L}+|ulec(?=  | *$)|składać (podpis|wniosek)`), "PERYFRAZA-analityczna", "STYL"],
   [re(`^\\s*Oto${B1}|${B0}(?:mam nadzieję, że to pomoże|świetne pytanie|masz (całkowitą )?rację)${B1}`, "giu"), "ARTEFAKT-asystenta", "STYL"],
   [re(`${B0}to nie ${L}+,? to\\s|${B0}nie tylko${B1}.*${B0}ale${B1}`, "giu"), "KONTRAST-binarny", "STYL"],
   [word(`pod kątem|co przekłada się na|dlaczego warto|upewnij się, że|świadczy o`), "MANIERA-bielika", "STYL"],
@@ -249,7 +264,9 @@ export function lint(text, genre = "doc", mode = "redakcja", { index = false, mo
           context ??= styleContext(plainLines, i, normalized);
           const hit = { 0: m[0], index: context.offset + m.index };
           if (id === "KALKA/wata" && literalPhrase(context.text, hit)) continue;
-          if (/^dokona(?!ć)/iu.test(m[0]) && !analyticPhrase(context, hit, plain.length, i, protectedAt)) continue;
+          if (literalYield.test(m[0])) continue;
+          if (/^udzielić$/iu.test(m[0]) && sharedFeeling(context.text, hit)) continue;
+          if (/^(?:dokona(?!ć)|ulec$)/iu.test(m[0]) && !analyticPhrase(context, hit, plain.length, i, protectedAt)) continue;
           if (/^przeprowadz/iu.test(m[0]) && literalMove(context.text, hit)) continue;
           if (/^pod kątem$/iu.test(m[0]) && angle.test(context.text.slice(hit.index + m[0].length))) continue;
         }

@@ -432,3 +432,10 @@ test("przeniesienie ofert nie ukrywa zmiany jednostki ani etykiety",()=>{
   assert.ok(check(x.replace("Limit","W cenie")).length);
   assert.ok(check(x+"\nDo wykorzystania w weekend.").length);
 });
+
+test("zastrzeżona nazwa po ulec w następnym wierszu",()=>{
+  for (const term of ["ulec","zmianie","ulec zmianie"]) {
+    const glossary = compileGlossary([{term}]);
+    assert.ok(!lint("Plan może ulec\nzmianie.","doc","redakcja",{glossary}).hits.some(h=>h.id==="PERYFRAZA-analityczna"));
+  }
+});

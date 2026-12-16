@@ -359,3 +359,37 @@ for (const s of [
 ]) test("poza zakresem uproszczenia "+s,()=>{
   assert.deepEqual(frags(lint(s),"PERYFRAZA-analityczna"),[]);
 });
+
+const periphrase = "PERYFRAZA-analityczna";
+for (const text of [
+  "Jak nie ulec presji?", "Drużyna może ulec rywalom.", "Zawodniczka mogła ulec rywalce.",
+  "Nie chcę ulec pokusie.", "Nie wolno ulec złudzeniu.", "Nie chciał ulec namowom.",
+  "Radość może udzielić się dzieciom.", "Zapał mógł udzielić nam się w pracy.",
+  "Tremę widać. Niepokój może się udzielić innym.", "Panika może się nam udzielić.",
+  "Nastrój mógł im się udzielić.", "Entuzjazm może udzielić się także rodzicom.",
+]) test("bez skrótu nazwy czynności, "+text,()=>{
+  for (const sep of [" ","\u00a0","\u202f","\n"])
+    assert.deepEqual(frags(lint(text.replace(/(udzielić|ulec|może|mógł) /gu,"$1"+sep)),periphrase),[]);
+});
+for (const [text,frag] of [
+  ["Należy udzielić informacji.","udzielić"], ["Powinno się udzielić odpowiedzi.","udzielić"],
+  ["Chce się udzielić jej wsparcia.","udzielić"], ["Powinno się nam udzielić pomocy.","udzielić"],
+  ["Plan może ulec zmianie.","ulec zmianie"], ["Cena może ulec obniżeniu.","ulec obniżeniu"],
+  ["Niepokój może minąć. Trzeba udzielić odpowiedzi.","udzielić"],
+  ["Radość może się udzielić dzieciom. Trzeba udzielić wyjaśnień.","udzielić"],
+  ["Łatwo ulec pokusie. Stan może ulec poprawie.","ulec poprawie"],
+]) test("pozostaje sygnał stylu, "+text,()=>{
+  assert.deepEqual(frags(lint(text),periphrase),[frag]);
+  assert.deepEqual(frags(lint(text,"doc","korekta"),periphrase),[]);
+});
+for (const noun of ["zmianie","poprawie","obniżeniu","zwiększeniu","zmniejszeniu","wydłużeniu"])
+  test("nazwa zmiany po złamaniu wiersza, "+noun,()=>{
+    const a="Stan może ulec",b=noun+".";
+    for (const sep of ["\n","\r\n","  ","\u00a0 "]) {
+      const [hit,...rest]=ids(lint(a+sep+b),periphrase);
+      assert.deepEqual(rest,[]);
+      assert.deepEqual([hit?.line,hit?.column,hit?.frag],[1,11,"ulec"]);
+    }
+    for (const sep of ["  \n","\n\n","\n# ","\n- ","\n> ","\n\t","\n| "])
+      assert.deepEqual(frags(lint(a+sep+b),periphrase),[]);
+  });

@@ -2,6 +2,12 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.10] - 2026-12-16
+
+### Fixed
+- Wskazówki stylu pomijają wybrane połączenia, m.in. „ulec presji” i „radość może udzielić się dzieciom”. Zachowano podpowiedź w zdaniu „Powinno się udzielić odpowiedzi”.
+- W zwykłym tekście skrypt rozpoznaje też „ulec zmianie” i pięć podobnych zwrotów po złamaniu wiersza. Uwzględnia chronione nazwy ze słownika.
+
 ## [1.17.9] - 2026-12-16
 
 ### Fixed
