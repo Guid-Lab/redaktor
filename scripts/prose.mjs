@@ -2,6 +2,13 @@ export function startsListItem(line) {
   return /^\s*(?:[-*+•]|\d+[.)]|\p{L}\))\s/u.test(line);
 }
 
+export function proseRow(lines, i) {
+  const line = lines[i];
+  return line.trim() && !/[|"\t]| {3}/u.test(line)
+    && !startsListItem(line) && !/^\s*(?:#{1,6}\s|>)/u.test(line)
+    && !/^\s*(?:=+|-+)\s*$/u.test(lines[i + 1] ?? "");
+}
+
 // Maski zachowują indeksy UTF-16 używane przez RegExp. Nie dopasowuj słów przez maskę.
 const mask = s => s.replace(/[^\n]+/g, part => "\uFFFC".repeat(part.length));
 

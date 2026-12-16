@@ -10,7 +10,7 @@ import { readGlossary, displayFragment, glossaryHits, protectedSpans } from "./g
 import { morphology, agreement } from "./morphology.mjs";
 import { register } from "./register.mjs";
 import { documentHits } from "./document.mjs";
-import { maskCode, proseLines, protectQuotes, sentencesOf } from "./prose.mjs";
+import { maskCode, proseRow, proseLines, protectQuotes, sentencesOf } from "./prose.mjs";
 import { controlHits, unicodeHits, visible } from "./unicode.mjs";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -60,14 +60,34 @@ const mailBefore = new RegExp(`${B0}${mail} +(?:(?:należy|trzeba|można) +)?$`,
 const work = /(?<![\p{L}\p{N}_])(?:utwór|utwory|wiersz(?:e)?|koncerty?|piosenk[ai]|sonat[ay]|(?:tom|zbiór) +(?:opowiadań|wierszy))(?: +(?:jest|był[ayo]?|są))? +$/iu;
 const relative = /^ +(?:(?:mojej|mojemu|moim|naszej|naszemu|naszym) +)?(?:siostrze|bratu|matce|ojcu|rodzicom|babci|dziadkowi|dziadkom)(?![\p{L}\p{N}_])/iu;
 
+const height = /^ +(?:morza|podłogi|gruntu|chodnika|lustra +wody|oczu|barków|łokci|pasa|kolan)(?= *(?:[.,!?:;)]|$))/iu;
+const closingTime = /^ +(?:roboczego|pracy)(?= *(?:[.,!?:;)]|$))/iu;
+
+// Dopasowanie pozostaje w swoim wierszu. Do interpretacji bierzemy też
+// sąsiednią prozę, bez przekraczania granic bloków Markdown.
+function styleContext(lines, i, line) {
+  let left = "", right = "";
+  if (proseRow(lines, i)) {
+    if (i && proseRow(lines, i-1) && !/(?: {2}|\\)$/u.test(lines[i-1]))
+      left = lines[i-1].slice(-100).replace(/\p{Zs}/gu, " ") + " ";
+    if (i+1 < lines.length && proseRow(lines, i+1) && !/(?: {2}|\\)$/u.test(lines[i]))
+      right = " " + lines[i+1].slice(0,100).replace(/\p{Zs}/gu, " ");
+  }
+  return { text: left + line + right, offset: left.length };
+}
+
 function literalPhrase(line, match) {
   const end = match.index + match[0].length;
   const before = line.slice(Math.max(0, match.index - 100), match.index);
   const after = line.slice(end, end + 100);
+  if (/^na poziomie$/iu.test(match[0])) return height.test(after);
+  if (/^na koniec dnia$/iu.test(match[0]))
+    return closingTime.test(after) || /^ +roboczego +(?:zaplanowano|wyznaczono|przewidziano)(?![\p{L}\p{N}_])/iu.test(after);
   if (/^(?:za)?adresować$/iu.test(match[0]))
     return mailAfter.test(after) || (mailBefore.test(before) &&
       /^(?: *[.!?,]| *$| +(?:do|przed|ręcznie|czytelnie)(?![\p{L}\p{N}_]))/iu.test(after));
-  return /^dedykowan/iu.test(match[0]) && work.test(before) && relative.test(after);
+  return /^dedykowan/iu.test(match[0]) &&
+    (/^ +pamięci(?![\p{L}\p{N}_])/iu.test(after) || (work.test(before) && relative.test(after)));
 }
 
 function literalMove(line, match) {
@@ -102,7 +122,7 @@ const PAT = [
   [re('[“"]'), "CUDZYSLOW-ang", "TYPO"],
   [re("„"), "NIEDOMKNIETY-CUDZYSLOW", "SPRAWDŹ"],
   [re("  +"), "PODWOJNA-SPACJA", "TYPO"],
-  [word(`w oparciu o|na dzień dzisiejszy|na chwilę obecną|w chwili obecnej|z uwagi na fakt|pomimo faktu|celem(?= ${L}+nia)|posiada(?!cz|ni|ń)${L}*|dedykowan${L}+(?! +pamięci${B1})|(?:za)?adresować|dostarczać wartość|na koniec dnia|w kontekście|na poziomie`), "KALKA/wata", "STYL"],
+  [word(`w oparciu o|na dzień dzisiejszy|na chwilę obecną|w chwili obecnej|z uwagi na fakt|pomimo faktu|celem(?= ${L}+nia)|posiada(?!cz|ni|ń)${L}*|dedykowan${L}+|(?:za)?adresować|dostarczać wartość|na koniec dnia|w kontekście|na poziomie`), "KALKA/wata", "STYL"],
   [word(`warto (zauważyć|podkreślić)|należy (zauważyć|podkreślić)|kluczow${L}+ (element|rol)${L}*|w dzisiejszym|w dobie|w erze|nie ulega wątpliwości|podsumowując|reasumując|w tym artykule`), "OTWARCIE/ZAMKNIECIE-AI", "STYL"],
   [word(`kompleksow${L}+|holistyczn${L}+|synergiczn${L}+|rewolucyjn${L}+|innowacyjn${L}+|wszechstronn${L}+|nowoczesn${L}+|przełomow${L}+`), "PRZYMIOTNIK-wata", "STYL"],
   [word(`rewolucjoniz${L}+|zmiana reguł gry|tajn${L}+ broń|supermoc${L}*|wynieść na wyższy poziom|wystrzelić w górę|głębokie zanurzenie|metryki próżności|na światowym poziomie|najnowocześniejsz${L}+`), "HYPE/marketing-slop", "STYL"],
@@ -167,14 +187,19 @@ export function lint(text, genre = "doc", mode = "redakcja", { index = false, mo
     controlHits(outsideCode[i], emit, i === 0);
     unicodeHits(plain, emit, genre);
     const normalized = plain.replace(/\p{Zs}/gu, " ");
+    let context;
     for (const [rx, id, cls] of PAT) {
       if (g.skip.includes(id)) continue;
       for (const m of normalized.matchAll(rx)) {
         if (m[0].includes("\uFFFC")) continue;
         if (cls === "STYL" && protectedAt(i, m.index, m[0].length)) continue;
-        if (id === "KALKA/wata" && literalPhrase(normalized, m)) continue;
-        if (id === "PERYFRAZA-analityczna" && /^przeprowadz/iu.test(m[0]) && literalMove(normalized,m)) continue;
-        if (id === "MANIERA-bielika" && /^pod kątem$/iu.test(m[0]) && angle.test(normalized.slice(m.index+m[0].length))) continue;
+        if (id === "KALKA/wata" || id === "PERYFRAZA-analityczna" || id === "MANIERA-bielika") {
+          context ??= styleContext(plainLines, i, normalized);
+          const hit = { 0: m[0], index: context.offset + m.index };
+          if (id === "KALKA/wata" && literalPhrase(context.text, hit)) continue;
+          if (/^przeprowadz/iu.test(m[0]) && literalMove(context.text, hit)) continue;
+          if (/^pod kątem$/iu.test(m[0]) && angle.test(context.text.slice(hit.index + m[0].length))) continue;
+        }
         push(i, m.index, id, cls, original[i].slice(m.index, m.index + m[0].length));
       }
     }

@@ -159,3 +159,76 @@ for (const text of [
 ]) test("pozostawia ocenę stylu " + text, () => {
   assert.equal(frags(lint(text), "KALKA/wata").length, 1);
 });
+
+for (const place of ["oczu", "barków", "pasa", "łokci", "kolan", "morza", "podłogi", "gruntu", "chodnika", "lustra wody"]) {
+  test("dosłowna wysokość na poziomie " + place, () => {
+    for (const sep of [" ", "\u00a0", "\u202f"]) {
+      const phrase = "Na poziomie" + sep + place;
+      for (const mode of ["audyt", "redakcja"]) {
+        const sample = "🌊 " + phrase + ", wynik na poziomie 75%.";
+        const hits = ids(lint(sample, "doc", mode), "KALKA/wata");
+        assert.deepEqual(hits.map(h => h.frag), ["na poziomie"]);
+        assert.equal(hits[0].column, [...sample.slice(0, sample.lastIndexOf("na poziomie"))].length + 1);
+      }
+    }
+  });
+}
+for (const text of [
+  "Stację zbudowano na poziomie morza.", "Czujnik na poziomie lustra wody",
+  "Dyżur przypada na koniec dnia pracy.", "Pomiar zaplanowano na koniec dnia roboczego.",
+  "Na koniec dnia roboczego wyznaczono zebranie.",
+]) test("dosłowna pora lub wysokość " + text, () => {
+  assert.deepEqual(frags(lint(text), "KALKA/wata"), []);
+});
+for (const text of [
+  "Zysk był na poziomie 8%.", "Ustalenia na poziomie powiatu.", "Ocenę wystawiono na poziomie oczekiwań.",
+  "Ocena na poziomie oczu_2.", "Wynik na poziomie gruntu2.", "Zator na poziomie pasa ruchu.",
+  "Na koniec dnia liczy się wynik.", "Na koniec dnia pracy nad sobą nie zastąpią pieniądze.",
+]) test("nie przesądzaj znaczenia " + text, () => {
+  assert.equal(frags(lint(text), "KALKA/wata").length, 1);
+  assert.deepEqual(frags(lint(text, "doc", "korekta"), "KALKA/wata"), []);
+});
+
+for (const [a,b,id = "KALKA/wata"] of [
+  ["Ekran na poziomie","oczu."], ["Dyżur na koniec dnia","pracy."],
+  ["Znak na poziomie lustra","wody."], ["Jak adresować","koperty?"],
+  ["Jak zaadresować tę","przesyłkę?"], ["Wiersz dedykowany","matce."],
+  ["Wiersz","dedykowany matce."], ["Utwór dedykowany","pamięci matki."],
+  ["Ustaw pod kątem","45°.","MANIERA-bielika"], ["Ustaw pod kątem 20","stopni.","MANIERA-bielika"],
+  ["Opiekun przeprowadził","dzieci przez ulicę.","PERYFRAZA-analityczna"],
+  ["Lekarka przeprowadziła się","do Poznania.","PERYFRAZA-analityczna"],
+]) test("kontekst na sąsiednim wierszu " + a + " / " + b, () => {
+  for (const sep of [" ", "\n", "\r\n  ", "\u00a0"]) {
+    assert.deepEqual(frags(lint(a + sep + b), id),[]);
+  }
+});
+
+for (const sep of ["\n\n","  \n","\\\n","\n- ","\n1. ","\n> ","\n# ","\n| ","\n\t","\n    "])
+  test("granica dosłownego kontekstu " + JSON.stringify(sep), () => {
+    assert.deepEqual(frags(lint("Ustaw pod kątem" + sep + "45°."), "MANIERA-bielika"),["pod kątem"]);
+    assert.deepEqual(frags(lint("Jak adresować" + sep + "koperty?"), "KALKA/wata"),["adresować"]);
+  });
+
+test("materiał techniczny i nagłówek nie wyciszają sąsiedniej wskazówki", () => {
+  for (const tail of ["\n`oczu`", "\noczu\n----", "\noczu | opis", "\n„oczu”", "\noczu_1"]) {
+    assert.deepEqual(frags(lint("Czujnik na poziomie" + tail), "KALKA/wata"), ["na poziomie"]);
+  }
+});
+test("drugi wiersz nie zmienia współrzędnych właściwego sygnału", () => {
+  const x = "Ekran na poziomie\noczu. 🧭 Wynik na poziomie 40%.";
+  const hits = ids(lint(x), "KALKA/wata");
+  assert.deepEqual(hits.map(h => [h.line,h.column,h.frag]), [[2,15,"na poziomie"]]);
+});
+
+for (const [a,b,id = "KALKA/wata"] of [
+  ["Poziom obsługi na poziomie","oczekiwań."],
+  ["Zator na poziomie pasa","ruchu."],
+  ["Jak adresować","listę zastrzeżeń?"],
+  ["Kurs","dedykowany rodzicom."],
+  ["Zbadaj pod kątem","20 wymagań.","MANIERA-bielika"],
+  ["Trzeba przeprowadzić","kontrolę.","PERYFRAZA-analityczna"],
+]) test("zachowaj niejednoznaczny sygnał " + a + " " + b, () => {
+  const full = frags(lint(a + " " + b),id);
+  assert.equal(full.length,1);
+  assert.deepEqual(frags(lint(a + "\n" + b),id),full);
+});

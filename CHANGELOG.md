@@ -2,6 +2,12 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.10.16] - 2026-12-16
+
+### Fixed
+- Skan stylistyczny pomija wybrane dosłowne określenia wysokości i pory, np. „na poziomie oczu” i „na koniec dnia pracy”.
+- Przy ocenie zwrotów o dedykacji, adresowaniu przesyłek, przeprowadzaniu osób i mierze kąta skan uwzględnia sąsiedni wiersz prozy. Zachowuje położenie pozostałych wskazówek.
+
 ## [1.10.15] - 2026-12-16
 
 ### Fixed

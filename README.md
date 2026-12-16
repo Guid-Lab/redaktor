@@ -167,8 +167,12 @@ W prozie rozpoznaje też nazwy rozdzielone zwykłym złamaniem wiersza.
 Słownik działa lokalnie i tylko po podaniu opcji.
 Jeśli chronisz „serwer dedykowany”, skan pominie sugestię zastąpienia słowa
 „dedykowany” w tej nazwie. To samo słowo poza nazwą nadal podlega ocenie.
-Skan pomija też wybrane dosłowne użycia, np. „zaadresować pocztówkę”
-i „wiersz dedykowany babci”.
+Skan pomija też wybrane dosłowne użycia, np. „zaadresować pocztówkę”,
+„wiersz dedykowany babci”, „na poziomie oczu” i „na koniec dnia roboczego”.
+Gdy podpowiedź dotyczy słów z jednego wiersza, skan może rozpoznać ich sens
+z sąsiedniego wiersza prozy. Na przykład w zdaniu „Ustaw lustro pod kątem 45°”
+liczba może znaleźć się w następnym wierszu. Granica akapitu, nagłówek
+i nowy punkt listy przerywają tę kontrolę.
 
 ~~~bash
 node scripts/lint-pl.mjs tekst.md --glossary moj-slownik.json

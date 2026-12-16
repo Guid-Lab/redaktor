@@ -1,4 +1,4 @@
-import { startsListItem } from "./prose.mjs";
+import { proseRow } from "./prose.mjs";
 import { readFileSync, statSync } from "node:fs";
 
 // Tylko dosłowne formy podane przez użytkownika. Nie uruchamiamy wzorców ze słownika.
@@ -67,18 +67,11 @@ export function compileGlossary(rows) {
 const spaces = /[\p{Zs}\t\n]+/gu;
 const normalized = s => s.normalize("NFC").replace(spaces, " ");
 
-function prose(lines, i) {
-  const line = lines[i];
-  return line.trim() && !/[|"\t]| {3}/u.test(line)
-    && !startsListItem(line) && !/^\s*(?:#{1,6}\s|>)/u.test(line)
-    && !/^\s*(?:=+|-+)\s*$/u.test(lines[i + 1] ?? "");
-}
-
 // Przerwa techniczna (null) zatrzymuje szukanie nawet w środku długiego hasła.
 function* items(lines, original) {
   let carry = false;
   for (const [row, line] of lines.entries()) {
-    const plain = prose(lines, row);
+    const plain = proseRow(lines, row);
     if (row) yield carry && plain ? { key: " " } : null;
     carry = plain && !/(?: {2}|\\)$/u.test(line);
     let column = 1;
