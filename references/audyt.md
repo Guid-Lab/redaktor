@@ -41,6 +41,11 @@ sprawdź sygnały. Nie łącz wersji w opowieść o kolejnych zdarzeniach.
   Przy wpłacie ustal, czy termin biegnie od otrzymania pieniędzy, czy dowodu
   wpłaty. Zobacz [przykład skracania zdania](skladnia.md). Nie wyliczaj daty
   na podstawie samego sygnału.
+  Jeśli kod trzeba wysłać w ciągu 5 dni od otrzymania kaucji, a bilet w ciągu
+  5 dni od otrzymania zaliczki, sprawdź pary „kod i kaucja” oraz „bilet i zaliczka”.
+  Po zmianie kolejności zdań obie nazwy i obie liczby mogą nadal występować
+  mimo błędnego przypisania. Przy kilku wpłatach w jednym zdaniu ustal też,
+  czy wystarczy jedna z nich.
 - Przy zmianie układu przeczytaj razem wiersze z `line` i `endLine`. Skan łączy
   m.in. „ma prawo”, „w razie”, „nie później niż”, „bez zbędnej zwłoki”, wybrane
   daty z nazwą miesiąca, kwoty i jednostki po jednym złamaniu wiersza w prozie.

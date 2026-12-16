@@ -2,6 +2,12 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.3] - 2026-12-16
+
+### Fixed
+- Przy tej samej długości terminu skrypt wskazuje zamianę nazw wpłat, np. kaucji i zaliczki. Sprawdza pojedynczą nazwę na końcu zdania również po złamaniu wiersza. Pomija samo przestawienie pełnych zdań przy porównaniu nazw.
+- W krótkich zestawach poleceń audyt wiąże liczbę dni z czynnością i początkiem terminu. Wykrywa zmianę po przestawieniu zdań nawet wtedy, gdy kolejność liczb się zgadza.
+
 ## [1.17.2] - 2026-12-16
 
 ### Fixed

@@ -551,8 +551,16 @@ w obrębie sekcji. Zakres wyjątków sprawdź ręcznie.
 
 Sygnał `POCZATEK-TERMINU` obejmuje też zamianę „od otrzymania wpłaty”
 na „od otrzymania potwierdzenia wpłaty” i odwrotnie. To samo dotyczy
-wybranych określeń przelewu, płatności i dowodu zapłaty. Sprawdź osobno
-rodzaj wpłaty. Brak sygnału nie potwierdza równoważności dwóch opisów.
+wybranych określeń przelewu, płatności i dowodu zapłaty. Audyt porównuje
+też rodzaj wpłaty, gdy obie frazy kończą się pojedynczą nazwą przed kropką
+lub wykrzyknikiem. Rozpoznaje zaliczkę, zadatek, kaucję, ratę i składkę.
+Przy wyliczeniach i dłuższych opisach samodzielnie sprawdź każdą wpłatę.
+
+W krótkich tekstach złożonych z 2–12 prostych zdań typu „Wyślij kod w ciągu
+3 dni od otrzymania kaucji” skrypt może porównać liczbę dni przy tej samej
+czynności i podstawie terminu. Obie części muszą pasować jednoznacznie.
+Przy dodatkowych nagłówkach, warunkach i oznaczeniach etapów sprawdź
+przypisanie terminów ręcznie. Sama zmiana szyku może wtedy dać sygnał `MIARA`.
 
 `KONFLIKT-LICZENIA` zwraca uwagę na wybrane różnice między liczbą początkową,
 zużyciem i resztą albo liczbą grup, przydziałem i zamówieniem. Obsługuje

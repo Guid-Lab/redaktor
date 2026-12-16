@@ -11,7 +11,7 @@ import { morphology } from "./morphology.mjs";
 import { readDocument, sourceNotes } from "./lint-pl.mjs";
 import { maskCode, proseLines, protectQuotes, sentencesOf, startsListItem } from "./prose.mjs";
 import { parcel, possibleRecipientChange, conditionalTransfer, wrappedTransfer, readEvents, alignEvents, changedFields, describeEvent, alignHints } from "./events.mjs";
-import { compareOrdinalScope, compareWorkTimes, compareListScopes, readLogic, wrappedCondition, readMeaning, compareMeaning, requirementPattern, requirementContent, possibleParaphrase } from "./meaning.mjs";
+import { compareOrdinalScope, compareDeadlineLengths, compareWorkTimes, compareListScopes, readLogic, wrappedCondition, readMeaning, compareMeaning, requirementPattern, requirementContent, possibleParaphrase } from "./meaning.mjs";
 import { register, introduced, changedRules } from "./register.mjs";
 import { circumstance, compareCircumstances } from "./syntax.mjs";
 import { compareDocumentSeries, compareSignatureRecords, compareSigners, lookup, trackReferences, compareReferences, decisionActor, wrappedSignature } from "./people.mjs";
@@ -630,7 +630,7 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
   });
   if (glossary && comparePriceList(remaining,prices,changes))
     remaining = remaining.map(rows => rows.filter(x => x.id !== "KWOTA"));
-  if (!compareWorkTimes([before,after],remaining,changes))
+  if (!compareWorkTimes([before,after],remaining,changes) && !compareDeadlineLengths([before,after],remaining,changes))
     compareItems(remaining[0], remaining[1], changes, keys, stable);
   const meanings = doc => records ? doc.meaning.filter(x => x.id !== "PODMIOT") : doc.meaning;
   compareMeaning(meanings(first), meanings(second), changes, first.openings, second.openings, [before, after]);

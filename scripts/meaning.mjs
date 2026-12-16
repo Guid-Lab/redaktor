@@ -26,9 +26,11 @@ const additional = "wydania|zatwierdzenia|odebrania|opłacenia|rozwiązania|upra
 const documents = "decyzji|wezwania|pisma|umowy|wniosku|faktury|protokołu|przesyłki|zawiadomienia|postanowienia|odwołania|zamówienia|zgłoszenia|zaświadczenia|pozwolenia|raportu|skargi";
 const boundary = String.raw`(?![\p{L}\p{M}\p{N}_])`;
 const namedDocument = `(?:(?:tej|tego) +)?(?:${documents})`;
-const payment = "(?:wpłaty(?: +(?:zaliczki|kaucji|składki|raty|zadatku))?|zapłaty|płatności|przelewu)";
+const paymentName = "(?:zaliczki|kaucji|składki|raty|zadatku)";
+const payment = `(?:wpłaty(?: +${paymentName})?|zapłaty|płatności|przelewu|${paymentName})`;
 const proof = "(?:potwierdzenia|dowodu) +(?:(?:dokonania|wykonania) +)?(?:(?:tej|tego) +)?";
 const paymentBasis = new RegExp(`^(${proof})?${payment}$`, "u");
+const namedPayment = new RegExp(`(?:^| )(${paymentName})$`, "u");
 const subject = [
   `(?:${proof})?${payment}`,
   `potwierdzenia +(?:wpływu|złożenia|odbioru|nadania|wysłania|doręczenia) +${namedDocument}`,
@@ -41,10 +43,15 @@ const deadlineDocument = `(?:(?:kopii|odpisu|oryginału) +(?:(?:tej|tego) +)?)?(
 const documentKey = s => clean(s).replace(/ (?:tej|tego) /gu, " ");
 
 // „Tego wniosku” może odsyłać do wcześniej opisanego wniosku o wydanie decyzji.
-function differentDocuments(a, b) {
+function differentDocuments(a, b, complete) {
   if (!a || !b || a === b) return false;
   const left = a.match(paymentBasis), right = b.match(paymentBasis);
-  if (left && right) return Boolean(left[1]) !== Boolean(right[1]);
+  if (left && right) {
+    if (Boolean(left[1]) !== Boolean(right[1])) return true;
+    if (!complete) return false;
+    const first = a.match(namedPayment)?.[1], second = b.match(namedPayment)?.[1];
+    return Boolean(first && second && first !== second);
+  }
   return !a.startsWith(b + " ") && !b.startsWith(a + " ");
 }
 
@@ -75,6 +82,7 @@ function deadlines(raw, location, list, original, next) {
       place.frag += "\n" + next.slice(0, end - raw.length - 1);
     }
     list.push({ id: "POCZATEK-TERMINU", value: clean(event ?? extra), document: document && documentKey(document),
+      complete: /^[.!](?: |$)/u.test(text.slice(end)),
       context: clean(prefix + "#" + rest), location: place });
   }
 }
@@ -255,7 +263,7 @@ export function compareMeaning(before, after, changes, startsBefore, startsAfter
           y = other[i];
         left.delete(x);
         right.delete(y);
-        const changedDocument = differentDocuments(x.document, y.document);
+        const changedDocument = differentDocuments(x.document, y.document, x.complete && y.complete);
         if (x.value === y.value && !changedDocument) continue;
         const id = x.id;
         if (id === "ZLECENIE") {
@@ -491,6 +499,39 @@ function timedWork(source, items) {
   const done = stages.find(x=>!x.value);
   if (!plan || !done || (plan.work ?? plan.context) !== done.context) return;
   return [plan,done];
+}
+
+// Porównuj całą parę czynność–podstawa. Dodatkowy nagłówek lub warunek
+// może zmienić zakres, nawet gdy zestaw zdań pozostaje taki sam.
+function timedInstructions(source, items) {
+  if (items.length < 2 || items.length > 12 || source.length > 2400 || items.some(x => x.id !== "MIARA")) return;
+  const text = source.replace(/\r\n/gu, "\n");
+  const sentences = sentencesOf(text);
+  if (sentences.length !== items.length) return;
+  const instructions = new Map();
+  for (const [i, { start, end }] of sentences.entries()) {
+    const frag = text.slice(start, end).trim();
+    if (/  \n|\n.*\n|\n\s*\p{Lu}/u.test(frag)) return;
+    const sentence = frag.replace(/[\p{Zs}\n]+/gu, " ");
+    const match = sentence.match(/^(\p{Lu}[\p{Ll} -]{2,80}) w ciągu (\d{1,5} (?:dni|dzień)) (od (?:dnia )?(?:otrzymania|doręczenia|złożenia|przekazania|wpływu) [\p{L} -]{2,90})\.$/u);
+    if (!match || /(?:^| )(?:potem|następnie|wcześniej|najpierw|jeśli|gdy|albo|lub|i|oraz|tylko|tego|jego|jej|ich|go|ją|to|ten|tę|je|mu|im)(?: |$)/iu.test(sentence)) return;
+    const [, action, limit, basis] = match;
+    if (items[i].location.frag.replace(/[\p{Zs}\n]+/gu, " ") !== limit) return;
+    const key = action + " / " + basis;
+    if (instructions.has(key)) return;
+    instructions.set(key, items[i]);
+  }
+  return instructions;
+}
+
+export function compareDeadlineLengths(sources, remaining, changes) {
+  const [a,b] = sources.map((text,i) => timedInstructions(text,remaining[i]));
+  if (!a || !b || a.size !== b.size || [...a.keys()].some(key => !b.has(key))) return false;
+  for (const [key,item] of a) {
+    const other = b.get(key);
+    if (item.key !== other.key) changes.push({id:"MIARA",before:item.location,after:other.location});
+  }
+  return true;
 }
 
 export function compareWorkTimes(sources, remaining, changes) {

@@ -173,3 +173,76 @@ test("dwa terminy, obrót zdań z potwierdzeniem wpłaty",()=>{
   assert.deepEqual(signals(a+" "+b,b+" "+a),[]);
   assert.equal(signals(a+" "+b,a.replace("wpłaty","potwierdzenia wpłaty")+" "+b.replace("potwierdzenia ","")).length,2);
 });
+
+for (const [a,b] of [
+  ["od otrzymania kaucji","od otrzymania zadatku"],
+  ["od otrzymania wpłaty składki","od otrzymania wpłaty raty"],
+  ["od wpływu potwierdzenia wpłaty kaucji","od wpływu dowodu wpłaty zaliczki"],
+  ["od przekazania zaliczki","od przekazania wpłaty zadatku"],
+  ["od dnia otrzymania tej kaucji","od dnia otrzymania tej zaliczki"],
+]) test("zmiana wskazanej wpłaty, "+a,()=>{
+  for (const [x,y] of [[a,b],[b,a]]) {
+    const risks = signals(sentence(x),sentence(y));
+    assert.deepEqual(risks.map(c=>[c.before.frag,c.after.frag]),[[x,y]]);
+    const split = y.lastIndexOf(" ");
+    const wrapped = y.slice(0,split)+"\n  "+y.slice(split+1);
+    const [risk] = signals(sentence(x),sentence(wrapped));
+    assert.equal(risk.after.endLine,2);
+    assert.equal(risk.after.frag,wrapped);
+  }
+});
+for (const [a,b] of [
+  ["wpłaty kaucji","kaucji"],
+  ["wpłaty zadatku","wpłaty"],
+  ["wpłaty raty składki","wpłaty składki"],
+  ["wpłaty kaucji albo zaliczki","wpłaty zaliczki albo kaucji"],
+  ["kaucji i zadatku","zadatku i kaucji"],
+  ["wpłaty zaliczki","wpłaty kaucji_test"],
+  ["tej raty","płatności"],
+  ["zadatku","zaliczki na poczet wynajmu"],
+]) test("bez jednoznacznej podmiany wpłaty, "+a+" / "+b,()=>{
+  const text = x=>sentence("od otrzymania "+x);
+  assert.deepEqual(signals(text(a),text(b)),[]);
+  assert.deepEqual(signals(text(b),text(a)),[]);
+});
+test("dwa terminy i dwie różne wpłaty",()=>{
+  const a="Prześlij kod w ciągu 5 dni od otrzymania wpłaty raty.";
+  const b="Zadzwoń w ciągu 5 dni od otrzymania wpłaty kaucji.";
+  assert.deepEqual(signals(a+" "+b,b+" "+a),[]);
+  assert.equal(signals(a+" "+b,a.replace("raty","kaucji")+" "+b.replace("kaucji","raty")).length,2);
+});
+
+const durations = (a,b) => audit(a,b).changes.filter(c=>c.id==="MIARA");
+for (const sep of [" ","\n","\r\n\r\n"]) test("długość terminu i kolejność poleceń "+JSON.stringify(sep),()=>{
+  const a = "Przygotuj bilet w ciągu 3 dni od otrzymania zaliczki.";
+  const b = "Wyślij kod w ciągu 5 dni od otrzymania kaucji.";
+  const c = "Wydaj kartę w ciągu 7 dni od złożenia wniosku.";
+  const original = [a,b,c].join(sep);
+  assert.deepEqual(durations(original,[c,a,b].join(sep)),[]);
+  const wrong = [c.replace("7","3"),a.replace("3","5"),b.replace("5","7")].join(sep);
+  const changes = durations(original,wrong);
+  assert.deepEqual(changes.map(r=>[r.before.frag,r.after.frag]),[["3 dni","5 dni"],["5 dni","7 dni"],["7 dni","3 dni"]]);
+  if(sep==="\n") assert.deepEqual(changes.map(r=>[r.before.line,r.after.line]),[[1,2],[2,3],[3,1]]);
+});
+for (const [prefix,suffix] of [
+  ["# Etap pierwszy\n","# Etap drugi\n"], ["Krok pierwszy\n","Krok drugi\n"],
+  ["Dla gości:\n","Dla obsługi:\n"], ["Najpierw ","Następnie "],
+  ["- ","- "], ["1. ","2. "],
+]) test("zachowanie porównania pozycji "+prefix,()=>{
+  const a = "Przekaż klucz w ciągu 3 dni od otrzymania zaliczki.";
+  const b = "Wyślij kod w ciągu 5 dni od otrzymania kaucji.";
+  const make = (left,right) => prefix+left+"\n"+suffix+right;
+  assert.ok(durations(make(a,b),make(b,a)).length);
+});
+test("powtórzone polecenie i dwa terminy",()=>{
+  const a = "Prześlij kod w ciągu 3 dni od otrzymania zaliczki.";
+  const b = a.replace("3","5");
+  assert.ok(durations(a+" "+b,b+" "+a).length);
+});
+test("zmiana szyku i podział podstawy terminu w dwóch poleceniach",()=>{
+  const a = "Wyślij kod w ciągu 3 dni od otrzymania wpłaty raty.";
+  const b = "Wydaj kartę w ciągu 5 dni od otrzymania wpłaty kaucji.";
+  const next = (b+" "+a).replaceAll("wpłaty ","wpłaty\n");
+  assert.deepEqual(durations(a+" "+b,next),[]);
+  assert.equal(durations(a+" "+b,next.replace("5","4")).length,1);
+});
