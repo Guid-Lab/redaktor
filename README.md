@@ -559,8 +559,11 @@ Przy wyliczeniach i dłuższych opisach samodzielnie sprawdź każdą wpłatę.
 W krótkich tekstach złożonych z 2–12 prostych zdań typu „Wyślij kod w ciągu
 3 dni od otrzymania kaucji” skrypt może porównać liczbę dni przy tej samej
 czynności i podstawie terminu. Obie części muszą pasować jednoznacznie.
-Przy dodatkowych nagłówkach, warunkach i oznaczeniach etapów sprawdź
-przypisanie terminów ręcznie. Sama zmiana szyku może wtedy dać sygnał `MIARA`.
+Gdy w każdej sekcji jest jedno takie polecenie w jednym wierszu, skrypt
+uwzględnia też wybrane nagłówki adresatów, np. „Dla rodziców” i „Dla uczniów”.
+Tytuły muszą być różne i mieć ten sam poziom w Markdown lub w konspekcie DOCX.
+Przy innych nagłówkach, warunkach i oznaczeniach etapów sprawdź przypisanie
+terminów ręcznie. Sama zmiana szyku może wtedy dać sygnał `MIARA`.
 
 `KONFLIKT-LICZENIA` zwraca uwagę na wybrane różnice między liczbą początkową,
 zużyciem i resztą albo liczbą grup, przydziałem i zamówieniem. Obsługuje

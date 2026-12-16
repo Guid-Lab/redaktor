@@ -246,3 +246,26 @@ test("zmiana szyku i podział podstawy terminu w dwóch poleceniach",()=>{
   assert.deepEqual(durations(a+" "+b,next),[]);
   assert.equal(durations(a+" "+b,next.replace("5","4")).length,1);
 });
+
+const instruction = days => "Prześlij rachunek w ciągu "+days+" dni od otrzymania kluczy.";
+for (const [a,b,sep] of [
+  ["# Najemca","# Wynajmujący","\n"],
+  ["## Pracownicy","## Wolontariusze","\r\n\r\n"],
+  ["### Dla nauczycieli","### Dla uczniów","\n\n"],
+]) test("termin przy adresacie "+a,()=>{
+  const text = (x,y,n,m) => [x,instruction(n),y,instruction(m)].join(sep);
+  const original = text(a,b,3,7);
+  assert.deepEqual(durations(original,text(b,a,7,3)),[]);
+  const wrong = durations(original,text(b,a,3,7));
+  assert.deepEqual(wrong.map(r=>[r.before.frag,r.after.frag]),[["3 dni","7 dni"],["7 dni","3 dni"]]);
+  assert.ok(wrong[0].before.line < wrong[0].after.line);
+  assert.equal(durations(original,text(b,a,7,5)).length,1);
+});
+for (const [a,b] of [
+  ["# Najemca","## Wynajmujący"],["# Najemca","# Najemca"],["# Krok pierwszy","# Krok drugi"],
+  ["# Przygotowanie","# Zakończenie"],["# Zasady ogólne","# Wyjątki"],
+  ["Dla uczniów","Dla rodzin"],["# Dla uczniów","Dla rodzin:"],
+]) test("niezależność działów niepewna "+a+" / "+b,()=>{
+  const doc = (x,y,n,m) => [x,instruction(n),y,instruction(m)].join("\n");
+  assert.ok(durations(doc(a,b,3,7),doc(b,a,7,3)).length);
+});

@@ -630,7 +630,7 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
   });
   if (glossary && comparePriceList(remaining,prices,changes))
     remaining = remaining.map(rows => rows.filter(x => x.id !== "KWOTA"));
-  if (!compareWorkTimes([before,after],remaining,changes) && !compareDeadlineLengths([before,after],remaining,changes))
+  if (!compareWorkTimes([before,after],remaining,changes) && !compareDeadlineLengths([before,after],remaining,changes,sources))
     compareItems(remaining[0], remaining[1], changes, keys, stable);
   const meanings = doc => records ? doc.meaning.filter(x => x.id !== "PODMIOT") : doc.meaning;
   compareMeaning(meanings(first), meanings(second), changes, first.openings, second.openings, [before, after]);

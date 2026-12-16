@@ -665,3 +665,19 @@ test("konspekt DOCX, rewizja zasady w jednej z dwóch części",{skip},ctx=>{
   const r = check(ctx,"",[body],["--revisions"],2,[outlineStyles]);
   assert.deepEqual(r.changes.map(c=>[c.id,c.before.line,c.after.line]),[["ZMIANA-ZASADY",7,7]]);
 });
+
+test("terminy w działach adresatów według konspektu DOCX",{skip},ctx=>{
+  const section = (name,days) => numberedP(styleRef("Strefa"),run(t(name)))
+    +para(run(t("Odeślij formularz w ciągu "+days+" dni od otrzymania decyzji.")));
+  const a = section("Dla rodziców",3)+section("Dla uczniów",7);
+  const compare = (n,m,status) => check(ctx,"",[a,section("Dla uczniów",n)+section("Dla rodziców",m)],
+    [],status,[outlineStyles,outlineStyles]);
+  const r = compare(3,7,2);
+  assert.deepEqual(r.changes.map(c=>[c.id,c.before.line,c.after.line]),[["MIARA",3,7],["MIARA",7,3]]);
+  assert.deepEqual(compare(7,3,0).changes,[]);
+});
+test("kratka w akapicie DOCX nie wystarcza do wyznaczenia adresata terminu",{skip},ctx=>{
+  const part = (name,n) => para(run(t("# Dla "+name)))+para(run(t("Wydaj bilet w ciągu "+n+" dni od otrzymania wpłaty.")));
+  const a = part("rodziców",3), b = part("uczniów",7);
+  assert.ok(check(ctx,"",[a+b,b+a],[],2).changes.some(x=>x.id==="MIARA"));
+});

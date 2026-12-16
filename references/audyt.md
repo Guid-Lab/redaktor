@@ -46,6 +46,9 @@ sprawdź sygnały. Nie łącz wersji w opowieść o kolejnych zdarzeniach.
   Po zmianie kolejności zdań obie nazwy i obie liczby mogą nadal występować
   mimo błędnego przypisania. Przy kilku wpłatach w jednym zdaniu ustal też,
   czy wystarczy jedna z nich.
+  Jeśli rodzice mają 3 dni na odesłanie formularza, a uczniowie 7, po zmianie
+  układu odszukaj najpierw obie grupy. Porównaj liczbę dni pod każdym tytułem.
+  Przy tytułach powtórzonych sprawdź też nazwę działu nadrzędnego.
 - Przy zmianie układu przeczytaj razem wiersze z `line` i `endLine`. Skan łączy
   m.in. „ma prawo”, „w razie”, „nie później niż”, „bez zbędnej zwłoki”, wybrane
   daty z nazwą miesiąca, kwoty i jednostki po jednym złamaniu wiersza w prozie.

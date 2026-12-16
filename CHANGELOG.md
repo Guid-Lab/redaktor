@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.4] - 2026-12-16
+
+### Fixed
+- Po przestawieniu krótkich sekcji audyt porównuje liczbę dni przy właściwym adresacie. Rozpoznaje wybrane nagłówki tego samego poziomu w Markdown i konspekcie DOCX, gdy pod każdym jest jedno proste polecenie.
+
 ## [1.17.3] - 2026-12-16
 
 ### Fixed

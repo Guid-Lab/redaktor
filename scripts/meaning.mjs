@@ -501,31 +501,52 @@ function timedWork(source, items) {
   return [plan,done];
 }
 
-// Porównuj całą parę czynność–podstawa. Dodatkowy nagłówek lub warunek
-// może zmienić zakres, nawet gdy zestaw zdań pozostaje taki sam.
-function timedInstructions(source, items) {
+// W krótkich regulaminach to samo polecenie może mieć inny termin dla każdej grupy.
+function recipientSections(text, items, places) {
+  const rows = text.split("\n").map((line,i)=>({line:line.trimEnd(),i})).filter(row=>row.line);
+  if (rows.length !== 2 * items.length) return;
+  const labels = new Set(), sections = [];
+  let level;
+  for (const [j,item] of items.entries()) {
+    const {line,i} = rows[2*j], body = rows[2*j+1];
+    const heading = places?.[i]?.headingLevel;
+    const match = places ? null : line.match(/^(#{1,6}) (.+)$/u);
+    const depth = heading ?? match?.[1].length;
+    if (!depth || (level && depth !== level) || places?.[body.i]?.headingLevel || body.i+1 !== item.location.line) return;
+    level = depth;
+    const label = match ? match[2] : line;
+    if (!/^(?:Dla \p{L}[\p{L} -]{0,58}\p{L}|Najemca|Wynajmujący|Pracownicy|Wolontariusze|Uczniowie|Rodzice|Nauczyciele)$/u.test(label)) return;
+    const title = clean(label);
+    if (labels.has(title)) return;
+    labels.add(title);
+    sections.push({scope:depth+" "+title,frag:body.line.trim()});
+  }
+  return sections;
+}
+
+function timedInstructions(source, items, places) {
   if (items.length < 2 || items.length > 12 || source.length > 2400 || items.some(x => x.id !== "MIARA")) return;
   const text = source.replace(/\r\n/gu, "\n");
-  const sentences = sentencesOf(text);
-  if (sentences.length !== items.length) return;
+  const parts = recipientSections(text,items,places) ?? sentencesOf(text).map(({start,end}) =>
+    ({scope:"",frag:text.slice(start,end).trim()}));
+  if (parts.length !== items.length) return;
   const instructions = new Map();
-  for (const [i, { start, end }] of sentences.entries()) {
-    const frag = text.slice(start, end).trim();
+  for (const [i, { scope, frag }] of parts.entries()) {
     if (/  \n|\n.*\n|\n\s*\p{Lu}/u.test(frag)) return;
     const sentence = frag.replace(/[\p{Zs}\n]+/gu, " ");
     const match = sentence.match(/^(\p{Lu}[\p{Ll} -]{2,80}) w ciągu (\d{1,5} (?:dni|dzień)) (od (?:dnia )?(?:otrzymania|doręczenia|złożenia|przekazania|wpływu) [\p{L} -]{2,90})\.$/u);
     if (!match || /(?:^| )(?:potem|następnie|wcześniej|najpierw|jeśli|gdy|albo|lub|i|oraz|tylko|tego|jego|jej|ich|go|ją|to|ten|tę|je|mu|im)(?: |$)/iu.test(sentence)) return;
     const [, action, limit, basis] = match;
     if (items[i].location.frag.replace(/[\p{Zs}\n]+/gu, " ") !== limit) return;
-    const key = action + " / " + basis;
+    const key = JSON.stringify([scope,action,basis]);
     if (instructions.has(key)) return;
     instructions.set(key, items[i]);
   }
   return instructions;
 }
 
-export function compareDeadlineLengths(sources, remaining, changes) {
-  const [a,b] = sources.map((text,i) => timedInstructions(text,remaining[i]));
+export function compareDeadlineLengths(sources, remaining, changes, documents = []) {
+  const [a,b] = sources.map((text,i) => timedInstructions(text,remaining[i],documents[i]?.lines));
   if (!a || !b || a.size !== b.size || [...a.keys()].some(key => !b.has(key))) return false;
   for (const [key,item] of a) {
     const other = b.get(key);

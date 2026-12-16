@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.3"
+  version: "1.17.4"
   language: pl
 ---
 
@@ -160,7 +160,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    Przy skracaniu podstawy terminu odróżnij otrzymanie wpłaty od otrzymania
    jej potwierdzenia. Gdy terminy mają tę samą długość, porównaj każdą
    czynność z właściwą wpłatą i jej odbiorcą. Po przestawieniu zdań sprawdź,
-   czy liczba dni nadal dotyczy tej samej czynności.
+   czy liczba dni nadal dotyczy tej samej czynności. Gdy grupy mają różne
+   terminy, przeczytaj każde polecenie razem z nagłówkiem wskazującym adresata.
    Przy wtrąceniu „na prośbę” sprawdź osobno, kto poprosił, a kto wykonał czynność.
    Po złamaniu wiersza przeczytaj razem warunek i skutek. Sprawdź, co musi
    się wydarzyć, kto ma wtedy działać i czy warunek obejmuje wszystkie czynności.
