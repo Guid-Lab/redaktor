@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.10.19] - 2026-12-16
+
+### Fixed
+- Audyt sygnalizuje zamianę zlecenia na informację o wykonaniu pracy i odwrotnie. Porównuje wybrane czynności i ich przedmioty, także po zmianie szyku lub złamaniu wiersza.
+
 ## [1.10.18] - 2026-12-16
 
 ### Fixed

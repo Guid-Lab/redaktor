@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.10.18"
+  version: "1.10.19"
   language: pl
 ---
 
@@ -162,6 +162,7 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    W tabelach porównaj etykiety, jednostki i wartości, również po sortowaniu.
    Jeśli skonfigurowano Morfeusza, użyj `--morfeusz` przy trudnej odmianie, zaimkach lub zmianie ról.
    Przy zaimku podaj naturalny odczyt, jeśli wynika z kontekstu, i zaznacz inne realne możliwości.
+   Odróżnij zlecenie pracy od jej wykonania. Sprawdź też, czy dalszy tekst potwierdza wynik.
    Odróżnij wnioskodawcę, decydenta i świadka. Sprawdź również, czy zmieniła się
    osoba, której nieobecność uruchamia zastępstwo. Nie zgaduj na podstawie końcówki.
    W długim dokumencie sprawdź też `node scripts/lint-pl.mjs tekst.md --mode audyt --index`.

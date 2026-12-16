@@ -219,6 +219,13 @@ porównuje krótkie zdania z tym samym pierwszym słowem, rozpoznaną parą form
 czasownika i takim samym zakończeniem. Obsługuje jedno zwykłe złamanie wiersza.
 Zmiany szyku, rozbudowane opisy i wypowiedzi przytoczone sprawdź ręcznie.
 
+Sygnał `ZLECENIE` wskazuje zamianę „Zlecono sporządzenie protokołu” na
+„Sporządzono protokół” albo „Protokół sporządzono”, również w drugą stronę.
+Skrypt rozpoznaje wybrane nazwy czynności i ich przedmioty w krótkich
+zdaniach bezosobowych. Poszukaj w sąsiednich zdaniach potwierdzenia,
+odwołania zlecenia lub informacji o częściowym wykonaniu. Stronę bierną
+i swobodne parafrazy sprawdź ręcznie.
+
 W krótkich zdaniach `DECYZJA` sygnalizuje m.in. zmianę „wystąpił o zgodę”
 na „uzyskał zgodę” i „przyjęto wniosek” na „odrzucono wniosek”.
 Sprawdza też wybrane nazwy instytucji, np. „stowarzyszenie” i „ministerstwo”.

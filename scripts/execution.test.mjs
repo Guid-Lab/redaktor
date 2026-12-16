@@ -90,3 +90,51 @@ test("koniec zdania po przełamaniu i dalszy tekst", () => {
   const [hit] = marks(x, "📜 Początek. " + y + " Druga sprawa.");
   assert.deepEqual(hit.after, {line:1, column:13, endLine:2, frag:y});
 });
+
+const orders = (a,b) => audit(a,b).changes.filter(c => c.id === "ZLECENIE");
+for (const [task, done, object] of [
+  ["wykonanie projektu","wykonano","projekt"],
+  ["sporządzenie protokołu","sporządzono","protokół"],
+  ["usunięcie usterki","usunięto","usterkę"],
+  ["przeprowadzenie kontroli","przeprowadzono","kontrolę"],
+  ["opracowanie raportu","opracowano","raport"],
+  ["przygotowanie umowy","przygotowano","umowę"],
+  ["naprawę dachu","naprawiono","dach"],
+  ["odnowienie elewacji","odnowiono","elewację"],
+  ["sprawdzenie instalacji","sprawdzono","instalację"],
+  ["oczyszczenie kanału","oczyszczono","kanał"],
+  ["wysyłkę pism","wysłano","pisma"],
+  ["wykonanie pomiarów hałasu","wykonano","pomiary hałasu"],
+]) test("zlecenie i wykonanie " + task, () => {
+  const x = "Zlecono " + task + ".";
+  for (const result of [done + " " + object, object + " " + done]) {
+    const y = result[0].toUpperCase() + result.slice(1) + ".";
+    for (const [a,b] of [[x,y],[y,x]]) {
+      assert.deepEqual(orders(a,b).map(c=>[c.before.frag,c.after.frag]),[[a,b]]);
+      for (const m of a.matchAll(/ /gu)) {
+        const part = a.slice(0,m.index) + "\n  " + a.slice(m.index+1);
+        assert.deepEqual(orders(part,b).map(c=>c.before),[{line:1,column:1,endLine:2,frag:part}]);
+        assert.deepEqual(orders(part,a),[]);
+      }
+    }
+  }
+});
+
+for (const [a,b] of [
+  ["Zlecono opracowanie projektu.", "Opracowano raport."],
+  ["Zlecono opracowanie projektu.", "Przygotowano projekt."],
+  ["Zlecono opracowanie projektu.", "Zlecono przygotowanie projektu."],
+  ["Zlecono opracowanie projektu.", "Opracowano projekt?"],
+  ["Zlecono wykonanie pomiarów.", "Wykonano pomiary hałasu."],
+  ["Zlecono wykonanie projektu.", "Nie wykonano projektu."],
+  ["Zlecono usunięcie usterki.", "Według serwisu usunięto usterkę."],
+  ["Zlecono wykonanie projektu.", "Wykonano projekt i raport."],
+  ["Zlecono naprawę dachu. Dach naprawiono.", "Naprawiono dach."],
+  ["Zlecono naprawę dachu. Zlecono naprawę dachu.", "Naprawiono dach."],
+  ["Zlecono naprawę dachu. Odnowiono elewację.", "Odnowiono elewację. Zlecono naprawę dachu."],
+  ["„Zlecono naprawę dachu”.", "Naprawiono dach."],
+  ["`Zlecono naprawę dachu.`", "Naprawiono dach."],
+  ["Zlecono\n\nnaprawę dachu.", "Naprawiono dach."],
+  ["Zlecono\n# naprawę dachu.", "Naprawiono dach."],
+  ["Zlecono\n| naprawę dachu.", "Naprawiono dach."],
+]) test("bez pary zlecenia " + a + " " + b, () => assert.deepEqual(orders(a,b),[]));

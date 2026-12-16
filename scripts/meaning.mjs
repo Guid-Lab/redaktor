@@ -130,6 +130,7 @@ function execution(raw, location, list, original, next) {
     text += " " + tail.replace(/\p{Zs}/gu, " ");
     place = { ...location, endLine: location.line + 1, frag: original + "\n" + tail };
   }
+  commission(text, place, list);
   const m = text.match(/^(\p{Lu}\p{Ll}+) +(?:(miał[aoy]?|mieli) +)?(\p{Ll}{3,}) +(\p{Ll}+(?: +\p{Ll}+){0,3})[.!]$/u);
   if (!m) return;
   const [, subject, auxiliary, verb, object] = m;
@@ -308,6 +309,44 @@ export function requirementContent(text, marker) {
   const target = objects.get(object) ?? (object.startsWith("kopii ") ? "kopię " + object.slice(6) : null);
   if (infinitive && target) return infinitive + " " + target;
   return rest;
+}
+
+const orderObjects = new Map([
+  ...objects,
+  ["projektu", "projekt"], ["regulaminu", "regulamin"], ["materiałów", "materiały"],
+  ["kontroli", "kontrolę"], ["badań", "badania"], ["pomiarów", "pomiary"],
+  ["pomiarów hałasu", "pomiary hałasu"], ["instalacji", "instalację"],
+  ["elewacji", "elewację"], ["kanału", "kanał"], ["dachu", "dach"],
+  ["usterki", "usterkę"], ["opinii", "opinię"], ["pism", "pisma"], ["mapy", "mapę"],
+]);
+const completedObjects = new Set(orderObjects.values());
+
+const commissions = new Map([
+  ["opracowanie", "opracowano"], ["przygotowanie", "przygotowano"],
+  ["wykonanie", "wykonano"], ["przeprowadzenie", "przeprowadzono"],
+  ["sprawdzenie", "sprawdzono"], ["sporządzenie", "sporządzono"],
+  ["usunięcie", "usunięto"], ["odnowienie", "odnowiono"],
+  ["naprawę", "naprawiono"], ["oczyszczenie", "oczyszczono"],
+  ["wysyłkę", "wysłano"], ["aktualizację", "zaktualizowano"],
+]);
+const completed = new Set(commissions.values());
+
+function commission(text, location, list) {
+  const words = clean(text.slice(0,-1)).split(" ");
+  const ordered = words[0] === "zlecono";
+  let action, object;
+  if (ordered) {
+    action = commissions.get(words[1]);
+    if (!action) return;
+    object = orderObjects.get(words.slice(2).join(" "));
+  } else {
+    if (completed.has(words[0])) action = words.shift();
+    else if (completed.has(words.at(-1))) action = words.pop();
+    else return;
+    object = words.join(" ");
+    if (!completedObjects.has(object)) return;
+  }
+  if (object) list.push({ id: "ZLECENIE", context: action + " " + object, value: ordered, location });
 }
 
 const classes = new Map();

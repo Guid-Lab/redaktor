@@ -629,6 +629,7 @@ const prompts = {
   ROLE: "Czy zamieniono nadawcę z odbiorcą?",
   "ZAKRES-TYLKO": "Sprawdź osobno, kogo wyklucza „tylko” lub „wyłącznie” i czego jest „część”. Sama wyłączność grupy nie oznacza udziału wszystkich jej członków.",
   "CENA-POZYCJI": "Czy kwota nadal dotyczy tej samej pozycji?",
+  ZLECENIE: "Czy źródło potwierdza wykonanie pracy, czy tylko jej zlecenie?",
   WYKONANIE: "Czy tekst potwierdza wykonanie czynności? Sprawdź, co oznacza tu forma „miał” lub „miała”.",
   "TRESC-WYMOGU": "Jakiej czynności i jakiego przedmiotu dotyczy wymaganie?",
   MODALNOSC: "Czy możliwość stała się pewnością lub obowiązkiem?",

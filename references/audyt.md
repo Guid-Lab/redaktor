@@ -187,6 +187,7 @@ celem odsyłacza. Zgłoś utratę tej funkcji, nawet gdy sam fakt pozostał.
 | Sygnał | Przykład | Co ustalić |
 |---|---|---|
 | MODALNOSC, NEGACJA | „nie musi” → „musi” | Czy obowiązek jest ten sam? |
+| ZLECENIE | „Zlecono sprawdzenie instalacji” → „Sprawdzono instalację” | Czy źródło potwierdza wynik? |
 | WYKONANIE | „Pomiar miał potwierdzić odchylenie” → „Pomiar potwierdził odchylenie” | Czy źródło potwierdza wynik? |
 | TRESC-WYMOGU | „Trzeba dołączyć kopię decyzji” → „Trzeba dołączyć kopię raportu” | Czy trzeba zrobić to samo z tym samym dokumentem? |
 | GRANICA, WARUNEK, ZAKRES | „do 5 osób” → „5 osób” | Czy liczba jest limitem? |
@@ -219,6 +220,11 @@ podano. „Oględziny miały ustalić miejsce przecieku” nie przesądza, czy j
 ustalono. Przy zamianie rzeczownika na czasownik sprawdź, czy oryginał
 potwierdza wykonanie czynności. Dotyczy to także możliwych parafraz
 i fragmentów bez ostrzeżeń.
+
+„Zlecono naprawę dachu” informuje o zleceniu pracy. Zanim napiszesz
+„Dach naprawiono”, sprawdź, czy w dalszej części źródła jest potwierdzenie.
+Odróżnij naprawę części dachu od ukończenia całości. Zachowaj źródło
+informacji, np. „Według wykonawcy naprawa dobiegła końca”.
 
 „Miał odebrać paczkę” może opisywać umówioną czynność albo informację
 z drugiej ręki. Sprawdź, kto ją podaje. Jeśli dalszy tekst potwierdza odbiór,
