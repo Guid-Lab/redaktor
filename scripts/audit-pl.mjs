@@ -6,7 +6,7 @@ import { unmarkStyle, padStyle, splitMarks, looseMarks, maskMarks, readGlossary,
 import { durationPattern, adjectiveKey } from "./duration.mjs";
 import { compareRelations } from "./relations.mjs";
 import { readOpposites, compareOpposites, repeatedOpposites } from "./opposites.mjs";
-import { readNumerals, compareNumerals, numberWords, wordAmounts, dropCaptured } from "./numerals.mjs";
+import { readNumerals, compareNumerals, numberWords, wordAmounts, dropCaptured, ordinalStems } from "./numerals.mjs";
 import { compareCommentRanges, compareLinkRanges, compareNoteReferences, compareParts, notes, htmlReport } from "./review-doc.mjs";
 import { compareTables } from "./tables.mjs";
 import { morphology } from "./morphology.mjs";
@@ -196,10 +196,16 @@ const strictMeasures = text => [
   ...(describedHint.test(text) ? text.matchAll(describedUnit) : []),
 ].map(m => ({ id: "MIARA", key: keyOf("MIARA", m[0]), at: m.index, size: m[0].length }));
 // Szybkie sito: wiersz bez słowa liczby nie ma kwoty, procentu ani miary słownie.
-const wordHint = new RegExp("(?<![\\p{L}\\p{N}_])(?:" + wordStart + "|kilk|par[ęu]|paroma)", "iu");
+const wordHint = new RegExp("(?<![\\p{L}\\p{N}_])(?:" + wordStart + "|kilk|par[ęu]|paroma|" + ordinalStems + ")", "iu");
 // Po „kilka” sama litera też jest jednostką: „kilka g” i „kilka gramów”.
 const hazyUnit = new RegExp("^" + number + " *(?:h|s|m|g|l)(?![\\p{L}\\p{N}_])", "iu");
-function wordAmount(value, rest, before, hazy) {
+// Data słownie: „piątego maja 2026” ma ten sam klucz co „5 maja 2026”.
+const spokenDate = new RegExp("^ +(" + months.join("|") + ")(?: +(\\d{4}))?(?![\\p{L}\\p{N}_])", "iu");
+function wordAmount(value, rest, before, hazy, ordinal) {
+  if (ordinal) {
+    const found = Number(value) <= 31 ? spokenDate.exec(rest) : null;
+    return found ? { id: "DATA", key: dateKey(value + " " + found[1].toLowerCase() + (found[2] ? " " + found[2] : "")), size: found[0].length } : null;
+  }
   const lead = rest.length - rest.trimStart().length;
   const text = value.replace(".", ",") + " " + rest.slice(lead);
   for (const [id, rx] of wordUnits) {
@@ -1106,7 +1112,7 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
     const items = doc.items.filter(x => !bound.has(x) && !(records && x.id === "LICZBA"));
     return glossary ? joinPriceGroups(doc.rows,items,prices[i],value=>keyOf("KWOTA",value)) : items;
   });
-  compareNumerals(first.numbers, second.numbers, remaining, changes);
+  compareNumerals(first.numbers, second.numbers, remaining, changes, [first.rows, second.rows]);
   if (glossary && compareOffers([first.cards,second.cards],remaining,changes))
     remaining = [[],[]];
   else if (glossary && comparePriceList(remaining,prices,changes))

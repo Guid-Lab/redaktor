@@ -33,5 +33,8 @@
 ["powierzchnia i objętość","Lokal ma pięćdziesiąt metrów kwadratowych.","Lokal ma 50 m².","Lokal ma 50 m³.","MIARA"],
 ["przedrostek jednostki","Instalacja ma moc dwóch kilowatów.","Instalacja ma moc 2 kW.","Instalacja ma moc 2 MW.","MIARA"],
 ["przymiotnik przy mierze","Wlej pięć pełnych litrów wody.","Wlej 5 pełnych litrów wody.","Wlej pięć pełnych mililitrów wody.","MIARA"],
-["liczebnik nieokreślony z jednostką","Dodaj kilka kilogramów mąki.","Dodaj kilka kg mąki.","Dodaj kilka gramów mąki.","MIARA"]
+["liczebnik nieokreślony z jednostką","Dodaj kilka kilogramów mąki.","Dodaj kilka kg mąki.","Dodaj kilka gramów mąki.","MIARA"],
+["liczebnik porządkowy","Raport składa się w drugim kwartale.","Raport składa się w II kwartale.","Raport składa się w trzecim kwartale.","LICZBA"],
+["data słownie","Termin mija piątego maja.","Termin mija 5 maja.","Termin mija szóstego maja.","DATA"],
+["godzina słownie","Zajęcia zaczynają się o godzinie dziewiątej.","Zajęcia zaczynają się o 9:00.","Zajęcia zaczynają się o godzinie dziesiątej.","GODZINA"]
 ]

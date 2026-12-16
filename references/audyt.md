@@ -246,7 +246,7 @@ celem odsyłacza. Zgłoś utratę tej funkcji, nawet gdy sam fakt pozostał.
    Sprawdź wyjątki od reguły. Zamiana odbiorców dwóch takich samych świadczeń
    może nie zmienić żadnego z rozpoznanych elementów.
 4. Porównaj nazwy i role, zaimki, kierunek relacji i kolejność wydarzeń.
-   Ręcznie sprawdź również liczebniki porządkowe, złożone zakresy, tabele, przypisy,
+   Ręcznie sprawdź również numery w zwrotach stałych, złożone zakresy, tabele, przypisy,
    daty niepełne, wzory i fragmenty podzielone między wierszami.
 5. Przy własnej redakcji cofnij nieuzasadnione zmiany, potem sprawdź ponownie.
    W audycie zgłoś ryzyko, bez przepisywania dokumentu. Nie przedstawiaj
@@ -417,8 +417,49 @@ kwotę i procent: „kilka tysięcy złotych” → „kilka tysięcy euro” da
 słowie „kilka” nie daje wskazówki o szyku, więc przestawienie „kilku dni”
 względem terminu albo warunku nie daje alarmu `KOLEJNOSC`.
 
-Ograniczenia: skrypt nie czyta liczebników porządkowych, np. „drugi
-wspólnik” → „trzeci wspólnik”, więc porównaj je ręcznie. Para „o połowę”
+Skrypt czyta też liczebniki porządkowe, np. „drugi”, „trzeciego”,
+„dwudziesta pierwsza”, „sto piąty” i „dwa tysiące dwudziestego piątego”,
+oraz liczby rzymskie od II do XXXIX. Zmiana numeru daje alarm `LICZBA`, np.
+„drugi wspólnik” → „trzeci wspólnik”, „na trzecim piętrze” → „na czwartym
+piętrze”, „XXI wiek” → „XX wiek”, „Etap I” → „Etap II”. Ten sam numer
+w innym zapisie nie jest zmianą: „drugi kwartał”, „II kwartał” i „2.
+kwartał”, „trzeci etap” i „etap 3”, „sto pierwszy uczestnik” i „101.
+uczestnik”, „w roku dwa tysiące dwudziestym piątym” i „w 2025 roku”. Cyfra
+zastępuje liczebnik porządkowy tylko przy tym samym słowie: po usunięciu
+zdania „w drugim kwartale” dopisane „2 osoby” nadal dostaje alarm.
+
+Dzień miesiąca słownie skrypt czyta jak datę, a godzinę słownie jak godzinę.
+Pary „piątego maja” i „5 maja”, „do piętnastego marca 2027” i „do
+15.03.2027”, „o godzinie dziewiątej” i „o 9:00”, „o siódmej trzydzieści”
+i „o 7:30”, „o czwartej po południu” i „o 16:00” oraz „od ósmej do
+szesnastej” i „od 8:00 do 16:00” przechodzą bez alarmu. Zmiana „piątego
+maja” na „szóstego maja” albo „6 maja” daje alarm `DATA`, a „o ósmej” na
+„o 9:00” alarm `GODZINA`.
+
+Słowa „pierwszy” i „drugi” stoją w wielu zwykłych zwrotach, więc same nie
+dają alarmu: „po raz pierwszy”, „z drugiej strony”, „pierwsza pomoc”. Alarm
+daje dopiero zmiana numeru w tym samym zdaniu, np. „pierwszy etap” → „drugi
+etap”. Skrypt pomija też „po pierwsze”, „po drugie”, „osoby trzecie”,
+„państwa trzecie” i podobne zwroty oraz pojedynczą literę „I”, „V” albo „X”,
+która nie stoi między dwoma wyrazami. Odwołanie do pozycji wykazu, np.
+„pierwsza pozycja z powyższej listy”, sprawdza osobny sygnał
+`ZAKRES-WYLICZENIA`.
+
+Ograniczenia liczebników porządkowych: zwrot stały z numerem od trzech
+wzwyż, np. „piąte koło u wozu”, dostaje alarm `LICZBA`, gdy zniknie
+w redakcji. Numer jednostki redakcyjnej słownie i cyframi, np. „z punktem
+trzecim regulaminu” i „z punktem 3 regulaminu”, dostaje alarm `ODWOLANIE`.
+Para „do godziny szesnastej” i „do 16:00” dostaje alarm `GRANICA`,
+a „o ósmej wieczorem” i „o 8 wieczorem” alarmy `GODZINA` i `LICZBA`, choć
+zmienił się tylko zapis. Roku słownie w pełnej dacie skrypt nie łączy
+z datą: „piątego maja dwa tysiące dwudziestego szóstego roku” i „5 maja
+2026 roku” dostają alarmy `LICZBA` i `DATA`. Liczby rzymskiej na początku
+wiersza przed kropką, np. „II. Postanowienia”, skrypt nie czyta. Nie czyta
+też liczb rzymskich od XL wzwyż, zapisu „XXX” ani liczby wewnątrz
+oznaczenia, np. „DK/IV/25”. W komórce tabeli „piątego maja” i „5 maja” to
+nadal różne zapisy i dostają alarm `KOMORKA-TABELI`.
+
+Pozostałe ograniczenia: para „o połowę”
 i „o 50%” dostaje alarm `PROCENT`, choć zmienił się tylko zapis. Pojedynczej
 litery po liczebniku, np. „pięć m”, skrypt nie czyta jako jednostki. Skrótu
 „t” po liczbie też nie, bo tak samo wygląda początek skrótu „t.j.”. Para

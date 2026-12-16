@@ -398,8 +398,12 @@ i „2000” oraz „dwie trzecie” i „2/3” znaczą to samo i nie dają ala
 Audyt zgłasza też liczby zamienione miejscami, np. „pięć krzeseł i dwa stoły”
 → „dwa krzesła i pięć stołów”. Słowa „najwyżej”, „najmniej” i „najwięcej”
 przed liczbą oraz zakres „od dwóch do pięciu” traktuje jak granicę
-(`GRANICA`). Liczebniki porządkowe, np. „drugi wspólnik” → „trzeci wspólnik”,
-sprawdź ręcznie. Kwotę i procent słownie audyt czyta jak zapis cyfrowy:
+(`GRANICA`). Audyt czyta też liczebniki porządkowe i liczby rzymskie:
+„drugi wspólnik” → „trzeci wspólnik” i „XXI wiek” → „XX wiek” dają sygnał
+`LICZBA`, a „drugi kwartał”, „II kwartał” i „2. kwartał” znaczą to samo.
+Datę i godzinę słownie czyta jak zapis cyfrowy: „piątego maja” i „5 maja”
+oraz „o ósmej” i „8:00” nie dają alarmu, a „piątego maja” → „szóstego maja”
+daje sygnał `DATA`. Kwotę i procent słownie audyt czyta jak zapis cyfrowy:
 „sto złotych” i „100 zł”, „dwanaście tysięcy złotych” i „12 tys. zł” oraz
 „dziesięć procent” i „10%” znaczą to samo. Pełna nazwa waluty i jednostki
 znaczy to samo co skrót: „100 złotych”, „100 zł” i „100 PLN”, „2 promile”

@@ -2,6 +2,25 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.60] - 2026-12-16
+
+### Added
+- Audyt czyta liczebniki porządkowe. Alarm `LICZBA` dostają np. `Drugi wspólnik odpowiada za długi.` wobec `Trzeci wspólnik odpowiada za długi.`, `na trzecim piętrze` wobec `na czwartym piętrze`, `sto pierwszy uczestnik` wobec `sto drugi uczestnik` i `w roku dwa tysiące dwudziestym piątym` wobec `w roku dwa tysiące dwudziestym szóstym`. Dotąd takie zmiany przechodziły bez zgłoszenia.
+- Audyt czyta liczby rzymskie od II do XXXIX oraz pojedyncze `I`, `V` i `X` między dwoma wyrazami. Alarm `LICZBA` dostają np. `XXI wiek` wobec `XX wiek`, `w II kwartale` wobec `w III kwartale` i `Etap I` wobec `Etap II`.
+- Dzień miesiąca słownie jest datą. Zmiana `piątego maja` na `szóstego maja`, `piątego czerwca` albo `6 maja` daje alarm `DATA`.
+- Godzina słownie jest godziną. Zmiana `o godzinie dziewiątej` na `o godzinie dziesiątej`, `o siódmej trzydzieści` na `o siódmej czterdzieści` i `o ósmej` na `o 9:00` daje alarm `GODZINA`.
+
+### Fixed
+- Ten sam numer w innym zapisie nie daje alarmu: `drugi kwartał`, `II kwartał` i `2. kwartał`, `trzeci etap` i `etap 3`, `do piątego dnia` i `do 5. dnia`, `sto pierwszy uczestnik` i `101. uczestnik`, `w dwudziestym pierwszym wieku` i `w XXI wieku`, `w roku dwa tysiące dwudziestym piątym` i `w 2025 roku`.
+- Ta sama data i godzina w innym zapisie nie dają alarmu: `piątego maja` i `5 maja`, `do piętnastego marca 2027` i `do 15.03.2027`, `o godzinie dziewiątej` i `o 9:00`, `o siódmej trzydzieści` i `o 7:30`, `o czwartej po południu` i `o 16:00`, `od ósmej do szesnastej` i `od 8:00 do 16:00`, `o dziesiątej rano` i `o 10 rano`.
+
+### Changed
+- Słowa `pierwszy` i `drugi` same nie dają alarmu, bo stoją w wielu zwykłych zwrotach, np. `po raz pierwszy`, `z drugiej strony` i `pierwsza pomoc`. Alarm daje zmiana numeru w tym samym zdaniu, np. `pierwszy etap` na `drugi etap`. Audyt pomija `po pierwsze`, `po drugie`, `osoby trzecie` i `państwa trzecie`.
+- Numer porządkowy wyróżnia zdanie dla pozostałych liczb. Zamiana `siedmiu` z `ośmiu` między zdaniami `W pierwszej turze wybrano siedmiu radnych.` i `W drugiej turze wybrano ośmiu radnych.` nadal daje dwa alarmy `LICZBA`.
+- Cyfra zastępuje liczebnik porządkowy tylko przy tym samym słowie. Po usunięciu zdania `Wyniki podano w drugim kwartale.` dopisane `Zgłosiły się 2 osoby.` dostaje alarm `LICZBA`.
+- Zapis `sto piąta` audyt czyta jako numer 105, a nie ułamek. Ułamek wymaga zgodnych form, jak w `jedna trzecia`.
+- Znane ograniczenia: zwrot stały z numerem od trzech wzwyż, np. `piąte koło u wozu`, dostaje alarm `LICZBA`, gdy zniknie w redakcji. Pary `z punktem trzecim regulaminu` i `z punktem 3 regulaminu`, `do godziny szesnastej` i `do 16:00` oraz `o ósmej wieczorem` i `o 8 wieczorem` dostają alarm, choć zmienił się tylko zapis. Liczby rzymskiej na początku wiersza przed kropką, liczb od XL wzwyż i zapisu `XXX` audyt nie czyta. W komórce tabeli `piątego maja` i `5 maja` to nadal różne zapisy.
+
 ## [1.17.59] - 2026-12-16
 
 ### Added

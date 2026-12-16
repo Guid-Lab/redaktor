@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.59"
+  version: "1.17.60"
   language: pl
 ---
 
@@ -176,6 +176,9 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    Porównaj wykonawców, odbiorców, etapy, warunki, liczby i zakres negacji lub wyłączności.
    Liczby zapisane słownie porównaj tak jak cyfry, np. „w dwóch egzemplarzach” i „w trzech
    egzemplarzach”, „połowa” i „jedna trzecia”, „kilku” i „kilkunastu”, „drugi” i „trzeci”.
+   Numer słownie, liczbą rzymską i cyframi to ten sam numer, np. „drugi kwartał”, „II kwartał”
+   i „2. kwartał”. Datę i godzinę słownie porównaj z cyframi, np. „piątego maja” i „5 maja”,
+   „o ósmej” i „8:00”.
    Przy kwocie i procencie słownie sprawdź też walutę i jednostkę, np. „sto złotych” i „sto euro”,
    „dziesięć procent” i „dziesięć punktów procentowych”. Przy mierze słownie sprawdź jednostkę,
    np. „pięć kilogramów” i „pięć gramów”, „metr kwadratowy” i „metr sześcienny”, „kW” i „MW”.

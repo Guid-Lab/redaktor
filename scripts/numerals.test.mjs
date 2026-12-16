@@ -545,3 +545,92 @@ test("luźna miara po „kilka” nie daje wskazówki o szyku, a okres przed sp�
   for (const [a, b] of both("Remont trwał rok i kosztował 20 tys. zł.", "Remont trwał miesiąc i kosztował 20 tys. zł.")) assert.deepEqual(ids(a, b), ["MIARA"]);
   for (const [a, b] of both("Remont trwał rok i kosztował 20 tys. zł.", "Remont trwał rok, a kosztował 20 tys. zł.")) assert.deepEqual(ids(a, b), []);
 });
+
+test("liczebnik porządkowy: zmiana numeru i zapis cyfrowy tej samej wartości", () => {
+  for (const [a, b] of both("Raport złóż w drugim kwartale.", "Raport złóż w trzecim kwartale.")) assert.deepEqual(ids(a, b), ["LICZBA"]);
+  for (const [a, b] of both("Pierwsza rata jest płatna w maju.", "Druga rata jest płatna w maju.")) assert.deepEqual(ids(a, b), ["LICZBA"]);
+  for (const [a, b] of both("Biuro mieści się na dwunastym piętrze.", "Biuro mieści się na trzynastym piętrze.")) assert.deepEqual(ids(a, b), ["LICZBA"]);
+  for (const [a, b] of both("To czterdziesta druga edycja biegu.", "To czterdziesta trzecia edycja biegu.")) assert.deepEqual(ids(a, b), ["LICZBA"]);
+  for (const [a, b] of both("To już sto piąta rocznica powstania szkoły.", "To już sto szósta rocznica powstania szkoły.")) assert.deepEqual(ids(a, b), ["LICZBA"]);
+  for (const [a, b] of both("Kupił dwa etapy prac.", "Kupił drugi etap prac.")) assert.deepEqual(ids(a, b), ["LICZBA"]);
+  for (const [a, b] of both("Dotyczy to klasy drugiej.", "Dotyczy to klasy 3.")) assert.deepEqual(ids(a, b), ["LICZBA"]);
+  for (const [a, b] of both("Raport złóż w drugim kwartale.", "Raport złóż w 2. kwartale.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Opłata dotyczy trzeciego etapu prac.", "Opłata dotyczy 3. etapu prac.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("To czterdziesta druga edycja biegu.", "To 42. edycja biegu.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("To już sto piąta rocznica powstania szkoły.", "To już 105. rocznica powstania szkoły.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Spółka powstała w tysiąc dziewięćset dziewięćdziesiątym dziewiątym roku.", "Spółka powstała w 1999 roku.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Zapłać do piątego dnia miesiąca.", "Zapłać do 5. dnia miesiąca.")) assert.deepEqual(ids(a, b), []);
+});
+
+test("„pierwszy” i „drugi” w zwykłych zwrotach, „po trzecie” i „osoby trzecie” nie dają sygnału", () => {
+  for (const [a, b] of both("Po pierwsze, umowa jest ważna. Po drugie, termin minął.", "Umowa jest ważna, a termin minął.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Po trzecie, cena jest stała.", "Cena jest też stała.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Z jednej strony to drogie, z drugiej strony wygodne.", "To drogie, ale wygodne.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Dane nie trafią do osób trzecich.", "Dane nie trafią do innych osób.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Dane wysyłamy do państw trzecich.", "Dane wysyłamy poza Unię.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Zrobił to po raz drugi.", "Zrobił to ponownie.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Pomagali jedna drugiej.", "Pomagali sobie nawzajem.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Pierwszych sto osób dostanie rabat.", "Sto pierwszych osób dostanie rabat.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Pierwszych sto osób dostanie rabat.", "Pierwszych 100 osób dostanie rabat.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Dostał jedną trzecią udziałów.", "Dostał 1/3 udziałów.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Dostał dwie trzecie udziałów.", "Dostał dwie piąte udziałów.")) assert.deepEqual(ids(a, b), ["LICZBA"]);
+});
+
+test("liczba rzymska ma wartość numeru", () => {
+  for (const [a, b] of both("Sprzedaż rusza w II kwartale.", "Sprzedaż rusza w III kwartale.")) assert.deepEqual(ids(a, b), ["LICZBA"]);
+  for (const [a, b] of both("Część I opisuje zasady.", "Część II opisuje zasady.")) assert.deepEqual(ids(a, b), ["LICZBA"]);
+  for (const [a, b] of both("Dotyczy to XX wieku.", "Dotyczy to XIX wieku.")) assert.deepEqual(ids(a, b), ["LICZBA"]);
+  for (const [a, b] of both("Sprzedaż rusza w III kwartale.", "Sprzedaż rusza w czwartym kwartale.")) assert.deepEqual(ids(a, b), ["LICZBA"]);
+  for (const [a, b] of both("Raport złóż w drugim kwartale.", "Raport złóż w II kwartale.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Raport złóż w 2. kwartale.", "Raport złóż w II kwartale.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Sprzedaż wzrosła w I kwartale.", "Sprzedaż wzrosła w 1. kwartale.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Dotyczy to dwudziestego wieku.", "Dotyczy to XX wieku.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Wybierz wariant XL albo XXL.", "Wybierz rozmiar XL lub XXL.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Wersja XXX nie istnieje.", "Nie ma wersji XXX.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Umowa i regulamin obowiązują.", "Regulamin i umowa obowiązują.")) assert.deepEqual(ids(a, b), []);
+});
+
+test("data słownie ma ten sam klucz co data cyframi", () => {
+  for (const [a, b] of both("Termin mija piątego maja.", "Termin mija szóstego maja.")) assert.deepEqual(ids(a, b), ["DATA"]);
+  for (const [a, b] of both("Termin mija piątego maja.", "Termin mija piątego czerwca.")) assert.deepEqual(ids(a, b), ["DATA"]);
+  for (const [a, b] of both("Termin mija piątego maja.", "Termin mija 6 maja.")) assert.deepEqual(ids(a, b), ["DATA"]);
+  for (const [a, b] of both("Umowa wygasa trzydziestego pierwszego grudnia.", "Umowa wygasa trzydziestego grudnia.")) assert.deepEqual(ids(a, b), ["DATA"]);
+  for (const [a, b] of both("Wniosek złóż do piętnastego marca 2027.", "Wniosek złóż do piętnastego marca 2028.")) assert.deepEqual(ids(a, b), ["DATA"]);
+  for (const [a, b] of both("Termin mija piątego maja.", "Termin mija 5 maja.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Umowa wygasa trzydziestego pierwszego grudnia.", "Umowa wygasa 31 grudnia.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Wniosek złóż do piętnastego marca 2027.", "Wniosek złóż do 15 marca 2027.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Wniosek złóż do piętnastego marca 2027.", "Wniosek złóż do 15.03.2027.")) assert.deepEqual(ids(a, b), []);
+});
+
+test("godzina słownie ma ten sam klucz co godzina cyframi", () => {
+  for (const [a, b] of both("Zajęcia zaczynają się o godzinie dziewiątej.", "Zajęcia zaczynają się o godzinie dziesiątej.")) assert.deepEqual(ids(a, b), ["GODZINA"]);
+  for (const [a, b] of both("Pociąg odjeżdża o siódmej trzydzieści.", "Pociąg odjeżdża o siódmej czterdzieści.")) assert.deepEqual(ids(a, b), ["GODZINA"]);
+  for (const [a, b] of both("Spotkajmy się o czwartej po południu.", "Spotkajmy się o piątej po południu.")) assert.deepEqual(ids(a, b), ["GODZINA"]);
+  for (const [a, b] of both("Zebranie zaczyna się o ósmej.", "Zebranie zaczyna się o 9:00.")) assert.deepEqual(ids(a, b), ["GODZINA"]);
+  for (const [a, b] of both("Zajęcia zaczynają się o godzinie dziewiątej.", "Zajęcia zaczynają się o 9:00.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Pociąg odjeżdża o siódmej trzydzieści.", "Pociąg odjeżdża o 7:30.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Spotkajmy się o czwartej po południu.", "Spotkajmy się o 16:00.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("O ósmej zaczynamy zebranie.", "O 8:00 zaczynamy zebranie.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Sklep jest czynny od ósmej do szesnastej.", "Sklep jest czynny od 8:00 do 16:00.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Otwieramy o dziesiątej rano.", "Otwieramy o 10 rano.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Spotkajmy się o drugiej stronie rzeki.", "Spotkajmy się za rzeką.")) assert.deepEqual(ids(a, b), []);
+});
+
+test("numer porządkowy wyróżnia zdanie, a cyfra zastępuje go tylko przy tym samym słowie", () => {
+  const turns = ["W pierwszej turze wybrano siedmiu radnych.\n\nW drugiej turze wybrano ośmiu radnych.",
+    "W pierwszej turze wybrano ośmiu radnych.\n\nW drugiej turze wybrano siedmiu radnych."];
+  for (const [a, b] of both(...turns)) assert.deepEqual(ids(a, b), ["LICZBA", "LICZBA"]);
+  const days = ["Piątego maja przyjechało siedmiu gości.\n\nSzóstego maja przyjechało ośmiu gości.",
+    "Piątego maja przyjechało ośmiu gości.\n\nSzóstego maja przyjechało siedmiu gości."];
+  for (const [a, b] of both(...days)) assert.deepEqual(ids(a, b), ["LICZBA", "LICZBA"]);
+  for (const [a, b] of both("Biuro mieści się na piątym piętrze, a magazyn na drugim.", "Biuro mieści się na drugim piętrze, a magazyn na piątym.")) assert.deepEqual(ids(a, b), ["LICZBA"]);
+  for (const [a, b] of both("Biuro mieści się na piątym piętrze, a magazyn na drugim.", "Biuro mieści się na szóstym piętrze, a magazyn na drugim.")) assert.deepEqual(ids(a, b), ["LICZBA"]);
+  for (const [a, b] of both("Biuro mieści się na piątym piętrze, a magazyn na drugim.", "Magazyn mieści się na drugim piętrze, a biuro na piątym.")) assert.deepEqual(ids(a, b), []);
+  // Zdanie z „drugim” zniknęło, a w tym samym miejscu pojawiła się cyfra 2 przy innym słowie.
+  assert.deepEqual(ids("Wyniki podano w drugim kwartale.\n\nOferty złożyło 21 wykonawców.", "Zgłosiły się 2 osoby.\n\nOferty złożyło 21 wykonawców."), ["LICZBA"]);
+  // Liczebnik główny bierze cyfrę przed porządkowym.
+  assert.deepEqual(ids("Ceny spadły w drugim kwartale.\n\nWynik był dodatni u dwóch osób.", "Wynik był dodatni u 2 osób."), []);
+  for (const [a, b] of both("Wyniki podano w drugim kwartale.", "Wyniki podano w 2. kwartale.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Trzeci etap trwa miesiąc.", "Etap 3 trwa miesiąc.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Wyniki podano w siódmym etapie.\n\nDrugi akapit.", "Dopisany wstęp.\n\nDopisany akapit.\n\nWyniki podano w 7. etapie.\n\nDrugi akapit.")) assert.deepEqual(ids(a, b), []);
+});
