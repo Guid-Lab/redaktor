@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.10.25] - 2026-12-16
+
+### Fixed
+- Przy porównaniu samodzielnych zdań audyt wskazuje zmianę zwrotu na inny etap także po przestawieniu nazwy przesyłki przed „zwrócono”, np. „Wniosek zwrócono wczoraj” i „Wniosek odebrano wczoraj”.
+
 ## [1.10.24] - 2026-12-16
 
 ### Fixed

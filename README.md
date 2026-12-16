@@ -227,6 +227,8 @@ Sygnał `ETAP` pozwala wychwycić np. zmianę „Po nadaniu listu” na
 audyt uwzględnia obie części i wskazuje słowo w oryginalnym wierszu.
 W prostym opisie dwóch różnych przesyłek, np. „List wysłano, a paczkę
 odebrano”, skrypt dopasowuje wybrane nazwy po przestawieniu członów.
+W samodzielnych zdaniach porównuje też „List zwrócono wczoraj” i „Wysłano
+list wczoraj”. Wymaga tej samej nazwy i tego samego krótkiego zakończenia.
 Przy kilku podobnych przesyłkach sprawdź ręcznie, której dotyczy zmiana.
 
 Sygnał `WYKONANIE` zwraca uwagę na różnicę między „Kontrola miała wykryć

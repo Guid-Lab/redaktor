@@ -141,6 +141,13 @@ przez „i”, „oraz” lub „, a”, gdy każdy człon składa się z formy 
 i innej nazwy przesyłki. Przy większej liczbie etapów, powtórzonych nazwach
 lub informacji o kolejności przyporządkuj czynności ręcznie.
 
+„Wniosek zwrócono wczoraj” wskazuje kierunek. „Wniosek wysłano wczoraj”
+tego nie przesądza. Skrypt porównuje „zwrócono” z „nadano”, „wysłano”,
+„doręczono”, „dostarczono” i „odebrano” przy tej samej nazwie przesyłki
+i tym samym zakończeniu do pięciu słów. Ta dodatkowa kontrola dotyczy
+pojedynczych zdań. „Odesłano” może opisywać sposób zwrotu. Sprawdź
+w źródle, dokąd i w jaki sposób trafiła przesyłka.
+
 Przy `ODNIESIENIE` przeczytaj razem zdanie z zaimkiem i zdanie poprzedzające.
 Sprawdź również domyślny podmiot ukryty w końcówce czasownika. Kolejność osób
 ma znaczenie przy „pierwszy” i „ostatni”. Zmiana „jej” na nazwisko może usuwać

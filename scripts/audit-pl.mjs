@@ -220,6 +220,36 @@ function stageSentence(line, next) {
   return line.trim() + " " + next.trim().replace(/\p{Zs}/gu, " ");
 }
 
+// Przy szyku „List zwrócono wczoraj” nie wystarcza sąsiedztwo wyrazów.
+// „Na list zwrócono wczoraj uwagę” opisuje inną czynność.
+function shortStage(doc) {
+  const lines = doc.lines;
+  const count = lines.length - (lines.at(-1) === "" ? 1 : 0);
+  if (count < 1 || count > 2 || lines[0].length > 240) return;
+  const next = count === 2 ? continuation(lines, 0) : "";
+  if (count === 2 && next !== lines[1]) return;
+  const line = lines[0].replace(/\p{Zs}/gu, " ");
+  const sentence = count === 2 ? stageSentence(line, next) : line.trim();
+  if (!sentence || !/^\p{Lu}[\p{L} ]+[.!]$/u.test(sentence)) return;
+  const [first, second, ...tail] = sentence.slice(0,-1).toLowerCase().split(/ +/u);
+  if (!tail.length || tail.length > 5 || tail.some(w => /^(?:i|a|lub|oraz|ale|nie|się|uwagę|uwagi)$/u.test(w))) return;
+  const [object, verb] = parcel.test(first) ? [first, second] : [second, first];
+  if (parcel.test(object)) return { object, verb, detail: tail.join(" ") };
+}
+
+function pairReturn(doc, other) {
+  if (doc.extra.has("ETAP") || other.extra.get("ETAP")?.length !== 1) return;
+  const a = shortStage(doc);
+  if (a?.verb !== "zwrócono") return;
+  const b = shortStage(other);
+  if (b?.object !== a.object || b.detail !== a.detail ||
+      !/^(?:nadano|wysłano|doręczono|dostarczono|odebrano)$/u.test(b.verb)) return;
+  const row = /zwrócono/iu.test(doc.lines[0]) ? 0 : 1;
+  const m = doc.lines[row].match(/zwrócono/iu);
+  const location = { line: row + 1, column: [...doc.lines[row].slice(0, m.index)].length + 1, frag: m[0] };
+  doc.extra.set("ETAP", [{ id: "ETAP", key: "zwrot", location }]);
+}
+
 function focusHints(plain, add) {
   for (const m of plain.matchAll(focus)) {
     const next = m[1].toLowerCase();
@@ -543,6 +573,8 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
     for (const e of match.left) changes.push({ id: "ZDARZENIE", before: e.location, after: null });
     for (const e of match.right) changes.push({ id: "ZDARZENIE", before: null, after: e.location });
   }
+  pairReturn(first, second);
+  pairReturn(second, first);
   let pairs = match.pairs.length;
   for (const [id, hints] of first.extra) {
     for (const [a, b] of alignHints(id, hints, second.extra.get(id) ?? [])) {

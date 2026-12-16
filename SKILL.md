@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.10.24"
+  version: "1.10.25"
   language: pl
 ---
 
@@ -166,7 +166,9 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    Jeśli skonfigurowano Morfeusza, użyj `--morfeusz` przy trudnej odmianie, zaimkach lub zmianie ról.
    Przy zaimku podaj naturalny odczyt, jeśli wynika z kontekstu, i zaznacz inne realne możliwości.
    Przy kilku przesyłkach ustal dla każdej z osobna, czy potwierdzono nadanie,
-   doręczenie czy odbiór. Po przestawieniu zdań porównaj te same przesyłki.
+   doręczenie, odbiór czy zwrot. Po przestawieniu zdań porównaj te same przesyłki.
+   Jeśli tekst mówi o zwrocie, zachowaj kierunek. Sposób zwrotu podaj tylko wtedy,
+   gdy wskazuje go źródło.
    Odróżnij zlecenie pracy od jej wykonania. Zanim napiszesz „Dach został naprawiony”,
    sprawdź, czy źródło potwierdza wynik, kto go podaje i czy zlecenia nie odwołano.
    Odróżnij wnioskodawcę, decydenta i świadka. Sprawdź również, czy zmieniła się

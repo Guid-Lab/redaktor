@@ -380,3 +380,43 @@ for (const y of [
   "Odebrano list i wysłano paczkę. Potem wysłano wniosek.",
 ]) test("bez jednoznacznego przypisania " + y, () =>
   assert.deepEqual(stageChanges("List wysłano i paczkę odebrano.",y),[]));
+
+for (const [object,detail,verb] of [
+  ["Przesyłkę","po kontroli","odebrano"],
+  ["Zamówienie","w sobotę","wysłano"],
+  ["Wniosek","wczoraj","nadano"],
+  ["Formularz","na początku czerwca","doręczono"],
+  ["Dokument","po południu","dostarczono"],
+]) test("etap zwrotu z okolicznikiem " + object, () => {
+  const x = object + " zwrócono " + detail + ".";
+  const y = object + " " + verb + " " + detail + ".";
+  const z = verb[0].toUpperCase() + verb.slice(1) + " " + object.toLowerCase() + " " + detail + ".";
+  for (const l of lineVariants(x)) for (const r of [...lineVariants(y),...lineVariants(z)]) {
+    const forward = stageChanges(l,r);
+    assert.deepEqual(forward.map(c=>[c.before.frag,c.after.frag.toLowerCase()]),[["zwrócono",verb]]);
+    assert.deepEqual(stageChanges(r,l).map(c=>[c.after,c.before]),forward.map(c=>[c.before,c.after]));
+  }
+});
+
+test("położenie zwrotu po podziale i odstępach", () => {
+  const [change] = stageChanges("List\r\n  zwrócono wczoraj.\r\n","List\u00a0wysłano wczoraj.\n");
+  assert.deepEqual(change?.before,{line:2,column:3,frag:"zwrócono"});
+  assert.deepEqual(change?.after,{line:1,column:6,frag:"wysłano"});
+});
+
+for (const text of [
+  "List odesłano wczoraj.", "List przesłano wczoraj.", "List przekazano wczoraj.",
+  "List wysłano dzisiaj.", "List wysłano wczoraj?", "List wysłano wczoraj. Sprawa zamknięta.",
+  "Pismo wysłano wczoraj.", "List nie został wysłany wczoraj.", "Wysłano kopię listu wczoraj.",
+  "List\n\nwysłano wczoraj.", "List\n- wysłano wczoraj.", "List  \nwysłano wczoraj.",
+]) test("brak ścisłej pary zwrotu " + text, () => {
+  assert.deepEqual(stageChanges("List zwrócono wczoraj.",text),[]);
+});
+
+for (const text of [
+  "Na list zwrócono wczoraj uwagę.", "List zwrócono wczoraj. List wysłano wczoraj.",
+  "Potwierdzono wysyłkę. List zwrócono wczoraj.", "List zwrócono wczoraj?",
+  "List\n\nzwrócono wczoraj.", "List\n# zwrócono wczoraj.", "List  \nzwrócono wczoraj.",
+  "„List zwrócono wczoraj.”", "List zwrócono wczoraj i nadano ponownie.",
+]) test("poza samodzielnym opisem zwrotu " + text, () =>
+  assert.deepEqual(stageChanges(text,"List wysłano wczoraj."),[]));
