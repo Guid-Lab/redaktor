@@ -25,8 +25,8 @@ sprawdź sygnały. Nie łącz wersji w opowieść o kolejnych zdarzeniach.
   Gdy jedna zasada dotyczy gości, a druga mieszkańców, ustal najpierw adresata.
   Skrypt porównuje jednoznaczne, krótkie zapisy, również po złamaniu
   przed „jest” lub „są”, po tych słowach i przed określeniem dnia z „w”.
-  Powtórzenia, warunki, zdania rozbite na więcej wierszy i nagłówki
-  zapisane stylem DOCX sprawdź osobno.
+  W DOCX porównaj poziomy konspektu w `sources`. Sprawdź osobno powtórzenia,
+  warunki, zdania rozbite na więcej wierszy i tytuły bez poziomu konspektu.
 - `changes` wskazuje ryzyko zmiany. Sprawdź, czy dowodzą jej oba fragmenty.
 - `paraphrases` zawiera możliwe odpowiedniki. „Może” może oznaczać przypuszczenie,
   możliwość lub uprawnienie. Sprawdź, czy „ma prawo” pasuje do tego użycia.

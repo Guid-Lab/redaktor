@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.0"
+  version: "1.17.1"
   language: pl
 ---
 
@@ -178,6 +178,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    Przy śledzeniu zmian użyj `--revisions`. Dodatki w dwóch plikach sprawdź przez `--parts`.
    Jeśli styl może ukrywać słowa, ustal z autorem, którą wersję tekstu redagować.
    Ukryte „nie” może odwrócić sens zdania. Nie usuwaj go samodzielnie.
+   W DOCX sprawdź, czy tytuły części dokumentu mają poziom konspektu.
+   Samo pogrubienie tytułu nie wyznacza granicy sekcji w audycie.
    Porównaj numery punktów w widoku obu dokumentów, zwłaszcza gdy kolejna lista
    zaczyna się od nowa. Sprawdź też wyniki pól w nagłówkach i stopkach.
    Porównaj cel łącza i słowa, które można kliknąć, również w przypisach,

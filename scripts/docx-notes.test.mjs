@@ -611,3 +611,57 @@ test("widoczność DOCX, ukrycie w komórce",{skip},ctx=>{
   const body = "<w:tbl><w:tr><w:tc>"+sentence(character("Dopisek"))+"</w:tc></w:tr></w:tbl>";
   assert.match(check(ctx,"",[body,body],[],1,[hiddenStyles,hiddenStyles]),/ukryt/iu);
 });
+
+const outline = level => '<w:outlineLvl w:val="'+level+'"/>';
+const outlineStyles = {"word/styles.xml":'<w:styles '+wordNs+'>'
+  + '<w:style w:type="paragraph" w:styleId="Poziom"><w:pPr>'+outline(1)+'</w:pPr></w:style>'
+  + '<w:style w:type="paragraph" w:styleId="Strefa"><w:basedOn w:val="Poziom"/></w:style>'
+  + '<w:style w:type="paragraph" w:styleId="Heading1"/>'
+  + '</w:styles>'};
+const access = open => para(run(t("Wstęp jest "+(open?"dozwolony.":"zakazany."))));
+for (const [label,props,level] of [
+  ["bezpośredni",outline(0),1],
+  ["styl",styleRef("Poziom"),2],
+  ["dziedziczenie",styleRef("Strefa"),2],
+  ["nadpisanie",styleRef("Strefa")+outline(8),9],
+  ["wyłączenie",styleRef("Strefa")+outline(9),undefined],
+  ["sama nazwa",styleRef("Heading1"),undefined],
+]) test("konspekt DOCX, "+label,{skip},ctx=>{
+  const section = (name,open) => numberedP(props,run(t(name)))+access(open);
+  const a = section("Ogród",true)+section("Taras",false);
+  const b = section("Taras",true)+section("Ogród",false);
+  const compare = (other,status) => check(ctx,"",[a,other],[],status,[outlineStyles,outlineStyles]);
+  const r = compare(b,level ? 2 : 0);
+  assert.equal(r.sources.before.lines[0].headingLevel,level);
+  assert.deepEqual(r.sources.before.lines[2],{paragraph:2});
+  assert.deepEqual(r.changes.map(c=>[c.id,c.before.line,c.after.line]),level ?
+    [["ZMIANA-ZASADY",3,7],["ZMIANA-ZASADY",7,3]] : []);
+  assert.deepEqual(compare(section("Taras",false)+section("Ogród",true),0).changes,[]);
+});
+test("konspekt DOCX, różne działy przy tych samych nazwach podrozdziałów",{skip},ctx=>{
+  const area = (name,open) => numberedP(outline(0),run(t(name)))+numberedP(outline(1),blue)+access(open);
+  const body = open => area("Maj",open)+area("Lipiec",true);
+  const r = check(ctx,"",[body(true),body(false)],["--parts"],2);
+  assert.deepEqual(r.changes.map(c=>[c.id,c.before.line,c.after.line]),[["ZMIANA-ZASADY",5,5]]);
+});
+test("konspekt DOCX, odwołanie do usuniętego nagłówka",{skip},ctx=>{
+  const heading = numberedP(outline(0),run(t("Rozdział 5")));
+  const ref = para(run(t("Zobacz rozdział 5.")));
+  const r = check(ctx,"",[heading+ref,ref],[],2);
+  assert.ok(r.changes.some(c=>c.id==="BRAK-CELU"));
+});
+test("konspekt DOCX, tytuł złamany na dwa wiersze",{skip},ctx=>{
+  const area = (name,open) => numberedP(outline(0),run(t("Strefa")+"<w:br/>"+t(name)))+access(open);
+  const a = area("czerwona",true)+area("zielona",false);
+  const b = area("czerwona",false)+area("zielona",true);
+  const r = check(ctx,"",[a,b],[],2);
+  assert.deepEqual(r.changes.map(c=>[c.id,c.before.line,c.after.line]),[["ZMIANA-ZASADY",4,4],["ZMIANA-ZASADY",9,9]]);
+});
+test("konspekt DOCX, rewizja zasady w jednej z dwóch części",{skip},ctx=>{
+  const head = name => numberedP(styleRef("Strefa"),run(t(name)));
+  const edit = run(t("Wstęp jest "))+"<w:del>"+run("<w:delText>dozwolony</w:delText>")+"</w:del>"
+    +"<w:ins>"+run(t("zabroniony"))+"</w:ins>"+run(t("."));
+  const body = head("Galeria")+access(true)+head("Czytelnia")+para(edit);
+  const r = check(ctx,"",[body],["--revisions"],2,[outlineStyles]);
+  assert.deepEqual(r.changes.map(c=>[c.id,c.before.line,c.after.line]),[["ZMIANA-ZASADY",7,7]]);
+});

@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.1] - 2026-12-16
+
+### Fixed
+- Przy porównywaniu zasad w DOCX skrypt korzysta z poziomów konspektu akapitów i ich stylów. Rozróżnia podrozdziały o tym samym tytule w różnych działach. Zachowuje treść i położenie odwołań do rozdziałów.
+
 ## [1.17.0] - 2026-12-16
 
 ### Added

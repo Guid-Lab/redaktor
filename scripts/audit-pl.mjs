@@ -299,7 +299,7 @@ function readRequirement(item, lines, i, next, meaning) {
 }
 
 // Z każdej warstwy bierzemy tylko nowo zasłonięte fragmenty, z oryginalną pisownią.
-function extract(text, morph) {
+function extract(text, morph, places) {
   const rows = text.split(/\r?\n/);
   const items = [], extra = new Map(), events = [], skipped = [], meaning = [];
   const openings = text.length <= 2400 ? new Map() : null;
@@ -450,7 +450,7 @@ function extract(text, morph) {
     if (remaining < skipped.length) events.sort((a,b) => a.location.line - b.location.line);
     skipped.length = remaining;
   }
-  return { rows, lines:plain, openings, items, extra, events, skipped, meaning, circumstances, references:references.records, registry:register(plain,rows) };
+  return { rows, lines:plain, openings, items, extra, events, skipped, meaning, circumstances, references:references.records, registry:register(plain,rows,places) };
 }
 
 // Pozycje są ułożone od końca. Każdą zużytą pozycję zdejmujemy tylko raz,
@@ -564,9 +564,9 @@ function sentenceOrder(a, b) {
   return first.map(x => second.indexOf(x) + 1);
 }
 
-export function audit(before, after, { events = false, morfeusz = false, glossary } = {}) {
+export function audit(before, after, { events = false, morfeusz = false, glossary, sources = [] } = {}) {
   const morph = morfeusz === true ? morphology([before,after]) : morfeusz || null;
-  const first = extract(before,morph), second = extract(after,morph), changes = [];
+  const first = extract(before,morph,sources[0]?.lines), second = extract(after,morph,sources[1]?.lines), changes = [];
   const keys = new Map([...first.items,...second.items].map(x => [x.location,x.requirement ?? x.key]));
   const match = alignEvents(first.events, second.events);
   const bound = new Set(), changedVerbs = new Set();
@@ -827,7 +827,7 @@ function main(args) {
   const texts = docs.map(d=>d.text);
   if (texts.some(t => (!revisions && !t.trim()) || t.includes("\uFFFD"))) throw new Error("Sprawdź zawartość i kodowanie plików.");
   const events = args.includes("--events");
-  const result = audit(...texts, { events, glossary, morfeusz:args.includes("--morfeusz") });
+  const result = audit(...texts, { events, glossary, sources:docs.map(d=>d.source), morfeusz:args.includes("--morfeusz") });
   if(docs.some(d=>d.source)) result.sources={before:docs[0].source??null,after:docs[1].source??null};
   if (args.includes("--evidence")) result.evidence = evidence(...texts);
   if (revisions) result.revisions = pair.edits;

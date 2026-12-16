@@ -176,7 +176,7 @@ const KTORY = re(`${B0}któr[a-ząćęłńóśźż]+${B1}`, "giu");
 const modes = ["redakcja", "korekta", "audyt"];
 const preferences = new Set(["EM-DASH", "EN-DASH-jako-mysl", "CUDZYSLOW-ang"]);
 
-export function lint(text, genre = "doc", mode = "redakcja", { index = false, morfeusz = false, glossary } = {}) {
+export function lint(text, genre = "doc", mode = "redakcja", { index = false, morfeusz = false, glossary, source } = {}) {
   if (!modes.includes(mode)) throw new Error("Nieznany tryb. Dozwolone: " + modes.join(", "));
   const g = Object.hasOwn(GENRES, genre) && GENRES[genre];
   if (!g) throw new Error(`Nieznany gatunek "${genre}". Dozwolone: ${Object.keys(GENRES).join(", ")}`);
@@ -208,7 +208,7 @@ export function lint(text, genre = "doc", mode = "redakcja", { index = false, mo
     hits.push({...location,term,id:"ZAPIS-SLOWNIKA",cls:"SPRAWDŹ"});
   const morph = morfeusz === true ? morphology([text]) : morfeusz || null;
   if(morph) protectQuotes(lines,true).forEach((line,i)=>agreement(line,morph,(offset,frag)=>push(i,offset,"ZGODA-ORZECZENIA","SPRAWDŹ",frag)));
-  const registry = index || mode === "audyt" ? register(protectQuotes(lines,true),original) : null;
+  const registry = index || mode === "audyt" ? register(protectQuotes(lines,true),original,source?.lines) : null;
   if (registry && mode !== "korekta") {
     for(const {id,first,location} of registry.issues) {
       hits.push({ ...location, id, cls:"SPRAWDŹ", ...(first && {previousLine:first.line,previousColumn:first.column,previousForm:first.frag}) });
@@ -388,7 +388,7 @@ function main(argv) {
   }
   if (text === undefined) fail("Podaj plik albo --text.");
   let r;
-  try { r = lint(text, genre, mode, {index,morfeusz,glossary:glossaryPath?readGlossary(glossaryPath):undefined}); }
+  try { r = lint(text, genre, mode, {index,morfeusz,source,glossary:glossaryPath?readGlossary(glossaryPath):undefined}); }
   catch (e) { console.error(e.message); process.exit(1); }
   if(source) r.source=source;
   console.log(json ? JSON.stringify(r) : report(r));

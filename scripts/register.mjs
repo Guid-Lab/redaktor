@@ -349,7 +349,7 @@ function nearby(previous, current, warn) {
 
 // Zachowaj pierwsze wystąpienie i po jednym przykładzie każdej odmiennej wartości.
 // Klucz rozróżnia przedmiot, typ stwierdzenia i kwalifikator (np. netto/brutto).
-export function register(lines, original) {
+export function register(lines, original, places) {
   let previous;
   const facts = [],
     targets = [],
@@ -382,9 +382,19 @@ export function register(lines, original) {
     bucket.set(value, item);
   }
   for (const [row, line] of lines.entries()) {
+    const source = places?.[row];
+    if (source?.headingLevel) {
+      if (places[row - 1]?.paragraph !== source.paragraph) {
+        let end = row + 1;
+        while (places[end]?.paragraph === source.paragraph) end++;
+        trail.length = source.headingLevel;
+        trail[trail.length - 1] = fold(lines.slice(row, end).join(" ")) || "\uFFFC";
+      }
+      previous = null;
+    }
     if (!line.trim()) continue;
     const heading = line.match(/^ {0,3}(#{1,6})\s+(.+)$/u);
-    if (heading) {
+    if (heading && !source?.headingLevel) {
       trail.length = heading[1].length;
       trail[trail.length - 1] = fold(heading[2]);
     }
@@ -404,7 +414,7 @@ export function register(lines, original) {
     for (const { start, end } of sentencesOf(line)) {
       const str = line.slice(start, end).trim();
       const at = start + line.slice(start, end).indexOf(str);
-      if (str.length > 420 || /[\uFFFC#]/u.test(str)) previous = null;
+      if (source?.headingLevel || str.length > 420 || /[\uFFFC#]/u.test(str)) previous = null;
       else {
         const current = { text: fold(str), location: loc(at, str.length) };
         if (previous && current.location.line - previous.location.line <= 2) nearby(previous, current, warn);
@@ -412,7 +422,7 @@ export function register(lines, original) {
       }
       if (str.length <= 420) {
         const { parsed, size } = factAt(lines, row, str, end === line.length);
-        if (parsed) {
+        if (parsed && (!source?.headingLevel || parsed[0] !== "KONFLIKT-ZASADY")) {
           const place = loc(at, str.length);
           if (size) {
             place.endLine = row + 2;

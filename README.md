@@ -543,7 +543,8 @@ może zrezygnować z przypisania. Brak alarmu nie oznacza potwierdzenia sensu.
 Przy porównywaniu dwóch wersji `ZMIANA-ZASADY` wskazuje odwrócenie
 prostego zapisu, np. „Wstęp jest dozwolony w środy” i „Wstęp jest zakazany
 w środy”. Audyt rozróżnia też otwarcie i zamknięcie, odpłatność oraz
-aktywność. Porównuje pojedyncze zapisy w tej samej sekcji Markdown.
+aktywność. Porównuje pojedyncze zapisy w tej samej sekcji. Jej granice wyznaczają nagłówki
+Markdown lub poziomy konspektu w akapitach głównej treści DOCX.
 Uwzględnia proste pogrubienia i wybrane zdania złamane na dwa wiersze.
 W jednym dokumencie `KONFLIKT-ZASADY` sygnalizuje sprzeczne zapisy
 w obrębie sekcji. Zakres wyjątków sprawdź ręcznie.

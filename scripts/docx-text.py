@@ -156,6 +156,14 @@ def numbering(element):
     return ident is None or not re.fullmatch(r"[+-]?0+", ident.get(W+"val", "").strip())
 
 
+def outline_level(element):
+    node = element.find(W+"pPr/"+W+"outlineLvl")
+    if node is None:
+        return None
+    raw = node.get(W+"val", "").strip()
+    return int(raw) + 1 if re.fullmatch(r"[0-8]", raw) else 0
+
+
 class Styles:
     def __init__(self, archive, names, budget):
         self.items = {}
@@ -184,7 +192,7 @@ class Styles:
             path[key] = style
             parent = style.find(W+"basedOn")
             key = parent.get(W+"val") if parent is not None else None
-        numbered, hidden = self.cache.get((kind, key), (False, set()))
+        numbered, hidden, level = self.cache.get((kind, key), (False, set(), 0))
         while path:
             key, style = path.popitem()
             direct = numbering(style)
@@ -192,19 +200,27 @@ class Styles:
                 numbered = direct
             # Przy kilku przełączeniach w stylach pozostaw ocenę edytorowi.
             hidden = hidden | hidden_flags(style.find(W+"rPr"))
-            self.cache[kind, key] = numbered, hidden
-        return numbered, hidden
+            outline = outline_level(style)
+            if outline is not None:
+                level = outline
+            self.cache[kind, key] = numbered, hidden, level
+        return numbered, hidden, level
 
-    def check(self, element):
+    def check(self, element, headings=None):
         numbered = False
         for p in element.iter(W+"p"):
-            inherited, hidden = self.resolve("paragraph", p.find(W+"pPr/"+W+"pStyle"))
+            inherited, hidden, level = self.resolve("paragraph", p.find(W+"pPr/"+W+"pStyle"))
+            outline = outline_level(p)
+            if outline is not None:
+                level = outline
+            if level and headings is not None:
+                headings[p] = level
             direct = numbering(p)
             numbered |= inherited if direct is None else direct
             for run in p.iter(W+"r"):
                 props = run.find(W+"rPr")
                 ref = props.find(W+"rStyle") if props is not None else None
-                _, flags = self.resolve("character", ref)
+                _, flags, _ = self.resolve("character", ref)
                 active = self.hidden | hidden | flags
                 if props is not None:
                     active.difference_update(n.tag for n in props if n.tag in VISIBILITY and disabled(n))
@@ -354,18 +370,19 @@ def extract(path, mode):
         if contains_hidden(body, tags):
             raise ValueError("Tekst ukryty, osadzony lub kontrolki wymagają osobnego sprawdzenia.")
         styles = Styles(archive, names, budget)
-        has_numbering = styles.check(body)
+        headings = {}
+        has_numbering = styles.check(body, headings)
         if mode == "--revisions":
             views = []
             for view, edits in revision_views(body):
-                data = render(body, names, tags, view, has_numbering)
+                data = render(body, names, tags, view, has_numbering, headings)
                 data["source"]["revisionView"] = view
                 views.append(data)
             return dict(views=views, edits=edits)
         if tags & CHANGES:
             raise ValueError("Dokument zawiera śledzone zmiany. Użyj audytu --revisions dla prostych zmian tekstu.")
         positions = {} if mode == "--parts" else None
-        result = render(body, names, tags, mode, has_numbering, positions)
+        result = render(body, names, tags, mode, has_numbering, headings, positions)
         if mode == "--parts":
             result["parts"], result["partLinkRanges"] = extras(archive, names, body, budget, styles, result["source"]["warnings"])
             result.update(references(body, result["parts"], result["source"]["warnings"], positions))
@@ -373,7 +390,7 @@ def extract(path, mode):
         return result
 
 
-def render(body, names, tags, mode, has_numbering, positions=None):
+def render(body, names, tags, mode, has_numbering, headings, positions=None):
     warnings = []
     if mode == "--parts":
         warnings.append("Dodatki według nazw i identyfikatorów XML. Sprawdź ręcznie przypisanie do stron, miejsc i sekcji.")
@@ -405,7 +422,10 @@ def render(body, names, tags, mode, has_numbering, positions=None):
             paragraphs += 1
             if positions is not None:
                 positions[element] = cursor
-            add(paragraph(element), paragraph=paragraphs)
+            place = dict(paragraph=paragraphs)
+            if element in headings:
+                place["headingLevel"] = headings[element]
+            add(paragraph(element), **place)
         elif element.tag == W+"tbl":
             tables += 1
             if any(n.tag in {W+"gridSpan", W+"vMerge", W+"hMerge", W+"gridBefore", W+"gridAfter"} for n in element.iter()):
