@@ -114,10 +114,11 @@ for (const [a, b] of [
   ["Firma wwozi towar do Polski.", "Firma wywozi towar do Polski."],
   ["Pasażer wsiada na przystanku Dworzec.", "Pasażer wysiada na przystanku Dworzec."],
   ["Poczta przychodząca trafia do sekretariatu.", "Poczta wychodząca trafia do sekretariatu."],
-  ["Zamówienie zrealizujemy w ciągu 14 dni.", "Zamówienie zrealizujemy po upływie 14 dni."],
+  // Przy mierze czasu tę zmianę zgłasza RELACJA-CZASU (period-relation.test.mjs). Tu zostaje okres bez liczby.
+  ["Zamówienie zrealizujemy w ciągu tygodnia.", "Zamówienie zrealizujemy po upływie tygodnia."],
   ["Wniosek odrzucono, ponieważ był kompletny.", "Wniosek odrzucono, chociaż był kompletny."],
   ["Umowę rozwiązano z powodu opóźnień.", "Umowę rozwiązano mimo opóźnień."],
-  ["Reklamację złóż w terminie 14 dni.", "Reklamację złóż po upływie 14 dni."],
+  ["Reklamację złóż w terminie miesiąca.", "Reklamację złóż po upływie miesiąca."],
   ["Bank uznał reklamację klienta.", "Bank odrzucił reklamację klienta."],
   ["Odnotowano podwyżkę cen gazu.", "Odnotowano zniżkę cen gazu."],
   ["Saldo zamknięto na plusie.", "Saldo zamknięto na minusie."],

@@ -2,6 +2,24 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.65] - 2026-12-16
+
+### Added
+- Audyt porównuje związek czasu przy mierze. `Po 5 dniach`, `po upływie 5 dni`, `po okresie 5 dni`, `z upływem 5 dni` i `za 5 dni` znaczą, że coś nastąpi po okresie. `W ciągu 5 dni`, `w przeciągu 5 dni`, `w terminie 5 dni`, `w okresie 5 dni`, `w czasie 5 dni`, `na przestrzeni 5 dni`, `przed upływem 5 dni` i `w 5 dni` znaczą, że nastąpi przed jego końcem. Zamiana jednej grupy na drugą daje alarm `RELACJA-CZASU`: `Odpowiemy po 5 dniach` wobec `Odpowiemy w ciągu 5 dni`, `Umowa wygasa po 30 dniach` wobec `Umowa wygasa przed upływem 30 dni`, `Projekt wykonamy w 3 dni` wobec `Projekt wykonamy po 3 dniach`. Dotąd przy tej samej mierze takie zmiany przechodziły bez zgłoszenia.
+- Okres w innej jednostce to ten sam okres: `po upływie 14 dni` wobec `w ciągu dwóch tygodni`, `po 24 miesiącach` wobec `w ciągu 2 lat` i `po 30 minutach` wobec `w ciągu pół godziny` też dają alarm `RELACJA-CZASU`.
+- Związek czyta się także przy dniach roboczych, przy `kilku`, przy przymiotniku z zamkniętej listy (`po 3 pełnych latach`, `w ciągu kolejnych 30 dni`), przy słowie przybliżenia (`po około 5 dniach`, `po co najmniej 5 dniach`), w wyróżnieniu, w wierszu listy, w komórce tabeli i w zdaniu zawiniętym do następnego wiersza.
+- `Przed 5 dniami`, `przed dwoma tygodniami`, `przed rokiem`, `przed laty` i `przed chwilą` znaczą to samo co `5 dni temu`, `dwa tygodnie temu`, `rok temu`, `lata temu` i `chwilę temu`. Zamiana na `po 5 dniach` albo `w ciągu 5 dni` daje jeden alarm `TERMIN`.
+
+### Fixed
+- `Przed 5 dniami` wobec `5 dni temu` i `przed 3 laty` wobec `3 lata temu` nie dają już alarmu `TERMIN`.
+- Zdanie, którego wiersz kończy się zwrotem `w ciągu`, `w przeciągu`, `na przestrzeni`, `po upływie`, `przed upływem` albo `z upływem`, audyt czyta razem z następnym wierszem także wtedy, gdy ten zaczyna się liczbą albo wielką literą. To samo dotyczy `w terminie` przed liczbą.
+- Zwrot z `temu` przestawiony w zdaniu względem liczby albo miary nie daje już alarmu `KOLEJNOSC`: `Rok temu kupiliśmy 3 maszyny` wobec `3 maszyny kupiliśmy rok temu`, `Kilka dni temu wysłaliśmy fakturę na 500 zł` wobec `Fakturę na 500 zł wysłaliśmy kilka dni temu`. Gdy przed `temu` stoi liczba cyframi, a obok druga liczba, alarm zostaje.
+- W tym pliku wrócił nagłówek wersji 1.17.63, który zniknął przy wydaniu 1.17.64.
+
+### Changed
+- `W ciągu 14 dni` wobec `po upływie 14 dni` oraz `w terminie 14 dni` wobec `po upływie 14 dni` dają alarm `RELACJA-CZASU` zamiast `PRZECIWIENSTWO`. Przy okresie bez liczby, np. `w ciągu tygodnia` wobec `po upływie tygodnia`, zostaje `PRZECIWIENSTWO`.
+- `Po roku` wobec `przed rokiem` i `po tygodniu` wobec `przed tygodniem` dają alarm `TERMIN` zamiast `RELACJA-CZASU`.
+
 ## [1.17.64] - 2026-12-16
 
 ### Added
@@ -17,6 +35,7 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjon
 ### Changed
 - Miara w miejscowniku albo narzędniku przestawiona w zdaniu względem innej miary dostaje alarm `MIARA` tak jak miara w dopełniaczu, np. `Po kilku dniach wyślemy 2 kg próbek` wobec `2 kg próbek wyślemy po kilku dniach`. Dotąd takie przestawienie dawało `KOLEJNOSC` albo przechodziło bez zgłoszenia.
 
+## [1.17.63] - 2026-12-16
 
 ### Added
 - Audyt czyta numer okresu razem z nazwą okresu. Okresem jest dzień, tydzień, miesiąc, kwartał, półrocze i rok. Zapisy `3 roku`, `3. roku`, `III roku` i `trzeciego roku` znaczą to samo, więc `do 3 roku życia` wobec `do trzeciego roku życia`, `do 10 dnia miesiąca` wobec `do dziesiątego dnia miesiąca` i `w 12 tygodniu ciąży` wobec `w dwunastym tygodniu ciąży` nie dają już alarmów `MIARA` i `LICZBA`.

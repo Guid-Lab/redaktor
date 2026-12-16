@@ -416,6 +416,10 @@ Jednostkę czasu czyta też w miejscowniku i narzędniku liczby mnogiej: „po 5
 dniach” → „po 5 tygodniach” i „przed 5 dniami” → „przed 5 tygodniami” dają
 sygnał `MIARA`, a „po 5 dniach”, „po pięciu dniach” i „po upływie 5 dni”
 znaczą to samo.
+Przy mierze czasu porównuje też związek: „po 5 dniach” → „w ciągu 5 dni”,
+„po upływie 14 dni” → „w ciągu dwóch tygodni” i „w 3 dni” → „po 3 dniach”
+dają sygnał `RELACJA-CZASU`. „Przed 5 dniami” i „5 dni temu” znaczą to
+samo, a „przed 5 dniami” → „po 5 dniach” daje sygnał `TERMIN`.
 Datę i godzinę słownie czyta jak zapis cyfrowy: „piątego maja” i „5 maja”
 oraz „o ósmej” i „8:00” nie dają alarmu, a „piątego maja” → „szóstego maja”
 daje sygnał `DATA`. Kwotę i procent słownie audyt czyta jak zapis cyfrowy:

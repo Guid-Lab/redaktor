@@ -578,17 +578,57 @@ należy do miary jak przy dopełniaczu: „po 3 pełnych latach”, „w ostatni
 3 latach” i „w ostatnich trzech latach”. Skrypt czyta też „po kilku
 dniach” → „po kilku tygodniach”.
 
-Ograniczenia tych form. Skrypt porównuje jednostkę, a nie związek czasu:
-„po 5 dniach” → „przed upływem 5 dni”, „po 30 dniach” → „w ciągu 30 dni”
-i „po 30 dniach” → „za 30 dni” przechodzą bez zgłoszenia. Sam okres po
-przyimku nie jest miarą, więc „po roku” → „po miesiącu” przechodzi bez
-zgłoszenia, a „po 12 miesiącach” wobec „po roku” albo „po upływie roku”
-i „po 1 tygodniu” wobec „po tygodniu” dostają alarm. Zapis „po 1 dniu” wobec „po jednym dniu”
-dostaje alarm `LICZBA`, „po 2,5 latach” wobec „po dwóch i pół roku” alarmy
-`LICZBA` i `MIARA`, a „przed 5 dniami” wobec „5 dni temu” alarm `TERMIN`.
+Przy mierze czasu skrypt porównuje też związek czasu. Zwroty „po 5
+dniach”, „po upływie 5 dni”, „po okresie 5 dni”, „z upływem 5 dni” i „za
+5 dni” mówią, że coś nastąpi po okresie. Zwroty „w ciągu 5 dni”, „w
+przeciągu 5 dni”, „w terminie 5 dni”, „w okresie 5 dni”, „w czasie 5 dni”,
+„na przestrzeni 5 dni”, „przed upływem 5 dni” i „w 5 dni” mówią, że
+nastąpi przed jego końcem. Zamiana zwrotu z jednej grupy na zwrot z
+drugiej dostaje alarm `RELACJA-CZASU`, np. „Odpowiemy po 5 dniach.” →
+„Odpowiemy w ciągu 5 dni.” i „Projekt wykonamy w 3 dni.” → „Projekt
+wykonamy po 3 dniach.”. Zamiana w obrębie grupy nie jest zmianą. Okres
+skrypt przelicza, więc „po upływie 14 dni” → „w ciągu dwóch tygodni” i „po
+24 miesiącach” → „w ciągu 2 lat” też dostają alarm. Między zwrotem
+a miarą może stać słowo przybliżenia: „około”, „ponad”, „niespełna”,
+„prawie”, „blisko”, „zaledwie”, „co najmniej”, „minimum” i „więcej niż”.
+Zwrot na końcu wiersza skrypt łączy z okresem z następnego wiersza.
+Sam przyimek „po” wymaga miejscownika, a „w” i „za” biernika, dlatego
+„po 5 dni urlopu” i „w 3 dniu szkolenia” nie są związkiem czasu.
+
+„Przed 5 dniami”, „przed dwoma tygodniami”, „przed rokiem”, „przed laty”
+i „przed chwilą” skrypt czyta jak „5 dni temu”, „dwa tygodnie temu”, „rok
+temu”, „lata temu” i „chwilę temu”. Zamiana takiego zwrotu na „po 5
+dniach” albo „w ciągu 5 dni” dostaje jeden alarm `TERMIN`.
+Samo słowo „temu” nie wyznacza kolejności, więc „Rok temu kupiliśmy 3
+maszyny.” → „3 maszyny kupiliśmy rok temu.” nie dostaje alarmu
+`KOLEJNOSC`.
+
+Ograniczenia tych form. „Po 30 dniach” i „za 30 dni” skrypt traktuje
+jednakowo, choć liczą czas od innej chwili. Zwroty z „najpóźniej”,
+„najdalej”, „maksymalnie”, „najwyżej”, „nie później niż” i „nie dłużej
+niż” przed przyimkiem skrypt pomija, bo „najpóźniej po 5 dniach” znaczy
+prawie to samo co „w ciągu 5 dni”. Para z „najpóźniej”, „maksymalnie”
+albo „nie później niż” dostaje alarm `GRANICA`, a para z „najdalej” albo
+„najwyżej” przechodzi bez zgłoszenia.
+Skrót „ok.” między przyimkiem a miarą nie jest czytany. Czasu trwania
+z „przez” skrypt nie zalicza do żadnej grupy, więc „Lek stosuj przez 30
+dni.” → „Lek stosuj po 30 dniach.” przechodzi bez zgłoszenia. Dopisanie albo
+usunięcie zwrotu przy samej mierze, np. „Kontrola trwa 3 dni.” → „Kontrola
+trwa po 3 dniach.”, przechodzi bez zgłoszenia. Gdy dokument ma
+dwa różne związki tego samego okresu i redakcja zamieni je miejscami, np.
+„Odpowiemy po 5 dniach, a zwrot w ciągu 5 dni.” → „Odpowiemy w ciągu 5
+dni, a zwrot po 5 dniach.”, zmiana przechodzi bez zgłoszenia. Sam okres po
+przyimku nie jest miarą, więc „po roku” → „po miesiącu” i „po roku” →
+„w ciągu roku” przechodzą bez zgłoszenia, a „po 12 miesiącach” wobec „po
+roku” albo „po upływie roku” i „po 1 tygodniu” wobec „po tygodniu” dostają
+alarm. „W ciągu tygodnia” → „po upływie tygodnia” dostaje alarm
+`PRZECIWIENSTWO`. Zapis „po 1 dniu” wobec „po jednym dniu”
+dostaje alarm `LICZBA`, a „po 2,5 latach” wobec „po dwóch i pół roku” alarmy
+`LICZBA` i `MIARA`.
 Kwartałów i półroczy jako miary skrypt nie czyta w żadnym przypadku: „po
 3 kwartałach” → „po 3 półroczach” i „w ciągu 3 kwartałów” → „w ciągu 3
-półroczy” przechodzą bez zgłoszenia. Te miejsca sprawdź ręcznie.
+półroczy” przechodzą bez zgłoszenia, tak samo jak zmiana związku czasu przy
+kwartałach. Te miejsca sprawdź ręcznie.
 Miara w miejscowniku przestawiona względem innej miary, np. „Po kilku
 dniach wyślemy 2 kg próbek” → „2 kg próbek wyślemy po kilku dniach”,
 dostaje alarm `MIARA` tak jak miara w dopełniaczu.

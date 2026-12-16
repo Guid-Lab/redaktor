@@ -13,7 +13,7 @@ import { morphology } from "./morphology.mjs";
 import { readDocument, sourceNotes } from "./lint-pl.mjs";
 import { maskCode, proseLines, protectQuotes, sentencesOf, startsListItem } from "./prose.mjs";
 import { parcel, possibleRecipientChange, splitTransfer, wrappedTransfer, readEvents, alignEvents, changedFields, describeEvent, alignHints } from "./events.mjs";
-import { movedDay, compareOrdinalScope, compareDeadlines, compareWorkTimes, compareListScopes, readLogic, wrappedCondition, readOpening, readMeaning, compareMeaning, requirementPattern, requirementContent, possibleParaphrase } from "./meaning.mjs";
+import { movedDay, compareOrdinalScope, compareDeadlines, compareWorkTimes, compareListScopes, readLogic, wrappedCondition, readOpening, readMeaning, readPeriodRelations, compareMeaning, requirementPattern, requirementContent, possibleParaphrase } from "./meaning.mjs";
 import { register, introduced, changedRules } from "./register.mjs";
 import { circumstance, compareCircumstances } from "./syntax.mjs";
 import { compareDocumentSeries, compareSignatureRecords, compareSigners, lookup, trackReferences, compareReferences, decisionActor, wrappedSignature } from "./people.mjs";
@@ -233,6 +233,13 @@ function romanNumber(text) {
   for (let i = 0; i < text.length; i++) sum += romanDigits[text[i]] < (romanDigits[text[i + 1]] ?? 0) ? -romanDigits[text[i]] : romanDigits[text[i]];
   return /^(?:X{0,3})(?:IX|IV|V?I{0,3})$/u.test(text) && sum > 0 ? sum : null;
 }
+// „Przed 5 dniami”, „przed dwoma tygodniami”, „przed rokiem” i „przed laty” znaczą to samo co „5 dni temu” i „rok temu”.
+// Wpis stoi poza głównym wzorcem i ma klucz słowa „temu”.
+const agoHint = /przed[*_]{0,3} /iu;
+const agoPart = new RegExp("(?<![\\p{L}\\p{N}_])przed(?=[*_]{0,3} +[*_]{0,3}(?:(?:(?:ponad|około|niespełna|prawie|blisko|zaledwie) +)?(?:" + number + "|" + wordNumber + "|kilk\\p{L}+|paroma|wieloma)[*_]{0,3} +[*_]{0,3}"
+  + "(?:dniami|tygodniami|miesiącami|latami|laty|godzinami|minutami|sekundami|dobami|kwadransami)(?![\\p{L}\\p{N}_])"
+  + "|(?:laty|rokiem|tygodniem|miesiącem|kwadransem|chwilą|momentem)(?![\\p{L}\\p{N}_])(?! +\\d)))", "giu");
+const agos = text => agoHint.test(text) ? Array.from(text.matchAll(agoPart), m => ({ id: "TERMIN", key: "temu", at: m.index, size: 5 })) : [];
 function turns(text) {
   const list = [];
   if (!turnHint.test(text)) return list;
@@ -328,6 +335,9 @@ function continuation(lines, i) {
 
 // Słowa, po których zdanie nie może się skończyć.
 const openEnding = /(?<![\p{L}\p{N}_])(?:w|we|z|ze|do|od|na|po|za|przed|przez|przy|pod|nad|dla|bez|między|i|oraz|lub|albo|że|iż|nr)$/u;
+// „W ciągu”, „po upływie” i podobne zwroty czekają na okres z następnego wiersza. „W terminie” może kończyć zdanie, więc wymaga liczby.
+const openPeriod = /(?<![\p{L}\p{N}_])(?:w +(?:ciągu|przeciągu)|na +przestrzeni|po +upływie|(?:przed|z) +upływem)$/iu;
+const openDeadline = /(?<![\p{L}\p{N}_])w +terminie$/iu;
 
 // Początek zdania, które przechodzi do następnego wiersza akapitu, albo -1.
 // Wiersz zaczęty wielką literą lub liczbą bywa tytułem albo pozycją wykazu,
@@ -343,6 +353,7 @@ function softBreak(text, after, lines, i) {
   if (/^\p{Ll}/u.test(head)) return cut;
   if (!/^[\p{L}\p{N}]/u.test(head)) return -1;
   if (/ /u.test(tail) && openEnding.test(tail)) return cut;
+  if (openPeriod.test(tail) || (/^\d/u.test(head) && openDeadline.test(tail))) return cut;
   const size = n => lines[n].trimEnd().length;
   let width = 0;
   if (i && continuation(lines, i-1)) width = size(i-1);
@@ -862,7 +873,7 @@ function extract(text, morph, places, glossary, markdown) {
       const hung = head && bareLimits("do " + whole.slice(indent), head.input.slice(0, head.index), 3 + normalized.trimEnd().length - indent).find(x => x.at === 0);
       if (hung) bare.push({ id: "MIARA", key: hung.key, at: indent, size: hung.size });
     }
-    const spoken = [...(wordHint.test(normalized) ? wordAmounts(normalized, measuredWords, wordAmount, prior) : []), ...strictMeasures(normalized), ...turns(normalized), ...bare].filter(x => x.at >= consumed && !(wrapped && x.at + x.size > wrapped.at)
+    const spoken = [...(wordHint.test(normalized) ? wordAmounts(normalized, measuredWords, wordAmount, prior) : []), ...strictMeasures(normalized), ...turns(normalized), ...agos(normalized), ...bare].filter(x => x.at >= consumed && !(wrapped && x.at + x.size > wrapped.at)
       && !values.some(v => v.at < x.at + x.size && v.stop > x.at) && !direct.some(m => m.index < x.at && m.index + m[0].length > x.at));
     for (const x of spoken) add(x.id, x.at, line.slice(x.at, x.at + x.size), x.key, x.value);
     // „Do” na końcu wiersza przed liczbą słownie w następnym: granica jak w jednym wierszu.
@@ -1011,7 +1022,9 @@ function extract(text, morph, places, glossary, markdown) {
       if(frame) circumstances.push(frame);
       const original = source.slice(end - raw.length, end);
       if (!entry && !raw.includes("\uFFFC")) decisionActor(raw,meaning,location,following,trailing);
+      const known = meaning.length;
       readMeaning(raw, location, entry, meaning, original, following, trailing, oneUnit);
+      if (!raw.includes("\uFFFC")) readPeriodRelations(input, end - raw.length, end, marks, meaning, location, known);
       if (i === conditionEnd) {
         conditionEnd = -1;
         return;
@@ -1148,7 +1161,8 @@ function compareItems(left, right, changes, keys, stable, pairedConditions) {
       || (x.id === "MIARA" && /^(?:(?:adj:)?\d+|(?:cał|pełn)\p{L}+:\d+:)(?:dni|dzień|tydzień|tygodni)/u.test(x.key))
       || (x.id === "LICZBA" && /^nr\d+ (?:dzień|tydzień)(?: |$)/u.test(x.key)) ? "KALENDARZ" : x.id;
     // „Kilka dni” to luźne określenie: jego miejsce w zdaniu nie daje wskazówki o szyku.
-    const [a, b] = [left, right].map(side => side.filter(x => !/^kilk\p{L}+(?:\*\d+)?×/u.test(x.key)));
+    // „Przed 5 dniami” i „5 dni temu” mają słowo „temu” po różnych stronach miary, więc ono też nie daje takiej wskazówki.
+    const [a, b] = [left, right].map(side => side.filter(x => !/^kilk\p{L}+(?:\*\d+)?×/u.test(x.key) && !(x.id === "TERMIN" && x.key === "temu")));
     const moved = a.findIndex((x, i) => role(x) !== role(b[i]));
     if (moved >= 0) changes.push({ id: "KOLEJNOSC", before: a[moved].location, after: b[moved].location });
   }

@@ -246,6 +246,43 @@ export function anchorStem(word) {
   return word.replace(/(?:ach|ych|ich|i?ej|ii|i?u|ie|[iy])$/u, "") || word;
 }
 
+// Związek czasu przy mierze. „Po 5 dniach”, „po upływie 5 dni”, „z upływem 5 dni” i „za 5 dni” znaczą „po”,
+// a „przed upływem 5 dni”, „w ciągu 5 dni”, „w terminie 5 dni” i „w 5 dni” znaczą „przed”.
+// Kontekstem jest długość okresu, więc „po 14 dniach” i „w ciągu dwóch tygodni” tworzą parę.
+// Słowo przybliżenia („po około 5 dniach”) stoi między zwrotem a miarą i związku nie zmienia.
+const periodLead = /(?<![\p{L}\p{N}_])(po(?: +(?:upływie|okresie))?|z +upływem|za|przed +upływem|w +(?:ciągu|przeciągu|terminie|okresie|czasie)|na +przestrzeni|w)( +(?:około|ok\.|ponad|niespełna|prawie|blisko|zaledwie|co +najmniej|minimum|więcej +niż))? +[*_]{0,3}$/iu;
+// „Najpóźniej po 5 dniach” znaczy prawie to samo co „w ciągu 5 dni”, więc takiej frazy nie czytamy.
+const lateLimit = /(?<![\p{L}\p{N}_])(?:najpóźniej|najdalej|maksymalnie|najwyżej|nie +później +niż|nie +dłużej +niż) +$/iu;
+// Klucz miary czasu bywa złożony: „14dniroboczych”, „kilka×dni”, „pełnych:3:lat”, „30dni~kolejn”.
+const timeKey = /(?:^|[\d×:])(?:dni|dnia|dzień|tydzień|tygodni[ae]?|miesiąc[ae]?|miesięcy|rok|roku|lata?|godzin[ayę]?|minut[ayę]?|sekund[ayę]?|h|min|s|dob[ęay]|dób|kwadrans(?:a|e|ów)?)(?:$|~|roboczych|kalendarzowych)/u;
+// „Po 5 dni urlopu” znaczy „każdemu 5 dni”, więc po samym „po” musi stać miejscownik albo skrót.
+const locative = /(?:ach|dniu|tygodniu|miesiącu|roku|godzinie|minucie|sekundzie|dobie|kwadransie|\d *(?:h|min|s|godz\.?))(?: +(?:robocz|kalendarzow)\p{L}+)?$/iu;
+const accusative = /(?:dni|tygodnie|tygodni|miesiące|miesięcy|lata|lat|godziny|godzin|minuty|minut|sekundy|sekund|doby|dób|kwadranse|kwadransów|\d *(?:h|min|s|godz\.?))(?: +(?:robocz|kalendarzow)\p{L}+)?$/iu;
+export function readPeriodRelations(text, start, end, marks, list, location, from) {
+  for (const { item, at, size } of marks) {
+    if (at < start || at >= end) continue;
+    // „Przed rokiem” znaczy „rok temu”. Tę zmianę zgłasza TERMIN, a związek „przed” byłby drugim zgłoszeniem.
+    if (item.id === "TERMIN" && item.key === "temu" && /^przed$/iu.test(text.slice(at, at + size))) {
+      const first = clean(text.slice(at + size, end)).match(/^ *([\p{L}\d]+)/u)?.[1];
+      const old = first ? list.findIndex((x, n) => n >= from && x.id === "RELACJA-CZASU" && x.value === "przed" && x.context === anchorStem(first)) : -1;
+      if (old >= 0) list.splice(old, 1);
+    }
+    if (item.id !== "MIARA") continue;
+    const key = duration(item.key) ?? (timeKey.test(item.key) ? item.key : undefined);
+    const lead = key && periodLead.exec(text.slice(start, at));
+    if (!lead || lateLimit.test(text.slice(start, start + lead.index))) continue;
+    const words = lead[1].toLowerCase().split(/ +/u), measure = text.slice(at, at + size);
+    if (words.length === 1 && !(words[0] === "po" ? locative : accusative).test(measure)) continue;
+    // Ten sam przyimek czyta też starszy czytnik relacji. Zostaw jeden wpis, inaczej zmiana dałaby dwa zgłoszenia.
+    if (words[0] === "po" || words[0] === "przed") {
+      const first = clean(words[1] ?? lead[2] ?? measure).match(/[\p{L}\d]+/u)?.[0];
+      const old = first ? list.findIndex((x, n) => n >= from && x.id === "RELACJA-CZASU" && x.value === words[0] && x.context === anchorStem(first)) : -1;
+      if (old >= 0) list.splice(old, 1);
+    }
+    list.push({ id: "RELACJA-CZASU", context: "okres " + key, value: /^(?:po|z|za)$/u.test(words[0]) ? "po" : "przed", location });
+  }
+}
+
 export function readMeaning(raw, location, entry, list, original = raw, next = "", trailing = "", unit) {
   const text = raw.replace(/[.!?;]+$/u, "").trim();
   const add = (id, context, value) => list.push({ id, context: clean(context), value, location });

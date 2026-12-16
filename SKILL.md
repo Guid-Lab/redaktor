@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.64"
+  version: "1.17.65"
   language: pl
 ---
 
@@ -181,7 +181,9 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    z okresem: „do 3 roku życia” i „do 3 miesiąca życia” albo „w 3 dniu roboczym” i „w 3 dniu
    kalendarzowym” różnią się sensem, a „3 lata” (długość) to nie „3 rok” (numer). Jednostkę czasu
    sprawdź w każdym przypadku: „po 5 dniach” i „po 5 tygodniach” albo „przed 5 dniami” i „przed
-   5 tygodniami” różnią się sensem, a „po 5 dniach” i „po upływie 5 dni” nie. Datę i godzinę słownie porównaj z cyframi, np. „piątego maja” i „5 maja”,
+   5 tygodniami” różnią się sensem, a „po 5 dniach” i „po upływie 5 dni” nie. Przy okresie sprawdź
+   też związek czasu: „po 5 dniach” i „w ciągu 5 dni” różnią się sensem, a „przed 5 dniami” i „5 dni
+   temu” nie. Datę i godzinę słownie porównaj z cyframi, np. „piątego maja” i „5 maja”,
    „o ósmej” i „8:00”. Słowo „od” albo „do” przed liczbą słownie jest limitem jak przed cyfrą,
    np. „do pięciu dni” i „w pięć dni” różnią się sensem, a „do pięciu dni” i „do 5 dni” nie.
    Limitem jest też „do” przed „jeden” z jednostką i przed samą jednostką czasu, np. „do jednego
