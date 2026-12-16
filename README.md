@@ -548,6 +548,9 @@ Rodzaj i pełny numer (np. R-7/2026 lub RM.IX.08) muszą
 wyznaczać tę samą, jedyną parę w obu wersjach. Przy powtórzeniach, nagłówkach
 lub brakach pozostaje ogólny audyt. Sprawdź wtedy rejestr i wykonawców ręcznie.
 
+W [tabeli sygnałów](references/audyt.md) znajdziesz osobne przykłady
+dla oznaczenia dokumentu, podpisu i potwierdzenia podpisu.
+
 Przy zmianie „Przesłano aneks nr Ł-008/26.” na „Przesłano aneks nr L-008/26.”
 audyt zgłasza `OZNACZENIE-DOKUMENTU`. Sprawdza dodanie, usunięcie lub zmianę
 wielkich liter przed łącznikiem, również nierozdzielającym z DOCX.

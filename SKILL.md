@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.28"
+  version: "1.17.29"
   language: pl
 ---
 
@@ -65,13 +65,6 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
      „realizować", kalka, maniera AI).
    Bez źródła normatywnego: najwyżej **[STYL]**, nigdy [BŁĄD]. **Częstość nie
    zmienia werdyktu.** Sprawdź dosłowne znaczenie zwrotu przed skróceniem.
-   Sprawdź długość okresu także wtedy, gdy brakuje liczebnika. „Przez rok”
-   i „przez miesiąc” oznaczają różne okresy. Przy zmianie „przez rok” na
-   „przez 12 miesięcy” porównaj też początek okresu i sposób jego liczenia.
-   Odróżnij długość od wskazania konkretnej części roku. „Kurs trwa kwartał”
-   określa czas trwania. „Kurs odbędzie się w drugim kwartale” wskazuje termin.
-   Sprawdź, czy skrót zachowuje wymóg pełnego okresu. Przy „dwóch pełnych
-   miesiącach” ustal, czy niepełny miesiąc wlicza się do tego czasu.
    W „miesiącu zakupu” usunięcie słowa „miesiąc” zmieni okres rozliczenia.
 3. **Rejestr wygrywa**: reguły prostoty/anty-AI ustępują wymogom gatunku
    (prawniczy/naukowy zostawia stronę bierną, hedging, powtarzalne terminy).
@@ -188,6 +181,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    Samo przyjęcie wniosku nie potwierdza uzyskania zgody.
    Każdy termin połącz z czynnością, odbiorcą i zdarzeniem, od którego biegnie.
    Sprawdź te powiązania także po zmianie szyku i przy identycznej liczbie dni.
+   Odróżnij długość okresu („przez kwartał”) od terminu („w drugim kwartale”).
+   Nawet bez liczebnika porównaj jednostkę i sprawdź, czy liczą się tylko pełne okresy.
    Odróżnij wpłatę od jej potwierdzenia. Ustal osobno, kto otrzymał pieniądze,
    a kto potwierdzenie. Czytaj polecenia z nagłówkiem grupy, a powtarzające
    się podtytuły z nazwą działu.
@@ -230,16 +225,9 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    Jeśli tekst mówi o zwrocie, zachowaj kierunek. Sposób zwrotu podaj tylko wtedy,
    gdy wskazuje go źródło. Gdy jedną rzecz zwrócono osobiście, a drugą pocztą,
    sprawdź po redakcji, czy sposób zwrotu nadal pasuje do każdej z nich.
-   Gdy rozwijasz opis podpisanego dokumentu, odróżnij osobę, która go
-   przedstawiła, od podpisującej i od tej, która potwierdziła podpis.
-   Przy kilku dokumentach sprawdź rodzaj, rejestr i pełny numer z rokiem,
-   zanim przypiszesz każdą z tych czynności konkretnej osobie.
-   Zachowaj też litery i zera wiodące. Numery Ł-008/26 i L-008/26 mogą
-   wskazywać różne dokumenty. Przy oznaczeniach złożonych porównaj każdą
-   część, także po złamaniu wiersza. W DK/IX/2025 i DK/XI/2025 różni się
-   środkowy człon. Po przestawieniu wpisów odszukaj po pełnym oznaczeniu
-   zarówno podpis, jak i jego potwierdzenie. Gdy numer zaczyna nowy wiersz,
-   sprawdź w oryginale, czy to dalszy ciąg zdania, czy początek listy.
+   Dla każdego dokumentu ustal, kto go przedstawił, kto podpisał i kto potwierdził podpis.
+   Po zmianie kolejności sprawdź te role według rodzaju dokumentu, rejestru i pełnego
+   numeru z literami, zerami wiodącymi i rokiem, także po złamaniu wiersza.
    Ustal, czego dotyczy decyzja. Przyjęcie wniosku o zatwierdzenie planu naprawy
    nie potwierdza zatwierdzenia planu ani wykonania naprawy.
    Po zmianie kolejności zdań sprawdź osobno, kiedy zatwierdzono plan lub zlecono

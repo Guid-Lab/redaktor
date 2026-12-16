@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.29] - 2026-12-16
+
+### Changed
+- W instrukcji głównej kontrola długości okresu trafiła do audytu sensu. Moduł audytu pokazuje, jak odróżnić przeliczenie okresu od zmiany wymogu oraz jak czytać trzy sygnały dotyczące dokumentu i podpisu.
+
 ## [1.17.28] - 2026-12-16
 
 ### Fixed

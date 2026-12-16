@@ -30,9 +30,8 @@ sprawdź sygnały. Nie łącz wersji w opowieść o kolejnych zdarzeniach.
 - `changes` wskazuje ryzyko zmiany. Sprawdź, czy dowodzą jej oba fragmenty.
 - `paraphrases` zawiera możliwe odpowiedniki. „Może” może oznaczać przypuszczenie,
   możliwość lub uprawnienie. Sprawdź, czy „ma prawo” pasuje do tego użycia.
-  Przy redakcji zachowaj oryginalną jednostkę terminu. Przy porównaniu odróżnij
-  przeliczenie okresu od zmiany sposobu liczenia. Tę drugą stwierdzaj tylko wtedy,
-  gdy opisano ją w tekście. Sam inny zapis równoważnego okresu nie wystarczy.
+  Zachowaj jednostkę terminu. Zmianę sposobu liczenia zgłaszaj tylko wtedy,
+  gdy wynika z tekstu.
 - Przy `POCZATEK-TERMINU` odczytaj obie frazy. „Od wydania decyzji” i „od
   uprawomocnienia się decyzji” wskazują różne zdarzenia. W parze „od doręczenia
   pisma” i „od doręczenia wezwania” ustal, czy chodzi o ten sam dokument.
@@ -111,6 +110,10 @@ Porównaj, do jakiej czynności odnosi się czas. „Trzydniowe szkolenie” mo�
 odpowiadać „szkoleniu, które trwało trzy dni”. Przeniesienie tych trzech dni
 na okres oczekiwania zmienia sens. Nie zakładaj, że dni robocze odpowiadają
 kalendarzowym, ani że miesiąc ma stałą liczbę dni.
+
+`MIARA` może wskazać parafrazę („przez rok” → „przez 12 miesięcy”).
+Porównaj początek i sposób liczenia. Jeśli w „dwóch pełnych miesiącach”
+pominięto „pełnych”, sprawdź, czy wlicza się niepełny miesiąc.
 
 W polu `stages` porównaj kierunek w obu wersjach. Wysyłka do tej samej osoby
 i odbiór przez nią mają ten sam kierunek, lecz potwierdzają inne zdarzenia.
@@ -254,6 +257,9 @@ celem odsyłacza. Zgłoś utratę tej funkcji, nawet gdy sam fakt pozostał.
 | KWOTA, ROZLICZENIE, PROCENT | „10%” → „10‰” | Czy stawka i podstawa się zgadzają? |
 | DATA, TERMIN, GODZINA, MIARA | „5 dni roboczych” → „5 dni” | Jak liczony jest czas? |
 | PRZEPIS, LICZBA | „art. 8a” → „art. 8” | Czy odesłanie nadal jest dokładne? |
+| OZNACZENIE-DOKUMENTU | „DK/IX/2025” → „DK/XI/2025” | Czy każdy człon numeru się zgadza? |
+| PODPIS | „Dyrektor podpisał aneks” → „Inspektor podpisał aneks” | Kto podpisał dokument? |
+| POTWIERDZENIE-PODPISU | „Prezes potwierdził podpis” → „Sekretarz potwierdził podpis” | Kto potwierdził podpis na tym dokumencie? |
 | CYTAT, KOD | zmiana znaku w identyfikatorze | Czy oryginał pozostał nienaruszony? |
 | ADRES | `mapy_(archiwum)/plan` → `mapy_(archiwum)/spis` | Czy ten sam tekst linku prowadzi do tego samego miejsca? |
 | ETAP | „wysłano” → „odebrano” | Który etap potwierdza tekst? |
@@ -276,6 +282,11 @@ celem odsyłacza. Zgłoś utratę tej funkcji, nawet gdy sam fakt pozostał.
 nie wskazują nadawcy. Jeśli pojawia się wykonawca, odszukaj jego rolę
 w oryginale. Porównaj też zdania z dopełnieniem na początku, np. „Aneks
 podpisano” i „Aneks podpisał dyrektor”.
+
+Po zmianie kolejności powiąż podpis z potwierdzeniem według pełnego numeru.
+„Ł-008/26” i „L-008/26” mogą oznaczać różne aneksy.
+Jeśli numer zaczyna wiersz, sprawdź w oryginale, czy to ciąg dalszy zdania,
+czy początek listy.
 
 Odróżnij wymóg, cel i wynik. „Trzeba podać adres” nie potwierdza, że adres
 podano. „Oględziny miały ustalić miejsce przecieku” nie przesądza, czy je
