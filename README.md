@@ -394,10 +394,19 @@ połączenia również po zwykłym złamaniu wiersza przed wyróżnionym słowem
 Odczytuje także wartości, w których wyróżniono samą liczbę albo całą wartość,
 np. `**15** zł` i `_12 maja 2026_`, oraz wyróżnione słowa zmieniające sens,
 np. `_nie_`, `__tylko__`, `_co najmniej_` i `_musi_`. Rozpoznaje takie wyróżnienie
-również w nawiasie, przed ukośnikiem i przed znakiem procentu. Zapis sklejony
-z literą lub cyfrą, np. `**15**zł` i `plik_nie_ma`, traktuje dosłownie.
-Wyróżnienie podkreślnikami rozciągnięte na dwa wiersze albo stojące przy
-myślniku lub łączniku porównaj ręcznie.
+również w nawiasie, przy myślniku, wielokropku i apostrofie, w tekście linku,
+przed przypisem, ukośnikiem i znakiem procentu oraz obok znacznika HTML.
+Odczytuje też wyróżnienie złożone, np. `***15*** zł`, `**_nie_**` i `___tylko___`,
+oraz wyróżnienie rozciągnięte na kilka wierszy jednego akapitu albo punktu listy,
+np. `_nie` w jednym wierszu i `wymaga_` w następnym. Wewnątrz wyróżnienia
+rozciągniętego na kilka wierszy odczytuje też wyróżnienie zapisane drugim znakiem,
+np. `_nie_` między gwiazdkami. Zapis sklejony
+z literą lub cyfrą, np. `**15**zł`, `_15_zł` i `plik_nie_ma`, traktuje dosłownie.
+Tak samo traktuje znaczniki bez pary, np. `**15*`, oraz wyróżnienie przerwane
+pustym wierszem, tabelą, nagłówkiem lub wierszem z tabulatorem. Gdy wyróżnienie
+rozciągnięte na kilka wierszy zawiera wyróżnienie zapisane tym samym znakiem,
+np. `*netto*` między podwójnymi gwiazdkami, audyt może zgłosić różnicę przy
+wartości na jego brzegu. Takie miejsca porównaj ręcznie.
 Porównuje też czas wyrażony przymiotnikiem z liczbą, np. „dwugodzinna przerwa” i „120 minut”.
 W wyrażeniach takich jak „przez rok”, „obowiązuje miesiąc”, „trwa godzinę”
 i „potrwa tydzień” rozpoznaje czas także bez liczebnika, m.in. na końcu

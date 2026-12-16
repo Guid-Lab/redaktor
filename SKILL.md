@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.48"
+  version: "1.17.49"
   language: pl
 ---
 
@@ -178,6 +178,7 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    albo „ma obowiązek”. Sprawdź też jednostkę i walutę w następnym wierszu.
    W Markdown porównaj również wyróżnione waluty, jednostki i nazwy miesięcy,
    wyróżnione liczby oraz słowa zmieniające sens, np. „nie”, „tylko” i „co najmniej”.
+   Dotyczy to także wyróżnień złożonych i rozciągniętych na kilka wierszy akapitu.
    W regulaminach zestaw zasady osobno dla każdego miejsca, dnia i grupy osób.
    Sprawdź, czy zgoda nie stała się zakazem lub usługa bezpłatna stała się płatna.
    Dla każdej funkcji sprawdź czynność, jej przedmiot i różnicę między

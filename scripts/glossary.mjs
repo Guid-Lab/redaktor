@@ -1,4 +1,4 @@
-import { proseRow } from "./prose.mjs";
+import { proseRow, startsListItem } from "./prose.mjs";
 import { readFileSync, statSync } from "node:fs";
 
 // Tylko dosłowne formy podane przez użytkownika. Nie uruchamiamy wzorców ze słownika.
@@ -11,9 +11,17 @@ function markdownTokens(stars, underscores) {
   const wrapped = inner => String.raw`(?<!\S)(${marks.join("|")})${inner}\1(?=$|[\s.,;:!?])(?!\.[\p{L}\p{N}_])`;
   // Dowolna treść wyróżnienia nie zaczyna się ani nie kończy odstępem i nie zawiera znaczników.
   const content = "[^\\s*_`](?:[^*_`]*[^\\s*_`])?";
+  const any = marks.join("|");
+  // Sąsiednie znaczniki należą do wyróżnienia złożonego, więc o granicy decyduje znak za nimi.
+  const before = String.raw`(?<=(?:^|[\s(\[–—+−±>|'‘’])[*_]{0,3})`;
+  const after = String.raw`(?=[*_]{0,3}(?:$|[\s.,;:!?)\]%/…–—\-<\[|'’\uFFFC]))(?![*_]{0,3}\.[\p{L}\p{N}_])`;
   return {
-    // W odczycie wartości wyróżnienie może też stać w nawiasie, przed ukośnikiem albo znakiem procentu.
-    styled: new RegExp(String.raw`(?<![^\s(\[])(${marks.join("|")})${content}\1(?=$|[\s.,;:!?)\]%/])(?!\.[\p{L}\p{N}_])`, "gu"),
+    // W odczycie wartości wyróżnienie może też stać w nawiasie, przy myślniku, wielokropku,
+    // łączu, przypisie, znaczniku HTML, przed ukośnikiem albo znakiem procentu.
+    styled: new RegExp(String.raw`${before}(${any})${content}\1${after}`, "gu"),
+    // Wyróżnienie przełamane między wierszami może zawierać znaczniki drugiego rodzaju.
+    loose: new RegExp(before + "(?:" + [stars && String.raw`\*`, underscores && "_"].filter(Boolean)
+      .map((own, n) => String.raw`(${own}{1,2})[^\s${own}\x60][^${own}\x60\n]*(?:\n[^${own}\x60\n]*)+[^\s${own}\x60]` + "\\" + (n + 1)).join("|") + ")" + after, "gu"),
     split: new RegExp(wrapped(String.raw`${phrase} ?\n {0,2}${phrase}`), "u"),
     marked: new RegExp(wrapped(phrase) + "|" + tokens.source, "gu"),
     emphasis: new RegExp(wrapped(phrase), "gu"),
@@ -40,6 +48,65 @@ export function splitMarks(lines, glossary) {
   return rows;
 }
 
+// Niesparowany znacznik tego samego rodzaju obok wyróżnienia zostawia zapis dosłowny, np. **15*.
+function balanced(text, open, close, mark) {
+  let left = 0, right = 0;
+  while (text[open - 1 - left] === mark) left++;
+  while (text[close + right] === mark) right++;
+  return left === right;
+}
+
+// Wyróżnienie dowolnej treści przełamane między wierszami jednego akapitu albo punktu listy.
+// Podaje położenie samych znaczników.
+const flowRow = line => line.trim() && !/[|\t]/u.test(line) && !/^ {0,3}#{1,6}(?: |$)/u.test(line);
+export function looseMarks(lines, glossary) {
+  const { loose } = glossary ?? defaultMarks;
+  const rows = new Map();
+  if (!loose) return rows;
+  const put = (row, mark) => rows.has(row) ? rows.get(row).push(mark) : rows.set(row, [mark]);
+  for (let first = 0; first + 1 < lines.length; first++) {
+    if (!flowRow(lines[first])) continue;
+    let last = first;
+    while (last + 1 < lines.length && flowRow(lines[last + 1]) && !startsListItem(lines[last + 1])) last++;
+    const block = lines.slice(first, last + 1), starts = [];
+    if (last > first && block.filter(line => /[*_]/u.test(line)).length > 1) {
+      const joined = block.join("\n");
+      let offset = 0, text = joined, offsets;
+      for (const line of block) starts.push(offset), offset += line.length + 1;
+      const place = (at, width) => {
+        let row = 0, high = starts.length - 1;
+        while (row < high) {
+          const middle = (row + high + 1) >> 1;
+          if (starts[middle] > at) high = middle - 1;
+          else row = middle;
+        }
+        put(first + row, { index: at - starts[row], width });
+      };
+      // Po zdjęciu wewnętrznej pary zostaje zewnętrzna para wyróżnienia złożonego.
+      for (let pass = 3; pass; pass--) {
+        const ranges = [];
+        for (const match of text.matchAll(loose)) {
+          const mark = match[1] ?? match[2], width = mark.length, close = match.index + match[0].length;
+          if (balanced(text, match.index, close, mark[0])) ranges.push([match.index, match.index + width], [close - width, close]);
+        }
+        if (!ranges.length) break;
+        const next = new Uint32Array(text.length);
+        let result = "", cursor = 0, out = 0;
+        for (const [start, end] of [...ranges, [text.length, text.length]]) {
+          for (let n = cursor; n < start; n++) next[out++] = offsets ? offsets[n] : n;
+          result += text.slice(cursor, start);
+          if (end > start) place(offsets ? offsets[start] : start, end - start);
+          cursor = end;
+        }
+        offsets = next;
+        text = result;
+      }
+    }
+    first = last;
+  }
+  return rows;
+}
+
 export function maskMarks(line, spans, fill = " ") {
   if (!spans) return line;
   const { open, close } = spans;
@@ -59,28 +126,40 @@ export function padStyle(line, glossary) {
 }
 
 // Usunięcie wyróżnienia nie zmienia odstępów. Pozycje raportujemy w oryginale.
-// Z any usuwa każde pewne wyróżnienie, także z liczbą lub interpunkcją, i podaje jego granice.
-export function unmarkStyle(line, glossary, any = false) {
+// Z any usuwa każde pewne wyróżnienie, także złożone, z liczbą lub interpunkcją, i podaje
+// jego granice. Znaczniki z loose należą do wyróżnienia przełamanego między wierszami.
+export function unmarkStyle(line, glossary, any = false, loose) {
   const marks = glossary ?? defaultMarks;
   const pattern = any ? marks.styled : marks.emphasis;
   if (!pattern || !/[*_]/u.test(line)) return;
   const spans = [];
-  let offsets, text = "";
-  let cursor = 0, out = 0;
-  function copy(start, end) {
-    for (let n = start; n < end; n++) offsets[out++] = n;
-    text += line.slice(start, end);
+  let offsets, text = line;
+  function cut(ranges) {
+    const next = new Uint32Array(line.length);
+    let result = "", cursor = 0, out = 0;
+    for (const [start, end] of [...ranges, [text.length, text.length]]) {
+      for (let n = cursor; n < start; n++) next[out++] = offsets ? offsets[n] : n;
+      result += text.slice(cursor, start);
+      cursor = end;
+    }
+    offsets = next;
+    text = result;
   }
-  for (const match of line.matchAll(pattern)) {
-    offsets ??= new Uint32Array(line.length);
-    const open = match.index, close = open + match[0].length, width = match[1].length;
-    copy(cursor, open);
-    copy(open + width, close - width);
-    spans.push({ open, start: open + width, end: close - width, close });
-    cursor = close;
+  const kept = loose?.filter(mark => mark.index + mark.width <= line.length).sort((a, b) => a.index - b.index);
+  if (kept?.length) cut(kept.map(mark => [mark.index, mark.index + mark.width]));
+  for (let pass = any ? 3 : 1; pass && /[*_]/u.test(text); pass--) {
+    const ranges = [];
+    const at = n => offsets ? offsets[n] : n;
+    for (const match of text.matchAll(pattern)) {
+      const open = match.index, close = open + match[0].length, width = match[1].length;
+      if (!balanced(text, open, close, match[1][0])) continue;
+      ranges.push([open, open + width], [close - width, close]);
+      spans.push({ open: at(open), start: at(open + width), end: at(close - width - 1) + 1, close: at(close - 1) + 1 });
+    }
+    if (!ranges.length) break;
+    cut(ranges);
   }
   if (!offsets) return;
-  copy(cursor, line.length);
   return { text, offsets, spans };
 }
 

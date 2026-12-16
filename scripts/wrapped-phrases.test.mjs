@@ -291,7 +291,7 @@ for (const mark of ["*","**","_","__"]) {
     assert.equal(formatted(a,a.replace("2027","2028"))[0]?.before.frag,a.slice(5,-1));
   });
 }
-for (const s of ["12 **km**.pdf", "12 _km_2","12 *km_","12 ***km***","12 \u0060km\u0060","12 „km”","12\n\n**km**",
+for (const s of ["12 **km**.pdf", "12 _km_2","12 *km_","12 **km*","12 \u0060km\u0060","12 „km”","12\n\n**km**",
     "12  \n**km**","12\n- **km**","12\n| **km** |","art. 12 **km**","X12 **km**"]) {
   test("brak pewnego połączenia " + JSON.stringify(s),()=>{
     assert.ok(!formatted(s,"").some(c=>c.id==="MIARA"));
@@ -374,7 +374,7 @@ for (const [text,...expected] of [
   ["Plik wersja_2_final 15 zł.",["KWOTA","15 zł"]],
   ["Cena 15 zł* i 20 zł*.",["KWOTA","15 zł"],["KWOTA","20 zł"]],
   ["* 15 zł",["KWOTA","15 zł"]],
-  ["Cena ***15*** zł.",["LICZBA","15"]], ["Cena **15**zł.",["LICZBA","15"]], ["Cena x**15** zł.",["LICZBA","15"]],
+  ["Cena **15**zł.",["LICZBA","15"]], ["Cena x**15** zł.",["LICZBA","15"]],
   ["Cena **15 ** zł.",["LICZBA","15"]], ["Cena ** 15** zł.",["LICZBA","15"]], ["Cena **15* zł.",["LICZBA","15"]],
   ["Cena **15**\n\nzł.",["LICZBA","15"]], ["Cena **15**.pdf zł.",["LICZBA","15"]], ["Cena \\*15\\* zł.",["LICZBA","15"]],
   ["| **15** | zł |",["LICZBA","15"]], ["Cena **15** *zł.",["LICZBA","15"]],
@@ -493,6 +493,164 @@ for (const [text,...expected] of [
 test("długi wiersz z wyróżnieniami w nawiasach",()=>{
   for (const part of ["(_nie_) ","(**15** zł) ","(_ ","(* ","_7_% ","(_a b) "]) {
     const text = part.repeat(40000);
+    const start = process.hrtime.bigint();
+    audit(text,text,{markdown:[true,true]});
+    assert.ok(Number(process.hrtime.bigint()-start)/1e9 < 5,JSON.stringify(part));
+  }
+});
+
+const unmarked = text => text.replace(/[*_]+/gu,"");
+const sameAsPlain = (a,b,expected) => {
+  assert.deepEqual(read(a,b),expected);
+  assert.deepEqual(read(b,a),expected.map(([id,x,y])=>[id,y,x]));
+  assert.deepEqual(read(a,unmarked(a)),[]);
+  assert.deepEqual(read(unmarked(a),a,{markdown:[false,true]}),[]);
+};
+for (const [open,close] of [["**_","_**"],["___","___"],["*__","__*"],["***","***"],["__*","*__"],["_**","**_"],["____","____"]]) {
+  const w = s => open + s + close;
+  for (const [a,b,...expected] of [
+    [`Wniosek ${w("nie")} wymaga podpisu.`,"Wniosek wymaga podpisu.",["NEGACJA","nie",""]],
+    [`Cena ${w("15")} zł.`,"Cena 16 zł.",["KWOTA",w("15")+" zł","16 zł"]],
+    [`Kara ${w("co najmniej")} 100 zł.`,"Kara 100 zł.",["GRANICA","co najmniej",""]],
+    [`Odległość 12 ${w("km")} stąd.`,"Odległość 12 m stąd.",["MIARA","12 "+w("km"),"12 m"]],
+    [`Rabat ${w("7")}% ceny.`,"Rabat 8% ceny.",["PROCENT",w("7")+"%","8%"]],
+    [`Termin: ${w("do 12 maja 2026 r.")}`,"Termin: do 13 maja 2026 r.",["DATA","12 maja 2026","13 maja 2026"]],
+  ]) test("wyróżnienie złożone " + a,()=>sameAsPlain(a,b,expected));
+}
+for (const [a,b,...expected] of [
+  ["**Cena _15_ zł** netto.","Cena 16 zł netto.",["KWOTA","_15_ zł** netto","16 zł netto"]],
+  ["Cena *_15_ zł* brutto.","Cena 16 zł brutto.",["KWOTA","*_15_ zł* brutto","16 zł brutto"]],
+  ["**Klient _musi_ podpisać umowę do _12 maja_ 2026 r.**","Klient podpisuje umowę do 13 maja 2026 r.",
+    ["MODALNOSC","musi",""],["DATA","_12 maja_ 2026","13 maja 2026"]],
+  ["_Wniosek **nie** wymaga_ podpisu.","Wniosek wymaga podpisu.",["NEGACJA","nie",""]],
+  ["**_15_ zł** i **20 _zł_**.","16 zł i 20 euro.",["KWOTA","_15_ zł","16 zł"],["KWOTA","20 _zł_","20 euro"]],
+  ["Wniosek **_nie_* wymaga podpisu.","Wniosek wymaga podpisu.",["NEGACJA","nie",""]],
+]) test("wyróżnienie wewnątrz wyróżnienia " + a,()=>sameAsPlain(a,b,expected));
+
+for (const mark of ["*","**","_","__"]) {
+  const w = s => mark + s + mark;
+  for (const [a,b,...expected] of [
+    [`Wniosek ${w("nie")}… wymaga podpisu.`,"Wniosek… wymaga podpisu.",["NEGACJA","nie",""]],
+    [`Usługa –${w("nie")}– obejmuje serwis.`,"Usługa –– obejmuje serwis.",["NEGACJA","nie",""]],
+    [`Okres 5–${w("10")} dni.`,"Okres 5–11 dni.",["MIARA",w("10")+" dni","11 dni"]],
+    [`Okres ${w("5")}–${w("10")} dni.`,"Okres 5–11 dni.",["MIARA",w("10")+" dni","11 dni"]],
+    [`Dopłata +${w("15")} zł.`,"Dopłata +16 zł.",["KWOTA","+"+w("15")+" zł","+16 zł"]],
+    [`Wniosek ${w("nie")}[^1] wymaga podpisu.`,"Wniosek[^1] wymaga podpisu.",["NEGACJA","nie",""]],
+    [`Wniosek [${w("nie")}](https://example.com) wymaga podpisu.`,"Wniosek [](https://example.com) wymaga podpisu.",["NEGACJA","nie",""]],
+    [`Opłata [${w("15 zł")}](https://example.com) jest stała.`,"Opłata [16 zł](https://example.com) jest stała.",["KWOTA","15 zł","16 zł"]],
+    [`Opłata [${w("15")} zł](https://example.com) jest stała.`,"Opłata [16 zł](https://example.com) jest stała.",["KWOTA",w("15")+" zł","16 zł"]],
+    [`Wniosek <u>${w("nie")}</u> wymaga podpisu.`,"Wniosek <u></u> wymaga podpisu.",["NEGACJA","nie",""]],
+    [`Wniosek '${w("nie")}' wymaga podpisu.`,"Wniosek '' wymaga podpisu.",["NEGACJA","nie",""]],
+    [`Wniosek ${w("nie")}\u0060x\u0060 wymaga podpisu.`,"Wniosek \u0060x\u0060 wymaga podpisu.",["NEGACJA","nie",""]],
+    [`Status: ${w("nie")}-rezydent.`,"Status: rezydent.",["NEGACJA","nie",""]],
+    [`Termin –${w("jutro")}– mija.`,"Termin –pojutrze– mija.",["TERMIN","jutro","pojutrze"]],
+  ]) test("wyróżnienie przy myślniku, wielokropku, odsyłaczu lub znaczniku " + a,()=>sameAsPlain(a,b,expected));
+
+  for (const [a,b,...expected] of [
+    [`Zwrot przysługuje ${w("tylko\nkonsumentom")} w sklepie.`,"Zwrot przysługuje\nkonsumentom w sklepie.",["WARUNEK","tylko",""]],
+    [`Wykonawca ${w("nie\nodpowiada")} za szkody.`,"Wykonawca\nodpowiada za szkody.",["NEGACJA","nie",""]],
+    [`Opłata wynosi ${w("15\nzł")} miesięcznie.`,"Opłata wynosi 16\nzł miesięcznie.",["KWOTA","15\nzł","16\nzł"]],
+    [`Termin mija ${w("12 maja\n2026 r.")} o północy.`,"Termin mija 13 maja\n2026 r. o północy.",["DATA","12 maja\n2026","13 maja\n2026"]],
+    [`Kara ${w("nie później\nniż jutro")} zostanie naliczona.`,"Kara jutro zostanie naliczona.",["GRANICA","nie później\nniż",""]],
+    [`- Zwrot przysługuje ${w("tylko\n  konsumentom")} w sklepie.`,"- Zwrot przysługuje\n  konsumentom w sklepie.",["WARUNEK","tylko",""]],
+    [`Kara wynosi ${w("co\nnajmniej")} 100 zł.`,"Kara wynosi 100 zł.",["GRANICA","co\nnajmniej",""]],
+    [`Klient ${w("ma\nobowiązek")} podpisać.`,"Klient podpisuje.",["MODALNOSC","ma\nobowiązek",""]],
+    [w("Klient musi podpisać\numowę do 12 maja 2026 r."),"Klient podpisuje\numowę do 13 maja 2026 r.",
+      ["MODALNOSC","musi",""],["DATA","12 maja 2026","13 maja 2026"]],
+    [`${w("Opłata 15 zł\nlub 20 zł")} za miesiąc.`,"Opłata 15 zł\nlub 21 zł za miesiąc.",["KWOTA","20 zł","21 zł"]],
+    [`Rabat ${w("7\n%")} ceny.`,"Rabat 8\n% ceny.",["PROCENT","7\n%","8\n%"]],
+    [`1. Opłata ${w("15 zł\n   netto")} za miesiąc.`,"1. Opłata 15 zł\n   brutto za miesiąc.",["ROZLICZENIE","netto","brutto"]],
+    [`Dotyczy to ${w("wszystkich\numów")} i ${w("każdej\nstrony")}.`,"Dotyczy to\numów i\nstrony.",["ZAKRES","wszystkich",""],["ZAKRES","każdej",""]],
+    [`Tekst ${w("nie\nw ogóle\nwymaga")} podpisu.`,"Tekst\nw ogóle\nwymaga podpisu.",["NEGACJA","nie",""]],
+    [`Umowa ${w("obowiązuje\nod 1 stycznia\n2027 r.")} bezterminowo.`,"Umowa obowiązuje\nod 2 stycznia\n2027 r. bezterminowo.",
+      ["DATA","1 stycznia\n2027","2 stycznia\n2027"]],
+    [`Okres ${w("od 5\ndo 10 dni")} roboczych.`,"Okres od 5\ndo 11 dni roboczych.",["MIARA","10 dni"+mark+" roboczych","11 dni roboczych"]],
+    [`Wniosek (${w("nie\nwymaga")}) podpisu.`,"Wniosek (\nwymaga) podpisu.",["NEGACJA","nie",""]],
+    [`Zwrot ${w("tylko  \nkonsumentom")} w sklepie.`,"Zwrot  \nkonsumentom w sklepie.",["WARUNEK","tylko",""]],
+    [`${w("Opłata _15_ zł\nmiesięcznie")} netto.`,"Opłata 16 zł\nmiesięcznie netto.",["KWOTA","_15_ zł","16 zł"]],
+  ]) test("wyróżnienie przełamane między wierszami " + JSON.stringify(a),()=>sameAsPlain(a,b,expected));
+  test("podkreślniki w adresie nie łączą się z wyróżnieniem " + mark,()=>{
+    const a = `Opłata [${w("15")} zł](https://example.com/a_b_c) jest _stała_.`;
+    assert.deepEqual(read(a,a.replace(w("15"),"16")),[["KWOTA",w("15")+" zł","16 zł"]]);
+    assert.deepEqual(read(a,a.replace(w("15"),"15")),[]);
+  });
+  test("położenie zapisu w wyróżnieniu przełamanym " + mark,()=>{
+    const a = `Opłata wynosi ${w("15\nzł")} miesięcznie.`, b = "Opłata wynosi 16\nzł miesięcznie.";
+    assert.deepEqual(formatted(a,b),[{id:"KWOTA",before:{line:1,column:15+mark.length,frag:"15\nzł",endLine:2},
+      after:{line:1,column:15,frag:"16\nzł",endLine:2}}]);
+  });
+}
+test("wyróżnienie złożone przełamane między wierszami",()=>{
+  sameAsPlain("Opłata **_15\nzł_** miesięcznie.","Opłata 16\nzł miesięcznie.",[["KWOTA","15\nzł","16\nzł"]]);
+  sameAsPlain("Wykonawca ***nie\nodpowiada*** za szkody.","Wykonawca\nodpowiada za szkody.",[["NEGACJA","nie",""]]);
+});
+for (const [open,close] of [["**_","_**"],["___","___"],["*__","__*"],["***","***"],["__*","*__"],["_**","**_"],["____","____"]])
+  test("wyróżnienie złożone przełamane z zapisem w wierszu zamknięcia " + open,()=>{
+    sameAsPlain(`${open}Umowa\nnie${close} obejmuje serwisu.`,"Umowa\nobejmuje serwisu.",[["NEGACJA","nie",""]]);
+    sameAsPlain(`Zwrot ${open}przysługuje\ntylko${close} konsumentom.`,"Zwrot przysługuje\nkonsumentom.",[["WARUNEK","tylko",""]]);
+    sameAsPlain(`Cena ${open}wynosi\n15${close} zł.`,"Cena wynosi\n18 zł.",[["KWOTA",`15${close} zł`,"18 zł"]]);
+    sameAsPlain(`Termin ${open}mija\n16 kwietnia${close} 2027 r.`,"Termin mija\n16 sierpnia 2027 r.",
+      [["DATA",`16 kwietnia${close} 2027`,"16 sierpnia 2027"]]);
+    sameAsPlain(`Zaliczka ${open}to\n20%${close} wartości.`,"Zaliczka to\n30% wartości.",[["PROCENT","20%","30%"]]);
+    sameAsPlain(`${open}Opłata\n(150${close} zł) jest stała.`,"Opłata\n(160 zł) jest stała.",[["KWOTA",`150${close} zł`,"160 zł"]]);
+    sameAsPlain(`- ${open}Dostawa\nw ciągu 7${close} dni.`,"- Dostawa\nw ciągu 9 dni.",[["MIARA",`7${close} dni`,"9 dni"]]);
+  });
+test("wyróżnienie innego rodzaju wewnątrz wyróżnienia przełamanego",()=>{
+  sameAsPlain("**Uwaga: wykonawca _nie_\nodpowiada za szkody.**","Uwaga: wykonawca\nodpowiada za szkody.",[["NEGACJA","nie",""]]);
+  sameAsPlain("__Wniosek *zawsze*\nnie__ wymaga zgody.","Wniosek zawsze\nwymaga zgody.",[["NEGACJA","nie",""]]);
+  sameAsPlain("**Zwrot _przysługuje_\n_tylko_ konsumentom.**","Zwrot przysługuje\nkonsumentom.",[["WARUNEK","tylko",""]]);
+  sameAsPlain("Cena **_wynosi_\n15** zł.","Cena wynosi\n18 zł.",[["KWOTA","15** zł","18 zł"]]);
+  sameAsPlain("Cena *wynosi\n__15__* zł.","Cena wynosi\n18 zł.",[["KWOTA","__15__* zł","18 zł"]]);
+  sameAsPlain("Termin _mija **16\nkwietnia** 2027_ r.","Termin mija 16\nsierpnia 2027 r.",
+    [["DATA","16\nkwietnia** 2027","16\nsierpnia 2027"]]);
+  sameAsPlain("**Uwaga: wykonawca *nie*\nodpowiada za szkody.**","Uwaga: wykonawca\nodpowiada za szkody.",[["NEGACJA","nie",""]]);
+});
+test("wyróżnienie tego samego rodzaju wewnątrz przełamanego zostaje do ręcznego porównania",()=>{
+  for (const a of ["Cena **wynosi *netto*\n15** zł.","Cena *wynosi **netto**\n15* zł."])
+    assert.deepEqual(read(a,unmarked(a)),[["LICZBA","15",""],["KWOTA","","15 zł"]]);
+});
+for (const [text,...expected] of [
+  ["Pole snake__case__name kosztuje 15 zł.",["KWOTA","15 zł"]],
+  ["Metoda __init__ kosztuje 15 zł.",["KWOTA","15 zł"]],
+  ["Wzorzec **/*.js kosztuje 15 zł.",["KWOTA","15 zł"]],
+  ["Cena *15** zł.",["LICZBA","15"]],
+  ["Cena __15_ zł."], ["Cena _15__ zł."], ["Cena: _15_zł."], ["Opłata -_15_ zł."],
+  ["Wersja v_1_-beta 15 zł.",["KWOTA","15 zł"]],
+  ["Wniosek x**_nie_** wymaga podpisu."], ["Wniosek **_nie_**x wymaga podpisu."],
+  ["* punkt _nie\n* punkt wymaga_ podpisu"], ["Zmienna _nie\n- lista wymaga_ podpisu"],
+  ["# Nagłówek _nie\nwymaga_ podpisu"], ["| _nie |\n| wymaga_ |"], ["Tekst _nie\n\nwymaga_ podpisu."],
+  ["Tekst \\_nie\nwymaga\\_ podpisu."], ["Tekst _nie\nwymaga_x podpisu."], ["Tekst x_nie\nwymaga_ podpisu."],
+  ["Tekst _nie\n\u0060\u0060\u0060\nwymaga_\n\u0060\u0060\u0060",["KOD","\u0060\u0060\u0060"],["KOD","wymaga_"],["KOD","\u0060\u0060\u0060"]],
+  ["Tekst „_nie\nwymaga_” podpisu.",["CYTAT","„_nie"],["CYTAT","wymaga_”"]],
+  ["Tekst _nie \nwymaga _ podpisu."], ["Tekst _nie\n\twymaga_ podpisu."],
+  ["Tekst _nie\n1. wymaga_ podpisu.",["LICZBA","1"]],
+  ["> Tekst _nie\n> wymaga_ podpisu.",["CYTAT","> Tekst _nie"],["CYTAT","> wymaga_ podpisu."]],
+  ["Tekst _nie\n> wymaga_ podpisu.",["CYTAT","> wymaga_ podpisu."]],
+  ["Opłata 1_000\nzł i 2_000 zł."],
+  ["Pole a_\n_b kosztuje 15 zł.",["KWOTA","15 zł"]],
+  ["Wzór x^2_1\ni y_2 daje 15 zł.",["KWOTA","15 zł"]],
+  ["Cena **wynosi\n15* zł.",["LICZBA","15"]], ["Cena ***wynosi\n15** zł.",["LICZBA","15"]],
+  ["Cena ***wynosi\n\n15*** zł.",["LICZBA","15"]], ["Cena ***wynosi\n15***zł.",["LICZBA","15"]],
+  ["Pole a***b\nc***d kosztuje 15 zł.",["KWOTA","15 zł"]],
+  ["Plik *.txt oraz\nplik *.md kosztują 15 zł.",["KWOTA","15 zł"]],
+  ["Gwiazdka *) oznacza\ncenę *) netto 15 zł.",["ROZLICZENIE","netto"],["KWOTA","15 zł"]],
+  ["Mnożenie 2 * 3\ni 4 * 5 daje 15 zł.",["LICZBA","2"],["LICZBA","3"],["LICZBA","4"],["LICZBA","5"],["KWOTA","15 zł"]],
+  ["Metoda __init__\nwywołuje __del__ za 15 zł.",["KWOTA","15 zł"]],
+]) test("znaki bez pewnego wyróżnienia złożonego lub przełamanego " + JSON.stringify(text),()=>{
+  assert.deepEqual(formatted(text,"").map(c=>[c.id,c.before.frag]),expected);
+});
+test("słownik i tekst bez Markdownu wyłączają odczyt wyróżnienia złożonego i przełamanego",()=>{
+  const b = "Wniosek wymaga podpisu.";
+  for (const a of ["Wniosek **_nie_** wymaga podpisu.","Wniosek _nie\nwymaga_ podpisu."])
+    assert.deepEqual(read(a,b,{markdown:[false,false]}),[]);
+  const glossary = compileGlossary([{term:"**_nie_**"}]);
+  assert.deepEqual(read("Wniosek **_nie_** wymaga podpisu.",b,{markdown:[true,true],glossary}).map(x=>x[0]),["TERMIN-CHRONIONY"]);
+});
+test("długi tekst z wyróżnieniami złożonymi i przełamanymi",()=>{
+  for (const [part,count] of [["**_nie_** ",20000],["___15___ zł ",20000],["_15_–_20_ ",20000],["[_nie_](x) ",20000],
+      ["***",40000],["_*_*",40000],["_nie\nwymaga_ ",5000],["_a\n",5000],["a_\n",5000],["*a\n*b\n",5000],
+      ["_a\nb c_ _d\n",5000],["**_a\nb_** ",5000],["***a\nb*** ",5000],["**a _b_\nc** ",5000],["*a _b\nc* d_ ",5000],["_ a\n_",5000],["_nie\nw ogóle\nwymaga_ ",5000]]) {
+    const text = part.repeat(count);
     const start = process.hrtime.bigint();
     audit(text,text,{markdown:[true,true]});
     assert.ok(Number(process.hrtime.bigint()-start)/1e9 < 5,JSON.stringify(part));

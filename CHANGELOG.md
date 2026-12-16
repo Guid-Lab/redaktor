@@ -2,6 +2,19 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.49] - 2026-12-16
+
+### Fixed
+- Audyt nie pomija już usunięcia ani zmiany słów i wartości w wyróżnieniu złożonym w Markdown, np. `**_nie_**`, `___tylko___`, `*__co najmniej__*` i `_**15**_ zł`.
+- Audyt odczytuje wyróżnienie rozciągnięte na kilka wierszy jednego akapitu albo punktu listy, np. `_nie` w jednym wierszu i `wymaga_` w następnym. Wcześniej usunięcie takiego „nie”, „tylko” lub „co najmniej” mogło przejść bez alarmu.
+- Dotyczy to także wyróżnienia złożonego rozciągniętego na kilka wierszy, np. `***Umowa` w jednym wierszu i `nie***` w następnym, oraz wyróżnienia zapisanego drugim znakiem w jego wnętrzu, np. `_nie_` między gwiazdkami.
+- Wyróżnienie jest rozpoznawane także przy myślniku, wielokropku i apostrofie, w tekście linku, przed przypisem oraz obok znacznika HTML, np. `5–**10** dni`, `[_nie_](adres)` i `<u>**15**</u> zł`.
+
+### Changed
+- Potrójne gwiazdki są teraz odczytywane jako wyróżnienie, więc `***15*** zł` daje tę samą kwotę co `15 zł`, a `12 ***km***` tę samą miarę co `12 km`. Znaczniki bez pary, np. `**15*`, oraz zapis sklejony z literą lub cyfrą, np. `_15_zł`, pozostają dosłowne.
+- Gdy wyróżnienie rozciągnięte na kilka wierszy zawiera wyróżnienie zapisane tym samym znakiem, np. `*netto*` między podwójnymi gwiazdkami, audyt może zgłosić różnicę przy wartości na jego brzegu. Takie miejsce wymaga ręcznego porównania.
+- Porównanie bardzo długich akapitów z wyróżnieniami rozciągniętymi na kilka wierszy trwa do około dwóch razy dłużej. Czas nadal rośnie proporcjonalnie do długości tekstu.
+
 ## [1.17.48] - 2026-12-16
 
 ### Fixed

@@ -2,7 +2,7 @@
 import { realpathSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { evidence, evidenceNotes, unchangedLines } from "./evidence.mjs";
-import { unmarkStyle, padStyle, splitMarks, maskMarks, readGlossary, displayFragment, compareGlossary, joinPriceGroups, offerCards, compareOffers, comparePriceList } from "./glossary.mjs";
+import { unmarkStyle, padStyle, splitMarks, looseMarks, maskMarks, readGlossary, displayFragment, compareGlossary, joinPriceGroups, offerCards, compareOffers, comparePriceList } from "./glossary.mjs";
 import { durationPattern, adjectiveKey } from "./duration.mjs";
 import { compareRelations } from "./relations.mjs";
 import { compareCommentRanges, compareLinkRanges, compareNoteReferences, compareParts, notes, htmlReport } from "./review-doc.mjs";
@@ -349,9 +349,9 @@ function readingKey(id, m, text, next) {
 
 // Czytaj wiersz tak, jak po usunięciu pewnych wyróżnień, ale pokaż zapis wraz ze
 // znacznikami. Gwiazdki i podkreślniki poza wyróżnieniem zostają dosłowne.
-const numericFields = new Set(["DATA","KWOTA","PROCENT","MIARA"]);
-function markedValues(line, next, glossary, consumed, lines, i) {
-  const left = unmarkStyle(line,glossary,true), right = unmarkStyle(next,glossary,true);
+function markedValues(line, next, glossary, consumed, lines, i, loose) {
+  const closing = loose?.get(i+1);
+  const left = unmarkStyle(line,glossary,true,loose?.get(i)), right = unmarkStyle(next,glossary,true,closing);
   if (!left && !right) return [];
   const text = left?.text ?? line, tail = right?.text ?? next;
   const boundary = (view,n) => view?.offsets[n] ?? n;
@@ -361,28 +361,36 @@ function markedValues(line, next, glossary, consumed, lines, i) {
   while (left && start < text.length && left.offsets[start] < consumed) start++;
   const wrap = wrappedPhrase(text,tail,left ? start : consumed,lines,i);
   // Odczyt zgodny z zapisem dosłownym zostaje w zwykłym przebiegu.
-  const direct = new Map(left ? Array.from(line.matchAll(pattern),m=>[m.index,m]) : []);
-  const starts = new Map(left?.spans.map(s=>[s.start,s])), ends = new Map(left?.spans.map(s=>[s.end,s]));
+  let direct;
+  // Przy wyróżnieniu złożonym kilka zakresów zaczyna się albo kończy w tym samym miejscu.
+  const starts = new Map(), ends = new Map();
+  for (const span of left?.spans ?? []) {
+    starts.set(span.start,[...starts.get(span.start) ?? [],span]);
+    ends.set(span.end,[...ends.get(span.end) ?? [],span]);
+  }
+  const opened = (first,last) => Math.min(first,...(starts.get(first) ?? []).filter(s=>s.end < last).map(s=>s.open));
   for (const m of text.matchAll(pattern)) {
     if (!left || (wrap && m.index >= wrap.at)) break;
     const first = boundary(left,m.index);
     if (first < consumed) continue;
+    direct ??= new Map(Array.from(line.matchAll(pattern),x=>[x.index,x]));
     const id = fieldOf(m), same = direct.get(first);
     if (same?.[0] === m[0] && fieldOf(same) === id) continue;
     const key = readingKey(id,m,text,tail);
     if (key === undefined) continue;
     const last = left.offsets[m.index+m[0].length-1]+1;
     // Znaczniki należą do zapisu tylko wtedy, gdy wyróżnienie obejmuje część wartości.
-    const opening = starts.get(first), closing = ends.get(last);
-    const at = opening?.end < last ? opening.open : first;
-    const end = closing?.start > first ? closing.close : last;
-    values.push({id,at,stop:end,key});
+    const end = Math.max(last,...(ends.get(last) ?? []).filter(s=>s.start > first).map(s=>s.close));
+    values.push({id,at:opened(first,last),stop:end,key});
   }
-  if (wrap?.end && numericFields.has(wrap.id) && /^[+−-]?\d/u.test(text.slice(wrap.at))) {
-    const first = boundary(left,wrap.at), end = stop(right,wrap.end);
-    const at = starts.get(first)?.open ?? first;
-    if (line.length-first > text.length-wrap.at || end > wrap.end)
-      values.push({...wrap,at,end,stop:line.length});
+  if (wrap?.end) {
+    const first = boundary(left,wrap.at);
+    let end = stop(right,wrap.end);
+    // Znacznik zamykający wyróżnienie przełamane między wierszami nie należy do zapisu.
+    for (const mark of closing ?? []) if (mark.index + mark.width === end) end = mark.index;
+    const raw = wrappedPhrase(line,next,consumed,lines,i);
+    if (raw?.id !== wrap.id || raw.key !== wrap.key || raw.at !== first || raw.end !== end)
+      values.push({...wrap,at:opened(first,Infinity),end,stop:line.length});
   }
   return values;
 }
@@ -421,6 +429,7 @@ function extract(text, morph, places, glossary, markdown) {
   const prose = proseLines(code);
   const plain = protectQuotes(prose, true);
   const split = markdown ? splitMarks(plain,glossary) : null;
+  const loose = markdown ? looseMarks(plain,glossary) : null;
   const words = markdown ? plain.map((line,i) => maskMarks(padStyle(line,glossary),split.get(i))) : plain;
   const openings = text.length <= 2400 ? { byName:new Map(), lines:markdown ? rows.map((row,i) => plain[i] === row ? words[i] : row) : rows } : null;
   const references = trackReferences(), circumstances = [];
@@ -446,7 +455,7 @@ function extract(text, morph, places, glossary, markdown) {
     const scan = words[i] === plain[i] ? normalized : words[i].replace(/[\p{Zs}\t]/gu, " ");
     const tail = next ? words[i+1].slice(0,next.length) : "";
     const values = scan !== normalized || tail !== next || (markdown && /[*_]/u.test(normalized + next))
-      ? markedValues(normalized,next,glossary,consumed,plain,i) : [];
+      ? markedValues(normalized,next,glossary,consumed,plain,i,loose) : [];
     const wrapped = values.at(-1)?.end ? values.pop() : wrappedPhrase(normalized, next, consumed, plain, i);
     for (const {id,at,stop,key} of values) add(id,at,line.slice(at,stop),key);
     let valueIndex = 0;
