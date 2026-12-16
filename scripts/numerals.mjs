@@ -300,8 +300,47 @@ function unitOf(hit, i, text, measure) {
   return unit && { ...unit, marked: marks > 0, at: text.starts[i], size: end + marks + unit.size - text.starts[i] };
 }
 
+// „Zwrócić się do trzech firm” i „zależeć od dwóch czynników”: przyimek należy do czasownika albo rzeczownika i nie
+// wyznacza granicy. Lista ma tylko wyrazy, przy których „do” albo „od” nie może być limitem. „Wysłać”, „zgłosić”,
+// „dodać” czy „wejść” na niej nie ma, bo „można zgłosić do trzech osób” i „może wejść do pięciu osób” są limitem.
+// Przy jednostce („do pięciu dni”) granica zostaje zawsze: „należy do 14 dni odesłać”, „dochodzi do trzech tygodni”.
+const rection = {
+  do: {
+    near: /^(?:należ|dostęp|praw(?:o|a|em)$|podobn|stosunku$|porównaniu$|odniesieniu$|nawiązaniu$)/u,
+    verb: /^(?:doszł|doszl|dojdzie$|dojdą$|dojść$|przystąp|przystęp|doprowadz|zadzwo[nń]|dzwo[nń]|nawiąz|przekon|zachęc|zmusz)/u,
+    self: /^(?:zwróc|zwrac|zgłos|zgłasz|zapis|odnos|odnies|odwoł|dostosow|przyłącz|przyczyn|przyzn|stosuj|zastosow)/u,
+  },
+  od: {
+    near: /^(?:niezależ)/u,
+    verb: /^(?:zależ|uzależ|odstąp|odstęp|pochodz|odejm|odję|oddziel|odróżn|odbieg|uciek|uwoln|stroni|usłysz|zwolni|zwalni)/u,
+    self: /^(?:różni|dowiedz|odwróc)/u,
+  },
+};
+// Wyraz rządzący stoi tuż przed przyimkiem albo najdalej trzy słowa wcześniej w tym samym członie zdania.
+export function governed(limit, before) {
+  const rule = rection[limit.toLowerCase()];
+  const clause = before.toLowerCase().slice(-60).split(/[,.;:!?()–—]/u).at(-1).match(/\p{L}+/gu);
+  // „Do egzaminu przystąpiło do trzydziestu osób”: czasownik ma już swój przyimek, więc drugi jest granicą.
+  if (!rule || !clause || clause.includes(limit.toLowerCase())) return false;
+  const words = clause.slice(-3);
+  return rule.near.test(words.at(-1)) || words.some(word => rule.verb.test(word))
+    || (words.includes("się") && words.some(word => rule.self.test(word)));
+}
+
+// Pierwsze słowo okresu, np. „pięciu” w „pięciu dni”, jest liczbą słownie, a nie numerem porządkowym.
+function limited(word) {
+  const hit = word && read([word], 0);
+  return Boolean(hit && !hit.ord);
+}
+
+// Słowo liczby, przed którym „od” i „do” dają granicę także bez jednostki: nie „jeden” i nie numer porządkowy.
+export function countWord(word) {
+  const hit = word && read([word.toLowerCase()], 0);
+  return Boolean(hit && !hit.ord && !hit.weak);
+}
+
 // Kwoty i procenty słowne jednego wiersza z położeniem: audyt czyta je jak zapis cyfrowy, z kolejnością.
-export function wordAmounts(raw, skip, measure) {
+export function wordAmounts(raw, skip, measure, lead = "") {
   const text = scan(raw, skip), list = [];
   if (text.lower.length !== raw.length) return list;
   for (let i = 0; i < text.words.length;) {
@@ -310,6 +349,13 @@ export function wordAmounts(raw, skip, measure) {
     // „Do piątego dnia” i „do 5. dnia”: słowo „do” przed numerem jest granicą jak przed cyfrą.
     if (hit?.ord && !hit.roman && /^(?:od|do)$/u.test(text.words[i - 1] ?? "")
       && /^(?:ego|ej)$/u.test(hit.form) && (unit || hit.ord >= 3 || (hit.form === "ej" && !/^\p{L}/u.test(text.words[hit.next] ?? ""))))
+      list.push({ id: "GRANICA", key: text.words[i - 1], at: text.starts[i - 1], size: 2 });
+    // „Do pięciu dni” i „do 5 dni”: „od” i „do” tuż przed liczbą słownie są granicą jak przed cyfrą.
+    // Samo „jeden” bez jednostki bywa zwykłym słowem („do jednego z nich”) i granicy nie daje.
+    // Okres przeczytany wcześniej („pięciu dni”) jest tu zasłonięty, dlatego jego pierwsze słowo bierzemy z wiersza.
+    else if (/^(?:od|do)$/u.test(text.words[i - 1] ?? "") && /^ +$/u.test(text.lower.slice(text.starts[i - 1] + 2, text.starts[i]))
+      && (hit ? !hit.ord && (unit || (!hit.weak && !governed(text.words[i - 1], lead + text.lower.slice(0, text.starts[i - 1]))))
+        : text.words[i] === "¦" && limited(/^\p{L}+/u.exec(raw.slice(text.starts[i]).toLowerCase())?.[0])))
       list.push({ id: "GRANICA", key: text.words[i - 1], at: text.starts[i - 1], size: 2 });
     if (unit && !unit.marked) list.push({ id: unit.id, key: unit.key, at: unit.at, size: unit.size, value: hit.key });
     i = hit ? unit?.next ?? hit.next : i + 1;

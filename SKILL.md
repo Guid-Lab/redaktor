@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.60"
+  version: "1.17.61"
   language: pl
 ---
 
@@ -178,7 +178,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    egzemplarzach”, „połowa” i „jedna trzecia”, „kilku” i „kilkunastu”, „drugi” i „trzeci”.
    Numer słownie, liczbą rzymską i cyframi to ten sam numer, np. „drugi kwartał”, „II kwartał”
    i „2. kwartał”. Datę i godzinę słownie porównaj z cyframi, np. „piątego maja” i „5 maja”,
-   „o ósmej” i „8:00”.
+   „o ósmej” i „8:00”. Słowo „od” albo „do” przed liczbą słownie jest limitem jak przed cyfrą,
+   np. „do pięciu dni” i „w pięć dni” różnią się sensem, a „do pięciu dni” i „do 5 dni” nie.
    Przy kwocie i procencie słownie sprawdź też walutę i jednostkę, np. „sto złotych” i „sto euro”,
    „dziesięć procent” i „dziesięć punktów procentowych”. Przy mierze słownie sprawdź jednostkę,
    np. „pięć kilogramów” i „pięć gramów”, „metr kwadratowy” i „metr sześcienny”, „kW” i „MW”.

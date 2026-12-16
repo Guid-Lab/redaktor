@@ -2,6 +2,22 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.61] - 2026-12-16
+
+### Added
+- Słowo `od` albo `do` tuż przed liczbą słownie jest granicą, tak jak przed cyfrą. Alarm `GRANICA` dostają np. `Reklamację rozpatrujemy do pięciu dni.` wobec `Reklamację rozpatrujemy w pięć dni.`, `do dwóch tysięcy złotych` wobec `dwa tysiące złotych`, `W sali zmieści się do stu osób.` wobec `W sali zmieści się sto osób.`, `do pół roku` wobec `pół roku` i `do kilku tygodni` wobec `kilka tygodni`. Dotąd takie zmiany przechodziły bez zgłoszenia.
+- Audyt czyta `do` na końcu wiersza przed liczbą słownie w następnym wierszu.
+
+### Fixed
+- Ta sama granica w innym zapisie nie daje już alarmu: `do pięciu dni` i `do 5 dni`, `do dwóch tysięcy złotych` i `do 2000 zł`, `od stu pięćdziesięciu złotych` i `od 150 zł`, `do półtorej godziny` i `do 1,5 godziny`.
+- Przyimek przy czasowniku albo rzeczowniku przed cyfrą nie daje już alarmu `GRANICA`: `Zwrócił się do 3 firm.` wobec `Poprosił 3 firmy.`, `Klient ma dostęp do 3 magazynów.` wobec `Klient może korzystać z 3 magazynów.`, `Cena zależy od 2 czynników.` wobec `Cenę wyznaczają 2 czynniki.`.
+
+### Changed
+- Zmiana `do stu osób` na `od stu osób` daje alarm `GRANICA` zamiast `RELACJA-CZASU`. Zamiana przyimka przed liczbą słownie daje zawsze jeden alarm.
+- Przyimek przy czasowniku rozpoznaje zamknięta lista wyrazów, m.in. `zwrócić się`, `dojść`, `przystąpić`, `zadzwonić`, `należeć`, `dostęp`, `prawo`, `zależeć`, `odstąpić`, `różnić się`. Wyraz stoi tuż przed przyimkiem albo najdalej trzy słowa wcześniej w tym samym członie zdania. Po liczbie z jednostką granica zostaje zawsze, np. `należy do 14 dni odesłać towar`. Gdy czasownik ma już swój przyimek, drugi jest granicą: `Do egzaminu przystąpiło do trzydziestu osób.`.
+- Słowo `jeden` po `do` bez jednostki granicy nie daje, bo stoi w zwykłych zwrotach, np. `do jednego z nich`.
+- Znane ograniczenia, takie same dla słów i cyfr: zwykłe `od` przy czasie i `do` przy ruchu dostają alarm `GRANICA`, gdy znikną w redakcji, np. `Od trzech lat prowadzimy sklep.` wobec `Prowadzimy sklep trzy lata.` i `Raport trafił do czterech działów.` wobec `Raport otrzymały cztery działy.`. Para `od trzech do pięciu dni` i `3–5 dni` dostaje alarm, choć zmienił się tylko zapis. Wyrazu rządzącego po liczbie audyt nie widzi. Przeniesienie granicy na początek zdania przed inną liczbę dostaje alarm `KOLEJNOSC`. Granicy przed `jeden` z jednostką, np. `do jednego miesiąca`, i przed samą jednostką, np. `do roku`, audyt nie czyta. W komórce tabeli `do pięciu dni` i `do 5 dni` to nadal różne zapisy.
+
 ## [1.17.60] - 2026-12-16
 
 ### Added

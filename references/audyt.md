@@ -347,7 +347,25 @@ Zdanie „dwa stoły i pięć krzeseł” nie dostaje alarmu.
 
 Słowa „najwyżej”, „najmniej” i „najwięcej” przed liczbą oraz zakres „od
 dwóch do pięciu osób” są granicą (`GRANICA`), tak jak „co najwyżej 2”
-i „od 2 do 5”. Samo „do trzech klientów” granicą nie jest.
+i „od 2 do 5”. Granicą jest też samo „od” albo „do” tuż przed liczbą
+słownie, tak jak przed cyfrą. Zmiana „do pięciu dni” na „w pięć dni”, „do
+dwóch tysięcy złotych” na „dwa tysiące złotych” i „do stu osób” na „od stu
+osób” dostaje alarm `GRANICA`. Zapisy „do pięciu dni” i „do 5 dni” znaczą
+to samo. Skrypt czyta też „do” na końcu wiersza przed liczbą słownie
+w następnym.
+
+Przyimek przy czasowniku albo rzeczowniku granicą nie jest, gdy po liczbie
+nie ma jednostki: „zwrócił się do trzech firm”, „doszło do czterech
+kradzieży”, „zależy od dwóch czynników”, „należy do dwóch wspólników”, „ma
+dostęp do 3 magazynów”. Dotyczy to liczby słownie i cyframi. Wyraz
+rządzący stoi tuż przed przyimkiem albo najdalej trzy słowa wcześniej
+w tym samym członie zdania, także w poprzednim wierszu akapitu. Lista
+takich wyrazów jest zamknięta i krótka. Nie ma na niej „zgłosić”, „wysłać”
+ani „wejść”, bo „można zgłosić do trzech osób” jest limitem. Przy
+jednostce granica zostaje zawsze, np. „należy do 14 dni odesłać towar”.
+Gdy czasownik ma już swój przyimek, drugi jest granicą: „do egzaminu
+przystąpiło do trzydziestu osób”. Słowo „jeden” po „do” skrypt pomija, bo
+stoi w zwykłych zwrotach, np. „do jednego z nich”.
 
 Kwotę i procent słownie skrypt czyta jak zapis cyfrowy, z walutą,
 jednostką i kolejnością. Zapisy „sto złotych”, „100 złotych”, „100 zł”
@@ -458,6 +476,20 @@ wiersza przed kropką, np. „II. Postanowienia”, skrypt nie czyta. Nie czyta
 też liczb rzymskich od XL wzwyż, zapisu „XXX” ani liczby wewnątrz
 oznaczenia, np. „DK/IV/25”. W komórce tabeli „piątego maja” i „5 maja” to
 nadal różne zapisy i dostają alarm `KOMORKA-TABELI`.
+
+Ograniczenia granicy przed liczbą, takie same dla słów i cyfr: zwykłe
+„od” przy czasie i „do” przy ruchu dostają alarm `GRANICA`, gdy znikną
+w redakcji, np. „Od trzech lat prowadzimy sklep.” → „Prowadzimy sklep trzy
+lata.” i „Raport trafił do czterech działów.” → „Raport otrzymały cztery
+działy.”. Para „od trzech do pięciu dni” i „3–5 dni” dostaje dwa alarmy
+`GRANICA`, choć zmienił się tylko zapis. Wyrazu rządzącego po liczbie
+skrypt nie widzi: „Do dwóch ekspertów zwróciliśmy się wczoraj.” jest dla
+niego granicą. Przeniesienie granicy na początek zdania przed inną liczbę,
+np. „Jedna osoba może wypożyczyć do trzech rowerów.” → „Do trzech rowerów
+może wypożyczyć jedna osoba.”, dostaje alarm `KOLEJNOSC`. Granicy przed
+„jeden” z jednostką, np. „do jednego miesiąca”, i przed samą jednostką,
+np. „do roku”, skrypt nie czyta. W komórce tabeli „do pięciu dni” i „do
+5 dni” to nadal różne zapisy i dostają alarm `KOMORKA-TABELI`.
 
 Pozostałe ograniczenia: para „o połowę”
 i „o 50%” dostaje alarm `PROCENT`, choć zmienił się tylko zapis. Pojedynczej

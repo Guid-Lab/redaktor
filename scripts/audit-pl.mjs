@@ -6,7 +6,7 @@ import { unmarkStyle, padStyle, splitMarks, looseMarks, maskMarks, readGlossary,
 import { durationPattern, adjectiveKey } from "./duration.mjs";
 import { compareRelations } from "./relations.mjs";
 import { readOpposites, compareOpposites, repeatedOpposites } from "./opposites.mjs";
-import { readNumerals, compareNumerals, numberWords, wordAmounts, dropCaptured, ordinalStems } from "./numerals.mjs";
+import { readNumerals, compareNumerals, numberWords, wordAmounts, dropCaptured, ordinalStems, governed } from "./numerals.mjs";
 import { compareCommentRanges, compareLinkRanges, compareNoteReferences, compareParts, notes, htmlReport } from "./review-doc.mjs";
 import { compareTables } from "./tables.mjs";
 import { morphology } from "./morphology.mjs";
@@ -748,11 +748,25 @@ function extract(text, morph, places, glossary, markdown) {
     if (wrapped) found.push({ ...wrapped, raw: line.slice(wrapped.at, wrapped.end ? line.length : wrapped.stop ?? normalized.trimEnd().length) });
     // Kwota słowna, np. „sto złotych netto”, wchodzi do porównania jak „100 zł netto”, chyba że należy do innego sygnału.
     const direct = Array.from(normalized.matchAll(pattern));
-    const spoken = [...(wordHint.test(normalized) ? wordAmounts(normalized, measuredWords, wordAmount) : []), ...strictMeasures(normalized)].filter(x => x.at >= consumed && !(wrapped && x.at + x.size > wrapped.at)
+    // Czasownik rządzący przyimkiem „od” albo „do” z początku wiersza może stać w poprzednim wierszu akapitu.
+    const prior = i > 0 && /^ *(?:[^ ]+ +){0,3}(?:od|do) /iu.test(normalized) && continuation(plain, i - 1)
+      ? plain[i - 1].slice(-60).replace(/[\p{Zs}\t]/gu, " ") + " " : "";
+    const spoken = [...(wordHint.test(normalized) ? wordAmounts(normalized, measuredWords, wordAmount, prior) : []), ...strictMeasures(normalized)].filter(x => x.at >= consumed && !(wrapped && x.at + x.size > wrapped.at)
       && !values.some(v => v.at < x.at + x.size && v.stop > x.at) && !direct.some(m => m.index < x.at && m.index + m[0].length > x.at));
     for (const x of spoken) add(x.id, x.at, line.slice(x.at, x.at + x.size), x.key, x.value);
-    for (const m of direct) {
+    // „Do” na końcu wiersza przed liczbą słownie w następnym: granica jak w jednym wierszu.
+    const hanging = !wrapped && next && /(?<![\p{L}\p{N}_])(?:od|do) *$/iu.exec(normalized);
+    if (hanging && hanging.index >= consumed && wordHint.test(next.slice(0, 40))) {
+      const tail = normalized.slice(Math.max(0, hanging.index - 60), hanging.index + 2);
+      const limit = wordAmounts(tail + " " + next.trimStart().replace(/\p{Zs}/gu, " "), measuredWords, wordAmount)
+        .find(x => x.id === "GRANICA" && x.at === tail.length - 2);
+      if (limit) add("GRANICA", hanging.index, line.slice(hanging.index, hanging.index + 2), limit.key);
+    }
+    for (const [k, m] of direct.entries()) {
       if (m.index < consumed || (wrapped && m.index >= wrapped.at)) continue;
+      // „Zwrócił się do 3 firm”: przyimek przy czasowniku przed samą liczbą nie jest granicą, tak jak przed liczbą słownie.
+      if (m.groups.GRANICA && /^(?:od|do)$/iu.test(m[0]) && direct[k + 1]?.groups.LICZBA !== undefined
+        && !spoken.some(x => x.at <= direct[k + 1].index && direct[k + 1].index < x.at + x.size) && governed(m[0], prior + normalized.slice(0, m.index))) continue;
       while (valueIndex < values.length && values[valueIndex].stop <= m.index) valueIndex++;
       if (valueIndex < values.length && m.index + m[0].length > values[valueIndex].at) continue;
       if (spoken.some(x => m.index >= x.at && m.index < x.at + x.size)) continue;

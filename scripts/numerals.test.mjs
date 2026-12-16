@@ -634,3 +634,60 @@ test("numer porządkowy wyróżnia zdanie, a cyfra zastępuje go tylko przy tym 
   for (const [a, b] of both("Trzeci etap trwa miesiąc.", "Etap 3 trwa miesiąc.")) assert.deepEqual(ids(a, b), []);
   for (const [a, b] of both("Wyniki podano w siódmym etapie.\n\nDrugi akapit.", "Dopisany wstęp.\n\nDopisany akapit.\n\nWyniki podano w 7. etapie.\n\nDrugi akapit.")) assert.deepEqual(ids(a, b), []);
 });
+
+test("„od” i „do” przed liczbą słownie są granicą jak przed cyfrą", () => {
+  for (const [a, b] of both("Reklamację rozpatrujemy do pięciu dni.", "Reklamację rozpatrujemy w pięć dni.")) assert.deepEqual(ids(a, b), ["GRANICA"]);
+  for (const [a, b] of both("Kara wynosi do dwóch tysięcy złotych.", "Kara wynosi dwa tysiące złotych.")) assert.deepEqual(ids(a, b), ["GRANICA"]);
+  for (const [a, b] of both("Rabat wynosi do dziesięciu procent.", "Rabat wynosi 10%.")) assert.deepEqual(ids(a, b), ["GRANICA"]);
+  for (const [a, b] of both("W grupie może być do dwunastu osób.", "W grupie może być dwanaście osób.")) assert.deepEqual(ids(a, b), ["GRANICA"]);
+  for (const [a, b] of both("Sala mieści do stu osób.", "Sala mieści od stu osób.")) assert.deepEqual(ids(a, b), ["GRANICA"]);
+  for (const [a, b] of both("Przesyłka może ważyć do półtora kilograma.", "Przesyłka może ważyć półtora kilograma.")) assert.deepEqual(ids(a, b), ["GRANICA"]);
+  for (const [a, b] of both("Odpowiedź przychodzi do kilku dni.", "Odpowiedź przychodzi od kilku dni.")) assert.deepEqual(ids(a, b), ["GRANICA"]);
+  for (const [a, b] of both("Reklamację rozpatrujemy do pięciu dni.", "Reklamację rozpatrujemy do 5 dni.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Kara wynosi do dwóch tysięcy złotych.", "Kara wynosi do 2 tys. zł.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Rabat wynosi do dziesięciu procent.", "Rabat wynosi do 10%.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("W grupie może być do dwunastu osób.", "W grupie może być do 12 osób.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Wstęp mają dzieci od sześciu lat.", "Wstęp mają dzieci od 6 lat.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Kurs trwa od trzech do pięciu dni.", "Kurs trwa od 3 do 5 dni.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Cena wzrosła z pięciu do ośmiu złotych.", "Cena wzrosła z 5 do 8 zł.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Liczba uczestników: do dwudziestu.", "Liczba uczestników: do 20.")) assert.deepEqual(ids(a, b), []);
+});
+
+test("przyimek przy czasowniku przed samą liczbą nie jest granicą, a przed jednostką jest", () => {
+  for (const [a, b] of both("Zwróciliśmy się do dwóch ekspertów.", "Poprosiliśmy o opinię dwóch ekspertów.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Zwróciliśmy się do 2 ekspertów.", "Poprosiliśmy o opinię 2 ekspertów.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Zwróciliśmy się do dwóch ekspertów.", "Zwróciliśmy się do 2 ekspertów.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Wynik zależy od trzech czynników.", "Na wynik wpływają trzy czynniki.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Dostęp do pięciu modułów jest bezpłatny.", "Pięć modułów jest dostępnych bezpłatnie.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Zwróciliśmy się do jednego z ekspertów.", "Zwróciliśmy się do eksperta.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Doszło do jednego wypadku.", "Doszło do 1 wypadku.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Towar należy do czternastu dni odesłać.", "Towar należy odesłać po czternastu dniach.")) assert.ok(ids(a, b).includes("GRANICA"));
+  for (const [a, b] of both("Opóźnienie dochodzi do trzech tygodni.", "Opóźnienie wynosi trzy tygodnie.")) assert.deepEqual(ids(a, b), ["GRANICA"]);
+});
+
+test("„do” na końcu wiersza przed liczbą słownie jest tą samą granicą", () => {
+  for (const [a, b] of both("Sala mieści do\nstu osób i ma dwa wyjścia.", "Sala mieści do stu osób i ma dwa wyjścia.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Sala mieści do\nstu osób i ma dwa wyjścia.", "Sala mieści do 100 osób i ma dwa wyjścia.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Termin płatności wynosi do\ntrzydziestu dni.", "Termin płatności wynosi do trzydziestu dni.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Termin płatności wynosi do\ntrzydziestu dni.", "Termin płatności wynosi\ntrzydzieści dni.")) assert.deepEqual(ids(a, b), ["GRANICA"]);
+});
+
+test("wyraz rządzący przyimkiem działa także przez przysłówek i przez koniec wiersza", () => {
+  for (const [a, b] of both("Zwróciliśmy się wczoraj do dwóch ekspertów.", "Wczoraj zwróciliśmy się do dwóch ekspertów.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("W tej sprawie zwróciliśmy się\ndo dwóch ekspertów z Gdyni.", "W tej sprawie zwróciliśmy się do dwóch\nekspertów z Gdyni.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("W tej sprawie zwróciliśmy się\ndo 2 ekspertów z Gdyni.", "W tej sprawie zwróciliśmy się do dwóch ekspertów z Gdyni.")) assert.deepEqual(ids(a, b), []);
+  // „Zgłosić”, „wysłać” i „wejść” bywają przy limicie, więc granica zostaje.
+  for (const [a, b] of both("Można zgłosić do trzech osób.", "Można zgłosić trzy osoby.")) assert.deepEqual(ids(a, b), ["GRANICA"]);
+  for (const [a, b] of both("Należy wskazać do trzech opcji.", "Należy wskazać trzy opcje.")) assert.deepEqual(ids(a, b), ["GRANICA"]);
+  for (const [a, b] of both("Do sali może wejść do pięciu osób.", "Do sali może wejść pięć osób.")) assert.deepEqual(ids(a, b), ["GRANICA"]);
+  for (const [a, b] of both("Możesz wysłać do 3 plików.", "Możesz wysłać 3 pliki.")) assert.deepEqual(ids(a, b), ["GRANICA"]);
+  // Zamiana przyimka przy czasowniku nadal daje jeden alarm.
+  for (const [a, b] of both("Zwróciliśmy się do dwóch ekspertów.", "Zwróciliśmy się od dwóch ekspertów.")) assert.equal(ids(a, b).length, 1);
+});
+
+test("drugi przyimek przy czasowniku, który ma już swój, jest granicą", () => {
+  for (const [a, b] of both("Do egzaminu przystąpiło do trzydziestu osób.", "Do egzaminu przystąpiło trzydzieści osób.")) assert.deepEqual(ids(a, b), ["GRANICA"]);
+  for (const [a, b] of both("Do egzaminu przystąpiło do 30 osób.", "Do egzaminu przystąpiło 30 osób.")) assert.deepEqual(ids(a, b), ["GRANICA"]);
+  for (const [a, b] of both("Do egzaminu przystąpiło do trzydziestu osób.", "Do egzaminu przystąpiło do 30 osób.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Do egzaminu przystąpiło trzydzieści osób.", "Do egzaminu przystąpiło 30 osób.")) assert.deepEqual(ids(a, b), []);
+});

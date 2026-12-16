@@ -1,6 +1,7 @@
 import { continuedStatement, sentencesOf } from "./prose.mjs";
 import { offerName, unmarkStyle } from "./glossary.mjs";
 import { duration } from "./duration.mjs";
+import { countWord, governed } from "./numerals.mjs";
 // Poszlaki dla krótkich zdań. Paruj po kontekście, bez zgadywania kolejności
 // powtarzających się etykiet. Treść cytatów i kodu jest już zamaskowana.
 const modal =
@@ -270,7 +271,9 @@ export function readMeaning(raw, location, entry, list, original = raw, next = "
   const except = lower.match(/(?:^| )(?:z wyjątkiem|oprócz|poza|z wyłączeniem) +([^,]+)/u);
   if (except) add("WYJATEK", lower.replace(except[0], "#"), logic(except[1]));
   for (const m of lower.matchAll(/(?:^| )(przed|po|od|do) +([\p{L}\d]+(?: +[\p{L}\d]+)?)/gu)) {
-    if (["od", "do"].includes(m[1]) && /^[0-9]/.test(m[2])) continue;
+    // Granicę przed liczbą, także słownie („do stu osób”), czyta audyt liczb. Przyimek przy czasowniku zostaje tutaj.
+    if (["od", "do"].includes(m[1]) && (/^[0-9]/.test(m[2])
+      || (countWord(m[2].split(" ")[0]) && !governed(m[1], lower.slice(0, m.index + 1))))) continue;
     add("RELACJA-CZASU", anchorStem(m[2].split(" ")[0]), m[1]);
   }
   // Zachowana liczba „nie” może ukrywać przeniesienie przeczenia na inny podmiot.

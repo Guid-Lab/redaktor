@@ -396,9 +396,11 @@ i „trzykrotnie”. Zmiana „w dwóch egzemplarzach” na „w trzech egzempla
 daje sygnał `LICZBA`. Zapisy „pięć osób” i „5 osób”, „2 tysiące”, „2 tys.”
 i „2000” oraz „dwie trzecie” i „2/3” znaczą to samo i nie dają alarmu.
 Audyt zgłasza też liczby zamienione miejscami, np. „pięć krzeseł i dwa stoły”
-→ „dwa krzesła i pięć stołów”. Słowa „najwyżej”, „najmniej” i „najwięcej”
-przed liczbą oraz zakres „od dwóch do pięciu” traktuje jak granicę
-(`GRANICA`). Audyt czyta też liczebniki porządkowe i liczby rzymskie:
+→ „dwa krzesła i pięć stołów”. Słowa „najwyżej”, „najmniej”, „najwięcej”,
+„od” i „do” przed liczbą słownie traktuje jak granicę (`GRANICA`), tak jak
+przed cyfrą: „do pięciu dni” → „w pięć dni” daje alarm, a „do pięciu dni”
+i „do 5 dni” znaczą to samo. Przyimek przy czasowniku, np. „zwrócił się
+do trzech firm” i „zależy od dwóch czynników”, granicą nie jest. Audyt czyta też liczebniki porządkowe i liczby rzymskie:
 „drugi wspólnik” → „trzeci wspólnik” i „XXI wiek” → „XX wiek” dają sygnał
 `LICZBA`, a „drugi kwartał”, „II kwartał” i „2. kwartał” znaczą to samo.
 Datę i godzinę słownie czyta jak zapis cyfrowy: „piątego maja” i „5 maja”
