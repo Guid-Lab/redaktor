@@ -2,6 +2,12 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.10.17] - 2026-12-16
+
+### Fixed
+- Audyt wykrywa zamianę wyraźnego wymogu na informację o wykonaniu, także przy zmianie szyku lub złamaniu zwrotu „wymagane jest”.
+- W krótkich zdaniach porównuje także treść obowiązku. Odróżnia skrócenie „wymaga się opłacenia składki” do „trzeba opłacić składkę” od zmiany czynności lub przedmiotu.
+
 ## [1.10.16] - 2026-12-16
 
 ### Fixed

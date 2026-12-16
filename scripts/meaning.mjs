@@ -233,6 +233,46 @@ export function compareMeaning(before, after, changes, startsBefore, startsAfter
   }
 }
 
+// Tylko proste, domknięte zdania. Samo „trzeba” nie potwierdza zgodności treści.
+export const requirementPattern = ["wymagan", "obowiązkow"].flatMap(stem => [
+  `jest +${stem}[aye]`, `${stem}[aye] +jest`, `są +${stem}e`, `${stem}e +są`,
+]).join("|");
+const requirementMarker = new RegExp(`^(?:trzeba|wymaga się|${requirementPattern})$`, "u");
+const operations = new Map([
+  ["dołączenie", "dołączyć"], ["złożenie", "złożyć"], ["podpisanie", "podpisać"],
+  ["opłacenie", "opłacić"], ["podanie", "podać"], ["wycofanie", "wycofać"],
+  ["usunięcie", "usunąć"], ["przekazanie", "przekazać"],
+]);
+const infinitives = new Set(operations.values());
+const objects = new Map([
+  ["wniosku", "wniosek"], ["zgłoszenia", "zgłoszenie"], ["składki", "składkę"],
+  ["adresu", "adres"], ["kodu", "kod"], ["protokołu", "protokół"],
+  ["pisma", "pismo"], ["umowy", "umowę"], ["decyzji", "decyzję"], ["raportu", "raport"],
+]);
+
+export function requirementContent(text, marker) {
+  if (text.length > 150 || !requirementMarker.test(marker)) return;
+  const sentence = clean(text.replace(/[\p{Zs}\n]/gu, " "));
+  if (!/^\p{L}+(?: \p{L}+){1,9}[.!]$/u.test(sentence)) return;
+  const words = sentence.slice(0, -1);
+  const rest = words.startsWith(marker + " ") ? words.slice(marker.length + 1)
+    : words.endsWith(" " + marker) ? words.slice(0, -marker.length - 1) : "";
+  if (!rest || /(?:^| )(?:nie|i|lub|albo|oraz|jeśli|gdy|tylko)(?: |$)/u.test(rest)) return;
+  const parts = rest.split(" ");
+  if (marker === "trzeba") {
+    if (parts.length < 2) return;
+    if (infinitives.has(parts.at(-1))) parts.unshift(parts.pop());
+    if (!infinitives.has(parts[0]) || parts.slice(1).some(w => infinitives.has(w))) return;
+    return parts.join(" ");
+  }
+  const [action, ...tail] = parts;
+  const object = tail.join(" ");
+  const infinitive = operations.get(marker === "wymaga się" ? action.replace(/a$/u, "e") : action);
+  const target = objects.get(object) ?? (object.startsWith("kopii ") ? "kopię " + object.slice(6) : null);
+  if (infinitive && target) return infinitive + " " + target;
+  return rest;
+}
+
 const classes = new Map();
 for (const words of [
   ["jeśli", "jeżeli", "gdy", "kiedy", "w razie", "w przypadku", "o ile", "pod warunkiem że", "pod warunkiem, że"],
@@ -262,6 +302,8 @@ export function possibleParaphrase({ id, before, after }, keys) {
     const old = duration(keys.get(before));
     return !!old && old === duration(keys.get(after));
   }
+  if (id === "MODALNOSC" && keys.get(before)?.startsWith("wymóg:"))
+    return keys.get(before) === keys.get(after);
   if (id === "TRESC-WARUNKU") return logic(a) === logic(b);
   return ["MODALNOSC", "WARUNEK", "GRANICA", "TERMIN"].includes(id) && classes.has(a) && classes.get(a) === classes.get(b);
 }

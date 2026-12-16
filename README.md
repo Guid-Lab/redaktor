@@ -204,6 +204,14 @@ obietnicą działania. Sygnał `MODALNOSC` wskazuje też zniknięcie lub dodanie
 „pozwala”, „umożliwia”, „daje możliwość” i ich odpowiedników w liczbie mnogiej.
 Przy sygnale `ZAKRES-MOZLIWOSCI` sprawdź, której funkcji dotyczy opis.
 
+„Wymagane jest dołączenie kopii decyzji” wyraża obowiązek. „Dołączono kopię
+decyzji” opisuje wykonanie. Audyt sygnalizuje tę różnicę jako `MODALNOSC`.
+„Trzeba dołączyć kopię decyzji” może trafić do parafraz po sprawdzeniu
+czynności i dokumentu. Przy niezmienionym słowie „trzeba” zamiana kopii
+decyzji na kopię raportu daje `TRESC-WYMOGU`. Ta kontrola obejmuje wybrane
+krótkie zdania zakończone kropką lub wykrzyknikiem w jednym lub dwóch
+wierszach prozy. Warunki, listy i złożone obowiązki porównaj ręcznie.
+
 W krótkich zdaniach `DECYZJA` sygnalizuje m.in. zmianę „wystąpił o zgodę”
 na „uzyskał zgodę” i „przyjęto wniosek” na „odrzucono wniosek”.
 Sprawdza też wybrane nazwy instytucji, np. „stowarzyszenie” i „ministerstwo”.

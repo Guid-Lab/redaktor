@@ -187,6 +187,7 @@ celem odsyłacza. Zgłoś utratę tej funkcji, nawet gdy sam fakt pozostał.
 | Sygnał | Przykład | Co ustalić |
 |---|---|---|
 | MODALNOSC, NEGACJA | „nie musi” → „musi” | Czy obowiązek jest ten sam? |
+| TRESC-WYMOGU | „Trzeba dołączyć kopię decyzji” → „Trzeba dołączyć kopię raportu” | Czy trzeba zrobić to samo z tym samym dokumentem? |
 | GRANICA, WARUNEK, ZAKRES | „do 5 osób” → „5 osób” | Czy liczba jest limitem? |
 | KWOTA, ROZLICZENIE, PROCENT | „10%” → „10‰” | Czy stawka i podstawa się zgadzają? |
 | DATA, TERMIN, GODZINA, MIARA | „5 dni roboczych” → „5 dni” | Jak liczony jest czas? |
@@ -211,6 +212,12 @@ celem odsyłacza. Zgłoś utratę tej funkcji, nawet gdy sam fakt pozostał.
 nie wskazują nadawcy. Jeśli pojawia się wykonawca, odszukaj jego rolę
 w oryginale. Porównaj też zdania z dopełnieniem na początku, np. „Aneks
 podpisano” i „Aneks podpisał dyrektor”.
+
+Odróżnij wymóg, cel i wynik. „Trzeba podać adres” nie potwierdza, że adres
+podano. „Oględziny miały ustalić miejsce przecieku” nie przesądza, czy je
+ustalono. Przy zamianie rzeczownika na czasownik sprawdź, czy oryginał
+potwierdza wykonanie czynności. Dotyczy to także możliwych parafraz
+i fragmentów bez ostrzeżeń.
 
 Skrypt może połączyć dwa krótkie wiersze po czasowniku przekazania.
 W drugim oczekuje dwóch wyrazów zapisanych małymi literami i kropki.

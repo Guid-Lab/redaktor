@@ -12,6 +12,11 @@ for (const [phrase, id, alternative] of [
   ["zakazuje się", "MODALNOSC"],
   ["dopuszcza się", "MODALNOSC"],
   ["wymaga się", "MODALNOSC"],
+  ["wymagane jest", "MODALNOSC"],
+  ["jest wymagana", "MODALNOSC"],
+  ["są wymagane", "MODALNOSC"],
+  ["obowiązkowe są", "MODALNOSC"],
+  ["jest obowiązkowy", "MODALNOSC"],
   ["być może", "MODALNOSC"],
   ["w razie", "WARUNEK", "w przypadku"],
   ["o ile", "WARUNEK", "jeśli"],
@@ -142,4 +147,96 @@ test("sam myślnik nie jest liczbą, znak przed liczbą należy do zapisu",()=>{
 test("kolejne złamania w osobnych wyrażeniach i maska po kwocie",()=>{
   const text="📚 Koszt 2 zł netto i 4 zł brutto. Zobacz `plik`.";
   assert.deepEqual(audit(text,text.replaceAll("zł ","zł\n")).changes,[]);
+});
+
+for (const [a,b] of [
+  ["Wymagany jest podpis opiekuna.", "Opiekun podpisał formularz."],
+  ["Zgoda jest wymagana.", "Zgodę uzyskano."],
+  ["Wymagane są opinie.", "Opinie zebrano."],
+  ["Wymagane jest dołączenie kopii decyzji.", "Dołączono kopię decyzji."],
+  ["Podanie kodu jest obowiązkowe.", "Podano kod."],
+  ["Zebrania są obowiązkowe.", "Zebrania są dobrowolne."],
+  ["Obowiązkowa jest obecność.", "Obecność jest zalecana."],
+  ["Wymagane jest opłacenie składki.", "Można opłacić składkę."],
+]) test("obowiązek a wykonanie lub możliwość " + a, () => {
+  for (const [x,y] of [[a,b],[b,a]]) {
+    assert.equal(audit(x,y).changes.filter(c=>c.id==="MODALNOSC").length,1);
+  }
+});
+for (const text of [
+  "Skompletuj wymagane dokumenty.", "Wymagane pola oznaczono kolorem.",
+  "Jest wymagającą osobą.", "Wymagane_jest pole.", "Projekt jest wymagający.",
+  "„Wymagane jest potwierdzenie”.", "`zgoda jest wymagana`", "Jest obowiązkowym przedmiotem.",
+  "Wymagane\n\njest zdjęcie.", "Wymagane  \njest zdjęcie.", "Wymagane\n- jest zdjęcie.",
+]) test("bez orzeczenia o wymogu " + text, () => {
+  assert.ok(!audit(text,"Tekst.").changes.some(c=>c.id==="MODALNOSC"));
+});
+
+for (const [a,b] of [
+  ["Wymagane jest dołączenie kopii decyzji.", "Trzeba dołączyć kopię decyzji."],
+  ["Wymagane\n  jest opłacenie składki.", "Trzeba opłacić składkę."],
+  ["Złożenie zgłoszenia jest wymagane.", "Trzeba złożyć zgłoszenie."],
+  ["Podanie kodu jest obowiązkowe.", "Trzeba podać kod."],
+  ["Wymaga się usunięcia kopii raportu.", "Trzeba usunąć kopię raportu."],
+  ["Wymaga się dołączenia kopii decyzji.", "Trzeba dołączyć kopię decyzji."],
+  ["Wymaga się opłacenia składki.", "Trzeba opłacić składkę."],
+  ["Wymaga się podania adresu.", "Trzeba podać adres."],
+  ["Wymagana jest zgoda rodziców.", "Zgoda rodziców jest wymagana."],
+  ["Wymagane są opinie.", "Opinie są obowiązkowe."],
+  ["Wymagane jest podpisanie protokołu.", "Trzeba podpisać protokół."],
+]) test("możliwa parafraza tego samego wymogu " + a, () => {
+  for (const [x,y] of [[a,b],[b,a]]) {
+    const r = audit(x,y);
+    assert.deepEqual(r.changes,[]);
+    assert.deepEqual(r.paraphrases.map(c=>c.id),["MODALNOSC"]);
+  }
+});
+for (const [a,b] of [
+  ["Wymagane jest dołączenie kopii decyzji.", "Trzeba dołączyć kopię raportu."],
+  ["Wymagane jest dołączenie kopii decyzji.", "Trzeba usunąć kopię decyzji."],
+  ["Wymaga się złożenia wniosku.", "Trzeba wycofać wniosek."],
+  ["Nie jest wymagane opłacenie składki.", "Trzeba opłacić składkę."],
+  ["Wymagane jest dołączenie kopii decyzji?", "Trzeba dołączyć kopię decyzji."],
+  ["Zgoda jest wymagana.", "Wymagana jest opinia."],
+  ["Wymagane są opinie.", "Opinia jest wymagana."],
+  ["Obowiązkowe jest podanie kodu.", "Trzeba podać kod i adres."],
+  ["Wymagane jest podanie kodu.", "Nie trzeba podać kodu."],
+  ["Wymagane jest opłacenie składki.", "Trzeba opłacić wpisowe."],
+  ["Wymagane jest złożenie wniosku.", "Można złożyć wniosek."],
+  ["Trzeba dołączyć kopię decyzji.", "Trzeba dołączyć kopię protokołu."],
+  ["Wymagane jest złożenie wniosku.", "Wymagane jest wycofanie wniosku."],
+]) test("inna treść lub siła wymogu " + b, () => {
+  for (const [x,y] of [[a,b],[b,a]]) {
+    const r = audit(x,y);
+    assert.ok(r.changes.some(c=>["MODALNOSC","TRESC-WYMOGU"].includes(c.id)));
+    assert.ok(!r.paraphrases.some(c=>c.id==="MODALNOSC"));
+  }
+});
+
+for (const x of [
+  "Trzeba dołączyć kopię decyzji.", "Wymagane jest dołączenie kopii decyzji.",
+  "Dołączenie kopii decyzji jest wymagane.",
+]) test("zmiana dokumentu przy podziale wymogu " + x, () => {
+  for (const m of x.matchAll(/ /gu)) {
+    const split = x.slice(0,m.index) + "\n  " + x.slice(m.index+1);
+    const changed = split.replace("decyzji","pisma");
+    assert.deepEqual(audit(x, split).changes, []);
+    assert.deepEqual(audit("Trzeba dołączyć kopię decyzji.",split).changes, []);
+    const r = audit(x,changed);
+    assert.deepEqual(r.changes.map(c=>c.id),["TRESC-WYMOGU"]);
+    assert.deepEqual(r.changes[0].after,{line:1, column:1, endLine:2, frag:changed});
+  }
+});
+for (const [a,b] of [
+  ["Trzeba złożyć wniosek.", "Trzeba wniosek złożyć."],
+  ["Trzeba podać nazwisko.", "Trzeba wpisać nazwisko."],
+  ["Trzeba dołączyć kopię decyzji.", "Trzeba kopię decyzji dołączyć."],
+  ["Trzeba podać adres.", "Trzeba podać adres. Trzeba podać kod."],
+  ["Trzeba dołączyć kopię decyzji.", "Trzeba dołączyć\n\nkopię pisma."],
+  ["Trzeba dołączyć kopię decyzji.", "Trzeba dołączyć  \nkopię pisma."],
+  ["Trzeba dołączyć kopię decyzji.", "Trzeba dołączyć\n- kopię pisma."],
+  ["Trzeba dołączyć kopię decyzji.", "Trzeba dołączyć\n# Kopię pisma."],
+  ["Trzeba dołączyć kopię decyzji.", "Trzeba dołączyć\n`kopię pisma`."],
+]) test("bez podmiany przy niepewnej składni " + b, () => {
+  assert.ok(!audit(a,b).changes.some(c=>c.id==="TRESC-WYMOGU"));
 });

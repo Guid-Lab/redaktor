@@ -11,7 +11,7 @@ import { morphology } from "./morphology.mjs";
 import { readDocument, sourceNotes } from "./lint-pl.mjs";
 import { maskCode, proseLines, protectQuotes, sentencesOf, startsListItem } from "./prose.mjs";
 import { possibleRecipientChange, conditionalTransfer, wrappedTransfer, readEvents, alignEvents, changedFields, describeEvent, alignHints } from "./events.mjs";
-import { compareListScopes, readLogic, wrappedCondition, readMeaning, compareMeaning, possibleParaphrase } from "./meaning.mjs";
+import { compareListScopes, readLogic, wrappedCondition, readMeaning, compareMeaning, requirementPattern, requirementContent, possibleParaphrase } from "./meaning.mjs";
 import { register, introduced } from "./register.mjs";
 import { circumstance, compareCircumstances } from "./syntax.mjs";
 import { lookup, trackReferences, compareReferences, decisionActor, wrappedSignature } from "./people.mjs";
@@ -65,7 +65,7 @@ const rules = {
   LICZBA: String.raw`${number}(?: (?:${scale}))?`,
   GRANICA: "nie +mniej +niż|nie +więcej +niż|nie +później +niż|nie +wcześniej +niż|co +najmniej|przynajmniej|co +najwyżej|najpóźniej|najwcześniej|minimum|maksimum|maksymalnie|minimalnie|około|ok\\.|ponad|powyżej|poniżej|mniej +niż|więcej +niż|(?:mniejsz|większ)[aye] +niż(?= +[−+-]?[0-9])|(?:od|do)(?= +[−+-]?\\d)",
   WARUNEK: "tylko +wtedy,? +gdy|gdy|kiedy(?= +[^,.;!?]{2,100},)|nawet +jeśli|w +miarę +możliwości|pod +warunkiem(?:,? +że)?|o +ile|jeśli|jeżeli|chyba +że|z +wyjątkiem|w +razie|w +przypadku|wyłącznie|tylko|jedynie|oprócz|z +wyłączeniem",
-  MODALNOSC: "pozwala(?:ją)?|umożliwia(?:ją)?|(?:daje|dają) +możliwość|prawdopodobnie|przypuszczalnie|być +może|może|możesz|możecie|możemy|mogę|mogą|można|mógłby|mogłaby|mogliby|powinien|powinna|powinni|powinno|powinny|musi|musisz|musicie|musimy|muszę|muszą|należy|trzeba|wolno|(?:ma|mam|masz|mamy|macie|mają) +(?:obowiązek|prawo|obowiązku|prawa)|jest +zobowiązan[aye]|zobowiązuje +się|dopuszcza +się|wymaga +się|zakazuje +się",
+  MODALNOSC: requirementPattern + "|pozwala(?:ją)?|umożliwia(?:ją)?|(?:daje|dają) +możliwość|prawdopodobnie|przypuszczalnie|być +może|może|możesz|możecie|możemy|mogę|mogą|można|mógłby|mogłaby|mogliby|powinien|powinna|powinni|powinno|powinny|musi|musisz|musicie|musimy|muszę|muszą|należy|trzeba|wolno|(?:ma|mam|masz|mamy|macie|mają) +(?:obowiązek|prawo|obowiązku|prawa)|jest +zobowiązan[aye]|zobowiązuje +się|dopuszcza +się|wymaga +się|zakazuje +się",
   NEGACJA: `nie +(?:${quantifier})|nie|nigdy|bez|brak|żaden|żadna|żadne|nikt|nic`,
   ZAKRES: "każdego dnia|codziennie|oba|obie|obaj|jeden z nich|jedna z nich|" + quantifier + "|większość|większości|mniejszość|mniejszości|co do zasady|niektórzy|niektóre|czasami|zwykle|zazwyczaj|część|dowolny|dowolna|dowolne",
 };
@@ -209,6 +209,29 @@ function relations(plain, add) {
   }
 }
 
+function readRequirement(item, lines, i, next, meaning) {
+  const { location, key } = item;
+  let start = i, stop = location.endLine ? i + 1 : i;
+  const line = lines[i];
+  if (line.length > 150) return;
+  if (start === stop) {
+    if (next && /^\p{Lu}/u.test(line) && !/[.!?]/u.test(line) && /^ *\p{Ll}/u.test(next)) {
+      stop++;
+    } else if (i && /^ *\p{Ll}/u.test(line) && /^\p{Lu}[^.!?]{0,149}$/u.test(lines[i-1]) &&
+        continuation(lines, i-1) === line) {
+      start--;
+    }
+  }
+  if (lines[stop].length > 150) return;
+  const sentence = start === stop ? line : lines[start] + "\n" + lines[stop];
+  const content = requirementContent(sentence, key);
+  if (!content) return;
+  item.requirement = "wymóg:" + content;
+  const place = { line: start + 1, column: 1, frag: sentence };
+  if (start !== stop) place.endLine = stop + 1;
+  meaning.push({ id: "TRESC-WYMOGU", context: key, value: content, location: place });
+}
+
 // Z każdej warstwy bierzemy tylko nowo zasłonięte fragmenty, z oryginalną pisownią.
 function extract(text, morph) {
   const rows = text.split(/\r?\n/);
@@ -265,6 +288,7 @@ function extract(text, morph) {
         location.frag += "\n" + rows[i+1].slice(0, end);
       }
       const item = { id, key, location };
+      if (id === "MODALNOSC") readRequirement(item, plain, i, next, meaning);
       if (id === "KWOTA") {
         // Krótkie oznaczenia w cennikach, np. „A kosztuje 80 zł, B 90 zł”.
         const prefix = normalized.slice(Math.max(0, at - 48), at);
@@ -456,7 +480,7 @@ function sentenceOrder(a, b) {
 export function audit(before, after, { events = false, morfeusz = false, glossary } = {}) {
   const morph = morfeusz === true ? morphology([before,after]) : morfeusz || null;
   const first = extract(before,morph), second = extract(after,morph), changes = [];
-  const keys = new Map([...first.items,...second.items].map(x => [x.location,x.key]));
+  const keys = new Map([...first.items,...second.items].map(x => [x.location,x.requirement ?? x.key]));
   const match = alignEvents(first.events, second.events);
   const bound = new Set(), changedVerbs = new Set();
   const tables=compareTables(first,second,changes,bound,raw=>{
@@ -605,6 +629,7 @@ const prompts = {
   ROLE: "Czy zamieniono nadawcę z odbiorcą?",
   "ZAKRES-TYLKO": "Sprawdź osobno, kogo wyklucza „tylko” lub „wyłącznie” i czego jest „część”. Sama wyłączność grupy nie oznacza udziału wszystkich jej członków.",
   "CENA-POZYCJI": "Czy kwota nadal dotyczy tej samej pozycji?",
+  "TRESC-WYMOGU": "Jakiej czynności i jakiego przedmiotu dotyczy wymaganie?",
   MODALNOSC: "Czy możliwość stała się pewnością lub obowiązkiem?",
   NEGACJA: "Czego dotyczy przeczenie w każdej wersji?",
   ZAKRES: "Czy zdanie nadal dotyczy tej samej grupy i częstotliwości?",
