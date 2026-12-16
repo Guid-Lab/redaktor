@@ -140,6 +140,9 @@ for (const [a,b] of [
 ]) test("bez pary zlecenia " + a + " " + b, () => assert.deepEqual(orders(a,b),[]));
 
 for (const [task, result, done] of [
+  ["odnowienie elewacji", "Elewacja została odnowiona", "Odnowiono elewację"],
+  ["wykonanie pomiarów hałasu", "Pomiary hałasu zostały wykonane", "Wykonano pomiary hałasu"],
+  ["oczyszczenie kanału", "Kanał został oczyszczony", "Oczyszczono kanał"],
   ["sporządzenie protokołu", "Protokół został sporządzony", "Sporządzono protokół"],
   ["naprawę dachu", "Dach został naprawiony", "Naprawiono dach"],
   ["sporządzenie raportu", "Raport został sporządzony", "Sporządzono raport"],
@@ -197,3 +200,63 @@ for (const [a,b] of [
   ["Zlecono odnowienie dachu. Zlecenie odwołano. Ekipa odnowiła dach.", "Dach został odnowiony."],
   ["Zlecono odnowienie dachu. Wykonawca podał, że odnowił dach.", "Dach został odnowiony."],
 ]) test("ograniczenie strony biernej " + a + " " + b, () => assert.deepEqual(orders(a,b),[]));
+
+for (const [task,done,passive] of [
+  ["naprawy dachu","Naprawiono dach","Dach został naprawiony"],
+  ["odnowienia elewacji","Odnowiono elewację","Elewacja została odnowiona"],
+  ["wykonania pomiarów hałasu","Wykonano pomiary hałasu","Pomiary hałasu zostały wykonane"],
+  ["aktualizacji mapy","Zaktualizowano mapę","Mapa została zaktualizowana"],
+  ["przeprowadzenia kontroli","Przeprowadzono kontrolę","Kontrola została przeprowadzona"],
+  ["oczyszczenia kanału","Oczyszczono kanał","Kanał został oczyszczony"],
+  ["naprawy instalacji","Naprawiono instalację","Instalacja została naprawiona"],
+  ["wysyłki materiałów","Wysłano materiały","Materiały zostały wysłane"],
+]) {
+  for (const prefix of ["Zatwierdzono plan", "Przyjęto harmonogram", "Przyjęto wniosek o zatwierdzenie planu"]) {
+    const x = prefix + " " + task + ".";
+    test("dokument i wykonanie " + x, () => {
+      for (const y of [done+".",passive+"."]) {
+        for (const [a,b] of [[x,y],[y,x]]) {
+          assert.deepEqual(marks(a,b).map(c=>[c.before.frag,c.after.frag]),[[a,b]]);
+          for (const match of a.matchAll(/ /gu)) {
+            const wrapped = a.slice(0,match.index) + "\n  " + a.slice(match.index+1);
+            assert.deepEqual(marks(wrapped,b).map(c=>c.before),[{line:1,column:1,endLine:2,frag:wrapped}]);
+          }
+        }
+        assert.deepEqual(marks(x+" "+done+".",y),[]);
+        assert.deepEqual(marks(x+" Prace zakończono.",y),[]);
+        assert.deepEqual(marks(x,x+" "+y),[]);
+      }
+    });
+  }
+}
+for (const y of [
+  "Zlecono naprawę dachu.", "Naprawiono instalację.", "Odnowiono dach.",
+  "Naprawiono dach?", "Nie naprawiono dachu.", "Naprawiono dach i elewację.",
+  "Naprawiono dach szkoły.", "Zatwierdzono naprawę dachu.", "Naprawiono już dach.",
+  "Przyjęto harmonogram naprawy dachu.", "„Naprawiono dach.”", "`Naprawiono dach.`",
+  "Naprawiono\n\ndach.", "Naprawiono  \ndach.", "Naprawiono\n- dach.",
+]) test("brak porównywalnego potwierdzenia po planie " + y, () => {
+  const x = "Zatwierdzono plan naprawy dachu.";
+  assert.deepEqual(marks(x,y),[]);
+  assert.deepEqual(marks(y,x),[]);
+  assert.deepEqual(orders(x,y),[]);
+});
+
+test("plan i wykonanie przy zmianie szyku oraz odstępach", () => {
+  const x = "Zatwierdzono\u00a0plan naprawy dachu.";
+  const y = "Dach naprawiono.";
+  assert.deepEqual(marks(x,y).map(c=>c.before.frag),[x]);
+  assert.match(reportAudit(audit(x,y)),/plan/u);
+});
+
+for (const x of [
+  "Zatwierdzono kosztorys naprawy dachu.", "Odrzucono plan naprawy dachu.",
+  "Zatwierdzono plan naprawy dachu szkoły.", "Zatwierdzono plan naprawy dachu i elewacji.",
+  "Zatwierdzono plan naprawy dachu. Odwołano zlecenie.", "Zatwierdzono plan naprawy dachu?",
+  "Zatwierdzono plan naprawy dachu. Potwierdzono, że dach został naprawiony.",
+  "Zatwierdzono plan naprawy dachu. Zlecono naprawę dachu.",
+  "Zatwierdzono plan\n\nnaprawy dachu.", "Zatwierdzono plan\n# naprawy dachu.",
+]) test("niejednoznaczny zakres dokumentu " + x, () => {
+  assert.deepEqual(marks(x,"Dach został naprawiony."),[]);
+  assert.deepEqual(marks("Naprawiono dach.",x),[]);
+});

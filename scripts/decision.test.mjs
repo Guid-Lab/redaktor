@@ -162,3 +162,41 @@ for(const a of [
     assert.deepEqual(audit(a,b).changes,[]);
   });
 }
+
+for (const [subject,object] of [
+  ["planu przeglądu instalacji","plan przeglądu instalacji"],
+  ["planu remontu sali","plan remontu sali"],
+  ["harmonogramu naprawy dachu","harmonogram naprawy dachu"],
+  ["planu oczyszczenia kanału","plan oczyszczenia kanału"],
+  ["projektu ogrodu","projekt ogrodu"],
+  ["raportu z pomiarów","raport z pomiarów"],
+  ["aneksu do umowy","aneks do umowy"],
+  ["protokołu odbioru","protokół odbioru"],
+]) for (const verb of ["Złożono","Przyjęto","Rozpatrzono"]) {
+  const x = verb+" wniosek o zatwierdzenie "+subject+".";
+  const y = "Zatwierdzono "+object+".";
+  test("wniosek a zatwierdzenie " + x, () => {
+    for (const [a,b] of [[x,y],[y,x]]) {
+      assert.deepEqual(check(a,b).map(c=>[c.id,c.before.frag,c.after.frag]),[["DECYZJA",a,b]]);
+      for (const m of a.matchAll(/ /gu)) {
+        const part = a.slice(0,m.index)+"\n  "+a.slice(m.index+1);
+        assert.deepEqual(check(part,b).map(c=>c.before),[{line:1,column:1,endLine:2,frag:part}]);
+      }
+    }
+    assert.deepEqual(check(x+" "+y,y),[]);
+    assert.deepEqual(check(x,y.replace("."," budynku.")),[]);
+    assert.deepEqual(check(x,"Komisja zatwierdziła "+object+"."),[]);
+  });
+}
+
+for (const s of [
+  "Zatwierdzono plan remontu szkoły.", "Zatwierdzono harmonogram remontu sali.",
+  "Zatwierdzono plan.", "Zatwierdzono plan remontu sali?",
+  "Zatwierdzono plan remontu sali. Prace trwają.", "Zatwierdzono\n\nplan remontu sali.",
+  "Zatwierdzono plan remontu sali i korytarza.", "Zatwierdzono wniosek o zatwierdzenie planu remontu sali.",
+  "Przyjęto plan remontu sali.", "Nie zatwierdzono planu remontu sali.",
+]) test("brak wspólnej decyzji " + s, () => {
+  const x = "Przyjęto wniosek o zatwierdzenie planu remontu sali.";
+  assert.deepEqual(check(x,s),[]);
+  assert.deepEqual(check(s,x),[]);
+});

@@ -250,10 +250,16 @@ porównuje krótkie zdania z tym samym pierwszym słowem, rozpoznaną parą form
 czasownika i takim samym zakończeniem. Obsługuje jedno zwykłe złamanie wiersza.
 Zmiany szyku, rozbudowane opisy i wypowiedzi przytoczone sprawdź ręcznie.
 
+`WYKONANIE` wskazuje też, że zatwierdzenie planu, przyjęcie harmonogramu
+lub przyjęcie wniosku o zatwierdzenie planu zastąpiono informacją o wyniku,
+np. „Zatwierdzono plan naprawy dachu” i „Dach został naprawiony”.
+Ta kontrola działa w obie strony dla ośmiu wybranych nazw prac w samodzielnych
+zdaniach. W dłuższym tekście sprawdź, czy inne zdanie potwierdza wykonanie.
+
 Sygnał `ZLECENIE` wskazuje zamianę „Zlecono sporządzenie protokołu” na
 „Sporządzono protokół” albo „Protokół sporządzono”, również w drugą stronę.
 Skrypt rozpoznaje wybrane nazwy czynności i ich przedmioty w krótkich
-zdaniach bezosobowych. Rozpoznaje też 18 sformułowań w stronie biernej,
+zdaniach bezosobowych. Rozpoznaje też 21 sformułowań w stronie biernej,
 np. „Protokół został sporządzony”. W tym przypadku zgłasza zmianę tylko
 przy porównaniu samodzielnych zdań. Po zleceniu może wystąpić jeszcze
 „Zlecenie odwołano” lub „Zlecenie anulowano”, także w odwrotnym szyku.
@@ -263,6 +269,11 @@ potwierdzenia typu „Potwierdzono, że sporządzono protokół”.
 
 W krótkich zdaniach `DECYZJA` sygnalizuje m.in. zmianę „wystąpił o zgodę”
 na „uzyskał zgodę” i „przyjęto wniosek” na „odrzucono wniosek”.
+Przy porównywaniu samodzielnych zdań skrypt odróżnia „Przyjęto wniosek
+o zatwierdzenie projektu ogrodu” od „Zatwierdzono projekt ogrodu”.
+Sprawdza złożenie, przyjęcie lub rozpatrzenie wniosku dotyczącego planu,
+harmonogramu, projektu, raportu, aneksu lub protokołu. Po nazwie dokumentu
+wymaga tego samego krótkiego określenia w obu tekstach.
 Sprawdza też wybrane nazwy instytucji, np. „stowarzyszenie” i „ministerstwo”.
 Przy `STRONY-ZGODY` ustal, kto udzielił zgody lub jej odmówił i kogo dotyczyła
 decyzja. Wynik wymaga sprawdzenia w obu tekstach.

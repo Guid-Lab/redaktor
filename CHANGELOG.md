@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.11.3] - 2026-12-16
+
+### Fixed
+- Audyt odróżnia złożenie, przyjęcie lub rozpatrzenie wniosku o zatwierdzenie dokumentu od zatwierdzenia samego dokumentu.
+- Przy porównaniu samodzielnych zdań audyt wskazuje zmianę planu prac, harmonogramu lub wniosku w stwierdzenie, że prace wykonano. Sprawdza czynność i jej przedmiot.
+- Przy porównywaniu zlecenia z wynikiem audyt rozpoznaje też odnowienie elewacji, wykonanie pomiarów hałasu i oczyszczenie kanału w stronie biernej.
+
 ## [1.11.2] - 2026-12-16
 
 ### Fixed

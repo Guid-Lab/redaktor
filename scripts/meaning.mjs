@@ -217,7 +217,24 @@ function movedDay(a, b) {
   return match && last === match[2] + " " + match[1];
 }
 
+// Inne zdanie może potwierdzać wynik. Sprawdzaj wyłącznie samodzielny opis.
+function comparePaperwork(before, after, sources, changes) {
+  if (!sources || sources.some(text => text.length > 240)) return;
+  const [a,b] = [before,after].map((items,i) => {
+    const text = sources[i].replace(/\r\n/gu, "\n").trim();
+    return items.find(x => (x.id === "DOKUMENT" || (x.id === "ZLECENIE" && !x.value)) &&
+      x.location.frag === text);
+  });
+  if (!a || !b) return;
+  if (a.subject && a.subject === b.subject && a.request !== b.request)
+    changes.push({id:"DECYZJA", before:a.location, after:b.location});
+  if ((a.work && b.id === "ZLECENIE" && a.work === b.context) ||
+      (b.work && a.id === "ZLECENIE" && b.work === a.context))
+    changes.push({id:"WYKONANIE", before:a.location, after:b.location});
+}
+
 export function compareMeaning(before, after, changes, startsBefore, startsAfter, sources) {
+  comparePaperwork(before, after, sources, changes);
   const left = new Set(before),
     right = new Set(after);
   function pair(key, exact = false) {
@@ -336,8 +353,22 @@ const commissions = new Map([
 ]);
 const completed = new Set(commissions.values());
 
+const plannedWork = new Map([
+  ["naprawy dachu", "naprawiono dach"],
+  ["odnowienia elewacji", "odnowiono elewację"],
+  ["wykonania pomiarów hałasu", "wykonano pomiary hałasu"],
+  ["aktualizacji mapy", "zaktualizowano mapę"],
+  ["przeprowadzenia kontroli", "przeprowadzono kontrolę"],
+  ["oczyszczenia kanału", "oczyszczono kanał"],
+  ["naprawy instalacji", "naprawiono instalację"],
+  ["wysyłki materiałów", "wysłano materiały"],
+]);
+
 // Pełne formy z przedmiotem. Samo „został” nie identyfikuje czynności.
 const passiveResults = new Map([
+  ["elewacja została odnowiona", "odnowiono elewację"],
+  ["pomiary hałasu zostały wykonane", "wykonano pomiary hałasu"],
+  ["kanał został oczyszczony", "oczyszczono kanał"],
   ["regulamin został opracowany", "opracowano regulamin"],
   ["projekt został przygotowany", "przygotowano projekt"],
   ["opinia została sporządzona", "sporządzono opinię"],
@@ -368,8 +399,31 @@ function standalone(item, source) {
     /^\s+(?:Zlecenie (?:odwołano|anulowano)|(?:Odwołano|Anulowano) zlecenie)\.$/u.test(text.slice(frag.length));
 }
 
+const approvalForms = new Map([
+  ["planu", "plan"], ["harmonogramu", "harmonogram"], ["projektu", "projekt"],
+  ["raportu", "raport"], ["aneksu", "aneks"], ["protokołu", "protokół"],
+]);
+const approvalNames = new Set(approvalForms.values());
+
+function paperwork(sentence, location) {
+  const match = sentence.match(/^(?:(?:przyjęto|złożono|rozpatrzono) wniosek o zatwierdzenie|zatwierdzono|przyjęto) (\p{L}+)((?: \p{L}+){0,5})$/u);
+  if (!match) return;
+  const request = sentence.includes(" wniosek o ");
+  const name = request ? approvalForms.get(match[1]) : match[1];
+  if (!approvalNames.has(name) || / (?:lub|i|oraz|ale|albo|nie|czy|tylko|jeśli|gdy|to|jego|jej|ich)(?: |$)/u.test(match[2])) return;
+  if (!request && sentence.startsWith("przyjęto ") && name !== "harmonogram") return;
+  const work = name === "plan" || name === "harmonogram" ? plannedWork.get(match[2].trim()) : null;
+  const subject = request || sentence.startsWith("zatwierdzono ") ? name + match[2] : null;
+  return { id:"DOKUMENT", context:sentence, value:true, work, subject, request, location };
+}
+
 function commission(text, location, list) {
   const sentence = clean(text.slice(0,-1));
+  const document = paperwork(sentence, location);
+  if (document) {
+    list.push(document);
+    return;
+  }
   const confirmed = sentence.startsWith("potwierdzono, że ");
   const clause = confirmed ? sentence.slice("potwierdzono, że ".length) : sentence;
   const passive = passiveResults.get(clause);
