@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { audit } from "./audit-pl.mjs";
-import { readNumerals, cardinalForms } from "./numerals.mjs";
+import { readNumerals, cardinalForms, numberWords } from "./numerals.mjs";
 
 const ids = (x, y, markdown = true) => audit(x, y, { markdown: [markdown, markdown] }).changes.map(c => c.id);
 const both = (a, b) => [[a, b], [b, a]];
@@ -143,4 +143,119 @@ test("odczyt liczebników", () => {
   assert.deepEqual(keys("oba warianty"), ["2?"]);
   assert.deepEqual(keys("stół, stopa, trzeba, dwór"), []);
   assert.ok(new RegExp("^(?:" + cardinalForms + ")$", "u").test("dwudziestu"));
+});
+
+// Kwoty i procenty słownie oraz pełne nazwy walut: ta sama wartość to cisza, inna wartość albo jednostka to alarm.
+for (const [a, b] of [
+  ["Kara wynosi sto złotych.", "Kara wynosi 100 zł."],
+  ["Kara wynosi 100 złotych.", "Kara wynosi 100 PLN."],
+  ["Dotacja wynosi 12 000 złotych.", "Dotacja wynosi 12 000 zł."],
+  ["Dotacja wynosi dwanaście tysięcy złotych.", "Dotacja wynosi 12 tys. zł."],
+  ["Opłata wynosi półtora tysiąca złotych.", "Opłata wynosi 1500 zł."],
+  ["Zapłać dwa miliony euro.", "Zapłać 2 mln euro."],
+  ["Bilet kosztuje jednego złotego.", "Bilet kosztuje 1 zł."],
+  ["Zapłać pięćset złotych netto.", "Zapłać 500 zł netto."],
+  ["Rabat wynosi dziesięć procent.", "Rabat wynosi 10 proc."],
+  ["Rabat wynosi sto procent.", "Rabat wynosi 100%."],
+  ["Kara wynosi pół procent za dzień.", "Kara wynosi 0,5% za dzień."],
+  ["Prowizja wynosi dwa promile kwoty.", "Prowizja wynosi 2‰ kwoty."],
+  ["Marża spadła o trzy punkty procentowe.", "Marża spadła o 3 p.p."],
+  ["Marża spadła o 3 punkty procentowe.", "Marża spadła o 3 pkt proc."],
+  ["Zapłacił piętnaście dolarów.", "Zapłacił 15 dolarów."],
+  ["Wpłać co najmniej trzy tysiące złotych.", "Wpłać co najmniej 3000 zł."],
+  ["Wpłać od stu do dwustu złotych.", "Wpłać od 100 do 200 zł."],
+  ["Kara to sto\nzłotych za dzień.", "Kara to 100 zł za dzień."],
+  ["Kara to **sto** złotych za dzień.", "Kara to 100 zł za dzień."],
+  ["Kwota: 100 złotych (słownie: sto złotych).", "Kwota: 100 zł (słownie: sto złotych)."],
+  ["- opłata: sto złotych\n- kaucja: pięćset złotych", "- opłata: 100 zł\n- kaucja: 500 zł"],
+  ["A kosztuje sto złotych, B dwieście złotych.", "A kosztuje 100 zł, B 200 zł."],
+  ["| Pozycja | Cena |\n|---|---|\n| Abonament | sto złotych |", "| Pozycja | Cena |\n|---|---|\n| Abonament | 100 zł |"],
+  ["Zdobyła pięć złotych medali.", "Zdobyła 5 złotych medali."],
+]) test("ta sama kwota albo procent w innym zapisie: " + a.replace(/\n/g, " / "), () => {
+  for (const [x, y] of both(a, b)) for (const markdown of [true, false]) assert.deepEqual(ids(x, y, markdown), []);
+});
+
+for (const [a, b, id] of [
+  ["Kara wynosi sto złotych.", "Kara wynosi sto euro.", "KWOTA"],
+  ["Kara wynosi sto złotych.", "Kara wynosi 100 euro.", "KWOTA"],
+  ["Kara wynosi sto złotych.", "Kara wynosi dwieście złotych.", "KWOTA"],
+  ["Kara wynosi sto złotych.", "Kara wynosi 200 zł.", "KWOTA"],
+  ["Kara wynosi 100 złotych.", "Kara wynosi 100 dolarów.", "KWOTA"],
+  ["Zapłacił 15 dolarów.", "Zapłacił 15 USD.", "KWOTA"],
+  ["Limit wynosi sto tysięcy złotych netto.", "Limit wynosi 100 000 zł brutto.", "KWOTA"],
+  ["Limit wynosi sto tysięcy złotych netto.", "Limit wynosi sto tysięcy złotych brutto.", "KWOTA"],
+  ["Kwota wolna to trzydzieści tysięcy złotych.", "Kwota wolna to trzydzieści tysięcy.", "KWOTA"],
+  ["Rabat wynosi dziesięć procent.", "Rabat wynosi dziesięć promili.", "PROCENT"],
+  ["Rabat wynosi dziesięć procent.", "Rabat wynosi dziesięć punktów procentowych.", "PROCENT"],
+  ["Rabat wynosi 10 procent.", "Rabat wynosi 10 promili.", "PROCENT"],
+  ["Marża spadła o 3 pkt proc.", "Marża spadła o 3 proc.", "PROCENT"],
+  ["Rabat wynosi dziesięć procent.", "Rabat wynosi 20%.", "PROCENT"],
+  ["Kara to sto\nzłotych za dzień.", "Kara to 200 zł za dzień.", "KWOTA"],
+  ["Kara to **sto** złotych za dzień.", "Kara to 200 zł za dzień.", "KWOTA"],
+  ["Zdobyła pięć złotych medali.", "Zdobyła sześć złotych medali.", "KWOTA"],
+]) test("zmieniona kwota albo procent słownie: " + a.replace(/\n/g, " / ") + " → " + b, () => {
+  for (const [x, y] of both(a, b)) for (const markdown of [true, false]) assert.deepEqual(ids(x, y, markdown), [id]);
+});
+
+test("kwota słownie zmieniona na inny rodzaj wartości", () => {
+  for (const [x, y] of both("Rabat wynosi dziesięć procent.", "Rabat wynosi dziesięć złotych."))
+    assert.ok(ids(x, y).some(id => ["KWOTA", "PROCENT"].includes(id)));
+});
+
+test("kwoty słowne zamienione miejscami, także przy mieszanym zapisie", () => {
+  for (const [a, b] of [
+    ["Zaliczka wynosi pięć tysięcy euro, reszta dziesięć tysięcy euro.", "Zaliczka wynosi dziesięć tysięcy euro, reszta pięć tysięcy euro."],
+    ["Kara to sto złotych, a opłata 200 zł.", "Kara to 200 zł, a opłata sto złotych."],
+    ["Kara to sto złotych. Opłata to dwieście złotych.", "Grzywna wynosi dwieście złotych. Opłata wynosi sto złotych."],
+    ["- opłata: sto złotych\n- kaucja: pięćset złotych", "- opłata: pięćset złotych\n- kaucja: sto złotych"],
+    ["Udział gminy to czterdzieści procent, a powiatu sześćdziesiąt procent.", "Udział gminy to sześćdziesiąt procent, a powiatu czterdzieści procent."],
+  ]) for (const [x, y] of both(a, b)) {
+    const got = ids(x, y);
+    assert.ok(got.length > 0 && got.every(id => ["KWOTA", "PROCENT"].includes(id)), x + " → " + y + ": " + got);
+  }
+  const table = (x, y) => "| Pozycja | Cena |\n|---|---|\n| Abonament | " + x + " |\n| Serwis | " + y + " |";
+  assert.deepEqual(ids(table("sto złotych", "dwieście złotych"), table("dwieście złotych", "sto złotych")), ["KOMORKA-TABELI", "KOMORKA-TABELI"]);
+});
+
+test("zgłoszenie kwoty słownej wskazuje samą kwotę", () => {
+  const [change] = audit("Kara wynosi sto złotych netto.", "Kara wynosi dwieście złotych netto.").changes;
+  assert.deepEqual(change.before, { line: 1, column: 13, frag: "sto złotych netto" });
+  assert.deepEqual(change.after, { line: 1, column: 13, frag: "dwieście złotych netto" });
+});
+
+test("słowo podobne do waluty nie tworzy kwoty", () => {
+  assert.deepEqual(ids("Pracuje tu 5 złotników.", "Pracuje tu 6 złotników."), ["LICZBA"]);
+  assert.deepEqual(ids("Regulamin ma dwanaście punktów.", "Regulamin ma trzynaście punktów."), ["LICZBA"]);
+  for (const [x, y] of both("Regulamin ma dwanaście punktów.", "Regulamin ma 12 punktów.")) assert.deepEqual(ids(x, y), []);
+});
+
+test("granica przed liczbą, która zaczyna się od słowa „tysiąc”, „milion” albo „pół”", () => {
+  for (const [a, b] of [
+    ["Potrącimy najwyżej tysiąc złotych.", "Potrącimy najwyżej 1000 zł."],
+    ["Potrącimy najwyżej milion złotych.", "Potrącimy najwyżej 1 mln zł."],
+    ["Potrącimy najwyżej półtora tysiąca złotych.", "Potrącimy najwyżej 1500 zł."],
+    ["Potrącimy najwyżej pół procent.", "Potrącimy najwyżej 0,5%."],
+    ["Przyjdzie najwyżej tysiąc osób.", "Przyjdzie najwyżej 1000 osób."],
+    ["Przyjdzie najwyżej tysiąc osób.", "Przyjdzie co najwyżej tysiąc osób."],
+    ["Wpłać od tysiąca do dwóch tysięcy złotych.", "Wpłać od 1000 do 2000 zł."],
+    ["Przyjdzie od stu dwudziestu do stu pięćdziesięciu osób.", "Przyjdzie od 120 do 150 osób."],
+  ]) for (const [x, y] of both(a, b)) assert.deepEqual(ids(x, y), [], x + " → " + y);
+  for (const [x, y] of both("Przyjdzie najwyżej tysiąc osób.", "Przyjdzie najmniej tysiąc osób.")) assert.deepEqual(ids(x, y), ["GRANICA"]);
+  for (const [x, y] of both("Wpłać od tysiąca do dwóch tysięcy złotych.", "Wpłać od tysiąca do trzech tysięcy złotych.")) assert.deepEqual(ids(x, y), ["KWOTA"]);
+});
+
+test("granica przed liczebnikiem zbiorowym", () => {
+  for (const [a, b] of [
+    ["Przyjmiemy najwyżej dwoje dzieci.", "Przyjmiemy najwyżej 2 dzieci."],
+    ["Zespół liczy od dwojga do pięciorga osób.", "Zespół liczy od 2 do 5 osób."],
+    ["To najwyżej oceniany projekt.", "To najlepiej oceniany projekt."],
+  ]) for (const [x, y] of both(a, b)) assert.deepEqual(ids(x, y), [], x + " → " + y);
+  for (const b of ["Przyjmiemy dwoje dzieci.", "Przyjmiemy najmniej dwoje dzieci."])
+    for (const [x, y] of both("Przyjmiemy najwyżej dwoje dzieci.", b)) assert.deepEqual(ids(x, y), ["GRANICA"], x + " → " + y);
+});
+
+test("wzorzec słów liczby przyjmuje całe słowa, a nie ich początki", () => {
+  const whole = new RegExp("^(?:" + numberWords + ")$", "u");
+  for (const word of ["sto", "stu", "dwa", "dwudziestu", "dwoje", "pięciorga", "tysiąc", "tysiąca", "tysięcy", "milionów", "miliardach", "pół", "półtora", "półtorej"]) assert.ok(whole.test(word), word);
+  for (const word of ["st", "dw", "dwudziest", "tysi", "milio", "półt", "stoo", "tys", "mln", "", "złotych"]) assert.ok(!whole.test(word), word);
 });

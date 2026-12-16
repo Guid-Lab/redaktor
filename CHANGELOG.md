@@ -2,6 +2,24 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.56] - 2026-12-16
+
+### Added
+- Audyt czyta kwoty i procenty zapisane słownie tak jak zapis cyfrowy, z walutą, jednostką i kolejnością. Alarm dostają np. `Kara wynosi sto złotych.` wobec `Kara wynosi sto euro.`, `Dotacja wynosi dwanaście tysięcy złotych.` wobec `Dotacja wynosi dwanaście tysięcy euro.`, `Rabat wynosi dziesięć procent.` wobec `Rabat wynosi dziesięć promili.` oraz `Marża spadła o trzy punkty procentowe.` wobec `Marża spadła o trzy procent.`. Dotąd takie zmiany przechodziły bez zgłoszenia.
+- Sygnały `KWOTA` i `PROCENT` znają pełne nazwy: `złoty`, `złote`, `złotych`, `dolar`, `dolary`, `dolarów`, `promil`, `promile`, `punkty procentowe` i `pkt proc.`. Alarm dostają np. `100 złotych` wobec `100 dolarów`, `10 procent` wobec `10 promili` i `2 punkty procentowe` wobec `2%`.
+- Audyt zgłasza kwoty słowne zamienione miejscami, także w zapisie mieszanym, np. `Kara to sto złotych, a opłata 200 zł.` wobec `Kara to 200 zł, a opłata sto złotych.`, oraz w wykazie i w tabeli. Zgłoszenie wskazuje samą kwotę, np. `sto złotych netto`.
+
+### Fixed
+- Ta sama kwota w innym zapisie nie daje już alarmu: `Kara wynosi sto złotych.` wobec `Kara wynosi 100 zł.`, `12 000 złotych` wobec `12 000 zł`, `100 złotych` wobec `100 PLN`, `pięćset złotych netto` wobec `500 zł netto`, `półtora tysiąca złotych` wobec `1500 zł` i `dwa miliony euro` wobec `2 mln euro`.
+- Ten sam procent w innym zapisie nie daje już alarmu: `dziesięć procent` wobec `10 proc.` i `10%`, `pół procent` wobec `0,5%`, `dwa promile` wobec `2‰` oraz `trzy punkty procentowe` wobec `3 p.p.`.
+- Komórka tabeli `sto złotych` ma tę samą wartość co `100 zł`, a `100 złotych` tę samą co `100 zł`.
+- Sygnał `GRANICA` rozpoznaje liczbę słowną, która zaczyna się od słowa `tysiąc`, `milion`, `pół` albo `półtora`. Zapisy `najwyżej tysiąc złotych` i `najwyżej 1000 zł` oraz `od tysiąca do dwóch tysięcy złotych` i `od 1000 do 2000 zł` nie dają już alarmu.
+- Sygnał `GRANICA` rozpoznaje też liczebnik zbiorowy. Zapisy `najwyżej dwoje dzieci` i `najwyżej 2 dzieci` oraz `od dwojga do pięciorga osób` i `od 2 do 5 osób` nie dają już alarmu, a usunięcie słowa `najwyżej` sprzed `dwoje dzieci` dostaje alarm.
+
+### Changed
+- Para `20 dolarów` i `20 USD` dostaje alarm `KWOTA`, bo dolar nie musi być amerykański. Miara słownie wobec cyfr, np. `pięć kilogramów` i `5 kg`, oraz `o połowę` i `o 50%` nadal dostają alarm. Zapis `pięć złotych medali` audyt czyta jak kwotę.
+- Wzorzec liczb słownych jest zapisany jako drzewo wspólnych początków słów. Lista słów jest dłuższa, a czas audytu zostaje na poziomie wersji 1.17.55.
+
 ## [1.17.55] - 2026-12-16
 
 ### Added

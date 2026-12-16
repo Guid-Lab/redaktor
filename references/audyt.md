@@ -344,13 +344,28 @@ Słowa „najwyżej”, „najmniej” i „najwięcej” przed liczbą oraz zak
 dwóch do pięciu osób” są granicą (`GRANICA`), tak jak „co najwyżej 2”
 i „od 2 do 5”. Samo „do trzech klientów” granicą nie jest.
 
+Kwotę i procent słownie skrypt czyta jak zapis cyfrowy, z walutą,
+jednostką i kolejnością. Zapisy „sto złotych”, „100 złotych”, „100 zł”
+i „100 PLN” znaczą to samo. Tak samo „dwanaście tysięcy złotych” i „12 tys.
+zł”, „pięćset złotych netto” i „500 zł netto”, „dziesięć procent”, „10 proc.”
+i „10%”, „dwa promile” i „2‰” oraz „trzy punkty procentowe”, „3 pkt proc.”
+i „3 p.p.”. Alarm `KWOTA` albo `PROCENT` dostają: inna wartość, np. „sto
+złotych” → „200 zł”, inna waluta, np. „sto złotych” → „sto euro”, inna
+jednostka, np. „dziesięć procent” → „dziesięć promili” albo „dziesięć
+punktów procentowych”, oraz kwoty zamienione miejscami, także gdy jedną
+zapisano słownie, a drugą cyframi. Zgłoszenie wskazuje samą kwotę, np. „sto
+złotych netto”. Para „20 dolarów” i „20 USD” dostaje alarm, bo dolar nie
+musi być amerykański. Zapis „pięć złotych medali” skrypt czyta jak kwotę,
+więc zmiana liczby daje tu alarm `KWOTA`.
+
 Ograniczenia: skrypt nie czyta liczebników porządkowych, np. „drugi
-wspólnik” → „trzeci wspólnik”, więc porównaj je ręcznie. Kwota, procent
-albo miara słownie wobec cyfr, np. „sto procent” i „100%”, „dwanaście tysięcy
-złotych” i „12 000 zł”, „o połowę” i „o 50%”, dostaje alarm `PROCENT` albo
-`KWOTA`, choć zmienił się tylko zapis. Gdy zamieniono liczby i jednocześnie
-jedną zapisano cyframi albo przebudowano zdanie, alarmu może nie być.
-Słów „para” i „setki” skrypt nie czyta jako liczb.
+wspólnik” → „trzeci wspólnik”, więc porównaj je ręcznie. Miara słownie wobec
+cyfr, np. „pięć kilogramów” i „5 kg”, oraz „o połowę” i „o 50%” dostają alarm
+`MIARA` albo `PROCENT`, choć zmienił się tylko zapis. Kwoty przybliżonej, np.
+„kilka złotych”, i złożonej, np. „5 złotych i 50 groszy” wobec „5,50 zł”,
+skrypt nie przelicza. Gdy zamieniono liczby bez waluty i procentu
+i jednocześnie jedną zapisano cyframi albo przebudowano zdanie, alarmu może
+nie być. Słów „para” i „setki” skrypt nie czyta jako liczb.
 
 ### Szyk i granice wierszy
 

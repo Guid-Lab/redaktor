@@ -62,6 +62,25 @@ for (const [stem, n] of [["tysi", 1e3], ["milion", 1e6], ["miliard", 1e9]]) {
   for (const w of single.split(" ")) scales.set(w, { n, many: false });
   for (const w of many.split(" ")) scales.set(w, { n, many: true });
 }
+// Wspólne początki słów łączymy w jedno drzewo: wzorzec jest kilka razy krótszy i szybszy od zwykłej listy.
+function wordTree(words) {
+  const root = new Map();
+  for (const word of words) {
+    let node = root;
+    for (const letter of word) node = node.get(letter) ?? node.set(letter, new Map()).get(letter);
+    node.set("", null);
+  }
+  const emit = node => {
+    const parts = [...node].filter(([letter]) => letter).map(([letter, rest]) => letter + emit(rest));
+    if (!parts.length) return "";
+    const group = parts.length === 1 && parts[0].length === 1 ? parts[0] : "(?:" + parts.join("|") + ")";
+    return node.has("") ? group + "?" : parts.length === 1 ? parts[0] : group;
+  };
+  return emit(root);
+}
+// Słowa, od których może się zaczynać liczba słowna przy granicy, np. „najwyżej tysiąc” i „od tysiąca do półtora tysiąca”.
+// Po wzorcu zawsze musi stać granica słowa albo odstęp.
+export const numberWords = wordTree([...value.keys(), ...scales.keys(), "pół", "półtora", "półtorej"]);
 for (const [w, n] of [["tys", 1e3], ["mln", 1e6], ["mld", 1e9]]) scales.set(w, { n, many: true, short: true });
 
 const shares = [["drug", 2], ["trzec", 3], ["czwart", 4], ["piąt", 5], ["szóst", 6], ["siódm", 7], ["ósm", 8], ["dziewiąt", 9], ["dziesiąt", 10], ["setn", 100], ["tysięczn", 1000]];
@@ -139,19 +158,62 @@ function read(words, i) {
   return any ? { key: text(sum), weak, next: j } : null;
 }
 
+// Słowa wiersza albo zdania małymi literami, z położeniem. Fragmenty w „skip” należą już do innego sygnału.
+function scan(raw, skip) {
+  const plain = skip ? raw.replace(skip, m => "¦".repeat(m.length)) : raw;
+  const lower = plain.toLowerCase();
+  const tokens = Array.from(lower.matchAll(/\p{L}+|\d+|[^\s\p{L}\d]/gu));
+  return { lower, words: tokens.map(m => m[0]), starts: tokens.map(m => m.index) };
+}
+
+function unitOf(hit, i, text, measure) {
+  if (!measure || !/^\d+(?:\.\d+)?$/u.test(hit.key)) return null;
+  const end = text.starts[hit.next - 1] + text.words[hit.next - 1].length;
+  // Wyróżnienie samej liczby, np. „**sto** złotych”, nie oddziela jej od jednostki. Taki zapis czyta dopiero zdanie.
+  const rest = text.lower.slice(end, end + 60), marks = /^[*_]*/u.exec(rest)[0].length;
+  const unit = measure(hit.key, rest.slice(marks));
+  return unit && { ...unit, marked: marks > 0, at: text.starts[i], size: end + marks + unit.size - text.starts[i] };
+}
+
+// Kwoty i procenty słowne jednego wiersza z położeniem: audyt czyta je jak zapis cyfrowy, z kolejnością.
+export function wordAmounts(raw, skip, measure) {
+  const text = scan(raw, skip), list = [];
+  if (text.lower.length !== raw.length) return list;
+  for (let i = 0; i < text.words.length;) {
+    const hit = /^\p{L}/u.test(text.words[i]) ? read(text.words, i) : null;
+    const unit = hit && unitOf(hit, i, text, measure);
+    if (unit && !unit.marked) list.push({ id: unit.id, key: unit.key, at: unit.at, size: unit.size, value: hit.key });
+    i = hit ? hit.next : i + 1;
+  }
+  return list;
+}
+
+// Kwota słowna przeczytana już w wierszu nie wraca drugi raz jako liczba słowna zdania.
+export function dropCaptured(numbers, items) {
+  for (const item of items) {
+    if (!item.word) continue;
+    const far = x => Math.max(0, x.location.line - item.location.line, item.location.line - (x.location.endLine ?? x.location.line));
+    const own = numbers.filter(x => (x.unit ? x.value : x.key) === item.word && far(x) <= 2)
+      .sort((a, b) => far(a) - far(b) || Boolean(b.unit) - Boolean(a.unit))[0];
+    if (own) numbers.splice(numbers.indexOf(own), 1);
+  }
+}
+
 // Liczby słowne jednego zdania. Fragmenty w „skip” należą już do innego sygnału, np. „czternaście dni”.
 // „slot” to zdanie bez liczb i miejsce liczby w zdaniu: po nim widać, że w tym samym zdaniu stoi inna liczba.
 // „head” to początek słowa po liczbie: „pięć krzeseł” i „dwa krzesła” liczą to samo. Gdy dwie liczby zdania
 // stoją przy tym samym słowie, dochodzi następne: „dwie osoby z zarządu i pięć osób z rady”.
-export function readNumerals(raw, location, list, skip) {
-  const plain = skip ? raw.replace(skip, m => "¦".repeat(m.length)) : raw;
-  const words = Array.from(plain.toLowerCase().matchAll(/\p{L}+|\d+|[^\s\p{L}\d]/gu), m => m[0]);
+// „measure” rozpoznaje walutę albo procent po liczbie: wtedy klucz obejmuje jednostkę, jak przy zapisie cyfrowym.
+export function readNumerals(raw, location, list, skip, measure) {
+  const text = scan(raw, skip), { words } = text;
   const found = [], frame = [];
   for (let i = 0; i < words.length;) {
-    const hit = /^\p{L}/u.test(words[i]) ? read(words, i) : null;
+    let hit = /^\p{L}/u.test(words[i]) ? read(words, i) : null;
     if (hit) {
       const stem = k => /^\p{L}{3}/u.test(words[k] ?? "") ? words[k].replace(/ó/gu, "o").slice(0, 4) : "";
       const further = [hit.next + 1, hit.next + 2].map(stem).find(Boolean) ?? "";
+      const unit = unitOf(hit, i, text, measure);
+      if (unit) hit = { ...hit, value: hit.key, key: unit.id + ":" + unit.key, unit, weak: false };
       found.push([hit, frame.length, stem(hit.next), further]);
       frame.push("#");
       i = hit.next;
@@ -165,7 +227,7 @@ export function readNumerals(raw, location, list, skip) {
   for (const [hit, slot, noun, further] of found) {
     const shared = noun && found.filter(x => x[2] === noun).length > 1;
     const head = shared ? (further && noun + " " + further) : noun;
-    list.push({ key: hit.key, weak: Boolean(hit.weak), location, slot: sentence + "|" + slot, head });
+    list.push({ key: hit.key, weak: Boolean(hit.weak), location, slot: sentence + "|" + slot, head, unit: hit.unit, value: hit.value });
   }
 }
 
@@ -198,6 +260,15 @@ const amount = key => /^-?\d+(?:\.\d+)?/u.exec(key)?.[0];
 export function compareNumerals(before, after, items, changes) {
   // Najpierw to samo zdanie i ta sama liczba. Potem to samo zdanie z inną liczbą: to zmiana,
   // także wtedy, gdy dawna liczba stoi teraz w innym zdaniu („u dwóch” i „u trzech” zamienione miejscami).
+  // „pięćset złotych netto”: słowo „netto” należy do kwoty, jak w zapisie „500 zł netto”, i nie jest osobnym sygnałem.
+  [before, after].forEach((side, n) => {
+    for (const word of side) {
+      const tax = /(?:netto|brutto)$/u.exec(word.unit?.key ?? "")?.[0];
+      const from = word.location.line, to = word.location.endLine ?? from;
+      const own = tax && items[n].find(x => x.id === "ROZLICZENIE" && x.key === tax && x.location.line >= from && x.location.line <= to);
+      if (own) items[n].splice(items[n].indexOf(own), 1);
+    }
+  });
   const kept = pairNearest(before, after, (x, y) => x.slot === y.slot && x.key === y.key).used;
   const open = [before, after].map(side => side.filter(x => !kept.has(x)));
   const changed = pairNearest(open[0], open[1], (x, y) => x.slot === y.slot && x.key !== y.key);
@@ -206,7 +277,7 @@ export function compareNumerals(before, after, items, changes) {
   const tell = (x, y) => {
     if (told.get(x.location)?.has(y.location)) return;
     told.set(x.location, (told.get(x.location) ?? new Set()).add(y.location));
-    changes.push({ id: "LICZBA", before: x.location, after: y.location });
+    changes.push({ id: x.unit?.id ?? y.unit?.id ?? "LICZBA", before: x.location, after: y.location });
   };
   for (const [x, y] of changed.pairs) tell(x, y);
   let loose = open.map(side => side.filter(x => !changed.used.has(x)));
@@ -231,6 +302,14 @@ export function compareNumerals(before, after, items, changes) {
     const other = 1 - side;
     rest[side] = rest[side].filter(word => {
       const near = (a, b) => Math.abs(a.location.line - word.location.line) - Math.abs(b.location.line - word.location.line);
+      // Kwota albo procent słownie wobec tej samej wartości cyframi, np. „sto złotych” i „100 zł”.
+      const same = word.unit && measured[other].filter(x => x.id === word.unit.id && x.key === word.unit.key).sort(near)[0];
+      if (same) {
+        measured[other].splice(measured[other].indexOf(same), 1);
+        items[other].splice(items[other].indexOf(same), 1);
+        return false;
+      }
+      if (word.unit) return true;
       const digit = digits[other].filter(x => x.key === word.key).sort(near)[0];
       if (digit) {
         digits[other].splice(digits[other].indexOf(digit), 1);
@@ -256,18 +335,18 @@ export function compareNumerals(before, after, items, changes) {
     });
   }
   const paired = Math.min(rest[0].length, rest[1].length);
-  for (let i = 0; i < paired; i++)
-    changes.push({ id: "LICZBA", before: rest[0][i].location, after: rest[1][i].location });
+  for (let i = 0; i < paired; i++) tell(rest[0][i], rest[1][i]);
   // Słowo zastąpiono inną liczbą zapisaną cyframi, np. „pięć osób” i „6 osób”. To jedna zmiana, nie dwie.
   for (const side of [0, 1]) for (const word of rest[side].slice(paired)) {
     const other = 1 - side;
-    const digit = digits[other].sort((a, b) => Math.abs(a.location.line - word.location.line)
-      - Math.abs(b.location.line - word.location.line))[0];
+    const near = (a, b) => Math.abs(a.location.line - word.location.line) - Math.abs(b.location.line - word.location.line);
+    // Kwota słowna szuka najpierw kwoty cyframi: „sto złotych” i „200 zł” to jedna zmiana kwoty.
+    const pool = word.unit ? [measured[other].filter(x => x.id === word.unit.id), measured[other], digits[other]] : [digits[other]];
+    const digit = pool.find(list => list.length)?.sort(near)[0];
     if (digit) {
-      digits[other].splice(digits[other].indexOf(digit), 1);
-      items[other].splice(items[other].indexOf(digit), 1);
+      for (const list of [digits[other], measured[other], items[other]]) if (list.includes(digit)) list.splice(list.indexOf(digit), 1);
     }
     const pair = [word.location, digit?.location ?? null];
-    changes.push({ id: "LICZBA", before: pair[side], after: pair[other] });
+    changes.push({ id: word.unit?.id ?? "LICZBA", before: pair[side], after: pair[other] });
   }
 }

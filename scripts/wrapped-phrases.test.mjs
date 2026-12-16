@@ -98,11 +98,17 @@ test("złamanie ceny w cenniku z dwiema etykietami", () => {
   assert.equal(r.changes[0].before.endLine,2);
 });
 for (const [left,right] of [
-  ["Liczba 5", "000 zł"], ["Kwota 9", "złoty"], ["Numer art. 5", "dni"],
+  ["Liczba 5", "000 zł"], ["Kwota 9", "złotnik"], ["Numer art. 5", "dni"],
   ["Numer A125", "zł"], ["Nazwa 10", "GB_pl"], ["Tekst 5", "minuta2"],
 ]) test("granica liczb " + left + " / " + right, () => {
   const r = audit(left+"\n"+right, "Tekst.");
   assert.ok(!r.changes.some(c=>c.before?.endLine));
+});
+test("pełna nazwa waluty w następnym wierszu należy do kwoty", () => {
+  const r = audit("Kwota 9\nzłotych.", "Kwota 8 zł.");
+  assert.deepEqual(r.changes.map(c=>c.id),["KWOTA"]);
+  assert.equal(r.changes[0].before.endLine,2);
+  assert.deepEqual(audit("Kwota 9\nzłotych.", "Kwota 9 zł.").changes,[]);
 });
 test("nie mniej niż nie wyznacza podmiotu przeczenia",()=>{
   const text = "Opłata wynosi nie mniej niż 4 zł.";

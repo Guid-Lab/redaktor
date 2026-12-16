@@ -399,9 +399,16 @@ Audyt zgłasza też liczby zamienione miejscami, np. „pięć krzeseł i dwa st
 → „dwa krzesła i pięć stołów”. Słowa „najwyżej”, „najmniej” i „najwięcej”
 przed liczbą oraz zakres „od dwóch do pięciu” traktuje jak granicę
 (`GRANICA`). Liczebniki porządkowe, np. „drugi wspólnik” → „trzeci wspólnik”,
-sprawdź ręcznie. Kwota albo procent słownie wobec cyfr, np. „sto procent”
-i „100%”, nadal dostaje alarm `PROCENT` albo `KWOTA`. Sprawdź wtedy, czy
-zmienił się tylko zapis.
+sprawdź ręcznie. Kwotę i procent słownie audyt czyta jak zapis cyfrowy:
+„sto złotych” i „100 zł”, „dwanaście tysięcy złotych” i „12 tys. zł” oraz
+„dziesięć procent” i „10%” znaczą to samo. Pełna nazwa waluty i jednostki
+znaczy to samo co skrót: „100 złotych”, „100 zł” i „100 PLN”, „2 promile”
+i „2‰”, „3 punkty procentowe” i „3 p.p.”. Zmiana „sto złotych” na „sto euro”
+albo „dziesięć procent” na „dziesięć promili” daje alarm `KWOTA` albo
+`PROCENT`. Para „20 dolarów” i „20 USD” też dostaje alarm, bo dolar nie musi
+być amerykański. Miara słownie wobec cyfr, np. „pięć kilogramów” i „5 kg”,
+oraz „o połowę” i „o 50%” nadal dostają alarm. Sprawdź wtedy, czy zmienił
+się tylko zapis.
 W Markdown audyt rozpoznaje też proste wyróżnienia po liczbie zapisanej cyframi,
 np. `20 **zł**`, `50 _procent_`, `12 **km**` i `1 _maja_ 2026`. Sprawdza te
 połączenia również po zwykłym złamaniu wiersza przed wyróżnionym słowem.

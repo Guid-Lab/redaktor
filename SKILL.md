@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.55"
+  version: "1.17.56"
   language: pl
 ---
 
@@ -176,6 +176,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    Porównaj wykonawców, odbiorców, etapy, warunki, liczby i zakres negacji lub wyłączności.
    Liczby zapisane słownie porównaj tak jak cyfry, np. „w dwóch egzemplarzach” i „w trzech
    egzemplarzach”, „połowa” i „jedna trzecia”, „kilku” i „kilkunastu”, „drugi” i „trzeci”.
+   Przy kwocie i procencie słownie sprawdź też walutę i jednostkę, np. „sto złotych” i „sto euro”,
+   „dziesięć procent” i „dziesięć punktów procentowych”.
    Na końcu wiersza odczytaj całą frazę z dalszym ciągiem, np. „nie więcej niż”
    albo „ma obowiązek”. Sprawdź też jednostkę i walutę w następnym wierszu.
    W Markdown porównaj również wyróżnione waluty, jednostki i nazwy miesięcy,

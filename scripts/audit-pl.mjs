@@ -6,7 +6,7 @@ import { unmarkStyle, padStyle, splitMarks, looseMarks, maskMarks, readGlossary,
 import { durationPattern, adjectiveKey } from "./duration.mjs";
 import { compareRelations } from "./relations.mjs";
 import { readOpposites, compareOpposites, repeatedOpposites } from "./opposites.mjs";
-import { readNumerals, compareNumerals, cardinalForms } from "./numerals.mjs";
+import { readNumerals, compareNumerals, numberWords, wordAmounts, dropCaptured } from "./numerals.mjs";
 import { compareCommentRanges, compareLinkRanges, compareNoteReferences, compareParts, notes, htmlReport } from "./review-doc.mjs";
 import { compareTables } from "./tables.mjs";
 import { morphology } from "./morphology.mjs";
@@ -75,19 +75,21 @@ const monthName = "we? +(?:styczniu|lutym|marcu|kwietniu|maju|czerwcu|lipcu|sier
 const quantifier = "każd(?:y|a|e|ego|emu|ej|ą|ym|ych|ymi)|wszyscy|wszystk(?:ie|ich|im|imi|o)|zawsze";
 const ability = "pozwala(?:ją)?|umożliwia(?:ją)?|(?:daje|dają) +możliwość";
 // Zakres zapisany słownie, np. „od dwóch do pięciu osób”. Samo „do trzech klientów” nie jest granicą.
-const wordNumber = "(?:" + cardinalForms + ")(?: +(?:" + cardinalForms + "))?";
+const wordNumber = "(?:" + numberWords + ")(?: +(?:" + numberWords + ")){0,3}";
+// Przed granicą słowa wystarczy sprawdzić pierwsze słowo liczby.
+const wordStart = "(?:" + numberWords + ")(?![\\p{L}\\p{N}_])";
 const rangeEnd = "(?:[−+-]?\\d+|" + wordNumber + ")";
 const rules = {
   DATA: date,
   TERMIN: monthName + "|niezwłocznie|bezzwłocznie|natychmiast|bez +zbędnej +zwłoki|w +dniu +dzisiejszym|temu|dziś|dzisiaj|jutro|pojutrze|wczoraj|przedwczoraj|poniedziałek|wtorek|środ[ęa]|czwartek|piątek|sobot[ęa]|niedziel[ęa]",
   PRZEPIS: legal,
   GODZINA: String.raw`\d{1,2}:\d{2}(?::\d{2})?`,
-  KWOTA: String.raw`${number} *(?:(?:${scale}) *)?(?:zł|pln|eur|euro|usd|[$€])(?: (?:netto|brutto))?`,
-  PROCENT: String.raw`${number} *(?:%|‰|proc|procent(?:y|ów)?|p\.p)`,
+  KWOTA: String.raw`${number} *(?:(?:${scale}) *)?(?:zł|złot(?:y|e|ych|ego|ymi)|pln|eur|euro|usd|dolar(?:y|ów|a|ami)?|[$€])(?: (?:netto|brutto))?`,
+  PROCENT: String.raw`${number} *(?:%|‰|proc|procent(?:y|ów|a|u)?|promil(?:e|i|a)?|punkt(?:y|ów|u|a)? +procentow(?:e|ych|y|ego)|pkt +proc|p\.p)`,
   MIARA: String.raw`${durationPattern}|${number} *(?:${units})|${dayWords}|${period}(?= *[.,;!?…]| +${periodFollow}(?: +|$)| *$)|kwadrans|dobę`,
   ROZLICZENIE: "netto|brutto",
   LICZBA: String.raw`${number}(?: (?:${scale}))?`,
-  GRANICA: "nie +mniej +niż|nie +więcej +niż|nie +później +niż|nie +wcześniej +niż|co +najmniej|przynajmniej|co +najwyżej|najpóźniej|najwcześniej|minimum|maksimum|maksymalnie|minimalnie|około|ok\\.|ponad|powyżej|poniżej|mniej +niż|więcej +niż|(?:mniejsz|większ)[aye] +niż(?= +[−+-]?[0-9])|(?:od|do)(?= +[−+-]?\\d)|(?:najmniej|najwyżej|najwięcej)(?= +(?:[−+-]?\\d|" + wordNumber + "(?![\\p{L}\\p{N}_])))|od(?= +" + rangeEnd + " +do +" + rangeEnd + "(?![\\p{L}\\p{N}_]))|(?<=(?<![\\p{L}\\p{N}_])od +" + rangeEnd + " +)do(?= +" + wordNumber + "(?![\\p{L}\\p{N}_]))",
+  GRANICA: "nie +mniej +niż|nie +więcej +niż|nie +później +niż|nie +wcześniej +niż|co +najmniej|przynajmniej|co +najwyżej|najpóźniej|najwcześniej|minimum|maksimum|maksymalnie|minimalnie|około|ok\\.|ponad|powyżej|poniżej|mniej +niż|więcej +niż|(?:mniejsz|większ)[aye] +niż(?= +[−+-]?[0-9])|(?:od|do)(?= +[−+-]?\\d)|(?:najmniej|najwyżej|najwięcej)(?= +(?:[−+-]?\\d|" + wordStart + "))|od(?= +" + rangeEnd + " +do +(?:[−+-]?\\d+(?![\\p{L}\\p{N}_])|" + wordStart + "))|(?<=(?<![\\p{L}\\p{N}_])od +" + rangeEnd + " +)do(?= +" + wordStart + ")",
   WARUNEK: "tylko +wtedy,? +gdy|gdy|kiedy(?= +[^,.;!?]{2,100},)|nawet +jeśli|w +miarę +możliwości|pod +warunkiem(?:,? +że)?|o +ile|jeśli|jeżeli|chyba +że|z +wyjątkiem|w +razie|w +przypadku|wyłącznie|tylko|jedynie|oprócz|z +wyłączeniem",
   MODALNOSC: requirementPattern + "|" + ability + "|prawdopodobnie|przypuszczalnie|być +może|może|możesz|możecie|możemy|mogę|mogą|można|mógłby|mogłaby|mogliby|powinien|powinna|powinni|powinno|powinny|musi|musisz|musicie|musimy|muszę|muszą|należy|trzeba|wolno|(?:ma|mam|masz|mamy|macie|mają) +(?:obowiązek|prawo|obowiązku|prawa)|jest +zobowiązan[aye]|zobowiązuje +się|dopuszcza +się|wymaga +się|zakazuje +się",
   NEGACJA: `nie +(?:${quantifier})|nie|nigdy|bez|brak|żaden|żadna|żadne|nikt|nic`,
@@ -96,6 +98,19 @@ const rules = {
 const alternatives = Object.entries(rules).map(([id, pattern]) => '(?<' + id + '>' + pattern + ')');
 const pattern = new RegExp('(?<![\\p{L}\\p{N}_])(?:' + alternatives.join('|') + ')(?![\\p{L}\\p{N}_])', 'giu');
 // Liczebnik przed jednostką czasu należy do sygnału MIARA.
+// Liczba słowna przed walutą albo procentem dostaje ten sam klucz co zapis cyfrowy: „sto złotych” i „100 zł”.
+const wordUnits = ["KWOTA", "PROCENT"].map(id => [id, new RegExp("^(?:" + rules[id] + ")(?![\\p{L}\\p{N}_])", "iu")]);
+// Szybkie sito: bez żadnego z tych zapisów w wierszu nie ma kwoty ani procentu.
+const unitHint = /zł|pln|eur|usd|dolar|proc|promil|p\.p|[$€%‰]/iu;
+function wordAmount(value, rest) {
+  const lead = rest.length - rest.trimStart().length;
+  const text = value.replace(".", ",") + " " + rest.slice(lead);
+  for (const [id, rx] of wordUnits) {
+    const found = rx.exec(text);
+    if (found) return { id, key: keyOf(id, found[0]), size: lead + found[0].length - value.length - 1 };
+  }
+  return null;
+}
 const measuredWords = new RegExp('(?<![\\p{L}\\p{N}_])(?:' + dayWords + '|' + period + '(?= *[.,;!?…]| +' + periodFollow + '(?: +|$)| *$))(?![\\p{L}\\p{N}_])', 'giu');
 const abilityMarker = new RegExp(String.raw`(?<![\p{L}\p{N}_])(?:${ability})(?![\p{L}\p{N}_])`, "giu");
 const phrases = new Set(["DATA", "TERMIN", "GRANICA", "WARUNEK", "MODALNOSC", "KWOTA", "MIARA", "PROCENT"]);
@@ -195,7 +210,11 @@ function quantityKey(value) {
   while (fraction[end - 1] === "0") end--;
   const tail = fraction.slice(shift, end);
   const alias = aliases.find(([, rx]) => rx.test(unit));
-  const suffix = alias?.[0] ?? unit.replace("pln", "zł").replace(/euro|€/u, "eur").replace(/^proc(?:ent(?:y|ów)?)?$/, "%");
+  // Pełna nazwa waluty i jednostki znaczy to samo co skrót: „100 złotych” i „100 zł”, „5 promili” i „5‰”.
+  const [, base, tax = ""] = /^(.*?)(netto|brutto)?$/u.exec(unit);
+  const suffix = alias?.[0] ?? base.replace("pln", "zł").replace(/euro|€/u, "eur").replace(/^złot\p{L}+$/u, "zł")
+    .replace(/^dolar\p{L}*$/u, "dolar").replace(/^proc(?:ent(?:y|ów|a|u)?)?$/u, "%").replace(/^promil\p{L}?$/u, "‰")
+    .replace(/^(?:punkt\p{L}*procentow\p{L}+|pktproc)$/u, "p.p") + tax;
   return sign.replace("−", "-") + whole + (tail ? "." + tail : "") + suffix;
 }
 
@@ -579,8 +598,8 @@ function extract(text, morph, places, glossary, markdown) {
   const fixed = new WeakSet();
   for (const [i, line] of rows.entries()) {
     const found = [];
-    function add(id, at, raw, key = raw) {
-      found.push({ id, at, raw, key });
+    function add(id, at, raw, key = raw, word) {
+      found.push({ id, at, raw, key, word });
     }
     function protectedParts(input, masked, id) {
       if (masked === input) return;
@@ -603,10 +622,16 @@ function extract(text, morph, places, glossary, markdown) {
     for (const {id,at,stop,key} of values) add(id,at,line.slice(at,stop),key);
     let valueIndex = 0;
     if (wrapped) found.push({ ...wrapped, raw: line.slice(wrapped.at, wrapped.end ? line.length : wrapped.stop ?? normalized.trimEnd().length) });
-    for (const m of normalized.matchAll(pattern)) {
+    // Kwota słowna, np. „sto złotych netto”, wchodzi do porównania jak „100 zł netto”, chyba że należy do innego sygnału.
+    const direct = Array.from(normalized.matchAll(pattern));
+    const spoken = !unitHint.test(normalized) ? [] : wordAmounts(normalized, measuredWords, wordAmount).filter(x => x.at >= consumed && !(wrapped && x.at + x.size > wrapped.at)
+      && !values.some(v => v.at < x.at + x.size && v.stop > x.at) && !direct.some(m => m.index < x.at && m.index + m[0].length > x.at));
+    for (const x of spoken) add(x.id, x.at, line.slice(x.at, x.at + x.size), x.key, x.value);
+    for (const m of direct) {
       if (m.index < consumed || (wrapped && m.index >= wrapped.at)) continue;
       while (valueIndex < values.length && values[valueIndex].stop <= m.index) valueIndex++;
       if (valueIndex < values.length && m.index + m[0].length > values[valueIndex].at) continue;
+      if (spoken.some(x => m.index >= x.at && m.index < x.at + x.size)) continue;
       const id = fieldOf(m), key = readingKey(id,m,normalized,next);
       if (key === undefined) continue;
       add(id, m.index, line.slice(m.index, m.index + m[0].length), key);
@@ -639,7 +664,7 @@ function extract(text, morph, places, glossary, markdown) {
     recognizeTimes(normalized, found, plain, i);
     const tokens = [];
     let previous = 0, column = 1;
-    for (const { id, at, raw, key, end, context } of found) {
+    for (const { id, at, raw, key, end, context, word } of found) {
       while (previous < at) {
         previous += line.codePointAt(previous) > 0xFFFF ? 2 : 1;
         column++;
@@ -652,6 +677,7 @@ function extract(text, morph, places, glossary, markdown) {
       }
       const item = { id, key, location };
       if (context) item.context = context;
+      if (word) item.word = word;
       if (id === "MODALNOSC") readRequirement(item, plain, i, next, meaning);
       if (id === "KWOTA") {
         // Krótkie oznaczenia w cennikach, np. „A kosztuje 80 zł, B 90 zł”.
@@ -726,7 +752,7 @@ function extract(text, morph, places, glossary, markdown) {
       const opening = prefix || carried || view || scan === normalized ? raw : scan.slice(end - raw.length, end).trim();
       readOpening(opening, location, following && (nextView ? after : tail), openings?.byName, meaning, trailing, following);
       readOpposites(raw, location, opposites);
-      readNumerals(raw, location, numbers, measuredWords);
+      readNumerals(raw, location, numbers, measuredWords, wordAmount);
       if (raw.length>420) return;
       const frame = circumstance(raw,location,fields,lookup);
       if(frame) circumstances.push(frame);
@@ -889,6 +915,9 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
   const bound = new Set(), changedVerbs = new Set();
   const tables=compareTables(first,second,changes,bound,raw=>{
     const token=[...raw.matchAll(pattern)][0];
+    // Komórka „sto złotych” ma tę samą wartość co „100 zł”.
+    const spoken=wordAmounts(raw,null,wordAmount)[0];
+    if(spoken?.at===0&&spoken.size===raw.length)return JSON.stringify([spoken.id,spoken.key]);
     if(!token||token[0]!==raw)return JSON.stringify(["literal",raw]);
     const id=Object.keys(token.groups).find(k=>token.groups[k]!==undefined);
     if(!["KWOTA","PROCENT","MIARA","GODZINA"].includes(id))return JSON.stringify(["literal",raw]);
@@ -950,6 +979,7 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
   const prices = [[],[]];
   const terminology = glossary && compareGlossary(first.lines,second.lines,glossary,changes,[first.rows,second.rows],prices,markdown);
   const records = compareSignatureRecords(first, second, changes);
+  for (const doc of [first, second]) dropCaptured(doc.numbers, doc.items);
   let remaining = [first,second].map((doc,i) => {
     const items = doc.items.filter(x => !bound.has(x) && !(records && x.id === "LICZBA"));
     return glossary ? joinPriceGroups(doc.rows,items,prices[i],value=>keyOf("KWOTA",value)) : items;
