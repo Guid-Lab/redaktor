@@ -822,3 +822,13 @@ test("hasło bez pary po złamaniu innej nazwy w akapicie DOCX",{skip},ctx=>{
   const other = check(ctx,"",[stable+lost,split],glossary,2);
   assert.equal(other.changes.find(x=>x.term).unmatched,undefined);
 });
+
+test("przedmiot i odbiorca po złamaniu terminu w DOCX",{skip},ctx=>{
+  const a=p(t("Masz 5 dni od otrzymania przez urząd potwierdzenia wpłaty raty."));
+  const b=p(t("Masz 5 dni od otrzymania przez urząd\u00a0")+"<w:br/>"+t("raty."));
+  const r=check(ctx,"",[a,b],[],2);
+  const c=r.changes.find(x=>x.id==="POCZATEK-TERMINU");
+  assert.equal(c.after.frag,"od otrzymania przez urząd\u00a0\nraty");
+  assert.equal(c.after.endLine,2);
+  assert.equal(r.sources.after.lines[1].paragraph,1);
+});

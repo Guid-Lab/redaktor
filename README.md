@@ -622,13 +622,20 @@ na „od otrzymania potwierdzenia wpłaty” i odwrotnie. To samo dotyczy
 wybranych określeń przelewu, płatności i dowodu zapłaty. Audyt porównuje
 też rodzaj wpłaty, gdy obie frazy kończą się pojedynczą nazwą przed kropką
 lub wykrzyknikiem. Rozpoznaje zaliczkę, zadatek, kaucję, ratę i składkę.
-Przy wyliczeniach i dłuższych opisach samodzielnie sprawdź każdą wpłatę.
+W krótkich frazach takich jak „od otrzymania przez urząd potwierdzenia
+wpłaty raty” sprawdza też, czy zmienił się odbiorca albo czy go pominięto.
+Rozpoznaje wybrane określenia po słowie „przez”, gdy stoją przed nazwą
+wpłaty lub dowodu. Gdy odbiorca jest na końcu, ustal ręcznie, której czynności
+dotyczy. Przy wyliczeniach i dłuższych opisach sprawdź każdą wpłatę osobno.
 
 W krótkich tekstach złożonych z 2–12 prostych zdań typu „Wyślij kod w ciągu
 3 dni od otrzymania kaucji” skrypt może porównać liczbę dni przy tej samej
 czynności i podstawie terminu. Obie części muszą pasować jednoznacznie.
-Gdy w każdej sekcji jest jedno takie polecenie w jednym wierszu, skrypt
-uwzględnia też wybrane nagłówki adresatów, np. „Dla rodziców” i „Dla uczniów”.
+Gdy w każdej sekcji jest jedno takie polecenie, skrypt uwzględnia też
+wybrane nagłówki adresatów, np. „Dla rodziców” i „Dla uczniów”. Polecenie
+powinno mieścić się w jednym wierszu. Końcowa fraza wskazująca początek
+terminu może przejść do następnego wiersza w tym samym akapicie, jeśli
+skrypt rozpoznaje ją w całości. Urwane opisy sprawdź ręcznie.
 Nagłówki grup muszą mieć ten sam poziom w Markdown lub w konspekcie DOCX.
 Nazwa grupy może się powtarzać w różnych miejscach. Skrypt rozpoznaje m.in.
 „Czytelnię”, „Wypożyczalnię”, „Salę A” i „Filię w Opolu” w nagłówkach o jeden

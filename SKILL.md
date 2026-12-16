@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.20"
+  version: "1.17.21"
   language: pl
 ---
 
@@ -177,8 +177,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    Samo przyjęcie wniosku nie potwierdza uzyskania zgody.
    Każdy termin połącz z czynnością, odbiorcą i zdarzeniem, od którego biegnie.
    Sprawdź te powiązania także po zmianie szyku i przy identycznej liczbie dni.
-   Odróżnij otrzymanie wpłaty od otrzymania jej potwierdzenia. Ustal, do kogo
-   trafiła każda wpłata. Czytaj polecenia z nagłówkiem grupy, a powtarzające
+   Odróżnij wpłatę od jej potwierdzenia. Ustal osobno, kto otrzymał pieniądze,
+   a kto potwierdzenie. Czytaj polecenia z nagłówkiem grupy, a powtarzające
    się podtytuły z nazwą działu.
    Po złamaniu wiersza przeczytaj razem warunek i skutek. Sprawdź, co musi
    się wydarzyć, kto ma wtedy działać i czy warunek obejmuje wszystkie czynności.

@@ -421,7 +421,7 @@ function extract(text, morph, places, glossary) {
       if(frame) circumstances.push(frame);
       const original = source.slice(end - raw.length, end);
       if (!entry && !raw.includes("\uFFFC")) decisionActor(raw,meaning,location,following,trailing);
-      readMeaning(raw, location, entry, meaning, original, following);
+      readMeaning(raw, location, entry, meaning, original, following, trailing);
       if (i === conditionEnd) {
         conditionEnd = -1;
         return;

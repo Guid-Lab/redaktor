@@ -39,7 +39,10 @@ sprawdź sygnały. Nie łącz wersji w opowieść o kolejnych zdarzeniach.
   Skan rozpoznaje wybrane nazwy po zdarzeniu i jedno złamanie wiersza w prozie.
   Sprawdź ręcznie zaimki, dłuższe opisy i terminy powtórzone w różnych punktach.
   Przy wpłacie ustal, czy termin biegnie od otrzymania pieniędzy, czy dowodu
-  wpłaty. Zobacz [przykład skracania zdania](skladnia.md). Nie wyliczaj daty
+  wpłaty. W zdaniu „Masz 5 dni od otrzymania przez biuro potwierdzenia wpłaty”
+  biuro otrzymuje potwierdzenie. Nie wiadomo, kto otrzymał pieniądze. Gdy
+  wyrażenie „przez biuro” stoi po „wpłacie”, sprawdź, czy wskazuje płacącego.
+  Zobacz [przykład skracania zdania](skladnia.md). Nie wyliczaj daty
   na podstawie samego sygnału.
   Jeśli kod trzeba wysłać w ciągu 5 dni od otrzymania kaucji, a bilet w ciągu
   5 dni od otrzymania zaliczki, sprawdź pary „kod i kaucja” oraz „bilet i zaliczka”.

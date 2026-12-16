@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.21] - 2026-12-16
+
+### Fixed
+- Przy porównywaniu początku terminu audyt uwzględnia wybrane nazwy odbiorców między „od otrzymania” a nazwą wpłaty lub jej potwierdzenia. W cytatach zachowuje spację przed końcem wiersza.
+
 ## [1.17.20] - 2026-12-16
 
 ### Fixed

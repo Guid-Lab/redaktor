@@ -59,9 +59,11 @@ function differentDocuments(a, b, complete) {
 const trigger = new RegExp(
   `(?<!\\S)od +(?:(dnia|momentu|daty|chwili) +)?(?:jej +|jego +|ich +)?` +
   `(?:(${events})|(${additional}))${boundary}(?: +(?:(?:tej|tego) +)?(${deadlineDocument})${boundary})?`, "giu");
+const receivedPayment = new RegExp(
+  `^ +przez +(klienta|pracownika|fundację|biuro|urząd|nas|was|ciebie) +(?:(?:tej|tego) +)?((?:${proof})?${payment})(?=[.!](?: |$))`, "iu");
 const dependency = /(?:^| )(?:zależy|zależą|zaczęli(?:śmy)?|zaczęły(?:śmy)?|zacznij(?:my)?|zaczynamy)(?: +to)? +$/iu;
 
-function deadlines(raw, location, list, original, next) {
+function deadlines(raw, location, list, original, next, trailing) {
   if (!/(?:^| )od(?: |$)/iu.test(raw)) return;
   const text = next ? raw + " " + next.replace(/\p{Zs}/gu, " ") : raw;
   for (const match of text.matchAll(trigger)) {
@@ -70,7 +72,10 @@ function deadlines(raw, location, list, original, next) {
     const prefix = raw.slice(0, match.index);
     if (!marker && dependency.test(prefix) && !/(?:^| )termin(?:u|y|ów)? +/iu.test(prefix)) continue;
     if (extra && !document && !marker && !/(?:^| )(?:termin|dni|dzień|tygodni|godzin|miesięcy) +$/iu.test(prefix)) continue;
-    const end = match.index + match[0].length;
+    let end = match.index + match[0].length;
+    const receipt = !document && event?.toLowerCase() === "otrzymania"
+      ? text.slice(end).match(receivedPayment) : null;
+    if (receipt) end += receipt[0].length;
     const wrapped = end > raw.length;
     const rest = wrapped ? "" : raw.slice(end).replace(/[.!?;]+$/u, "");
     const place = {
@@ -80,9 +85,11 @@ function deadlines(raw, location, list, original, next) {
     };
     if (wrapped) {
       place.endLine = location.line + 1;
-      place.frag += "\n" + next.slice(0, end - raw.length - 1);
+      place.frag += trailing + "\n" + next.slice(0, end - raw.length - 1);
     }
-    list.push({ id: "POCZATEK-TERMINU", value: clean(event ?? extra), document: document && documentKey(document),
+    const object = receipt?.[2] ?? document;
+    list.push({ id: "POCZATEK-TERMINU", value: clean(event ?? extra), document: object && documentKey(object),
+      recipient: receipt?.[1].toLowerCase(),
       complete: /^[.!](?: |$)/u.test(text.slice(end)),
       context: clean(prefix + "#" + rest), location: place });
   }
@@ -183,7 +190,7 @@ export function readOpening(raw, location, next, openings, list, trailing) {
     list.push({ id:"ZAKRES-MOZLIWOSCI", context:capability[2], value:capability[1], location });
 }
 
-export function readMeaning(raw, location, entry, list, original = raw, next = "") {
+export function readMeaning(raw, location, entry, list, original = raw, next = "", trailing = "") {
   const text = raw.replace(/[.!?;]+$/u, "").trim();
   const add = (id, context, value) => list.push({ id, context: clean(context), value, location });
   const lower = clean(text);
@@ -194,7 +201,7 @@ export function readMeaning(raw, location, entry, list, original = raw, next = "
     add("ODWOLANIE", key, kind(m[1]) + ":" + m[2]);
   }
   if (text.includes("\uFFFC")) return;
-  deadlines(raw, location, list, original, next);
+  deadlines(raw, location, list, original, next, trailing);
   execution(raw, location, list, original, next);
   if (!entry) {
     for (const m of lower.matchAll(
@@ -450,7 +457,9 @@ export function compareMeaning(before, after, changes, startsBefore, startsAfter
         left.delete(x);
         right.delete(y);
         const changedDocument = differentDocuments(x.document, y.document, x.complete && y.complete);
-        if (x.value === y.value && !changedDocument) continue;
+        const changedRecipient = x.recipient !== y.recipient && x.complete && y.complete &&
+          paymentBasis.test(x.document) && paymentBasis.test(y.document);
+        if (x.value === y.value && !changedDocument && !changedRecipient) continue;
         const id = x.id;
         if (id === "ZLECENIE") {
           if (x.confirmed || y.confirmed) continue;
@@ -472,10 +481,20 @@ export function compareMeaning(before, after, changes, startsBefore, startsAfter
   }
   if (startsBefore && startsAfter) compareFunctions(startsBefore, startsAfter, left, right, changes, morph, sources, documents);
   if (deadlineKeys?.size) pair(x => deadlineKeys.get(x) ?? x);
-  pair((x) => JSON.stringify([x.id, x.context, x.value, x.document]), true);
+  pair((x) => JSON.stringify([x.id, x.context, x.value, x.document, x.recipient]), true);
   pair((x) => JSON.stringify([x.id, x.context]));
   // Nie alarmuj po przeniesieniu odwołania razem z opisem lub redakcji otoczenia.
-  pair((x) => JSON.stringify([x.id, x.value, x.document]), true);
+  pair((x) => JSON.stringify([x.id, x.value, x.document, x.recipient]), true);
+  // Przy wielu urwanych frazach nie twórz par odbiorców według kolejności.
+  // Jeśli po jednej stronie widać tylko zdarzenia, porównaj ich liczebność.
+  const receipts = set => [...set].filter(x => x.id === "POCZATEK-TERMINU" && x.value === "otrzymania");
+  const a = receipts(left), b = receipts(right);
+  if (a.length > 1 && a.length === b.length &&
+      ((a.every(x=>x.recipient) && b.every(x=>!x.document)) ||
+       (b.every(x=>x.recipient) && a.every(x=>!x.document)))) {
+    for (const x of a) left.delete(x);
+    for (const y of b) right.delete(y);
+  }
   // Po dopasowaniu niezmienionych opisów i podmiotów sprawdź jedną pozostałą
   // parę, jeśli oba słowa otwierają po jednym zdaniu w każdej wersji.
   if (startsBefore && startsAfter) {
@@ -696,8 +715,19 @@ function timedWork(source, items) {
 }
 
 // W krótkich regulaminach to samo polecenie może mieć inny termin dla każdej grupy.
-function recipientSections(text, items, places) {
-  const rows = text.split("\n").map((line,i)=>({line:line.trimEnd(),i})).filter(row=>row.line);
+function recipientSections(text, items, places, meanings) {
+  // Drugi wiersz należy do tej samej podstawy terminu tylko po odczytaniu całej frazy.
+  const joined = new Set(meanings.filter(x => x.id === "POCZATEK-TERMINU" && x.complete &&
+    x.document && x.location.endLine === x.location.line + 1).map(x => x.location.line));
+  const lines = text.split("\n"), rows = [];
+  for (let i=0; i<lines.length; i++) {
+    if (!lines[i].trim()) continue;
+    const start = i;
+    let line = lines[i];
+    if (joined.has(i+1) && (!places || (places[i]?.paragraph && places[i].paragraph === places[i+1]?.paragraph)))
+      line += "\n" + lines[++i];
+    rows.push({line:line.trimEnd(),i:start});
+  }
   if (rows.length < 2 * items.length || rows.length > 3 * items.length) return;
   const heading = row => {
     if (!row) return;
@@ -740,7 +770,7 @@ function recipientSections(text, items, places) {
 function timedInstructions(source, items, places, meanings) {
   if (items.length < 2 || items.length > 12 || source.length > 2400 || items.some(x => x.id !== "MIARA")) return;
   const text = source.replace(/\r\n/gu, "\n");
-  const parts = recipientSections(text,items,places) ?? sentencesOf(text).map(({start,end}) =>
+  const parts = recipientSections(text,items,places,meanings) ?? sentencesOf(text).map(({start,end}) =>
     ({scope:"",frag:text.slice(start,end).trim()}));
   if (parts.length !== items.length) return;
   const instructions = new Map();
@@ -753,7 +783,7 @@ function timedInstructions(source, items, places, meanings) {
     if (items[i].location.frag.replace(/[\p{Zs}\n]+/gu, " ") !== limit) return;
     // Przy znanej grupie i czynności można niezależnie porównać obie części terminu.
     const start = scope && meanings.find(x => x.id === "POCZATEK-TERMINU" && x.complete && x.document
-      && x.location.line === items[i].location.line && clean(x.location.frag) === clean(basis));
+      && x.location.line === items[i].location.line && x.location.frag.replace(/[\p{Zs}\n]+/gu, " ") === basis);
     const key = JSON.stringify([scope,action,start ? null : basis]);
     if (instructions.has(key)) return;
     instructions.set(key, {item:items[i],start});

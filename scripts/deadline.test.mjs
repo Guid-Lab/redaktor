@@ -341,3 +341,77 @@ test("etap bez przypisanej podstawy terminu wciąż wymaga porównania",()=>{
   const c = audit(a,a.replace("otrzymaniu","doręczeniu")).changes;
   assert.ok(c.some(x=>x.id==="ETAP"));
 });
+
+for (const [a,b] of [
+  ["przez klienta potwierdzenia wpłaty raty","przez klienta raty"],
+  ["przez biuro kaucji","przez biuro zadatku"],
+  ["przez fundację dowodu wpłaty","przez urząd dowodu wpłaty"],
+  ["przez pracownika przelewu","przelewu"],
+  ["przez nas wpłaty","przez was wpłaty"],
+]) test("odbiorca i przedmiot po otrzymaniu " + a,()=>{
+  for (const [x,y] of [[a,b],[b,a]]) {
+    const orig = "od otrzymania "+x, dest = "od otrzymania "+y;
+    for (const split of dest.matchAll(/ /gu)) {
+      const wrapped = dest.slice(0,split.index)+"\n  "+dest.slice(split.index+1);
+      const risks = signals(sentence(orig),sentence(wrapped));
+      assert.deepEqual(risks.map(c=>[c.before.frag,c.after.frag]),[[orig,wrapped]]);
+      assert.equal(risks[0].after.endLine,2);
+      assert.deepEqual(signals(sentence(dest),sentence(wrapped)),[]);
+    }
+  }
+});
+for (const [a,b] of [
+  ["przez biuro dowodu wpłaty","przez biuro potwierdzenia wpłaty"],
+  ["przez nas wpłaty","przez nas tej wpłaty"],
+  ["przez fundację zaliczki","zaliczki przez fundację"],
+  ["przez biuro przelewu","przez biuro potwierdzenia rezerwacji"],
+  ["przez klienta zadatku","przez tego klienta zadatku"],
+  ["przez urząd kaucji","przez urząd kaucji i raty"],
+  ["przez nas kaucji","przez naszą firmę kaucji"],
+]) test("brak pewnej podmiany po otrzymaniu " + b,()=>{
+  const text = s=>sentence("od otrzymania "+s);
+  assert.deepEqual(signals(text(a),text(b)),[]);
+  assert.deepEqual(signals(text(b),text(a)),[]);
+});
+for(const sep of [" \n","\u00a0\n","\n  ","\n\u00a0"]) {
+  test("pełny cytat początku terminu " + JSON.stringify(sep),()=>{
+    for(const basis of ["od otrzymania decyzji","od otrzymania przez urząd potwierdzenia wpłaty raty"]){
+      const a = sentence(basis.startsWith("od otrzymania przez")?"od otrzymania przez urząd raty":"od otrzymania faktury");
+      const b = basis.replace("otrzymania ","otrzymania"+sep);
+      const [c] = signals(a,sentence(b));
+      assert.equal(c.after.frag,b);
+      assert.equal(c.after.endLine,2);
+    }
+  });
+}
+test("przestawione zdania z terminem i odbiorcą",()=>{
+  const a="Prześlij kod w ciągu 5 dni od otrzymania przez biuro wpłaty.";
+  const b="Zadzwoń w ciągu 5 dni od otrzymania przez klienta wpłaty.";
+  assert.deepEqual(signals(a+" "+b,b+" "+a),[]);
+  assert.equal(signals(a+" "+b,a.replace("biuro","klienta")+" "+b.replace("klienta","biuro")).length,2);
+});
+
+test("dwa działy z tym samym terminem, zmiana odbiorcy po podziale",()=>{
+  const text=(x,y,sep)=>["Dla rodziców","Dla uczniów"].map((name,i)=>
+    "## "+name+"\nWyślij kod w ciągu 5 dni od otrzymania przez "+[x,y][i]+sep+"potwierdzenia wpłaty raty.").join("\n\n");
+  const a=text("nas","was"," ");
+  for (const sep of ["\n"," \n","\n  ","\u00a0\n"]) {
+    const b=text("was","nas",sep);
+    assert.deepEqual(signals(a,b).map(c=>[c.before.line,c.after.line,c.after.endLine]),[[2,2,3],[5,6,7]]);
+    assert.deepEqual(signals(a,text("nas","was",sep)),[]);
+  }
+  for(const barrier of ["\n\n","  \n","\n# ","\n> ","\n- "])
+    assert.deepEqual(signals(a,text("was","nas",barrier)),[]);
+});
+test("brak dopełnień nie usuwa ostrzeżenia o zmianie liczby zdarzeń ani ich rodzaju",()=>{
+  const text = s=>sentence("od otrzymania przez "+s+" potwierdzenia wpłaty raty");
+  const a = text("nas")+" "+text("was");
+  const partial = s=>text(s).replace(" potwierdzenia","\n\npotwierdzenia");
+  const b = partial("was")+" "+partial("nas");
+  assert.deepEqual(signals(a,b),[]);
+  assert.deepEqual(signals(b,a),[]);
+  for (const other of [partial("nas"), b+" "+partial("urząd"), b.replace("otrzymania","wysłania")]){
+    assert.ok(signals(a,other).length);
+    assert.ok(signals(other,a).length);
+  }
+});
