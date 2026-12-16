@@ -364,7 +364,15 @@ samo. Tak samo „pół litra” i „0,5 l”, „sto dwadzieścia dni” i „
 „dwadzieścia gigabajtów” i „20 GB”, „siedem sztuk” i „7 szt.” oraz „dwa
 tysiące kilometrów”, „2 tys. km” i „2000 km”. Pełne nazwy skrypt zna dla
 jednostek: kg, dag, g, mg, tona, l, ml, szt., GB, MB, kWh, km, m, cm i mm
-oraz dla jednostek czasu. Alarm `MIARA` dostają: inna wartość, np. „pięć
+oraz dla jednostek czasu. Zna też jednostki złożone i techniczne:
+powierzchnię i objętość (m², m³, także km, dm, cm i mm; zapisy „m2”, „mkw.”,
+„m kw.” i „metr kwadratowy” znaczą to samo co „m²”), prędkość (km/h, m/s),
+temperaturę (°C, °F, „stopni Celsjusza”), ha i ar, moc i energię (kW, MW,
+MWh, wat), napięcie i natężenie (kV, mV, wolt, mA, amper), dane (TB, kB,
+Mb/s, Gb/s, „megabitów na sekundę”), częstotliwość (Hz, kHz, MHz, GHz),
+ciśnienie (hPa, bar, mbar) oraz kcal, kalorię i kJ. Zapisy „100 Mb/s” i „100
+MB/s” to różne miary: bit i bajt różnią się wielkością litery. Alarm `MIARA`
+dostają: inna wartość, np. „pięć
 kilogramów” → „sześć kilogramów”, inna jednostka, np. „pięć kilogramów” →
 „pięć gramów” albo „trzy metry” → „trzy centymetry”, oraz miary zamienione
 miejscami. Zgłoszenie wskazuje samą miarę, np. „pięć kilogramów”. Zapis „7
@@ -377,7 +385,13 @@ wspólnik” → „trzeci wspólnik”, więc porównaj je ręcznie. Para „o 
 i „o 50%” dostaje alarm `PROCENT`, choć zmienił się tylko zapis. Pojedynczej
 litery po liczebniku, np. „pięć m”, skrypt nie czyta jako jednostki. Skrótu
 „t” po liczbie też nie, bo tak samo wygląda początek skrótu „t.j.”. Para
-„pięć ton” i „5 t” dostaje więc alarm. Dwie miary albo dwie kwoty
+„pięć ton” i „5 t” dostaje więc alarm. Samych liter „W”, „V” i „A” po
+liczbie skrypt nie czyta jako wata, wolta i ampera, bo tak samo wygląda
+przyimek na początku zdania i oznaczenie wariantu. Zmiana „60 W” na „60 V”
+przechodzi więc bez alarmu, a „sześćdziesiąt watów” wobec „60 W” dostaje
+alarm. Zmianę przedrostka skrypt widzi: „60 W” → „60 kW”, „16 A” → „16 mA”.
+Skrót „kw.” przed rokiem, np. „2 kw. 2026”, to kwartał, a nie kilowat.
+Zapisy „8 stopni” i „8°C” to dla skryptu różne miary. Dwie miary albo dwie kwoty
 przestawione w zdaniu razem z rzeczownikami, np. „5 kg jabłek i 2 l mleka”
 → „2 l mleka i 5 kg jabłek”, dostają alarm, choć sens się nie zmienił.
 Tak samo miara przestawiona względem terminu, np. „5 kg jabłek kup w maju”

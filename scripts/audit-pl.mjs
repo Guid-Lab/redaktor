@@ -44,9 +44,54 @@ const unitForms = {
   GB: "GB|gigabajt(?:y|ów|a|em|ach|ami)?",
   MB: "MB|megabajt(?:y|ów|a|em|ach|ami)?",
   kwh: "kWh|kilowatogodzin(?:a|y|ę|ie|ach|ami)?",
+  mwh: "MWh|megawatogodzin(?:a|y|ę|ie|ach|ami)?",
+  // Skrót „kw.” przed rokiem znaczy kwartał. Samych liter „W”, „V” i „A” audyt nie czyta jako jednostek.
+  kw: "kW(?!\\. *\\d)|kilowat(?:y|ów|a|em|cie|ach|ami)?",
+  mw: "MW|megawat(?:y|ów|a|em|cie|ach|ami)?",
+  w: "wat(?:y|ów|a|em|cie|ach|ami)?",
+  kv: "kV|kilowolt(?:y|ów|a|em|cie|ach|ami)?",
+  v: "wolt(?:y|ów|a|em|cie|ach|ami)?",
+  mv: "mV|miliwolt(?:y|ów|a|em|cie|ach|ami)?",
+  ma: "miliamper(?:y|ów|a|em|ze|ach|ami)?",
+  a: "amper(?:y|ów|a|em|ze|ach|ami)?",
+  ha: "ha|hektar(?:y|ów|a|em|ze|ach|ami)?",
+  ar: "ar(?:y|ów|a|em|ze|ach|ami)?",
+  TB: "TB|terabajt(?:y|ów|a|em|ach|ami)?",
+  kB: "kB|kilobajt(?:y|ów|a|em|ach|ami)?",
+  Gb: "gigabit(?:y|ów|a|em|ach|ami)?",
+  Mb: "megabit(?:y|ów|a|em|ach|ami)?",
+  ghz: "GHz|gigaherc(?:e|ów|a|em|u|ach|ami)?",
+  mhz: "MHz|megaherc(?:e|ów|a|em|u|ach|ami)?",
+  khz: "kHz|kiloherc(?:e|ów|a|em|u|ach|ami)?",
+  hz: "Hz|herc(?:e|ów|a|em|u|ach|ami)?",
+  hpa: "hPa|hektopaskal(?:e|i|a|em|u|ach|ami)?",
+  mbar: "mbar|milibar(?:y|ów|a|em|ze|ach|ami)?",
+  bar: "bar(?:y|ów|a|em|ze|ach|ami)?",
+  kcal: "kcal|kilokalori(?:a|e|i|ę|ą|ach|ami)",
+  cal: "kalori(?:a|e|i|ę|ą|ach|ami)",
+  kj: "kJ|kilodżul(?:e|i|a|em|u|ach|ami)?",
+  stopień: "stopień|stopni(?:e|a|u|em|ach|ami)?",
 };
-const aliases = Object.entries(unitForms).map(([key, forms]) => [key, new RegExp("^(?:" + forms + ")$", "u")]);
+// Jednostki złożone stoją przed prostymi: „metr kwadratowy” nie kończy się na słowie „metr”, a „km/h” na „km”.
+const compoundForms = {
+  "km/h": "km/h|kilometr(?:y|ów|a|em|ach|ami)? *na *godzinę",
+  "m/s": "m/s|metr(?:y|ów|a|em|ach|ami)? *na *sekundę",
+  "Gb/s": "Gb/s|Gbps|gigabit(?:y|ów|a|em|ach|ami)? *na *sekundę",
+  "Mb/s": "Mb/s|Mbps|megabit(?:y|ów|a|em|ach|ami)? *na *sekundę",
+  "GB/s": "gigabajt(?:y|ów|a|em|ach|ami)? *na *sekundę",
+  "MB/s": "megabajt(?:y|ów|a|em|ach|ami)? *na *sekundę",
+  "°c": "° *C|stopni(?:e|a|u|em|ach|ami)? *Celsjusza|stopień *Celsjusza",
+  "°f": "° *F|stopni(?:e|a|u|em|ach|ami)? *Fahrenheita|stopień *Fahrenheita",
+};
+for (const [short, full] of [["km", "kilometr"], ["dm", "decymetr"], ["cm", "centymetr"], ["mm", "milimetr"], ["m", "metr"]]) {
+  const noun = full + "(?:y|ów|a|em|ze|ach|ami)?";
+  compoundForms[short + "2"] = `${short}²|${short}2|${short} *kw|${noun} *kwadratow(?:y|e|ych|ego|ym|ymi)`;
+  compoundForms[short + "3"] = `${short}³|${short}3|${short} *sześc|${noun} *sześcienn(?:y|e|ych|ego|ym|ymi)`;
+}
+unitForms.dm = "dm|decymetr(?:y|ów|a|em|ach|ami)?";
+const aliases = Object.entries({ ...compoundForms, ...unitForms }).map(([key, forms]) => [key, new RegExp("^(?:" + forms + ")$", "iu")]);
 const units = [
+  ...Object.values(compoundForms),
   "dni robocz(?:ych|e)|dni kalendarzow(?:ych|e)|dni|dzień roboczy|dzień kalendarzowy|dzień|dnia|dób",
   "tygodni(?:e|a)?|tydzień|kwadrans(?:a|e|ów)?|dob(?:ę|y)|miesięcy|miesiące|miesiąc|lat|rok|roku|lata",
   ...Object.values(unitForms),
@@ -113,6 +158,10 @@ const pattern = new RegExp('(?<![\\p{L}\\p{N}_])(?:' + alternatives.join('|') + 
 const wordUnits = ["KWOTA", "PROCENT"].map(id => [id, new RegExp("^(?:" + rules[id] + ")(?![\\p{L}\\p{N}_])", "iu")]);
 // Liczba słowna przed jednostką miary: „pięć kilogramów” i „5 kg”. Sama litera po liczebniku nie jest jednostką.
 wordUnits.push(["MIARA", new RegExp("^" + number + " *(?=\\p{L}{2})(?:" + units + ")(?![\\p{L}\\p{N}_])", "iu")]);
+// Skrót „mA” jest jednostką tylko w tym zapisie wielkości liter, bo „5 ma” to zwykłe zdanie.
+const strictUnit = new RegExp("(?<![\\p{L}\\p{N}_])" + number + " ?mA(?![\\p{L}\\p{N}_])", "gu");
+const strictMeasures = text => !text.includes("mA") ? []
+  : Array.from(text.matchAll(strictUnit), m => ({ id: "MIARA", key: keyOf("MIARA", m[0]), at: m.index, size: m[0].length }));
 // Szybkie sito: wiersz bez słowa liczby nie ma kwoty, procentu ani miary słownie.
 const wordHint = new RegExp("(?<![\\p{L}\\p{N}_])" + wordStart, "iu");
 function wordAmount(value, rest) {
@@ -248,7 +297,8 @@ function keyOf(id, raw) {
   const lower = raw.toLowerCase().replace(/ +/g, " ");
   if (id === "DATA") return dateKey(lower);
   if (id === "MIARA") { const duration = adjectiveKey(lower); if (duration) return duration; }
-  if (id === "MIARA" && /[GM]b$/i.test(raw)) return raw.replace(/ /g, "");
+  // Bit i bajt różnią się wielkością litery: „100 Mb/s” to nie „100 MB/s”.
+  if (id === "MIARA" && /[GM]b(?:\/s|ps)?$/i.test(raw)) return raw.replace(/ /g, "").replace(/ps$/i, "/s");
   if (id === "MIARA" && !/^[+−0-9-]/.test(lower)) {
     if (periodPhrase.test(lower)) return periodKey(lower);
     const [numeral, ...unit] = lower.split(" ");
@@ -637,7 +687,7 @@ function extract(text, morph, places, glossary, markdown) {
     if (wrapped) found.push({ ...wrapped, raw: line.slice(wrapped.at, wrapped.end ? line.length : wrapped.stop ?? normalized.trimEnd().length) });
     // Kwota słowna, np. „sto złotych netto”, wchodzi do porównania jak „100 zł netto”, chyba że należy do innego sygnału.
     const direct = Array.from(normalized.matchAll(pattern));
-    const spoken = !wordHint.test(normalized) ? [] : wordAmounts(normalized, measuredWords, wordAmount).filter(x => x.at >= consumed && !(wrapped && x.at + x.size > wrapped.at)
+    const spoken = [...(wordHint.test(normalized) ? wordAmounts(normalized, measuredWords, wordAmount) : []), ...strictMeasures(normalized)].filter(x => x.at >= consumed && !(wrapped && x.at + x.size > wrapped.at)
       && !values.some(v => v.at < x.at + x.size && v.stop > x.at) && !direct.some(m => m.index < x.at && m.index + m[0].length > x.at));
     for (const x of spoken) add(x.id, x.at, line.slice(x.at, x.at + x.size), x.key, x.value);
     for (const m of direct) {

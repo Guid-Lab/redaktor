@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.57"
+  version: "1.17.58"
   language: pl
 ---
 
@@ -178,7 +178,7 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    egzemplarzach”, „połowa” i „jedna trzecia”, „kilku” i „kilkunastu”, „drugi” i „trzeci”.
    Przy kwocie i procencie słownie sprawdź też walutę i jednostkę, np. „sto złotych” i „sto euro”,
    „dziesięć procent” i „dziesięć punktów procentowych”. Przy mierze słownie sprawdź jednostkę,
-   np. „pięć kilogramów” i „pięć gramów”.
+   np. „pięć kilogramów” i „pięć gramów”, „metr kwadratowy” i „metr sześcienny”, „kW” i „MW”.
    Na końcu wiersza odczytaj całą frazę z dalszym ciągiem, np. „nie więcej niż”
    albo „ma obowiązek”. Sprawdź też jednostkę i walutę w następnym wierszu.
    W Markdown porównaj również wyróżnione waluty, jednostki i nazwy miesięcy,

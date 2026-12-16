@@ -2,6 +2,20 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.58] - 2026-12-16
+
+### Added
+- Sygnał `MIARA` czyta powierzchnię i objętość. Alarm dostają np. `Lokal ma 50 m².` wobec `Lokal ma 50 m³.`, `50 m²` wobec `50 m` i `50 cm²`, `Gmina ma 100 km².` wobec `Gmina ma 100 km.` oraz `pięćdziesiąt metrów kwadratowych` wobec `pięćdziesiąt metrów sześciennych`. Dotąd takie zmiany przechodziły bez zgłoszenia, także w zapisie cyfrowym.
+- Sygnał `MIARA` zna dalsze jednostki, skrótem i pełną nazwą: km/h i m/s, °C i °F, hektar i ar, kW, MW, MWh, wat, kV, mV, wolt, mA, amper, TB, kB, megabit i gigabit, Mb/s i Gb/s, Hz, kHz, MHz, GHz, hPa, bar, mbar, kcal, kaloria i kJ. Alarm dostają np. `2 kW` wobec `2 MW`, `110 kV` wobec `110 kW`, `50 km/h` wobec `50 m/s`, `8°C` wobec `8°F`, `2 ha` wobec `2 ary`, `16 A` wobec `16 mA`, `100 Mb/s` wobec `100 MB/s` i `200 kcal` wobec `200 kJ`.
+
+### Fixed
+- Ta sama powierzchnia albo objętość w innym zapisie nie daje już alarmu: `50 m²`, `50 m2`, `50 mkw.`, `50 m kw.`, `50 metrów kwadratowych` i `pięćdziesiąt metrów kwadratowych` oraz `12 m³`, `12 m3` i `dwanaście metrów sześciennych`.
+- Ta sama miara skrótem i pełną nazwą nie daje już alarmu: `2 kW` i `dwa kilowaty`, `50 km/h` i `pięćdziesiąt kilometrów na godzinę`, `8°C`, `8 °C` i `osiem stopni Celsjusza`, `100 Mb/s`, `100 Mbps` i `sto megabitów na sekundę`, `50 Hz` i `pięćdziesiąt herców`, `2 TB` i `dwa terabajty`, `20 mA` i `dwadzieścia miliamperów`.
+
+### Changed
+- Samych liter `W`, `V` i `A` po liczbie audyt nadal nie czyta jako jednostek. Para `60 W` i `60 V` przechodzi bez alarmu, a `sześćdziesiąt watów` wobec `60 W` dostaje alarm. Skrót `kw.` przed rokiem, np. `2 kw. 2026`, zostaje kwartałem.
+- Zapis `2 stopnia` i `5 barów` audyt czyta jak miarę. Zapisy `8 stopni` i `8°C` to różne miary.
+
 ## [1.17.57] - 2026-12-16
 
 ### Added

@@ -414,6 +414,14 @@ kilogramów”, „5 kilogramów” i „5 kg”, „sto dwadzieścia dni” i �
 alarm, także gdy razem z liczbą przeniesiono rzeczownik. Sprawdź wtedy, czy
 każda wartość nadal dotyczy tej samej rzeczy. Para „o połowę” i „o 50%”
 nadal dostaje alarm, a skrótu „t” po liczbie audyt nie czyta jako tony.
+Audyt zna też jednostki złożone i techniczne: powierzchnię i objętość („50
+metrów kwadratowych”, „50 m²”, „50 m2” i „50 mkw.” znaczą to samo, a „50 m³”
+już nie), prędkość („50 km/h”), temperaturę („8°C” i „8 stopni Celsjusza”),
+hektar i ar, moc i napięcie („2 kW”, „2 MW”, „110 kV”, „20 mA”), dane („2
+TB”, „100 Mb/s”), częstotliwość, ciśnienie i energię („50 Hz”, „1000 hPa”,
+„200 kcal”). Zmiana „50 m²” na „50 m³” albo „2 kW” na „2 MW” daje alarm
+`MIARA`. Samych liter „W”, „V” i „A” po liczbie audyt nie czyta jako
+jednostek, więc parę „60 W” i „60 V” porównaj ręcznie.
 W Markdown audyt rozpoznaje też proste wyróżnienia po liczbie zapisanej cyframi,
 np. `20 **zł**`, `50 _procent_`, `12 **km**` i `1 _maja_ 2026`. Sprawdza te
 połączenia również po zwykłym złamaniu wiersza przed wyróżnionym słowem.

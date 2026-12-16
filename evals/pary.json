@@ -29,5 +29,7 @@
 ["kwota słownie","Kara umowna wynosi pięćset złotych.","Kara umowna wynosi 500 zł.","Kara umowna wynosi pięćset euro.","KWOTA"],
 ["procent słownie","Rabat wynosi dziesięć procent.","Rabat wynosi 10%.","Rabat wynosi dziesięć promili.","PROCENT"],
 ["miara słownie","Paczka waży pięć kilogramów.","Paczka waży 5 kg.","Paczka waży pięć gramów.","MIARA"],
-["miara słownie z mnożnikiem","Trasa ma dwa tysiące kilometrów.","Trasa ma 2 tys. km.","Trasa ma dwa tysiące metrów.","MIARA"]
+["miara słownie z mnożnikiem","Trasa ma dwa tysiące kilometrów.","Trasa ma 2 tys. km.","Trasa ma dwa tysiące metrów.","MIARA"],
+["powierzchnia i objętość","Lokal ma pięćdziesiąt metrów kwadratowych.","Lokal ma 50 m².","Lokal ma 50 m³.","MIARA"],
+["przedrostek jednostki","Instalacja ma moc dwóch kilowatów.","Instalacja ma moc 2 kW.","Instalacja ma moc 2 MW.","MIARA"]
 ]

@@ -331,3 +331,91 @@ test("sama litera po liczebniku i skrót „t.j.” nie są jednostką", () => {
   assert.deepEqual(ids("Dz. U. z 2024 r. poz. 5 t.j.", "Dz. U. z 2024 r. poz. 6 t.j."), ["LICZBA"]);
   assert.deepEqual(ids("Wariant dwa a) i b).", "Wariant trzy a) i b)."), ["LICZBA"]);
 });
+
+// Jednostki złożone i dalsze: powierzchnia, objętość, prędkość, temperatura, moc, napięcie, dane.
+for (const [a, b] of [
+  ["Lokal ma pięćdziesiąt metrów kwadratowych.", "Lokal ma 50 m²."],
+  ["Lokal ma 50 m2.", "Lokal ma 50 m²."],
+  ["Lokal ma 50 mkw.", "Lokal ma 50 m kw."],
+  ["Lokal ma 50 metrów kwadratowych.", "Lokal ma 50 m²."],
+  ["Zużyto dwanaście metrów sześciennych wody.", "Zużyto 12 m³ wody."],
+  ["Zużyto 12 m3 wody.", "Zużyto 12 m³ wody."],
+  ["Przewód ma przekrój 2,5 mm2.", "Przewód ma przekrój 2,5 mm²."],
+  ["Gmina ma sto kilometrów kwadratowych.", "Gmina ma 100 km²."],
+  ["Działka ma dwa hektary.", "Działka ma 2 ha."],
+  ["Działka ma osiem arów.", "Działka ma 8 arów."],
+  ["Silnik ma moc dwóch kilowatów.", "Silnik ma moc 2 kW."],
+  ["Elektrownia ma moc stu megawatów.", "Elektrownia ma moc 100 MW."],
+  ["Zużycie wyniosło trzy megawatogodziny.", "Zużycie wyniosło 3 MWh."],
+  ["Linia ma napięcie stu dziesięciu kilowoltów.", "Linia ma napięcie 110 kV."],
+  ["Jedź najwyżej pięćdziesiąt kilometrów na godzinę.", "Jedź najwyżej 50 km/h."],
+  ["Wiatr wieje dwadzieścia metrów na sekundę.", "Wiatr wieje 20 m/s."],
+  ["Przechowuj w temperaturze ośmiu stopni Celsjusza.", "Przechowuj w temperaturze 8°C."],
+  ["Przechowuj w temperaturze 8 °C.", "Przechowuj w temperaturze 8°C."],
+  ["Kąt wynosi trzydzieści stopni.", "Kąt wynosi 30 stopni."],
+  ["Łącze ma sto megabitów na sekundę.", "Łącze ma 100 Mb/s."],
+  ["Łącze ma 100 Mbps.", "Łącze ma 100 Mb/s."],
+  ["Dysk ma dwa terabajty.", "Dysk ma 2 TB."],
+  ["Plik ma dwieście kilobajtów.", "Plik ma 200 kB."],
+  ["Procesor ma taktowanie trzech gigaherców.", "Procesor ma taktowanie 3 GHz."],
+  ["Sieć ma pięćdziesiąt herców.", "Sieć ma 50 Hz."],
+  ["Ciśnienie wynosi tysiąc hektopaskali.", "Ciśnienie wynosi 1000 hPa."],
+  ["Ciśnienie wynosi dwa bary.", "Ciśnienie wynosi 2 bary."],
+  ["Porcja ma dwieście kilokalorii.", "Porcja ma 200 kcal."],
+  ["Raport za 2 kw. 2026 r. jest gotowy.", "Raport za 2 kw. 2026 r. już jest gotowy."],
+  ["| Powierzchnia | pięćdziesiąt metrów kwadratowych |\n|---|---|\n| Cena | 5 zł |", "| Powierzchnia | 50 m² |\n|---|---|\n| Cena | 5 zł |"],
+]) test("ta sama jednostka w innym zapisie: " + a + " → " + b, () => {
+  for (const [x, y] of both(a, b)) assert.deepEqual(ids(x, y), [], x + " → " + y);
+});
+
+for (const [a, b] of [
+  ["Lokal ma 50 m².", "Lokal ma 50 m³."],
+  ["Lokal ma 50 m².", "Lokal ma 50 m."],
+  ["Lokal ma 50 m².", "Lokal ma 50 cm²."],
+  ["Lokal ma 50 m².", "Lokal ma 60 m²."],
+  ["Lokal ma pięćdziesiąt metrów kwadratowych.", "Lokal ma pięćdziesiąt metrów sześciennych."],
+  ["Lokal ma pięćdziesiąt metrów kwadratowych.", "Lokal ma pięćdziesiąt metrów."],
+  ["Gmina ma 100 km².", "Gmina ma 100 km."],
+  ["Działka ma dwa hektary.", "Działka ma dwa ary."],
+  ["Działka ma 2 ha.", "Działka ma 2 ary."],
+  ["Silnik ma moc 2 kW.", "Silnik ma moc 2 MW."],
+  ["Silnik ma moc dwóch kilowatów.", "Silnik ma moc dwóch watów."],
+  ["Zużycie wyniosło 3 MWh.", "Zużycie wyniosło 3 kWh."],
+  ["Silnik ma moc 2 kW.", "Silnik ma moc 2 kWh."],
+  ["Linia ma napięcie 110 kV.", "Linia ma napięcie 110 kW."],
+  ["Napięcie wynosi dwieście trzydzieści woltów.", "Napięcie wynosi dwieście trzydzieści kilowoltów."],
+  ["Bezpiecznik ma szesnaście amperów.", "Bezpiecznik ma szesnaście miliamperów."],
+  ["Jedź najwyżej 50 km/h.", "Jedź najwyżej 50 m/s."],
+  ["Jedź najwyżej 50 km/h.", "Jedź najwyżej 50 km."],
+  ["Jedź najwyżej pięćdziesiąt kilometrów na godzinę.", "Jedź najwyżej pięćdziesiąt kilometrów na sekundę."],
+  ["Przechowuj w temperaturze 8°C.", "Przechowuj w temperaturze 8°F."],
+  ["Przechowuj w temperaturze ośmiu stopni Celsjusza.", "Przechowuj w temperaturze ośmiu stopni Fahrenheita."],
+  ["Łącze ma 100 Mb/s.", "Łącze ma 100 MB/s."],
+  ["Łącze ma 100 Mb/s.", "Łącze ma 100 Gb/s."],
+  ["Łącze ma sto megabitów na sekundę.", "Łącze ma sto megabajtów na sekundę."],
+  ["Dysk ma 2 TB.", "Dysk ma 2 GB."],
+  ["Plik ma 200 kB.", "Plik ma 200 MB."],
+  ["Procesor ma taktowanie 3 GHz.", "Procesor ma taktowanie 3 MHz."],
+  ["Ciśnienie wynosi dwa bary.", "Ciśnienie wynosi dwa milibary."],
+  ["Porcja ma dwieście kilokalorii.", "Porcja ma dwieście kalorii."],
+  ["Porcja ma 200 kcal.", "Porcja ma 200 kJ."],
+  ["| Powierzchnia | 50 m² |\n|---|---|\n| Cena | 5 zł |", "| Powierzchnia | 50 m³ |\n|---|---|\n| Cena | 5 zł |"],
+]) test("zmieniona jednostka: " + a + " → " + b, () => {
+  for (const [x, y] of both(a, b)) assert.deepEqual(ids(x, y), ["MIARA"], x + " → " + y);
+});
+
+test("słowo po liczbie, które tylko wygląda jak skrót jednostki", () => {
+  assert.deepEqual(ids("Każdy z 5 ma prawo głosu.", "Każdy z 5 członków ma prawo głosu."), []);
+  assert.deepEqual(ids("Rozdział 5 W sprawach spornych decyduje sąd.", "Rozdział 5. W sprawach spornych decyduje sąd."), []);
+  assert.deepEqual(ids("W 2 kw. 2026 r. sprzedaż wzrosła.", "Sprzedaż wzrosła w 2 kw. 2026 r."), []);
+  assert.deepEqual(ids("Wersja 5 A jest gotowa.", "Wersja 5 A już jest gotowa."), []);
+});
+
+test("skrót „mA” jest jednostką tylko w tym zapisie wielkości liter", () => {
+  for (const [a, b] of both("Prąd 20 mA wystarczy.", "Prąd dwudziestu miliamperów wystarczy.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Prąd 20mA wystarczy.", "Prąd 20 mA wystarczy.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Prąd 20 mA wystarczy.", "Prąd 30 mA wystarczy.")) assert.deepEqual(ids(a, b), ["MIARA"]);
+  assert.deepEqual(ids("Bezpiecznik 16 A wymień.", "Bezpiecznik 16 mA wymień."), ["LICZBA", "MIARA"]);
+  assert.deepEqual(ids("| Prąd | 20 mA |\n|---|---|\n| a | b |", "| Prąd | 30 mA |\n|---|---|\n| a | b |"), ["MIARA"]);
+  assert.deepEqual(ids("Zespół 5 ma termin do piątku.", "Zespół 5 ma termin do końca piątku."), []);
+});
