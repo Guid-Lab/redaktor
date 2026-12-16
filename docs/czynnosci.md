@@ -1,0 +1,138 @@
+# Kto komu co przekazuje
+
+[redaktor](../README.md) › [dokumentacja](README.md) › kto komu co przekazuje
+
+W krótkich zdaniach skrypt łączy czynność z wykonawcą, odbiorcą, przedmiotem,
+kwotą, terminem i warunkiem. Porównuje takie zdania również po zmianie kolejności.
+
+| Przed | Po |
+|---|---|
+| Jan płaci Oli 40 zł. Ewa płaci Adzie 20 zł. | Ewa płaci Adzie 40 zł. Jan płaci Oli 20 zł. |
+
+Kolejność kwot pozostała ta sama, lecz obie osoby płacą inne kwoty.
+Raport pokazuje dwie różnice `KWOTA`. Samo przeniesienie pełnych zdań zachowuje
+obie płatności i nie powoduje alarmu.
+
+## Opcja `--events`
+
+```bash
+node scripts/audit-pl.mjs oryginal.md wynik.md --events
+```
+
+Opcja `--events` zwraca JSON. W `events.pairs` porównaj `from`, `to`, `verb`,
+`object`, `when` (treść warunku), `markers` (np. kwota, data, negacja) oraz
+`conditionMarkers` (dane wewnątrz warunku). Pola `beforeOnly` i `afterOnly`
+zawierają nierozpoznane po drugiej stronie czynności. Przy niepewnym dopasowaniu
+`unresolved` podaje ich liczbę. Pole `coverage` podaje liczbę par i lokalizacje
+fragmentów bez dopasowania (`unmatchedBefore`, `unmatchedAfter`) lub bez rozpoznanych
+ról (`skippedBefore`, `skippedAfter`). Obejmuje tylko wybrane czasowniki.
+Liczby `contextBefore` i `contextAfter` dotyczą dodatkowych relacji w krótkich zdaniach.
+Przy sygnale `ODBIORCA` z `possibleFronting: true` sprawdź, czy pierwszy wyraz
+jest nazwą przekazywanej rzeczy. Skrypt zachowuje wtedy oba zdania wśród
+niedopasowanych. Początek pola `from` może zawierać także dopełnienie.
+
+## Frazy imiesłowowe
+
+W zdaniu „Sprawdziwszy dane, Anna przekazała Ewie Nowak raport” audyt
+porównuje osobno nadawcę, adresatkę i raport. Przeniesienie „sprawdziwszy dane”
+po imieniu Anny zachowuje te role. Zmiana Anny na Igę daje sygnał `NADAWCA`.
+Sprawdź wtedy również, kto sprawdził dane. Pole `frame` zawiera rozpoznaną
+frazę, a cytat zachowuje jej miejsce w zdaniu. Gdy krótkie zdanie z takim
+imiesłowem i nazwą rzeczy zajmuje dwa wiersze, sprawdź też pole `endLine`.
+
+## Granice analizy
+
+Skrypt rozpoznaje wybrane polskie czasowniki przekazania
+i płatności, wybrane formy bezosobowe, wykonawcę z nazwą jedno- lub dwuwyrazową
+i maksymalnie dwóch odbiorców połączonych „i” lub „oraz”.
+Obsługuje wybrane krótkie frazy imiesłowowe. Imię z nazwiskiem adresata
+łączy tylko przy znanej formie imienia w celowniku i osobno wskazanej rzeczy
+z krótkiej listy, np. „plan” lub „raport”. Sprawdź odmianę nazwiska w tekście.
+Sam zapis „Ewie Atlas” może też zawierać tytuł.
+
+## Zamiana ról i wykonawca
+
+Porównaj „Ewa Maj podała Ninie Lis list” z „Nina Lis podała Ewie Maj list”.
+Tu obie osoby zamieniły się rolami. Gdy w drugim zdaniu pojawia się Nina Kłos,
+samo odwrócenie imion nie wystarcza do zgłoszenia `ROLE`. Odczytaj wtedy
+niedopasowane fragmenty. Audyt porównuje tylko wybrane pary form nazwisk,
+np. „Wolski” i „Wolskiemu”. Nie ocenia poprawności odmiany.
+
+W zdaniu „Wydano wnioskodawcy decyzję” zna adresata, a pole `from` pozostawia
+puste. Dopisanie wykonawcy może dać sygnał `NADAWCA`. Przy podpisaniu lub
+zatwierdzeniu dokumentu sprawdź też `PODMIOT` i przeczytaj wtrącenia.
+Przykładowo „Po uzyskaniu zgody prezesa podpisano umowę” pozostawia
+podpisującego bez nazwy. Audyt ostrzega, gdy redakcja przypisuje podpis
+prezesowi. Rozpoznaje też krótkie zdania tego typu po jednym zwykłym
+złamaniu wiersza, jeśli przedmiot to jedno słowo. Przy tym samym podpisującym i dokumencie zmiana „zgody prezesa”
+na „zgody rady” może dać sygnał `KONTEKST-ZDARZENIA`.
+
+## Podpis i potwierdzenie podpisu
+
+Sygnał `PODPIS` wskazuje zmianę osoby lub instytucji podanej przy podpisie.
+Przykładowo „Okazano protokół podpisany przez komisję” i „Okazano protokół,
+który podpisała rada” różnią się nazwą organu. Sprawdź tę zmianę w źródle.
+Nazwy ról nie wystarczą do ustalenia tożsamości osób. Kontrola obejmuje
+samodzielne, krótkie zdania z tą samą czynnością i nazwą dokumentu, także
+po jednym zwykłym złamaniu wiersza. Rozpoznaje wybrane nazwy dokumentów
+i ról. Zaimek, rozbudowany tytuł lub potwierdzenie podpisania dokumentu
+wymagają ręcznego porównania.
+
+W krótkim zestawieniu „Dyrektor podpisał aneks nr 7/2026. Sekretarz potwierdził
+podpis na aneksie nr 7/2026” audyt rozróżnia `PODPIS` i `POTWIERDZENIE-PODPISU`.
+Porównuje funkcje także po przestawieniu zdań. Oba teksty muszą składać się
+z takich pełnych par z rozpoznanymi nazwami ról i dokumentów. W każdym zdaniu
+dopuszcza jedno zwykłe złamanie wiersza przed „nr” lub po nim. Gdy dalsza
+część wygląda jak punkt listy (np. „075. Komisja…”), sprawdź podział ręcznie.
+Rodzaj i pełny numer (np. R-7/2026 lub RM.IX.08) muszą
+wyznaczać tę samą, jedyną parę w obu wersjach. Przy powtórzeniach, nagłówkach
+lub brakach pozostaje ogólny audyt. Sprawdź wtedy rejestr i wykonawców ręcznie.
+
+W [tabeli sygnałów](../references/audyt.md) znajdziesz osobne przykłady
+dla oznaczenia dokumentu, podpisu i potwierdzenia podpisu.
+
+## Oznaczenie dokumentu
+
+Przy zmianie „Przesłano aneks nr Ł-008/26.” na „Przesłano aneks nr L-008/26.”
+audyt zgłasza `OZNACZENIE-DOKUMENTU`. Sprawdza dodanie, usunięcie lub zmianę
+wielkich liter przed łącznikiem, również nierozdzielającym z DOCX.
+Porównuje też do trzech członów literowych przy takim samym układzie kropek,
+ukośników i łączników, np. „DK/IX/2025” i „DK/XI/2025”. W prozie uwzględnia
+jedno zwykłe złamanie wiersza przed „nr” lub po nim. Pomija połączenie
+wierszy, gdy drugi wygląda jak punkt listy.
+Rozpoznaje wybrane nazwy dokumentów w krótkich
+zdaniach zakończonych numerem i kropką. Pozostałe słowa i cyfry muszą się
+zgadzać, a zdanie bez liter serii musi być jednoznaczne w obu tekstach.
+Przy kilku możliwych dopasowaniach lub innej budowie numeru porównaj go ręcznie.
+
+## Uzyskanie zgody
+
+Sygnał `UZYSKANIE` pomaga zauważyć dopisanego wykonawcę po podziale zdania.
+Z „po uzyskaniu zgody” nie wynika jeszcze, że uzyskała ją wnioskodawczyni.
+W zdaniu „Po otrzymaniu zgody rady otwarto salę” wiadomo, kto wyraził
+zgodę. Nie wiadomo, kto ją otrzymał. Audyt porównuje także wybrane nazwy
+organów i wtrącenia takie jak „na wniosek komisji”. Przy zwykłym złamaniu
+wiersza czyta obie części krótkiego zdania. Gdy zgody dotyczą różnych spraw
+lub pojawiają się w osobnych akapitach, sprawdź ich powiązania w źródle.
+
+## Szyk, warunek i strona bierna
+
+Audyt rozpoznaje również wybrane zdania z odwróconym szykiem, np.
+„Klientowi wysłano fakturę” i „Zgodę podpisała przewodnicząca”.
+
+W krótkim zdaniu z jednym warunkiem audyt porównuje także dalszy ciąg
+po zwykłym złamaniu wiersza. W zdaniu „Ola przekaże Ewie plan, jeśli dostanie
+zgodę” zamiana „zgodę” na „klucz” zmienia warunek, a zamiana „plan” na „list”
+zmienia przedmiot przekazania. Przy kilku złamaniach, wtrąceniach i wyliczeniach
+sprawdź te powiązania ręcznie.
+
+Przy prostym przekazaniu złamanym po czasowniku pole `endLine` wskazuje
+drugi wiersz. Odczyt obejmuje pojedyncze określenie odbiorcy i przedmiotu,
+np. „Inspektor przekazał” oraz „kierownikowi notatkę”.
+W prostych zdaniach biernych, np. „Plan został przekazany Ewie przez Jana”,
+wskazuje wykonawcę po „przez”. Łączy wybrane formy czynne i bierne na podstawie
+czasownika, przedmiotu i odmiany nazw. Przy odbiorze pole `from` opisuje odbierającego. Przy zaimku na początku dopełnienia zwraca
+`pronoun` oraz puste `to` (null). Sprawdź ręcznie odniesienia zaimków, zmianę
+strony, listy odbiorców i zdania złamane między wierszami. Skrypt zachowuje kontrolę
+pojedynczych liczb i innych sygnałów także poza rozpoznanymi czynnościami.
+Zobacz [zasady audytu](../references/audyt.md).
