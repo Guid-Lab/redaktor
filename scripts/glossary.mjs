@@ -3,9 +3,13 @@ import { readFileSync, statSync } from "node:fs";
 
 // Tylko dosłowne formy podane przez użytkownika. Nie uruchamiamy wzorców ze słownika.
 const tokens = /[\p{L}\p{M}\p{N}_]+|[\p{Zs}\t]+|./gu;
-const markedTokens = new RegExp(
-  String.raw`(?<!\S)(\*{1,2})(\p{L}[\p{L}\p{M}]*)\1(?=$|[\s.,;:!?])|` + tokens.source, "gu"
-);
+function markdownTokens(stars, underscores) {
+  const marks = [stars && String.raw`\*{1,2}`, underscores && "_{1,2}"].filter(Boolean);
+  if (!marks.length) return tokens;
+  const word = String.raw`\p{L}[\p{L}\p{M}]*`;
+  const phrase = String.raw`(${word}(?:[\p{Zs}\t]+${word})*)`;
+  return new RegExp(String.raw`(?<!\S)(${marks.join("|")})${phrase}\1(?=$|[\s.,;:!?])|` + tokens.source, "gu");
+}
 const key = (s) => (/^[\p{Zs}\t]/u.test(s) ? " " : s.normalize("NFC"));
 const error = (message) => new Error("Słownik. " + message);
 const limit = 512 * 1024;
@@ -27,7 +31,7 @@ export function compileGlossary(rows) {
   if (!Array.isArray(rows) || !rows.length || rows.length > 1000)
     throw error("Potrzebna tablica od 1 do 1000 haseł.");
   const root = new Map();
-  let total = 0, literalStars = false;
+  let total = 0, stars = true, underscores = true;
   for (const [i, row] of rows.entries()) {
     const invalid = () => error("Sprawdź pola i zapisy hasła nr " + (i + 1) + ".");
     if (
@@ -54,9 +58,10 @@ export function compileGlossary(rows) {
         )
           throw invalid();
         if (++total > 5000) throw error("Przekroczono 5000 zapisów.");
-        if (form.includes("*")) literalStars = true;
+        if (form.includes("*")) stars = false;
         let node = root;
         for (const [word] of form.matchAll(tokens)) {
+          if (word.startsWith("_") || word.endsWith("_")) underscores = false;
           const part = key(word);
           if (!node.has(part)) node.set(part, new Map());
           node = node.get(part);
@@ -67,28 +72,46 @@ export function compileGlossary(rows) {
       }
     }
   }
-  return { root, size: rows.length, literalStars };
+  return { root, size: rows.length, marked: markdownTokens(stars, underscores) };
 }
 const spaces = /[\p{Zs}\t\n]+/gu;
 const normalized = s => s.normalize("NFC").replace(spaces, " ");
 
+function nextColumn(line, start, end, column) {
+  for (let i = start; i < end; i++)
+    if (!/[\uDC00-\uDFFF]/u.test(line[i])) column++;
+  return column;
+}
+
 // Przerwa techniczna (null) zatrzymuje szukanie nawet w środku długiego hasła.
-function* items(lines, original, markdown) {
+function* items(lines, original, pattern) {
   let carry = false;
   for (const [row, line] of lines.entries()) {
     const plain = proseRow(lines, row);
     if (row) yield carry && plain ? { key: " " } : null;
     carry = plain && !/(?: {2}|\\)$/u.test(line);
     let column = 1;
-    const pattern = markdown && line.includes("*") ? markedTokens : tokens;
-    for (const { 0: word, 2: inner, index } of line.matchAll(pattern)) {
+    const scanner = /[*_]/u.test(line) ? pattern : tokens;
+    for (const { 0: word, 1: marks, 2: inner, index } of line.matchAll(scanner)) {
       const end = index + word.length;
-      const part = key(inner ?? word);
+      if (marks) {
+        const first = index + marks.length;
+        const span = { index, end, column, stop: end - marks.length };
+        column += marks.length;
+        for (const part of inner.matchAll(tokens)) {
+          const at = first + part.index, stop = at + part[0].length;
+          yield { key: key(part[0]), row, index: at, end: stop, column,
+            open: at === first ? span : null, close: stop === span.stop ? span : null };
+          column = nextColumn(line, at, stop, column);
+        }
+        column += marks.length;
+        continue;
+      }
+      const part = key(word);
       if (part !== " " || (index && end !== line.length))
         yield { key: part, row, index, end, column };
       // Maska ma długość UTF-16 oryginału, lecz emoji zajmuje jedną kolumnę.
-      for (let i = index; i < end; i++)
-        if (!/[\uDC00-\uDFFF]/u.test(original[row][i])) column++;
+      column = nextColumn(original[row], index, end, column);
     }
   }
 }
@@ -99,7 +122,7 @@ export function displayFragment(location) {
 
 export function glossaryHits(lines, glossary, original = lines, markdown = false) {
   const hits = [];
-  const stream = items(lines, original, markdown && !glossary.literalStars);
+  const stream = items(lines, original, markdown ? glossary.marked : tokens);
   const buffer = [];
   // Przechowuj najwyżej bieżący prefiks słownika i jeden element wyprzedzenia.
   function peek(i) {
@@ -107,7 +130,7 @@ export function glossaryHits(lines, glossary, original = lines, markdown = false
     return buffer[i];
   }
   while (peek(0) !== undefined) {
-    const start = buffer[0];
+    let start = buffer[0];
     let node = glossary.root, best;
     for (let j = 0; node.size; j++) {
       const part = peek(j);
@@ -120,7 +143,12 @@ export function glossaryHits(lines, glossary, original = lines, markdown = false
       buffer.shift();
       continue;
     }
-    const { last } = best;
+    let { last } = best;
+    // Dołącz znaczniki tylko wtedy, gdy trafienie obejmuje cały wyróżniony fragment.
+    if (start.open && (start.row !== last.row || last.end >= start.open.stop))
+      start = { ...start, index: start.open.index, column: start.open.column };
+    if (last.close && (start.row !== last.row || start.index <= last.close.index))
+      last = { ...last, end: last.close.end };
     const frag = start.row === last.row
       ? lines[start.row].slice(start.index, last.end)
       : [lines[start.row].slice(start.index), ...lines.slice(start.row + 1, last.row),

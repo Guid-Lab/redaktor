@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.33] - 2026-12-16
+
+### Fixed
+- Słownik w plikach Markdown zachowuje nazwę również po wyróżnieniu podkreśleniami jednego słowa lub całej frazy. Przy zniknięciu nazwy raport wskazuje jej zapis w źródle. Podkreślenie wewnątrz identyfikatora pozostaje dosłowne.
+
 ## [1.17.32] - 2026-12-16
 
 ### Fixed

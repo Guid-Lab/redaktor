@@ -570,3 +570,39 @@ test("wyróżnienie i dłuższa nazwa ze słownika",()=>{
   assert.deepEqual(r.changes,[]);
   assert.equal(r.glossary.after,1);
 });
+
+for(const name of ["_Strefa_ próbna","Strefa __próbna__","__Strefa próbna__","_Strefa próbna_",
+  "_Strefa_ _próbna_","__Strefa__\n*próbna*","**Strefa** _próbna_","__Strefa próbna__"]) {
+  test("podkreślenie w nazwie Markdown "+JSON.stringify(name),()=>{
+    const s="🌳 "+name+".";
+    assert.deepEqual(mdPair("🌳 Strefa próbna.",s).changes,[]);
+    const c=mdPair(s,"🌳 Strefa.").changes.find(c=>c.id==="TERMIN-CHRONIONY");
+    assert.equal(c.before.frag,name);
+    assert.equal(c.before.column,3);
+    assert.equal(c.before.endLine,name.includes("\n")?2:undefined);
+    assert.equal(lint(s,"doc","korekta",{glossary:emphasis,markdown:true}).glossary.matches,1);
+  });
+}
+for(const s of ["_Strefa próbna","Strefa próbna__","_Strefa próbna_2","Strefa_próbna",
+  "__Strefa próbna_","Strefa ___próbna___","Strefa \\_próbna_","X_Strefa próbna_",
+  "Strefa _próbna_plik","_Strefa `próbna`_","„_Strefa próbna_”"]) {
+  test("podkreślenie poza zakresem Markdown "+s,()=>{
+    assert.equal(mdPair("Strefa próbna",s).glossary.after,0);
+  });
+}
+test("podkreślenie w środku identyfikatora obok nazwy",()=>{
+  const glossary=compileGlossary([{term:"Strefa próbna"},{term:"Kod_klienta"}]);
+  const r=audit("Strefa próbna Kod_klienta","_Strefa próbna_ Kod_klienta",{glossary,markdown:[true,true]});
+  assert.equal(r.glossary.after,2);
+  assert.deepEqual(r.changes,[]);
+});
+test("dosłowne podkreślenia ze słownika bez utraty obsługi gwiazdek",()=>{
+  const glossary=compileGlossary([{term:"Strefa próbna"},{term:"Strefa _próbna_"}]);
+  const r=audit("Strefa *próbna*","Strefa _próbna_",{glossary,markdown:[true,true]});
+  assert.deepEqual(r.changes.map(c=>c.term),["Strefa próbna","Strefa _próbna_"]);
+});
+test("część wyróżnionej frazy zachowuje granice jednego słowa",()=>{
+  const glossary=compileGlossary([{term:"Strefa"},{term:"testowa"}]);
+  const r=audit("_Strefa testowa_","Inna nazwa.",{glossary,markdown:[true,true]});
+  assert.deepEqual(r.changes.map(c=>c.before),[{frag:"Strefa",line:1,column:2},{frag:"testowa",line:1,column:9}]);
+});

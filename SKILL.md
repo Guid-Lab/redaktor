@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.32"
+  version: "1.17.33"
   language: pl
 ---
 
@@ -109,7 +109,7 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    Gdy liczba wystąpień się zmienia, zacznij od miejsca bez pary, jeśli
    raport je wskazuje. Sprawdź sąsiednie zdania. Sam podział nazwy między
    wierszami nie świadczy o usunięciu terminu. W Markdown sprawdź też nazwy,
-   w których wyróżniono tylko część słów.
+   w których wyróżniono tylko część słów. Zachowaj podkreślenia w identyfikatorach.
    W cenniku porównaj każdą pozycję z jej ceną, walutą i warunkami. Ten sam
    zestaw kwot może ukrywać zamianę cen między usługami. Jeśli nazwa pakietu
    jest nagłówkiem, porównaj pod nim również limity z tej samej oferty.
