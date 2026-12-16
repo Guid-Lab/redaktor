@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.40] - 2026-12-16
+
+### Fixed
+- Skan stylu pomija dosłowne dedykacje także w wybranych formach odmienionych, np. „w sonacie dedykowanej matce”. Nadal wskazuje podobne sformułowania w opisach usług.
+
 ## [1.17.39] - 2026-12-16
 
 ### Fixed

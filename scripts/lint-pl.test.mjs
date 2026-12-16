@@ -437,3 +437,43 @@ test("oznaczenie decyzji po skrócie nr lub słowie numer", () => {
     assert.deepEqual(hints("Rada ma podjąć decyzję" + end), ["podjąć decyzję"], end);
   assert.deepEqual(hints("Musimy podjąć decyzję nr A/7 i podjąć decyzję o zakupie."), ["podjąć decyzję"]);
 });
+
+for (const text of [
+  "O wierszu dedykowanym babci", "Z utworem dedykowanym rodzicom",
+  "Lektura wiersza dedykowanego matce", "Wybór utworów dedykowanych ojcu",
+  "Czytała o sonacie dedykowanej siostrze", "Nagrała piosenkę dedykowaną bratu",
+  "Słuchali sonat dedykowanych dziadkom", "W tomie wierszy dedykowanym naszej babci",
+  "Ze zbioru opowiadań dedykowanego ojcu", "Opowiada o piosence dedykowanej matce",
+]) test("dosłowna dedykacja po odmianie " + text, () => {
+  for (const gap of [" ", "\n", "\u00a0"]) {
+    const s = text.replaceAll(" ", gap) + ".";
+    assert.deepEqual(frags(lint(s), "KALKA/wata"), []);
+  }
+});
+
+for (const text of [
+  "Koszt pakietu dedykowanego rodzicom.", "W ofercie dedykowanej matce.",
+  "Cena kursu dedykowanego siostrze.", "Do wiersza dołączono program dedykowany rodzicom.",
+  "W utworze dedykowanym klientom.", "O piosence. Dedykowanej babci?",
+  "Wiersza\n\ndedykowanego ojcu", "W utworze  \ndedykowanym babci",
+  "O sonacie\n- dedykowanej rodzicom", "O wierszu | dedykowanym babci",
+  "W zbiorze usług dedykowanym rodzicom.", "Przeczytała streszczenie wiersza. W pakiecie dedykowanym babci.",
+]) test("pozostaw sygnał stylistyczny poza dedykacją " + text, () => {
+  assert.equal(ids(lint(text), "KALKA/wata").length, 1);
+});
+
+test("dalsze formy utworu nie chronią późniejszej oferty", () => {
+  for (const phrase of [
+    "Wierszowi dedykowanemu ojcu", "Nad sonatami dedykowanymi matce",
+    "Na koncercie dedykowanym dziadkom", "Z piosenką dedykowaną babci",
+  ]) {
+    const s = phrase + ".\n🎵 W pakiecie dedykowanym rodzicom.";
+    const hits = ids(lint(s, "doc", "redakcja", {markdown:true}), "KALKA/wata");
+    assert.deepEqual(hits.map(x=>[x.line,x.column,x.frag]), [[2,14,"dedykowanym"]]);
+  }
+});
+
+for (const part of ["minikoncercie","e-wierszu","xwierszu","wierszu\t","1wierszu","𐐀wierszu"])
+  test("granica nazwy utworu " + part, () => {
+    assert.deepEqual(frags(lint(part + " dedykowanym ojcu."), "KALKA/wata"), ["dedykowanym"]);
+  });

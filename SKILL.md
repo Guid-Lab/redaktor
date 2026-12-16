@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.39"
+  version: "1.17.40"
   language: pl
 ---
 
@@ -93,7 +93,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    Przy sygnałach Unicode sprawdź kontekst w [references/kalki.md](references/kalki.md).
    Nie zmieniaj cytatów, obcych nazw, symboli ani kodu. Sam alert nie jest dowodem błędu.
    Przy uwadze o stylu przeczytaj całą frazę. Zachowaj określenie, jeśli wskazuje
-   konkretną cechę, zakres usługi lub kryterium oceny.
+   konkretną cechę, zakres usługi lub kryterium oceny. Odróżnij osobę, której
+   autor dedykował utwór, od grupy, dla której przygotowano ofertę.
    Przy skracaniu nazw czynności zachowaj osobę i czas. „Dokonano oceny”
    możesz skrócić do „oceniono”. „Oceniliśmy” wymaga potwierdzenia, kto oceniał.
    W drugą stronę zachowaj wykonawcę, np. „dokonałyśmy oceny ofert” → „oceniłyśmy oferty”.

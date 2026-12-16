@@ -70,6 +70,17 @@ const mail = "(?:list(?:y|u|ów)?|kopert[ęya]?|(?:przesył|pacz|kart|pocztów|w
 const mailAfter = new RegExp(`^ +(?:(?:tę|te|ten) +)?${mail}${B1}`, "iu");
 const mailBefore = new RegExp(`${B0}${mail} +(?:(?:należy|trzeba|można) +)?$`, "iu");
 const work = /(?<![\p{L}\p{N}_])(?:utwór|utwory|wiersz(?:e)?|koncerty?|piosenk[ai]|sonat[ay]|(?:tom|zbiór) +(?:opowiadań|wierszy))(?: +(?:jest|był[ayo]?|są))? +$/iu;
+const afterWork = forms => new RegExp(`(?<![\\p{L}\\p{M}\\p{N}_-])(?:${forms}) +$`, "iu");
+const inflectedWork = new Map([
+  ["dedykowanego", afterWork("wiersza|utworu|koncertu|(?:tomu|zbioru) +(?:wierszy|opowiadań)")],
+  ["dedykowanemu", afterWork("wierszowi|utworowi|koncertowi|(?:tomowi|zbiorowi) +(?:wierszy|opowiadań)")],
+  ["dedykowanym", afterWork("wiersz(?:u|em|om)|utwor(?:ze|em|om)|koncer(?:cie|tem|tom)|piosenkom|sonatom|" +
+    "(?:tomie|tomem|zbiorze|zbiorem) +(?:wierszy|opowiadań)")],
+  ["dedykowanej", afterWork("piosenki|piosence|sonaty|sonacie")],
+  ["dedykowaną", afterWork("piosenk[ęą]|sonat[ęą]")],
+  ["dedykowanych", afterWork("wierszy|wierszach|utworów|utworach|koncertów|koncertach|piosenek|piosenkach|sonat|sonatach")],
+  ["dedykowanymi", afterWork("wierszami|utworami|koncertami|piosenkami|sonatami")],
+]);
 const relative = /^ +(?:(?:mojej|mojemu|moim|naszej|naszemu|naszym) +)?(?:siostrze|bratu|matce|ojcu|rodzicom|babci|dziadkowi|dziadkom)(?![\p{L}\p{N}_])/iu;
 
 const height = /^ +(?:morza|podłogi|gruntu|chodnika|lustra +wody|oczu|barków|łokci|pasa|kolan)(?= *(?:[.,!?:;)]|$))/iu;
@@ -161,7 +172,8 @@ function literalPhrase(line, match) {
     return mailAfter.test(after) || (mailBefore.test(before) &&
       /^(?: *[.!?,]| *$| +(?:do|przed|ręcznie|czytelnie)(?![\p{L}\p{N}_]))/iu.test(after));
   return /^dedykowan/iu.test(match[0]) &&
-    (/^ +pamięci(?![\p{L}\p{N}_])/iu.test(after) || (work.test(before) && relative.test(after)));
+    (/^ +pamięci(?![\p{L}\p{N}_])/iu.test(after) ||
+      (relative.test(after) && (work.test(before) || inflectedWork.get(match[0].toLowerCase())?.test(before))));
 }
 
 function literalMove(line, match) {
