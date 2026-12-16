@@ -388,6 +388,10 @@ Program porównuje także kwoty, procenty, daty, jednostki, numery przepisów,
 cytaty, adresy i kod. Pomija wybrane różnice zapisu, np. „1 200,50 zł”
 i „1200,5 PLN”, „w dniu dzisiejszym” i „dziś”. Uwzględnia wybrane nazwy
 miesięcy oraz wybrane liczebniki słowne do 99 przy jednostkach czasu.
+W Markdown audyt rozpoznaje też proste wyróżnienia po liczbie zapisanej cyframi,
+np. `20 **zł**`, `50 _procent_`, `12 **km**` i `1 _maja_ 2026`. Sprawdza te
+połączenia również po zwykłym złamaniu wiersza przed wyróżnionym słowem.
+Gdy wyróżnienie obejmuje samą liczbę albo całą wartość wraz z liczbą, porównaj zapis ręcznie.
 Porównuje też czas wyrażony przymiotnikiem z liczbą, np. „dwugodzinna przerwa” i „120 minut”.
 W wyrażeniach takich jak „przez rok”, „obowiązuje miesiąc”, „trwa godzinę”
 i „potrwa tydzień” rozpoznaje czas także bez liczebnika, m.in. na końcu

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { audit, reportAudit } from "./audit-pl.mjs";
+import { compileGlossary } from "./glossary.mjs";
 
 for (const [phrase, id, alternative] of [
   ["ma obowiązek", "MODALNOSC", "musi"],
@@ -257,3 +258,64 @@ for (const lead of ["O\n\n","O  \n","| o |\n","- Spotkanie o\n","# Spotkanie o\n
     assert.deepEqual(audit(lead+"8.30",lead+"8.45").changes.map(c=>c.id),["LICZBA"]);
   });
 }
+
+const formatted = (a,b,markdown=[true,true]) => audit(a,b,{markdown}).changes;
+for (const mark of ["*","**","_","__"]) {
+  const wrap = word=>mark+word+mark;
+  for (const [amount,unit,other,id,suffix=""] of [
+    ["12","km","m","MIARA"], ["20","zł","euro","KWOTA"],
+    ["10","procent","‰","PROCENT"], ["5","marca","maja","DATA"," 2027"],
+    ["2 300,50","PLN netto","PLN brutto","KWOTA"], ["7","dni roboczych","dni kalendarzowych","MIARA"],
+  ]) for (const gap of [" ","\u00a0","\n  "]) {
+    const prefix = "📎 Dane. ";
+    const x = amount+gap+wrap(unit)+suffix;
+    const y = amount+" "+(other==="‰" ? other : wrap(other))+suffix;
+    test("jednostka lub data " + JSON.stringify(x),()=>{
+      const a = prefix+x+".", b = prefix+y+".";
+      const before = {line:1,column:9,frag:x};
+      if (gap.includes("\n")) before.endLine=2;
+      const after = {line:1,column:9,frag:y};
+      assert.deepEqual(formatted(a,b),[{id,before,after}]);
+      assert.deepEqual(formatted(b,a),[{id,before:after,after:before}]);
+      assert.deepEqual(formatted(a,prefix+amount+" "+unit+suffix+".",[true,false]),[]);
+    });
+  }
+  test("dwie ceny i inne liczby za wyróżnieniem " + mark,()=>{
+    const a = "Cena 10 "+wrap("zł")+", koszt 20 "+wrap("euro")+", numer 15.";
+    assert.deepEqual(formatted(a,"Cena 10 zł, koszt 20 euro, numer 15."),[]);
+    assert.deepEqual(formatted(a,a.replace("15","16")).map(x=>x.id),["LICZBA"]);
+  });
+  test("rok w następnym wierszu " + mark,()=>{
+    const a = "Dnia 16 "+wrap("lutego")+"\n2027.";
+    assert.deepEqual(formatted(a,"Dnia 16 lutego 2027."),[]);
+    assert.equal(formatted(a,a.replace("2027","2028"))[0]?.before.frag,a.slice(5,-1));
+  });
+}
+for (const s of ["12 **km**.pdf", "12 _km_2","12 *km_","12 ***km***","12 \u0060km\u0060","12 „km”","12\n\n**km**",
+    "12  \n**km**","12\n- **km**","12\n| **km** |","art. 12 **km**","X12 **km**"]) {
+  test("brak pewnego połączenia " + JSON.stringify(s),()=>{
+    assert.ok(!formatted(s,"").some(c=>c.id==="MIARA"));
+  });
+}
+test("tylko znaczniki Markdown wskazują koszt",()=>{
+  for (const s of ["20 **zł**","20 _zł_"])
+    assert.ok(!formatted(s,"",[false,true]).some(c=>c.id==="KWOTA"));
+});
+
+test("dwie ceny z wyróżnieniem i zmianą wiersza",()=>{
+  const a = "A kosztuje 20\n**zł**, B 30 **zł**.";
+  const b = "A kosztuje 30 zł, B 20 zł.";
+  assert.deepEqual(formatted(a,b).map(c=>c.id),["CENA-POZYCJI","CENA-POZYCJI"]);
+  assert.deepEqual(formatted(a,b)[1].before,{line:2,column:9,frag:"B 30 **zł**"});
+  assert.deepEqual(formatted(a,"B kosztuje 30 zł, A 20 zł."),[]);
+});
+test("wyróżnienie waluty i brutto po drugiej stronie granicy",()=>{
+  assert.deepEqual(formatted("25 _zł_\nbrutto","25 zł brutto"),[]);
+  assert.deepEqual(formatted("25 zł\n_brutto_","25 zł netto").map(c=>c.id),["KWOTA"]);
+});
+test("jawnie dosłowny zapis w słowniku wyłącza rozpoznanie jednostki",()=>{
+  const glossary = compileGlossary([{term:"_km_"}]);
+  const ids = text=>audit(text,"",{markdown:[true,true],glossary}).changes.map(c=>c.id);
+  assert.ok(!ids("12 _km_").includes("MIARA"));
+  assert.ok(ids("12 **km**").includes("MIARA"));
+});

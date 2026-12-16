@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.46"
+  version: "1.17.47"
   language: pl
 ---
 
@@ -176,6 +176,7 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    Porównaj wykonawców, odbiorców, etapy, warunki, liczby i zakres negacji lub wyłączności.
    Na końcu wiersza odczytaj całą frazę z dalszym ciągiem, np. „nie więcej niż”
    albo „ma obowiązek”. Sprawdź też jednostkę i walutę w następnym wierszu.
+   W Markdown porównaj również wyróżnione waluty, jednostki i nazwy miesięcy.
    W regulaminach zestaw zasady osobno dla każdego miejsca, dnia i grupy osób.
    Sprawdź, czy zgoda nie stała się zakazem lub usługa bezpłatna stała się płatna.
    Dla każdej funkcji sprawdź czynność, jej przedmiot i różnicę między

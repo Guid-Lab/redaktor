@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.47] - 2026-12-16
+
+### Fixed
+- Audyt wykrywa zmianę wyróżnionej waluty, jednostki miary i nazwy miesiąca po liczbie zapisanej cyframi w Markdown. Samo wyróżnienie w zapisach takich jak `20 **zł**` i `50 _procent_` nie wywołuje już alarmu.
+
 ## [1.17.46] - 2026-12-16
 
 ### Fixed

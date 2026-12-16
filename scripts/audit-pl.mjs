@@ -2,7 +2,7 @@
 import { realpathSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { evidence, evidenceNotes, unchangedLines } from "./evidence.mjs";
-import { padStyle, splitMarks, maskMarks, readGlossary, displayFragment, compareGlossary, joinPriceGroups, offerCards, compareOffers, comparePriceList } from "./glossary.mjs";
+import { unmarkStyle, padStyle, splitMarks, maskMarks, readGlossary, displayFragment, compareGlossary, joinPriceGroups, offerCards, compareOffers, comparePriceList } from "./glossary.mjs";
 import { durationPattern, adjectiveKey } from "./duration.mjs";
 import { compareRelations } from "./relations.mjs";
 import { compareCommentRanges, compareLinkRanges, compareNoteReferences, compareParts, notes, htmlReport } from "./review-doc.mjs";
@@ -339,6 +339,36 @@ function readRequirement(item, lines, i, next, meaning) {
   meaning.push({ id: "TRESC-WYMOGU", context: key, value: content, location: place });
 }
 
+// Porównaj wartość bez wyróżnienia jednostki, ale pokaż zapis wraz ze
+// znacznikami. W liczbach nie usuwamy gwiazdek ani podkreślników.
+const numericFields = new Set(["DATA","KWOTA","PROCENT","MIARA"]);
+function markedValues(line, next, glossary, consumed, lines, i) {
+  const left = unmarkStyle(line,glossary), right = unmarkStyle(next,glossary);
+  if (!left && !right) return [];
+  const text = left?.text ?? line;
+  const boundary = (view,n) => view?.offsets[n] ?? n;
+  const stop = (view,n) => view && n === view.text.length ? view.offsets.length : boundary(view,n);
+  const values = [];
+  let start = 0;
+  while (left && start < text.length && left.offsets[start] < consumed) start++;
+  const wrap = wrappedPhrase(text,right?.text ?? next,left ? start : consumed,lines,i);
+  for (const m of text.matchAll(pattern)) {
+    if (!left || (wrap && m.index >= wrap.at)) break;
+    const at = boundary(left,m.index);
+    if (at < consumed || !/^[+−-]?\d/u.test(m[0])) continue;
+    const id = Object.keys(m.groups).find(k=>m.groups[k] !== undefined);
+    if (!numericFields.has(id)) continue;
+    const end = stop(left,m.index+m[0].length);
+    if (end-at > m[0].length) values.push({id,at,stop:end,key:keyOf(id,m[0])});
+  }
+  if (wrap?.end && numericFields.has(wrap.id) && /^[+−-]?\d/u.test(text.slice(wrap.at))) {
+    const at = boundary(left,wrap.at), end = stop(right,wrap.end);
+    if (line.length-at > text.length-wrap.at || end > wrap.end)
+      values.push({...wrap,at,end,stop:line.length});
+  }
+  return values;
+}
+
 // Uzupełnij tylko pominięte określenia możliwości. Odstępy w miejscu
 // znaczników nie mogą zmienić odczytu dat, kwot ani jednostek.
 function markedAbilities(line, next, rows, i, found) {
@@ -396,10 +426,16 @@ function extract(text, morph, places, glossary, markdown) {
     const next = continuation(plain, i);
     const scan = words[i] === plain[i] ? normalized : words[i].replace(/[\p{Zs}\t]/gu, " ");
     const tail = next ? words[i+1].slice(0,next.length) : "";
-    const wrapped = wrappedPhrase(normalized, next, consumed, plain, i);
+    const values = scan !== normalized || tail !== next
+      ? markedValues(normalized,next,glossary,consumed,plain,i) : [];
+    const wrapped = values.at(-1)?.end ? values.pop() : wrappedPhrase(normalized, next, consumed, plain, i);
+    for (const {id,at,stop,key} of values) add(id,at,line.slice(at,stop),key);
+    let valueIndex = 0;
     if (wrapped) found.push({ ...wrapped, raw: line.slice(wrapped.at, wrapped.end ? line.length : normalized.trimEnd().length) });
     for (const m of normalized.matchAll(pattern)) {
       if (m.index < consumed || (wrapped && m.index >= wrapped.at)) continue;
+      while (valueIndex < values.length && values[valueIndex].stop <= m.index) valueIndex++;
+      if (valueIndex < values.length && m.index >= values[valueIndex].at) continue;
       const id = Object.keys(m.groups).find(k => m.groups[k] !== undefined);
       if (id === "MIARA" && next && periodPhrase.test(m[0]) &&
           !normalized.slice(m.index + m[0].length).trim() && extendsPeriod(next)) continue;
