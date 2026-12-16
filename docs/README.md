@@ -33,7 +33,7 @@ Sygnały wymienione na stronach dokumentacji i miejsce, w którym są opisane.
 | `DECYZJA` | [Porównanie dwóch wersji: Decyzje i zgody](porownanie.md#decyzje-i-zgody) |
 | `ETAP` | [Porównanie dwóch wersji: Etap i sposób przekazania](porownanie.md#etap-i-sposób-przekazania) |
 | `FRAZEOLOGIA` | [Linter: Frazeologia](linter.md#frazeologia) |
-| `GRANICA` | [Porównanie dwóch wersji: Przykład z oferty](porownanie.md#przykład-z-oferty), [Porównanie dwóch wersji: Liczby słownie](porownanie.md#liczby-słownie) |
+| `GRANICA` | [Porównanie dwóch wersji: Przykład z oferty](porownanie.md#przykład-z-oferty), [Porównanie dwóch wersji: Liczby słownie](porownanie.md#liczby-słownie), [Porównanie dwóch wersji: Przybliżenia](porownanie.md#przybliżenia) |
 | `KALKA/wata` | [Słownik użytkownika: Skan stylu: ochrona nazw i dosłowne użycia](slownik.md#skan-stylu-ochrona-nazw-i-dosłowne-użycia) |
 | `KODOWANIE` | [Linter: Sygnały](linter.md#sygnały) |
 | `KOLEJNOSC` | [Porównanie dwóch wersji: Szyk w zdaniu](porownanie.md#szyk-w-zdaniu) |
@@ -80,6 +80,7 @@ Sygnały wymienione na stronach dokumentacji i miejsce, w którym są opisane.
 | `TERMIN-ETAPU` | [Porównanie dwóch wersji: Wykonanie, termin etapu i zlecenie](porownanie.md#wykonanie-termin-etapu-i-zlecenie) |
 | `TRESC-WYMOGU` | [Porównanie dwóch wersji: Możliwość i obowiązek](porownanie.md#możliwość-i-obowiązek) |
 | `UZYSKANIE` | [Kto komu co przekazuje: Uzyskanie zgody](czynnosci.md#uzyskanie-zgody) |
+| `WARUNEK` | [Porównanie dwóch wersji: Przybliżenia](porownanie.md#przybliżenia) |
 | `WNIOSKODAWCA` | [Role, zasady i terminy: Role w krótkich zdaniach](zasady-i-terminy.md#role-w-krótkich-zdaniach) |
 | `WYKONANIE` | [Porównanie dwóch wersji: Wykonanie, termin etapu i zlecenie](porownanie.md#wykonanie-termin-etapu-i-zlecenie) |
 | `ZAKRES-MOZLIWOSCI` | [Porównanie dwóch wersji: Możliwość i obowiązek](porownanie.md#możliwość-i-obowiązek) |

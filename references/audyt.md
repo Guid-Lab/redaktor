@@ -590,7 +590,7 @@ drugiej dostaje alarm `RELACJA-CZASU`, np. „Odpowiemy po 5 dniach.” →
 wykonamy po 3 dniach.”. Zamiana w obrębie grupy nie jest zmianą. Okres
 skrypt przelicza, więc „po upływie 14 dni” → „w ciągu dwóch tygodni” i „po
 24 miesiącach” → „w ciągu 2 lat” też dostają alarm. Między zwrotem
-a miarą może stać słowo przybliżenia: „około”, „ponad”, „niespełna”,
+a miarą może stać słowo przybliżenia, np. „około”, „ponad”, „niespełna”,
 „prawie”, „blisko”, „zaledwie”, „co najmniej”, „minimum” i „więcej niż”.
 Zwrot na końcu wiersza skrypt łączy z okresem z następnego wiersza.
 Sam przyimek „po” wymaga miejscownika, a „w” i „za” biernika, dlatego
@@ -716,6 +716,41 @@ i `KWOTA`. Gdy zamieniono liczby bez waluty i procentu
 i jednocześnie jedną zapisano cyframi albo przebudowano zdanie, alarmu może
 nie być. Słów „para” i „setki” skrypt nie czyta jako liczb.
 
+### Przybliżenia i słowa „zaledwie”, „dopiero”
+
+„Prawie 500 zł”, „około 500 zł” i „ponad 500 zł” to trzy różne informacje.
+Skrypt porównuje takie słowa, gdy stoją przy liczbie, mierze, kwocie albo
+okresie bez liczby („prawie godzinę”). Dzieli je na grupy:
+
+| Sygnał | Znaczenie | Słowa |
+|---|---|---|
+| GRANICA | trochę mniej | prawie, niemal, nieomal, niespełna, bez mała, niecały, blisko |
+| GRANICA | więcej | ponad, powyżej, więcej niż, przeszło, z górą |
+| GRANICA | mniej lub więcej | około, ok., circa, mniej więcej, w przybliżeniu, jakieś, koło, rzędu |
+| GRANICA | aż tyle | nawet |
+| WARUNEK | tylko tyle | zaledwie, ledwie, ledwo, raptem |
+| WARUNEK | nie wcześniej, nie więcej | dopiero |
+
+Alarm pojawia się, gdy słowo zniknie, zostanie dopisane albo przejdzie do innej
+grupy, np. „niecałe 30 zł” → „ponad 30 zł”. Zamiana w obrębie grupy nie jest
+zmianą. „Zaledwie” i „tylko” raport pokazuje jako możliwą parafrazę. Gdy słowo
+przechodzi do innej wartości, pojawia się `KOLEJNOSC`, np. „Dopiero po 5 dniach
+zapłacisz 100 zł.” → „Po 5 dniach zapłacisz dopiero 100 zł.”.
+
+„Prawie” i „niemal” liczą się też przy słowach „wszyscy”, „każdy”, „nigdy”,
+„nikt”, „cały” i „codziennie”. „Dopiero” liczy się także przy dniu tygodnia,
+miesiącu i słowach „dziś”, „jutro” oraz „wczoraj”.
+
+Te same wyrazy w innym znaczeniu skrypt pomija: „blisko 2 szkół”, „koło
+ratunkowe”, „szkolenie przeszło 30 osób”, „z rzędu 5 meczów”, „prawie gotowe”.
+
+Ograniczenia. Skrypt nie widzi granicy po liczbie ani w czasowniku: „500 zł lub
+więcej”, „500 zł z okładem”, „koszt przekracza 500 zł” i „koszt sięga 500 zł”
+wobec „500 zł” przechodzą bez alarmu. Odwrotnie, „nie przekracza 500 zł”
+i „najwyżej 500 zł” dostają alarm, choć znaczą to samo. Nie odróżnia też
+„niespełna” od „blisko”, choć „blisko 500 zł” bywa używane także o kwocie trochę
+większej. Takie pary porównaj samodzielnie.
+
 ### Szyk w jednym członie zdania
 
 Samo przestawienie słów nie daje alarmu, np. „Przez 30 dni możesz zwrócić
@@ -740,10 +775,7 @@ Ograniczenia. Gdy razem z szykiem zmieniło się choć jedno słowo w członie,
 np. „zwrócić” → „oddać”, alarm `KOLEJNOSC` może się pojawić mimo tego samego
 sensu. Człony zamienione miejscami wokół przecinka albo spójnika, np. „Jan
 zapłacił 100 zł, a Ewa wpłaciła 200 zł.” → „Ewa wpłaciła 200 zł, a Jan
-zapłacił 100 zł.”, też dostają alarm. Skrypt nie widzi zmiany, gdy słowo
-w rodzaju „dopiero” albo „prawie” przechodzi od jednej wartości do drugiej:
-„Dopiero po 5 dniach zapłacisz 100 zł.” → „Po 5 dniach zapłacisz dopiero 100
-zł.” przechodzi bez zgłoszenia. Nie zgłasza też nazw i imion zamienionych
+zapłacił 100 zł.”, też dostają alarm. Skrypt nie zgłasza nazw i imion zamienionych
 miejscami przy niezmienionych liczbach, np. w rozkładzie „Autobus o 8:00
 jedzie do Lublina o 9:00 do Krakowa”. Takie zdania porównaj ręcznie.
 

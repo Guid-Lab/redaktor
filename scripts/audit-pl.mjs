@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { evidence, evidenceNotes, unchangedLines } from "./evidence.mjs";
 import { unmarkStyle, padStyle, splitMarks, looseMarks, maskMarks, readGlossary, displayFragment, compareGlossary, joinPriceGroups, offerCards, compareOffers, comparePriceList } from "./glossary.mjs";
 import { durationPattern, adjectiveKey } from "./duration.mjs";
+import { approximations } from "./approx.mjs";
 import { compareRelations } from "./relations.mjs";
 import { readOpposites, compareOpposites, repeatedOpposites } from "./opposites.mjs";
 import { readNumerals, compareNumerals, numberWords, wordAmounts, dropCaptured, ordinalStems, governed } from "./numerals.mjs";
@@ -237,9 +238,9 @@ function romanNumber(text) {
 // „Przed 5 dniami”, „przed dwoma tygodniami”, „przed rokiem” i „przed laty” znaczą to samo co „5 dni temu” i „rok temu”.
 // Wpis stoi poza głównym wzorcem i ma klucz słowa „temu”.
 const agoHint = /przed[*_]{0,3} /iu;
-const agoPart = new RegExp("(?<![\\p{L}\\p{N}_])przed(?=[*_]{0,3} +[*_]{0,3}(?:(?:(?:ponad|około|niespełna|prawie|blisko|zaledwie) +)?(?:" + number + "|" + wordNumber + "|kilk\\p{L}+|paroma|wieloma)[*_]{0,3} +[*_]{0,3}"
+const agoPart = new RegExp("(?<![\\p{L}\\p{N}_])przed(?=[*_]{0,3} +[*_]{0,3}(?:(?:(?:ponad|około|ok\\.|niespełna|niecał(?:ymi|ym|ą)|prawie|niemal(?:że)?|blisko|przeszło|zaledwie|mniej +więcej) +)?(?:(?:" + number + "|" + wordNumber + "|kilk\\p{L}+|paroma|wieloma)[*_]{0,3} +[*_]{0,3}"
   + "(?:dniami|tygodniami|miesiącami|latami|laty|godzinami|minutami|sekundami|dobami|kwadransami)(?![\\p{L}\\p{N}_])"
-  + "|(?:laty|rokiem|tygodniem|miesiącem|kwadransem|chwilą|momentem)(?![\\p{L}\\p{N}_])(?! +\\d)))", "giu");
+  + "|(?:laty|rokiem|tygodniem|miesiącem|kwadransem|chwilą|momentem)(?![\\p{L}\\p{N}_])(?! +\\d))))", "giu");
 const agos = text => agoHint.test(text) ? Array.from(text.matchAll(agoPart), m => ({ id: "TERMIN", key: "temu", at: m.index, size: 5 })) : [];
 function turns(text) {
   const list = [];
@@ -490,8 +491,8 @@ function keyOf(id, raw) {
   if (["KWOTA", "LICZBA", "MIARA", "PROCENT"].includes(id)) return quantityKey(lower);
   if (id === "WARUNEK") return lower === "jeżeli" ? "jeśli" : lower.replace(",", "");
   if (id === "GRANICA") {
-    if (/^mniejsz[aye] niż$/.test(lower)) return "poniżej";
-    if (/^większ[aye] niż$/.test(lower)) return "powyżej";
+    if (/^mniej(?:sz[aye])? niż$/.test(lower)) return "poniżej";
+    if (/^(?:powyżej|więcej niż|większ[aye] niż)$/.test(lower)) return "ponad";
     if (["minimum", "minimalnie", "przynajmniej", "nie mniej niż", "najmniej"].includes(lower)) return "co najmniej";
     if (["maksimum", "maksymalnie", "nie więcej niż", "najwyżej", "najwięcej"].includes(lower)) return "co najwyżej";
     if (lower === "ok.") return "około";
@@ -640,6 +641,10 @@ const fieldOf = m => Object.keys(m.groups).find(k => m.groups[k] !== undefined);
 function readingKey(id, m, text, next) {
   const rest = text.slice(m.index + m[0].length);
   if (id === "MIARA" && next && periodPhrase.test(m[0]) && !rest.trim() && extendsPeriod(next)) return;
+  // „OK.” na końcu zdania to potoczna zgoda, a nie skrót od „około”.
+  if (id === "GRANICA" && m[0] === "OK.") return;
+  // „Bez mała” znaczy „prawie” i czyta je approx.mjs.
+  if (id === "NEGACJA" && /^bez$/iu.test(m[0]) && /^[*_ ]+mała(?![\p{L}\p{N}_])/iu.test(m.input.slice(m.index + 3))) return;
   return id === "MODALNOSC" && /^może$/iu.test(m[0]) && /^ +uda +(?:się|mi się|nam się)(?!\p{L})/iu.test(rest)
     ? "być może" : keyOf(id, m[0]);
 }
@@ -874,8 +879,10 @@ function extract(text, morph, places, glossary, markdown) {
       const hung = head && bareLimits("do " + whole.slice(indent), head.input.slice(0, head.index), 3 + normalized.trimEnd().length - indent).find(x => x.at === 0);
       if (hung) bare.push({ id: "MIARA", key: hung.key, at: indent, size: hung.size });
     }
-    const spoken = [...(wordHint.test(normalized) ? wordAmounts(normalized, measuredWords, wordAmount, prior) : []), ...strictMeasures(normalized), ...turns(normalized), ...agos(normalized), ...bare].filter(x => x.at >= consumed && !(wrapped && x.at + x.size > wrapped.at)
+    const near = approximations(whole, normalized.trimEnd().length);
+    const spoken = [...near.filter(x => !x.behind), ...(wordHint.test(normalized) ? wordAmounts(normalized, measuredWords, wordAmount, prior) : []), ...strictMeasures(normalized), ...turns(normalized), ...agos(normalized), ...bare].filter(x => x.at >= consumed && !(wrapped && x.at + x.size > wrapped.at)
       && !values.some(v => v.at < x.at + x.size && v.stop > x.at) && !direct.some(m => m.index < x.at && m.index + m[0].length > x.at));
+    for (const x of near) if (x.behind && x.at >= consumed && x.at + x.size <= (wrapped?.at ?? line.length)) add(x.id, x.at, line.slice(x.at, x.at + x.size), x.key);
     for (const x of spoken) add(x.id, x.at, line.slice(x.at, x.at + x.size), x.key, x.value);
     // „Do” na końcu wiersza przed liczbą słownie w następnym: granica jak w jednym wierszu.
     // To samo po „do jednego” na końcu wiersza przed jednostką i po „do” przed samą jednostką czasu.

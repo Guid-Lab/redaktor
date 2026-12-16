@@ -2,6 +2,22 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.69] - 2026-12-16
+
+### Added
+- Audyt czyta słowa przybliżenia przy liczbie, mierze i dacie. Ich dopisanie, usunięcie albo zamiana daje alarm `GRANICA`: `prawie`, `niemal`, `niespełna`, `bez mała`, `niecałe`, `blisko`, `przeszło`, `z górą`, `mniej więcej`, `w przybliżeniu`, `ok`, `circa`, `jakieś`, `koło`, `rzędu` i `nawet`. Przykłady: `Koszt to prawie 500 zł` wobec `Koszt to 500 zł`, `Bilet kosztuje niecałe 30 zł` wobec `Bilet kosztuje ponad 30 zł`, `Prawie wszyscy głosowali` wobec `Wszyscy głosowali`.
+- Słowa `zaledwie`, `ledwie`, `ledwo`, `raptem` i `dopiero` przy liczbie, dniu i godzinie dają alarm `WARUNEK`: `Zapłacisz dopiero po 5 dniach` wobec `Zapłacisz po 5 dniach`.
+- Moduł `scripts/approx.mjs` i testy `scripts/approx.test.mjs`.
+
+### Fixed
+- `Dopiero po 5 dniach zapłacisz 100 zł` wobec `Po 5 dniach zapłacisz dopiero 100 zł` daje alarm `KOLEJNOSC`. Poprzednia wersja przepuszczała taką zamianę.
+- Zamiana słów o tym samym znaczeniu nie daje alarmu: `ponad`, `powyżej`, `więcej niż` i `przeszło`, `prawie`, `niemal` i `niespełna`, `około`, `circa` i `mniej więcej`.
+- `Przed prawie rokiem` i `Prawie rok temu` znaczą to samo i nie dają już alarmu `TERMIN`.
+- `OK.` na końcu zdania nie jest już czytane jako skrót od `około`, a `bez mała` jako przeczenie.
+
+### Known limitations
+- Audyt nie widzi granicy po liczbie ani w czasowniku: `500 zł lub więcej` i `Koszt przekracza 500 zł` wobec `Koszt to 500 zł` przechodzą bez alarmu. Opis jest w `references/audyt.md`.
+
 ## [1.17.68] - 2026-12-16
 
 ### Fixed

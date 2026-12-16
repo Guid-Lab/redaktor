@@ -5,7 +5,7 @@
 const separator = /^(?:[,;:()[\]„”"«»…–—!?]|i|a|oraz|lub|albo|ale|lecz|ani|czy|bądź|zaś|niż|że|jeśli|jeżeli|gdy|który|która|które)$/u;
 const skipped = /^[*_`'’-]$/u;
 const preposition = /^(?:we?|ze?|do|od|na|po|za|przed|przez|przy|pod|nad|dla|bez|między|u|ku|o|wobec|według|podczas|dzięki|mimo|wśród|spośród|oprócz|poza|około|ok|ponad|powyżej|poniżej|co|ciągu|upływie|upływem|razie|przypadku)$/u;
-const leading = /^(?:nie|tylko|wyłącznie|jedynie|też|także|również|nawet|aż|już|dopiero|jeszcze|prawie|blisko|niespełna|zaledwie|właśnie|najmniej|najwyżej|najpóźniej|najwcześniej|najdalej|przynajmniej|minimum|maksimum|maksymalnie|minimalnie|mniej|więcej|każd\p{L}+|żad\p{L}+|bardzo|tak|taki\p{L}*|wszys\p{L}+|cał\p{L}+)$/u;
+const leading = /^(?:nie|tylko|wyłącznie|jedynie|też|także|również|nawet|aż|już|dopiero|jeszcze|prawie|niemal(?:że)?|blisko|koło|niespełna|niecał\p{L}+|zaledwie|ledwie|ledwo|raptem|właśnie|najmniej|najwyżej|najpóźniej|najwcześniej|najdalej|przynajmniej|minimum|maksimum|maksymalnie|minimalnie|mniej|więcej|każd\p{L}+|żad\p{L}+|bardzo|tak|taki\p{L}*|wszys\p{L}+|cał\p{L}+)$/u;
 const trailing = /^(?:temu|później|wcześniej|netto|brutto|łącznie|dziennie|tygodniowo|miesięcznie|rocznie)$/u;
 const valueIds = new Set(["KWOTA", "PROCENT", "MIARA", "LICZBA", "DATA", "GODZINA", "TERMIN", "PRZEPIS"]);
 const scopeIds = new Set(["NEGACJA", "ZAKRES", "MODALNOSC"]);

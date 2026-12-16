@@ -221,6 +221,18 @@ z nazwą okresu: „do 3 roku życia”, „do 3. roku życia” i „do trzecie
 roboczym” → „w 3 dniu kalendarzowym” dają sygnał `LICZBA`. Rok kalendarzowy
 w zapisach „w 2019 roku”, „w 2019 r.” i „w roku 2019” to ta sama liczba.
 
+### Przybliżenia
+
+Audyt porównuje słowa, które zmieniają znaczenie liczby. „Prawie 500 zł” → „500
+zł” i „niecałe 30 zł” → „ponad 30 zł” dają sygnał `GRANICA`, a „dopiero po
+5 dniach” → „po 5 dniach” i „zaledwie 5 osób” → „5 osób” sygnał `WARUNEK`.
+Słowa o tym samym znaczeniu możesz zamieniać bez alarmu, np. „prawie” i „niemal”,
+„ponad” i „przeszło”, „około” i „mniej więcej”.
+
+Audyt nie widzi granicy zapisanej po liczbie ani w czasowniku, np. „500 zł lub
+więcej” i „koszt przekracza 500 zł”. Takie zdania sprawdź ręcznie. Lista słów
+jest w `references/audyt.md`, punkt „Przybliżenia i słowa »zaledwie«, »dopiero«”.
+
 ### Miary czasu w odmianie i związek czasu
 
 Jednostkę czasu audyt czyta też w miejscowniku i narzędniku liczby mnogiej: „po
@@ -423,9 +435,8 @@ stoją przy tych samych słowach, a żadna wartość nie zajęła miejsca innej.
 Alarm dostają „nie może” → „może nie”, „Zwrot 500 zł po wpłacie 1000 zł.” →
 „Zwrot 1000 zł po wpłacie 500 zł.” oraz zamienione akapity i punkty listy.
 Fałszywy alarm zdarza się, gdy razem z szykiem zmieniono słowo albo zamieniono
-miejscami człony wokół przecinka lub spójnika. Ręcznie sprawdź, czy „dopiero”,
-„prawie” i nazwy własne zostały przy tych samych liczbach. Pełne zasady
-są w `references/audyt.md`, punkt „Szyk w jednym członie zdania”.
+miejscami człony wokół przecinka lub spójnika. Ręcznie sprawdź, czy
+nazwy własne zostały przy tych samych liczbach. Pełne zasady są w `references/audyt.md`, punkt „Szyk w jednym członie zdania”.
 
 ### Zdania powtórzone
 

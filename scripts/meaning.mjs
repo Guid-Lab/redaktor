@@ -253,7 +253,7 @@ export function anchorStem(word) {
 // „Przez 5 dni” znaczy „w trakcie okresu”. Zmianę zgłaszamy tylko wobec „po”, bo „przez 30 dni” i „w ciągu
 // 30 dni” bywają tym samym terminem („ofertę można złożyć przez 30 dni”).
 const leadWords = "po(?: +(?:upływie|okresie))?|z +upływem|za|przez(?: +okres)?|przed +upływem|w +(?:ciągu|przeciągu|terminie|okresie|czasie)|na +przestrzeni|w";
-const leadApprox = "(?:około|ok\\.|ponad|niespełna|prawie|blisko|zaledwie|co +najmniej|minimum|więcej +niż)";
+const leadApprox = "(?:około|ok\\.|ponad|powyżej|przeszło|niespełna|prawie|niemal(?:że)?|blisko|zaledwie|mniej +więcej|co +najmniej|minimum|więcej +niż)";
 const periodLead = new RegExp("(?<![\\p{L}\\p{N}_])(" + leadWords + ")( +" + leadApprox + ")? +[*_]{0,3}$", "iu");
 // „Najpóźniej po 5 dniach” znaczy prawie to samo co „w ciągu 5 dni”, więc takiej frazy nie czytamy.
 const lateLimit = /(?<![\p{L}\p{N}_])(?:najpóźniej|najdalej|maksymalnie|najwyżej|nie +później +niż|nie +dłużej +niż) +$/iu;
@@ -971,7 +971,7 @@ export function compareWorkTimes(sources, remaining, changes) {
 const classes = new Map();
 for (const words of [
   ["jeśli", "jeżeli", "gdy", "kiedy", "w razie", "w przypadku", "o ile", "pod warunkiem że", "pod warunkiem, że"],
-  ["tylko", "wyłącznie", "jedynie"],
+  ["tylko", "wyłącznie", "jedynie", "zaledwie", "ledwie", "ledwo", "raptem"],
   ["musi", "ma obowiązek", "ma obowiązku", "jest zobowiązany", "jest zobowiązana", "jest zobowiązane"],
   ["muszą", "mają obowiązek"],
   ["musisz", "masz obowiązek"],
