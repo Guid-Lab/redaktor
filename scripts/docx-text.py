@@ -107,23 +107,40 @@ def link_digest(link, rels):
     return hashlib.sha256(target.encode()).hexdigest()
 
 
+def text_length(text, after_cr):
+    return len(text) - text.count("\r\n") - int(after_cr and text.startswith("\n"))
+
+
+def positioned(p):
+    # Jak w paragraph(), CRLF zajmuje jedno miejsce, także na granicy fragmentów.
+    offset = 0
+    after_cr = False
+    for node in p.iter():
+        if node.tag == W+"t":
+            text = node.text or ""
+        elif node.tag in SPECIAL:
+            text = SPECIAL[node.tag]
+        else:
+            yield node, offset, after_cr
+            continue
+        if text:
+            offset += text_length(text, after_cr)
+            after_cr = text.endswith("\r")
+
+
 def part_links(item, key, rels, parts, ranges):
     # Pozycje w odczytanym tekście tej jednej części, z jednym LF między akapitami.
     index = offset = 0
     for p in item.iter(W+"p"):
-        for node in p.iter():
-            if node.tag == W+"t":
-                offset += len(node.text or "")
-            elif node.tag in SPECIAL:
-                offset += len(SPECIAL[node.tag])
-            elif node.tag == W+"hyperlink":
+        for node, pos, after_cr in positioned(p):
+            if node.tag == W+"hyperlink":
                 if len(ranges) >= 5000 or node.find(".//"+W+"hyperlink") is not None:
                     raise ValueError("Za dużo łączy lub zagnieżdżone łącza.")
                 index += 1
                 label = f"link#{index}@{key}"
                 parts[label] = link_digest(node, rels)
-                ranges[label] = dict(part=key, offset=offset, length=len(paragraph(node)))
-        offset += 1
+                ranges[label] = dict(part=key, offset=offset + pos, length=text_length(paragraph_text(node), after_cr))
+        offset += len(paragraph(p)) + 1
 
 
 def scope_warnings(tags, has_numbering, warnings):
@@ -290,14 +307,9 @@ def references(body, parts, warnings, positions):
     hashes = {}
     number = 0
     for number, p in enumerate(body.iter(W+"p"), 1):
-        offset = 0
         marked = False
-        for node in p.iter():
-            if node.tag == W+"t":
-                offset += len(node.text or "")
-            elif node.tag in SPECIAL:
-                offset += len(SPECIAL[node.tag])
-            elif node.tag in COMMENT_MARKS:
+        for node, offset, after_cr in positioned(p):
+            if node.tag in COMMENT_MARKS:
                 marked = True
                 ident = node.get(W+"id", "")
                 if "word/comments.xml#"+ident not in parts:
@@ -313,7 +325,7 @@ def references(body, parts, warnings, positions):
                 if node.find(".//"+W+"hyperlink") is not None:
                     raise ValueError("Nie można rozdzielić zagnieżdżonych łączy.")
                 marked = True
-                ranges.append(dict(paragraph=number, offset=offset, length=len(paragraph(node))))
+                ranges.append(dict(paragraph=number, offset=offset, length=text_length(paragraph_text(node), after_cr)))
             elif node.tag in (W+"footnoteReference", W+"endnoteReference"):
                 kind = "footnote" if node.tag == W+"footnoteReference" else "endnote"
                 ident = node.get(W+"id", "")

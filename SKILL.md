@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.30"
+  version: "1.17.31"
   language: pl
 ---
 
@@ -212,8 +212,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    Samo pogrubienie tytułu nie wyznacza granicy sekcji w audycie.
    Porównaj numery punktów w widoku obu dokumentów, zwłaszcza gdy kolejna lista
    zaczyna się od nowa. Sprawdź też wyniki pól w nagłówkach i stopkach.
-   Porównaj cel łącza i słowa, które można kliknąć, również w przypisach,
-   komentarzach, nagłówkach i stopkach. Sprawdź też, czy komentarze
+   Porównaj cel łącza i zakres klikalnego tekstu po obu stronach złamania wiersza,
+   także w przypisach, komentarzach, nagłówkach i stopkach. Sprawdź, czy komentarze
    i przypisy nadal odnoszą się do właściwych fragmentów. Nawet przy korekcie
    samego wstępu odsyłacz mógł trafić do innego akapitu. Po dodaniu akapitu
    odszukaj zaznaczone słowa także w komórkach tabel. Sama zmiana numeru akapitu nie przesądza o błędzie.

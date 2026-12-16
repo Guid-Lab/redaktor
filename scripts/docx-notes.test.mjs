@@ -957,3 +957,46 @@ for (const words of [["","Panel"],["Panel",""],["Limit","4"],["Plan.","Zysk"]]) 
     assert.match(check(ctx,"",[doc,doc],glossary,1),/granic komórek/u);
   });
 }
+
+const softBreak=run("<w:br/>");
+const crlf=run(t("&#13;"))+softBreak;
+for (const [label,kind,content] of [
+  ["łącze","",link(blue)],["komentarz","comment",mark(1,blue)],
+  ["przypis dolny","footnote",noteAt("footnote",blue)],
+  ["przypis końcowy","endnote",noteAt("endnote",blue)]
+]) {
+  test("CRLF w różnych fragmentach przed znacznikiem, "+label,{skip},ctx=>{
+    const docs=[crlf,softBreak].map(gap=>para(run(t("🏠"))+gap+content));
+    const r=check(ctx,kind,docs,["--parts"],3);
+    assert.deepEqual(r.parts,[]);
+  });
+}
+test("CRLF nie zasłania przesunięcia łącza o znak",{skip},ctx=>{
+  const x=para(crlf+link(run(t("A")))+run(t("B")));
+  const y=para(softBreak+run(t("A"))+link(run(t("B"))));
+  const r=check(ctx,"",[x,y],["--parts"],2);
+  assert.match(r.parts[0].before,/po 1 znaku, długość 1/u);
+  assert.match(r.parts[0].after,/po 2 znakach, długość 1/u);
+});
+test("CRLF na początku zakresu łącza",{skip},ctx=>{
+  const x=para(run(t("&#13;"))+link(softBreak+blue));
+  const y=para(softBreak+link(blue));
+  assert.deepEqual(check(ctx,"",[x,y],["--parts"],3).parts,[]);
+});
+test("CRLF w poprzednim akapicie stopki",{skip},ctx=>{
+  const extras=[run(t("a&#13;&#10;b")),run(t("a")+"<w:cr/>"+t("b"))]
+    .map(s=>extraPart("footer1","ftr","",{prefix:para(s)}));
+  assert.deepEqual(check(ctx,"",[intro,intro],["--parts"],3,extras).parts,[]);
+});
+test("CRLF dwa razy w treści przypisu przed przeniesionym łączem",{skip},ctx=>{
+  const extras=[true,false].map(tail=>extraPart("endnotes","endnotes","endnote",
+    {prefix:para(crlf+crlf),tail}));
+  const r=check(ctx,"",[intro,intro],["--parts"],2,extras);
+  assert.match(r.parts[0].before,/po 13 znakach, długość 3/u);
+  assert.match(r.parts[0].after,/po 5 znakach, długość 3/u);
+});
+test("CRLF w osobnych akapitach nie tworzy pary",{skip},ctx=>{
+  const a=p(t("&#13;"))+para(softBreak+link(blue));
+  const b=p("<w:br/>")+para(softBreak+link(blue));
+  assert.deepEqual(check(ctx,"",[a,b],["--parts"],3).parts,[]);
+});

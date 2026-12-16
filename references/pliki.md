@@ -113,6 +113,12 @@ zmienionej części lub notatce. Łącza porównywane są według kolejności.
 Wpis `linkRange#` wskazuje zmianę akapitu, początku lub długości klikalnego
 fragmentu przy tym samym celu. Przy zmianie celu (`link#`) porównaj zakres ręcznie.
 
+Licz znaki w odczytanym tekście. W obrębie jednego akapitu para CR i LF
+oznacza jedno złamanie wiersza, nawet jeśli każdy znak pochodzi z innego
+fragmentu XML. Jeśli zakres łącza zaczyna się między CR a LF, jego początek
+w raporcie wypada już po złamaniu. Nie łącz CR z LF z następnego
+akapitu. Sprawdź też zakres komentarza i pozycję przypisu.
+
 W dodatkowych częściach numeracja łączy zaczyna się od 1 osobno w każdym
 nagłówku, stopce, przypisie i komentarzu. Na przykład `link#2@word/footnotes.xml#7`
 oznacza drugie łącze w przypisie o identyfikatorze 7. Sprawdź też

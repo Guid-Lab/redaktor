@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.31] - 2026-12-16
+
+### Fixed
+- Przy porównywaniu dodatków DOCX skrypt liczy CR i LF w parze jako jedno złamanie wiersza w akapicie. Różny zapis tego samego podziału nie przesuwa już łączy, komentarzy i odsyłaczy przypisów w raporcie. Widać też rzeczywiste przesunięcie łącza o znak.
+
 ## [1.17.30] - 2026-12-16
 
 ### Fixed
