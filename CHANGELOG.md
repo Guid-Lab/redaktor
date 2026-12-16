@@ -2,6 +2,18 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.50] - 2026-12-16
+
+### Fixed
+- Audyt wykrywa zmianę sensu w zdaniu z wyróżnionym słowem w Markdown tak samo jak w zdaniu bez wyróżnień. Dotyczy to wykonawcy, ról, początku terminu, wyjątku, spójnika, treści warunku i kolejności zdarzeń, np. `14 dni od **otrzymania** faktury` wobec `14 dni od **wystawienia** faktury` oraz `__Najemca__ musi zapłacić` wobec `__Wynajmujący__ musi zapłacić`. Wcześniej takie zmiany mogły przejść bez alarmu.
+- Audyt odczytuje „do”, „od” i „kiedy” na końcu wiersza także wtedy, gdy wartość lub słowo w następnym wierszu jest wyróżnione, np. `do` i `*3* marca 2027 r.` Samo dodanie takiego wyróżnienia nie wywołuje już alarmu.
+
+### Changed
+- Przy zdaniu z wyróżnionym słowem audyt zgłasza teraz te same różnice co przy zdaniu bez wyróżnień. Przykład: zmiana `Klient *musi* podpisać umowę.` na `Klient podpisuje umowę.` daje dwie różnice: wykonawcy i obowiązku, a nie jedną.
+- Fragment zdania w raporcie zachowuje zapis z dokumentu razem ze znacznikami wyróżnienia wewnątrz fragmentu. Gdy wyróżnione jest całe zdanie, fragment zaczyna się po znaczniku otwierającym.
+- Wyróżnienie złożone przy nazwie narzędzia, np. `***Serwer*** pozwala wysyłać faktury`, jest teraz odczytywane jako wyróżnienie, a nie jako zapis dosłowny.
+- Porównanie tekstu Markdown z wieloma wyróżnieniami trwa o około 10–20% dłużej. Czas nadal rośnie proporcjonalnie do długości tekstu.
+
 ## [1.17.49] - 2026-12-16
 
 ### Fixed

@@ -407,6 +407,11 @@ pustym wierszem, tabelą, nagłówkiem lub wierszem z tabulatorem. Gdy wyróżni
 rozciągnięte na kilka wierszy zawiera wyróżnienie zapisane tym samym znakiem,
 np. `*netto*` między podwójnymi gwiazdkami, audyt może zgłosić różnicę przy
 wartości na jego brzegu. Takie miejsca porównaj ręcznie.
+Zdanie z wyróżnionym słowem audyt porównuje tak jak zdanie bez wyróżnień. Wykrywa
+w nim zmianę wykonawcy, ról, początku terminu, wyjątku, spójnika i kolejności
+zdarzeń, np. `14 dni od **otrzymania** faktury` i `14 dni od **wystawienia** faktury`.
+W raporcie fragment zachowuje zapis z dokumentu razem ze znacznikami. Odczytuje też
+„do” i „od” na końcu wiersza przed wyróżnioną wartością w następnym wierszu.
 Porównuje też czas wyrażony przymiotnikiem z liczbą, np. „dwugodzinna przerwa” i „120 minut”.
 W wyrażeniach takich jak „przez rok”, „obowiązuje miesiąc”, „trwa godzinę”
 i „potrwa tydzień” rozpoznaje czas także bez liczebnika, m.in. na końcu

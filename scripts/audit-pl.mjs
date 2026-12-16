@@ -391,6 +391,11 @@ function markedValues(line, next, glossary, consumed, lines, i, loose) {
     const raw = wrappedPhrase(line,next,consumed,lines,i);
     if (raw?.id !== wrap.id || raw.key !== wrap.key || raw.at !== first || raw.end !== end)
       values.push({...wrap,at:opened(first,Infinity),end,stop:line.length});
+  } else if (wrap) {
+    // „Do” lub „kiedy” na końcu wiersza wiąże wartość z następnego wiersza także wtedy, gdy ją wyróżniono.
+    const first = boundary(left,wrap.at), raw = wrappedPhrase(line,next,consumed,lines,i);
+    if (raw?.id !== wrap.id || raw.key !== wrap.key || raw.at !== first || raw.end)
+      values.push({...wrap,at:first,stop:boundary(left,text.trimEnd().length-1)+1});
   }
   return values;
 }
@@ -419,6 +424,97 @@ function markedAbilities(line, next, rows, i, found) {
     const raw = rows[i].slice(at,stop);
     found.push({id:"MODALNOSC", at, raw, key:keyOf("MODALNOSC",m[0]), end});
   }
+}
+
+// Położenie wartości w wierszu po usunięciu wyróżnień.
+function cleanTokens(tokens, { text, offsets }) {
+  const index = place => {
+    let low = 0, high = text.length;
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (offsets[middle] < place) low = middle + 1;
+      else high = middle;
+    }
+    return low;
+  };
+  return tokens.map(token => {
+    const at = index(token.at);
+    return { ...token, at, size: index(token.at + token.size) - at };
+  });
+}
+
+// Oryginalny zapis znaków, które zostały w zdaniu.
+function cleanSource({ text, line, offsets }) {
+  if (!offsets) return line;
+  let source = "";
+  for (let n = 0; n < text.length; n++) source += line[offsets[n]];
+  return source;
+}
+
+// Porównanie czyta fragment bez wyróżnień. Raport pokazuje zapis z dokumentu.
+const verbatim = new WeakMap();
+
+// Kolumna zdania bez wyróżnień wskazuje ten sam znak w oryginale. Wiersze łączy jeden znak.
+// Fragment obejmuje wyróżnienie, które zaczyna się i kończy w jego granicach.
+function originPlace(parts, following) {
+  const rows = following ? [...parts, following] : parts, kept = rows.map(cleanSource);
+  const clean = parts.map(x => x.text).join(" "), source = parts.map(x => x.line).join("\n");
+  const bases = [];
+  for (let n = 0, base = 0; n < parts.length; base += parts[n++].line.length + 1) bases.push(base);
+  return location => {
+    let at = 0, first = 0;
+    for (let n = 1; n < location.column && at < clean.length; n++) at += clean.codePointAt(at) > 0xFFFF ? 2 : 1;
+    while (first < parts.length - 1 && at > parts[first].text.length) at -= parts[first++].text.length + 1;
+    const column = index => [...source.slice(0, bases[first] + index)].length + 1;
+    const origin = ({ text, line, offsets }, index) => index >= text.length ? line.length : offsets ? offsets[index] : index;
+    let start = origin(parts[first], at);
+    location.column = column(start);
+    const segments = typeof location.frag === "string" ? location.frag.split("\n") : [];
+    if (!segments[0] || !segments.at(-1) || first + segments.length > rows.length) return;
+    const pieces = [];
+    for (let n = 0, begin = at; n < segments.length; n++, begin = 0) {
+      const row = rows[first + n], stop = begin + segments[n].length, last = n === segments.length - 1;
+      if (kept[first + n].slice(begin, stop) !== segments[n] || (!last && stop !== row.text.length)) return;
+      const inner = n ? 0 : origin(row, begin), outer = last ? origin(row, stop - 1) + 1 : row.line.length;
+      let from = inner, to = outer;
+      // Zagnieżdżone wyróżnienia mają wspólny początek i koniec treści.
+      for (const span of row.spans ?? []) {
+        if (!n && span.start === inner && (!last || span.close <= outer)) from = Math.min(from, span.open);
+        if (last && span.end === outer && (n || span.open >= inner)) to = Math.max(to, span.close);
+      }
+      if (!n) start = from;
+      pieces.push(row.line.slice(from, to));
+    }
+    const frag = pieces.join("\n");
+    if (frag !== location.frag) verbatim.set(location, { column: column(start), frag });
+  };
+}
+
+// Każde położenie przeliczamy raz. Bez funkcji place tylko je zapamiętujemy.
+function originalColumns(roots, row, fixed, place) {
+  const seen = new Set();
+  const visit = value => {
+    if (!value || typeof value !== "object" || seen.has(value)) return;
+    seen.add(value);
+    if (typeof value.line === "number" && typeof value.column === "number") {
+      if (place && value.line === row && !fixed.has(value)) place(value);
+      fixed.add(value);
+    } else for (const inner of value instanceof Map ? value.values() : Object.values(value)) visit(inner);
+  };
+  visit(roots);
+}
+
+// Po porównaniu fragmenty wracają do zapisu z dokumentu.
+function restoreVerbatim(root) {
+  const seen = new Set();
+  const visit = value => {
+    if (!value || typeof value !== "object" || seen.has(value)) return;
+    seen.add(value);
+    const original = verbatim.get(value);
+    if (original) Object.assign(value, original);
+    else for (const inner of value instanceof Map ? value.values() : Object.values(value)) visit(inner);
+  };
+  visit(root);
 }
 
 // Z każdej warstwy bierzemy tylko nowo zasłonięte fragmenty, z oryginalną pisownią.
@@ -456,10 +552,10 @@ function extract(text, morph, places, glossary, markdown) {
     const tail = next ? words[i+1].slice(0,next.length) : "";
     const values = scan !== normalized || tail !== next || (markdown && /[*_]/u.test(normalized + next))
       ? markedValues(normalized,next,glossary,consumed,plain,i,loose) : [];
-    const wrapped = values.at(-1)?.end ? values.pop() : wrappedPhrase(normalized, next, consumed, plain, i);
+    const wrapped = values.at(-1)?.end !== undefined ? values.pop() : wrappedPhrase(normalized, next, consumed, plain, i);
     for (const {id,at,stop,key} of values) add(id,at,line.slice(at,stop),key);
     let valueIndex = 0;
-    if (wrapped) found.push({ ...wrapped, raw: line.slice(wrapped.at, wrapped.end ? line.length : normalized.trimEnd().length) });
+    if (wrapped) found.push({ ...wrapped, raw: line.slice(wrapped.at, wrapped.end ? line.length : wrapped.stop ?? normalized.trimEnd().length) });
     for (const m of normalized.matchAll(pattern)) {
       if (m.index < consumed || (wrapped && m.index >= wrapped.at)) continue;
       while (valueIndex < values.length && values[valueIndex].stop <= m.index) valueIndex++;
@@ -529,28 +625,37 @@ function extract(text, morph, places, glossary, markdown) {
       } else items.push(item);
       tokens.push({ item, at, size: raw.length, extra: hint });
     }
+    // Zdania czytamy bez pewnych wyróżnień. Wartości zachowują położenie z oryginału.
+    const view = markdown && /[*_]/u.test(normalized) ? unmarkStyle(normalized,glossary,true,loose?.get(i)) : undefined;
+    const nextView = markdown && /[*_]/u.test(next) ? unmarkStyle(next,glossary,true,loose?.get(i+1)) : undefined;
+    const sentence = view?.text ?? normalized, after = nextView?.text ?? next;
+    const part = { text: sentence, line, offsets: view?.offsets, spans: view?.spans, tokens: view ? cleanTokens(tokens,view) : tokens };
     if (!pending && i !== conditionEnd && next && next === plain[i+1] &&
-        (splitTransfer(normalized,next,plain[i+2]) || wrappedSignature(normalized,next))) {
-      pending = { normalized, line, tokens };
+        (splitTransfer(sentence,after,plain[i+2]) || wrappedSignature(sentence,after))) {
+      pending = part;
       continue;
     }
-    const prefix = pending ? pending.normalized + " " : "";
-    const input = prefix + normalized;
-    const source = pending ? pending.line + "\n" + line : line;
+    const parts = pending ? [pending, part] : [part];
+    const prefix = pending ? pending.text + " " : "";
+    const input = prefix + sentence;
+    const source = parts.map(cleanSource).join("\n");
     const row = pending ? i : i + 1;
-    const marks = pending ? pending.tokens.concat(tokens.map(t => ({ ...t, at: t.at + prefix.length }))) : tokens;
+    const marks = pending ? pending.tokens.concat(part.tokens.map(t => ({ ...t, at: t.at + prefix.length }))) : part.tokens;
     pending = undefined;
     const lineEnd = input.trimEnd().length;
+    const moved = (nextView || parts.some(x => x.offsets)) && [];
+    const before = moved && [events.length, skipped.length, meaning.length, circumstances.length, references.records.length];
     readEvents(input, source, row, marks, events, skipped, (raw, location, entry, fields, end) => {
+      if (moved) moved.push(location);
       if (prefix) {
         location.endLine = i + 1;
         if (entry) entry.role = location;
       }
       references.read(raw,location,entry);
-      const following = end === lineEnd ? next : "";
+      const following = end === lineEnd ? after : "";
       const trailing = following ? source.slice(end) : "";
-      const opening = prefix || scan === normalized ? raw : scan.slice(end - raw.length, end).trim();
-      readOpening(opening, location, following && tail, openings?.byName, meaning, trailing, following);
+      const opening = prefix || view || scan === normalized ? raw : scan.slice(end - raw.length, end).trim();
+      readOpening(opening, location, following && (nextView ? after : tail), openings?.byName, meaning, trailing, following);
       if (raw.length>420) return;
       const frame = circumstance(raw,location,fields,lookup);
       if(frame) circumstances.push(frame);
@@ -569,6 +674,13 @@ function extract(text, morph, places, glossary, markdown) {
         } else readLogic(raw, location, meaning);
       }
     }, morph);
+    if (moved) {
+      const fixed = new Set();
+      originalColumns(marks.map(t => t.item), row, fixed);
+      originalColumns([moved, events.slice(before[0]), skipped.slice(before[1]), meaning.slice(before[2]),
+        circumstances.slice(before[3]), references.records.slice(before[4]), openings?.byName], row, fixed,
+        originPlace(parts, next && { text: after, line: next, offsets: nextView?.offsets, spans: nextView?.spans }));
+    }
   }
   if (skipped.length) {
     const marked = new Set(items.map(x => x.location.line));
@@ -802,9 +914,15 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
   // Początek terminu zawiera już etap. Dopasowanie samego „otrzymania”
   // po nazwie pisma może połączyć dwie różne grupy.
   if (deadlineKeys?.size) {
-    const inside = (side,loc) => loc && side.some(x => deadlineKeys.has(x)
-      && x.location.line === loc.line && x.location.column <= loc.column
-      && x.location.column + [...x.location.frag].length >= loc.column + [...loc.frag].length);
+    const extent = loc => {
+      const { column, frag } = verbatim.get(loc) ?? loc;
+      return [column, column + [...frag].length];
+    };
+    const inside = (side,loc) => loc && side.some(x => {
+      if (!deadlineKeys.has(x) || x.location.line !== loc.line) return false;
+      const [from,to] = extent(loc), [start,end] = extent(x.location);
+      return start <= from && end >= to;
+    });
     for (const c of changes)
       if (c.id === "ETAP" && inside(meanings[0],c.before) && inside(meanings[1],c.after)) redundant.add(c);
   }
@@ -851,6 +969,7 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
   if (positions) result.sentencePositions = positions;
   if(uncertain.length)result.uncertain=uncertain;
   if(stages.length)result.stages=stages;
+  restoreVerbatim([result, first.events, second.events, first.references, second.references]);
   if(events)result.context={
     before:first.references.filter(x=>x.implicit),after:second.references.filter(x=>x.implicit),
     issuesBefore:first.registry.issues,issuesAfter:second.registry.issues

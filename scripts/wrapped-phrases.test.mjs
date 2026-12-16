@@ -400,20 +400,21 @@ test("długi wiersz ze znakami działań i wyróżnień",()=>{
 const read = (a,b,options={markdown:[true,true]}) => audit(a,b,options).changes.map(c=>[c.id,c.before?.frag ?? "",c.after?.frag ?? ""]);
 for (const mark of ["*","**","_","__"]) {
   const w = s => mark + s + mark;
-  for (const [id,a,b,before,after=""] of [
+  for (const [id,a,b,before,after="",...other] of [
     ["NEGACJA",`Wniosek ${w("nie")} wymaga podpisu.`,"Wniosek wymaga podpisu.","nie"],
     ["WARUNEK",`Zwrot przysługuje ${w("tylko")} konsumentom.`,"Zwrot przysługuje konsumentom.","tylko"],
     ["TERMIN",`Termin: ${w("jutro")}.`,"Termin: pojutrze.","jutro","pojutrze"],
     ["GRANICA",`Kara wynosi ${w("co najmniej")} 100 zł.`,"Kara wynosi 100 zł.","co najmniej"],
-    ["MODALNOSC",`Klient ${w("musi")} podpisać umowę.`,"Klient podpisuje umowę.","musi"],
+    ["MODALNOSC",`Klient ${w("musi")} podpisać umowę.`,"Klient podpisuje umowę.","musi","",
+      ["PODMIOT",`Klient ${w("musi")} podpisać umowę.`,"Klient podpisuje umowę."]],
     ["ZAKRES",`Dotyczy to ${w("wszystkich")} umów.`,"Dotyczy to umów.","wszystkich"],
     ["PRZEPIS",`Zgodnie z ${w("art. 12")} ustawy.`,"Zgodnie z art. 13 ustawy.","art. 12","art. 13"],
     ["ROZLICZENIE",`Cena ${w("netto")} to 10 zł.`,"Cena to 10 zł.","netto"],
     ["GRANICA",`Opłata od ${w("15")} zł.`,"Opłata 15 zł.","od"],
     ["KWOTA",`Koszt ${w("2 tys.")} zł.`,"Koszt 3 tys. zł.",w("2 tys.")+" zł","3 tys. zł"],
   ]) test("wyróżnione słowo znaczące " + a,()=>{
-    assert.deepEqual(read(a,b),[[id,before,after]]);
-    assert.deepEqual(read(b,a),[[id,after,before]]);
+    assert.deepEqual(read(a,b),[...other,[id,before,after]]);
+    assert.deepEqual(read(b,a),[...other.map(([id,x,y])=>[id,y,x]),[id,after,before]]);
     const bare = a.replaceAll(mark,"");
     for (const other of ["*","**","_","__"])
       assert.deepEqual(read(a,bare.replace(before.replaceAll(mark,""),x=>other+x+other)),[]);
@@ -434,7 +435,8 @@ for (const mark of ["*","**","_","__"]) {
     const a = w("Klient musi podpisać umowę do 12 maja 2026 r.");
     assert.deepEqual(read(a,"Klient musi podpisać umowę do 12 maja 2026 r."),[]);
     assert.deepEqual(read(a,"Klient musi podpisać umowę do 13 maja 2026 r."),[["DATA","12 maja 2026","13 maja 2026"]]);
-    assert.deepEqual(read(a,"Klient podpisuje umowę do 12 maja 2026 r."),[["MODALNOSC","musi",""]]);
+    assert.deepEqual(read(a,"Klient podpisuje umowę do 12 maja 2026 r."),
+      [["PODMIOT","Klient musi podpisać umowę do 12 maja 2026 r.","Klient podpisuje umowę do 12 maja 2026 r."],["MODALNOSC","musi",""]]);
   });
 }
 for (const text of ["Plik nie_wymaga podpisu.","Pole _nie_wymaga podpisu.","Plik _nie_.txt wymaga podpisu.",
@@ -521,6 +523,7 @@ for (const [a,b,...expected] of [
   ["**Cena _15_ zł** netto.","Cena 16 zł netto.",["KWOTA","_15_ zł** netto","16 zł netto"]],
   ["Cena *_15_ zł* brutto.","Cena 16 zł brutto.",["KWOTA","*_15_ zł* brutto","16 zł brutto"]],
   ["**Klient _musi_ podpisać umowę do _12 maja_ 2026 r.**","Klient podpisuje umowę do 13 maja 2026 r.",
+    ["PODMIOT","Klient _musi_ podpisać umowę do _12 maja_ 2026 r.","Klient podpisuje umowę do 13 maja 2026 r."],
     ["MODALNOSC","musi",""],["DATA","_12 maja_ 2026","13 maja 2026"]],
   ["_Wniosek **nie** wymaga_ podpisu.","Wniosek wymaga podpisu.",["NEGACJA","nie",""]],
   ["**_15_ zł** i **20 _zł_**.","16 zł i 20 euro.",["KWOTA","_15_ zł","16 zł"],["KWOTA","20 _zł_","20 euro"]],
@@ -556,7 +559,7 @@ for (const mark of ["*","**","_","__"]) {
     [`Kara wynosi ${w("co\nnajmniej")} 100 zł.`,"Kara wynosi 100 zł.",["GRANICA","co\nnajmniej",""]],
     [`Klient ${w("ma\nobowiązek")} podpisać.`,"Klient podpisuje.",["MODALNOSC","ma\nobowiązek",""]],
     [w("Klient musi podpisać\numowę do 12 maja 2026 r."),"Klient podpisuje\numowę do 13 maja 2026 r.",
-      ["MODALNOSC","musi",""],["DATA","12 maja 2026","13 maja 2026"]],
+      ["PODMIOT","Klient musi podpisać","Klient podpisuje"],["MODALNOSC","musi",""],["DATA","12 maja 2026","13 maja 2026"]],
     [`${w("Opłata 15 zł\nlub 20 zł")} za miesiąc.`,"Opłata 15 zł\nlub 21 zł za miesiąc.",["KWOTA","20 zł","21 zł"]],
     [`Rabat ${w("7\n%")} ceny.`,"Rabat 8\n% ceny.",["PROCENT","7\n%","8\n%"]],
     [`1. Opłata ${w("15 zł\n   netto")} za miesiąc.`,"1. Opłata 15 zł\n   brutto za miesiąc.",["ROZLICZENIE","netto","brutto"]],

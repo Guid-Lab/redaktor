@@ -399,12 +399,22 @@ for (const mark of ["*", "**", "_", "__"]) {
   });
 }
 test("dosłowne oznaczenia, kod i cytat nie tworzą pary funkcji", () => {
-  for (const token of ["***Serwer***","_Serwer*","**Serwer**.pdf","_Serwer_2","\u0060Serwer\u0060","„Serwer”"])
+  for (const token of ["_Serwer*","**Serwer**.pdf","_Serwer_2","\u0060Serwer\u0060","„Serwer”"])
     assert.deepEqual(mdChanges(sourceFn.replaceAll("Serwer",token),targetFn),[]);
   const a = sourceFn.replaceAll("Serwer","_Serwer_");
   assert.deepEqual(mdChanges(a,targetFn,[false,true]),[]);
 });
 
+for (const token of ["***Serwer***", "*_Serwer_*", "__*Serwer*__", "**_Serwer_**"]) {
+  test("zakres funkcji mimo wyróżnienia złożonego " + token, () => {
+    const a = sourceFn.replaceAll("Serwer",token);
+    const x = {line:1,column:1,frag:token+" pozwala wysyłać faktury."};
+    const y = {line:1,column:24,frag:"Serwer pozwala drukować etykiety."};
+    assert.deepEqual(mdChanges(a,targetFn),[{id:"ZAKRES-MOZLIWOSCI",before:x,after:y}]);
+    assert.deepEqual(mdChanges(targetFn,a),[{id:"ZAKRES-MOZLIWOSCI",before:y,after:x}]);
+    assert.deepEqual(mdChanges(a,sourceFn),[]);
+  });
+}
 for (const mark of ["*", "**", "_", "__"]) {
   test("wyróżnienie w dwóch wierszach opisu " + mark, () => {
     const frag = "Serwer " + mark + "pozwala\nwysyłać" + mark + " faktury.";
