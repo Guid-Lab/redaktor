@@ -227,6 +227,24 @@ export function readOpening(raw, location, next, openings, list, trailing, origi
     list.push({ id:"ZAKRES-MOZLIWOSCI", context:capability[2], value:capability[1], location });
 }
 
+// „Przed” łączy się z narzędnikiem, a „po” z miejscownikiem, więc klucz musi pominąć końcówkę.
+const softened = [
+  [/ździe$/u, "zd"], [/ście$/u, "st"], [/śnie$/u, "sn"], [/śle$/u, "sł"], [/dzie$/u, "d"], [/dze$/u, "g"],
+  [/cie$/u, "t"], [/rze$/u, "r"], [/ce$/u, "k"], [/le$/u, "ł"],
+];
+const alternated = [
+  [/jeździe$/u, "jazd"], [/^obiedzie$/u, "obiad"], [/^lecie$/u, "lat"], [/^mieście$/u, "miast"],
+  [/^kościele$/u, "kościoł"], [/^lesie$/u, "las"], [/^świecie$/u, "świat"],
+];
+export function anchorStem(word) {
+  if (/^\d/u.test(word)) return word;
+  for (const [form, base] of alternated) if (form.test(word)) return word.replace(form, base);
+  const hard = word.replace(/(?:ami|ymi|imi|i?em|i?ą)$/u, "");
+  if (hard !== word) return hard || word;
+  for (const [form, base] of softened) if (form.test(word)) return word.replace(form, base);
+  return word.replace(/(?:ach|ych|ich|i?ej|ii|i?u|ie|[iy])$/u, "") || word;
+}
+
 export function readMeaning(raw, location, entry, list, original = raw, next = "", trailing = "") {
   const text = raw.replace(/[.!?;]+$/u, "").trim();
   const add = (id, context, value) => list.push({ id, context: clean(context), value, location });
@@ -253,13 +271,7 @@ export function readMeaning(raw, location, entry, list, original = raw, next = "
   if (except) add("WYJATEK", lower.replace(except[0], "#"), logic(except[1]));
   for (const m of lower.matchAll(/(?:^| )(przed|po|od|do) +([\p{L}\d]+(?: +[\p{L}\d]+)?)/gu)) {
     if (["od", "do"].includes(m[1]) && /^[0-9]/.test(m[2])) continue;
-    const anchor = m[2]
-      .split(" ")[0]
-      .replace(/cj[ąi]$/u, "cja")
-      .replace(/([nc])i(?:u|em)$/u, "$1ie")
-      .replace(/(?:kiem|ku)$/u, "k")
-      .replace(/(?:rem|rze)$/u, "r");
-    add("RELACJA-CZASU", anchor, m[1]);
+    add("RELACJA-CZASU", anchorStem(m[2].split(" ")[0]), m[1]);
   }
   // Zachowana liczba „nie” może ukrywać przeniesienie przeczenia na inny podmiot.
   const neg = lower.match(/^((?:\p{L}+ +){1,3}?)nie +(\p{L}+)/u);

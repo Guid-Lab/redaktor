@@ -2,6 +2,21 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.53] - 2026-12-16
+
+### Added
+- Nowy sygnał audytu `PRZECIWIENSTWO`. Wskazuje zdanie, w którym jedno słowo zastąpiono przeciwnym, a reszta została, np. `Wynik testu był dodatni.` wobec `Wynik testu był ujemny.`, `Ceny energii wzrosły w marcu.` wobec `Ceny energii spadły w marcu.`, `Sprzedawca płaci karę umowną.` wobec `Kupujący płaci karę umowną.` oraz `Płatność następuje z góry.` wobec `Płatność następuje z dołu.`. Wcześniej takie zmiany przechodziły bez alarmu, bo liczby, daty i nazwy zostawały te same.
+- Ten sam sygnał zgłasza odwróconą trasę, np. `z Krakowa do Warszawy` wobec `z Warszawy do Krakowa` i `od poniedziałku do piątku` wobec `od piątku do poniedziałku`, oraz zamianę miejsc w jednej części zdania, np. `Przychody przewyższają koszty.` wobec `Koszty przewyższają przychody.`.
+
+### Fixed
+- Zmiana „przed” na „po” jest zgłaszana jako `RELACJA-CZASU` dla każdego rzeczownika, np. `przed terminem` wobec `po terminie`, `przed świętami` wobec `po świętach`, `przed rozprawą` wobec `po rozprawie`. Wcześniej audyt rozpoznawał tylko część form i wiele takich zmian pomijał.
+
+### Changed
+- Lista par przeciwnych jest zamknięta. Audyt milczy, gdy zdanie przeredagowano innymi słowami, gdy zmieniono też inne słowa albo gdy słowo zastąpiono bliskim, np. „oddalił” na „odrzucił”. Takie zdania porównaj ręcznie.
+- Przestawienie równorzędnych części zdania, np. `Koszty spadły, a przychody wzrosły.` wobec `Przychody wzrosły, a koszty spadły.`, oraz par „Sprzedawca i kupujący” nie jest różnicą sensu. Po przestawieniu stron w jednej części zdania, np. `Kupujący płaci sprzedawcy.` wobec `Sprzedawcy płaci kupujący.`, audyt może zadać pytanie.
+- Gdy to samo zdanie dostaje już inny alarm, np. `DECYZJA`, `NEGACJA` albo `RELACJA-CZASU`, raport podaje tylko tamten. W zwykłym tekście słowo ze znakiem wyróżnienia, np. `_nie_`, pozostaje dosłowne.
+- Sygnał `PRZECIWIENSTWO` obejmuje także długie zdania urzędowe do 1500 znaków, np. przepis z „nie później niż” zmienionym na „nie wcześniej niż”. Dłuższy ciąg bez kropki porównaj ręcznie.
+
 ## [1.17.52] - 2026-12-16
 
 ### Fixed

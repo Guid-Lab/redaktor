@@ -5,6 +5,7 @@ import { evidence, evidenceNotes, unchangedLines } from "./evidence.mjs";
 import { unmarkStyle, padStyle, splitMarks, looseMarks, maskMarks, readGlossary, displayFragment, compareGlossary, joinPriceGroups, offerCards, compareOffers, comparePriceList } from "./glossary.mjs";
 import { durationPattern, adjectiveKey } from "./duration.mjs";
 import { compareRelations } from "./relations.mjs";
+import { readOpposites, compareOpposites, repeatedOpposites } from "./opposites.mjs";
 import { compareCommentRanges, compareLinkRanges, compareNoteReferences, compareParts, notes, htmlReport } from "./review-doc.mjs";
 import { compareTables } from "./tables.mjs";
 import { morphology } from "./morphology.mjs";
@@ -566,7 +567,7 @@ function extract(text, morph, places, glossary, markdown) {
   const loose = markdown ? looseMarks(plain,glossary) : null;
   const words = markdown ? plain.map((line,i) => maskMarks(padStyle(line,glossary),split.get(i))) : plain;
   const openings = text.length <= 2400 ? { byName:new Map(), lines:markdown ? rows.map((row,i) => plain[i] === row ? words[i] : row) : rows } : null;
-  const references = trackReferences(), circumstances = [];
+  const references = trackReferences(), circumstances = [], opposites = [];
   let consumed = 0, conditionEnd = -1, pending, stageTail, carry = [];
   const fixed = new WeakSet();
   for (const [i, line] of rows.entries()) {
@@ -717,6 +718,7 @@ function extract(text, morph, places, glossary, markdown) {
       const trailing = following ? source.slice(end) : "";
       const opening = prefix || carried || view || scan === normalized ? raw : scan.slice(end - raw.length, end).trim();
       readOpening(opening, location, following && (nextView ? after : tail), openings?.byName, meaning, trailing, following);
+      readOpposites(raw, location, opposites);
       if (raw.length>420) return;
       const frame = circumstance(raw,location,fields,lookup);
       if(frame) circumstances.push(frame);
@@ -756,7 +758,7 @@ function extract(text, morph, places, glossary, markdown) {
     skipped.length = remaining;
   }
   const cards = offerCards(rows,glossary,places,markdown);
-  return { rows, cards, lines:plain, openings, items, extra, events, skipped, meaning, circumstances, references:references.records, registry:register(plain,rows,places,cards) };
+  return { rows, cards, lines:plain, openings, items, extra, events, skipped, meaning, opposites, circumstances, references:references.records, registry:register(plain,rows,places,cards) };
 }
 
 // Pozycje są ułożone od końca. Każdą zużytą pozycję zdejmujemy tylko raz,
@@ -956,6 +958,7 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
     if (!deadlineKeys) compareItems(remaining[0], remaining[1], changes, keys, stable, pairedConditions);
   }
   compareMeaning(...meanings, changes, first.openings, second.openings, [before, after], deadlineKeys, sources, morph);
+  compareOpposites(first.opposites, second.opposites, changes);
   compareSigners(first,second,changes);
   if (!records) compareDocumentSeries(first,second,changes);
   const equivalents=compareCircumstances(first.circumstances,second.circumstances,changes);
@@ -1005,6 +1008,7 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
   for (const change of changedRules(first.registry,second.registry)) changes.push(change);
   const added= introduced(first.registry,second.registry);
   for(const item of added) changes.push({id:item.id,before:null,after:item.location,related:item.first});
+  repeatedOpposites(changes, redundant);
   changes.sort((a, b) => {
     const x = a.before ?? a.after, y = b.before ?? b.after;
     return x.line - y.line || x.column - y.column;
@@ -1102,6 +1106,7 @@ const prompts = {
   ZAKRES: "Czy zdanie nadal dotyczy tej samej grupy i częstotliwości?",
   WARUNEK: "Czy zachowano warunek i termin przypisany do właściwej czynności?",
   GRANICA: "Czy zachowano limit lub przybliżenie?",
+  PRZECIWIENSTWO: "Słowo zastąpiono przeciwnym albo odwrócono kierunek. Czy obie wersje mówią to samo o stronie, decyzji, kierunku i zmianie?",
 };
 
 export function reportAudit({ evidence: blocks, revisions, parts, glossary, stages = [], changes, checked, unresolved, paraphrases = [], coverage, sources, tables, sentencePositions, uncertain = [], morphology: info }) {

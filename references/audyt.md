@@ -274,7 +274,27 @@ celem odsyłacza. Zgłoś utratę tej funkcji, nawet gdy sam fakt pozostał.
 | SPOJNIK, WYJATEK | „i” → „lub”, „oprócz sobót” → „oprócz niedziel” | Co wystarcza i jakie są wyjątki? |
 | ODWOLANIE | „tabela A” → „tabela B” | Czy treść nadal odpowiada odsyłaczowi? |
 | RELACJA-CZASU, ZAKRES-NEGACJI | „przed” → „po”, przesunięcie „nie” | Czy dotyczą tej samej czynności? |
+| PRZECIWIENSTWO | „wynik dodatni” → „wynik ujemny”, „z Krakowa do Warszawy” → „z Warszawy do Krakowa” | Czy obie wersje mówią to samo o stronie, kierunku i zmianie? |
 | KOLEJNOSC | „nie może” → „może nie” | Do którego słowa odnosi się negacja? |
+
+### Słowa przeciwne i kierunek
+
+`PRZECIWIENSTWO` wskazuje zdanie, w którym reszta słów została, a jedno
+słowo zastąpiono przeciwnym, np. „wzrosły” → „spadły”, „włącz” → „wyłącz”,
+„minimalna” → „maksymalna”, „z góry” → „z dołu”, „Sprzedawca” → „Kupujący”,
+„bezpośredni” → „pośredni”. Zgłasza też odwrócenie trasy, np. „od
+poniedziałku do piątku” → „od piątku do poniedziałku”, oraz zamianę miejsc,
+np. „Przychody przewyższają koszty” → „Koszty przewyższają przychody”.
+Skrypt zna zamkniętą listę par i nie rozumie zdania. Milczy, gdy zdanie
+przeredagowano innymi słowami, gdy zmieniono też inne słowa oraz gdy słowo
+zastąpiono bliskim, np. „oddalił” → „odrzucił”. Przestawienie równorzędnych
+części, np. „Koszty spadły, a przychody wzrosły” → „Przychody wzrosły, a koszty
+spadły”, nie jest zgłaszane. Pytanie może się pojawić po przestawieniu stron
+w jednej części zdania, np. „Kupujący płaci sprzedawcy” → „Sprzedawcy płaci
+kupujący”. Sprawdź wtedy, kto komu płaci w obu wersjach. Gdy to samo zdanie
+dostaje inny alarm, np. `DECYZJA`, `NEGACJA` albo `RELACJA-CZASU`, raport
+podaje tylko tamten. Skrypt sprawdza zdania do 1500 znaków. Dłuższy ciąg bez
+kropki porównaj ręcznie.
 
 ### Szyk i granice wierszy
 

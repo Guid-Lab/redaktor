@@ -427,6 +427,15 @@ wersje mają tyle samo jednakowych kopii, łączy je według kolejności i zgła
 zmianę sensu przy każdej kopii z jej wierszem. Gdy liczba kopii się różni albo
 kopie zmieniono każdą inaczej, porównaj je ręcznie. Raport może wtedy podać
 niedopasowane czynności.
+Sygnał `PRZECIWIENSTWO` wskazuje zdanie, w którym jedno słowo zastąpiono
+przeciwnym, a reszta została, np. „Wynik testu był dodatni” → „Wynik testu był
+ujemny”, „Ceny wzrosły” → „Ceny spadły”, „Sprzedawca płaci karę” → „Kupujący
+płaci karę”. Zgłasza też odwróconą trasę, np. „z Krakowa do Warszawy” → „z
+Warszawy do Krakowa”, i zamianę miejsc, np. „Przychody przewyższają koszty” →
+„Koszty przewyższają przychody”. Lista par jest zamknięta. Zdanie
+przeredagowane innymi słowami sprawdź ręcznie. Relację „przed” i „po” audyt
+porównuje dla tego samego rzeczownika w każdej odmianie, np. „przed
+terminem” → „po terminie” i „przed świętami” → „po świętach”.
 Znacznik punktu wykazu, np. `-`, `*`, `•`, `–`, `1)`, `a)`, `(b)` i pole wyboru
 `[ ]`, oraz etykieta uwagi przed zdaniem, np. „Uwaga:”, „Ważne:” i „Wyjątek:”,
 nie należą do zdania. Audyt wykrywa za nimi zmianę wykonawcy, ról i zaimka tak

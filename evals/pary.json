@@ -14,5 +14,8 @@
 ["załącznik","Formularz w załączniku A.","Formularz w załączniku A","Formularz w załączniku B.","ODWOLANIE"],
 ["zaimek","Wysłaliśmy jej list.","Wysłaliśmy jej list","Wysłaliśmy mu list.","ZAIMEK"],
 ["negacja","Kasa przyjmuje gotówkę. Punkt obsługi nie przyjmuje gotówki.","Punkt obsługi nie przyjmuje gotówki. Kasa przyjmuje gotówkę.","Punkt obsługi przyjmuje gotówkę. Kasa nie przyjmuje gotówki.","ZAKRES-NEGACJI"],
-["odbiorcy","Karol wręczył karty Marii i Annie.","Karol wręczył karty Annie i Marii.","Karol wręczył karty Annie i Zofii.","ODBIORCA"]
+["odbiorcy","Karol wręczył karty Marii i Annie.","Karol wręczył karty Annie i Marii.","Karol wręczył karty Annie i Zofii.","ODBIORCA"],
+["słowo przeciwne","Wynik testu był dodatni.","Wynik testu był dodatni","Wynik testu był ujemny.","PRZECIWIENSTWO"],
+["trasa","Towar jedzie z Krakowa do Warszawy.","Towar jedzie do Warszawy z Krakowa.","Towar jedzie z Warszawy do Krakowa.","PRZECIWIENSTWO"],
+["części równorzędne","Koszty spadły, a przychody wzrosły.","Przychody wzrosły, a koszty spadły.","Koszty wzrosły, a przychody spadły.","PRZECIWIENSTWO"]
 ]
