@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.17] - 2026-12-16
+
+### Fixed
+- Przy porównywaniu dwóch funkcji tego samego narzędzia audyt z opcją `--morfeusz` uwzględnia „daje możliwość” i „dają możliwość”. Rozpoznaje też m.in. pary „pozwala tworzyć” i „tworzy”. Instrukcja audytu wyjaśnia ograniczenia tej kontroli oraz rozróżnia role przy uzyskaniu zgody.
+
 ## [1.17.16] - 2026-12-16
 
 ### Fixed

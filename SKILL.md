@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.16"
+  version: "1.17.17"
   language: pl
 ---
 
@@ -165,21 +165,18 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    albo „ma obowiązek”. Sprawdź też jednostkę i walutę w następnym wierszu.
    W regulaminach zestaw zasady osobno dla każdego miejsca, dnia i grupy osób.
    Sprawdź, czy zgoda nie stała się zakazem lub usługa bezpłatna stała się płatna.
-   Rozróżnij „pozwala pobrać” i „pobiera”. Gdy opisujesz kilka funkcji tego samego
-   narzędzia, sprawdź tę różnicę osobno dla każdej czynności i jej przedmiotu.
-   Przy podziale zdania ustal osobno, kto wystąpił o zgodę, kto jej udzielił i kto ją
-   otrzymał. Jeśli źródło pomija którąś z tych osób, nie dopisuj jej na podstawie wtrącenia.
-   Po zmianie szyku odróżnij dopełnienie od części nazwiska.
-   Odróżnij złożenie wniosku, jego przyjęcie, rozpatrzenie i rozstrzygnięcie.
-   Z samego przyjęcia wniosku nie wnioskuj, że wnioskodawca uzyskał zgodę.
-   Przy skracaniu podstawy terminu odróżnij otrzymanie wpłaty od otrzymania
-   jej potwierdzenia. Gdy terminy mają tę samą długość, porównaj każdą
-   czynność z właściwą wpłatą i jej odbiorcą. Po przestawieniu zdań sprawdź,
-   czy liczba dni nadal dotyczy tej samej czynności. Gdy grupy mają różne
-   terminy, przeczytaj każde polecenie razem z nagłówkiem wskazującym adresata.
-   Jeśli podtytuł się powtarza, ustal też, w którym dziale obowiązuje termin.
-   Nawet gdy liczba dni się zgadza, porównaj zdarzenia, od których biegną terminy.
-   Przy wtrąceniu „na prośbę” sprawdź osobno, kto poprosił, a kto wykonał czynność.
+   Dla każdej funkcji sprawdź czynność, jej przedmiot i różnicę między
+   „pozwala pobrać” a „pobiera”. Przy podziale zdania sprawdź, kto wystąpił
+   o zgodę, kto jej udzielił i kto ją otrzymał. Nie dopisuj brakujących osób.
+   Przy wtrąceniu „na prośbę” odróżnij proszącego od wykonawcy. Po zmianie
+   szyku odróżnij dopełnienie od części nazwiska.
+   Rozróżnij złożenie, przyjęcie i rozpatrzenie wniosku oraz rozstrzygnięcie.
+   Samo przyjęcie wniosku nie potwierdza uzyskania zgody.
+   Każdy termin połącz z czynnością, odbiorcą i zdarzeniem, od którego biegnie.
+   Sprawdź te powiązania także po zmianie szyku i przy identycznej liczbie dni.
+   Odróżnij otrzymanie wpłaty od otrzymania jej potwierdzenia. Ustal, do kogo
+   trafiła każda wpłata. Czytaj polecenia z nagłówkiem grupy, a powtarzające
+   się podtytuły z nazwą działu.
    Po złamaniu wiersza przeczytaj razem warunek i skutek. Sprawdź, co musi
    się wydarzyć, kto ma wtedy działać i czy warunek obejmuje wszystkie czynności.
    Czytaj wstęp z każdym punktem, także po pustym wierszu. Po zmianie numeracji

@@ -246,7 +246,8 @@ celem odsyłacza. Zgłoś utratę tej funkcji, nawet gdy sam fakt pozostał.
 | KWOTA, ROZLICZENIE, PROCENT | „10%” → „10‰” | Czy stawka i podstawa się zgadzają? |
 | DATA, TERMIN, GODZINA, MIARA | „5 dni roboczych” → „5 dni” | Jak liczony jest czas? |
 | PRZEPIS, LICZBA | „art. 8a” → „art. 8” | Czy odesłanie nadal jest dokładne? |
-| CYTAT, KOD, ADRES | zmiana znaku w identyfikatorze | Czy oryginał pozostał nienaruszony? |
+| CYTAT, KOD | zmiana znaku w identyfikatorze | Czy oryginał pozostał nienaruszony? |
+| ADRES | `mapy_(archiwum)/plan` → `mapy_(archiwum)/spis` | Czy ten sam tekst linku prowadzi do tego samego miejsca? |
 | ETAP | „wysłano” → „odebrano” | Który etap potwierdza tekst? |
 | ROLE | „Ada przekazała Piotrowi list” → „Piotr przekazał Adzie list” | Kto komu przekazuje list? |
 | ZAKRES-TYLKO | „tylko część rady” → „tylko rada” | Czy ograniczenie dotyczy tej samej grupy? |
@@ -368,10 +369,21 @@ opisu możliwość przeszła na inny podmiot. Wymaga wtedy jednej pozostałej
 pary i dwóch różnych, pojedynczo występujących początków zdań w obu wersjach.
 Początek zdania może być okolicznikiem. Potwierdź role w tekście.
 
-Przy zgodzie, zezwoleniu i pozwoleniu porównaj formy „uzyskano”, „po uzyskaniu”
-i „uzyskał” lub „uzyskała”. Skrypt rozpoznaje wybrane nazwy ról i instytucji
-oraz proste frazy z „przez”. Zaimki, kilka osób i dłuższe opisy wymagają
-osobnej kontroli. Sprawdź też, kto wydał zgodę i kto złożył wniosek.
+Przy dwóch zdaniach o tym samym narzędziu sprawdź obie funkcje. „Moduł daje
+możliwość sortowania kart. Moduł drukuje wyniki” nie uzasadnia wersji
+„Moduł sortuje karty. Moduł daje możliwość drukowania wyników”. W krótkich
+tekstach skrypt porównuje także takie pary, jeśli jednowyrazowa nazwa
+rozpoczyna dokładnie dwa zdania. Dla „umożliwia” i „daje możliwość” wymaga
+opcji `--morfeusz`. Sprawdź ręcznie czas, przeczenie i to, czego dotyczy czynność.
+Nie wyprowadzaj z samego „drukuje” wniosku o drukowaniu bez udziału człowieka.
+
+Przy zgodzie, zezwoleniu i pozwoleniu zestaw „uzyskano” i „otrzymano”
+z formami osobowymi. W zdaniu „Po otrzymaniu zgody rady otwarto punkt”
+znamy organ, który wyraził zgodę. Nie znamy odbiorcy ani osoby, która
+otworzyła punkt. Wtrącenie „na wniosek fundacji” wskazuje inicjatora.
+Przy sygnale `UZYSKANIE` porównaj też nazwę organu i przedmiot zgody.
+Skrypt rozpoznaje wybrane nazwy ról, instytucji i proste frazy z „przez”.
+Zaimki, kilka osób i dłuższe opisy wymagają osobnej kontroli.
 
 ### Wniosek i rozstrzygnięcie
 

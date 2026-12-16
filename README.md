@@ -269,11 +269,12 @@ Przy sygnale `ZAKRES-MOZLIWOSCI` sprawdź, której funkcji dotyczy opis.
 panelu. Audyt łączy czynności z ich przedmiotami także po zmianie kolejności
 zdań. Wskazuje w obu wersjach zdanie mówiące o możliwości.
 
-Ta kontrola dotyczy krótkich tekstów (do 2400 znaków), w których ta sama
+Ta kontrola dotyczy krótkich tekstów (do 2400 jednostek UTF-16), w których ta sama
 jednowyrazowa nazwa rozpoczyna dokładnie dwa pełne zdania. Obejmuje wybrane
-formy z „pozwala” i „pozwalają”. Opcja `--morfeusz` pozwala też zestawić
-„umożliwia drukowanie etykiet” z „drukuje etykiety”. Złożone opisy, zaimki
-i zmianę nazwy czynności sprawdź ręcznie.
+formy z „pozwala” i „pozwalają”. Opcja `--morfeusz` rozszerza listę czasowników
+i pozwala zestawić „umożliwia drukowanie etykiet” lub „daje możliwość
+drukowania etykiet” z „drukuje etykiety”. Skrypt szuka potwierdzenia zamiany
+obu funkcji. Złożone opisy, zaimki i zmianę nazwy czynności sprawdź ręcznie.
 
 „Wymagane jest dołączenie kopii decyzji” wyraża obowiązek. „Dołączono kopię
 decyzji” opisuje wykonanie. Audyt sygnalizuje tę różnicę jako `MODALNOSC`.

@@ -314,24 +314,34 @@ function functionsOf(rows) {
   if (rows?.length !== 2 || !rows.every(x => /[.!]$/u.test(x.raw))) return;
   const clauses = rows.map(x => clean(x.raw.slice(0, -1)).split(" ").slice(1));
   if (!clauses.every(words => words.length >= 2 && words.every(w => /^\p{L}+$/u.test(w)))) return;
-  const i = clauses.findIndex(([word]) => /^(?:pozwala|umożliwia)(?:ją)?$/u.test(word));
-  if (i < 0 || clauses[i].length < 3) return;
-  return { possible: clauses[i], actual: clauses[1-i], location: rows[i].location };
+  const i = clauses.findIndex(([word, next]) =>
+    /^(?:pozwala|umożliwia)(?:ją)?$/u.test(word) ||
+    (/^(?:daje|dają)$/u.test(word) && next === "możliwość"));
+  if (i < 0) return;
+  const possible = clauses[i];
+  if (possible[0].startsWith("daj")) possible.splice(1,1);
+  if (possible.length < 3) return;
+  return { possible, actual: clauses[1-i], location: rows[i].location };
 }
 
 function matchesAction([modal, verb, object, ...tail], [action, noun, ...rest], morph) {
   if (tail.join(" ") !== rest.join(" ")) return false;
   const plural = modal.endsWith("ją");
-  if (modal.startsWith("pozwala")) {
-    if (!verb.endsWith("ać") || object !== noun) return false;
+  const infinitive = modal.startsWith("pozwala");
+  if (infinitive && object !== noun) return false;
+  if (infinitive && verb.endsWith("ać")) {
     const finite = /(?:ować|[iy]wać)$/u.test(verb)
       ? verb.slice(0, -4) + (plural ? "ują" : "uje")
       : verb.slice(0, -1) + (plural ? "ją" : "");
-    return finite === action;
+    if (finite === action) return true;
   }
-  const lemmas = morph?.gerunds?.(verb);
+  if (!morph) return false;
+  const lemmas = infinitive
+    ? new Set(morph.get(verb).filter(x => x.pos === "inf").map(x => x.lemma))
+    : morph.gerunds?.(verb, modal.startsWith("daj") ? "gen" : "acc");
   if (lemmas?.size !== 1 || !morph.get(action).some(v =>
     v.thirdPerson && v.numbers.includes(plural ? "pl" : "sg") && lemmas.has(v.lemma))) return false;
+  if (infinitive) return true;
   const objects = morph.get(object).filter(x => x.cases.includes("gen"));
   return morph.get(noun).some(x => x.cases.includes("acc") && objects.some(y =>
     x.lemma === y.lemma && x.numbers.some(n => y.numbers.includes(n))));

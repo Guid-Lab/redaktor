@@ -34,10 +34,17 @@ export function morphology(texts) {
     throw new Error("Nie udało się wykonać analizy Morfeuszem. Sprawdź środowisko lub podziel dokument.");
   const result = JSON.parse(r.stdout);
   if (result.forms.length !== input.length) throw new Error("Niepełny wynik Morfeusza.");
-  const gerunds = new Map();
+  const gerunds = { acc: new Map(), gen: new Map() };
   for (const [i, readings] of result.forms.entries()) {
-    const verbs = readings.filter(([,tag]) => tag.startsWith("ger:")).map(([lemma]) => lemma);
-    if (verbs.length) gerunds.set(input[i], new Set(verbs));
+    for (const [lemma, tag] of readings) {
+      if (!tag.startsWith("ger:")) continue;
+      for (const grammaticalCase of tag.split(":")[2].split(".")) {
+        const forms = gerunds[grammaticalCase];
+        if (!forms) continue;
+        if (!forms.has(input[i])) forms.set(input[i], new Set());
+        forms.get(input[i]).add(lemma);
+      }
+    }
   }
   const lexicon = new Map(
     input.map((word, i) => [
@@ -63,7 +70,7 @@ export function morphology(texts) {
     ]),
   );
   return {
-    gerunds: w => gerunds.get(w.normalize("NFC")),
+    gerunds: (w, grammaticalCase) => gerunds[grammaticalCase].get(w.normalize("NFC")),
     info: { version: result.version, dictionary: result.dictionary, forms: input.length },
     get: (w) => lexicon.get(w.normalize("NFC")) ?? [],
   };

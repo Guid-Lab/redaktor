@@ -16,8 +16,9 @@ def analyses(word):
     for start, end, (surface, lemma, tag, names, labels) in m.analyse(word):
         if start or end != 1 or surface != word:
             continue
-        if tag.startswith('ger:sg:') and tag.endswith(':imperf:aff') and 'acc' in tag.split(':')[2].split('.'):
-            result.append([lemma.split(':')[0].lower(), tag, False, False])
+        if tag.startswith('ger:sg:') and tag.endswith(':imperf:aff'):
+            if {'acc', 'gen'}.intersection(tag.split(':')[2].split('.')):
+                result.append([lemma.split(':')[0].lower(), tag, False, False])
             continue
         if tag.split(':')[0] not in ('subst', 'praet', 'fin', 'adj', 'imps', 'inf'):
             continue

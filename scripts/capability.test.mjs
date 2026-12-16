@@ -277,3 +277,29 @@ test("po zgodzie w drugim wierszu następna czynność ma własną lokalizację"
   assert.deepEqual(actor("Otrzymano zgodę\nna remont.", "Gmina uzyskała zgodę."), []);
   assert.deepEqual(actor("Otrzymano zgodę\nprezesa.", "Gmina uzyskała zgodę."), []);
 });
+
+if (process.env.REDAKTOR_TEST_MORFEUSZ === "1") {
+  const count = (a,b) => audit(a,b,{morfeusz:true}).changes.filter(x=>x.id==="ZAKRES-MOZLIWOSCI").length;
+  for (const [source, target] of [
+    ["Panel daje możliwość otwierania plików. Panel drukuje pliki.",
+     "Panel otwiera pliki. Panel daje możliwość drukowania plików."],
+    ["Edytory dają możliwość tworzenia kopii. Edytory porównują wersje.",
+     "Edytory umożliwiają porównywanie wersji. Edytory tworzą kopie."],
+    ["Moduł pozwala tworzyć etykiety. Moduł sortuje karty.",
+     "Moduł tworzy etykiety. Moduł daje możliwość sortowania kart."],
+    ["Aplikacja pozwala robić zdjęcia. Aplikacja tworzy albumy.",
+     "Aplikacja robi zdjęcia. Aplikacja pozwala tworzyć albumy."],
+  ]) test("obie funkcje i odpowiednia forma wyrazu " + source, () => {
+    assert.equal(count(source,target),1);
+    assert.equal(count(target,source),1);
+    assert.equal(count(source,source.slice(0,-1).split(". ").reverse().join(". ")+"."),0);
+  });
+  const a = "Panel daje możliwość sortowania kart. Panel drukuje wyniki.";
+  for (const tail of ["daje możliwość niedrukowania wyników", "umożliwia drukowania wyników",
+    "daje możliwość drukowanie wyników", "daje możliwość drukowania wyniku",
+    "dają możliwość drukowania wyników", "daje możliwość wydrukowania wyników",
+    "daje możliwość drukowania wyników jutro", "umożliwia sortowanie kart"])
+    test("niepełne dopasowanie " + tail, () => {
+      assert.equal(count(a,"Panel sortuje karty. Panel "+tail+"."),0);
+    });
+}
