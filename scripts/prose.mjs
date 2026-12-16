@@ -90,11 +90,50 @@ export function maskCode(rows, warn) {
   return out;
 }
 
+// Ogranicz niezamknięty cel do kolejnego odnośnika. Nie przeszukuj
+// ponownie całego końca wiersza po każdym niedomkniętym „](”.
+function maskDestinations(line) {
+  let start = line.indexOf("](");
+  if (start < 0) return line;
+  let result = "", cursor = 0;
+  while (start >= 0) {
+    const next = line.indexOf("](", start + 2);
+    const stop = next < 0 ? line.length : next;
+    let depth = 1, close = "", leading = true, nested = false;
+    for (let i = start + 2; i < stop; i++) {
+      const c = line[i];
+      if (c === "\\") { i++; leading = false; continue; }
+      if (close) {
+        if (c === close) close = "";
+        continue;
+      }
+      if (/[ \t]/u.test(c)) {
+        if (leading) continue;
+        if (nested && depth === 1) {
+          while (i+1 < stop && /[ \t]/u.test(line[i+1])) i++;
+          if (!['"', "'", "(", ")"].includes(line[i+1])) break;
+        }
+        continue;
+      }
+      if (leading && c === "<") close = ">";
+      else if (depth === 1 && (c === '"' || c === "'") && /[ \t]/u.test(line[i-1])) close = c;
+      else if (c === "(") { depth++; nested = true; }
+      else if (c === ")" && --depth === 0) {
+        result += line.slice(cursor, start) + mask(line.slice(start, i+1));
+        cursor = i+1;
+        break;
+      }
+      leading = false;
+    }
+    start = next;
+  }
+  return result + line.slice(cursor);
+}
+
 export function proseLines(rows) {
   return rows.map(line => {
     if (/^ {0,3}>/.test(line)) return "";
-    return line
-      .replace(/\]\([^)\n]+\)/g, mask)
+    return maskDestinations(line)
       .replace(/(?:https?:\/\/|www\.)[^\s<>"„”»«\uFFFC]+/giu, url => {
         let end = url.length;
         while (end && ".,!?;:".includes(url[end - 1])) end--;

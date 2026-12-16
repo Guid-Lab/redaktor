@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.14"
+  version: "1.17.15"
   language: pl
 ---
 
@@ -77,6 +77,7 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
 ## Jak pracować z tekstem
 1. Ustal tryb, gatunek/rejestr i głos autora. Rzeczy nietykalne bez zgody: cytaty,
    kod, nazwy własne, terminy, podstawy prawne, liczby, linki.
+   W linku Markdown sprawdź osobno widoczny tekst i pełny adres, także po nawiasie.
    Sprawdź diakrytyki także w wersalikach. Po korekcie porównaj cytaty i kod
    znak po znaku z oryginałem, bez normalizacji Unicode. Nie zamieniaj globalnie
    podobnie wyglądających liter z różnych alfabetów. W cytatach łamanych

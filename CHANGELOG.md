@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.15] - 2026-12-16
+
+### Fixed
+- W linku Markdown z nawiasami audyt wskazuje zmianę także na końcu adresu. Linter pomija cały cel linku, więc nie zgłasza błędów słownikowych w ścieżce. Nadal sprawdza widoczną etykietę i tekst po odnośniku.
+
 ## [1.17.14] - 2026-12-16
 
 ### Fixed

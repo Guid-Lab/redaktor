@@ -148,7 +148,13 @@ Sprawdź wtedy granicę kodu, bo linter analizuje dalsze wiersze jako tekst.
 **NIEDOMKNIETY-CUDZYSLOW** sygnalizuje dolny znak otwierający bez pary.
 
 Przy szukaniu słów i mieszanych alfabetów linter pomija cytaty Markdown (`>`),
-adresy HTTP(S) i e-mail, cele prostych linków Markdown i tekst w parach cudzysłowów.
+adresy HTTP(S) i e-mail, cele linków Markdown i tekst w parach cudzysłowów.
+W odnośniku `[Wykaz](mapy_(archiwum)/plan)` linter czyta słowo „Wykaz”.
+Zmianę końcówki `/plan` audyt oznaczy jako `ADRES`. Skrypt obsługuje
+pojedynczy wiersz z parami nawiasów, znakami poprzedzonymi ukośnikiem
+odwrotnym i tytułem po adresie. Odnośniki wielowierszowe, uszkodzone
+i zapisane przez oddzielną definicję sprawdź ręcznie.
+
 Proste cudzysłowy (`"`) mogą obejmować kilka wierszy jednego akapitu prozy.
 Wstawiony adres, prosty link lub kod w grawisach nie przerywa takiego cytatu.
 Pusty wiersz, separator Markdown lub początek kolejnego punktu listy wyznacza
