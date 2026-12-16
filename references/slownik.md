@@ -68,6 +68,9 @@ wskazuje wartości do porównania. Przeczytaj także nagłówek nad każdą z ni
   całkowitą do ośmiu cyfr i jednostką GB, MB, dni, godzin, zł lub PLN.
   Przed wartością dopuszczalne są „Limit:”, „Cena:” lub „W cenie:” ze spacją po dwukropku.
   Przy danej nazwie zachowaj tę samą etykietę w obu wersjach.
+- Przy `KONFLIKT-WARTOSCI` porównaj nagłówki. W rozpoznanych ofertach
+  „W cenie” może oznaczać 10 GB w jednej i 20 GB w drugiej. Jeśli oba
+  zapisy dotyczą tego samego pakietu i okresu, wyjaśnij różnicę.
 - Gdy powtarza się nazwa, zmienia rodzaj wartości lub oferta ma kilka
   warunków, porównaj je ręcznie. Sprawdź również kolejność, jeśli decyduje
   o wyborze domyślnego pakietu.

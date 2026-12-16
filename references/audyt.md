@@ -243,6 +243,7 @@ celem odsyłacza. Zgłoś utratę tej funkcji, nawet gdy sam fakt pozostał.
 | UZYSKANIE | „uzyskano zgodę” → „gmina uzyskała zgodę” | Czy źródło wskazuje gminę? |
 | ZAKRES-MOZLIWOSCI | „Panel pozwala wybrać opcję” → „Menu pozwala wybrać opcję” | Gdzie można wybrać opcję? |
 | PODMIOT | „Dostawca musi” → „Klient musi” | Kogo dotyczy obowiązek? |
+| PODMIOT | „Sprawdziliśmy wnioski” → „Sprawdzono wnioski” | Czy po skróceniu nadal wiadomo, kto działał? |
 | SPOJNIK, WYJATEK | „i” → „lub”, „oprócz sobót” → „oprócz niedziel” | Co wystarcza i jakie są wyjątki? |
 | ODWOLANIE | „tabela A” → „tabela B” | Czy treść nadal odpowiada odsyłaczowi? |
 | RELACJA-CZASU, ZAKRES-NEGACJI | „przed” → „po”, przesunięcie „nie” | Czy dotyczą tej samej czynności? |
@@ -504,9 +505,9 @@ odsyłacze (`references`), wybrane ustalenia (`facts`) oraz kandydatów do
 sprawdzenia (`issues`). Sprawdź nagłówki również dla informacji z tabel i list,
 których nie ma w indeksie. W długim tekście zachowaj tę samą numerację wierszy.
 
-1. Zestaw wskazane fragmenty, jednostki, daty i zakres. Cena sprzed promocji
-   i cena po zmianie mogą się różnić. Zweryfikuj też, której strony i którego
-   wariantu oferty dotyczą. Przy `KONFLIKT-ZASADY` sprawdź tytuły części
+1. Przy `KONFLIKT-WARTOSCI` zestaw oba fragmenty, jednostki, daty i zakres.
+   Cena sprzed promocji i cena po zmianie mogą się różnić. Sprawdź, której
+   strony i którego [wariantu oferty](slownik.md) dotyczą. Przy `KONFLIKT-ZASADY` sprawdź tytuły części
    i ich zakres. Zakaz w jednej strefie i zgoda w innej mogą być zgodne
    z regulaminem. Oddziel zakaz od braku obowiązku.
 2. Przy powtarzającym się numerze ustal, czy nowy rozdział nie rozpoczyna

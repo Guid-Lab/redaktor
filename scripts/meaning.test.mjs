@@ -525,3 +525,31 @@ test("wykonawca po zwykłym złamaniu wiersza",()=>{
     assert.ok(!ids(audit(a.replace("\r\n",sep),b)).includes("PODMIOT"));
   assert.ok(!ids(audit("    Dokonano oceny projektu.",b)).includes("PODMIOT"));
 });
+
+for (const [noun,object,verb,plain,target] of [
+  ["analizy","wyników","Przeanalizowaliśmy","Przeanalizowano","wyniki"],
+  ["oceny","ofert","Oceniłyśmy","Oceniono","oferty"],
+  ["weryfikacji","wniosków","Zweryfikowaliśmy","Zweryfikowano","wnioski"],
+  ["sprawdzenia","dokumentów","Sprawdziłyśmy","Sprawdzono","dokumenty"],
+  ["zatwierdzenia","raportów","Zatwierdziliśmy","Zatwierdzono","raporty"],
+  ["aktualizacji","danych","Zaktualizowałyśmy","Zaktualizowano","dane"],
+  ["sprawdzenia","umowy","Sprawdziliśmy","Sprawdzono","umowę"],
+]) test("wykonawca oceny i kontroli po skróceniu, "+object,()=>{
+  const named = [verb.endsWith("łyśmy") ? "Dokonałyśmy" : "Dokonaliśmy","Dokonano"];
+  const long = named.map(s=>s+" "+noun+" "+object+".");
+  const short = [verb,plain].map(s=>s+" "+target+".");
+  for (const [x,i] of [...long,...short].entries()) for (const [y,j] of [...long,...short].entries()) {
+    const signs = audit(i,j).changes.filter(c=>c.id==="PODMIOT");
+    assert.deepEqual(signs.map(c=>[c.before.frag,c.after.frag]),x%2===y%2?[]:[[i,j]]);
+  }
+});
+for (const [a,b] of [
+  ["Dokonaliśmy oceny wniosku.","Oceniono wnioski."],
+  ["Dokonano analizy raportów.","Przeanalizowaliśmy część raportów."],
+  ["Dokonałyśmy oceny ofert.","Sprawdzono oferty."],
+  ["Nie dokonano oceny ofert.","Oceniłyśmy oferty."],
+  ["Dokonano weryfikacji zgłoszeń.","Zweryfikowaliśmy zgłoszenie."],
+  ["Wyślemy wnioski.","Wysłano wnioski."],
+]) test("brak pewnego dopasowania czynności i przedmiotu "+a,()=>{
+  assert.ok(!ids(audit(a,b)).includes("PODMIOT"));
+});

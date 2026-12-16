@@ -2,6 +2,12 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.8] - 2026-12-16
+
+### Fixed
+- Przy skracaniu zdań o ocenie, analizie lub sprawdzaniu audyt wykrywa też utratę wykonawcy. Porównuje wybrane formy w liczbie mnogiej, m.in. „wyników” i „wyniki”. Nie przypisuje tej samej czynności do jednego wniosku i wielu wniosków.
+- Poradnik wyjaśnia sygnały `PERYFRAZA-analityczna` i `KONFLIKT-WARTOSCI` na przykładach.
+
 ## [1.17.7] - 2026-12-16
 
 ### Fixed

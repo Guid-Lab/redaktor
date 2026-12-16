@@ -53,7 +53,8 @@ jako; charakteryzuje się; może poszczycić się.
 
 ## 5. Kiedy nazwę czynności można zastąpić czasownikiem
 
-Przeczytaj całe zdanie i sprawdź, kto działa. Zachowaj warunki i czas czynności.
+Przy sygnale `PERYFRAZA-analityczna` przeczytaj całe zdanie. Sprawdź, kto działa.
+Zachowaj warunki i czas czynności. To sugestia stylistyczna.
 
 - „Komisja dokonała analizy ofert” → „Komisja przeanalizowała oferty”.
 - „Dokonano oceny projektu” → „Oceniono projekt”. Forma „oceniliśmy” dodaje wykonawcę.

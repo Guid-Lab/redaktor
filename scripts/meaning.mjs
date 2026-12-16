@@ -233,24 +233,37 @@ function movedDay(a, b) {
 }
 
 // Porównuj wyłącznie samodzielny komunikat. Inne zdanie może już podawać wykonawcę.
-const editorialActions = new Map([
-  ["oceny","oceni"], ["analizy","przeanalizowa"], ["weryfikacji","zweryfikowa"],
-  ["sprawdzenia","sprawdzi"], ["zatwierdzenia","zatwierdzi"], ["aktualizacji","zaktualizowa"],
-]);
+const editorialForms = new Map();
+for (const [noun,stem,impersonal] of [
+  ["oceny","oceni","oceniono"], ["analizy","przeanalizowa","przeanalizowano"],
+  ["weryfikacji","zweryfikowa","zweryfikowano"], ["sprawdzenia","sprawdzi","sprawdzono"],
+  ["zatwierdzenia","zatwierdzi","zatwierdzono"], ["aktualizacji","zaktualizowa","zaktualizowano"],
+]) {
+  editorialForms.set("dokonano "+noun,{noun,named:false});
+  editorialForms.set(impersonal,{noun,named:false});
+  for (const ending of ["liśmy","łyśmy"]) {
+    editorialForms.set("dokona"+ending+" "+noun,{noun,named:true});
+    editorialForms.set(stem+ending,{noun,named:true});
+  }
+}
+editorialForms.set("nastąpi wysłanie",{noun:"wysłanie",named:false});
+editorialForms.set("wyślemy",{noun:"wysłanie",named:true});
+
+function editorialClaim(sentence) {
+  const words = clean(sentence.slice(0,-1).replace(/[\u00a0\n]/gu," ")).split(" ");
+  const object = words.pop();
+  const form = editorialForms.get(words.join(" "));
+  if (!form) return;
+  const target = words.length === 2 ? editorialTargets.get(object) : object;
+  if (target && editorialNames.has(target)) return {...form,target};
+}
 
 function compareImpersonal(sources, changes) {
   if (!sources || sources.some(text => text.length > 150)) return;
   const fragments = sources.map(s => s.replace(/\r\n/gu,"\n").trimEnd());
   if (fragments.some(s => !/^\p{Lu}\p{Ll}+(?:[ \u00a0]+\p{Ll}+|\n\p{Ll}+){1,2}\.$/u.test(s) || /\n.*\n/u.test(s))) return;
-  const texts = fragments.map(s => clean(s.replace(/[\u00a0\n]/gu," ")));
-  const index = texts.findIndex(s=>s.startsWith("dokonano ") || s.startsWith("nastąpi wysłanie "));
-  if (index < 0) return;
-  const [verb,noun,object] = texts[index].slice(0,-1).split(" ");
-  const target = objects.get(object) ?? approvalForms.get(object);
-  if (!target) return;
-  const stem = editorialActions.get(noun);
-  const variants = verb === "nastąpi" ? ["wyślemy"] : stem ? [stem+"liśmy",stem+"łyśmy"] : [];
-  if (!variants.some(form=>texts[1-index] === form+" "+target+".")) return;
+  const [a,b] = fragments.map(editorialClaim);
+  if (!a || !b || a.noun !== b.noun || a.target !== b.target || a.named === b.named) return;
   const [before,after] = fragments.map(frag=>({line:1,column:1,frag,...(frag.includes("\n") && {endLine:2})}));
   changes.push({id:"PODMIOT",before,after});
 }
@@ -443,6 +456,12 @@ const approvalForms = new Map([
   ["planu", "plan"], ["harmonogramu", "harmonogram"], ["projektu", "projekt"],
   ["raportu", "raport"], ["aneksu", "aneks"], ["protokołu", "protokół"],
 ]);
+const editorialTargets = new Map([...objects,...approvalForms,
+  ["wyników","wyniki"], ["danych","dane"], ["ofert","oferty"], ["wniosków","wnioski"],
+  ["dokumentów","dokumenty"], ["załączników","załączniki"], ["raportów","raporty"],
+  ["zgłoszeń","zgłoszenia"], ["umów","umowy"], ["projektów","projekty"],
+]);
+const editorialNames = new Set(editorialTargets.values());
 const approvalNames = new Set(approvalForms.values());
 
 function paperwork(sentence, location) {

@@ -167,7 +167,9 @@ procedury lub pola. W tekstach prawnych i naukowych ta wskazówka jest wyłączo
 
 W porównaniu dwóch samodzielnych zdań `PODMIOT` sygnalizuje też dopisanie
 lub usunięcie wykonawcy „my”, np. „Dokonano oceny projektu” i „Oceniliśmy
-projekt”. Skrypt rozpoznaje wybrane nazwy czynności i dokumentów oraz jedno
+projekt”. Sprawdza też, czy po skróceniu „dokonałyśmy analizy wyników”
+do „przeanalizowano wyniki” zniknęła informacja o tym, kto je analizował.
+Rozpoznaje wybrane nazwy w liczbie pojedynczej i mnogiej oraz jedno
 zwykłe złamanie wiersza. W dłuższym tekście ustal, kto działa, na podstawie
 całego opisu. Zobacz [przykłady skracania](references/anty-ai.md).
 

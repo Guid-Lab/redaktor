@@ -715,3 +715,13 @@ test("DOCX, cena pod chronioną nazwą w konspekcie",{skip},ctx=>{
   assert.deepEqual(result.changes.map(c=>[c.id,c.before.line,c.after.line]),[["KWOTA",3,7],["KWOTA",7,3]]);
   assert.ok(check(ctx,"",[x+y,section("Panel Pro",80,outline(0))+x],glossary,2).changes.length);
 });
+
+test("DOCX, utrata wykonawcy po skróceniu opisu analizy wyników",{skip},ctx=>{
+  const revise = next => para("<w:del>"+run("<w:delText>Dokonałyśmy analizy wyników.</w:delText>")
+    +"</w:del><w:ins>"+run(t(next))+"</w:ins>");
+  const r = check(ctx,"",[revise("Przeanalizowano wyniki.")],["--revisions"],2);
+  assert.deepEqual(r.changes.map(c=>[c.id,c.before.frag,c.after.frag]),[
+    ["PODMIOT","Dokonałyśmy analizy wyników.","Przeanalizowano wyniki."],
+  ]);
+  assert.deepEqual(check(ctx,"",[revise("Przeanalizowałyśmy wyniki.")],["--revisions"],3).changes,[]);
+});
