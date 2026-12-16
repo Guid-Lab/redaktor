@@ -45,6 +45,14 @@ function sameParagraph(a, b, x, y) {
     (a.uniqueParagraphs?.[x] && b.uniqueParagraphs?.[y]);
 }
 
+// Oba różne akapity pozostały na swoich miejscach, przesunięto tylko znacznik.
+function reassigned(a, b, x, y) {
+  return x !== y && a.paragraphCount === b.paragraphCount &&
+    a.paragraphHashes?.[x] !== b.paragraphHashes?.[y] &&
+    [x,y].every(n => a.uniqueParagraphs?.[n] && b.uniqueParagraphs?.[n] &&
+      a.paragraphHashes[n] === b.paragraphHashes[n]);
+}
+
 // Dwa miękkie złamania i granica akapitu mogą dać identyczny tekst.
 function samePosition(a, b, x, y) {
   if (!x || !y) return x === y;
@@ -54,8 +62,9 @@ function samePosition(a, b, x, y) {
 }
 
 function moved(a, b, x, y, sameText) {
-  if (sameText) return !samePosition(a, b, [x.paragraph,x.offset], [y.paragraph,y.offset]);
-  return x.offset !== y.offset;
+  if (sameText) return !samePosition(a, b, [x.paragraph,x.offset], [y.paragraph,y.offset]) || x.length !== y.length;
+  if (reassigned(a,b,x.paragraph,y.paragraph)) return true;
+  return sameParagraph(a,b,x.paragraph,y.paragraph) && (x.offset !== y.offset || x.length !== y.length);
 }
 
 export function compareNoteReferences(a, b) {
@@ -66,10 +75,7 @@ export function compareNoteReferences(a, b) {
     : null;
   for (const part of new Set([...Object.keys(a.noteReferences), ...Object.keys(b.noteReferences)])) {
     const x = a.noteReferences[part], y = b.noteReferences[part];
-    if (x?.id === y?.id) {
-      if (!moved(a,b,x,y,sameText)) continue;
-      if (!sameText && !sameParagraph(a, b, x.paragraph, y.paragraph)) continue;
-    }
+    if (x?.id === y?.id && !moved(a,b,x,y,sameText)) continue;
     changes.push({part, line: 1, before: describe(x,a,b), after: describe(y,b,a)});
   }
   return changes;
@@ -82,8 +88,7 @@ export function compareLinkRanges(a, b) {
   for (const [i,x] of a.linkRanges.entries()) {
     const y = b.linkRanges[i], key = "link#" + (i+1);
     if (!y || a.parts[key] !== b.parts[key]) continue;
-    if (!sameText && !sameParagraph(a, b, x.paragraph, y.paragraph)) continue;
-    if (moved(a,b,x,y,sameText) || x.length !== y.length)
+    if (moved(a,b,x,y,sameText))
       changes.push({part:"linkRange#" + (i+1), line:1, before:describe(x,a,b), after:describe(y,b,a)});
   }
   return changes;
@@ -107,11 +112,13 @@ export function compareCommentRanges(a, b) {
     if (sameText) {
       if (keys.every(k => samePosition(a,b,x?.[k],y?.[k]))) continue;
     } else {
-      const row = x?.reference[0];
-      const other = y?.reference[0];
-      if (!sameParagraph(a, b, row, other)) continue;
+      if (!x || !y) continue;
+      const row = x.reference[0];
+      const other = y.reference[0];
+      const changed = reassigned(a,b,row,other);
+      if (!changed && !sameParagraph(a, b, row, other)) continue;
       if (Object.values(x).some(([p]) => p !== row) || Object.values(y).some(([p]) => p !== other)) continue;
-      if (keys.every(k => x[k]?.[1] === y[k]?.[1])) continue;
+      if (!changed && keys.every(k => x[k]?.[1] === y[k]?.[1])) continue;
     }
     const before = describe(x,a,b), after = describe(y,b,a);
     changes.push({part:"commentRange#" + id, line:1, before, after});

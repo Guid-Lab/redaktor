@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.12.1] - 2026-12-16
+
+### Fixed
+- Po redakcji innej części DOCX audyt `--parts` wykrywa przeniesienie odsyłacza przypisu, łącza lub komentarza między dwoma niezmienionymi akapitami. Rozpoznaje też zmianę komórki tabeli i przesunięcie między słowami o tej samej długości.
+
 ## [1.12.0] - 2026-12-16
 
 ### Added

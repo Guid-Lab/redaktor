@@ -336,3 +336,32 @@ for (const swap of [true,false]) test("terminy decyzji i wykonania w osobnych ak
   assert.deepEqual(r.changes.map(c=>[c.id,c.before.line,c.after.line]),swap ?
     [["TERMIN-ETAPU",1,3],["TERMIN-ETAPU",3,1]] : []);
 });
+
+for (const [kind,wrap,part] of [
+  ["footnote",s=>noteAt("footnote",s),"footnoteReference#1"],
+  ["endnote",s=>noteAt("endnote",s),"endnoteReference#1"],
+  ["comment",s=>mark(1,s),"commentRange#1"],
+  ["comment",s=>point(1)+s,"commentRange#1"],
+  ["",s=>link(s),"linkRange#1"],
+]) {
+  const x = run(t("Bóbr")), y = run(t("Sowa"));
+  const label = part+" "+(wrap(x).includes("RangeStart") ? "zakres" : "odsyłacz");
+  for (const [where,body] of [["akapity",para],["komórki",tableCell]]) {
+    test("zmiana przypisania po korekcie wstępu "+where+" "+label,{skip},ctx=>{
+      const a = intro+body(wrap(x))+body(y);
+      const b = revised+body(x)+body(wrap(y));
+      const r = check(ctx,kind,[a,b],["--parts"],2);
+      assert.deepEqual(r.parts.map(c=>c.part),[part]);
+      assert.match(r.parts[0].before,/akapit 2/u);
+      assert.match(r.parts[0].after,/akapit 3/u);
+      assert.doesNotMatch(JSON.stringify(r),/paragraphHash|[0-9a-f]{64}/u);
+    });
+  }
+  for (const [name,a,b] of [
+    ["zmiana szyku",para(wrap(x))+para(y),para(y)+para(wrap(x))],
+    ["inny wyraz",para(wrap(x))+para(y),para(x)+para(wrap(red))],
+    ["powtórka",para(wrap(x))+para(y)+para(x),para(x)+para(wrap(y))+para(x)],
+  ]) test("bez pewnego przypisania po korekcie wstępu "+name+" "+label,{skip},ctx=>{
+    assert.deepEqual(check(ctx,kind,[intro+a,revised+b],["--parts"],3).parts,[]);
+  });
+}

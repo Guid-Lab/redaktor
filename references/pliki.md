@@ -104,7 +104,15 @@ akapicie o tym samym numerze przy tej samej liczbie akapitów. Gdy numer
 lub liczba akapitów się zmieniły, porównanie wymaga dokładnie jednego
 wystąpienia treści akapitu po każdej stronie. Liczą się też komórki tabel.
 Po dopisaniu wstępu można więc wykryć przeniesienie łącza na sąsiednie
-słowo w takim akapicie. Przy powtórzeniach, zmianach w samym akapicie
+słowo w takim akapicie.
+
+Po skróceniu wstępu sprawdź też, czy odsyłacz nie przeszedł np. z akapitu
+o kosztach do akapitu o terminach. Skrypt porównuje takie miejsca, gdy oba
+akapity są różne, występują po jednym razie i zachowały treść oraz numery.
+Liczba akapitów w obu wersjach musi być taka sama. Jeśli przekracza 5000,
+każdy z dwóch akapitów musi zawierać znacznik w obu wersjach.
+Dotyczy to także łączy i komentarzy mieszczących się w jednym akapicie.
+Przy powtórzeniach, zmianach w samym akapicie
 i zaznaczeniach przez kilka akapitów sprawdź przypisanie w edytorze.
 
 Wynik pokazuje fragmenty skrótów kontrolnych zamiast adresów. Skrypt nie

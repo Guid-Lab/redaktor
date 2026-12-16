@@ -509,7 +509,12 @@ akapitów nie przesuwa tych oznaczeń, także gdy w dokumencie jest tabela.
 Po zmianie innego fragmentu skrypt nadal porównuje pozycje w jednym
 niezmienionym akapicie. Jeżeli zmienił się jego numer lub liczba akapitów,
 treść tego akapitu musi wystąpić dokładnie raz w każdej wersji.
-Powtórzenia i zaznaczenia w poprawionym tekście sprawdź w edytorze.
+Po korekcie wstępu audyt wykryje też przeniesienie przypisu, komentarza
+lub łącza z jednego zachowanego akapitu do drugiego. Oba muszą mieć różną,
+niepowtarzającą się treść i zachować swoje numery w obu wersjach. Liczba akapitów
+musi być taka sama. Powyżej 5000 akapitów (wliczając komórki tabel)
+skrypt porównuje tylko akapity ze znacznikami w obu wersjach. Powtórzenia
+i zaznaczenia w poprawionym tekście sprawdź w edytorze.
 Opcja `--revisions` czyta jeden plik z prostymi wstawieniami i skreśleniami.
 Raport `--html` zawiera cytaty, także usunięte fragmenty. Działa offline.
 W trybie `--strict` różnica w dodatkach daje kod 2. Jeśli nie ma sygnałów

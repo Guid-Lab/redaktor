@@ -194,10 +194,15 @@ def references(body, parts, warnings, positions):
         for n, p in enumerate(body.iter(W+"p"), 1):
             value = paragraph(p)
             digest = hashes.get(n) or hashlib.sha256(value.encode()).hexdigest()
-            if digest in occurrences:
-                occurrences[digest] += 1
             if n in hashes and p in positions:
                 starts[n] = positions[p]
+            # W drugiej wersji ten sam akapit może już nie mieć znacznika.
+            # W długich plikach ogranicz rozmiar danych przekazywanych do Node.
+            if number <= 5000 and value.strip():
+                hashes[n] = digest
+                occurrences.setdefault(digest, 0)
+            if digest in occurrences:
+                occurrences[digest] += 1
     unique = {n: True for n, digest in hashes.items() if occurrences[digest] == 1}
     return dict(noteReferences=refs, linkRanges=ranges, commentRanges=comments,
                 paragraphHashes=hashes, paragraphCount=number, uniqueParagraphs=unique,
