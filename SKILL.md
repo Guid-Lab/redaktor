@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.11.1"
+  version: "1.11.2"
   language: pl
 ---
 
@@ -124,6 +124,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    Przy wspólnym dopełnieniu przeczytaj każdą konstrukcję osobno (norma, pkt 3).
    Przy utartym zwrocie sprawdź całe połączenie i uwagi o poprawności (kalki, pkt 4).
    Przed skróceniem zwrotu sprawdź, czy podaje wysokość, porę lub miarę kąta.
+   W instrukcji „ustaw pod kątem około 30°” zachowaj także przybliżenie.
+   Przy słowie „stopnie” ustal, czy chodzi o kąt, temperaturę czy np. stopnie trudności.
    Zostaw poprawne warianty, np. „tak długo, jak”.
 4. W audycie nie przepisuj tekstu. W innych trybach stosuj tylko dozwolone poprawki.
    Nie dopisuj wykonawcy ani odbiorcy. Zachowaj pełne nazwy i różnice między rolami.

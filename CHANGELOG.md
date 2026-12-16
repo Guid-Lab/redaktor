@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.11.2] - 2026-12-16
+
+### Fixed
+- Skan stylu pomija „pod kątem” przy wybranych zakresach i przybliżonych miarach kąta. Odróżnia je od oznaczeń temperatury i określeń takich jak „trzy stopnie ochrony”.
+
 ## [1.11.1] - 2026-12-16
 
 ### Fixed

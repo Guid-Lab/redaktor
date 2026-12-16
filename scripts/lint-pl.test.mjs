@@ -256,3 +256,44 @@ for (const [id, keep, skip] of [
     assert.deepEqual(frags(lint(text),id),[keep[0]]);
   });
 }
+
+for (const value of [
+  "12–18°", "10 - 15 stopni", "7,5–9,5° do poziomu", "od 15 do 20 stopni",
+  "od 20° do 25°", "od −10° do +10°", "od 30 stopni do 45 stopni",
+  "około 60°", "ok. 30°", "mniej więcej 40°", "co najmniej 15°",
+  "nie większym niż 25°", "mniejszym niż 90 stopni", "zbliżonym do 45°",
+  "około trzydziestu stopni", "większym niż 20,5 stopnia",
+]) test("zakres lub przybliżona miara kąta " + value, () => {
+  const head = "📐 Ustaw lustro pod kątem";
+  for (const gap of [" ","\u00a0","\n","\r\n  "]) {
+    const text = head + gap + value + ". Oceń pod kątem trwałości.";
+    const last = text.split("\n").at(-1);
+    const hits = ids(lint(text), "MANIERA-bielika");
+    assert.deepEqual(hits.map(h=>[h.line,h.column,h.frag]),
+      [[text.split("\n").length,[...last.slice(0,last.lastIndexOf("pod kątem"))].length + 1,"pod kątem"]]);
+  }
+});
+
+for (const value of [
+  "od 2 do 5 kryteriów", "1–3 wymagań", "około 25 przypadków", "3 stopni ochrony",
+  "dwóch stopni trudności", "od 2 do 4 stopni awansu", "trzech stopni naukowych",
+  "5 stopni swobody", "dwóch stopni niepełnosprawności", "15 stopni_1",
+  "około 20% błędów", "stopnia zgodności", "30–40°C", "15°C", "−10 °F",
+  "co najmniej 3 parametrów", "możliwości regulacji do 45°",
+]) test("liczba nie przesądza o kącie " + value, () => {
+  const text = "Sprawdź pod kątem " + value + ".";
+  assert.deepEqual(frags(lint(text),"MANIERA-bielika"),["pod kątem"]);
+  assert.deepEqual(frags(lint(text,"doc","korekta"),"MANIERA-bielika"),[]);
+});
+
+for (const sep of ["\n\n","  \n","\n- ","\n# ","\n| ","\n> "])
+  test("granica przed przybliżeniem " + JSON.stringify(sep), () => {
+    assert.deepEqual(frags(lint("Oceń pod kątem" + sep + "około 60°."),"MANIERA-bielika"),["pod kątem"]);
+  });
+
+for (const value of ["15 stopni Celsjusza", "12–20 stopni Fahrenheita", "10 °C", "10° C", "5 stopni\ntrudności"]) {
+  test("inna skala " + value, () => {
+    const s = "Sprawdź dane pod kątem " + value + ".";
+    assert.deepEqual(frags(lint(s),"MANIERA-bielika"),["pod kątem"]);
+  });
+}

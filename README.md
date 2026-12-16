@@ -183,8 +183,10 @@ Skan pomija też wybrane dosłowne użycia, np. „zaadresować pocztówkę”,
 „wiersz dedykowany babci”, „na poziomie oczu” i „na koniec dnia roboczego”.
 Gdy podpowiedź dotyczy słów z jednego wiersza, skan może rozpoznać ich sens
 z sąsiedniego wiersza prozy. Na przykład w zdaniu „Ustaw lustro pod kątem 45°”
-liczba może znaleźć się w następnym wierszu. Granica akapitu, nagłówek
-i nowy punkt listy przerywają tę kontrolę.
+liczba może znaleźć się w następnym wierszu. Skan rozpoznaje też wybrane
+zakresy i przybliżenia, np. „pod kątem 20–30°” oraz „pod kątem około 45 stopni”.
+Przy „stopniach trudności” i „stopniach ochrony” zostawia ocenę stylu
+redaktorowi. Granica akapitu, nagłówek i nowy punkt listy przerywają tę kontrolę.
 
 ~~~bash
 node scripts/lint-pl.mjs tekst.md --glossary moj-slownik.json

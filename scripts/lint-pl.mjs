@@ -57,7 +57,14 @@ const keyPhrase = `kluczow${adjectiveEnding} +(?:element(?:u|owi|em|y|ów|om|ami
 const superpower = `supermoc(?:y|ą|e|om|ami|ach|en|n${adjectiveEnding})?`;
 
 const monthIn = "styczniu|lutym|marcu|kwietniu|maju|czerwcu|lipcu|sierpniu|wrześniu|październiku|listopadzie|grudniu";
-const angle = /^ +(?:(?:prostym|ostrym|rozwartym|półpełnym|pełnym)(?![\p{L}\p{N}_])|(?:[+−-]?\d+(?:[.,]\d+)?|jednego|dwóch|trzech|czterech|pięciu|sześciu|siedmiu|ośmiu|dziewięciu|dziesięciu|\p{L}+(?:nastu|dziestu|dziesięciu)) *(?:°|stop(?:ień|nia|ni)(?![\p{L}\p{N}_])))/iu;
+const degrees = String.raw`(?:°(?! *[CF](?!\p{L}))|stop(?:ień|nia|ni)(?![\p{L}\p{N}_])(?! +(?:Celsjusza|Fahrenheita|ochrony|trudności|awansu|naukowych|swobody|niepełnosprawności)(?!\p{L})))`;
+const angleNumber = String.raw`[+−-]?\d+(?:[.,]\d+)?`;
+const angleWords = String.raw`(?:jednego|dwóch|trzech|czterech|pięciu|sześciu|siedmiu|ośmiu|dziewięciu|dziesięciu|\p{L}+(?:nastu|dziestu|dziesięciu))`;
+const angleLimit = String.raw`(?:około|ok\.|mniej +więcej|co +najmniej|(?:nie +)?(?:większym|mniejszym) +niż|zbliżonym +do)`;
+const angleRange = `(?:od +${angleNumber}(?: *${degrees})? +do +|${angleNumber} *[–-] *)`;
+const angle = new RegExp(
+  `^ +(?:(?:prostym|ostrym|rozwartym|półpełnym|pełnym)(?![\\p{L}\\p{N}_])|` +
+  `(?:${angleRange}${angleNumber}|(?:${angleLimit} +)?(?:${angleNumber}|${angleWords})) *${degrees})`, "iu");
 
 const mail = "(?:list(?:y|u|ów)?|kopert[ęya]?|(?:przesył|pacz|kart|pocztów|widoków)k[ęia])";
 const mailAfter = new RegExp(`^ +(?:(?:tę|te|ten) +)?${mail}${B1}`, "iu");
