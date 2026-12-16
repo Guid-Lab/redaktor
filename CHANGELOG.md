@@ -2,6 +2,14 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.16.0] - 2026-12-16
+
+### Added
+- W krótkich wykazach z odwołaniem do pozycji i wyraźnym nagłówkiem, np. „Ranking ofert”, audyt wskazuje pierwszą zmianę kolejności. Robi to także wtedy, gdy odwołanie nadal wskazuje tę samą ofertę.
+
+### Fixed
+- Po przestawieniu załączników audyt sprawdza, do którego dokumentu odsyła np. „Korekta dotyczy tylko pierwszej pozycji z powyższej listy”. Uwzględnia litery serii, zera wiodące i rok. Zachowuje osobne sygnały dotyczące liczb.
+
 ## [1.15.0] - 2026-12-16
 
 ### Added

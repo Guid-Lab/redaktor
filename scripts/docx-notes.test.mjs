@@ -486,3 +486,15 @@ test("DOCX, litery przed nierozdzielającym łącznikiem", {skip}, ctx => {
   assert.equal(r.changes[0].before.frag,"Odczytano pismo nr ŚL‑007/25.");
   assert.equal(r.changes[0].after.frag,"Odczytano pismo nr SL‑007/25.");
 });
+
+test("DOCX, zamiana załączników różniących się literą serii", {skip}, ctx => {
+  const point = (lead,a,b,end) => '<w:p><w:r>'+t(lead)+'</w:r>'+
+    '<w:del><w:r><w:delText>'+a+'</w:delText></w:r></w:del>'+
+    '<w:ins><w:r>'+t(b)+'</w:r></w:ins><w:r><w:noBreakHyphen/>'+t("06/26"+end)+'</w:r></w:p>';
+  const body = p(t("Załączono:"))+point("1. raport nr ","Ł","L",";")+point("2. raport nr ","L","Ł",".")+
+    p(t("Korekta dotyczy tylko pierwszej pozycji z powyższej listy."));
+  const r = check(ctx,"",[body],["--revisions"],2);
+  assert.deepEqual(r.changes.map(c=>c.id),["ZAKRES-WYLICZENIA"]);
+  assert.equal(r.changes[0].previousBefore.frag,"1. raport nr Ł‑06/26;");
+  assert.equal(r.changes[0].previousAfter.frag,"1. raport nr L‑06/26;");
+});

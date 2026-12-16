@@ -717,6 +717,7 @@ const prompts = {
   "KONFLIKT-SKROTU":"Czy skrót ma oznaczać dwie różne nazwy?",
   "BRAK-CELU":"Sprawdź odwołanie poza dokumentem i w nagłówkach o innym formacie.",
   "POWTORZONY-CEL":"Sprawdź, czy numeracja nie rozpoczyna się od nowa w kolejnej części.",
+  "KOLEJNOSC-WYKAZU": "Czy zmiana pierwszeństwa jest zamierzona? Sprawdź pierwszą różnicę w kolejności i dalsze pozycje.",
   "ZAKRES-WYLICZENIA": "Czy warunek lub wyjątek dotyczy całej listy czy tego samego punktu co wcześniej?",
   "ZAKRES-WARUNKU": "Czy warunek obejmuje te same czynności, również po połączeniu zdań?",
   "POCZATEK-TERMINU": "Od jakiego zdarzenia liczy się termin i którego dokumentu ono dotyczy?",

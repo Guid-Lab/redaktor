@@ -399,7 +399,11 @@ skrypt porównuje treść wskazanych pozycji. Jeśli przewóz i nocleg zamienią
 miejscami, sprawdź, która usługa nadal ma być tańsza. Kontrola obejmuje
 jeden samodzielny wykaz z 2–5 różnymi pozycjami i wybrane zdania końcowe.
 [Zakres kontroli](references/audyt.md) opisuje również przypadki niejednoznaczne.
-Numerację automatyczną i pozostałe odesłania sprawdź osobno.
+W wykazie dokumentów z numerami sprawdza również, którego załącznika dotyczy
+np. korekta. Osobny sygnał `LICZBA` może wskazać przesunięcie numeru.
+Przy wyraźnym nagłówku, np. „Ranking ofert”, sygnał `KOLEJNOSC-WYKAZU`
+wskazuje pierwszą zmianę kolejności w takim wykazie. Numerację automatyczną
+i pozostałe odesłania sprawdź osobno.
 
 ### Kto komu co przekazuje
 
