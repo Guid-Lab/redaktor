@@ -1,0 +1,186 @@
+# Linter
+
+[redaktor](../README.md) › [dokumentacja](README.md) › linter
+
+Szybki pre-skan tekstu. Zwraca **kandydatów do oceny, nie werdykty**. Ostateczną decyzję podejmuje redaktor, czytając `references/`.
+
+## Uruchomienie
+
+```bash
+node scripts/lint-pl.mjs plik.md
+node scripts/lint-pl.mjs --text "Warto zauważyć, że posiadamy dedykowany zespół."
+node scripts/lint-pl.mjs plik.md --genre ui
+node scripts/lint-pl.mjs plik.md --mode korekta
+node scripts/lint-pl.mjs plik.md --mode audyt --json
+node scripts/lint-pl.mjs --help
+node scripts/lint-pl.mjs plik.md --json
+```
+
+Podaj jeden niepusty tekst lub plik. Jeśli tekst zaczyna się od `--`, użyj
+`--text="--przykład"`. Pliki mogą być zapisane w UTF-8 lub UTF-16 (LE albo BE
+ze znacznikiem BOM). Przy braku wartości program kończy pracę z kodem 1.
+
+## Gatunki i tryby
+
+Gatunki (`--genre`): `doc` (domyślny), `ui` (krótsze zdania), `legal` i `science` (wyłączają klasy stylistyczne, które w tych rejestrach są normą). `--json` daje wynik do dalszego przetwarzania.
+
+Tryb skanowania (`--mode`) jest niezależny od gatunku tekstu.
+
+- `redakcja` uruchamia pełny skan. To ustawienie domyślne.
+- `korekta` pomija uwagi stylistyczne oraz preferencje dotyczące pauz i cudzysłowów.
+- `audyt` zachowuje uwagi o stylu, ale pomija te same preferencje typograficzne.
+
+Wszystkie tryby sygnalizują podejrzane znaki Unicode. Pole `mode` w JSON podaje
+wybrany tryb. Przy imporcie skryptu użyj np. `lint(tekst, "doc", "korekta")`.
+
+## Jak czytać raport
+
+Linter działa lokalnie w Node.js 20 lub nowszym. Nie zmienia plików. Przykład zawiera
+cyrylickie „а” (U+0430) zamiast łacińskiego „a” w słowie „praca”.
+
+```bash
+node scripts/lint-pl.mjs --text 'Moja prаca. Nazwa „東京”.'
+```
+
+```text
+1:8  [SPRAWDŹ] MIESZANE-PISMA (Latin, Cyrillic, U+0430): „prаca”
+```
+
+### Sygnały
+
+- **MIESZANE-PISMA** wskazuje pierwszą literę innego pisma w słowie zawierającym
+  łacinkę. **OBCE-PISMO** sygnalizuje cały wyraz poza łacinką. Nazwy własne,
+  symbole i wielojęzyczne fragmenty mogą być zamierzone. Pismo Han występuje
+  w różnych językach. Pojedyncze greckie litery traktujemy jako możliwe symbole.
+  W gatunku `science` pomijamy też wybrane zapisy wzorów, np. ΔE, βmax i αmin.
+- **NIEWIDOCZNY**, **BIDI**, **PELNA-SZEROKOSC**, **KODOWANIE** i **NFC**
+  pomagają znaleźć m.in. niewidoczne separatory, sterowanie kierunkiem tekstu,
+  znaki pełnoszerokie, uszkodzenia kodowania i litery złożone z kilku znaków.
+  Nie usuwaj ich automatycznie. Łączniki bywają potrzebne w emoji i obcych pismach.
+- **NORMA** wskazuje wybrane formy z bazy, np. „wziąść”. Reguły są wybiórcze.
+  **PRZECINEK-ZE** wskazuje wybrane połączenia typu „myślę że”, a **BIERNIK-TE**
+  zwraca uwagę na „tą” przed wyrazem kończącym się na „ę”. Sprawdź przypadek
+  i rejestr w zdaniu. **PRZECINEK-KTORY** sprawdza wybrane połączenia rzeczownika
+  z formą zaimka „który”, np. „umowa którą”.
+- **RJP-MIESZKANIEC**, **RJP-MARKA**, **RJP-OBIEKT** i **RJP-CZY-BY** pomagają
+  sprawdzić [pisownię od 2026 r.](https://rjp.pan.pl/komunikat-rady-jezyka-polskiego-przy-prezydium-pan-z-dnia-7-listopada-2025-r/).
+  Skaner zna krótką listę nazw mieszkańców i marek aut. Wyszukuje też wybrane
+  określenia przed wielką literą, np. „placu Zbawiciela”, i formy „czyby” po
+  przecinku. Sprawdź, czy chodzi o nazwę własną i jaką funkcję pełni „czy”.
+  Brak trafień nie potwierdza poprawności tekstu.
+
+### Pozycje i pola JSON
+
+Pozycje w formacie `wiersz:kolumna` liczymy od 1 w punktach kodowych Unicode.
+W JSON pole `column` uzupełnia `line`. Przy wykryciu innego pisma dostępne są też
+`scripts` i `codePoint`. Dawne `CYRYLICA` i `BŁĄD-HARD` zastępują sygnały
+`MIESZANE-PISMA` lub `OBCE-PISMO` w klasie `SPRAWDŹ`.
+
+### Kod, odnośniki i cytaty
+
+Linter pomija domknięte bloki kodu wydzielone co najmniej trzema grawisami
+lub tyldami. Traktuje jako kod też blok wcięty o cztery spacje lub tabulator
+na początku pliku lub po pustej linii. Kod w grawisach może obejmować kilka
+wierszy jednego akapitu. **NIEDOMKNIETY-KOD** wskazuje otwarcie bez zamknięcia.
+Sprawdź wtedy granicę kodu, bo linter analizuje dalsze wiersze jako tekst.
+**NIEDOMKNIETY-CUDZYSLOW** sygnalizuje dolny znak otwierający bez pary.
+
+Przy szukaniu słów i mieszanych alfabetów linter pomija cytaty Markdown (`>`),
+adresy HTTP(S) i e-mail, cele linków Markdown i tekst w parach cudzysłowów.
+W odnośniku `[Wykaz](mapy_(archiwum)/plan)` linter czyta słowo „Wykaz”.
+Zmianę końcówki `/plan` audyt oznaczy jako `ADRES`. Skrypt obsługuje
+pojedynczy wiersz z parami nawiasów, znakami poprzedzonymi ukośnikiem
+odwrotnym i tytułem po adresie. Odnośniki wielowierszowe, uszkodzone
+i zapisane przez oddzielną definicję sprawdź ręcznie.
+
+Proste cudzysłowy (`"`) mogą obejmować kilka wierszy jednego akapitu prozy.
+Wstawiony adres, prosty link lub kod w grawisach nie przerywa takiego cytatu.
+Pusty wiersz, separator Markdown lub początek kolejnego punktu listy wyznacza
+granicę. Sprawdź ręcznie zakończenia po cyfrze (możliwy zapis cali),
+zagnieżdżenia i granice list. Audyt porównuje cytowane fragmenty
+wierszami, więc samo przeniesienie słowa do innego wiersza może dać sygnał.
+Cytaty w cudzysłowach wlicza do długości zdań. Poza kodem zgłasza **BIDI**
+i **NIEWIDOCZNY** również w cytatach i adresach. Takie miejsca sprawdź osobno
+bez ingerencji w oryginał. Zagnieżdżenia Markdown, granice zdań i skróty
+rozpoznaje w przybliżeniu.
+
+## Wskazówki stylu
+
+Wskazania stylu wymagają lektury zdania. „W miesiącu zakupu” określa okres,
+a „pod kątem 30°” opisuje położenie. Skan rozpoznaje wybrane takie użycia
+i pomija je przy szukaniu zbędnych słów. Rozróżnia „supermoc” i „supermocarstwo”
+oraz „kluczowy element” i „kluczowy elementarz”. Wskazanie przy przymiotniku
+„innowacyjny” nie obejmuje rzeczownika „innowacyjność”.
+
+### Peryfrazy
+
+W redakcji i audycie zwykłego tekstu lub interfejsu `PERYFRAZA-analityczna`
+wskazuje też wybrane połączenia, np. „dokonała analizy” i „po dokonaniu oceny”.
+Przy zwykłym złamaniu wiersza w „ulec zmianie” wskazuje sam czasownik.
+Pomija m.in. „ulec pokusie” i „nastrój może się udzielić”. W zdaniu
+„Powinno się udzielić odpowiedzi” nadal podpowiada, że warto rozważyć skrót.
+Rozróżnia też wybrane dosłowne użycia czasownika „przeprowadzić”.
+W zdaniu „Monter przeprowadził kabel przez ścianę” pomija sugestię skrótu.
+W zdaniu „Monter przeprowadził kontrolę kabla” nadal ją wyświetla.
+Przy „podjąć decyzję nr DK/IX/2025” pomija sugestię skrótu. Szuka oznaczenia
+po „nr” lub „numer”, także po zwykłym złamaniu wiersza w prozie. Nie sprawdza
+poprawności numeru. Bez oznaczenia sam oceń, czy mowa o dokumencie.
+To wskazówka stylistyczna. Zachowaj nazwę czynności, gdy stanowi nazwę
+procedury lub pola. W tekstach prawnych i naukowych ta wskazówka jest wyłączona.
+
+### Wykonawca po skróceniu zdania
+
+W porównaniu dwóch samodzielnych zdań `PODMIOT` sygnalizuje też dopisanie
+lub usunięcie wykonawcy „my”, np. „Dokonano oceny projektu” i „Oceniliśmy
+projekt”. Sprawdza też, czy po skróceniu „dokonałyśmy analizy wyników”
+do „przeanalizowano wyniki” zniknęła informacja o tym, kto je analizował.
+Rozpoznaje wybrane nazwy w liczbie pojedynczej i mnogiej oraz jedno
+zwykłe złamanie wiersza. Zdanie może stać pod tym samym krótkim nagłówkiem,
+np. „Podsumowanie” albo „Stan sprawy” w Markdown lub DOCX.
+W dłuższym tekście ustal, kto działa, na podstawie
+całego opisu. Zobacz [przykłady skracania](../references/anty-ai.md).
+
+### Frazeologia
+
+Reguła `FRAZEOLOGIA` wskazuje wybrane formy połączeń „odnieść porażkę”,
+„odegrać wpływ” i „odgrywać pierwsze skrzypce”. Sprawdź znaczenie i rejestr
+w [przykładach z poradni i słownika](../references/kalki.md). Cytaty i kod pozostają
+chronione. Przy dwóch czasownikach sprawdź też ręcznie [formę wspólnego
+dopełnienia](../references/norma.md).
+
+## Spójność jednego dokumentu
+
+Uruchom `node scripts/lint-pl.mjs tekst.md --mode audyt`. Tryby `audyt`
+i `redakcja` wskazują różne zapisy tego samego terminu, np. „e-mail”, „email”
+i „mail”, podwojone słowa oraz powtórzenia w sąsiednich akapitach. Kandydaci
+mają klasę `STYL`. Przy podwojeniu na styku wierszy pole `previousLine` wskazuje
+poprzedni wiersz. Skrypt szuka takich powtórzeń w ciągłej prozie, np. na końcu
+„Wyślij dokumenty” i na początku „dokumenty pocztą”. Pomija m.in. samodzielne
+etykiety, kolumny oddzielone tabulatorem lub co najmniej trzema spacjami oraz
+wymuszone łamanie wiersza w Markdown. Skan pomija cytaty, adresy i kod. W gatunkach `science`
+i `legal` pomija porównywanie sąsiednich akapitów. Tryb `korekta` zachowuje
+dotychczasowe działanie.
+
+## Sprawdzanie ustaleń w całym pliku
+
+```bash
+node scripts/lint-pl.mjs dokument.md --mode audyt --index
+```
+
+W trybie audytu skrypt wskazuje możliwe konflikty także między odległymi
+akapitami. Opcja `--index` zwraca JSON ze spisem odsyłaczy i nagłówków,
+deklaracji skrótów, wybranych faktów i ostrzeżeń. Porównuje m.in. wartości
+przy tej samej etykiecie, daty, uprawnienia oraz obowiązki. W dwóch sąsiednich
+zdaniach sprawdza też wybrane terminy wygaśnięcia i numery miejsc.
+Przy braku celu wymaga co najmniej jednego rozpoznanego nagłówka tego rodzaju
+albo celu znanego z wcześniejszej wersji. Brak ręcznie numerowanego nagłówka
+w indeksie nie przesądza o jego usunięciu.
+
+W porównaniu wersji `changes` uwzględnia nowo wykryte konflikty. Ich `after`
+i `related` wskazują miejsca w wyniku. Pełne listy obu wersji są w `--events`
+w polach `context.issuesBefore` oraz `context.issuesAfter`. Dla wybranych
+stanowisk skrypt sprawdza kierunek przekazania, również przy zmianie szyku.
+W sąsiednich zdaniach szuka możliwych odniesień zaimków. Rozpatruje wybrane
+formy imion i stanowisk. Nie rozpoznaje dowolnych nazw ani całej składni.
+`uncertain` wymaga sprawdzenia i podnosi kod wyjścia do 3 przy `--strict`,
+o ile inny sygnał nie nadał już kodu 2. Indeks i raporty zawierają fragmenty dokumentu.

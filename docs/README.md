@@ -1,0 +1,87 @@
+# Dokumentacja
+
+[redaktor](../README.md) › dokumentacja
+
+Szczegółowy opis skryptów i raportów. Krótki opis skilla, instalacja i przykłady użycia są w [README](../README.md).
+
+## Strony
+
+| Strona | Co zawiera |
+|---|---|
+| [Linter](linter.md) | uruchomienie, gatunki i tryby, czytanie raportu, sygnały, spójność jednego dokumentu |
+| [Słownik użytkownika](slownik.md) | własne nazwy i odradzane zapisy, cenniki i oferty, ochrona nazw w skanie stylu |
+| [Porównanie dwóch wersji](porownanie.md) | wynik i kody wyjścia, różnice w długim tekście, sygnały porównania, liczby, daty i miary słownie, wyróżnienia Markdown, cenniki, zakres wyliczenia |
+| [Kto komu co przekazuje](czynnosci.md) | wykonawca, odbiorca, kwota i termin czynności, opcja `--events`, podpisy i zgody |
+| [Role, zasady i terminy](zasady-i-terminy.md) | role w krótkich zdaniach, odwrócenie zasady, początek i liczenie terminów |
+| [Tabele, DOCX i Morfeusz 2](docx-morfeusz.md) | odczyt DOCX, dodatkowe części dokumentu, rewizje, raport HTML, opcjonalny Morfeusz 2 |
+| [Kontrola gotowej redakcji](kontrola-redakcji.md) | dodatkowa kontrola przy złożonych przepisach i instrukcjach |
+| [Rozwój i testy](rozwoj.md) | struktura repozytorium, testy, scenariusze, budowanie paczki |
+
+Zasady, z których korzysta model, są w katalogu [`references/`](../references/).
+
+## Indeks sygnałów
+
+Sygnały wymienione na stronach dokumentacji i miejsce, w którym są opisane.
+
+| Sygnał | Opis |
+|---|---|
+| `ADRES` | [Linter: Kod, odnośniki i cytaty](linter.md#kod-odnośniki-i-cytaty) |
+| `BIDI` | [Linter: Sygnały](linter.md#sygnały), [Linter: Kod, odnośniki i cytaty](linter.md#kod-odnośniki-i-cytaty) |
+| `BIERNIK-TE` | [Linter: Sygnały](linter.md#sygnały) |
+| `CENA-POZYCJI` | [Porównanie dwóch wersji: Cenniki](porownanie.md#cenniki) |
+| `DATA` | [Porównanie dwóch wersji: Daty, kwoty i miary słownie](porownanie.md#daty-kwoty-i-miary-słownie) |
+| `DECYZJA` | [Porównanie dwóch wersji: Decyzje i zgody](porownanie.md#decyzje-i-zgody) |
+| `ETAP` | [Porównanie dwóch wersji: Etap i sposób przekazania](porownanie.md#etap-i-sposób-przekazania) |
+| `FRAZEOLOGIA` | [Linter: Frazeologia](linter.md#frazeologia) |
+| `GRANICA` | [Porównanie dwóch wersji: Przykład z oferty](porownanie.md#przykład-z-oferty), [Porównanie dwóch wersji: Liczby słownie](porownanie.md#liczby-słownie) |
+| `KALKA/wata` | [Słownik użytkownika: Skan stylu: ochrona nazw i dosłowne użycia](slownik.md#skan-stylu-ochrona-nazw-i-dosłowne-użycia) |
+| `KODOWANIE` | [Linter: Sygnały](linter.md#sygnały) |
+| `KOLEJNOSC-WYKAZU` | [Porównanie dwóch wersji: Zakres wyliczenia](porownanie.md#zakres-wyliczenia) |
+| `KONFLIKT-LICZENIA` | [Role, zasady i terminy: Konflikt liczenia](zasady-i-terminy.md#konflikt-liczenia) |
+| `KONFLIKT-ZASADY` | [Role, zasady i terminy: Odwrócenie zasady](zasady-i-terminy.md#odwrócenie-zasady) |
+| `KONTEKST-ZDARZENIA` | [Kto komu co przekazuje: Zamiana ról i wykonawca](czynnosci.md#zamiana-ról-i-wykonawca) |
+| `KWOTA` | [Kto komu co przekazuje](czynnosci.md), [Porównanie dwóch wersji: Daty, kwoty i miary słownie](porownanie.md#daty-kwoty-i-miary-słownie) |
+| `LICZBA` | [Porównanie dwóch wersji: Zakres wyliczenia](porownanie.md#zakres-wyliczenia), [Porównanie dwóch wersji: Liczby słownie](porownanie.md#liczby-słownie) |
+| `MIARA` | [Porównanie dwóch wersji: Czas trwania](porownanie.md#czas-trwania), [Role, zasady i terminy: Terminy dla grup adresatów](zasady-i-terminy.md#terminy-dla-grup-adresatów), [Porównanie dwóch wersji: Miary czasu w odmianie i związek czasu](porownanie.md#miary-czasu-w-odmianie-i-związek-czasu), [Porównanie dwóch wersji: Daty, kwoty i miary słownie](porownanie.md#daty-kwoty-i-miary-słownie), [Porównanie dwóch wersji: Jednostki złożone i miary z przymiotnikiem](porownanie.md#jednostki-złożone-i-miary-z-przymiotnikiem) |
+| `MIESZANE-PISMA` | [Linter: Sygnały](linter.md#sygnały), [Linter: Pozycje i pola JSON](linter.md#pozycje-i-pola-json) |
+| `MODALNOSC` | [Porównanie dwóch wersji: Przykład z oferty](porownanie.md#przykład-z-oferty), [Porównanie dwóch wersji: Możliwość i obowiązek](porownanie.md#możliwość-i-obowiązek) |
+| `NADAWCA` | [Kto komu co przekazuje: Frazy imiesłowowe](czynnosci.md#frazy-imiesłowowe), [Kto komu co przekazuje: Zamiana ról i wykonawca](czynnosci.md#zamiana-ról-i-wykonawca) |
+| `NFC` | [Linter: Sygnały](linter.md#sygnały) |
+| `NIEDOMKNIETY-CUDZYSLOW` | [Linter: Kod, odnośniki i cytaty](linter.md#kod-odnośniki-i-cytaty) |
+| `NIEDOMKNIETY-KOD` | [Linter: Kod, odnośniki i cytaty](linter.md#kod-odnośniki-i-cytaty) |
+| `NIEOBECNY` | [Role, zasady i terminy: Role w krótkich zdaniach](zasady-i-terminy.md#role-w-krótkich-zdaniach) |
+| `NIEWIDOCZNY` | [Linter: Sygnały](linter.md#sygnały), [Linter: Kod, odnośniki i cytaty](linter.md#kod-odnośniki-i-cytaty) |
+| `NORMA` | [Linter: Sygnały](linter.md#sygnały) |
+| `OBCE-PISMO` | [Linter: Sygnały](linter.md#sygnały), [Linter: Pozycje i pola JSON](linter.md#pozycje-i-pola-json) |
+| `ODBIORCA` | [Kto komu co przekazuje: Opcja --events](czynnosci.md#opcja---events) |
+| `OZNACZENIE-DOKUMENTU` | [Kto komu co przekazuje: Oznaczenie dokumentu](czynnosci.md#oznaczenie-dokumentu), [Porównanie dwóch wersji: Zakres wyliczenia](porownanie.md#zakres-wyliczenia) |
+| `PELNA-SZEROKOSC` | [Linter: Sygnały](linter.md#sygnały) |
+| `PERYFRAZA-analityczna` | [Linter: Peryfrazy](linter.md#peryfrazy) |
+| `POCZATEK-TERMINU` | [Porównanie dwóch wersji: Początek terminu](porownanie.md#początek-terminu), [Role, zasady i terminy: Początek terminu przy wpłatach](zasady-i-terminy.md#początek-terminu-przy-wpłatach) |
+| `PODMIOT` | [Linter: Wykonawca po skróceniu zdania](linter.md#wykonawca-po-skróceniu-zdania), [Kto komu co przekazuje: Zamiana ról i wykonawca](czynnosci.md#zamiana-ról-i-wykonawca) |
+| `PODPIS` | [Kto komu co przekazuje: Podpis i potwierdzenie podpisu](czynnosci.md#podpis-i-potwierdzenie-podpisu) |
+| `POTWIERDZENIE-PODPISU` | [Kto komu co przekazuje: Podpis i potwierdzenie podpisu](czynnosci.md#podpis-i-potwierdzenie-podpisu) |
+| `PROCENT` | [Porównanie dwóch wersji: Daty, kwoty i miary słownie](porownanie.md#daty-kwoty-i-miary-słownie) |
+| `PRZECINEK-KTORY` | [Linter: Sygnały](linter.md#sygnały) |
+| `PRZECINEK-ZE` | [Linter: Sygnały](linter.md#sygnały) |
+| `PRZECIWIENSTWO` | [Porównanie dwóch wersji: Przeciwieństwa](porownanie.md#przeciwieństwa) |
+| `RELACJA-CZASU` | [Porównanie dwóch wersji: Miary czasu w odmianie i związek czasu](porownanie.md#miary-czasu-w-odmianie-i-związek-czasu) |
+| `RJP-CZY-BY` | [Linter: Sygnały](linter.md#sygnały) |
+| `RJP-MARKA` | [Linter: Sygnały](linter.md#sygnały) |
+| `RJP-MIESZKANIEC` | [Linter: Sygnały](linter.md#sygnały) |
+| `RJP-OBIEKT` | [Linter: Sygnały](linter.md#sygnały) |
+| `RJP-ZLOZENIE` | [Kontrola gotowej redakcji](kontrola-redakcji.md) |
+| `ROLE` | [Kto komu co przekazuje: Zamiana ról i wykonawca](czynnosci.md#zamiana-ról-i-wykonawca) |
+| `SPOSOB-PRZEKAZANIA` | [Porównanie dwóch wersji: Etap i sposób przekazania](porownanie.md#etap-i-sposób-przekazania) |
+| `STRONY-ZGODY` | [Porównanie dwóch wersji: Decyzje i zgody](porownanie.md#decyzje-i-zgody) |
+| `SWIADEK` | [Role, zasady i terminy: Role w krótkich zdaniach](zasady-i-terminy.md#role-w-krótkich-zdaniach) |
+| `TERMIN` | [Porównanie dwóch wersji: Miary czasu w odmianie i związek czasu](porownanie.md#miary-czasu-w-odmianie-i-związek-czasu) |
+| `TERMIN-ETAPU` | [Porównanie dwóch wersji: Wykonanie, termin etapu i zlecenie](porownanie.md#wykonanie-termin-etapu-i-zlecenie) |
+| `TRESC-WYMOGU` | [Porównanie dwóch wersji: Możliwość i obowiązek](porownanie.md#możliwość-i-obowiązek) |
+| `UZYSKANIE` | [Kto komu co przekazuje: Uzyskanie zgody](czynnosci.md#uzyskanie-zgody) |
+| `WNIOSKODAWCA` | [Role, zasady i terminy: Role w krótkich zdaniach](zasady-i-terminy.md#role-w-krótkich-zdaniach) |
+| `WYKONANIE` | [Porównanie dwóch wersji: Wykonanie, termin etapu i zlecenie](porownanie.md#wykonanie-termin-etapu-i-zlecenie) |
+| `ZAKRES-MOZLIWOSCI` | [Porównanie dwóch wersji: Możliwość i obowiązek](porownanie.md#możliwość-i-obowiązek) |
+| `ZAKRES-WYLICZENIA` | [Porównanie dwóch wersji: Zakres wyliczenia](porownanie.md#zakres-wyliczenia) |
+| `ZLECENIE` | [Porównanie dwóch wersji: Wykonanie, termin etapu i zlecenie](porownanie.md#wykonanie-termin-etapu-i-zlecenie) |
+| `ZMIANA-ZASADY` | [Role, zasady i terminy: Odwrócenie zasady](zasady-i-terminy.md#odwrócenie-zasady) |

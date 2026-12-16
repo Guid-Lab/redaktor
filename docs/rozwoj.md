@@ -1,0 +1,76 @@
+# Rozwój i testy
+
+[redaktor](../README.md) › [dokumentacja](README.md) › rozwój i testy
+
+## Struktura repozytorium
+
+```
+redaktor/
+├── SKILL.md                 instrukcje główne (ładowane po włączeniu skilla)
+├── references/              baza reguł, czytana na żądanie per kategoria
+│   ├── slownik.md           opcjonalny słownik projektu i przykład JSON
+│   ├── pliki.md             zakres obsługi DOCX i tabel
+│   ├── audyt.md             porównanie dokumentów i spójność
+│   ├── kontekst.md          wskazówki do redakcji i porównania wersji
+│   ├── norma.md             twarde błędy, fleksja, rekcja, ortografia 2026
+│   ├── interpunkcja.md      przecinek, spójniki, wtrącenia, mity
+│   ├── wielkie-litery.md    wielka i mała litera, blok „Zmiany 2026”
+│   ├── kalki.md             kalki składniowe, anglicyzmy, połączenia wyrazów
+│   ├── anty-ai.md           maniery leksykalne i strukturalne, czego nie flagować
+│   ├── typografia.md        myślniki, cudzysłowy, liczby, NBSP
+│   ├── rejestr.md           tabela KEEP/CUT per gatunek, wyjątek prawniczy
+│   └── zrodla.md            dobór źródeł, wyjątki i przykłady „nie poprawiać”
+├── docs/                    opis skryptów i raportów dla użytkownika
+├── scripts/
+│   ├── audit-pl.mjs         porównanie tekstu przed i po redakcji
+│   ├── duration.mjs         długość zdarzeń i jednostki czasu
+│   ├── numerals.mjs         liczby zapisane słownie
+│   ├── opposites.mjs        słowa o przeciwnym znaczeniu
+│   ├── evidence.mjs         obszary zmian w długim tekście
+│   ├── glossary.mjs         ochrona terminologii użytkownika
+│   ├── meaning.mjs          kontekst, odwołania i możliwe parafrazy
+│   ├── docx-text.py         odczyt DOCX i prostych rewizji
+│   ├── relations.mjs        przypadki zależne i zaimki przy kilku czynnościach
+│   ├── review-doc.mjs       porównanie dodatków i bezpieczny zapis raportu HTML
+│   ├── tables.mjs           porównanie komórek tabel
+│   ├── morphology.mjs       analiza form i zgody orzeczenia
+│   ├── morfologia.py        połączenie z lokalnym Morfeuszem 2
+│   ├── syntax.mjs           role w zdaniu i odwołania do rzeczy oraz miejsc
+│   ├── people.mjs           stanowiska i odniesienia zaimków
+│   ├── register.mjs         indeks dokumentu i możliwe konflikty
+│   ├── events.mjs           rozpoznawanie i dopasowanie czynności
+│   ├── document.mjs         spójność i powtórzenia
+│   ├── lint-pl.mjs          pre-skan, zero zależności
+│   ├── prose.mjs            Markdown, cytaty i zdania
+│   ├── unicode.mjs          pisma i znaki Unicode
+│   ├── *.test.mjs           testy lintera i danych wejściowych
+│   ├── validate-skill.mjs   walidacja frontmatter i linków w SKILL.md
+│   └── package.sh           buduje paczkę .skill/.zip do dist/
+├── evals/                   przypadki testowe skilla i zapytania do testu wyzwalania
+└── .github/workflows/       GitHub Actions, testy i wydania
+```
+
+## Testy
+
+```bash
+node --test scripts/*.test.mjs
+node scripts/validate-skill.mjs
+```
+
+W `evals/evals.json` jest 18 scenariuszy w schemacie [skill-creatora](https://github.com/anthropics/skills).
+Scenariusze 8–15 odpowiadają kolejno ośmiu punktom przewodnika o kontekście.
+Scenariusze 16–18 sprawdzają składnię, frazeologię i zakres ograniczeń.
+Podaj modelowi tylko polecenie i wskazane pliki z `evals/files/`, w kolejności przed i po.
+Porównaj odpowiedź z kryteriami po wykonaniu zadania. Uwzględnij inne równoważne
+sformułowania, chyba że polecenie wymaga dosłownego zachowania fragmentu.
+
+W `evals/trigger-eval.json` jest 20 zapytań do sprawdzenia, kiedy skill powinien się włączać, a kiedy nie.
+
+W `evals/audit.json` są dodatkowe scenariusze automatyczne. W `compare` każdy
+wiersz zawiera oryginał, wynik i oczekiwane identyfikatory różnic. W `style`
+zawiera tekst, gatunek i oczekiwane uwagi o spójności lub powtórzeniach.
+Testy sprawdzają linter, porównanie, oba interfejsy wiersza poleceń i kompletność danych. Ocenę odpowiedzi modelu oraz aktywacji skilla wykonuje się osobno.
+
+## Paczka
+
+`scripts/package.sh` tworzy `dist/redaktor-<wersja>.skill` i `.zip` oraz plik z sumami SHA-256.
