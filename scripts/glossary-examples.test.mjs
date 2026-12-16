@@ -71,3 +71,39 @@ test("dwa identyczne wpisy po obu stronach nie przesłaniają trzeciego", () => 
   assert.equal(risk.unmatched, "before");
   assert.equal(risk.before.line, 3);
 });
+
+for (const sep of ["\n"," \n  ","\u00a0","\u202f","\t"]) {
+  test("inna spacja wewnątrz zachowanego hasła " + JSON.stringify(sep), () => {
+    const keep = "🔎 Zobacz Plan roczny.";
+    const remaining = keep.replace("Plan roczny","Plan"+sep+"roczny");
+    const more = [keep,"",y,"","Wybierz Plan\nroczny."], less = [y,"",remaining];
+    for (const [a,b,side] of [[more,less,"before"],[less,more,"after"]]) {
+      const r = compare(a,b);
+      const risk = r.changes.find(c=>c.term);
+      assert.equal(risk.unmatched,side);
+      assert.deepEqual(risk[side],{line:5,column:9,endLine:6,frag:"Plan\nroczny"});
+      assert.match(reportAudit(r),/5:9/u);
+    }
+  });
+}
+for (const text of [
+  "Zobacz Plan\nroczny?", "Zobacz  Plan\nroczny.", "Zobacz Plan\nroczny.\nOpis.",
+  "Zobacz Planu\nrocznego.", "Zobacz Plan\n\nroczny.", "Zobacz Plan  \nroczny.",
+]) test("nie uzgadniaj innego otoczenia lub granicy " + JSON.stringify(text), () => {
+  const change = compare([x,"",y,"",z], [text,"",y]).changes.find(c=>c.term);
+  assert.equal(change.unmatched,undefined);
+});
+test("kopie akapitu z różnymi odstępami pozostają niejednoznaczne",()=>{
+  const r = compare([x,"",x.replace("Plan ","Plan\n")], [x.replace("Plan ","Plan\u00a0")]);
+  assert.equal(r.changes.find(c=>c.term).unmatched,undefined);
+});
+test("więcej odradzanych zapisów po przeniesieniu słowa w innym akapicie",()=>{
+  const glossary = compileGlossary([{term:"Pakiet rodzinny",avoid:["Pakiet dla rodzin"]}]);
+  const a = "🌱 Zobacz Pakiet dla rodzin.";
+  const b = "Wybierz Pakiet dla rodzin.\n\n"+a.replace("dla ","dla\n");
+  const e = audit(a,b,{glossary}).changes.find(x=>x.term);
+  assert.equal(e.id,"ZAPIS-SLOWNIKA");
+  assert.equal(e.unmatched,"after");
+  assert.deepEqual(e.after,{line:1,column:9,frag:"Pakiet dla rodzin"});
+  assert.ok(!audit(b,a,{glossary}).changes.some(x=>x.term));
+});

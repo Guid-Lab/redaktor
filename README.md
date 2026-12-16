@@ -208,7 +208,9 @@ nie przeszkadza w dopasowaniu ceny.
 Dokładne warunki opisuje [instrukcja słownika](references/slownik.md).
 
 Gdy wśród powtórzeń jedno wystąpienie zostaje bez pary, raport wskazuje
-jego pozycję, o ile pozostałe wystąpienia zachowały te same wiersze i kolumny.
+jego pozycję, jeśli pozostałe wystąpienia zachowały te same wiersze i kolumny.
+W osobnych akapitach rozpoznaje też zmianę spacji lub złamanie wiersza
+wewnątrz zachowanej nazwy. Tekst przed nazwą i po niej musi pozostać taki sam.
 W razie wątpliwości podaje przykłady. Porównaj wtedy całe zdania.
 W prozie rozpoznaje nazwy rozdzielone zwykłym złamaniem wiersza. W zdaniu
 „Panel Pro kosztuje 14 zł” sprawdzi też zamianę nazw po przeniesieniu

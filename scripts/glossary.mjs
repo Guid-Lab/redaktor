@@ -334,7 +334,7 @@ export function compareOffers([a,b], [left,right], changes) {
 
 // Jeden przykład bez pary po uwzględnieniu wszystkich niezmienionych wystąpień.
 // Porządek wierszy może być inny. Identycznych kopii nie rozróżniamy po numerze.
-function unmatchedExample(positions, rows) {
+function unmatchedExample(positions, rows, paragraphs = false) {
   const side = positions[0].length > positions[1].length ? 0 : 1;
   if (!positions[1-side].length || positions[side].length !== positions[1-side].length + 1) return;
   const counts = new Map();
@@ -347,7 +347,18 @@ function unmatchedExample(positions, rows) {
     for (const loc of places) {
       const first = loc.line - 1, last = (loc.endLine ?? loc.line) - 1;
       if (rows[i][first].length > 500 || rows[i][last].length > 500 || loc.frag.length > 500) return;
-      const key = loc.column + ":" + rows[i].slice(first, last + 1).map(lineId).join(",");
+      let key;
+      if (paragraphs) {
+        // Zmienione odstępy dopuszczaj tylko w haśle, w osobnym akapicie.
+        if (rows[i][first-1]?.trim() || rows[i][last+1]?.trim()) return;
+        const text = rows[i].slice(first,last+1).join("\n");
+        const prefix = [...rows[i][first]].slice(0,loc.column-1).join("");
+        if (!text.startsWith(loc.frag,prefix.length)) return;
+        const suffix = text.slice(prefix.length+loc.frag.length);
+        key = JSON.stringify([prefix,loc.frag.replace(spaces," "),suffix]);
+      } else {
+        key = loc.column + ":" + rows[i].slice(first, last + 1).map(lineId).join(",");
+      }
       if (!counts.has(key)) counts.set(key, { times: [0, 0] });
       const item = counts.get(key);
       item.times[i]++;
@@ -389,7 +400,8 @@ export function compareGlossary(left, right, glossary, changes, originals = [], 
     positions: [a, b],
   } of groups.values()) {
     if (a.length === b.length || (id === "ZAPIS-SLOWNIKA" && a.length > b.length)) continue;
-    const example = unmatchedExample([a, b], [originals[0] ?? left, originals[1] ?? right]);
+    const rows = [originals[0] ?? left, originals[1] ?? right];
+    const example = unmatchedExample([a,b],rows) ?? unmatchedExample([a,b],rows,true);
     changes.push({ id, term, before: a[0] ?? null, after: b[0] ?? null, counts: [a.length, b.length], ...example });
   }
   for (const [key, a] of bindings[0]) {

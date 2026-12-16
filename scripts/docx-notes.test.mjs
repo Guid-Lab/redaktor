@@ -808,3 +808,17 @@ test("dwie funkcje panelu w każdym dziale DOCX, także po przeniesieniu działu
     assert.deepEqual(pairs,props ? [[3,11],[11,3]] : []);
   }
 });
+
+test("hasło bez pary po złamaniu innej nazwy w akapicie DOCX",{skip},ctx=>{
+  const stable = p(t("Otwórz Panel Pro."));
+  const lost = p(t("Wybierz Panel Pro."));
+  const wrap = p(t("Otwórz Panel")+"<w:br/>"+t("Pro."));
+  const r = check(ctx,"",[stable+lost,wrap],glossary,2);
+  const c = r.changes.find(x=>x.term);
+  assert.equal(c.unmatched,"before");
+  assert.deepEqual(c.before,{line:3,column:9,frag:"Panel Pro"});
+  assert.equal(r.sources.before.lines[c.before.line-1].paragraph,2);
+  const split = p(t("Otwórz Panel"))+p(t("Pro."));
+  const other = check(ctx,"",[stable+lost,split],glossary,2);
+  assert.equal(other.changes.find(x=>x.term).unmatched,undefined);
+});

@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.20] - 2026-12-16
+
+### Fixed
+- Przy dodaniu lub usunięciu jednego wystąpienia hasła audyt potrafi wskazać jego miejsce również wtedy, gdy w innym akapicie zmieniono odstęp lub złamano wiersz wewnątrz tej samej nazwy. W razie wątpliwości nadal pokazuje przykłady.
+
 ## [1.17.19] - 2026-12-16
 
 ### Fixed
