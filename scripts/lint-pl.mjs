@@ -6,7 +6,7 @@
 //         [--genre doc|ui|legal|science] [--mode redakcja|korekta|audyt] [--json]
 // Import: import { lint, GENRES } from "./lint-pl.mjs"; lint(text, genre, mode) zwraca
 // ten sam obiekt co --json.
-import { offerCards, readGlossary, displayFragment, glossaryHits, protectedSpans } from "./glossary.mjs";
+import { unmarkStyle, offerCards, readGlossary, displayFragment, glossaryHits, protectedSpans } from "./glossary.mjs";
 import { morphology, agreement } from "./morphology.mjs";
 import { register } from "./register.mjs";
 import { documentHits } from "./document.mjs";
@@ -88,18 +88,18 @@ const closingTime = /^ +(?:roboczego|pracy)(?= *(?:[.,!?:;)]|$))/iu;
 
 // Dopasowanie pozostaje w swoim wierszu. Do interpretacji bierzemy też
 // sąsiednią prozę, bez przekraczania granic bloków Markdown.
-function styleContext(lines, i, line) {
+function styleContext(lines, i, line, content = lines) {
   let left = "", right = "";
   const boundary = row => /(?: {2}|\\)$/u.test(lines[row]);
   const prose = proseRow(lines, i);
   if (prose) {
     for (let j=i-1; j>=0 && left.length<100; j--) {
       if (boundary(j) || !proseRow(lines,j)) break;
-      left = lines[j].slice(-100).replace(/\p{Zs}/gu, " ") + " " + left;
+      left = content[j].slice(-100).replace(/\p{Zs}/gu, " ") + " " + left;
     }
     for (let j=i+1; j<lines.length && right.length<100; j++) {
       if (boundary(j-1) || !proseRow(lines,j)) break;
-      right += " " + lines[j].slice(0,100).replace(/\p{Zs}/gu, " ");
+      right += " " + content[j].slice(0,100).replace(/\p{Zs}/gu, " ");
     }
   }
   return { text: left + line + right, offset: left.length, prose };
@@ -271,21 +271,36 @@ export function lint(text, genre = "doc", mode = "redakcja", { index = false, mo
   if (mode !== "korekta") {
     documentHits(plainLines, genre, (i, at, id, frag, details) => push(i, at, id, "STYL", frag, details), protectedAt);
   }
+  const marked = new Map();
+  const styleLines = markdown && mode !== "korekta" ? plainLines.map((line, i) => {
+    const clean = unmarkStyle(line, glossary);
+    if (!clean) return line;
+    marked.set(i, clean.offsets);
+    return clean.text;
+  }) : plainLines;
   plainLines.forEach((plain, i) => {
     const emit = (at, id, frag, details) => push(i, at, id, "SPRAWDŹ", frag, details);
     controlHits(outsideCode[i], emit, i === 0);
     unicodeHits(plain, emit, genre);
     const normalized = plain.replace(/\p{Zs}/gu, " ");
-    let context;
+    let context, phraseContext;
     for (const [rx, id, cls] of PAT) {
       if (g.skip.includes(id)) continue;
-      for (const m of normalized.matchAll(rx)) {
+      const phrase = id === "KALKA/wata";
+      const offsets = phrase && marked.get(i);
+      const scan = offsets ? styleLines[i].replace(/\p{Zs}/gu, " ") : normalized;
+      for (const m of scan.matchAll(rx)) {
         if (m[0].includes("\uFFFC")) continue;
-        if (cls === "STYL" && protectedAt(i, m.index, m[0].length)) continue;
-        if (id === "KALKA/wata" || id === "PERYFRAZA-analityczna" || id === "MANIERA-bielika") {
+        const at = offsets ? offsets[m.index] : m.index;
+        const stop = m.index + m[0].length;
+        const end = offsets ? offsets[stop-1] + 1 : stop;
+        if (cls === "STYL" && protectedAt(i, at, end-at)) continue;
+        if (phrase) {
+          phraseContext ??= styleContext(plainLines, i, scan, styleLines);
+          if (literalPhrase(phraseContext.text, {0: m[0], index: phraseContext.offset + m.index})) continue;
+        } else if (id === "PERYFRAZA-analityczna" || id === "MANIERA-bielika") {
           context ??= styleContext(plainLines, i, normalized);
           const hit = { 0: m[0], index: context.offset + m.index };
-          if (id === "KALKA/wata" && literalPhrase(context.text, hit)) continue;
           if (id === "PERYFRAZA-analityczna" && m[0].includes(" ")) {
             const split = m[0].indexOf(" ");
             if (protectedAt(i, m.index, split) ||
@@ -298,7 +313,11 @@ export function lint(text, genre = "doc", mode = "redakcja", { index = false, mo
           if (/^przeprowadz/iu.test(m[0]) && literalMove(context.text, hit)) continue;
           if (/^pod kątem$/iu.test(m[0]) && angle.test(context.text.slice(hit.index + m[0].length))) continue;
         }
-        push(i, m.index, id, cls, original[i].slice(m.index, m.index + m[0].length));
+        if (offsets && end-at > m[0].length) {
+          const left = m.index ? offsets[m.index-1] + 1 : 0;
+          const right = stop < scan.length ? offsets[stop] : plain.length;
+          push(i, left, id, cls, original[i].slice(left, right));
+        } else push(i, at, id, cls, original[i].slice(at, end));
       }
     }
     if (/^#{1,6}\s/.test(plain)) {

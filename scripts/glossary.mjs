@@ -5,11 +5,38 @@ import { readFileSync, statSync } from "node:fs";
 const tokens = /[\p{L}\p{M}\p{N}_]+|[\p{Zs}\t]+|./gu;
 function markdownTokens(stars, underscores) {
   const marks = [stars && String.raw`\*{1,2}`, underscores && "_{1,2}"].filter(Boolean);
-  if (!marks.length) return tokens;
+  if (!marks.length) return { marked: tokens, emphasis: null };
   const word = String.raw`\p{L}[\p{L}\p{M}]*`;
   const phrase = String.raw`(${word}(?:[\p{Zs}\t]+${word})*)`;
-  return new RegExp(String.raw`(?<!\S)(${marks.join("|")})${phrase}\1(?=$|[\s.,;:!?])|` + tokens.source, "gu");
+  const wrapped = String.raw`(?<!\S)(${marks.join("|")})${phrase}\1(?=$|[\s.,;:!?])`;
+  return {
+    marked: new RegExp(wrapped + "|" + tokens.source, "gu"),
+    emphasis: new RegExp(wrapped + String.raw`(?!\.[\p{L}\p{N}_])`, "gu"),
+  };
 }
+const defaultMarks = markdownTokens(true, true);
+
+// Usunięcie wyróżnienia nie zmienia odstępów. Pozycje raportujemy w oryginale.
+export function unmarkStyle(line, glossary) {
+  const { emphasis } = glossary ?? defaultMarks;
+  if (!emphasis || !/[*_]/u.test(line)) return;
+  let offsets;
+  let cursor = 0, out = 0;
+  function copy(start, end) {
+    for (let n = start; n < end; n++) offsets[out++] = n;
+  }
+  const text = line.replace(emphasis, (match, mark, inner, index) => {
+    offsets ??= new Uint32Array(line.length);
+    copy(cursor, index);
+    cursor = index + match.length;
+    copy(index + mark.length, cursor - mark.length);
+    return inner;
+  });
+  if (!offsets) return;
+  copy(cursor, line.length);
+  return { text, offsets };
+}
+
 const key = (s) => (/^[\p{Zs}\t]/u.test(s) ? " " : s.normalize("NFC"));
 const error = (message) => new Error("Słownik. " + message);
 const limit = 512 * 1024;
@@ -72,7 +99,7 @@ export function compileGlossary(rows) {
       }
     }
   }
-  return { root, size: rows.length, marked: markdownTokens(stars, underscores) };
+  return { root, size: rows.length, ...markdownTokens(stars, underscores) };
 }
 const spaces = /[\p{Zs}\t\n]+/gu;
 const normalized = s => s.normalize("NFC").replace(spaces, " ");

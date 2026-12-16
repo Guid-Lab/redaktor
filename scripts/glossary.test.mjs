@@ -688,3 +688,70 @@ for(const unit of ["GB","MB","dni","godzin"]) {
     assert.deepEqual(audit(x,z,{glossary:offers}).changes.map(c=>c.id),["MIARA","MIARA"]);
   });
 }
+
+for (const mark of ["*", "**", "_", "__"]) {
+  test("dedykacja i oferta wyróżnione w Markdown " + mark, () => {
+    const wrap = s => mark + s + mark;
+    const run = text => lint(text,"doc","redakcja",{markdown:true});
+    for (const [noun, count] of [["wierszu",0], ["pakiecie",1]]) {
+      for (const phrase of [
+        wrap(noun) + " dedykowanym babci", noun + " " + wrap("dedykowanym") + " babci",
+        noun + " dedykowanym " + wrap("babci"), wrap(noun + " dedykowanym") + " babci",
+        wrap(noun + " dedykowanym babci"), wrap(noun) + "\ndedykowanym babci",
+        noun + " dedykowanym\n" + wrap("babci")
+      ]) {
+        const s = "🎵 O " + phrase + ".";
+        const r = run(s);
+        const hits = r.hits.filter(h=>h.id === "KALKA/wata");
+        assert.equal(hits.length,count,s);
+        if (count) {
+          const prefix = s.slice(0,s.indexOf("dedykowanym")).split("\n");
+          assert.deepEqual([hits[0].line,hits[0].column,hits[0].frag],
+            [prefix.length,[...prefix.at(-1)].length+1,"dedykowanym"]);
+        }
+        assert.ok(!r.hits.some(h=>h.id === "PODWOJNA-SPACJA"));
+      }
+    }
+  });
+  test("wyróżnienie nie zmienia ochrony terminu " + mark, () => {
+    const text = "Koszt serwera "+mark+"dedykowanego"+mark+". Cena pakietu "+mark+"dedykowanego"+mark+".";
+    for (const protect of [true,false]) {
+      const glossary = compileGlossary([{...server,protect}]);
+      const r = lint(text,"doc","redakcja",{markdown:true,glossary});
+      const hits = r.hits.filter(h=>h.id === "KALKA/wata");
+      assert.equal(hits.length,protect?1:2);
+      assert.equal(hits.at(-1).column,text.lastIndexOf("dedykowanego")+1);
+    }
+  });
+}
+
+test("dosłowne podkreślenia i identyfikatory w skanie stylu", () => {
+  const x = "Koszt _dedykowanego_ pakietu.";
+  const hits = (s,opts) => lint(s,"doc","redakcja",opts).hits.filter(h => h.id === "KALKA/wata");
+  assert.equal(hits(x,{}).length,0);
+  assert.equal(hits(x,{markdown:true}).length,1);
+  for (const term of ["_hasło_", "*hasło* _etykieta_"]) {
+    assert.equal(hits(x,{markdown:true,glossary:compileGlossary([{term}])}).length,0);
+  }
+  for (const s of ["A_dedykowany_B", "x _dedykowany_wariant", "`_dedykowany_`", "„_dedykowany_”", "adres _dedykowany", "_dedykowany_.pl"]) {
+    assert.equal(hits(s,{markdown:true}).length,0,s);
+  }
+});
+
+for (const phrase of ["**W** oparciu o", "W __oparciu__ o", "W oparciu _o_", "*W* oparciu **o**"])
+  test("pełny cytat przy wyróżnieniu części zwrotu " + phrase, () => {
+    const prefix = "📌 **Projekt**. ";
+    const text = prefix + phrase + " dokumentację.";
+    const r = lint(text,"doc","redakcja",{markdown:true});
+    assert.deepEqual(stylePositions(r),[[1,[...prefix].length+1,phrase]]);
+    const glossary = compileGlossary([{term:"W oparciu o"}]);
+    assert.deepEqual(stylePositions(lint(text,"doc","redakcja",{markdown:true,glossary})),[]);
+  });
+
+test("wyróżnienie zachowuje odstęp, kolumny pozostają rozdzielone", () => {
+  const scan = s => stylePositions(lint(s, "doc", "redakcja", {markdown:true}));
+  assert.deepEqual(scan("**Celem** badania jest pomiar odległości."), []);
+  assert.deepEqual(scan("**Celem** omówienia sprawy przyjechał do nas."), [[1,3,"Celem"]]);
+  assert.deepEqual(scan("W **oparciu**  o wykaz."), []);
+  assert.deepEqual(scan("W **oparciu**\to wykaz."), []);
+});

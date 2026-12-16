@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.41] - 2026-12-16
+
+### Fixed
+- W Markdown podpowiedzi `KALKA/wata` uwzględniają proste wyróżnienia wewnątrz wiersza. Skan zachowuje pozycje w oryginale i respektuje ochronę terminów ze słownika.
+
 ## [1.17.40] - 2026-12-16
 
 ### Fixed
