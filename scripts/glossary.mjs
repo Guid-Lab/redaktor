@@ -303,6 +303,11 @@ export function comparePriceList(items, prices, changes) {
 
 export const offerName = /^(?:Pakiet|Plan|Taryfa|Abonament|Panel|Karta) +\p{Lu}\p{L}*$/u;
 
+const cardNumber = String.raw`(?:\d{1,8}|\d{1,3} \d{3}|\d{1,2} \d{3} \d{3})`;
+const cardValue = new RegExp(
+  String.raw`^((?:Limit|Cena|W cenie): )?(${cardNumber}(?: (?:GB|MB|dni|godzin)|(?:,\d{2})? (?:zł|PLN)))$`, "u"
+);
+
 // Krótkie karty ofert. Nazwą musi być cały nagłówek ze słownika.
 export function offerCards(lines, glossary, places, markdown = false) {
   if (!glossary || lines.length > 60 || lines.join("\n").length > 2400) return;
@@ -335,7 +340,8 @@ export function offerCards(lines, glossary, places, markdown = false) {
     if (!hit?.protect || hit.avoid || hit.location.frag !== name) return;
     const key = JSON.stringify([group,hit.term]);
     if (cards.has(key) || cards.size >= 12) return;
-    const field = normalized(body.line).match(/^((?:Limit|Cena|W cenie): )?(\d{1,8}(?: (?:GB|MB|dni|godzin)|(?:,\d{2})? (?:zł|PLN)))$/u);
+    if (/\d(?:\t|[\p{Zs}\t]{2,})\d/u.test(body.line)) return;
+    const field = normalized(body.line).match(cardValue);
     if (!field) return;
     cards.set(key,{level,name,heading:title.i+1,label:field[1],value:field[2],line:body.i+1,index:cards.size});
     emptyGroup = false;

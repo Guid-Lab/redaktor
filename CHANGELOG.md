@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.36] - 2026-12-16
+
+### Fixed
+- Przy porównywaniu kart ofert ze słownika audyt wiąże ceny i limity z nagłówkami także przy grupowaniu cyfr pojedynczą spacją. Zachowuje oryginalny zapis w cytacie. Nie łączy cyfr przez tabulator lub kilka odstępów.
+
 ## [1.17.35] - 2026-12-16
 
 ### Fixed

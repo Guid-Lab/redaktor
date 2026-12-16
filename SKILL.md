@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.35"
+  version: "1.17.36"
   language: pl
 ---
 
@@ -110,7 +110,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    raport je wskazuje. Sprawdź sąsiednie zdania. Sam podział nazwy między
    wierszami nie świadczy o usunięciu terminu. W Markdown sprawdź też nazwy,
    w których wyróżniono tylko część słów. Zachowaj podkreślenia w identyfikatorach.
-   W cenniku porównaj każdą pozycję z jej ceną, walutą i warunkami. Sprawdź też grosze. Ten sam
+   W cenniku porównaj każdą pozycję z jej ceną, walutą i warunkami. Sprawdź też grosze.
+   Przy odstępie między cyframi odróżnij grupy cyfr od osobnych kolumn. Ten sam
    zestaw kwot może ukrywać zamianę cen między usługami. Jeśli nazwa pakietu
    jest nagłówkiem, porównaj pod nim również limity z tej samej oferty.
    Jeśli ten sam pakiet występuje w kilku działach, sprawdź jego cenę

@@ -654,3 +654,37 @@ test("grosze zerowe w karcie oferty",()=>{
   const text="## Pakiet Morski\nCena: 9 zł\n## Pakiet Leśny\nCena: 10 zł";
   assert.deepEqual(audit(text,text.replace("9 zł","9,00 zł"),{glossary:offers}).changes,[]);
 });
+for(const gap of [" ","\u00a0","\u202f"]) {
+  test("grupy cyfr w cenie i przypisanie do nagłówka "+JSON.stringify(gap),()=>{
+    const price="12 345 678,01".replaceAll(" ",gap);
+    const card=(name,n)=>"## Pakiet "+name+"\nCena: "+n+" zł";
+    const x=card("Morski",price)+"\n"+card("Leśny","2 080,00");
+    const sort=card("Leśny","2080")+"\n"+card("Morski","12345678,01");
+    const swap=card("Leśny",price)+"\n"+card("Morski","2080");
+    assert.deepEqual(audit(x,sort,{glossary:offers}).changes,[]);
+    const r=audit(x,swap,{glossary:offers});
+    assert.deepEqual(r.changes.map(c=>[c.id,c.before.line,c.after.line]),[["KWOTA",2,4],["KWOTA",4,2]]);
+    assert.equal(r.changes[0].before.frag,price+" zł");
+  });
+}
+for(const value of ["123 456 789 zł","100000000 zł","10 01 zł","11 1234 PLN","1 23 456,05 zł","1 200,005 zł"]) {
+  test("poza zakresem grupowania w karcie "+value,()=>{
+    assert.equal(offerCards(["## Pakiet Morski",value,"## Pakiet Leśny","10 zł"],offers),undefined);
+  });
+}
+for(const gap of ["  ","   ","\t"," \u00a0"]) {
+  test("granica kolumn w wierszu karty "+JSON.stringify(gap),()=>{
+    const s=["## Pakiet Morski","Cena: 2"+gap+"100 zł","## Pakiet Leśny","10 zł"];
+    assert.equal(offerCards(s,offers),undefined);
+  });
+}
+for(const unit of ["GB","MB","dni","godzin"]) {
+  test("przeniesiony limit w tysiącach "+unit,()=>{
+    const row=(name,n)=>"## Pakiet "+name+"\nLimit: "+n+" "+unit;
+    const x=row("Morski","1 200")+"\n"+row("Leśny","900");
+    const y=row("Leśny","900")+"\n"+row("Morski","1200");
+    assert.deepEqual(audit(x,y,{glossary:offers}).changes,[]);
+    const z=row("Leśny","1200")+"\n"+row("Morski","900");
+    assert.deepEqual(audit(x,z,{glossary:offers}).changes.map(c=>c.id),["MIARA","MIARA"]);
+  });
+}

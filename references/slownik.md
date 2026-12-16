@@ -77,6 +77,10 @@ wskazuje wartości do porównania. Przeczytaj także nagłówek nad każdą z ni
 - W plikach Markdown przeczytaj razem nagłówek grupy, nazwę i cenę, także po zmianie wyróżnienia. Przy `# Dla **firm**` oraz `## _Pakiet Leśny_` odszukaj „Pakiet Leśny” w dziale „Dla firm”. Obowiązują te same ograniczenia dotyczące znaczników co przy liczeniu haseł. Jeśli po pominięciu wyróżnień znikają różnice między nazwami grup, sprawdź przypisanie ręcznie.
 - Pod każdą nazwą oferty może być tylko jeden niepusty wiersz z liczbą
   całkowitą do ośmiu cyfr i jednostką GB, MB, dni, godzin, zł lub PLN.
+  Przy grupowaniu cyfr od prawej po trzy, np. „1 200 GB” lub „12 345 678,01 zł”,
+  skrypt uwzględnia pojedynczą spację, także nierozdzielającą. Tabulator
+  i kilka odstępów między cyframi mogą dzielić kolumny. W takim przypadku
+  porównaj układ i wartości ręcznie.
   Przy zł i PLN po części całkowitej może też wystąpić przecinek i dokładnie
   dwie cyfry. Sprawdź przypisanie kwoty nawet przy różnicy jednego grosza.
   Przed wartością dopuszczalne są „Limit:”, „Cena:” lub „W cenie:” ze spacją po dwukropku.

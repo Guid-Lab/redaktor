@@ -207,7 +207,8 @@ słowników z dosłownymi znacznikami.
 Skrypt sygnalizuje też zmiany liczby wystąpień i wybrane zamiany nazw w wierszach cennika.
 W krótkich ofertach porównuje także wartość pod chronionym nagłówkiem,
 np. „Pakiet Leśny” i „Limit: 20 GB”. Uwzględnia też grosze w cenach zapisanych
-jako „49,90 zł” lub „49,90 PLN”. W Markdown i DOCX rozpoznaje wybrane
+jako „49,90 zł” lub „49,90 PLN”. Rozpoznaje też grupy cyfr w cenach
+i limitach, np. „1 299,99 zł” i „1 200 GB”. W Markdown i DOCX rozpoznaje wybrane
 dwuwyrazowe nazwy na tym samym poziomie i jedną wartość pod każdą z nich.
 Ten sam pakiet może mieć różne ceny w działach „Dla szkół” i „Dla firm”.
 Po przestawieniu działów skrypt porównuje wartości w obrębie tej samej grupy.
