@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.38] - 2026-12-16
+
+### Fixed
+- Przy rozpoznanych nazwiskach audyt sprawdza obie osoby przed zgłoszeniem zamiany ról. Odwrócenie samych imion przy różnych nazwiskach pozostawia do ręcznego porównania. Tak samo działa z opcjonalnym Morfeuszem.
+
 ## [1.17.37] - 2026-12-16
 
 ### Fixed

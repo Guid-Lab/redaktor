@@ -1,6 +1,6 @@
 import { durationIntro } from "./duration.mjs";
 import { transferFrame } from "./syntax.mjs";
-import { basicPerson, lookup, roleEvent } from "./people.mjs";
+import { basicPerson, lookup, personalKey, roleEvent } from "./people.mjs";
 import { sentencesOf } from "./prose.mjs";
 
 const verbs = new Map();
@@ -401,12 +401,25 @@ function recipient(e) {
   return e.recipients ? [...e.recipients].sort().join("|") : e.to;
 }
 
+function matchesDative(from, to) {
+  if (!from.includes(" ")) return forms(from)[0] === to;
+  const key = personalKey(from, "nom");
+  return !!key && key === personalKey(to, "dat");
+}
+
+function namedPair(e) {
+  if (!e.from || !e.to || e.voice !== "active" || e.reference || e.recipients) return;
+  const from = personalKey(e.from, "nom"), to = personalKey(e.to, "dat");
+  if (from && to && from !== to) return [from, to].sort();
+}
+
 function reversed(a, b) {
-  if (!a.from || !b.from || !a.to || !b.to || a.action !== b.action || sameActor(a, b)) return false;
+  if (!a.from || !b.from || !a.to || !b.to || sameActor(a, b)) return false;
+  if (a.action !== b.action && (!a.object || a.object !== b.object || !namedPair(a) || !namedPair(b))) return false;
   if (a.subjectKey && b.subjectKey) return a.subjectKey === b.recipientKey && b.subjectKey === a.recipientKey;
   if (a.voice === "passive" && b.voice === "active") return reversed(b, a);
-  if (a.voice === "active" && forms(a.from)[0] !== b.to) return false;
-  if (b.voice === "active") return forms(b.from)[0] === a.to;
+  if (a.voice === "active" && !matchesDative(a.from, b.to)) return false;
+  if (b.voice === "active") return matchesDative(b.from, a.to);
   return dativeOfAccusative(b.from) === a.to && (a.voice === "active" || dativeOfAccusative(a.from) === b.to);
 }
 
@@ -466,6 +479,10 @@ export function alignEvents(before, after) {
     (e) => [e.action, e.object],
     (e) => [e.action, objectKey(e), recipient(e)],
     (e) => [e.action, objectKey(e)],
+    (e) => {
+      const pair = namedPair(e);
+      return pair ? ["names", ...pair] : identity(e);
+    },
     // Przy zamianie ról zmienia się też odmiana określeń osób.
     // Pozostaw oddzielny sygnał zmiany reszty treści.
     (e) =>

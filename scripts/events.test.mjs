@@ -250,3 +250,48 @@ for (const gap of ["\n\n","  \n","\t\n","\\\n","\n- ","\n# ","\n    ","\n> "," |
     const r = inspect(a,b);
     assert.ok(!r.events.pairs.some(p => p.after.location.endLine === 2));
   });
+
+for (const [a,b] of [
+  ["Anna Nowak przekazała Ewie Zając plan.", "Ewa Zając przekazała Annie Nowak plan."],
+  ["Ewa Maj wysłała Ninie Lis list.", "Nina Lis wysłała list Ewie Maj."],
+  ["Jan Wolski oddał Oli Nowak klucz.", "Ola Nowak oddała Janowi Wolskiemu klucz."],
+  ["Ola Kowalska pokazała Janowi Majowi mapę.", "Jan Maj pokazał Oli Kowalskiej mapę."],
+  ["Marta Nowak podała Marcie Kłos list.", "Marta Kłos podała Marcie Nowak list."],
+  ["Nina Lis przekazała Ewie plan.", "Ewa przekazała Ninie Lis plan."],
+]) test("obie nazwy przy zamianie ról " + a, () => {
+  for (const [x,y] of [[a,b],[b,a]]) {
+    const r = inspect(x,y);
+    assert.deepEqual(ids(r), ["ROLE"]);
+    assert.equal(r.events.pairs.length, 1);
+    assert.equal(r.unresolved, undefined);
+  }
+});
+
+for (const b of [
+  "Ewa Lis przekazała Annie Nowak plan.",
+  "Ewa Zając przekazała Annie Maj plan.",
+  "Ewa Kot przekazała Annie Lis plan.",
+  "Ewa przekazała Annie plan.",
+  "Ewa Zając przekazała Annie plan.",
+]) test("odwrócenie samych imion nie wystarcza do zamiany ról " + b, () => {
+  const a = "Anna Nowak przekazała Ewie Zając plan.";
+  for (const [x,y] of [[a,b],[b,a]]) {
+    const r = inspect(x,y);
+    assert.ok(!ids(r).includes("ROLE"));
+    assert.deepEqual(r.unresolved, {before:1,after:1});
+  }
+});
+
+for (const [b,expected] of [
+  ["Ola Kłos przekazała Ninie Maj klucz.", ["PRZEDMIOT","ROLE"]],
+  ["Ola Kłos podała Ninie Maj list.", ["CZYNNOSC","ROLE"]],
+  ["Ola Kłos przekazała Ninie Maj dokumenty.", ["ROLE"]],
+  ["Ola Kłos przekazała Ninie Lis dokumenty.", []],
+]) test("zmiana ról i treści " + b, () => {
+  const a = "Nina Maj przekazała Oli Kłos list.";
+  for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(ids(inspect(x,y)), expected);
+});
+
+test("dwa imiona w różnych przypadkach po przeniesieniu odbiorcy", () => {
+  assert.deepEqual(ids(inspect("Oli Anna podała list.", "Annie Ola podała list.")), ["ROLE"]);
+});

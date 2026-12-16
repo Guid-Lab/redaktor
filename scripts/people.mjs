@@ -157,6 +157,19 @@ export function basicPerson(word) {
     .map((x) => ["nom", "dat", "acc", "inst"][x.case]);
   return { name: who.name, gender: who.gender, cases: new Set(cases) };
 }
+// Wspólny klucz dla zaobserwowanych form imienia i nazwiska w dwóch rolach.
+export function personalKey(raw, form) {
+  const [name, surname, extra] = raw.split(" ");
+  const person = basicPerson(name);
+  if (!surname || extra || !person?.cases.has(form) || lookup(name).role || lookup(surname)) return;
+  const key = person.name + " ";
+  if (form === "dat") return key + surname;
+  const female = person.gender === "f";
+  if (female && /(?:sk|ck|dzk)a$/u.test(surname)) return key + surname.slice(0,-1) + "iej";
+  if (!female && /(?:sk|ck|dzk)i$/u.test(surname)) return key + surname + "emu";
+  if (/[^aąeęiouóy]$/u.test(surname)) return key + surname + (female ? "" : "owi");
+}
+
 function participants(text, infer = false) {
   const hits = [];
   for (const m of text.matchAll(tokens)) {

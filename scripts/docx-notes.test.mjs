@@ -1020,3 +1020,16 @@ test("DOCX, zmiana adresata po przełamaniu nazwiska w dwóch fragmentach", {ski
   assert.equal(r.changes[0].after.frag, "Podpisawszy umowę, Ewa przekazała Adamowi\nMajowi klucz.");
   assert.equal(r.changes[0].after.endLine, 2);
 });
+
+test("DOCX, pełne nazwy rozstrzygają o zamianie ról", {skip}, ctx => {
+  const a = p(t("Sprawdziwszy dane, Marta Maj przekazała Oli Nowak raport."));
+  const b = p(t("Sprawdziwszy dane, Ola Nowak przekazała Marcie") + "<w:br/>" + t("Maj raport."));
+  const r = check(ctx,"",[a,b],[],2);
+  assert.deepEqual(r.changes.map(c => c.id), ["ROLE"]);
+  assert.equal(r.coverage.paired, 1);
+  assert.equal(r.changes[0].after.endLine, 2);
+  const c = p(t("Sprawdziwszy dane, Ola Lis przekazała Marcie Maj raport."));
+  const uncertain = check(ctx,"",[a,c],[],3);
+  assert.deepEqual(uncertain.changes, []);
+  assert.deepEqual(uncertain.unresolved, {before:1,after:1});
+});

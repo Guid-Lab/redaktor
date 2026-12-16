@@ -251,3 +251,16 @@ if(process.env.REDAKTOR_TEST_MORFEUSZ==="1") test("przeniesienie grupy adresata 
   assert.deepEqual(audit(a,b,opts).changes,[]);
   assert.deepEqual(audit(a,c,opts).changes.map(x=>x.id),["ODBIORCA"]);
 });
+
+if (process.env.REDAKTOR_TEST_MORFEUSZ === "1") test("pełne nazwy przy odwróceniu kierunku", () => {
+  const a = "Czytając raport, Nina Maj podała Oli Kłos klucz.";
+  const b = "Czytając raport, Ola Kłos podała Ninie Maj klucz.";
+  const c = b.replace("Ola Kłos", "Ola Lis");
+  const morfeusz = morphology([a,b,c]);
+  const risk = audit(a,b,{morfeusz});
+  assert.deepEqual(risk.changes.map(x => x.id), ["ROLE"]);
+  assert.equal(risk.coverage.paired, 1);
+  const unsure = audit(a,c,{morfeusz});
+  assert.deepEqual(unsure.unresolved, {before:1,after:1});
+  assert.ok(!unsure.changes.some(x => x.id === "ROLE"));
+});

@@ -1,7 +1,7 @@
 // Uzupełnienie analizy krótkich zdań o role zapisane przypadkami zależnymi.
 // Dwa wspólne rzeczowniki nie wystarczają do przypisania kierunku relacji.
 import { inferredRole } from "./syntax.mjs";
-import { basicPerson } from "./people.mjs";
+import { basicPerson, lookup, personalKey } from "./people.mjs";
 import { sentencesOf } from "./prose.mjs";
 
 const personEnding =
@@ -198,7 +198,13 @@ function direction(words) {
   );
   if (pairs.length !== 1) return;
   const [from, to] = type === "odbiór" ? pairs[0].reverse() : pairs[0];
-  return { type, from, to };
+  const surname = (name, form) => {
+    const person = persons.find(t => t.p.name === name);
+    const next = words[words.indexOf(person) + 1];
+    if (!next || next.p || !/^\p{Lu}/u.test(next.raw) || lookup(person.raw)?.role !== false) return "";
+    return personalKey(person.raw + " " + next.raw, form) ?? null;
+  };
+  return { type, from, to, sender: surname(from, "nom"), recipient: surname(to, "dat") };
 }
 
 function indirect(words, loc) {
@@ -293,6 +299,8 @@ export function compareRelations(left, right, morph, changes, uncertain) {
       stages.push({ before: snapshot(x), after: snapshot(y), reversed: x.from === y.to && x.to === y.from });
     }
     if (x.from !== y.to || x.to !== y.from) continue;
+    if ([x.sender, y.sender, x.recipient, y.recipient].includes(null) ||
+        (x.sender ?? "") !== (y.recipient ?? "") || (y.sender ?? "") !== (x.recipient ?? "")) continue;
     const transfer = new Set(["przekazanie", "wysyłka", "odbiór"]);
     if (x.type === y.type || (transfer.has(x.type) && transfer.has(y.type))) add("ROLE", x.loc, y.loc);
   }

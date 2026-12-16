@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.37"
+  version: "1.17.38"
   language: pl
 ---
 
@@ -179,7 +179,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    Przy podziale zdania sprawdź, kto wystąpił o zgodę, kto jej udzielił i kto ją
    otrzymał. Nie dopisuj brakujących osób.
    Przy wtrąceniu „na prośbę” odróżnij proszącego od wykonawcy. Po zmianie
-   szyku odróżnij dopełnienie od części nazwiska.
+   szyku odróżnij dopełnienie od części nazwiska. Gdy imiona się powtarzają,
+   sprawdź nazwiska w obu rolach. Samo odwrócenie imion nie dowodzi zamiany osób.
    Przy imiesłowie przysłówkowym sprawdź, kto wykonuje obie czynności.
    W zdaniu „Czytając list, Anna podała Ewie klucz” czyta Anna. Po przeróbce
    na dwa zdania upewnij się, że czytania nie przypisano Ewie.

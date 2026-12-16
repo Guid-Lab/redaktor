@@ -540,6 +540,12 @@ Obsługuje wybrane krótkie frazy imiesłowowe. Imię z nazwiskiem adresata
 łączy tylko przy znanej formie imienia w celowniku i osobno wskazanej rzeczy
 z krótkiej listy, np. „plan” lub „raport”. Sprawdź odmianę nazwiska w tekście.
 Sam zapis „Ewie Atlas” może też zawierać tytuł.
+
+Porównaj „Ewa Maj podała Ninie Lis list” z „Nina Lis podała Ewie Maj list”.
+Tu obie osoby zamieniły się rolami. Gdy w drugim zdaniu pojawia się Nina Kłos,
+samo odwrócenie imion nie wystarcza do zgłoszenia `ROLE`. Odczytaj wtedy
+niedopasowane fragmenty. Audyt porównuje tylko wybrane pary form nazwisk,
+np. „Wolski” i „Wolskiemu”. Nie ocenia poprawności odmiany.
 W zdaniu „Wydano wnioskodawcy decyzję” zna adresata, a pole `from` pozostawia
 puste. Dopisanie wykonawcy może dać sygnał `NADAWCA`. Przy podpisaniu lub
 zatwierdzeniu dokumentu sprawdź też `PODMIOT` i przeczytaj wtrącenia.
