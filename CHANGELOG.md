@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.35] - 2026-12-16
+
+### Fixed
+- W krótkich kartach ofert ze słownika audyt wykrywa zamianę cen z groszami między pakietami. Przestawienie całych ofert z zachowaniem tych samych cen nie wywołuje alarmu.
+
 ## [1.17.34] - 2026-12-16
 
 ### Fixed

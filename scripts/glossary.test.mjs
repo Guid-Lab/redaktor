@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { readGlossary, compileGlossary } from "./glossary.mjs";
+import { readGlossary, compileGlossary, offerCards } from "./glossary.mjs";
 import { lint, report } from "./lint-pl.mjs";
 import { audit, reportAudit } from "./audit-pl.mjs";
 import { htmlReport } from "./review-doc.mjs";
@@ -631,4 +631,26 @@ test("wyróżnienie grupy odbiorców i sortowanie ofert Markdown",()=>{
   const x=section("Dla **szkół**",13)+"\n"+section("_Dla firm_",25);
   const y=section("Dla firm",25)+"\n"+section("Dla szkół",13);
   assert.deepEqual(audit(x,y,{glossary:offers,markdown:[true,true]}).changes,[]);
+});
+for(const currency of ["zł","PLN"]) {
+  test("grosze przy tej samej liczbie złotych pod nagłówkiem "+currency,()=>{
+    const card=(name,value)=>"## Pakiet "+name+"\nCena: "+value+" "+currency;
+    const x=card("Morski","49,01")+"\n"+card("Leśny","49,10");
+    const sort=card("Leśny","49,10")+"\n"+card("Morski","49,01");
+    const swap=card("Leśny","49,01")+"\n"+card("Morski","49,10");
+    assert.deepEqual(audit(x,sort,{glossary:offers}).changes,[]);
+    const r=audit(x,swap,{glossary:offers});
+    assert.deepEqual(r.changes.map(c=>[c.id,c.before.line,c.after.line]),[["KWOTA",2,4],["KWOTA",4,2]]);
+    assert.equal(r.changes[0].before.frag,"49,01 "+currency);
+    assert.equal(r.changes[0].after.frag,"49,10 "+currency);
+  });
+}
+for(const value of ["8,00 GB","8,25 godzin","8,99 EUR","8.00 zł","8,2 PLN","8,125 zł"]) {
+  test("poza zakresem groszy w kartach "+value,()=>{
+    assert.equal(offerCards(["## Pakiet Morski",value,"## Pakiet Leśny","10 zł"],offers),undefined);
+  });
+}
+test("grosze zerowe w karcie oferty",()=>{
+  const text="## Pakiet Morski\nCena: 9 zł\n## Pakiet Leśny\nCena: 10 zł";
+  assert.deepEqual(audit(text,text.replace("9 zł","9,00 zł"),{glossary:offers}).changes,[]);
 });

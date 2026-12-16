@@ -335,7 +335,7 @@ export function offerCards(lines, glossary, places, markdown = false) {
     if (!hit?.protect || hit.avoid || hit.location.frag !== name) return;
     const key = JSON.stringify([group,hit.term]);
     if (cards.has(key) || cards.size >= 12) return;
-    const field = normalized(body.line).match(/^((?:Limit|Cena|W cenie): )?(\d{1,8} (?:GB|MB|dni|godzin|zł|PLN))$/u);
+    const field = normalized(body.line).match(/^((?:Limit|Cena|W cenie): )?(\d{1,8}(?: (?:GB|MB|dni|godzin)|(?:,\d{2})? (?:zł|PLN)))$/u);
     if (!field) return;
     cards.set(key,{level,name,heading:title.i+1,label:field[1],value:field[2],line:body.i+1,index:cards.size});
     emptyGroup = false;
