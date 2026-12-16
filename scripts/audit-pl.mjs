@@ -51,8 +51,11 @@ numerals.set("pół",0.5);
 numerals.set("półtora",1.5);
 numerals.set("półtorej",1.5);
 const dayWords = `(?:${compound}|${[...numerals.keys()].join("|")}) +(?:dnia?(?: +(?:robocz(?:ych|e|y)|kalendarzow(?:ych|e|y)))?|dzień(?: +(?:roboczy|kalendarzowy))?|tygodni[ae]?|tydzień|godzin[ęya]?|minut[ęya]?|sekund[ęya]?|kwadrans(?:a|e|ów)?|dob(?:ę|y)|dób|miesiąc(?:a|e)?|miesięcy|rok(?:u)?|lat(?:a)?)`;
-const singlePeriod = "(?:przez|trwa|potrwa|obowiązuje) +(?:rok|miesiąc|tydzień|dzień|godzinę|minutę|sekundę)";
-const implicit = new RegExp("^" + singlePeriod + "$", "iu");
+const severalPeriods = "(?:[2-9]|[1-9][0-9]{1,5}|" + dayNumbers.slice(1).join("|") + ")";
+const calendarPeriod = "(?:trwa|potrwa|obowiązuje) +(?:przez +)?(?:(?:(?:1|jeden) +)?kwartał|" +
+  "(?:(?:1|jedno) +)?półrocze|" + severalPeriods + " +(?:kwartał(?:y|ów)|półrocz[ay]))";
+const period = "(?:(?:przez|trwa|potrwa|obowiązuje) +(?:rok|miesiąc|tydzień|dzień|godzinę|minutę|sekundę)|" + calendarPeriod + ")";
+const periodPhrase = new RegExp("^" + period + "$", "iu");
 const monthName = "we? +(?:styczniu|lutym|marcu|kwietniu|maju|czerwcu|lipcu|sierpniu|wrześniu|październiku|listopadzie|grudniu)";
 const quantifier = "każd(?:y|a|e|ego|emu|ej|ą|ym|ych|ymi)|wszyscy|wszystk(?:ie|ich|im|imi|o)|zawsze";
 const rules = {
@@ -62,7 +65,7 @@ const rules = {
   GODZINA: String.raw`\d{1,2}:\d{2}(?::\d{2})?`,
   KWOTA: String.raw`${number} *(?:(?:${scale}) *)?(?:zł|pln|eur|euro|usd|[$€])(?: (?:netto|brutto))?`,
   PROCENT: String.raw`${number} *(?:%|‰|proc|procent(?:y|ów)?|p\.p)`,
-  MIARA: String.raw`${durationPattern}|${number} *(?:${units})|${dayWords}|${singlePeriod}(?= *[.,;!?…]| +od +| *$)|kwadrans|dobę`,
+  MIARA: String.raw`${durationPattern}|${number} *(?:${units})|${dayWords}|${period}(?= *[.,;!?…]| +od +| *$)|kwadrans|dobę`,
   ROZLICZENIE: "netto|brutto",
   LICZBA: String.raw`${number}(?: (?:${scale}))?`,
   GRANICA: "nie +mniej +niż|nie +więcej +niż|nie +później +niż|nie +wcześniej +niż|co +najmniej|przynajmniej|co +najwyżej|najpóźniej|najwcześniej|minimum|maksimum|maksymalnie|minimalnie|około|ok\\.|ponad|powyżej|poniżej|mniej +niż|więcej +niż|(?:mniejsz|większ)[aye] +niż(?= +[−+-]?[0-9])|(?:od|do)(?= +[−+-]?\\d)",
@@ -106,9 +109,9 @@ function wrappedPhrase(line, next, consumed, lines, i) {
       return { id: "GRANICA", at: start + m.index, key: keyOf("GRANICA",m[0]), end: 0 };
     if (size <= 0) continue;
     const id = Object.keys(m.groups).find(k => m.groups[k] !== undefined);
-    if (id === "MIARA" && implicit.test(m[0]) && !right.slice(size).trim() &&
+    if (id === "MIARA" && periodPhrase.test(m[0]) && !right.slice(size).trim() &&
         extendsPeriod(continuation(lines, i+1))) return;
-    if (id !== "DATA" && /^\d/u.test(right)) return;
+    if (id !== "DATA" && /^\d/u.test(right) && !(id === "MIARA" && periodPhrase.test(m[0]))) return;
     if (!phrases.has(id) || (start > consumed && m.index === 0)) return;
     return { id, at: start + m.index, key: keyOf(id,m[0]), end: next.length - right.length + size };
   }
@@ -146,7 +149,14 @@ function keyOf(id, raw) {
   if (id === "MIARA") { const duration = adjectiveKey(lower); if (duration) return duration; }
   if (id === "MIARA" && /[GM]b$/i.test(raw)) return raw.replace(/ /g, "");
   if (id === "MIARA" && !/^[+−0-9-]/.test(lower)) {
-    if (implicit.test(lower)) return quantityKey("1"+lower.split(" ")[1]);
+    if (periodPhrase.test(lower)) {
+      const words = lower.split(" ");
+      const unit = words.at(-1);
+      if (!/^(?:kwartał|półrocz)/u.test(unit)) return quantityKey("1"+unit);
+      const n = words.at(-2);
+      const count = numerals.get(n) ?? (/^\d+$/u.test(n) ? n : 1);
+      return count + (unit.startsWith("kwartał") ? "kwartał" : "półrocze");
+    }
     const [numeral, ...unit] = lower.split(" ");
     if (!unit.length) return quantityKey("1"+numeral);
     const value=numerals.get(numeral);
@@ -341,7 +351,7 @@ function extract(text, morph, places, glossary) {
     for (const m of normalized.matchAll(pattern)) {
       if (m.index < consumed || (wrapped && m.index >= wrapped.at)) continue;
       const id = Object.keys(m.groups).find(k => m.groups[k] !== undefined);
-      if (id === "MIARA" && next && implicit.test(m[0]) &&
+      if (id === "MIARA" && next && periodPhrase.test(m[0]) &&
           !normalized.slice(m.index + m[0].length).trim() && extendsPeriod(next)) continue;
       const key = id === "MODALNOSC" && /^może$/iu.test(m[0]) &&
         /^ +uda +(?:się|mi się|nam się)(?!\p{L})/iu.test(normalized.slice(m.index + m[0].length))

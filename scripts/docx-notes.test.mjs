@@ -876,3 +876,11 @@ test("DOCX, zmiana okresu bez liczebnika w rewizji", {skip}, ctx => {
   assert.equal(r.changes[0].before.frag,"przez\nrok");
   assert.equal(r.changes[0].after.frag,"przez\nmiesiąc");
 });
+
+test("DOCX, zmiana kwartałów na półrocza po podziale wiersza", {skip}, ctx => {
+  const x = p(t("Kurs potrwa dwa kwartały."));
+  const y = p(t("Kurs potrwa")+"<w:br/>"+t("dwa półrocza."));
+  const r = check(ctx,"",[x,y],[],2);
+  assert.deepEqual(r.changes.map(c=>c.id),["MIARA"]);
+  assert.equal(r.changes[0].after.frag,"potrwa\ndwa półrocza");
+});

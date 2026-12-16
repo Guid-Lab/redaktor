@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.25"
+  version: "1.17.26"
   language: pl
 ---
 
@@ -68,6 +68,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    Sprawdź długość okresu także wtedy, gdy brakuje liczebnika. „Przez rok”
    i „przez miesiąc” oznaczają różne okresy. Przy zmianie „przez rok” na
    „przez 12 miesięcy” porównaj też początek okresu i sposób jego liczenia.
+   Odróżnij długość od wskazania konkretnej części roku. „Kurs trwa kwartał”
+   określa czas trwania. „Kurs odbędzie się w drugim kwartale” wskazuje termin.
    W „miesiącu zakupu” usunięcie słowa „miesiąc” zmieni okres rozliczenia.
 3. **Rejestr wygrywa**: reguły prostoty/anty-AI ustępują wymogom gatunku
    (prawniczy/naukowy zostawia stronę bierną, hedging, powtarzalne terminy).

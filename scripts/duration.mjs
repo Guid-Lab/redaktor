@@ -94,6 +94,8 @@ export function durationIntro(raw, tokens) {
 
 // Drugi poziom zawsze zachowuje oba zapisy. Jednostki robocze pozostają osobne.
 export function duration(key) {
+  const calendar = key?.match(/^(\d{1,6})(kwartał|półrocze)$/u);
+  if (calendar) key = Number(calendar[1]) * (calendar[2] === "kwartał" ? 3 : 6) + "miesięcy";
   const parts = key
     ?.replace(/^adj:/u, "")
     .match(

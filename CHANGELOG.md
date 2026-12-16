@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.26] - 2026-12-16
+
+### Fixed
+- Przy porównywaniu czasu trwania audyt odróżnia „kurs trwa kwartał” od „kurs trwa półrocze”. Przeliczenia na miesiące pokazuje jako możliwe parafrazy. Zachowuje cytat także wtedy, gdy liczba i jednostka są w osobnych wierszach.
+
 ## [1.17.25] - 2026-12-16
 
 ### Fixed

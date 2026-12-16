@@ -172,3 +172,44 @@ test("pojedyncza jednostka przy zmianie szyku i dalszym określeniu", () => {
     assert.ok(!ids(y,"Koniec.").includes("MIARA"), y);
   assert.deepEqual(ids("Kurs trwa miesiąc.", "Kurs potrwa\ntydzień."), ["MIARA"]);
 });
+
+test("czas trwania kwartału i półrocza", () => {
+  for (const [unit, months] of [["kwartał","3 miesiące"],["półrocze","6 miesięcy"]]) {
+    const x = "Umowa obowiązuje przez\n" + unit + ".";
+    const y = "Umowa obowiązuje przez " + months + ".";
+    const r = audit(x,y);
+    assert.deepEqual(r.changes, []);
+    assert.deepEqual(r.paraphrases.map(c=>c.id), ["MIARA"]);
+    assert.equal(r.paraphrases[0].before.frag, "obowiązuje przez\n"+unit);
+    assert.deepEqual(ids("Kurs trwa "+unit+".","Kurs potrwa rok."), ["MIARA"]);
+  }
+  assert.deepEqual(ids("Kurs trwa kwartał.", "Kurs trwa półrocze."), ["MIARA"]);
+  assert.deepEqual(ids("Kurs trwa półrocze.", "Kurs trwa 180 dni."), ["MIARA"]);
+});
+
+test("kwartał zabudowy i położenie w kalendarzu", () => {
+  for (const text of ["Przeszli przez kwartał.", "Droga prowadzi przez kwartał zabudowy.",
+    "Drugi kwartał.", "Oferta obowiązuje przez pierwszy kwartał.", "Kurs trwa półrocze szkolne.",
+    "Oferta obowiązuje przez kwartał\n2026 r.", "Zajęcia trwają przez drugie półrocze.",
+    "Oferta obowiązuje przez\n\nkwartał.", "Oferta obowiązuje przez\n- kwartał."])
+    assert.ok(!ids(text,"Koniec.").includes("MIARA"),text);
+});
+
+test("liczba kwartałów i półroczy, także na granicy wiersza", () => {
+  for (const [a,b,c] of [
+    ["1 kwartał", "jeden kwartał", "3 miesiące"],
+    ["2 kwartały", "dwa kwartały", "pół roku"],
+    ["2 półrocza", "dwa półrocza", "rok"],
+    ["5 kwartałów", "pięć kwartałów", "15 miesięcy"],
+    ["6 półroczy", "sześć półroczy", "3 lata"],
+  ]) {
+    const txt = x => "Kurs trwa " + x + ".";
+    const x = txt(a);
+    for (const y of [txt(b), "Kurs trwa\n"+a+".", txt(a.replace(" ","\n"))])
+      assert.deepEqual(ids(x,y),[]);
+    assert.deepEqual(audit(x,txt(c)).paraphrases.map(p=>p.id), ["MIARA"]);
+    assert.deepEqual(ids(x,txt("7 miesięcy")), ["MIARA"]);
+  }
+  for (const x of ["Trwa 2 kwartał.", "Trwa 2. kwartał.", "Trwa 2 półrocze.", "Trwa 2. półrocze."])
+    assert.deepEqual(ids(x,"Koniec."), ["LICZBA"]);
+});

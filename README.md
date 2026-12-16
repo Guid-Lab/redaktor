@@ -373,6 +373,10 @@ W wyrażeniach takich jak „przez rok”, „obowiązuje miesiąc”, „trwa g
 i „potrwa tydzień” rozpoznaje czas także bez liczebnika, m.in. na końcu
 zdania i przed „od”. Przy zwykłym złamaniu wiersza zachowuje obie części.
 Wyrażenia z dalszym określeniem, np. „przez rok szkolny”, sprawdź ręcznie.
+Po „trwa”, „potrwa” i „obowiązuje” skrypt porównuje także kwartały i półrocza,
+np. „kurs potrwa dwa kwartały” i „kurs potrwa pół roku”. Rozpoznaje wybrane
+liczebniki słowne do dwunastu i liczby zapisane cyframi. Samo określenie
+„przez kwartał” bez takiego czasownika wymaga sprawdzenia kontekstu.
 Wynik przeliczenia trafia do możliwych parafraz. Dni robocze pozostają osobno.
 Przy sygnale `POCZATEK-TERMINU` porównaj zdarzenie i dokument. Skrypt rozróżnia
 np. „od doręczenia pisma” i „od doręczenia wezwania”. Obsługuje wybrane nazwy
