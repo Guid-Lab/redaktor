@@ -391,7 +391,13 @@ miesięcy oraz wybrane liczebniki słowne do 99 przy jednostkach czasu.
 W Markdown audyt rozpoznaje też proste wyróżnienia po liczbie zapisanej cyframi,
 np. `20 **zł**`, `50 _procent_`, `12 **km**` i `1 _maja_ 2026`. Sprawdza te
 połączenia również po zwykłym złamaniu wiersza przed wyróżnionym słowem.
-Gdy wyróżnienie obejmuje samą liczbę albo całą wartość wraz z liczbą, porównaj zapis ręcznie.
+Odczytuje także wartości, w których wyróżniono samą liczbę albo całą wartość,
+np. `**15** zł` i `_12 maja 2026_`, oraz wyróżnione słowa zmieniające sens,
+np. `_nie_`, `__tylko__`, `_co najmniej_` i `_musi_`. Rozpoznaje takie wyróżnienie
+również w nawiasie, przed ukośnikiem i przed znakiem procentu. Zapis sklejony
+z literą lub cyfrą, np. `**15**zł` i `plik_nie_ma`, traktuje dosłownie.
+Wyróżnienie podkreślnikami rozciągnięte na dwa wiersze albo stojące przy
+myślniku lub łączniku porównaj ręcznie.
 Porównuje też czas wyrażony przymiotnikiem z liczbą, np. „dwugodzinna przerwa” i „120 minut”.
 W wyrażeniach takich jak „przez rok”, „obowiązuje miesiąc”, „trwa godzinę”
 i „potrwa tydzień” rozpoznaje czas także bez liczebnika, m.in. na końcu

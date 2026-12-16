@@ -319,3 +319,182 @@ test("jawnie dosłowny zapis w słowniku wyłącza rozpoznanie jednostki",()=>{
   assert.ok(!ids("12 _km_").includes("MIARA"));
   assert.ok(ids("12 **km**").includes("MIARA"));
 });
+for (const mark of ["*","**","_","__"]) {
+  const wrap = text=>mark+text+mark;
+  for (const [amount,unit,other,id,changed] of [
+    ["15","zł","euro","KWOTA","20"], ["12","maja 2026","czerwca 2026","DATA","13"],
+    ["10","GB","MB","MIARA","11"], ["7","%","‰","PROCENT","9"],
+    ["1 255,80","zł brutto","zł netto","KWOTA","1 525,80"], ["18","dni","godzin","MIARA","19"],
+  ]) {
+    const prefix = "Dane. ";
+    const row = value=>prefix+value+".";
+    const place = (frag,column=7)=>({line:1,column,frag});
+    const number = wrap(amount)+" "+unit, whole = wrap(amount+" "+unit);
+    test("wyróżniona sama liczba " + JSON.stringify(number),()=>{
+      const unitChange = wrap(amount)+" "+other, numberChange = wrap(changed)+" "+unit;
+      assert.deepEqual(formatted(row(number),row(unitChange)),[{id,before:place(number),after:place(unitChange)}]);
+      assert.deepEqual(formatted(row(number),row(numberChange)),[{id,before:place(number),after:place(numberChange)}]);
+      assert.deepEqual(formatted(row(number),row(amount+" "+other)),[{id,before:place(number),after:place(amount+" "+other)}]);
+    });
+    test("wyróżniona cała wartość " + JSON.stringify(whole),()=>{
+      const inner = 7+mark.length;
+      assert.deepEqual(formatted(row(whole),row(wrap(amount+" "+other))),
+        [{id,before:place(amount+" "+unit,inner),after:place(amount+" "+other,inner)}]);
+      assert.deepEqual(formatted(row(whole),row(wrap(changed+" "+unit))),
+        [{id,before:place(amount+" "+unit,inner),after:place(changed+" "+unit,inner)}]);
+    });
+    test("przeniesienie wyróżnienia nie zmienia wartości " + JSON.stringify(number),()=>{
+      const plain = row(amount+" "+unit);
+      const variants = [row(number),row(whole),plain];
+      if (/^\p{L}/u.test(unit)) variants.push(row(amount+" "+wrap(unit)),row(wrap(amount)+" "+wrap(unit)));
+      for (const a of variants) for (const b of variants) assert.deepEqual(formatted(a,b),[],a+" → "+b);
+      for (const a of variants) {
+        assert.deepEqual(formatted(a,plain,[true,false]),[],a);
+        assert.deepEqual(formatted(plain,a,[false,true]),[],a);
+      }
+    });
+    test("bez Markdownu znaczniki przy liczbie są dosłowne " + JSON.stringify(number),()=>{
+      for (const text of mark[0] === "_" ? [row(number),row(whole)] : [row(number)])
+        assert.notDeepEqual(formatted(text,row(amount+" "+unit),[false,false]),[],text);
+    });
+  }
+  test("liczba, godzina i dwie wartości w wierszu " + mark,()=>{
+    const a = "Start "+wrap("10:30")+", sala "+wrap("15")+", cena "+wrap("20")+" zł i "+wrap("30")+" euro.";
+    assert.deepEqual(formatted(a,"Start 10:30, sala 15, cena 20 zł i 30 euro."),[]);
+    assert.deepEqual(formatted(a,a.replace("15","16")).map(x=>x.id),["LICZBA"]);
+    assert.deepEqual(formatted(a,a.replace("10:30","11:30")).map(x=>x.id),["GODZINA"]);
+    assert.deepEqual(formatted(a,a.replace("30"+mark+" euro","35"+mark+" euro")).map(x=>x.before.frag),[wrap("30")+" euro"]);
+  });
+}
+for (const [text,...expected] of [
+  ["Razem 2 * 3 * 4 zł.",["LICZBA","2"],["LICZBA","3"],["KWOTA","4 zł"]],
+  ["Razem 2*3*4 zł.",["LICZBA","2"],["LICZBA","3"],["KWOTA","4 zł"]],
+  ["Wynik 5 *2 = 10, 3 *4 zł.",["LICZBA","5"],["LICZBA","2"],["LICZBA","10"],["LICZBA","3"],["KWOTA","4 zł"]],
+  ["Kod A_15_B zł."], ["Kod _15_B zł."], ["Cena __15__2 zł."], ["Poz. 1_000 zł i 2_000 zł."], ["Cena _15* zł."],
+  ["Plik wersja_2_final 15 zł.",["KWOTA","15 zł"]],
+  ["Cena 15 zł* i 20 zł*.",["KWOTA","15 zł"],["KWOTA","20 zł"]],
+  ["* 15 zł",["KWOTA","15 zł"]],
+  ["Cena ***15*** zł.",["LICZBA","15"]], ["Cena **15**zł.",["LICZBA","15"]], ["Cena x**15** zł.",["LICZBA","15"]],
+  ["Cena **15 ** zł.",["LICZBA","15"]], ["Cena ** 15** zł.",["LICZBA","15"]], ["Cena **15* zł.",["LICZBA","15"]],
+  ["Cena **15**\n\nzł.",["LICZBA","15"]], ["Cena **15**.pdf zł.",["LICZBA","15"]], ["Cena \\*15\\* zł.",["LICZBA","15"]],
+  ["| **15** | zł |",["LICZBA","15"]], ["Cena **15** *zł.",["LICZBA","15"]],
+  ["Cena \u0060**15** zł\u0060.",["KOD","\u0060**15** zł\u0060"]], ["Cena „**15** zł”.",["CYTAT","„**15** zł”"]],
+]) test("znaki przy liczbie bez pewnego wyróżnienia " + JSON.stringify(text),()=>{
+  assert.deepEqual(formatted(text,"").map(c=>[c.id,c.before.frag]),expected);
+});
+test("dosłowny zapis liczby w słowniku wyłącza odczyt wyróżnienia",()=>{
+  const glossary = compileGlossary([{term:"_15_"}]);
+  const ids = text=>audit(text,"",{markdown:[true,true],glossary}).changes.map(c=>c.id);
+  assert.ok(!ids("Cena _15_ zł.").includes("KWOTA"));
+  assert.ok(ids("Cena **15** zł.").includes("KWOTA"));
+});
+test("długi wiersz ze znakami działań i wyróżnień",()=>{
+  for (const part of ["2 * 3 ","**1 ","_1 ","* ","**15** zł ","1 *2 "]) {
+    const text = part.repeat(20000);
+    const start = process.hrtime.bigint();
+    audit(text,text,{markdown:[true,true]});
+    assert.ok(Number(process.hrtime.bigint()-start)/1e9 < 5,JSON.stringify(part));
+  }
+});
+
+const read = (a,b,options={markdown:[true,true]}) => audit(a,b,options).changes.map(c=>[c.id,c.before?.frag ?? "",c.after?.frag ?? ""]);
+for (const mark of ["*","**","_","__"]) {
+  const w = s => mark + s + mark;
+  for (const [id,a,b,before,after=""] of [
+    ["NEGACJA",`Wniosek ${w("nie")} wymaga podpisu.`,"Wniosek wymaga podpisu.","nie"],
+    ["WARUNEK",`Zwrot przysługuje ${w("tylko")} konsumentom.`,"Zwrot przysługuje konsumentom.","tylko"],
+    ["TERMIN",`Termin: ${w("jutro")}.`,"Termin: pojutrze.","jutro","pojutrze"],
+    ["GRANICA",`Kara wynosi ${w("co najmniej")} 100 zł.`,"Kara wynosi 100 zł.","co najmniej"],
+    ["MODALNOSC",`Klient ${w("musi")} podpisać umowę.`,"Klient podpisuje umowę.","musi"],
+    ["ZAKRES",`Dotyczy to ${w("wszystkich")} umów.`,"Dotyczy to umów.","wszystkich"],
+    ["PRZEPIS",`Zgodnie z ${w("art. 12")} ustawy.`,"Zgodnie z art. 13 ustawy.","art. 12","art. 13"],
+    ["ROZLICZENIE",`Cena ${w("netto")} to 10 zł.`,"Cena to 10 zł.","netto"],
+    ["GRANICA",`Opłata od ${w("15")} zł.`,"Opłata 15 zł.","od"],
+    ["KWOTA",`Koszt ${w("2 tys.")} zł.`,"Koszt 3 tys. zł.",w("2 tys.")+" zł","3 tys. zł"],
+  ]) test("wyróżnione słowo znaczące " + a,()=>{
+    assert.deepEqual(read(a,b),[[id,before,after]]);
+    assert.deepEqual(read(b,a),[[id,after,before]]);
+    const bare = a.replaceAll(mark,"");
+    for (const other of ["*","**","_","__"])
+      assert.deepEqual(read(a,bare.replace(before.replaceAll(mark,""),x=>other+x+other)),[]);
+    assert.deepEqual(read(a,bare),[]);
+    assert.deepEqual(read(a,bare,{markdown:[true,false]}),[]);
+  });
+  for (const [a,b] of [
+    [`Wniosek ${w("nie")}\nwymaga podpisu.`,"Wniosek\nwymaga podpisu."],
+    [`- ${w("nie")} wymaga podpisu`,"- wymaga podpisu"],
+    [`| ${w("nie")} | wymaga |`,"| | wymaga |"],
+    [`# Wniosek ${w("nie")} wymaga podpisu`,"# Wniosek wymaga podpisu"],
+    [`Wniosek ${w("nie")}, jak wiadomo, wymaga podpisu.`,"Wniosek, jak wiadomo, wymaga podpisu."],
+    [`Wniosek ${w("nie wymaga")} podpisu.`,"Wniosek wymaga podpisu."],
+  ]) test("wyróżnione przeczenie w układzie dokumentu " + JSON.stringify(a),()=>{
+    assert.deepEqual(read(a,b),[["NEGACJA","nie",""]]);
+  });
+  test("zmiana wewnątrz wyróżnionego zdania " + mark,()=>{
+    const a = w("Klient musi podpisać umowę do 12 maja 2026 r.");
+    assert.deepEqual(read(a,"Klient musi podpisać umowę do 12 maja 2026 r."),[]);
+    assert.deepEqual(read(a,"Klient musi podpisać umowę do 13 maja 2026 r."),[["DATA","12 maja 2026","13 maja 2026"]]);
+    assert.deepEqual(read(a,"Klient podpisuje umowę do 12 maja 2026 r."),[["MODALNOSC","musi",""]]);
+  });
+}
+for (const text of ["Plik nie_wymaga podpisu.","Pole _nie_wymaga podpisu.","Plik _nie_.txt wymaga podpisu.",
+    "Wniosek _nie* wymaga podpisu.","Wniosek \\_nie\\_ wymaga podpisu.","Pole musi_byc wymaga podpisu."]) {
+  test("podkreślnik bez pewnego wyróżnienia nie tworzy przeczenia " + text,()=>{
+    const ids = read(text,"Wniosek wymaga podpisu.").map(x=>x[0]);
+    assert.ok(!ids.includes("NEGACJA") && !ids.includes("MODALNOSC"),ids.join());
+  });
+}
+test("kod, cytat, słownik i tekst bez Markdownu zostają dosłowne",()=>{
+  const b = "Wniosek wymaga podpisu.";
+  assert.deepEqual(read("Wniosek \u0060_nie_\u0060 wymaga podpisu.",b).map(x=>x[0]),["KOD"]);
+  assert.deepEqual(read("Wniosek „_nie_” wymaga podpisu.",b).map(x=>x[0]),["CYTAT"]);
+  assert.deepEqual(read("Wniosek _nie_ wymaga podpisu.",b,{markdown:[false,false]}),[]);
+  const glossary = compileGlossary([{term:"_nie_"}]);
+  assert.deepEqual(read("Wniosek _nie_ wymaga podpisu.",b,{markdown:[true,true],glossary}).map(x=>x[0]),["TERMIN-CHRONIONY"]);
+});
+test("długi wiersz z wyróżnionymi słowami",()=>{
+  for (const part of ["_nie_ ","_pozwala_ ","_daje_ **możliwość** ","od **15** zł ","_15_ zł _nie_ "]) {
+    const text = part.repeat(40000);
+    const start = process.hrtime.bigint();
+    audit(text,text,{markdown:[true,true]});
+    assert.ok(Number(process.hrtime.bigint()-start)/1e9 < 5,JSON.stringify(part));
+  }
+});
+
+for (const mark of ["*","**","_","__"]) {
+  const w = s => mark + s + mark;
+  for (const [a,b,...expected] of [
+    [`Koszt (${w("nie")} dotyczy) usług.`,"Koszt (dotyczy) usług.",["NEGACJA","nie",""]],
+    [`Termin (${w("jutro")}).`,"Termin (pojutrze).",["TERMIN","jutro","pojutrze"]],
+    [`Umowa [${w("wszystkich")}] stron.`,"Umowa [] stron.",["ZAKRES","wszystkich",""]],
+    [`Cena (${w("15")} zł).`,"Cena (16 zł).",["KWOTA",w("15")+" zł","16 zł"]],
+    [`Rabat ${w("7")}% ceny.`,"Rabat 8% ceny.",["PROCENT",w("7")+"%","8%"]],
+    [`Rabat (${w("7")} %) ceny.`,"Rabat (8 %) ceny.",["PROCENT",w("7")+" %","8 %"]],
+    [`Stawka ${w("15 zł")}/godz.`,"Stawka 16 zł/godz.",["KWOTA","15 zł","16 zł"]],
+    [`Okres (${w("do 12 maja 2026")}).`,"Okres (do 13 maja 2026).",["DATA","12 maja 2026","13 maja 2026"]],
+  ]) test("wyróżnienie przy nawiasie, ukośniku lub znaku procentu " + a,()=>{
+    assert.deepEqual(read(a,b),expected);
+    assert.deepEqual(read(a,a.replaceAll(mark,"")),[]);
+    assert.deepEqual(read(a.replaceAll(mark,""),a,{markdown:[false,true]}),[]);
+  });
+}
+for (const [text,...expected] of [
+  ["Wywołaj f(*args, **kwargs) i zapłać 15 zł.",["KWOTA","15 zł"]],
+  ["Pole (_private_var) kosztuje 15 zł.",["KWOTA","15 zł"]],
+  ["Kod (_nie_x) i (x_nie_) oraz (_nie_2) kosztuje 15 zł.",["KWOTA","15 zł"]],
+  ["Pliki *.txt (*.pdf) kosztują 15 zł.",["KWOTA","15 zł"]],
+  ["Ścieżka a/_nie_/c kosztuje 15 zł.",["KWOTA","15 zł"]],
+  ["Razem (2 * 3) * 4 zł.",["LICZBA","2"],["LICZBA","3"],["KWOTA","4 zł"]],
+  ["Razem 2*(3*4) zł.",["LICZBA","2"],["LICZBA","3"],["LICZBA","4"]],
+  ["Wynik 100%_ oraz _50%.",["LICZBA","100"]],
+]) test("znaki w nawiasie bez pewnego wyróżnienia " + JSON.stringify(text),()=>{
+  assert.deepEqual(formatted(text,"").map(c=>[c.id,c.before.frag]),expected);
+});
+test("długi wiersz z wyróżnieniami w nawiasach",()=>{
+  for (const part of ["(_nie_) ","(**15** zł) ","(_ ","(* ","_7_% ","(_a b) "]) {
+    const text = part.repeat(40000);
+    const start = process.hrtime.bigint();
+    audit(text,text,{markdown:[true,true]});
+    assert.ok(Number(process.hrtime.bigint()-start)/1e9 < 5,JSON.stringify(part));
+  }
+});

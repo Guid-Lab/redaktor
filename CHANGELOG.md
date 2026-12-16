@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.48] - 2026-12-16
+
+### Fixed
+- Audyt nie pomija już usunięcia ani zmiany słów wyróżnionych podkreślnikami w Markdown, np. `_nie_`, `__tylko__`, `_jutro_`, `_co najmniej_`, `_musi_` i `_art. 12_`.
+- Audyt odczytuje wartość, w której wyróżniono samą liczbę albo całą wartość, np. `**15** zł`, `_7_ %` i `**2 tys.** zł`. Zachowuje też „od” i „do” przed wyróżnioną liczbą. Samo dodanie, usunięcie lub przeniesienie wyróżnienia nie wywołuje alarmu.
+- Takie wyróżnienie jest rozpoznawane również w nawiasie, przed ukośnikiem i przed znakiem procentu, np. `(_nie_ dotyczy)` i `**7**%`.
+
 ## [1.17.47] - 2026-12-16
 
 ### Fixed

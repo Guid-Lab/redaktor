@@ -9,7 +9,11 @@ function markdownTokens(stars, underscores) {
   const word = String.raw`\p{L}[\p{L}\p{M}]*`;
   const phrase = String.raw`(${word}(?:[\p{Zs}\t]+${word})*)`;
   const wrapped = inner => String.raw`(?<!\S)(${marks.join("|")})${inner}\1(?=$|[\s.,;:!?])(?!\.[\p{L}\p{N}_])`;
+  // Dowolna treść wyróżnienia nie zaczyna się ani nie kończy odstępem i nie zawiera znaczników.
+  const content = "[^\\s*_`](?:[^*_`]*[^\\s*_`])?";
   return {
+    // W odczycie wartości wyróżnienie może też stać w nawiasie, przed ukośnikiem albo znakiem procentu.
+    styled: new RegExp(String.raw`(?<![^\s(\[])(${marks.join("|")})${content}\1(?=$|[\s.,;:!?)\]%/])(?!\.[\p{L}\p{N}_])`, "gu"),
     split: new RegExp(wrapped(String.raw`${phrase} ?\n {0,2}${phrase}`), "u"),
     marked: new RegExp(wrapped(phrase) + "|" + tokens.source, "gu"),
     emphasis: new RegExp(wrapped(phrase), "gu"),
@@ -55,24 +59,29 @@ export function padStyle(line, glossary) {
 }
 
 // Usunięcie wyróżnienia nie zmienia odstępów. Pozycje raportujemy w oryginale.
-export function unmarkStyle(line, glossary) {
-  const { emphasis } = glossary ?? defaultMarks;
-  if (!emphasis || !/[*_]/u.test(line)) return;
-  let offsets;
+// Z any usuwa każde pewne wyróżnienie, także z liczbą lub interpunkcją, i podaje jego granice.
+export function unmarkStyle(line, glossary, any = false) {
+  const marks = glossary ?? defaultMarks;
+  const pattern = any ? marks.styled : marks.emphasis;
+  if (!pattern || !/[*_]/u.test(line)) return;
+  const spans = [];
+  let offsets, text = "";
   let cursor = 0, out = 0;
   function copy(start, end) {
     for (let n = start; n < end; n++) offsets[out++] = n;
+    text += line.slice(start, end);
   }
-  const text = line.replace(emphasis, (match, mark, inner, index) => {
+  for (const match of line.matchAll(pattern)) {
     offsets ??= new Uint32Array(line.length);
-    copy(cursor, index);
-    cursor = index + match.length;
-    copy(index + mark.length, cursor - mark.length);
-    return inner;
-  });
+    const open = match.index, close = open + match[0].length, width = match[1].length;
+    copy(cursor, open);
+    copy(open + width, close - width);
+    spans.push({ open, start: open + width, end: close - width, close });
+    cursor = close;
+  }
   if (!offsets) return;
   copy(cursor, line.length);
-  return { text, offsets };
+  return { text, offsets, spans };
 }
 
 const key = (s) => (/^[\p{Zs}\t]/u.test(s) ? " " : s.normalize("NFC"));
