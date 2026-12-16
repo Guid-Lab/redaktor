@@ -2,6 +2,12 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.10.20] - 2026-12-16
+
+### Fixed
+- Przy porównaniu ze słownikiem audyt wykrywa zamianę nazw przy cenach również wtedy, gdy po nazwie przełamano zdanie z „kosztuje” lub „kosztują”. Raport pokazuje cały fragment wraz z kwotą i walutą.
+- Przeniesienie pełnych pozycji takiego cennika bez zmiany cen nie powoduje już alarmu o zamianie kwot przy jednoznacznym przypisaniu ich do haseł.
+
 ## [1.10.19] - 2026-12-16
 
 ### Fixed

@@ -163,7 +163,11 @@ dopełnienia](references/norma.md).
 Własne nazwy, formy odmiany i odradzane zapisy możesz wskazać w [pliku JSON](references/slownik.md).
 Przykład do skopiowania znajduje się w [slownik-przyklad.json](references/slownik-przyklad.json).
 Skrypt sygnalizuje też zmiany liczby wystąpień i wybrane zamiany nazw w wierszach cennika.
-W prozie rozpoznaje też nazwy rozdzielone zwykłym złamaniem wiersza.
+W prozie rozpoznaje nazwy rozdzielone zwykłym złamaniem wiersza. W zdaniu
+„Panel Pro kosztuje 14 zł” sprawdzi też zamianę nazw po przeniesieniu
+czasownika, kwoty lub waluty do kolejnego wiersza. Jeśli wszystkie ceny
+mają jednoznaczne przypisania do różnych haseł, samo przestawienie takich
+pozycji nie powoduje ostrzeżenia o zmianie kwot.
 Słownik działa lokalnie i tylko po podaniu opcji.
 Jeśli chronisz „serwer dedykowany”, skan pominie sugestię zastąpienia słowa
 „dedykowany” w tej nazwie. To samo słowo poza nazwą nadal podlega ocenie.

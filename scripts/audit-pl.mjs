@@ -2,7 +2,7 @@
 import { realpathSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { evidence, evidenceNotes, unchangedLines } from "./evidence.mjs";
-import { readGlossary, displayFragment, compareGlossary } from "./glossary.mjs";
+import { readGlossary, displayFragment, compareGlossary, samePriceList } from "./glossary.mjs";
 import { durationPattern, adjectiveKey } from "./duration.mjs";
 import { compareRelations } from "./relations.mjs";
 import { compareCommentRanges, compareLinkRanges, compareNoteReferences, compareParts, notes, htmlReport } from "./review-doc.mjs";
@@ -523,7 +523,12 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
   }
   const stable = first.lines.length >= 5 && second.lines.length >= 5
     ? unchangedLines(before, after, first.lines.length) : null;
-  compareItems(first.items.filter(x => !bound.has(x)), second.items.filter(x => !bound.has(x)), changes, keys, stable);
+  const prices = [[],[]];
+  const terminology = glossary && compareGlossary(first.lines,second.lines,glossary,changes,[first.rows,second.rows],prices);
+  let remaining = [first,second].map(doc => doc.items.filter(x => !bound.has(x)));
+  if (glossary && samePriceList(remaining,prices))
+    remaining = remaining.map(rows => rows.filter(x => x.id !== "KWOTA"));
+  compareItems(remaining[0], remaining[1], changes, keys, stable);
   compareMeaning(first.meaning, second.meaning, changes, first.openings, second.openings);
   compareListScopes(first, second, changes);
   const equivalents=compareCircumstances(first.circumstances,second.circumstances,changes);
@@ -545,7 +550,6 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
        c.before.frag.includes(matches[0].before.raw) && c.after.frag.includes(matches[0].after.raw))
       redundant.add(c);
   }
-  const terminology=glossary && compareGlossary(first.lines,second.lines,glossary,changes,[first.rows,second.rows]);
   const added= introduced(first.registry,second.registry);
   for(const item of added) changes.push({id:item.id,before:null,after:item.location,related:item.first});
   changes.sort((a, b) => {
@@ -584,7 +588,7 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
 }
 
 const prompts = {
-  "TERMIN-WARTOSC":"Sprawdź, do którego terminu należy wartość w tym wierszu.",
+  "TERMIN-WARTOSC":"Sprawdź, do którego terminu należy podana wartość.",
   "TERMIN-CHRONIONY":"Sprawdź liczbę wystąpień terminu i jego dozwolonych form. Wskazane miejsca są przykładowe.",
   "ZAPIS-SLOWNIKA":"Sprawdź nowy zapis w słowniku użytkownika. Uwzględnij odmianę i kontekst.",
   KIERUNEK:"Czy odbierający i przekazujący zachowali swoje role po zmianie czasownika?",

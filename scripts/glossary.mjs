@@ -157,9 +157,27 @@ function fullLine(lines, { location: { line, endLine = line } }) {
   return lines.slice(line - 1, endLine).join("\n");
 }
 
+const price = /^kosztuj(?:e|ą) (?:\d+|\d{1,3}(?: \d{3})+)(?:,\d{2})? (?:zł|PLN)\.?$/u;
+
+// Dołącz tylko pełne orzeczenie z kwotą. Sam wiersz z liczbą może należeć do innej pozycji.
+function priceTail(lines, hit, next, line, context) {
+  const { line: start, endLine = start } = hit.location;
+  if (context[0] || price.test(context[1]) || (context[1] && !/^kosztuj(?:e|ą)(?: |$)/u.test(context[1]))) return;
+  if (!proseRow(lines, endLine-1)) return;
+  let length = line.length;
+  for (let i = endLine; i < Math.min(lines.length, endLine+4); i++) {
+    length += 1 + lines[i].length;
+    if (length > 500 || next?.location.line === i+1 || /(?: {2}|\\)$/u.test(lines[i-1]) ||
+        !proseRow(lines,i) || lines[i].includes("\uFFFC")) return;
+    const value = normalized([context[1], ...lines.slice(endLine,i+1)].join("\n")).trim();
+    if (price.test(value))
+      return { value, location: { ...hit.location, endLine:i+1 } };
+  }
+}
+
 // Porównuj tylko jednoznaczne przypisania. Dwa hasła mogą dzielić
 // wiersz, w którym jedno się kończy, a drugie zaczyna.
-function contexts(lines, hits) {
+function contexts(lines, hits, prices) {
   const index = new Map();
   for (const [i, hit] of hits.entries()) {
     if (!hit.protect || hit.avoid) continue;
@@ -170,21 +188,44 @@ function contexts(lines, hits) {
     if (line.length > 500 || line.includes("\uFFFC")) continue;
     const context = [line.slice(0, hit.offset), line.slice(hit.offset + hit.location.frag.length)]
       .map(x => normalized(x).trim());
+    const tail = priceTail(lines, hit, hits[i+1], line, context);
+    if (tail) context[1] = tail.value;
     if (!context.some((x) => /\d/u.test(x))) continue;
+    if (!context[0] && price.test(context[1]))
+      prices.push({ term:hit.term, value:context[1], first, last:tail?.location.endLine ?? endLine });
     const key = JSON.stringify(context);
-    index.set(key, index.has(key) ? null : hit);
+    const entry = tail ? { ...hit, location: tail.location } : hit;
+    index.set(key, index.has(key) ? null : entry);
   }
   return index;
 }
 
-export function compareGlossary(left, right, glossary, changes, originals = []) {
+// Pomiń porównanie kolejności tylko przy pełnym pokryciu obu list kwot.
+export function samePriceList(items, prices) {
+  function labels(rows, entries) {
+    const amounts = rows.filter(x => x.id === "KWOTA");
+    if (amounts.length < 2 || entries.length !== amounts.length) return;
+    const result = new Map();
+    for (const [i, {term, value, first, last}] of entries.entries()) {
+      const {line, endLine = line, frag} = amounts[i].location;
+      if (result.has(term) || line < first || endLine > last ||
+          value.replace(/^kosztuj(?:e|ą) /u,"").replace(/\.$/u,"") !== normalized(frag)) return;
+      result.set(term,value);
+    }
+    return result;
+  }
+  const a = labels(items[0], prices[0]), b = labels(items[1], prices[1]);
+  return a && b && a.size === b.size && [...a].every(([term,value]) => b.get(term) === value);
+}
+
+export function compareGlossary(left, right, glossary, changes, originals = [], prices = [[],[]]) {
   const groups = new Map();
   const totals = [],
     bindings = [];
   for (const [i, lines] of [left, right].entries()) {
     const hits = glossaryHits(lines, glossary, originals[i]);
     totals.push(hits.length);
-    bindings.push(contexts(lines, hits));
+    bindings.push(contexts(lines, hits, prices[i]));
     for (const { term, location, avoid, protect } of hits) {
       if (!avoid && !protect) continue;
       const id = avoid ? "ZAPIS-SLOWNIKA" : "TERMIN-CHRONIONY";

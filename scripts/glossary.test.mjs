@@ -215,3 +215,77 @@ for (const text of ["Kurs Online oraz szkolenie on-line.", "On-line i Kurs Onlin
     assert.deepEqual(stylePositions(styleScan(text, entries)), []);
     assert.equal(styleScan(text + " Spotkanie online.", entries).hits.filter(h => h.id === "NIESPOJNY-ZAPIS").length, 1);
   });
+
+const prices = (a,b) => changes(a,b).filter(c=>c.id === "TERMIN-WARTOSC");
+for (const amount of ["16 zł.", "29,50 PLN", "7,90 zł", "1 250 zł."]) {
+  const x = "Panel Pro kosztuje " + amount;
+  const y = "Karta Serwisowa kosztuje " + amount;
+  for (const [i,m] of [...y.matchAll(/ /gu)].entries()) {
+    test("cena po przełamaniu " + amount + " miejsce " + i, () => {
+      const wrapped = y.slice(0,m.index) + "\n  " + y.slice(m.index+1);
+      const where = {line:1,column:1,endLine:2,frag:wrapped};
+      assert.deepEqual(prices(x,wrapped.replace("\n","\r\n")).map(c=>c.after),[where]);
+      assert.deepEqual(prices(wrapped,x).map(c=>c.before),[where]);
+      assert.deepEqual(prices(y,wrapped),[]);
+    });
+  }
+}
+
+test("dwie podmienione ceny z kilkoma przełamaniami", () => {
+  const x = "Panel Pro kosztuje 14 zł.\nKarta Serwisowa kosztuje 8 zł.";
+  const y = "Karta\nSerwisowa\nkosztuje\n14\nzł.\nPanel Pro kosztuje\n8 zł.";
+  const found = prices(x,y);
+  assert.deepEqual(found.map(c=>[c.before.line,c.after.line,c.after.endLine]),[[1,1,5],[2,6,7]]);
+  assert.equal(found[0].after.frag,y.split("\nPanel")[0]);
+  assert.deepEqual(prices(y,"Panel Pro kosztuje 8 zł.\nKarta Serwisowa kosztuje 14 zł."),[]);
+});
+
+for (const gap of ["\n\n","  \n","\\\n","\n- ","\n# ","\n> ","\n| ","\n\t","\n   "])
+  test("cena poza granicą " + JSON.stringify(gap), () => {
+    assert.deepEqual(prices("Panel Pro kosztuje 29 zł.", "Karta Serwisowa kosztuje" + gap + "29 zł."),[]);
+  });
+
+test("niejednoznaczne, zamaskowane i niezależne kwoty", () => {
+  const a = "Panel Pro kosztuje 16 zł.";
+  const b = "Karta Serwisowa kosztuje\n16 zł.";
+  for (const x of [a+"\n"+b, b+"\n"+b, b+"\n---", b+" za sztukę.", b+" Panel Pro", b+" https://example.org", b.replace("16","„16”")])
+    assert.deepEqual(prices(a,x),[]);
+  assert.deepEqual(prices("Panel Pro 16 zł.", "Karta Serwisowa\n16 zł."),[]);
+  assert.deepEqual(prices("Panel Pro kosztuje 16 zł.", "Karta Serwisowa kosztuje\n16 EUR."),[]);
+});
+
+test("pełny kontekst i powtórzone kwoty z liczbą mnogą", () => {
+  const names = compileGlossary([{term:"Bilety Rodzinne"},{term:"Bilety Grupowe"}]);
+  const check = (a,b) => audit(a,b,{glossary:names}).changes.filter(c=>c.id === "TERMIN-WARTOSC");
+  const a = "Bilety Rodzinne kosztują 1 240,90 PLN.";
+  const b = "Bilety Grupowe\nkosztują\n1\n240,90\nPLN.";
+  assert.deepEqual(check(a,b).map(c=>c.after),[{line:1,column:1,endLine:5,frag:b}]);
+  assert.deepEqual(check(a,b+"\n"+a),[]);
+  assert.deepEqual(check(a,b.replace("240,90","240,91")),[]);
+  assert.deepEqual(check(a,b.replace("1\n","1\n\n")),[]);
+  assert.deepEqual(check(a.replace("1 240","2 001 240"),b.replace("1\n","2\n001\n")),[]);
+});
+
+test("dalsze hasło w wierszu z kwotą przerywa kontekst", () => {
+  const names = compileGlossary([{term:"Pakiet"},{term:"Abonament"},{term:"PLN"}]);
+  const r = audit("Pakiet kosztuje 12 PLN.", "Abonament kosztuje\n12 PLN.", {glossary:names});
+  assert.deepEqual(r.changes.filter(c=>c.id==="TERMIN-WARTOSC"),[]);
+});
+
+test("przeniesienie kompletnych pozycji, a nie zmiana kwot", () => {
+  const x = "Panel Pro kosztuje 14 zł.\n\nKarta Serwisowa kosztuje 8 zł.";
+  const y = "Karta\nSerwisowa kosztuje 8 zł.\n\nPanel Pro kosztuje\n14 zł.";
+  for (const [a,b] of [[x,y],[y,x],[x,y.replaceAll("\n"," ").replace("  ","\n")]]) {
+    assert.deepEqual(changes(a,b),[]);
+    assert.deepEqual(audit(a,b).changes.map(c=>c.id),["KWOTA","KWOTA"]);
+  }
+  for (const [a,b] of [
+    [x,y.replace("14","15")],
+    [x,y.replace("8 zł","8 EUR")],
+    [x,y.replace("Panel Pro","Inna nazwa")],
+    [x+"\nKoszt dodatkowy 10 zł.",y+"\nKoszt dodatkowy 11 zł."],
+    [x+"\nPanel Pro kosztuje 9 zł.",y+"\nPanel Pro kosztuje 9 zł."],
+    [x,y.replace("kosztuje","kosztował")],
+    [x,y.replace("8 zł","8 zł netto")],
+  ]) assert.ok(changes(a,b).some(c=>c.id==="KWOTA"),b);
+});
