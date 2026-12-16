@@ -38,6 +38,13 @@ const unitForms = {
   mg: "mg|miligram(?:y|ów|a|em|ie|ach|ami)?",
   g: "g|gram(?:y|ów|a|em|ie|ach|ami)?",
   t: "ton(?:a|y|ę|ie|ą|ach|ami)?",
+  // Miary kuchenne i dawki: „3 łyżki” to nie „3 łyżeczki”, a „2 tabletki” to nie „2 kapsułki”.
+  łyżeczka: "łyżeczk(?:a|i|ę|ą|ach|ami)|łyżeczek",
+  łyżka: "łyżk(?:a|i|ę|ą|ach|ami)|łyżek",
+  szklanka: "szklank(?:a|i|ę|ą|ach|ami)|szklanek",
+  kropla: "kropl(?:a|e|i|ę|ą|ach|ami)",
+  tabletka: "tabletk(?:a|i|ę|ą|ach|ami)|tabletek",
+  kapsułka: "kapsułk(?:a|i|ę|ą|ach|ami)|kapsułek",
   ml: "ml|mililitr(?:y|ów|a|em|ze|ach|ami)?",
   l: "l|litr(?:y|ów|a|em|ze|ach|ami)?",
   szt: "szt|sztuk(?:a|i|ę|ą|ach|ami)?",
@@ -96,6 +103,19 @@ const units = [
   "tygodni(?:e|a)?|tydzień|kwadrans(?:a|e|ów)?|dob(?:ę|y)|miesięcy|miesiące|miesiąc|lat|rok|roku|lata",
   ...Object.values(unitForms),
 ].join("|");
+// Przymiotnik między liczbą a jednostką, np. „5 pełnych litrów” i „3 dodatkowe dni”. Lista jest zamknięta,
+// bo „w 2024 wszystkie dni” nie jest miarą. Mianownik („pełne”) stoi tylko po liczbach 2–4 i 22–94.
+const between = "pełn|cał|dodatkow|kolejn|następn|pierwsz|najbliższ|okrągł|dobr|ładn|marn|bit|równ|czubat|kopiast";
+const betweenSoft = "ostatn|dług|krótk|płask";
+const betweenWord = e => `(?:(?:${between})${e ? "e" : "ych"}|(?:${betweenSoft})${e ? "ie" : "ich"})`;
+const betweenPart = `(?: +${betweenWord(false)}|(?<=(?<![\\d.,])[2-9]?[234]) +${betweenWord(true)})`;
+// Ten sam przymiotnik przed liczbą: „pełne 5 litrów” i „kolejne 30 dni”.
+const betweenLead = `(?:(?:${between})(?:e|ych)|(?:${betweenSoft})(?:ie|ich))`;
+const betweenKey = new RegExp(`^(${number}) +(${between}|${betweenSoft})(ych|ich|i?e) +(.+)$`, "u");
+const betweenLeadKey = new RegExp(`^(${between}|${betweenSoft})(ych|ich|i?e) +(${number}) *(.+)$`, "u");
+const betweenLeadWord = new RegExp(`^${betweenLead}$`, "u");
+const betweenLeadWords = new RegExp(`^(${betweenLead}) (.+)$`, "u");
+const wholePeriod = /^(?:cał|pełn)(?:e|ych) (?:lata?|miesiące|miesięcy|tygodnie?|dni|godziny?|minuty?|sekundy?)$/u;
 const dayNumbers = "jeden dwa trzy cztery pięć sześć siedem osiem dziewięć dziesięć jedenaście dwanaście".split(" ");
 const numerals = new Map(dayNumbers.map((word,i)=>[word,i+1]));
 for (const [i,group] of ["jednej jednego jedną jedna", "dwóch dwu dwie", "trzech","czterech","pięciu","sześciu","siedmiu","ośmiu","dziewięciu","dziesięciu","jedenastu","dwunastu","trzynaście trzynastu","czternaście czternastu"].entries())
@@ -118,14 +138,17 @@ const calendarPeriod = "(?:trwa|potrwa|obowiązuje) +(?:przez +)?(?:" +
   "(?:(?:1|jeden) +)?(?:(?:cały|pełny) +)?kwartał|" +
   "(?:(?:1|jedno) +)?(?:(?:całe|pełne) +)?półrocze|" +
   severalPeriods + " +" + wholeMany + "?(?:kwartał(?:y|ów)|półrocz[ay]))";
-const ordinaryPeriod = "(?:przez|trwa|potrwa|obowiązuje) +(?:" +
+const ordinaryPeriod = "(?:przez|trwa|potrwa|obowiązuje|trwał[aoy]?|potrwał[aoy]?|zajmie|zajmuje|zajął|zajęł[aoy]) +(?:" +
   "(?:" + masculinePeriod + ")?(?:rok|miesiąc|tydzień|dzień)|" +
   "(?:" + femininePeriod + ")?(?:godzinę|minutę|sekundę)|" +
   "(?:dwie|" + severalPeriods + ") +" + wholeMany +
   "(?:lata?|miesiące|miesięcy|tygodnie?|dni|godziny?|minuty?|sekundy?))";
 const period = "(?:" + ordinaryPeriod + "|" + calendarPeriod + ")";
-const periodFollow = "(?:od|oprócz|poza|z +(?:wyjątkiem|wyłączeniem))";
-const periodBoundary = new RegExp("^" + periodFollow + "(?: +|$)", "iu");
+// Po okresie może też stać spójnik: „trwał rok i kosztował…”. „Przez miesiąc i tydzień” to okres złożony,
+// którego skrypt nie przelicza.
+const periodFollow = "(?:(?:od|oprócz|poza|z +(?:wyjątkiem|wyłączeniem))(?: +|$)|(?:i|a|ale|oraz|lub|albo|lecz|zaś)(?: +(?!(?:[\\p{L}\\d]+ +)?" +
+  "(?:rok|lata?|miesiąc[ae]?|miesięcy|tydzień|tygodni[e]?|dzień|dni|dob[ęay]|godzin[ęay]?|minut[ęay]?|sekund[ęay]?|kwartał(?:y|ów)?|półrocz[ae]|pół)(?![\\p{L}])|\\d)|$))";
+const periodBoundary = new RegExp("^" + periodFollow, "iu");
 const periodPhrase = new RegExp("^" + period + "$", "iu");
 const monthName = "we? +(?:styczniu|lutym|marcu|kwietniu|maju|czerwcu|lipcu|sierpniu|wrześniu|październiku|listopadzie|grudniu)";
 const quantifier = "każd(?:y|a|e|ego|emu|ej|ą|ym|ych|ymi)|wszyscy|wszystk(?:ie|ich|im|imi|o)|zawsze";
@@ -142,7 +165,7 @@ const rules = {
   GODZINA: String.raw`\d{1,2}:\d{2}(?::\d{2})?`,
   KWOTA: String.raw`${number} *(?:(?:${scale}) *)?(?:zł|złot(?:y|e|ych|ego|ymi)|pln|eur|euro|usd|dolar(?:y|ów|a|ami)?|[$€])(?: (?:netto|brutto))?`,
   PROCENT: String.raw`${number} *(?:%|‰|proc|procent(?:y|ów|a|u)?|promil(?:e|i|a)?|punkt(?:y|ów|u|a)? +procentow(?:e|ych|y|ego)|pkt +proc|p\.p)`,
-  MIARA: String.raw`${durationPattern}|${number} *(?:(?:${scale}) *)?(?:${units})|${dayWords}|${period}(?= *[.,;!?…]| +${periodFollow}(?: +|$)| *$)|kwadrans|dobę`,
+  MIARA: String.raw`${durationPattern}|${number} *(?:(?:${scale}) *)?(?:${units})|(?:${betweenLead} +)?${dayWords}|${period}(?= *[.,;!?…]| +${periodFollow}| *$)|kwadrans|dobę`,
   ROZLICZENIE: "netto|brutto",
   LICZBA: String.raw`${number}(?: (?:${scale}))?`,
   GRANICA: "nie +mniej +niż|nie +więcej +niż|nie +później +niż|nie +wcześniej +niż|co +najmniej|przynajmniej|co +najwyżej|najpóźniej|najwcześniej|minimum|maksimum|maksymalnie|minimalnie|około|ok\\.|ponad|powyżej|poniżej|mniej +niż|więcej +niż|(?:mniejsz|większ)[aye] +niż(?= +[−+-]?[0-9])|(?:od|do)(?= +[−+-]?\\d)|(?:najmniej|najwyżej|najwięcej)(?= +(?:[−+-]?\\d|" + wordStart + "))|od(?= +" + rangeEnd + " +do +(?:[−+-]?\\d+(?![\\p{L}\\p{N}_])|" + wordStart + "))|(?<=(?<![\\p{L}\\p{N}_])od +" + rangeEnd + " +)do(?= +" + wordStart + ")",
@@ -152,28 +175,43 @@ const rules = {
   ZAKRES: "każdego dnia|codziennie|oba|obie|obaj|jeden z nich|jedna z nich|" + quantifier + "|większość|większości|mniejszość|mniejszości|co do zasady|niektórzy|niektóre|czasami|zwykle|zazwyczaj|część|dowolny|dowolna|dowolne",
 };
 const alternatives = Object.entries(rules).map(([id, pattern]) => '(?<' + id + '>' + pattern + ')');
+// Wzorzec jest blisko granicy rozmiaru, po której Node 20 i 22 wykonują go około dziesięć razy wolniej.
+// Dużego podwzorca, np. liczebników słownych, nie wstawiaj do niego drugi raz.
 const pattern = new RegExp('(?<![\\p{L}\\p{N}_])(?:' + alternatives.join('|') + ')(?![\\p{L}\\p{N}_])', 'giu');
 // Liczebnik przed jednostką czasu należy do sygnału MIARA.
 // Liczba słowna przed walutą albo procentem dostaje ten sam klucz co zapis cyfrowy: „sto złotych” i „100 zł”.
 const wordUnits = ["KWOTA", "PROCENT"].map(id => [id, new RegExp("^(?:" + rules[id] + ")(?![\\p{L}\\p{N}_])", "iu")]);
 // Liczba słowna przed jednostką miary: „pięć kilogramów” i „5 kg”. Sama litera po liczebniku nie jest jednostką.
-wordUnits.push(["MIARA", new RegExp("^" + number + " *(?=\\p{L}{2})(?:" + units + ")(?![\\p{L}\\p{N}_])", "iu")]);
+wordUnits.push(["MIARA", new RegExp("^" + number + "(?:" + betweenPart + ")? *(?=\\p{L}{2})(?:" + units + ")(?![\\p{L}\\p{N}_])", "iu")]);
 // Skrót „mA” jest jednostką tylko w tym zapisie wielkości liter, bo „5 ma” to zwykłe zdanie.
 const strictUnit = new RegExp("(?<![\\p{L}\\p{N}_])" + number + " ?mA(?![\\p{L}\\p{N}_])", "gu");
-const strictMeasures = text => !text.includes("mA") ? []
-  : Array.from(text.matchAll(strictUnit), m => ({ id: "MIARA", key: keyOf("MIARA", m[0]), at: m.index, size: m[0].length }));
+// Przymiotnik przy liczbie zapisanej cyframi czytamy z zachowaniem wielkości liter: w nagłówku
+// „Etap 2 Kolejne lata” liczba jest numerem. Wielka litera przystoi tylko przymiotnikowi przed liczbą.
+const capital = stems => stems.split("|").map(x => "[" + x[0] + x[0].toUpperCase() + "]" + x.slice(1)).join("|");
+const describedUnit = new RegExp("(?<![\\p{L}\\p{N}_])(?:" + number + betweenPart + "|(?:(?:" + capital(between) + ")(?:e|ych)|(?:" + capital(betweenSoft) + ")(?:ie|ich)) +" + number + ")"
+  + " *(?:(?:" + scale + ") *)?(?:" + units + ")(?![\\p{L}\\p{N}_])", "gu");
+const describedHint = new RegExp("(?:" + between + ")(?:e|ych)|(?:" + betweenSoft + ")(?:ie|ich)", "iu");
+const strictMeasures = text => [
+  ...(text.includes("mA") ? text.matchAll(strictUnit) : []),
+  ...(describedHint.test(text) ? text.matchAll(describedUnit) : []),
+].map(m => ({ id: "MIARA", key: keyOf("MIARA", m[0]), at: m.index, size: m[0].length }));
 // Szybkie sito: wiersz bez słowa liczby nie ma kwoty, procentu ani miary słownie.
-const wordHint = new RegExp("(?<![\\p{L}\\p{N}_])" + wordStart, "iu");
-function wordAmount(value, rest) {
+const wordHint = new RegExp("(?<![\\p{L}\\p{N}_])(?:" + wordStart + "|kilk|par[ęu]|paroma)", "iu");
+// Po „kilka” sama litera też jest jednostką: „kilka g” i „kilka gramów”.
+const hazyUnit = new RegExp("^" + number + " *(?:h|s|m|g|l)(?![\\p{L}\\p{N}_])", "iu");
+function wordAmount(value, rest, before, hazy) {
   const lead = rest.length - rest.trimStart().length;
   const text = value.replace(".", ",") + " " + rest.slice(lead);
   for (const [id, rx] of wordUnits) {
-    const found = rx.exec(text);
-    if (found) return { id, key: keyOf(id, found[0]), size: lead + found[0].length - value.length - 1 };
+    const found = rx.exec(text) ?? (hazy && id === "MIARA" ? hazyUnit.exec(text) : null);
+    if (!found) continue;
+    // „pełnych pięć litrów”: przymiotnik przed liczbą słowną należy do miary jak w zapisie „pełnych 5 litrów”.
+    const described = id === "MIARA" && before && betweenLeadWord.test(before) && !betweenKey.test(found[0].toLowerCase().replace(/ +/g, " "));
+    return { id, key: keyOf(id, described ? before + " " + found[0] : found[0]), size: lead + found[0].length - value.length - 1 };
   }
   return null;
 }
-const measuredWords = new RegExp('(?<![\\p{L}\\p{N}_])(?:' + dayWords + '|' + period + '(?= *[.,;!?…]| +' + periodFollow + '(?: +|$)| *$))(?![\\p{L}\\p{N}_])', 'giu');
+const measuredWords = new RegExp('(?<![\\p{L}\\p{N}_])(?:' + dayWords + '|' + period + '(?= *[.,;!?…]| +' + periodFollow + '| *$))(?![\\p{L}\\p{N}_])', 'giu');
 const abilityMarker = new RegExp(String.raw`(?<![\p{L}\p{N}_])(?:${ability})(?![\p{L}\p{N}_])`, "giu");
 const phrases = new Set(["DATA", "TERMIN", "GRANICA", "WARUNEK", "MODALNOSC", "KWOTA", "MIARA", "PROCENT"]);
 
@@ -299,8 +337,25 @@ function keyOf(id, raw) {
   if (id === "MIARA") { const duration = adjectiveKey(lower); if (duration) return duration; }
   // Bit i bajt różnią się wielkością litery: „100 Mb/s” to nie „100 MB/s”.
   if (id === "MIARA" && /[GM]b(?:\/s|ps)?$/i.test(raw)) return raw.replace(/ /g, "").replace(/ps$/i, "/s");
+  const lead = id === "MIARA" && betweenLeadKey.exec(lower);
+  if (lead) return keyOf(id, lead[3] + " " + lead[1] + lead[2] + " " + lead[4]);
+  const described = id === "MIARA" && betweenKey.exec(lower);
+  if (described) {
+    // „6 pełnych miesięcy” ma ten sam klucz co okres „przez 6 pełnych miesięcy”. Przy innych jednostkach
+    // przymiotnik zostaje w kluczu: „10 dodatkowych dni” to nie zawsze „10 dni”.
+    const [, count, stem, ending, unit] = described;
+    if (wholePeriod.test(stem + ending + " " + unit)) return stem + ending + ":" + count + ":" + unit;
+    return keyOf(id, count + " " + unit) + "~" + stem;
+  }
   if (id === "MIARA" && !/^[+−0-9-]/.test(lower)) {
     if (periodPhrase.test(lower)) return periodKey(lower);
+    // „całe trzy dni” czytamy jak „3 całe dni”.
+    const led = betweenLeadWords.exec(lower);
+    if (led) {
+      const [first, ...rest] = led[2].split(" ");
+      const count = numerals.get(first) + (numerals.get(first) >= 20 && numerals.has(rest[0]) ? numerals.get(rest.shift()) : 0);
+      return keyOf(id, String(count).replace(".", ",") + " " + led[1] + " " + rest.join(" "));
+    }
     const [numeral, ...unit] = lower.split(" ");
     if (!unit.length) return quantityKey("1"+numeral);
     const value=numerals.get(numeral);
@@ -940,9 +995,11 @@ function compareItems(left, right, changes, keys, stable, pairedConditions) {
     // Miesiąc i czas trwania mogą wystąpić w dowolnym szyku. Obie wartości
     // porównaliśmy osobno, więc nie gubimy np. zmiany trzech dni na cztery.
     const role = x => (x.id === "TERMIN" && /^we? /.test(x.key))
-      || (x.id === "MIARA" && /^(?:adj:)?\d+(?:dni|dzień|tydzień|tygodni)/.test(x.key)) ? "KALENDARZ" : x.id;
-    const moved = left.findIndex((x, i) => role(x) !== role(right[i]));
-    if (moved >= 0) changes.push({ id: "KOLEJNOSC", before: left[moved].location, after: right[moved].location });
+      || (x.id === "MIARA" && /^(?:(?:adj:)?\d+|(?:cał|pełn)\p{L}+:\d+:)(?:dni|dzień|tydzień|tygodni)/u.test(x.key)) ? "KALENDARZ" : x.id;
+    // „Kilka dni” to luźne określenie: jego miejsce w zdaniu nie daje wskazówki o szyku.
+    const [a, b] = [left, right].map(side => side.filter(x => !/^kilk\p{L}+(?:\*\d+)?×/u.test(x.key)));
+    const moved = a.findIndex((x, i) => role(x) !== role(b[i]));
+    if (moved >= 0) changes.push({ id: "KOLEJNOSC", before: a[moved].location, after: b[moved].location });
   }
 }
 
@@ -981,6 +1038,8 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
     // Komórka „sto złotych” ma tę samą wartość co „100 zł”.
     const spoken=wordAmounts(raw,null,wordAmount)[0];
     if(spoken?.at===0&&spoken.size===raw.length)return JSON.stringify([spoken.id,spoken.key]);
+    const strict=strictMeasures(raw)[0];
+    if(strict?.at===0&&strict.size===raw.length)return JSON.stringify([strict.id,strict.key]);
     if(!token||token[0]!==raw)return JSON.stringify(["literal",raw]);
     const id=Object.keys(token.groups).find(k=>token.groups[k]!==undefined);
     if(!["KWOTA","PROCENT","MIARA","GODZINA"].includes(id))return JSON.stringify(["literal",raw]);

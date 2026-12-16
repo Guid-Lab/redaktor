@@ -112,6 +112,11 @@ na okres oczekiwania zmienia sens. Nie zakładaj, że dni robocze odpowiadają
 kalendarzowym, ani że miesiąc ma stałą liczbę dni.
 
 `MIARA` może wskazać parafrazę („przez rok” → „przez 12 miesięcy”).
+Czas bez liczebnika skrypt czyta po „przez” oraz po czasownikach „trwa”,
+„potrwa”, „obowiązuje”, „trwał”, „potrwał”, „zajmie”, „zajmuje” i „zajął”,
+np. „naprawa zajmie tydzień” → „naprawa zajmie miesiąc”. Czyta go na końcu
+zdania, przed „od” i przed spójnikiem, np. „remont trwał rok i kosztował 20
+tys. zł”. Okresu złożonego, np. „przez miesiąc i tydzień”, nie przelicza.
 Porównaj początek i sposób liczenia. Jeśli w „dwóch pełnych miesiącach”
 pominięto „pełnych”, sprawdź, czy wlicza się niepełny miesiąc.
 
@@ -380,6 +385,38 @@ sztuk” jest miarą, więc zmiana „7 sztuk” na „8 sztuk” daje alarm `MI
 a nie `LICZBA`. Zmiana „7 sztuk” na „7 palet” daje dwa alarmy: `MIARA`
 i `LICZBA`. Zapis „pięć sztuk teatralnych” skrypt też czyta jak miarę.
 
+Skrypt zna też miary kuchenne i dawki: łyżkę, łyżeczkę, szklankę, kroplę,
+tabletkę i kapsułkę. Zmiana „3 łyżki” na „3 łyżeczki” albo „2 tabletki” na
+„2 kapsułki” daje alarm `MIARA`.
+
+Miarę czyta także wtedy, gdy przy liczbie stoi przymiotnik, np. „5 pełnych
+litrów”, „pięć pełnych litrów”, „30 kolejnych dni”, „kolejne 30 dni”, „całe
+trzy dni” i „3 czubate łyżki”. Lista przymiotników jest zamknięta: pełny,
+cały, dodatkowy, kolejny, następny, pierwszy, ostatni, najbliższy, okrągły,
+dobry, ładny, marny, bity, równy, czubaty, kopiasty, długi, krótki i płaski. Przymiotnik należy do
+miary. Zapisy „5 pełnych litrów”, „pięć pełnych litrów” i „pełne 5 litrów”
+znaczą to samo. Alarm `MIARA` dostają: inna jednostka, np. „5 pełnych
+litrów” → „5 pełnych mililitrów”, inny przymiotnik, np. „2 płaskie łyżki” →
+„2 czubate łyżki”, oraz dodany albo usunięty przymiotnik, np. „10
+dodatkowych dni” → „10 dni”. Przy ostatniej zmianie sprawdź, czy dni nadal
+dochodzą do wcześniejszego okresu. Przy przymiotniku spoza listy, np. „30
+słonecznych dni”, skrypt czyta samą liczbę, więc zmianę jednostki sprawdź
+ręcznie.
+W nagłówku „Etap 2 Kolejne lata” liczba jest numerem, bo przymiotnik po
+liczbie zaczyna się wielką literą.
+
+Liczebnik nieokreślony przed jednostką skrypt czyta razem z nią: „kilka
+kilogramów”, „kilkanaście dni”, „kilkadziesiąt litrów”, „kilkaset gramów”
+i „parę dni”. Alarm `MIARA` dostają: inna jednostka, np. „kilka kilogramów”
+→ „kilka gramów” albo „kilka dni” → „kilka tygodni”, inny rząd wielkości,
+np. „kilka dni” → „kilkanaście dni”, oraz liczba wstawiona zamiast
+przybliżenia, np. „kilka dni” → „5 dni”. Zapisy „kilka kilogramów” i „kilka
+kg” oraz „kilka dni” i „parę dni” znaczą to samo. Tak samo skrypt czyta
+kwotę i procent: „kilka tysięcy złotych” → „kilka tysięcy euro” daje alarm
+`KWOTA`, a „kilka procent” → „kilkanaście procent” alarm `PROCENT`. Miara po
+słowie „kilka” nie daje wskazówki o szyku, więc przestawienie „kilku dni”
+względem terminu albo warunku nie daje alarmu `KOLEJNOSC`.
+
 Ograniczenia: skrypt nie czyta liczebników porządkowych, np. „drugi
 wspólnik” → „trzeci wspólnik”, więc porównaj je ręcznie. Para „o połowę”
 i „o 50%” dostaje alarm `PROCENT`, choć zmienił się tylko zapis. Pojedynczej
@@ -391,13 +428,19 @@ przyimek na początku zdania i oznaczenie wariantu. Zmiana „60 W” na „60 V
 przechodzi więc bez alarmu, a „sześćdziesiąt watów” wobec „60 W” dostaje
 alarm. Zmianę przedrostka skrypt widzi: „60 W” → „60 kW”, „16 A” → „16 mA”.
 Skrót „kw.” przed rokiem, np. „2 kw. 2026”, to kwartał, a nie kilowat.
+Słowa „wiele” skrypt nie czyta jako liczby, więc zmiana „wiele godzin” na
+„wiele dni” przechodzi bez alarmu. Miara z przymiotnikiem przestawiona
+względem reszty zdania, np. „Przez kolejne 30 dni możesz zwrócić towar” →
+„Możesz zwrócić towar przez 30 kolejnych dni”, dostaje alarm `KOLEJNOSC` tak
+jak miara bez przymiotnika.
 Zapisy „8 stopni” i „8°C” to dla skryptu różne miary. Dwie miary albo dwie kwoty
 przestawione w zdaniu razem z rzeczownikami, np. „5 kg jabłek i 2 l mleka”
 → „2 l mleka i 5 kg jabłek”, dostają alarm, choć sens się nie zmienił.
 Tak samo miara przestawiona względem terminu, np. „5 kg jabłek kup w maju”
-→ „W maju kup 5 kg jabłek”. Kwoty przybliżonej, np.
-„kilka złotych”, i złożonej, np. „5 złotych i 50 groszy” wobec „5,50 zł”,
-skrypt nie przelicza. Gdy zamieniono liczby bez waluty i procentu
+→ „W maju kup 5 kg jabłek”. Kwoty złożonej, np. „5 złotych i 50 groszy”
+wobec „5,50 zł”, skrypt nie przelicza. Groszy po słowie „kilka” nie czyta
+jako kwoty, więc „kilka złotych” → „kilka groszy” daje dwa alarmy: `LICZBA`
+i `KWOTA`. Gdy zamieniono liczby bez waluty i procentu
 i jednocześnie jedną zapisano cyframi albo przebudowano zdanie, alarmu może
 nie być. Słów „para” i „setki” skrypt nie czyta jako liczb.
 

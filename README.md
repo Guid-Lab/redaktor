@@ -422,6 +422,14 @@ TB”, „100 Mb/s”), częstotliwość, ciśnienie i energię („50 Hz”, �
 „200 kcal”). Zmiana „50 m²” na „50 m³” albo „2 kW” na „2 MW” daje alarm
 `MIARA`. Samych liter „W”, „V” i „A” po liczbie audyt nie czyta jako
 jednostek, więc parę „60 W” i „60 V” porównaj ręcznie.
+Audyt czyta też miarę z przymiotnikiem przy liczbie, np. „5 pełnych litrów”,
+„kolejne 30 dni” i „3 czubate łyżki”, oraz miarę po liczebniku
+nieokreślonym, np. „kilka kilogramów” i „kilkanaście dni”. Zmiana „5 pełnych
+litrów” na „5 pełnych mililitrów” albo „kilka dni” na „kilka tygodni” daje
+alarm `MIARA`. Przymiotnik należy do miary, więc zmiana „10 dodatkowych dni”
+na „10 dni” też daje alarm. Audyt zna również miary kuchenne i dawki: łyżkę,
+łyżeczkę, szklankę, kroplę, tabletkę i kapsułkę. Słowa „wiele” nie czyta
+jako liczby, więc parę „wiele godzin” i „wiele dni” porównaj ręcznie.
 W Markdown audyt rozpoznaje też proste wyróżnienia po liczbie zapisanej cyframi,
 np. `20 **zł**`, `50 _procent_`, `12 **km**` i `1 _maja_ 2026`. Sprawdza te
 połączenia również po zwykłym złamaniu wiersza przed wyróżnionym słowem.
@@ -482,9 +490,11 @@ samego znacznika nie jest różnicą sensu. Zmiana numeru punktu pozostaje
 zgłaszana jako liczba. Inne etykiety przed dwukropkiem, np. nazwa strony
 umowy, zostają częścią zdania.
 Porównuje też czas wyrażony przymiotnikiem z liczbą, np. „dwugodzinna przerwa” i „120 minut”.
-W wyrażeniach takich jak „przez rok”, „obowiązuje miesiąc”, „trwa godzinę”
-i „potrwa tydzień” rozpoznaje czas także bez liczebnika, m.in. na końcu
-zdania i przed „od”. Przy zwykłym złamaniu wiersza zachowuje obie części.
+W wyrażeniach takich jak „przez rok”, „obowiązuje miesiąc”, „trwa godzinę”,
+„potrwa tydzień”, „zajmie tydzień” i „trwał rok” rozpoznaje czas także bez
+liczebnika, m.in. na końcu zdania, przed „od” i przed spójnikiem, np. „trwał
+rok i kosztował 20 tys. zł”. Okresu złożonego, np. „przez miesiąc i tydzień”,
+nie przelicza. Przy zwykłym złamaniu wiersza zachowuje obie części.
 Wyrażenia z dalszym określeniem, np. „przez rok szkolny”, sprawdź ręcznie.
 Po „trwa”, „potrwa” i „obowiązuje” skrypt porównuje także kwartały i półrocza,
 np. „kurs potrwa dwa kwartały” i „kurs potrwa pół roku”. Rozpoznaje wybrane

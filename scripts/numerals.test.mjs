@@ -24,7 +24,7 @@ for (const [a, b] of [
   ["Zwrócono połowę zaliczki.", "Zwrócono jedną trzecią zaliczki."],
   ["Wykonano jedną czwartą prac.", "Wykonano trzy czwarte prac."],
   ["Zbiornik jest pełny w ćwierci.", "Zbiornik jest pełny w połowie."],
-  ["Dodaj półtorej szklanki wody.", "Dodaj pół szklanki wody."],
+  ["Dodaj półtorej garści mąki.", "Dodaj pół garści mąki."],
   ["Awaria dotknęła kilku klientów.", "Awaria dotknęła kilkunastu klientów."],
   ["Wysłano kilkaset zaproszeń.", "Wysłano kilkadziesiąt zaproszeń."],
   ["Zamówiono pokój dwuosobowy.", "Zamówiono pokój trzyosobowy."],
@@ -418,4 +418,130 @@ test("skrót „mA” jest jednostką tylko w tym zapisie wielkości liter", () 
   assert.deepEqual(ids("Bezpiecznik 16 A wymień.", "Bezpiecznik 16 mA wymień."), ["LICZBA", "MIARA"]);
   assert.deepEqual(ids("| Prąd | 20 mA |\n|---|---|\n| a | b |", "| Prąd | 30 mA |\n|---|---|\n| a | b |"), ["MIARA"]);
   assert.deepEqual(ids("Zespół 5 ma termin do piątku.", "Zespół 5 ma termin do końca piątku."), []);
+});
+
+// Przymiotnik przy liczbie, liczebnik nieokreślony i miary kuchenne.
+for (const [a, b] of [
+  ["Wlej 5 pełnych litrów wody.", "Wlej pięć pełnych litrów wody."],
+  ["Wlej 5 pełnych litrów wody.", "Wlej pełnych 5 litrów wody."],
+  ["Wlej 5 pełnych litrów wody.", "Wlej pełne 5 l wody."],
+  ["Wlej pełnych pięć litrów wody.", "Wlej pięć pełnych litrów wody."],
+  ["Zostało 30 kolejnych dni.", "Zostało trzydzieści kolejnych dni."],
+  ["Umowa trwa przez kolejne 30 dni.", "Umowa trwa przez 30 kolejnych dni."],
+  ["Umowa trwa przez kolejne 30 dni.", "Umowa trwa przez kolejne trzydzieści dni."],
+  ["Pracownik otrzyma 2 dodatkowe dni wolne.", "Pracownik otrzyma dwa dodatkowe dni wolne."],
+  ["Pracownik otrzyma 2 dodatkowe dni wolne.", "Pracownik otrzyma dodatkowe 2 dni wolne."],
+  ["Czekaliśmy przez całe 3 dni.", "Czekaliśmy przez 3 całe dni."],
+  ["Czekaliśmy całe trzy dni.", "Czekaliśmy trzy całe dni."],
+  ["Zużycie spadło w ciągu ostatnich 30 dni.", "Zużycie spadło w ciągu 30 ostatnich dni."],
+  ["Masz 14 najbliższych dni.", "Masz czternaście najbliższych dni."],
+  ["Opłata nie obejmuje pierwszych 5 dni.", "Opłata nie obejmuje 5 pierwszych dni."],
+  ["Czekaliśmy bite 2 godziny.", "Czekaliśmy bite dwie godziny."],
+  ["Lek działa przez okrągłe 8 godzin.", "Lek działa przez okrągłe 8 h."],
+  ["Dodaj 2 kopiaste łyżki kakao.", "Dodaj dwie kopiaste łyżki kakao."],
+  ["Odmierz trzy łyżki cukru.", "Odmierz 3 łyżki cukru."],
+  ["Wypij 2 szklanki wody.", "Wypij dwie szklanki wody."],
+  ["Stosuj 10 kropli na noc.", "Stosuj dziesięć kropli na noc."],
+  ["Przyjmuj dwie tabletki dziennie.", "Przyjmuj 2 tabletki dziennie."],
+  ["Dodaj kilka kilogramów piasku.", "Dodaj kilka kg piasku."],
+  ["Dodaj kilka kilogramów piasku.", "Dosyp parę kilogramów piasku."],
+  ["Przesyłka waży kilkaset gramów.", "Przesyłka waży kilkaset g."],
+  ["Naprawa potrwa parę godzin.", "Naprawa potrwa kilka godzin."],
+  ["Odpowiemy w ciągu kilku dni.", "Odpowiemy w kilka dni."],
+  ["Koszt wyniesie kilkaset złotych.", "Koszt wyniesie kilkaset zł."],
+  ["Koszt wyniesie kilka tysięcy złotych.", "Koszt wyniesie kilka tys. zł."],
+  ["Prowizja wynosi kilka procent.", "Prowizja wynosi kilka proc."],
+  ["Zapłać pięć tys. zł.", "Zapłać 5 tys. zł."],
+  ["Zapłać pięć tys. zł.", "Zapłać pięć tysięcy złotych."],
+  ["Naprawa potrwa tydzień.", "Naprawa zajmie tydzień."],
+  ["Wdrożenie zajęło tydzień.", "Wdrożenie trwało tydzień."],
+  ["Naprawa zajmie 3 dni.", "Naprawa potrwa 3 dni."],
+  ["| Składnik | Ilość |\n|---|---|\n| Mąka | 3 czubate łyżki |\n| Sól | kilka gramów |", "| Składnik | Ilość |\n|---|---|\n| Mąka | trzy czubate łyżki |\n| Sól | kilka g |"],
+  ["- 3 pełne szklanki mleka\n- kilka kropli olejku\n- 2 łyżki cukru", "- trzy pełne szklanki mleka\n- parę kropli olejku\n- dwie łyżki cukru"],
+]) test("ta sama miara z przymiotnikiem albo liczebnikiem nieokreślonym: " + a + " → " + b, () => {
+  for (const [x, y] of both(a, b)) assert.deepEqual(ids(x, y), [], x + " → " + y);
+});
+
+for (const [a, b] of [
+  ["Wlej pięć pełnych litrów wody.", "Wlej pięć pełnych mililitrów wody."],
+  ["Wlej 5 pełnych litrów wody.", "Wlej 5 pełnych mililitrów wody."],
+  ["Wlej 5 pełnych litrów wody.", "Wlej 5 litrów wody."],
+  ["Dostawa obejmuje 12 dodatkowych kilogramów stali.", "Dostawa obejmuje 12 dodatkowych ton stali."],
+  ["Trasa ma dwadzieścia długich kilometrów.", "Trasa ma dwadzieścia długich metrów."],
+  ["Zostało 30 kolejnych dni.", "Zostało 30 kolejnych tygodni."],
+  ["Zostało 30 kolejnych dni.", "Zostało 40 kolejnych dni."],
+  ["Przysługuje 10 dodatkowych dni urlopu.", "Przysługuje 10 dodatkowych godzin urlopu."],
+  ["Przysługuje 10 dodatkowych dni urlopu.", "Przysługuje 10 dni urlopu."],
+  ["Gwarancja obejmuje kolejne 12 miesięcy.", "Gwarancja obejmuje kolejne 12 lat."],
+  ["Gwarancja obejmuje kolejne dwanaście miesięcy.", "Gwarancja obejmuje kolejne dwanaście tygodni."],
+  ["Zostało 6 pełnych miesięcy.", "Zostało 6 pełnych lat."],
+  ["Zapas wystarczy na dobre 5 lat.", "Zapas wystarczy na dobre 5 miesięcy."],
+  ["Zajęło to parę ładnych godzin.", "Zajęło to parę ładnych lat."],
+  ["Odmierz 3 łyżki cukru.", "Odmierz 3 łyżeczki cukru."],
+  ["Odmierz 3 czubate łyżki mąki.", "Odmierz 3 czubate łyżeczki mąki."],
+  ["Dodaj dwie płaskie łyżeczki soli.", "Dodaj dwie płaskie łyżki soli."],
+  ["Wypij 2 szklanki wody.", "Wypij 2 łyżki wody."],
+  ["Stosuj 10 kropli na noc.", "Stosuj 10 tabletek na noc."],
+  ["Przyjmuj 2 tabletki dziennie.", "Przyjmuj 2 kapsułki dziennie."],
+  ["Dodaj kilka kilogramów piasku.", "Dodaj kilka gramów piasku."],
+  ["Dodaj kilkanaście kilogramów piasku.", "Dodaj kilkanaście ton piasku."],
+  ["Do celu zostało kilkadziesiąt metrów.", "Do celu zostało kilkadziesiąt kilometrów."],
+  ["Naprawa potrwa kilka dni.", "Naprawa potrwa kilka tygodni."],
+  ["Naprawa potrwa kilka dni.", "Naprawa potrwa kilkanaście dni."],
+  ["Naprawa potrwa parę godzin.", "Naprawa potrwa parę dni."],
+  ["Odpowiemy w ciągu kilku dni.", "Odpowiemy w ciągu kilku tygodni."],
+  ["Minęło kilka dni.", "Minęło 5 dni."],
+  ["Dodaj kilka kropli oleju.", "Dodaj kilka łyżek oleju."],
+  ["Budowa zajmie rok.", "Budowa zajmie miesiąc."],
+  ["Wdrożenie zajęło tydzień.", "Wdrożenie zajęło miesiąc."],
+  ["Raport obejmuje 30 ostatnich dni.", "Raport obejmuje 30 ostatnich tygodni."],
+  ["Opłata nie obejmuje 5 pierwszych dni.", "Opłata nie obejmuje 5 pierwszych godzin."],
+  ["Masz 14 najbliższych dni.", "Masz 14 najbliższych tygodni."],
+  ["Szkolenie trwało godzinę.", "Szkolenie trwało minutę."],
+  ["- 3 pełne szklanki mleka\n- kilka kropli olejku\n- 2 łyżki cukru", "- 3 pełne szklanki mleka\n- kilka łyżek olejku\n- 2 łyżki cukru"],
+]) test("zmieniona miara z przymiotnikiem albo liczebnikiem nieokreślonym: " + a + " → " + b, () => {
+  for (const [x, y] of both(a, b)) assert.deepEqual(ids(x, y), ["MIARA"], x + " → " + y);
+});
+
+test("zmieniona miara z przymiotnikiem w komórce tabeli", () => {
+  const table = cell => "| Składnik | Ilość |\n|---|---|\n| Mąka | " + cell + " |\n| Cukier | 2 łyżki |";
+  for (const [a, b] of both(table("3 czubate łyżki"), table("3 czubate łyżeczki"))) assert.deepEqual(ids(a, b), ["KOMORKA-TABELI"]);
+  for (const [a, b] of both(table("kilka kg"), table("kilka g"))) assert.deepEqual(ids(a, b), ["KOMORKA-TABELI"]);
+  for (const [a, b] of both(table("3 czubate łyżki"), table("trzy czubate łyżki"))) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both(table("kilka kilogramów"), table("kilka kg"))) assert.deepEqual(ids(a, b), []);
+});
+
+test("kwota i procent po liczebniku nieokreślonym", () => {
+  for (const [a, b] of both("Koszt wyniesie kilka tysięcy złotych.", "Koszt wyniesie kilka tysięcy euro.")) assert.deepEqual(ids(a, b), ["KWOTA"]);
+  for (const [a, b] of both("Koszt wyniesie kilka tysięcy złotych.", "Koszt wyniesie kilka milionów złotych.")) assert.deepEqual(ids(a, b), ["KWOTA"]);
+  for (const [a, b] of both("Zapłać kilka tys. zł.", "Zapłać kilka mln zł.")) assert.deepEqual(ids(a, b), ["KWOTA"]);
+  for (const [a, b] of both("Zapłać pięć tys. zł.", "Zapłać pięć mln zł.")) assert.deepEqual(ids(a, b), ["KWOTA"]);
+  for (const [a, b] of both("Prowizja wynosi kilka procent.", "Prowizja wynosi kilka promili.")) assert.deepEqual(ids(a, b), ["PROCENT"]);
+  for (const [a, b] of both("Wzrost wyniósł kilka procent.", "Wzrost wyniósł kilkanaście procent.")) assert.deepEqual(ids(a, b), ["PROCENT"]);
+});
+
+test("przymiotnik i „kilka” przy słowie, które nie jest jednostką", () => {
+  assert.deepEqual(ids("W 2024 wszystkie dni były ciepłe.", "W 2024 r. wszystkie dni były ciepłe."), []);
+  assert.deepEqual(ids("W latach 2023 i 2024 kolejne miesiące przyniosły wzrost.", "W latach 2023 i 2024 następne miesiące przyniosły wzrost."), []);
+  assert.deepEqual(ids("W 2024 kolejne oddziały otwarto w Gdańsku.", "W 2024 r. kolejne oddziały otwarto w Gdańsku."), []);
+  assert.deepEqual(ids("Mam kilka uwag do tekstu.", "Mam parę uwag do tekstu."), []);
+  assert.deepEqual(ids("Kilka dobrych rad na początek.", "Na początek kilka dobrych rad."), []);
+  assert.deepEqual(ids("Po 3 dobre rady zapraszam.", "Po trzy dobre rady zapraszam."), []);
+  assert.deepEqual(ids("Zajął pierwsze miejsce w konkursie.", "W konkursie zajął pierwsze miejsce."), []);
+  assert.deepEqual(ids("Trwał przy swoim zdaniu.", "Trwał przy swoim zdaniu do końca."), []);
+});
+
+test("liczba w nagłówku przed przymiotnikiem pisanym wielką literą jest numerem", () => {
+  assert.deepEqual(ids("Etap 2 Kolejne lata przyniosły wzrost.", "Etap 2. Kolejne lata przyniosły wzrost."), []);
+  assert.deepEqual(ids("Zadanie 3 Dodatkowe godziny rozlicz osobno.", "Zadanie 3. Dodatkowe godziny rozlicz osobno."), []);
+  for (const [a, b] of both("Kolejne 2 lata przyniosły wzrost.", "Kolejne dwa lata przyniosły wzrost.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Kolejne 2 lata przyniosły wzrost.", "Kolejne 2 miesiące przyniosły wzrost.")) assert.deepEqual(ids(a, b), ["MIARA"]);
+});
+
+test("luźna miara po „kilka” nie daje wskazówki o szyku, a okres przed spójnikiem jest miarą", () => {
+  for (const [a, b] of both("Jeśli zamówisz dziś, dostawa zajmie kilka dni.", "Dostawa zajmie kilka dni, jeśli zamówisz dziś.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("W marcu naprawa potrwa kilka dni.", "Naprawa potrwa kilka dni w marcu.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("W marcu naprawa potrwa 3 pełne dni.", "Naprawa potrwa 3 pełne dni w marcu.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Remont trwał rok i kosztował 20 tys. zł.", "Remont trwał miesiąc i kosztował 20 tys. zł.")) assert.deepEqual(ids(a, b), ["MIARA"]);
+  for (const [a, b] of both("Remont trwał rok i kosztował 20 tys. zł.", "Remont trwał rok, a kosztował 20 tys. zł.")) assert.deepEqual(ids(a, b), []);
 });

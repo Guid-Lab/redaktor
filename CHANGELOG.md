@@ -2,6 +2,27 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.59] - 2026-12-16
+
+### Added
+- Sygnał `MIARA` czyta miarę z przymiotnikiem przy liczbie. Alarm dostają np. `Wlej 5 pełnych litrów wody.` wobec `Wlej 5 pełnych mililitrów wody.`, `pięć pełnych litrów` wobec `pięć pełnych mililitrów`, `30 kolejnych dni` wobec `30 kolejnych tygodni`, `całe trzy dni` wobec `całe trzy tygodnie` i `dwadzieścia długich kilometrów` wobec `dwadzieścia długich metrów`. Dotąd takie zmiany przechodziły bez zgłoszenia. Alarm dostaje też `30 ostatnich dni` wobec `30 ostatnich tygodni`. Lista przymiotników jest zamknięta: pełny, cały, dodatkowy, kolejny, następny, pierwszy, ostatni, najbliższy, okrągły, dobry, ładny, marny, bity, równy, czubaty, kopiasty, długi, krótki i płaski.
+- Audyt czyta jednostkę po liczebniku nieokreślonym. Alarm `MIARA` dostają np. `kilka kilogramów` wobec `kilka gramów`, `kilka dni` wobec `kilka tygodni` i `kilka dni` wobec `kilkanaście dni`. Alarm `KWOTA` dostaje `kilka tysięcy złotych` wobec `kilka tysięcy euro`, a alarm `PROCENT` `kilka procent` wobec `kilkanaście procent` i `kilka punktów procentowych`.
+- Sygnał `MIARA` zna miary kuchenne i dawki: łyżkę, łyżeczkę, szklankę, kroplę, tabletkę i kapsułkę. Alarm dostają np. `3 łyżki` wobec `3 łyżeczki`, `2 tabletki` wobec `2 kapsułki` i `2 szklanki` wobec `2 łyżki`.
+- Czas bez liczebnika audyt czyta także po czasownikach `trwał`, `potrwał`, `zajmie`, `zajmuje` i `zajął` oraz przed spójnikiem. Alarm dostają np. `Naprawa zajmie tydzień.` wobec `Naprawa zajmie miesiąc.` i `Remont trwał rok i kosztował 20 tys. zł.` wobec `Remont trwał miesiąc i kosztował 20 tys. zł.`.
+
+### Fixed
+- Ta sama miara z przymiotnikiem w innym zapisie nie daje już alarmu: `5 pełnych litrów`, `pięć pełnych litrów` i `pełne 5 litrów`, `kolejne 30 dni` i `kolejne trzydzieści dni` oraz `całe trzy dni` i `trzy całe dni`.
+- Ta sama miara po liczebniku nieokreślonym nie daje już alarmu: `kilka kilogramów` i `kilka kg`, `kilkaset gramów` i `kilkaset g`, `kilka dni` i `parę dni` oraz `kilka tysięcy złotych` i `kilka tys. zł`.
+- Kwota ze skrótem mnożnika po liczebniku słownym ma tę samą wartość co pełna liczba: `pięć tys. zł` i `5000 zł`.
+- Para `Naprawa potrwa tydzień.` i `Naprawa zajmie tydzień.` nie daje już alarmu `MIARA`.
+
+### Changed
+- Przymiotnik należy do miary. Zmiana `5 pełnych litrów` na `5 litrów` daje jeden alarm `MIARA` zamiast alarmów `LICZBA` i `MIARA`, a zmiana `10 dodatkowych dni` na `10 dni` też daje alarm `MIARA`. Zmiana `kilka dni` na `5 dni` daje jeden alarm `MIARA`.
+- Zapis `2 szklanki` jest sygnałem `MIARA`, a nie `LICZBA`.
+- Miara po słowie `kilka` nie daje wskazówki o szyku. Przestawienie `kilku dni` względem terminu albo warunku nie daje alarmu `KOLEJNOSC`.
+- W nagłówku `Etap 2 Kolejne lata` liczba jest numerem, bo przymiotnik po liczbie zaczyna się wielką literą. Okresu złożonego, np. `przez miesiąc i tydzień`, audyt nadal nie przelicza.
+- Słowa `wiele` audyt nie czyta jako liczby. Para `wiele godzin` i `wiele dni` przechodzi bez alarmu, tak samo zmiana jednostki po przymiotniku spoza listy, np. `30 słonecznych dni` wobec `30 słonecznych tygodni`. Zmiana `kilka złotych` na `kilka groszy` daje alarmy `LICZBA` i `KWOTA`.
+
 ## [1.17.58] - 2026-12-16
 
 ### Added

@@ -172,12 +172,19 @@ function scan(raw, skip) {
   return { lower, words: tokens.map(m => m[0]), starts: tokens.map(m => m.index) };
 }
 
+// Liczebnik nieokreślony też stoi przy jednostce: „kilka kilogramów” to nie „kilka gramów”.
+const hazyKey = /^kilk\p{L}+(?:\*\d+)?$/u;
 function unitOf(hit, i, text, measure) {
-  if (!measure || !/^\d+(?:\.\d+)?$/u.test(hit.key)) return null;
-  const end = text.starts[hit.next - 1] + text.words[hit.next - 1].length;
+  const hazy = hazyKey.test(hit.key);
+  if (!measure || !(hazy || /^\d+(?:\.\d+)?$/u.test(hit.key))) return null;
+  let end = text.starts[hit.next - 1] + text.words[hit.next - 1].length;
+  // Kropka skrótu należy do mnożnika: „pięć tys. zł”.
+  if (scales.get(text.words[hit.next - 1])?.short && text.lower[end] === ".") end++;
   // Wyróżnienie samej liczby, np. „**sto** złotych”, nie oddziela jej od jednostki. Taki zapis czyta dopiero zdanie.
   const rest = text.lower.slice(end, end + 60), marks = /^[*_]*/u.exec(rest)[0].length;
-  const unit = measure(hit.key, rest.slice(marks));
+  const before = /^\p{L}/u.test(text.words[i - 1] ?? "") ? text.words[i - 1] : "";
+  let unit = measure(hazy ? "7" : hit.key, rest.slice(marks), before, hazy);
+  if (unit && hazy) unit = { ...unit, key: hit.key + "×" + unit.key.replace("7", "") };
   return unit && { ...unit, marked: marks > 0, at: text.starts[i], size: end + marks + unit.size - text.starts[i] };
 }
 
