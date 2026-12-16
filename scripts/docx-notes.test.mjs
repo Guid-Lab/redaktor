@@ -833,6 +833,21 @@ test("przedmiot i odbiorca po złamaniu terminu w DOCX",{skip},ctx=>{
   assert.equal(r.sources.after.lines[1].paragraph,1);
 });
 
+test("DOCX, zdanie złamane w akapicie a osobne akapity", {skip}, ctx => {
+  const wrap = (...lines) => p(lines.map(t).join("<w:br/>"));
+  const split = (...lines) => lines.map(x => p(t(x))).join("");
+  const a = ["Organ wydał", "wnioskodawcy zgodę."], b = ["Organ wydał", "mu zgodę."];
+  const joined = check(ctx, "", [wrap(...a), wrap(...b)], [], 2);
+  assert.deepEqual(joined.changes.map(c => c.id), ["ZAIMEK"]);
+  assert.deepEqual([joined.changes[0].before.line, joined.changes[0].before.endLine, joined.changes[0].before.frag], [1, 2, a.join("\n")]);
+  assert.equal(joined.sources.before.lines[1].paragraph, 1);
+  assert.equal(joined.coverage.paired, 1);
+  const separate = check(ctx, "", [split(...a), split(...b)], [], 3);
+  assert.equal(separate.coverage.paired, 0);
+  assert.deepEqual(separate.changes, []);
+  assert.deepEqual(separate.coverage.skippedAfter.map(x => [x.line, x.endLine, x.frag]), [[1, undefined, "Organ wydał"]]);
+});
+
 test("DOCX, zmiana drugiej części oznaczenia po podziale wiersza", {skip}, ctx => {
   const body = '<w:p><w:r>'+t("Doręczono decyzję nr")+'<w:br/>'+t("DK/")+'</w:r>'+
     '<w:del><w:r><w:delText>IX</w:delText></w:r></w:del>'+

@@ -51,14 +51,33 @@ for (const [before,after,id] of [
 for (const s of [
   "Organ wydał\n\nwnioskodawcy zgodę.", "Organ wydał  \nwnioskodawcy zgodę.",
   "Organ wydał\n- wnioskodawcy zgodę.", "Organ wydał\n| wnioskodawcy zgodę. |",
-  "Organ wydał\n„wnioskodawcy zgodę.”", "Organ wydał\nmu zgodę.",
-  "Organ wydał\nwnioskodawcy zgodę i odmowę.", "Organ wydał\nwnioskodawcy zgodę do 15 maja.",
-  "Organ wydał\nwnioskodawcy zgodę. Następny akapit.", "Organ wydał\nwnioskodawcy zgodę\n---",
-  "Organ wydał\nwnioskodawcy zgodę bez warunków.", "Organ wydał\nwnioskodawcy zgodę na budowę.",
+  "Organ wydał\n„wnioskodawcy zgodę.”", "Organ wydał\nwnioskodawcy zgodę i odmowę.",
 ]) test("nie łącz fragmentów " + JSON.stringify(s), () => {
   const r = audit(s,"Organ wydał wnioskodawcy zgodę.");
   assert.equal(r.coverage.paired,0);
   assert.ok(r.coverage.skippedBefore.length);
+});
+// Zdanie złamane w akapicie znaczy to samo co zdanie w jednym wierszu.
+for (const [s,...expected] of [
+  ["Organ wydał\nmu zgodę.", "ZAIMEK"],
+  ["Organ wydał\nwnioskodawcy zgodę do 15 maja.", "GRANICA", "DATA"],
+  ["Organ wydał\nwnioskodawcy zgodę. Następny akapit."],
+  ["Organ wydał\nwnioskodawcy zgodę bez warunków.", "PRZEDMIOT", "NEGACJA"],
+  ["Organ wydał\nwnioskodawcy zgodę na budowę.", "PRZEDMIOT"],
+]) test("zdanie złamane czytaj w całości " + JSON.stringify(s), () => {
+  const target = "Organ wydał wnioskodawcy zgodę.";
+  const r = audit(s,target), whole = audit(s.replace("\n"," "),target);
+  assert.equal(r.coverage.paired,1);
+  assert.deepEqual(r.coverage.skippedBefore,[]);
+  assert.deepEqual(r.changes.map(c=>c.id),expected);
+  assert.deepEqual(whole.changes.map(c=>c.id),expected);
+  for (const c of r.changes.filter(c=>c.before.frag.includes("\n")))
+    assert.deepEqual([c.before.line,c.before.endLine,c.before.frag],[1,2,s]);
+});
+test("tytuł w dwóch wierszach przed podkreśleniem czytaj w całości", () => {
+  const r = audit("Organ wydał\nwnioskodawcy zgodę\n---","Organ wydał wnioskodawcy zgodę.");
+  assert.equal(r.coverage.paired,1);
+  assert.deepEqual(r.coverage.skippedBefore,[]);
 });
 
 for (const day of ["sobót","piątków","niedziel","świąt","dni wolnych"]) {
@@ -100,6 +119,10 @@ for (const [role, recipient] of [
 });
 for (const noun of ["dokument", "fragment", "eksperyment"])
   test("końcówka nie wystarcza do ustalenia roli " + noun, () => {
-    const a = "Kurier przekazał\n" + noun + " komisji.";
-    assert.equal(audit(a,a).coverage.paired,0);
+    const a = "Kurier przekazał\n" + noun + " komisji.", whole = a.replace("\n"," ");
+    // Rolę wyznacza odczyt całego zdania, tak samo jak bez złamania wiersza.
+    assert.equal(audit(a,a).coverage.paired,audit(whole,whole).coverage.paired);
+    assert.deepEqual(ids(a,whole),[]);
+    const swapped = "Kurier przekazał komisję " + noun + "owi.";
+    assert.deepEqual(ids(a,swapped),ids(whole,swapped));
   });

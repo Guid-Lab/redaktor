@@ -412,6 +412,16 @@ w nim zmianę wykonawcy, ról, początku terminu, wyjątku, spójnika i kolejno�
 zdarzeń, np. `14 dni od **otrzymania** faktury` i `14 dni od **wystawienia** faktury`.
 W raporcie fragment zachowuje zapis z dokumentu razem ze znacznikami. Odczytuje też
 „do” i „od” na końcu wiersza przed wyróżnioną wartością w następnym wierszu.
+Zdanie złamane między wierszami akapitu audyt czyta w całości, tak jak zdanie
+w jednym wierszu. Dalszy ciąg rozpoznaje po małej literze na początku następnego
+wiersza. Wiersz zaczęty wielką literą lub liczbą dołącza tylko wtedy, gdy poprzedni
+kończy się słowem bez dokończenia, np. „w”, „do”, „oraz” lub „nr”, albo gdy
+wiersz jest zapełniony do szerokości akapitu. W raporcie fragment obejmuje
+wszystkie wiersze zdania i zachowuje odstępy z dokumentu. Audyt nie łączy
+wierszy przez pusty wiersz, twarde złamanie, punkt listy, tabelę, nagłówek,
+wiersz w układzie „etykieta: wartość” ani po znakach `. ! ? … : ;`. Zdanie
+złamane w dwuwierszowym akapicie przed nazwą własną, np. `Anna przekazała`
+i `Piotrowi klucze do biura.`, porównaj ręcznie.
 Porównuje też czas wyrażony przymiotnikiem z liczbą, np. „dwugodzinna przerwa” i „120 minut”.
 W wyrażeniach takich jak „przez rok”, „obowiązuje miesiąc”, „trwa godzinę”
 i „potrwa tydzień” rozpoznaje czas także bez liczebnika, m.in. na końcu

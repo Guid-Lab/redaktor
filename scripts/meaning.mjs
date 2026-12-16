@@ -354,13 +354,16 @@ function compareImpersonal(sources, changes, documents) {
   changes.push({id:"PODMIOT",before,after});
 }
 
+// Zdanie złamane w akapicie jest tym samym zdaniem bez względu na odstępy przy końcu wiersza.
+const unwrapped = text => text.replace(/\r\n/gu, "\n").trim().replace(/[^\S\n]*\n[^\S\n]*/gu, "\n");
+
 // Inne zdanie może potwierdzać wynik. Sprawdzaj wyłącznie samodzielny opis.
 function comparePaperwork(before, after, sources, changes) {
   if (!sources || sources.some(text => text.length > 240)) return;
   const [a,b] = [before,after].map((items,i) => {
-    const text = sources[i].replace(/\r\n/gu, "\n").trim();
+    const text = unwrapped(sources[i]);
     return items.find(x => (x.id === "DOKUMENT" || (x.id === "ZLECENIE" && !x.value)) &&
-      x.location.frag === text);
+      unwrapped(x.location.frag) === text);
   });
   if (!a || !b) return;
   if (a.subject && a.subject === b.subject && a.request !== b.request)
@@ -656,8 +659,7 @@ const passiveResults = new Map([
 // W dłuższym opisie kolejne zdanie może potwierdzać wynik innymi słowami.
 function standalone(item, source) {
   if (source.length > 240) return false;
-  const text = source.replace(/\r\n/gu, "\n").trim();
-  const frag = item.location.frag;
+  const text = unwrapped(source), frag = unwrapped(item.location.frag);
   if (text === frag) return true;
   return item.value && text.startsWith(frag) &&
     /^\s+(?:Zlecenie (?:odwołano|anulowano)|(?:Odwołano|Anulowano) zlecenie)\.$/u.test(text.slice(frag.length));

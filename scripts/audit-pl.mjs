@@ -100,6 +100,39 @@ function continuation(lines, i) {
   return next.slice(0,120);
 }
 
+// Słowa, po których zdanie nie może się skończyć.
+const openEnding = /(?<![\p{L}\p{N}_])(?:w|we|z|ze|do|od|na|po|za|przed|przez|przy|pod|nad|dla|bez|między|i|oraz|lub|albo|że|iż|nr)$/u;
+
+// Początek zdania, które przechodzi do następnego wiersza akapitu, albo -1.
+// Wiersz zaczęty wielką literą lub liczbą bywa tytułem albo pozycją wykazu,
+// dlatego wymaga dodatkowego znaku: słowa bez dokończenia albo wiersza zapełnionego do szerokości akapitu.
+function softBreak(text, after, lines, i) {
+  const body = text.trimEnd(), head = after.trimStart();
+  if (!head || /[.!?…:;]["”»’)\]]*$/u.test(body)) return -1;
+  const last = sentencesOf(body).at(-1);
+  if (!last) return -1;
+  const cut = last.start + body.slice(last.start).match(/^\s*/u)[0].length;
+  const tail = body.slice(cut);
+  if (!/\p{L}/u.test(tail) || /^[\p{L}\p{N} _-]{1,32}:(?: |$)/u.test(head)) return -1;
+  if (/^\p{Ll}/u.test(head)) return cut;
+  if (!/^[\p{L}\p{N}]/u.test(head)) return -1;
+  if (/ /u.test(tail) && openEnding.test(tail)) return cut;
+  const size = n => lines[n].trimEnd().length;
+  let width = 0;
+  if (i && continuation(lines, i-1)) width = size(i-1);
+  if (continuation(lines, i+1)) width = Math.max(width, size(i+1));
+  return width && size(i) + 1 + head.match(/^\S+/u)[0].length > width ? cut : -1;
+}
+
+// Część wiersza z własnym odwzorowaniem na znaki oryginału.
+function slicePart(part, from, to) {
+  const offsets = [];
+  for (let n = from; n < to; n++) offsets.push(part.offsets ? part.offsets[n] : n);
+  const tokens = [];
+  for (const token of part.tokens) if (token.at >= from && token.at < to) tokens.push({ ...token, at: token.at - from });
+  return { ...part, text: part.text.slice(from, to), offsets, tokens };
+}
+
 // „Przez rok szkolny” i „przez rok 2026” nie oznaczają dowolnych 12 miesięcy.
 function extendsPeriod(next) {
   const rest = next.trimStart().replace(/\p{Zs}/gu, " ");
@@ -456,7 +489,7 @@ const verbatim = new WeakMap();
 
 // Kolumna zdania bez wyróżnień wskazuje ten sam znak w oryginale. Wiersze łączy jeden znak.
 // Fragment obejmuje wyróżnienie, które zaczyna się i kończy w jego granicach.
-function originPlace(parts, following) {
+function originPlace(parts, following, carried) {
   const rows = following ? [...parts, following] : parts, kept = rows.map(cleanSource);
   const clean = parts.map(x => x.text).join(" "), source = parts.map(x => x.line).join("\n");
   const bases = [];
@@ -465,11 +498,16 @@ function originPlace(parts, following) {
     let at = 0, first = 0;
     for (let n = 1; n < location.column && at < clean.length; n++) at += clean.codePointAt(at) > 0xFFFF ? 2 : 1;
     while (first < parts.length - 1 && at > parts[first].text.length) at -= parts[first++].text.length + 1;
-    const column = index => [...source.slice(0, bases[first] + index)].length + 1;
+    const column = index => carried ? [...parts[first].line.slice(0, index)].length + 1
+      : [...source.slice(0, bases[first] + index)].length + 1;
     const origin = ({ text, line, offsets }, index) => index >= text.length ? line.length : offsets ? offsets[index] : index;
     let start = origin(parts[first], at);
     location.column = column(start);
     const segments = typeof location.frag === "string" ? location.frag.split("\n") : [];
+    if (carried) {
+      location.line = parts[first].index + 1;
+      if (segments.length > 1) location.endLine ??= location.line + segments.length - 1;
+    }
     if (!segments[0] || !segments.at(-1) || first + segments.length > rows.length) return;
     const pieces = [];
     for (let n = 0, begin = at; n < segments.length; n++, begin = 0) {
@@ -529,7 +567,8 @@ function extract(text, morph, places, glossary, markdown) {
   const words = markdown ? plain.map((line,i) => maskMarks(padStyle(line,glossary),split.get(i))) : plain;
   const openings = text.length <= 2400 ? { byName:new Map(), lines:markdown ? rows.map((row,i) => plain[i] === row ? words[i] : row) : rows } : null;
   const references = trackReferences(), circumstances = [];
-  let consumed = 0, conditionEnd = -1, pending, stageTail;
+  let consumed = 0, conditionEnd = -1, pending, stageTail, carry = [];
+  const fixed = new WeakSet();
   for (const [i, line] of rows.entries()) {
     const found = [];
     function add(id, at, raw, key = raw) {
@@ -629,32 +668,54 @@ function extract(text, morph, places, glossary, markdown) {
     const view = markdown && /[*_]/u.test(normalized) ? unmarkStyle(normalized,glossary,true,loose?.get(i)) : undefined;
     const nextView = markdown && /[*_]/u.test(next) ? unmarkStyle(next,glossary,true,loose?.get(i+1)) : undefined;
     const sentence = view?.text ?? normalized, after = nextView?.text ?? next;
-    const part = { text: sentence, line, offsets: view?.offsets, spans: view?.spans, tokens: view ? cleanTokens(tokens,view) : tokens };
-    if (!pending && i !== conditionEnd && next && next === plain[i+1] &&
+    const part = { text: sentence, line, index: i, offsets: view?.offsets, spans: view?.spans, tokens: view ? cleanTokens(tokens,view) : tokens };
+    if (!pending && !carry.length && i !== conditionEnd && next && next === plain[i+1] &&
         (splitTransfer(sentence,after,plain[i+2]) || wrappedSignature(sentence,after))) {
       pending = part;
       continue;
     }
-    const parts = pending ? [pending, part] : [part];
+    // Niedokończone zdanie czytamy razem z dalszym ciągiem z następnego wiersza.
+    const lead = sentence.length - sentence.trimStart().length, close = sentence.trimEnd().length;
+    let cut = pending || i === conditionEnd || !next ? -1 : softBreak(sentence, after, plain, i);
+    if (cut >= 0 && carry.reduce((n,x) => n + x.text.length + 1, close - cut) > 420) cut = -1;
+    if (cut >= 0 && cut <= lead) {
+      carry.push(slicePart(part, cut, close));
+      continue;
+    }
+    const carried = carry.length > 0;
+    const own = carried ? slicePart(part, lead, cut < 0 ? close : cut)
+      : cut < 0 ? part : { ...part, text: sentence.slice(0, cut), tokens: part.tokens.filter(t => t.at < cut) };
+    const parts = pending ? [pending, part] : [...carry, own];
     const prefix = pending ? pending.text + " " : "";
-    const input = prefix + sentence;
+    const input = parts.map(x => x.text).join(" ");
     const source = parts.map(cleanSource).join("\n");
-    const row = pending ? i : i + 1;
-    const marks = pending ? pending.tokens.concat(part.tokens.map(t => ({ ...t, at: t.at + prefix.length }))) : part.tokens;
+    const row = parts[0].index + 1;
+    const marks = [];
+    for (let n = 0, base = 0; n < parts.length; base += parts[n++].text.length + 1)
+      for (const t of parts[n].tokens) marks.push(base ? { ...t, at: t.at + base } : t);
     pending = undefined;
+    carry = cut < 0 ? [] : [slicePart(part, cut, close)];
     const lineEnd = input.trimEnd().length;
-    const moved = (nextView || parts.some(x => x.offsets)) && [];
+    const partAt = at => {
+      let n = 0;
+      while (n < parts.length - 1 && at > parts[n].text.length) at -= parts[n++].text.length + 1;
+      return n;
+    };
+    const moved = (nextView || carried || parts.some(x => x.offsets)) && [];
     const before = moved && [events.length, skipped.length, meaning.length, circumstances.length, references.records.length];
     readEvents(input, source, row, marks, events, skipped, (raw, location, entry, fields, end) => {
       if (moved) moved.push(location);
       if (prefix) {
         location.endLine = i + 1;
         if (entry) entry.role = location;
+      } else if (carried) {
+        const last = partAt(end - 1);
+        if (last !== partAt(end - raw.length)) location.endLine = parts[last].index + 1;
       }
       references.read(raw,location,entry);
-      const following = end === lineEnd ? after : "";
+      const following = end === lineEnd && cut < 0 ? after : "";
       const trailing = following ? source.slice(end) : "";
-      const opening = prefix || view || scan === normalized ? raw : scan.slice(end - raw.length, end).trim();
+      const opening = prefix || carried || view || scan === normalized ? raw : scan.slice(end - raw.length, end).trim();
       readOpening(opening, location, following && (nextView ? after : tail), openings?.byName, meaning, trailing, following);
       if (raw.length>420) return;
       const frame = circumstance(raw,location,fields,lookup);
@@ -675,12 +736,11 @@ function extract(text, morph, places, glossary, markdown) {
       }
     }, morph);
     if (moved) {
-      const fixed = new Set();
       originalColumns(marks.map(t => t.item), row, fixed);
       originalColumns([moved, events.slice(before[0]), skipped.slice(before[1]), meaning.slice(before[2]),
         circumstances.slice(before[3]), references.records.slice(before[4]), openings?.byName], row, fixed,
-        originPlace(parts, next && { text: after, line: next, offsets: nextView?.offsets, spans: nextView?.spans }));
-    }
+        originPlace(parts, cut < 0 && next && { text: after, line: next, offsets: nextView?.offsets, spans: nextView?.spans }, carried));
+    } else if (cut >= 0 && openings) originalColumns([openings.byName], row, fixed);
   }
   if (skipped.length) {
     const marked = new Set(items.map(x => x.location.line));

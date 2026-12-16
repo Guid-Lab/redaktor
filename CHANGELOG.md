@@ -2,6 +2,18 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.51] - 2026-12-16
+
+### Fixed
+- Audyt odczytuje zdanie złamane między wierszami akapitu tak samo jak zdanie w jednym wierszu. Dotyczy to wykonawcy, ról, wyjątku, kolejności zdarzeń i odwołania, np. `Najemca musi zapłacić` w jednym wierszu i `czynsz do 10 dnia miesiąca.` w następnym wobec tej samej treści z „Wynajmujący”. Wcześniej takie zmiany mogły przejść bez alarmu.
+- Samo złamanie wiersza w zdaniu nie wywołuje już alarmu przy przedmiocie ani przy odwołaniu, np. `załącznik nr` w jednym wierszu i `2 do umowy.` w następnym.
+
+### Changed
+- Fragment złamanego zdania w raporcie obejmuje wszystkie jego wiersze, także więcej niż dwa. Raport podaje pierwszy i ostatni wiersz oraz zachowuje odstępy i wcięcia z dokumentu.
+- Wiersz bez znaku kończącego i następny wiersz zaczęty małą literą audyt czyta jako jedno zdanie. Wiersz zaczęty wielką literą lub liczbą dołącza tylko wtedy, gdy poprzedni kończy się słowem bez dokończenia, np. „w”, „do”, „oraz” lub „nr”, albo gdy wiersz jest zapełniony do szerokości akapitu.
+- Audyt nie łączy wierszy przez pusty wiersz, twarde złamanie, punkt listy, tabelę, nagłówek, wiersz w układzie „etykieta: wartość” ani po znakach `. ! ? … : ;`. W DOCX łączy tylko wiersze jednego akapitu.
+- Zdanie złamane w dwuwierszowym akapicie przed nazwą własną, np. `Anna przekazała` i `Piotrowi klucze do biura.`, pozostaje do ręcznego porównania.
+
 ## [1.17.50] - 2026-12-16
 
 ### Fixed

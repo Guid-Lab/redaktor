@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.50"
+  version: "1.17.51"
   language: pl
 ---
 
@@ -180,6 +180,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    wyróżnione liczby oraz słowa zmieniające sens, np. „nie”, „tylko” i „co najmniej”.
    Dotyczy to także wyróżnień złożonych i rozciągniętych na kilka wierszy akapitu.
    Zdanie z wyróżnionym słowem sprawdź tak samo jak zdanie bez wyróżnień.
+   Zdanie złamane między wierszami akapitu przeczytaj w całości. Gdy wiersz bez
+   kropki poprzedza wiersz zaczęty wielką literą, ustal, czy to tytuł, czy dalszy ciąg zdania.
    W regulaminach zestaw zasady osobno dla każdego miejsca, dnia i grupy osób.
    Sprawdź, czy zgoda nie stała się zakazem lub usługa bezpłatna stała się płatna.
    Dla każdej funkcji sprawdź czynność, jej przedmiot i różnicę między
