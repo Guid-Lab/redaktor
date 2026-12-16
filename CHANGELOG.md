@@ -2,6 +2,17 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.55] - 2026-12-16
+
+### Added
+- Sygnał `LICZBA` czyta liczby zapisane słownie. Alarm dostają np. `Umowę sporządzono w dwóch egzemplarzach.` wobec `Umowę sporządzono w trzech egzemplarzach.`, `dwoje dzieci` wobec `troje dzieci`, `dwanaście tysięcy osób` wobec `dwadzieścia tysięcy osób`, `Zwrócono połowę zaliczki.` wobec `Zwrócono jedną trzecią zaliczki.`, `kilku klientów` wobec `kilkunastu klientów` oraz `pokój dwuosobowy` wobec `pokój trzyosobowy`. Jedna zmiana daje jeden alarm, także gdy nową liczbę zapisano cyframi, np. `pięć osób` wobec `6 osób`.
+- Audyt zgłasza liczby słowne zamienione miejscami: między zdaniami, np. `u dwóch dostawców` i `u trzech odbiorców` po zamianie liczb, oraz w jednym zdaniu, np. `Zamów pięć krzeseł i dwa stoły.` wobec `Zamów dwa krzesła i pięć stołów.`. Zdanie `Zamów dwa stoły i pięć krzeseł.` nie dostaje alarmu.
+- Sygnał `GRANICA` rozpoznaje `najwyżej`, `najmniej` i `najwięcej` przed liczbą oraz zakres zapisany słownie, np. `od dwóch do pięciu osób`. Para `najwyżej dwie osoby` i `najmniej dwie osoby` dostaje alarm.
+
+### Fixed
+- Ta sama liczba słownie i cyframi nie daje już alarmu: `Na szkolenie przyjdzie pięć osób.` wobec `Na szkolenie przyjdzie 5 osób.`, `dwie trzecie głosów` wobec `2/3 głosów`, `od dwóch do trzech tygodni` wobec `od 2 do 3 tygodni`.
+- Pełne słowo skali po liczbie jest odczytywane tak jak skrót. `12 tysięcy` znaczy teraz to samo co `12 tys.` i `12 000`, a `2 tysiące` to samo co `2000`. Dotąd audyt zgłaszał tu zmianę liczby.
+
 ## [1.17.54] - 2026-12-16
 
 ### Added

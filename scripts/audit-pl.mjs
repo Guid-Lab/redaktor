@@ -6,6 +6,7 @@ import { unmarkStyle, padStyle, splitMarks, looseMarks, maskMarks, readGlossary,
 import { durationPattern, adjectiveKey } from "./duration.mjs";
 import { compareRelations } from "./relations.mjs";
 import { readOpposites, compareOpposites, repeatedOpposites } from "./opposites.mjs";
+import { readNumerals, compareNumerals, cardinalForms } from "./numerals.mjs";
 import { compareCommentRanges, compareLinkRanges, compareNoteReferences, compareParts, notes, htmlReport } from "./review-doc.mjs";
 import { compareTables } from "./tables.mjs";
 import { morphology } from "./morphology.mjs";
@@ -22,7 +23,8 @@ const months = "stycznia lutego marca kwietnia maja czerwca lipca sierpnia wrze�
 const date = String.raw`\d{4}-\d{2}-\d{2}|\d{1,2}[./]\d{1,2}[./]\d{4}|\d{1,2} (?:${months.join("|")})(?: \d{4})?`;
 const legal = String.raw`(?:art\.?|§|ust\.?|pkt\.?|par\.) *\d+[a-z]?|lit(?:\. *| +)[a-z]`;
 const number = String.raw`[+−-]?(?:\d{1,3}(?: \d{3})+|\d+)(?:[.,]\d+)?`;
-const scale = String.raw`tys\.?|tysiąc(?:a|em)?|tysięc(?:y|e|ach|ami)|mln|milion(?:a|y|ów|ach|ami)?|mld|miliard(?:a|y|ów|ach|ami)?`;
+// Pełne formy przed skrótem: inaczej „tys” zabiera początek słowa „tysięcy”, a reszta trafia do jednostki.
+const scale = String.raw`tysiąc(?:a|e|em|ach|ami)?|tysięc(?:y|e|ach|ami)|tys\.?|mln|milion(?:a|y|ów|ach|ami)?|mld|miliard(?:a|y|ów|ach|ami)?`;
 const unitForms = {
   h: "h|godz|godzin(?:y|ę|a|ie|ach|ami)?",
   min: "min|minut(?:y|ę|a|ach|ami)?",
@@ -72,6 +74,9 @@ const periodPhrase = new RegExp("^" + period + "$", "iu");
 const monthName = "we? +(?:styczniu|lutym|marcu|kwietniu|maju|czerwcu|lipcu|sierpniu|wrześniu|październiku|listopadzie|grudniu)";
 const quantifier = "każd(?:y|a|e|ego|emu|ej|ą|ym|ych|ymi)|wszyscy|wszystk(?:ie|ich|im|imi|o)|zawsze";
 const ability = "pozwala(?:ją)?|umożliwia(?:ją)?|(?:daje|dają) +możliwość";
+// Zakres zapisany słownie, np. „od dwóch do pięciu osób”. Samo „do trzech klientów” nie jest granicą.
+const wordNumber = "(?:" + cardinalForms + ")(?: +(?:" + cardinalForms + "))?";
+const rangeEnd = "(?:[−+-]?\\d+|" + wordNumber + ")";
 const rules = {
   DATA: date,
   TERMIN: monthName + "|niezwłocznie|bezzwłocznie|natychmiast|bez +zbędnej +zwłoki|w +dniu +dzisiejszym|temu|dziś|dzisiaj|jutro|pojutrze|wczoraj|przedwczoraj|poniedziałek|wtorek|środ[ęa]|czwartek|piątek|sobot[ęa]|niedziel[ęa]",
@@ -82,7 +87,7 @@ const rules = {
   MIARA: String.raw`${durationPattern}|${number} *(?:${units})|${dayWords}|${period}(?= *[.,;!?…]| +${periodFollow}(?: +|$)| *$)|kwadrans|dobę`,
   ROZLICZENIE: "netto|brutto",
   LICZBA: String.raw`${number}(?: (?:${scale}))?`,
-  GRANICA: "nie +mniej +niż|nie +więcej +niż|nie +później +niż|nie +wcześniej +niż|co +najmniej|przynajmniej|co +najwyżej|najpóźniej|najwcześniej|minimum|maksimum|maksymalnie|minimalnie|około|ok\\.|ponad|powyżej|poniżej|mniej +niż|więcej +niż|(?:mniejsz|większ)[aye] +niż(?= +[−+-]?[0-9])|(?:od|do)(?= +[−+-]?\\d)",
+  GRANICA: "nie +mniej +niż|nie +więcej +niż|nie +później +niż|nie +wcześniej +niż|co +najmniej|przynajmniej|co +najwyżej|najpóźniej|najwcześniej|minimum|maksimum|maksymalnie|minimalnie|około|ok\\.|ponad|powyżej|poniżej|mniej +niż|więcej +niż|(?:mniejsz|większ)[aye] +niż(?= +[−+-]?[0-9])|(?:od|do)(?= +[−+-]?\\d)|(?:najmniej|najwyżej|najwięcej)(?= +(?:[−+-]?\\d|" + wordNumber + "(?![\\p{L}\\p{N}_])))|od(?= +" + rangeEnd + " +do +" + rangeEnd + "(?![\\p{L}\\p{N}_]))|(?<=(?<![\\p{L}\\p{N}_])od +" + rangeEnd + " +)do(?= +" + wordNumber + "(?![\\p{L}\\p{N}_]))",
   WARUNEK: "tylko +wtedy,? +gdy|gdy|kiedy(?= +[^,.;!?]{2,100},)|nawet +jeśli|w +miarę +możliwości|pod +warunkiem(?:,? +że)?|o +ile|jeśli|jeżeli|chyba +że|z +wyjątkiem|w +razie|w +przypadku|wyłącznie|tylko|jedynie|oprócz|z +wyłączeniem",
   MODALNOSC: requirementPattern + "|" + ability + "|prawdopodobnie|przypuszczalnie|być +może|może|możesz|możecie|możemy|mogę|mogą|można|mógłby|mogłaby|mogliby|powinien|powinna|powinni|powinno|powinny|musi|musisz|musicie|musimy|muszę|muszą|należy|trzeba|wolno|(?:ma|mam|masz|mamy|macie|mają) +(?:obowiązek|prawo|obowiązku|prawa)|jest +zobowiązan[aye]|zobowiązuje +się|dopuszcza +się|wymaga +się|zakazuje +się",
   NEGACJA: `nie +(?:${quantifier})|nie|nigdy|bez|brak|żaden|żadna|żadne|nikt|nic`,
@@ -90,6 +95,8 @@ const rules = {
 };
 const alternatives = Object.entries(rules).map(([id, pattern]) => '(?<' + id + '>' + pattern + ')');
 const pattern = new RegExp('(?<![\\p{L}\\p{N}_])(?:' + alternatives.join('|') + ')(?![\\p{L}\\p{N}_])', 'giu');
+// Liczebnik przed jednostką czasu należy do sygnału MIARA.
+const measuredWords = new RegExp('(?<![\\p{L}\\p{N}_])(?:' + dayWords + '|' + period + '(?= *[.,;!?…]| +' + periodFollow + '(?: +|$)| *$))(?![\\p{L}\\p{N}_])', 'giu');
 const abilityMarker = new RegExp(String.raw`(?<![\p{L}\p{N}_])(?:${ability})(?![\p{L}\p{N}_])`, "giu");
 const phrases = new Set(["DATA", "TERMIN", "GRANICA", "WARUNEK", "MODALNOSC", "KWOTA", "MIARA", "PROCENT"]);
 
@@ -229,8 +236,8 @@ function keyOf(id, raw) {
   if (id === "GRANICA") {
     if (/^mniejsz[aye] niż$/.test(lower)) return "poniżej";
     if (/^większ[aye] niż$/.test(lower)) return "powyżej";
-    if (["minimum", "minimalnie", "przynajmniej", "nie mniej niż"].includes(lower)) return "co najmniej";
-    if (["maksimum", "maksymalnie", "nie więcej niż"].includes(lower)) return "co najwyżej";
+    if (["minimum", "minimalnie", "przynajmniej", "nie mniej niż", "najmniej"].includes(lower)) return "co najmniej";
+    if (["maksimum", "maksymalnie", "nie więcej niż", "najwyżej", "najwięcej"].includes(lower)) return "co najwyżej";
     if (lower === "ok.") return "około";
   }
   return lower;
@@ -567,7 +574,7 @@ function extract(text, morph, places, glossary, markdown) {
   const loose = markdown ? looseMarks(plain,glossary) : null;
   const words = markdown ? plain.map((line,i) => maskMarks(padStyle(line,glossary),split.get(i))) : plain;
   const openings = text.length <= 2400 ? { byName:new Map(), lines:markdown ? rows.map((row,i) => plain[i] === row ? words[i] : row) : rows } : null;
-  const references = trackReferences(), circumstances = [], opposites = [];
+  const references = trackReferences(), circumstances = [], opposites = [], numbers = [];
   let consumed = 0, conditionEnd = -1, pending, stageTail, carry = [];
   const fixed = new WeakSet();
   for (const [i, line] of rows.entries()) {
@@ -719,6 +726,7 @@ function extract(text, morph, places, glossary, markdown) {
       const opening = prefix || carried || view || scan === normalized ? raw : scan.slice(end - raw.length, end).trim();
       readOpening(opening, location, following && (nextView ? after : tail), openings?.byName, meaning, trailing, following);
       readOpposites(raw, location, opposites);
+      readNumerals(raw, location, numbers, measuredWords);
       if (raw.length>420) return;
       const frame = circumstance(raw,location,fields,lookup);
       if(frame) circumstances.push(frame);
@@ -758,7 +766,7 @@ function extract(text, morph, places, glossary, markdown) {
     skipped.length = remaining;
   }
   const cards = offerCards(rows,glossary,places,markdown);
-  return { rows, cards, lines:plain, openings, items, extra, events, skipped, meaning, opposites, circumstances, references:references.records, registry:register(plain,rows,places,cards) };
+  return { rows, cards, lines:plain, openings, items, extra, events, skipped, meaning, opposites, numbers, circumstances, references:references.records, registry:register(plain,rows,places,cards) };
 }
 
 // Pozycje są ułożone od końca. Każdą zużytą pozycję zdejmujemy tylko raz,
@@ -946,6 +954,7 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
     const items = doc.items.filter(x => !bound.has(x) && !(records && x.id === "LICZBA"));
     return glossary ? joinPriceGroups(doc.rows,items,prices[i],value=>keyOf("KWOTA",value)) : items;
   });
+  compareNumerals(first.numbers, second.numbers, remaining, changes);
   if (glossary && compareOffers([first.cards,second.cards],remaining,changes))
     remaining = [[],[]];
   else if (glossary && comparePriceList(remaining,prices,changes))

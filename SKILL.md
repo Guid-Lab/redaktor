@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.54"
+  version: "1.17.55"
   language: pl
 ---
 
@@ -174,6 +174,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    i formę w zdaniu. W razie nierozstrzygniętej wieloznaczności pozostaw zapis autora.
 5. **Sprawdź sens w obu kierunkach** według [procedury audytu](references/audyt.md).
    Porównaj wykonawców, odbiorców, etapy, warunki, liczby i zakres negacji lub wyłączności.
+   Liczby zapisane słownie porównaj tak jak cyfry, np. „w dwóch egzemplarzach” i „w trzech
+   egzemplarzach”, „połowa” i „jedna trzecia”, „kilku” i „kilkunastu”, „drugi” i „trzeci”.
    Na końcu wiersza odczytaj całą frazę z dalszym ciągiem, np. „nie więcej niż”
    albo „ma obowiązek”. Sprawdź też jednostkę i walutę w następnym wierszu.
    W Markdown porównaj również wyróżnione waluty, jednostki i nazwy miesięcy,

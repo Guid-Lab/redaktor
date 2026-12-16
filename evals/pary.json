@@ -21,5 +21,9 @@
 ["cecha","Inwestycja wiąże się z wysokim ryzykiem.","Inwestycja wiąże się z wysokim ryzykiem","Inwestycja wiąże się z niskim ryzykiem.","PRZECIWIENSTWO"],
 ["ruch do środka","Urząd zarejestrował wpłatę.","Urząd zarejestrował wpłatę","Urząd zarejestrował wypłatę.","PRZECIWIENSTWO"],
 ["przyczyna","Wniosek odrzucono, ponieważ był kompletny.","Wniosek odrzucono, gdyż był kompletny.","Wniosek odrzucono, chociaż był kompletny.","PRZECIWIENSTWO"],
-["termin","Zamówienie zrealizujemy w ciągu 14 dni.","W ciągu 14 dni zrealizujemy zamówienie.","Zamówienie zrealizujemy po upływie 14 dni.","PRZECIWIENSTWO"]
+["termin","Zamówienie zrealizujemy w ciągu 14 dni.","W ciągu 14 dni zrealizujemy zamówienie.","Zamówienie zrealizujemy po upływie 14 dni.","PRZECIWIENSTWO"],
+["liczebnik słowny","Umowę sporządzono w dwóch egzemplarzach.","Umowę sporządzono w 2 egzemplarzach.","Umowę sporządzono w trzech egzemplarzach.","LICZBA"],
+["ułamek słowny","Uchwała wymaga dwóch trzecich głosów.","Uchwała wymaga 2/3 głosów.","Uchwała wymaga trzech czwartych głosów.","LICZBA"],
+["liczby zamienione","Zamów pięć krzeseł i dwa stoły.","Zamów dwa stoły i pięć krzeseł.","Zamów dwa krzesła i pięć stołów.","LICZBA"],
+["granica słowna","Wejść mogą najwyżej dwie osoby.","Wejść mogą co najwyżej dwie osoby.","Wejść mogą najmniej dwie osoby.","GRANICA"]
 ]

@@ -241,7 +241,7 @@ celem odsyłacza. Zgłoś utratę tej funkcji, nawet gdy sam fakt pozostał.
    Sprawdź wyjątki od reguły. Zamiana odbiorców dwóch takich samych świadczeń
    może nie zmienić żadnego z rozpoznanych elementów.
 4. Porównaj nazwy i role, zaimki, kierunek relacji i kolejność wydarzeń.
-   Ręcznie sprawdź również liczby słowne, złożone zakresy, tabele, przypisy,
+   Ręcznie sprawdź również liczebniki porządkowe, złożone zakresy, tabele, przypisy,
    daty niepełne, wzory i fragmenty podzielone między wierszami.
 5. Przy własnej redakcji cofnij nieuzasadnione zmiany, potem sprawdź ponownie.
    W audycie zgłoś ryzyko, bez przepisywania dokumentu. Nie przedstawiaj
@@ -257,6 +257,7 @@ celem odsyłacza. Zgłoś utratę tej funkcji, nawet gdy sam fakt pozostał.
 | KWOTA, ROZLICZENIE, PROCENT | „10%” → „10‰” | Czy stawka i podstawa się zgadzają? |
 | DATA, TERMIN, GODZINA, MIARA | „5 dni roboczych” → „5 dni” | Jak liczony jest czas? |
 | PRZEPIS, LICZBA | „art. 8a” → „art. 8” | Czy odesłanie nadal jest dokładne? |
+| LICZBA | „w dwóch egzemplarzach” → „w trzech egzemplarzach”, „połowa” → „jedna trzecia” | Czy liczba jest ta sama, także zapisana słownie? |
 | OZNACZENIE-DOKUMENTU | „DK/IX/2025” → „DK/XI/2025” | Czy każdy człon numeru się zgadza? |
 | PODPIS | „Dyrektor podpisał aneks” → „Inspektor podpisał aneks” | Kto podpisał dokument? |
 | POTWIERDZENIE-PODPISU | „Prezes potwierdził podpis” → „Sekretarz potwierdził podpis” | Kto potwierdził podpis na tym dokumencie? |
@@ -310,6 +311,46 @@ podaje tylko tamten. Skrypt sprawdza zdania do 1500 znaków. Dłuższy ciąg bez
 kropki porównaj ręcznie. Poza listą pozostają m.in. „uznanie” i „obciążenie”
 rachunku oraz zamiana ról ze zmianą przypadków, np. „Bank pożyczył firmie” →
 „Firma pożyczyła bankowi”. Takie zdania porównaj ręcznie.
+
+### Liczby zapisane słownie
+
+`LICZBA` obejmuje także liczby zapisane słowami. Skrypt czyta liczebniki
+główne we wszystkich przypadkach, np. „dwóch”, „pięcioma”, „dwadzieścia pięć”,
+„sto dwadzieścia”, „dwanaście tysięcy”, liczebniki zbiorowe, np. „dwoje”
+i „pięciorga”, ułamki, np. „pół”, „połowa”, „ćwierć”, „półtora”, „jedna
+trzecia” i „trzy czwarte”, przybliżenia, np. „kilka”, „kilkanaście”,
+„kilkadziesiąt” i „kilkaset”, oraz słowa z liczbą w środku, np.
+„dwuosobowy”, „trzyetapowy” i „trzykrotnie”. Zmiana wartości daje jeden
+alarm, np. „Umowę sporządzono w dwóch egzemplarzach” → „w trzech
+egzemplarzach”, „kilku klientów” → „kilkunastu klientów”, „pięć osób” →
+„6 osób”.
+
+Sam zapis nie jest zmianą. Skrypt milczy przy „pięć osób” i „5 osób”,
+„2 tysiące”, „dwa tysiące”, „2 tys.” i „2000”, „dwie trzecie” i „2/3”,
+„trzy razy” i „trzykrotnie”, „kilka” i „parę”, przy innym przypadku, np.
+„trzy osoby” i „trzech osób”, oraz po zmianie szyku. Słowa „jeden”, „oba”
+i „obie” same nie dają alarmu, bo często pełnią rolę zaimka: „jeden
+z wykonawców” i „wykonawca”. Liczebnik przed jednostką czasu, np. „czternaście
+dni”, ocenia sygnał `MIARA`.
+
+Skrypt zgłasza też liczby zamienione miejscami. Gdy zdanie zostało takie
+samo, a zmieniła się w nim liczba, alarm pojawia się również wtedy, gdy
+dawna liczba stoi teraz w innym zdaniu, np. „u dwóch dostawców” i „u trzech
+odbiorców” po zamianie liczb. W jednym zdaniu rozpoznaje zamianę także po
+zmianie form, np. „pięć krzeseł i dwa stoły” → „dwa krzesła i pięć stołów”.
+Zdanie „dwa stoły i pięć krzeseł” nie dostaje alarmu.
+
+Słowa „najwyżej”, „najmniej” i „najwięcej” przed liczbą oraz zakres „od
+dwóch do pięciu osób” są granicą (`GRANICA`), tak jak „co najwyżej 2”
+i „od 2 do 5”. Samo „do trzech klientów” granicą nie jest.
+
+Ograniczenia: skrypt nie czyta liczebników porządkowych, np. „drugi
+wspólnik” → „trzeci wspólnik”, więc porównaj je ręcznie. Kwota, procent
+albo miara słownie wobec cyfr, np. „sto procent” i „100%”, „dwanaście tysięcy
+złotych” i „12 000 zł”, „o połowę” i „o 50%”, dostaje alarm `PROCENT` albo
+`KWOTA`, choć zmienił się tylko zapis. Gdy zamieniono liczby i jednocześnie
+jedną zapisano cyframi albo przebudowano zdanie, alarmu może nie być.
+Słów „para” i „setki” skrypt nie czyta jako liczb.
 
 ### Szyk i granice wierszy
 

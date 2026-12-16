@@ -388,6 +388,20 @@ Program porównuje także kwoty, procenty, daty, jednostki, numery przepisów,
 cytaty, adresy i kod. Pomija wybrane różnice zapisu, np. „1 200,50 zł”
 i „1200,5 PLN”, „w dniu dzisiejszym” i „dziś”. Uwzględnia wybrane nazwy
 miesięcy oraz wybrane liczebniki słowne do 99 przy jednostkach czasu.
+Audyt czyta też liczby zapisane słownie: liczebniki główne i zbiorowe, np.
+„dwóch”, „pięcioro”, „dwadzieścia pięć” i „dwanaście tysięcy”, ułamki, np.
+„połowa”, „jedna trzecia” i „półtora”, przybliżenia, np. „kilka”
+i „kilkanaście”, oraz słowa z liczbą w środku, np. „dwuosobowy”
+i „trzykrotnie”. Zmiana „w dwóch egzemplarzach” na „w trzech egzemplarzach”
+daje sygnał `LICZBA`. Zapisy „pięć osób” i „5 osób”, „2 tysiące”, „2 tys.”
+i „2000” oraz „dwie trzecie” i „2/3” znaczą to samo i nie dają alarmu.
+Audyt zgłasza też liczby zamienione miejscami, np. „pięć krzeseł i dwa stoły”
+→ „dwa krzesła i pięć stołów”. Słowa „najwyżej”, „najmniej” i „najwięcej”
+przed liczbą oraz zakres „od dwóch do pięciu” traktuje jak granicę
+(`GRANICA`). Liczebniki porządkowe, np. „drugi wspólnik” → „trzeci wspólnik”,
+sprawdź ręcznie. Kwota albo procent słownie wobec cyfr, np. „sto procent”
+i „100%”, nadal dostaje alarm `PROCENT` albo `KWOTA`. Sprawdź wtedy, czy
+zmienił się tylko zapis.
 W Markdown audyt rozpoznaje też proste wyróżnienia po liczbie zapisanej cyframi,
 np. `20 **zł**`, `50 _procent_`, `12 **km**` i `1 _maja_ 2026`. Sprawdza te
 połączenia również po zwykłym złamaniu wiersza przed wyróżnionym słowem.
