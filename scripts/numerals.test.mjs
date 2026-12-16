@@ -691,3 +691,64 @@ test("drugi przyimek przy czasowniku, który ma już swój, jest granicą", () =
   for (const [a, b] of both("Do egzaminu przystąpiło do trzydziestu osób.", "Do egzaminu przystąpiło do 30 osób.")) assert.deepEqual(ids(a, b), []);
   for (const [a, b] of both("Do egzaminu przystąpiło trzydzieści osób.", "Do egzaminu przystąpiło 30 osób.")) assert.deepEqual(ids(a, b), []);
 });
+
+test("„do” przed „jeden” z jednostką jest granicą, a zapis cyfrą znaczy to samo", () => {
+  for (const [a, b] of both("Czekamy do jednego miesiąca.", "Czekamy jeden miesiąc.")) assert.deepEqual(ids(a, b), ["GRANICA"]);
+  for (const [a, b] of both("Paczka waży do jednego kilograma.", "Paczka waży jeden kilogram.")) assert.deepEqual(ids(a, b), ["GRANICA"]);
+  for (const [a, b] of both("Opłata wynosi do jednego złotego.", "Opłata wynosi jeden złoty.")) assert.deepEqual(ids(a, b), ["GRANICA"]);
+  for (const [a, b] of both("Prowizja wynosi do jednego procenta.", "Prowizja wynosi 1%.")) assert.deepEqual(ids(a, b), ["GRANICA"]);
+  for (const [a, b] of both("Dopuszczamy do jednej tony ładunku.", "Dopuszczamy jedną tonę ładunku.")) assert.deepEqual(ids(a, b), ["GRANICA"]);
+  for (const [a, b] of [
+    ["Paczka waży do jednego kilograma.", "Paczka waży do 1 kg."],
+    ["Czekamy do jednego miesiąca.", "Czekamy do 1 miesiąca."],
+    ["Opłata wynosi do jednego złotego.", "Opłata wynosi do 1 zł."],
+    ["Trwa to 1,5 miesiąca.", "Trwa to półtora miesiąca."],
+    ["Zgłoś się do jednego z doradców.", "Do jednego z doradców się zgłoś."],
+    ["Jeden złoty medal zdobyli nasi.", "Nasi zdobyli jeden złoty medal."],
+  ]) for (const [x, y] of both(a, b)) assert.deepEqual(ids(x, y), [], x + " → " + y);
+});
+
+test("zamiana „do” na „od” przed „jeden” z jednostką daje jedno zgłoszenie", () => {
+  for (const [a, b] of both("Paczka waży do jednego kilograma.", "Paczka waży od jednego kilograma.")) assert.deepEqual(ids(a, b), ["GRANICA"]);
+  for (const [a, b] of both("Czekamy do jednego miesiąca.", "Czekamy od jednego miesiąca.")) assert.deepEqual(ids(a, b), ["GRANICA"]);
+  for (const [a, b] of both("Od jednego z wniosków zależy wynik.", "Do jednego z wniosków zależy wynik.")) assert.deepEqual(ids(a, b), ["RELACJA-CZASU"]);
+});
+
+test("„do” przed samą jednostką czasu jest granicą jednej jednostki", () => {
+  for (const [a, b] of both("Gwarancja trwa do roku.", "Gwarancja trwa rok.")) assert.deepEqual(ids(a, b), ["GRANICA"]);
+  for (const [a, b] of both("Spotkanie potrwa do kwadransa.", "Spotkanie potrwa kwadrans.")) assert.deepEqual(ids(a, b), ["GRANICA"]);
+  for (const [a, b] of both("Kara wynosi do roku.", "Kara wynosi rok.")) assert.ok(ids(a, b).includes("GRANICA"), ids(a, b).join(","));
+  for (const [a, b] of both("Odpowiadamy do tygodnia.", "Odpowiadamy po tygodniu.")) assert.ok(ids(a, b).includes("GRANICA"), ids(a, b).join(","));
+  for (const [a, b] of both("Kara wynosi do roku.", "Kara wynosi do dwóch lat.")) assert.deepEqual(ids(a, b), ["MIARA"]);
+  for (const [a, b] of both("Zwrot środków trwa do doby (w dni robocze).", "Zwrot środków trwa dobę (w dni robocze).")) assert.deepEqual(ids(a, b), ["GRANICA"]);
+  for (const [a, b] of [
+    ["Kara wynosi do roku.", "Kara wynosi do jednego roku."],
+    ["Kara wynosi do roku.", "Kara wynosi do 1 roku."],
+    ["Do miesiąca rozpatrujemy reklamację.", "Reklamację rozpatrujemy do miesiąca."],
+  ]) for (const [x, y] of both(a, b)) assert.deepEqual(ids(x, y), [], x + " → " + y);
+});
+
+test("jednostka po „do”, która nazywa chwilę, cel albo porównanie, nie jest granicą", () => {
+  for (const [a, b] of [
+    ["Wracamy do roku szkolnego bez zmian.", "Bez zmian wracamy do roku szkolnego."],
+    ["Czekamy do godziny policyjnej.", "Do godziny policyjnej czekamy."],
+    ["Zegar chodzi co do minuty.", "Co do minuty chodzi zegar."],
+    ["Sprzedaż rośnie rok do roku.", "Rok do roku sprzedaż rośnie."],
+    ["Przejdź do tygodnia.", "Teraz przejdź do tygodnia."],
+    ["Wróć do roku (2019).", "Wróć do roku 2019."],
+    ["Odwołanie do roku (1999) jest błędne.", "Odwołanie do roku 1999 jest błędne."],
+    ["Sprzedaż trwa od roku.", "Od roku trwa sprzedaż."],
+    ["Do 3 miesiąca życia dziecko śpi dużo.", "Do 3. miesiąca życia dziecko śpi dużo."],
+  ]) for (const [x, y] of both(a, b)) assert.deepEqual(ids(x, y), [], x + " → " + y);
+});
+
+test("granica przed „jeden” i przed samą jednostką działa także przez koniec wiersza", () => {
+  for (const [a, b] of [
+    ["Paczka może ważyć do jednego\nkilograma.", "Paczka może ważyć do jednego kilograma."],
+    ["Kara wynosi do\nroku.", "Kara wynosi do roku."],
+    ["Kara wynosi do roku\ni jest wysoka.", "Kara wynosi do roku i jest wysoka."],
+  ]) for (const [x, y] of both(a, b)) assert.deepEqual(ids(x, y), [], x + " → " + y);
+  for (const [a, b] of both("Paczka może ważyć do jednego\nkilograma.", "Paczka może ważyć jeden\nkilogram.")) assert.deepEqual(ids(a, b), ["GRANICA"]);
+  for (const [a, b] of both("Kara wynosi do\nroku.", "Kara wynosi\nrok.")) assert.ok(ids(a, b).includes("GRANICA"), ids(a, b).join(","));
+  for (const [a, b] of both("Kara wynosi do roku\ni jest wysoka.", "Kara wynosi rok\ni jest wysoka.")) assert.ok(ids(a, b).includes("GRANICA"), ids(a, b).join(","));
+});

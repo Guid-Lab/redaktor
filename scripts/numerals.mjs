@@ -339,6 +339,11 @@ export function countWord(word) {
   return Boolean(hit && !hit.ord && !hit.weak);
 }
 
+// „Jeden” w dowolnej formie: przed jednostką znaczy 1, bez niej bywa zwykłym słowem.
+export function oneWord(word) {
+  return one.has(word.toLowerCase());
+}
+
 // Kwoty i procenty słowne jednego wiersza z położeniem: audyt czyta je jak zapis cyfrowy, z kolejnością.
 export function wordAmounts(raw, skip, measure, lead = "") {
   const text = scan(raw, skip), list = [];

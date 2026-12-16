@@ -1,7 +1,7 @@
 import { continuedStatement, sentencesOf } from "./prose.mjs";
 import { offerName, unmarkStyle } from "./glossary.mjs";
 import { duration } from "./duration.mjs";
-import { countWord, governed } from "./numerals.mjs";
+import { countWord, governed, oneWord } from "./numerals.mjs";
 // Poszlaki dla krótkich zdań. Paruj po kontekście, bez zgadywania kolejności
 // powtarzających się etykiet. Treść cytatów i kodu jest już zamaskowana.
 const modal =
@@ -246,7 +246,7 @@ export function anchorStem(word) {
   return word.replace(/(?:ach|ych|ich|i?ej|ii|i?u|ie|[iy])$/u, "") || word;
 }
 
-export function readMeaning(raw, location, entry, list, original = raw, next = "", trailing = "") {
+export function readMeaning(raw, location, entry, list, original = raw, next = "", trailing = "", unit) {
   const text = raw.replace(/[.!?;]+$/u, "").trim();
   const add = (id, context, value) => list.push({ id, context: clean(context), value, location });
   const lower = clean(text);
@@ -272,9 +272,12 @@ export function readMeaning(raw, location, entry, list, original = raw, next = "
   if (except) add("WYJATEK", lower.replace(except[0], "#"), logic(except[1]));
   for (const m of lower.matchAll(/(?:^| )(przed|po|od|do) +([\p{L}\d]+(?: +[\p{L}\d]+)?)/gu)) {
     // Granicę przed liczbą, także słownie („do stu osób”), czyta audyt liczb. Przyimek przy czasowniku zostaje tutaj.
+    // To samo przed „jeden” z jednostką: „do jednego miesiąca” i „od jednego kilograma”.
+    const [first, second = ""] = m[2].split(" ");
     if (["od", "do"].includes(m[1]) && (/^[0-9]/.test(m[2])
-      || (countWord(m[2].split(" ")[0]) && !governed(m[1], lower.slice(0, m.index + 1))))) continue;
-    add("RELACJA-CZASU", anchorStem(m[2].split(" ")[0]), m[1]);
+      || (countWord(first) && !governed(m[1], lower.slice(0, m.index + 1)))
+      || (unit && second && oneWord(first) && unit(second)))) continue;
+    add("RELACJA-CZASU", anchorStem(first), m[1]);
   }
   // Zachowana liczba „nie” może ukrywać przeniesienie przeczenia na inny podmiot.
   const neg = lower.match(/^((?:\p{L}+ +){1,3}?)nie +(\p{L}+)/u);

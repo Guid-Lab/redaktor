@@ -191,12 +191,42 @@ const capital = stems => stems.split("|").map(x => "[" + x[0] + x[0].toUpperCase
 const describedUnit = new RegExp("(?<![\\p{L}\\p{N}_])(?:" + number + betweenPart + "|(?:(?:" + capital(between) + ")(?:e|ych)|(?:" + capital(betweenSoft) + ")(?:ie|ich)) +" + number + ")"
   + " *(?:(?:" + scale + ") *)?(?:" + units + ")(?![\\p{L}\\p{N}_])", "gu");
 const describedHint = new RegExp("(?:" + between + ")(?:e|ych)|(?:" + betweenSoft + ")(?:ie|ich)", "iu");
+// „1 miesiąca” i „1,5 miesiąca” to miara jak „jednego miesiąca” i „półtora miesiąca”. Liczba całkowita od 2 przed tą
+// formą jest numerem („do 3 miesiąca życia”), dlatego formy nie ma wśród jednostek głównego wzorca.
+const monthPart = /(?<![\p{L}\p{N}_.,])(?:1|\d+,\d+) +miesiąca(?![\p{L}\p{N}_])(?! +życia)/giu;
 const strictMeasures = text => [
   ...(text.includes("mA") ? text.matchAll(strictUnit) : []),
+  ...(/miesiąca/iu.test(text) ? text.matchAll(monthPart) : []),
   ...(describedHint.test(text) ? text.matchAll(describedUnit) : []),
 ].map(m => ({ id: "MIARA", key: keyOf("MIARA", m[0]), at: m.index, size: m[0].length }));
+// Granica przed samą jednostką czasu: „do roku” i „do tygodnia” znaczą „do jednego roku” i „do jednego tygodnia”.
+// Po jednostce musi stać koniec członu, nawias, myślnik, spójnik albo słowo z zamkniętej listy, bo „do roku szkolnego”, „do roku 2019”
+// i „do godziny rozpoczęcia” nazywają chwilę, a nie okres. „Od roku” podaje początek, „co do minuty” dokładność,
+// „rok do roku” porównanie, a „przejdź do tygodnia” cel.
+const bareUnit = "roku|miesiąca|tygodnia|godziny|doby|kwadransa|minuty";
+const bareFollow = "(?:w|we|na|z|ze|po|przy|przed|za|bez|dla|nie|się|jest|są|będzie|będą|można|trzeba|należy|może|mogą|musi|muszą|też|także|już|to"
+  + "|więzienia|aresztu|pozbawienia|ograniczenia|czasu|dziennie|tygodniowo|miesięcznie|rocznie|\\p{L}{3,}[eiy]my)(?![\\p{L}\\p{N}_])";
+const bareLimit = new RegExp("(?<![\\p{L}\\p{N}_])do +(" + bareUnit + ")(?![\\p{L}\\p{N}_])"
+  + "(?= *(?:[.;!?…)]|,(?! +(?:\\p{L}+ +)?któr)|$)| +(?:[(–—](?! *\\d)|" + periodFollow + "|" + bareFollow + "))", "giu");
+const bareHint = new RegExp("(?<![\\p{L}\\p{N}_])(?:" + bareUnit + ")(?![\\p{L}\\p{N}_])", "iu");
+const bareTarget = /^(?:prze(?:jdź|jś|chodz|szl|szł|łącz|wi[nń]|skocz|nie[śs]|nos)|wr[óo][cć]|wrac|powr[óa][cć]|skocz|doda|cof|dotrz|dotar)/u;
+// Zwraca położenie „do” i jednostki w tekście. Jednostka musi się zmieścić przed znakiem o numerze „end”.
+function bareLimits(text, lead = "", end = text.length) {
+  const list = [];
+  if (!bareHint.test(text)) return list;
+  for (const m of text.matchAll(bareLimit)) {
+    if (m.index + m[0].length > end) break;
+    const before = lead + text.slice(0, m.index);
+    const clause = before.toLowerCase().slice(-60).split(/[,.;:!?()–—]/u).at(-1).match(/\p{L}+/gu) ?? [];
+    if (/^(?:co|dokładności|dokładnością|rok|miesiąc|tydzień|dzień)$/u.test(clause.at(-1) ?? "") || clause.slice(-3).some(word => bareTarget.test(word))
+      || governed("do", before)) continue;
+    list.push({ at: m.index, unit: m.index + m[0].length - m[1].length, size: m[1].length, key: keyOf("MIARA", "1 " + m[1]) });
+  }
+  return list;
+}
 // Szybkie sito: wiersz bez słowa liczby nie ma kwoty, procentu ani miary słownie.
-const wordHint = new RegExp("(?<![\\p{L}\\p{N}_])(?:" + wordStart + "|kilk|par[ęu]|paroma|" + ordinalStems + ")", "iu");
+// „Jeden” stoi tu osobno, bo sam liczbą słownie nie jest: „do jednego kilograma” i „jeden złoty” czyta dopiero jednostka.
+const wordHint = new RegExp("(?<![\\p{L}\\p{N}_])(?:" + wordStart + "|jed(?:en|n(?:ego|ej|ą|a|o|emu|ym))(?![\\p{L}\\p{N}_])|kilk|par[ęu]|paroma|" + ordinalStems + ")", "iu");
 // Po „kilka” sama litera też jest jednostką: „kilka g” i „kilka gramów”.
 const hazyUnit = new RegExp("^" + number + " *(?:h|s|m|g|l)(?![\\p{L}\\p{N}_])", "iu");
 // Data słownie: „piątego maja 2026” ma ten sam klucz co „5 maja 2026”.
@@ -217,6 +247,9 @@ function wordAmount(value, rest, before, hazy, ordinal) {
   }
   return null;
 }
+// Jednostka po „jeden”, przed którą „od” i „do” są granicą: „do jednego miesiąca” i „od jednego kilograma”.
+const onePeriod = new RegExp("^" + dayWords + "$", "iu");
+const oneUnit = word => Boolean(wordAmount("1", " " + word)) || onePeriod.test("jeden " + word);
 const measuredWords = new RegExp('(?<![\\p{L}\\p{N}_])(?:' + dayWords + '|' + period + '(?= *[.,;!?…]| +' + periodFollow + '| *$))(?![\\p{L}\\p{N}_])', 'giu');
 const abilityMarker = new RegExp(String.raw`(?<![\p{L}\p{N}_])(?:${ability})(?![\p{L}\p{N}_])`, "giu");
 const phrases = new Set(["DATA", "TERMIN", "GRANICA", "WARUNEK", "MODALNOSC", "KWOTA", "MIARA", "PROCENT"]);
@@ -751,15 +784,29 @@ function extract(text, morph, places, glossary, markdown) {
     // Czasownik rządzący przyimkiem „od” albo „do” z początku wiersza może stać w poprzednim wierszu akapitu.
     const prior = i > 0 && /^ *(?:[^ ]+ +){0,3}(?:od|do) /iu.test(normalized) && continuation(plain, i - 1)
       ? plain[i - 1].slice(-60).replace(/[\p{Zs}\t]/gu, " ") + " " : "";
-    const spoken = [...(wordHint.test(normalized) ? wordAmounts(normalized, measuredWords, wordAmount, prior) : []), ...strictMeasures(normalized)].filter(x => x.at >= consumed && !(wrapped && x.at + x.size > wrapped.at)
+    // „Do roku” w jednym wierszu albo z „do” na końcu poprzedniego: granica stoi przy „do”, a miara przy jednostce.
+    const whole = next ? normalized.trimEnd() + " " + next.trimStart().replace(/\p{Zs}/gu, " ") : normalized;
+    const bare = bareLimits(whole, prior, normalized.trimEnd().length)
+      .flatMap(x => [{ id: "GRANICA", key: "do", at: x.at, size: 2 }, { id: "MIARA", key: x.key, at: x.unit, size: x.size }]);
+    const indent = normalized.length - normalized.trimStart().length;
+    if (i > 0 && consumed <= indent && bareHint.test(normalized.slice(indent, indent + 12)) && continuation(plain, i - 1)) {
+      const head = /(?<![\p{L}\p{N}_])do *$/iu.exec(plain[i - 1].replace(/[\p{Zs}\t]/gu, " "));
+      const hung = head && bareLimits("do " + whole.slice(indent), head.input.slice(0, head.index), 3 + normalized.trimEnd().length - indent).find(x => x.at === 0);
+      if (hung) bare.push({ id: "MIARA", key: hung.key, at: indent, size: hung.size });
+    }
+    const spoken = [...(wordHint.test(normalized) ? wordAmounts(normalized, measuredWords, wordAmount, prior) : []), ...strictMeasures(normalized), ...bare].filter(x => x.at >= consumed && !(wrapped && x.at + x.size > wrapped.at)
       && !values.some(v => v.at < x.at + x.size && v.stop > x.at) && !direct.some(m => m.index < x.at && m.index + m[0].length > x.at));
     for (const x of spoken) add(x.id, x.at, line.slice(x.at, x.at + x.size), x.key, x.value);
     // „Do” na końcu wiersza przed liczbą słownie w następnym: granica jak w jednym wierszu.
-    const hanging = !wrapped && next && /(?<![\p{L}\p{N}_])(?:od|do) *$/iu.exec(normalized);
-    if (hanging && hanging.index >= consumed && wordHint.test(next.slice(0, 40))) {
-      const tail = normalized.slice(Math.max(0, hanging.index - 60), hanging.index + 2);
-      const limit = wordAmounts(tail + " " + next.trimStart().replace(/\p{Zs}/gu, " "), measuredWords, wordAmount)
-        .find(x => x.id === "GRANICA" && x.at === tail.length - 2);
+    // To samo po „do jednego” na końcu wiersza przed jednostką i po „do” przed samą jednostką czasu.
+    const hanging = next && /(?<![\p{L}\p{N}_])(?:od|do)(?: +jed(?:en|n(?:ego|ej|ą|a|o|emu|ym)))? *$/iu.exec(normalized);
+    if (hanging && hanging.index >= consumed && (!wrapped || wrapped.at > hanging.index)) {
+      const size = hanging[0].trimEnd().length;
+      const tail = normalized.slice(Math.max(0, hanging.index - 60), hanging.index + size);
+      const joined = tail + " " + next.trimStart().replace(/\p{Zs}/gu, " ");
+      const limit = (size > 2 || wordHint.test(next.slice(0, 40)) ? wordAmounts(joined, measuredWords, wordAmount) : [])
+        .find(x => x.id === "GRANICA" && x.at === tail.length - size)
+        ?? (size === 2 && bareLimits(joined).some(x => x.at === tail.length - 2) ? { key: "do" } : null);
       if (limit) add("GRANICA", hanging.index, line.slice(hanging.index, hanging.index + 2), limit.key);
     }
     for (const [k, m] of direct.entries()) {
@@ -896,7 +943,7 @@ function extract(text, morph, places, glossary, markdown) {
       if(frame) circumstances.push(frame);
       const original = source.slice(end - raw.length, end);
       if (!entry && !raw.includes("\uFFFC")) decisionActor(raw,meaning,location,following,trailing);
-      readMeaning(raw, location, entry, meaning, original, following, trailing);
+      readMeaning(raw, location, entry, meaning, original, following, trailing, oneUnit);
       if (i === conditionEnd) {
         conditionEnd = -1;
         return;

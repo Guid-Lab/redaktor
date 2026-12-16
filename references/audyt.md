@@ -364,8 +364,34 @@ takich wyrazów jest zamknięta i krótka. Nie ma na niej „zgłosić”, „wy
 ani „wejść”, bo „można zgłosić do trzech osób” jest limitem. Przy
 jednostce granica zostaje zawsze, np. „należy do 14 dni odesłać towar”.
 Gdy czasownik ma już swój przyimek, drugi jest granicą: „do egzaminu
-przystąpiło do trzydziestu osób”. Słowo „jeden” po „do” skrypt pomija, bo
-stoi w zwykłych zwrotach, np. „do jednego z nich”.
+przystąpiło do trzydziestu osób”.
+
+Słowo „jeden” po „od” albo „do” jest granicą tylko przed jednostką, kwotą
+albo procentem: „do jednego miesiąca”, „do jednego kilograma”, „do jednego
+złotego”, „do jednego procenta”. Zapisy „do jednego kilograma” i „do 1 kg”
+znaczą to samo, a zmiana „do jednego kilograma” na „jeden kilogram” albo
+na „od jednego kilograma” dostaje jeden alarm `GRANICA`. Bez jednostki
+słowo „jeden” stoi w zwykłych zwrotach, np. „do jednego z nich”, i granicy
+nie daje.
+
+Samo „do” przed jednostką czasu w dopełniaczu znaczy „do jednego”: „do
+roku”, „do miesiąca”, „do tygodnia”, „do doby”, „do godziny”, „do
+kwadransa”, „do minuty”. Zmiana „Gwarancja trwa do roku.” na „Gwarancja
+trwa rok.” dostaje alarm `GRANICA`, a „do roku”, „do jednego roku” i „do
+1 roku” znaczą to samo. Skrypt czyta taką granicę tylko wtedy, gdy po
+jednostce kończy się zdanie albo jego człon, stoi nawias, myślnik, spójnik
+albo słowo z krótkiej zamkniętej listy, np. „w”, „na”, „od”, „można”,
+„więzienia”, „dziennie” i czasownik na „-my”. Dzięki temu „do roku
+szkolnego”, „do roku 2019”, „do godziny policyjnej” i „do miesiąca,
+w którym…” zostają nazwą chwili. Granicą nie są też „co do minuty”,
+„z dokładnością do godziny”, „rok do roku” ani cel po czasowniku ruchu,
+np. „przejdź do tygodnia” i „wróć do roku”. Słowo „od” przed samą
+jednostką („od roku”) oznacza początek i granicą nie jest. Skrypt czyta
+też „do” i „do jednego” na końcu wiersza przed jednostką w następnym.
+
+Zapisy „1 miesiąca” i „1,5 miesiąca” to miara, tak jak „jednego miesiąca”
+i „półtora miesiąca”. Liczba całkowita od 2 przed tą formą jest numerem,
+np. „do 3 miesiąca życia”.
 
 Kwotę i procent słownie skrypt czyta jak zapis cyfrowy, z walutą,
 jednostką i kolejnością. Zapisy „sto złotych”, „100 złotych”, „100 zł”
@@ -486,10 +512,24 @@ działy.”. Para „od trzech do pięciu dni” i „3–5 dni” dostaje dwa a
 skrypt nie widzi: „Do dwóch ekspertów zwróciliśmy się wczoraj.” jest dla
 niego granicą. Przeniesienie granicy na początek zdania przed inną liczbę,
 np. „Jedna osoba może wypożyczyć do trzech rowerów.” → „Do trzech rowerów
-może wypożyczyć jedna osoba.”, dostaje alarm `KOLEJNOSC`. Granicy przed
-„jeden” z jednostką, np. „do jednego miesiąca”, i przed samą jednostką,
-np. „do roku”, skrypt nie czyta. W komórce tabeli „do pięciu dni” i „do
-5 dni” to nadal różne zapisy i dostają alarm `KOMORKA-TABELI`.
+może wypożyczyć jedna osoba.”, dostaje alarm `KOLEJNOSC`. W komórce
+tabeli „do pięciu dni” i „do 5 dni” to nadal różne zapisy i dostają alarm
+`KOMORKA-TABELI`.
+
+Ograniczenia granicy przed samą jednostką: przed czasownikiem w trzeciej
+osobie skrypt jej nie czyta, np. „Urlop do roku przysługuje każdemu.”.
+Zmiana „do roku” na „od roku” dostaje trzy alarmy: `RELACJA-CZASU`,
+`GRANICA` i `MIARA`. Gdy po usunięciu „do” zostaje sama jednostka po
+czasowniku innym niż „trwać”, np. „Kara wynosi rok.”, obok alarmu
+`GRANICA` pojawia się `MIARA`. Dwie granice zamienione miejscami razem
+z podmiotami, np. „naprawa do tygodnia, a wymiana do miesiąca”, dostają
+alarmy `MIARA`, tak jak przy liczbach. Liczba całkowita od 2 przed
+jednostką w dopełniaczu liczby pojedynczej jest numerem, a nie miarą,
+ale po dopisaniu kropki albo zapisie słownie nadal dostaje alarm:
+„do 3 roku życia” wobec „do 3. roku życia” i „do 10 dnia miesiąca” wobec
+„do dziesiątego dnia miesiąca”. Szyk „do lat 3” wobec „do 3 lat” i zapis
+„do roku 2019” wobec „do 2019 roku” też dostają alarm. Skrót jednej litery
+po liczbie, np. „2 t”, nie jest czytany jako jednostka.
 
 Pozostałe ograniczenia: para „o połowę”
 i „o 50%” dostaje alarm `PROCENT`, choć zmienił się tylko zapis. Pojedynczej

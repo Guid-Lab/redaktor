@@ -2,6 +2,23 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.62] - 2026-12-16
+
+### Added
+- Słowo `do` przed `jeden` z jednostką, kwotą albo procentem jest granicą. Alarm `GRANICA` dostają np. `Czekamy do jednego miesiąca.` wobec `Czekamy jeden miesiąc.`, `Paczka waży do jednego kilograma.` wobec `Paczka waży jeden kilogram.`, `do jednego złotego` wobec `jeden złoty` i `do jednego procenta` wobec `1%`. Dotąd takie zmiany przechodziły bez zgłoszenia.
+- Samo `do` przed jednostką czasu znaczy `do jednego` i też jest granicą: `do roku`, `do miesiąca`, `do tygodnia`, `do doby`, `do godziny`, `do kwadransa`, `do minuty`. Alarm `GRANICA` dostają np. `Gwarancja trwa do roku.` wobec `Gwarancja trwa rok.` i `Spotkanie potrwa do kwadransa.` wobec `Spotkanie potrwa kwadrans.`. Zapisy `do roku`, `do jednego roku` i `do 1 roku` znaczą to samo.
+- Audyt czyta `do` i `do jednego` na końcu wiersza przed jednostką w następnym wierszu.
+
+### Fixed
+- Ta sama granica w innym zapisie nie daje już alarmu: `do jednego kilograma` i `do 1 kg`, `do jednego miesiąca` i `do 1 miesiąca`, `do jednego złotego` i `do 1 zł`.
+- Zapisy `1 miesiąca` i `1,5 miesiąca` są miarą, tak jak `jednego miesiąca` i `półtora miesiąca`. Para `1,5 miesiąca` i `półtora miesiąca` nie daje już alarmów `LICZBA` i `MIARA`.
+
+### Changed
+- Zmiana `do jednego kilograma` na `od jednego kilograma` i `do jednego miesiąca` na `od jednego miesiąca` daje jeden alarm `GRANICA` zamiast `RELACJA-CZASU`.
+- Granicę przed samą jednostką audyt czyta tylko wtedy, gdy po jednostce kończy się zdanie albo jego człon, stoi nawias, myślnik, spójnik albo słowo z zamkniętej listy, m.in. `w`, `na`, `od`, `można`, `więzienia`, `dziennie` i czasownik na `-my`. Zwroty `do roku szkolnego`, `do roku 2019`, `do godziny policyjnej`, `co do minuty`, `rok do roku`, `przejdź do tygodnia` i `od roku` granicą nie są.
+- Liczba całkowita od 2 przed formą `miesiąca` zostaje numerem, np. `do 3 miesiąca życia` i `do 3. miesiąca życia` znaczą to samo.
+- Znane ograniczenia: przed czasownikiem w trzeciej osobie audyt nie czyta granicy przed samą jednostką, np. `Urlop do roku przysługuje każdemu.`. Zmiana `do roku` na `od roku` daje trzy alarmy. Pary `do 3 roku życia` i `do 3. roku życia`, `do 10 dnia miesiąca` i `do dziesiątego dnia miesiąca`, `do lat 3` i `do 3 lat` oraz `do roku 2019` i `do 2019 roku` nadal dostają alarm, choć zmienił się tylko zapis. Skrót jednej litery po liczbie, np. `2 t`, nie jest czytany jako jednostka.
+
 ## [1.17.61] - 2026-12-16
 
 ### Added

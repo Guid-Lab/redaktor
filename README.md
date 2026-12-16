@@ -399,7 +399,10 @@ Audyt zgłasza też liczby zamienione miejscami, np. „pięć krzeseł i dwa st
 → „dwa krzesła i pięć stołów”. Słowa „najwyżej”, „najmniej”, „najwięcej”,
 „od” i „do” przed liczbą słownie traktuje jak granicę (`GRANICA`), tak jak
 przed cyfrą: „do pięciu dni” → „w pięć dni” daje alarm, a „do pięciu dni”
-i „do 5 dni” znaczą to samo. Przyimek przy czasowniku, np. „zwrócił się
+i „do 5 dni” znaczą to samo. Granicą jest też „do” przed „jeden”
+z jednostką i przed samą jednostką czasu: „do jednego kilograma” → „jeden
+kilogram” i „do roku” → „rok” dają alarm, a „do roku”, „do jednego roku”
+i „do 1 roku” znaczą to samo. Przyimek przy czasowniku, np. „zwrócił się
 do trzech firm” i „zależy od dwóch czynników”, granicą nie jest. Audyt czyta też liczebniki porządkowe i liczby rzymskie:
 „drugi wspólnik” → „trzeci wspólnik” i „XXI wiek” → „XX wiek” dają sygnał
 `LICZBA`, a „drugi kwartał”, „II kwartał” i „2. kwartał” znaczą to samo.
