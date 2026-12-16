@@ -297,3 +297,37 @@ for (const value of ["15 stopni Celsjusza", "12–20 stopni Fahrenheita", "10 °
     assert.deepEqual(frags(lint(s),"MANIERA-bielika"),["pod kątem"]);
   });
 }
+
+for (const [prefix,tail,expected,id="KALKA/wata"] of [
+  ["Znacznik na poziomie","lustra wody.",0],
+  ["Zator na poziomie","pasa ruchu.",1],
+  ["Termin na koniec dnia","pracy zespołu.",1],
+  ["Jak zaadresować","tę kopertę?",0],
+  ["Utwór dedykowany","naszemu dziadkowi.",0],
+  ["Ustaw pod kątem","od 15 do 30 stopni.",0,"MANIERA-bielika"],
+  ["Ustaw pod kątem","co najmniej 15 stopni.",0,"MANIERA-bielika"],
+  ["Porównaj pod kątem","trzech stopni trudności.",1,"MANIERA-bielika"],
+  ["Sprawdź pod kątem","30 stopni Celsjusza.",1,"MANIERA-bielika"],
+  ["Ewa przeprowadza","się do Lublina.",0,"PERYFRAZA-analityczna"],
+  ["Dziś przeprowadza","się kontrolę jakości.",1,"PERYFRAZA-analityczna"],
+]) test("kontekst wielowierszowy "+prefix+" "+tail,()=>{
+  const text = prefix+" "+tail;
+  for (const mode of ["audyt","redakcja"]) {
+    const reference = ids(lint(text,"doc",mode),id);
+    assert.equal(reference.length,expected);
+    for (const sep of ["\n","\r\n  ","\n "]) {
+      const wrapped = prefix+sep+tail.split(" ").join(sep);
+      assert.deepEqual(ids(lint(wrapped,"doc",mode),id),reference);
+    }
+  }
+});
+for (const gap of ["\n\n","  \n","\\\n","\n# ","\n- ","\n> ","\n1. ","\n    ","\n| ","\n\t"]) {
+  test("granica wewnątrz kontekstu stylu "+JSON.stringify(gap),()=>{
+    assert.deepEqual(frags(lint("Ustaw pod kątem\nod 12 do"+gap+"20 stopni."),"MANIERA-bielika"),["pod kątem"]);
+    assert.deepEqual(frags(lint("Wiersz"+gap+"jest\ndedykowany mojej siostrze."),"KALKA/wata"),["dedykowany"]);
+  });
+}
+test("kontekst z obu stron i kolumna po emoji w kolejnym zdaniu",()=>{
+  const x = "🎵 Zbiór\nwierszy\njest\ndedykowany\nmojej\nsiostrze. 🎁 Pakiet dedykowany klientom.";
+  assert.deepEqual(ids(lint(x),"KALKA/wata").map(c=>[c.line,c.column,c.frag]),[[6,20,"dedykowany"]]);
+});

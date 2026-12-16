@@ -79,11 +79,16 @@ const closingTime = /^ +(?:roboczego|pracy)(?= *(?:[.,!?:;)]|$))/iu;
 // sąsiednią prozę, bez przekraczania granic bloków Markdown.
 function styleContext(lines, i, line) {
   let left = "", right = "";
+  const boundary = row => /(?: {2}|\\)$/u.test(lines[row]);
   if (proseRow(lines, i)) {
-    if (i && proseRow(lines, i-1) && !/(?: {2}|\\)$/u.test(lines[i-1]))
-      left = lines[i-1].slice(-100).replace(/\p{Zs}/gu, " ") + " ";
-    if (i+1 < lines.length && proseRow(lines, i+1) && !/(?: {2}|\\)$/u.test(lines[i]))
-      right = " " + lines[i+1].slice(0,100).replace(/\p{Zs}/gu, " ");
+    for (let j=i-1; j>=0 && left.length<100; j--) {
+      if (boundary(j) || !proseRow(lines,j)) break;
+      left = lines[j].slice(-100).replace(/\p{Zs}/gu, " ") + " " + left;
+    }
+    for (let j=i+1; j<lines.length && right.length<100; j++) {
+      if (boundary(j-1) || !proseRow(lines,j)) break;
+      right += " " + lines[j].slice(0,100).replace(/\p{Zs}/gu, " ");
+    }
   }
   return { text: left + line + right, offset: left.length };
 }

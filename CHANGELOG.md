@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.12.3] - 2026-12-16
+
+### Fixed
+- Skan stylu uwzględnia kontekst po obu stronach wyrażenia także po kilku zwykłych złamaniach wiersza. Lepiej rozpoznaje m.in. dosłowną wysokość, dedykację utworu, adresowanie koperty i miarę kąta. Nie łączy kontekstu przez granicę akapitu, nagłówek ani nowy punkt listy.
+
 ## [1.12.2] - 2026-12-16
 
 ### Fixed

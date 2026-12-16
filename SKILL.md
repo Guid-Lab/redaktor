@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.12.2"
+  version: "1.12.3"
   language: pl
 ---
 
@@ -126,6 +126,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    Przy wspólnym dopełnieniu przeczytaj każdą konstrukcję osobno (norma, pkt 3).
    Przy utartym zwrocie sprawdź całe połączenie i uwagi o poprawności (kalki, pkt 4).
    Przed skróceniem zwrotu sprawdź, czy podaje wysokość, porę lub miarę kąta.
+   Przeczytaj całe określenie, nawet gdy zajmuje kilka wierszy. „Na poziomie
+   lustra wody” może precyzyjnie wskazywać miejsce montażu.
    W instrukcji „ustaw pod kątem około 30°” zachowaj także przybliżenie.
    Przy słowie „stopnie” ustal, czy chodzi o kąt, temperaturę czy np. stopnie trudności.
    Zostaw poprawne warianty, np. „tak długo, jak”.
