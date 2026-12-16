@@ -514,6 +514,11 @@ Przy kilku możliwych dopasowaniach lub innej budowie numeru porównaj go ręczn
 
 Sygnał `UZYSKANIE` pomaga zauważyć dopisanego wykonawcę po podziale zdania.
 Z „po uzyskaniu zgody” nie wynika jeszcze, że uzyskała ją wnioskodawczyni.
+W zdaniu „Po otrzymaniu zgody rady otwarto salę” wiadomo, kto wyraził
+zgodę. Nie wiadomo, kto ją otrzymał. Audyt porównuje także wybrane nazwy
+organów i wtrącenia takie jak „na wniosek komisji”. Przy zwykłym złamaniu
+wiersza czyta obie części krótkiego zdania. Gdy zgody dotyczą różnych spraw
+lub pojawiają się w osobnych akapitach, sprawdź ich powiązania w źródle.
 Audyt rozpoznaje również wybrane zdania z odwróconym szykiem, np.
 „Klientowi wysłano fakturę” i „Zgodę podpisała przewodnicząca”.
 W krótkim zdaniu z jednym warunkiem audyt porównuje także dalszy ciąg

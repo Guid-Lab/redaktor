@@ -423,9 +423,9 @@ function extract(text, morph, places, glossary) {
       if (raw.length>420) return;
       const frame = circumstance(raw,location,fields,lookup);
       if(frame) circumstances.push(frame);
-      if (!entry && !raw.includes("\uFFFC")) decisionActor(raw,meaning,location);
       const original = source.slice(end - raw.length, end);
       const following = end === lineEnd ? next : "";
+      if (!entry && !raw.includes("\uFFFC")) decisionActor(raw,meaning,location,following);
       readMeaning(raw, location, entry, meaning, original, following);
       if (i === conditionEnd) {
         conditionEnd = -1;

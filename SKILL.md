@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.13"
+  version: "1.17.14"
   language: pl
 ---
 
@@ -165,8 +165,9 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    Sprawdź, czy zgoda nie stała się zakazem lub usługa bezpłatna stała się płatna.
    Rozróżnij „pozwala pobrać” i „pobiera”. Gdy opisujesz kilka funkcji tego samego
    narzędzia, sprawdź tę różnicę osobno dla każdej czynności i jej przedmiotu.
-   Przy podziale zdania sprawdź, komu
-   przypisujesz uzyskanie zgody. Po zmianie szyku odróżnij dopełnienie od części nazwiska.
+   Przy podziale zdania ustal osobno, kto wystąpił o zgodę, kto jej udzielił i kto ją
+   otrzymał. Jeśli źródło pomija którąś z tych osób, nie dopisuj jej na podstawie wtrącenia.
+   Po zmianie szyku odróżnij dopełnienie od części nazwiska.
    Odróżnij złożenie wniosku, jego przyjęcie, rozpatrzenie i rozstrzygnięcie.
    Z samego przyjęcia wniosku nie wnioskuj, że wnioskodawca uzyskał zgodę.
    Przy skracaniu podstawy terminu odróżnij otrzymanie wpłaty od otrzymania

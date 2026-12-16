@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.14] - 2026-12-16
+
+### Fixed
+- Przy dzieleniu zdania audyt sprawdza, czy redakcja wskazała, kto otrzymał zgodę, pozwolenie lub zezwolenie. Rozróżnia m.in. zgodę rady i zgodę prezesa. Uwzględnia wybrane wtrącenia i zmianę szyku. W tekście i DOCX wskazuje oba wiersze po złamaniu krótkiej wypowiedzi.
+
 ## [1.17.13] - 2026-12-16
 
 ### Fixed

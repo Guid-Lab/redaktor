@@ -208,3 +208,72 @@ if (process.env.REDAKTOR_TEST_MORFEUSZ === "1") {
     assert.deepEqual(swaps(a,"Panel drukuje etykiety. Panel umożliwia niewysyłanie plików."), []);
   });
 }
+
+for (const [source, target] of [
+  ["Po uzyskaniu zgody prezesa spółki otwarto punkt.", "Fundacja uzyskała zgodę prezesa spółki. Otwarto punkt."],
+  ["Po otrzymaniu pozwolenia rady rozpoczęto prace.", "Pozwolenie rady otrzymało stowarzyszenie. Rozpoczęto prace."],
+  ["Zezwolenie otrzymano.", "Wnioskodawczyni otrzymała zezwolenie."],
+  ["Otrzymano zgodę komisji.", "Wnioskodawca, na prośbę prezesa, uzyskał zgodę komisji."],
+  ["Gmina, na wniosek fundacji, otrzymała zgodę.", "Fundacja otrzymała zgodę."],
+  ["Po uzyskaniu zezwolenia przez miasto otwarto salę.", "Biuro otrzymało zezwolenie. Otwarto salę."],
+  ["Spółka uzyskała zgodę rady. Spółka uzyskała zgodę prezesa.",
+   "Spółka uzyskała zgodę prezesa. Gmina otrzymała zgodę rady."],
+]) test("kto uzyskał zgodę po redakcji " + source, () => {
+  for (const [a,b] of [[source,target],[target,source]]) {
+    const changes = actor(a,b);
+    assert.equal(changes.length,1);
+    for (const place of [changes[0].before,changes[0].after])
+      assert.match(place.frag, /(?:uzyska|otrzyma)/iu);
+  }
+});
+for (const [source, target] of [
+  ["Po otrzymaniu zgody rady przez gminę podpisano umowę.", "Gmina uzyskała zgodę rady. Podpisano umowę."],
+  ["Uzyskano zgodę prezesa.", "Dyrektor uzyskał zgodę prezesa szkoły."],
+  ["Otrzymano zgodę komisji.", "Wnioskodawczyni otrzymała zgodę rady."],
+  ["Po uzyskaniu zgody rady otwarto salę.", "Rada wyraziła zgodę. Otwarto salę."],
+  ["Zgodę uzyskano.", "Wnioskodawca otrzymał zgodę na remont."],
+  ["Czy otrzymano zgodę?", "Wnioskodawca otrzymał zgodę."],
+  ["Uzyskano zgodę?", "Gmina uzyskała zgodę."],
+  ["Otrzymano zgodę.", "Gmina nie otrzymała zgody."],
+  ["Otrzymano zgodę.", "Gmina, na wniosek komisji, wystąpiła o zgodę."],
+  ["Otrzymano zezwolenie.", "On otrzymał zezwolenie."],
+  ["Wnioskodawca, na wniosek gminy, uzyskał zgodę rady.", "Zgodę rady uzyskał wnioskodawca."],
+  ["Otrzymano zgodę. Otrzymano zgodę.", "Gmina uzyskała zgodę. Fundacja uzyskała zgodę."],
+  ["Gmina otrzymała zgodę.", "„Fundacja otrzymała zgodę.”"],
+]) test("bez przypisania decyzji " + source + " / " + target, () => {
+  assert.deepEqual(actor(source,target),[]);
+  assert.deepEqual(actor(target,source),[]);
+});
+for (const s of [
+  "Po otrzymaniu zgody rady\notwarto punkt.",
+  "Po otrzymaniu zgody\nrady otwarto punkt.",
+  "Po otrzymaniu\nzgody rady otwarto punkt.",
+  "Otrzymano zgodę\nrady.",
+  "Zgodę rady\notrzymano.",
+]) test("lokalizacja zgody w dwóch wierszach " + JSON.stringify(s), () => {
+  const b = "Gmina uzyskała\nzgodę rady.";
+  const [change] = actor(s,b);
+  for (const [spot,frag] of [[change.before,s],[change.after,b]])
+    assert.deepEqual(spot,{line:1,endLine:2,column:1,frag});
+});
+for (const s of [
+  "Jeśli po otrzymaniu zgody rady podpisano plan, ogłosimy termin.",
+  "Komisja podpisała plan po otrzymaniu zgody rady.",
+  "Otrzymano\n\nzgodę rady.",
+  "Otrzymano  \nzgodę rady.",
+  "Otrzymano\n- zgodę rady.",
+  "Otrzymano\n| zgodę rady. |",
+  "Po uzyskaniu zgody rady przez wójta otwarto salę.",
+]) test("brak podstaw do przypisania zgody " + JSON.stringify(s), () => {
+  assert.deepEqual(actor(s,"Wójt uzyskał zgodę rady."),[]);
+});
+test("odbiorca zgody po przez, forma osobowa wójta", () => {
+  assert.equal(actor("Po otrzymaniu zgody przez wójta otwarto punkt.", "Miasto uzyskało zgodę.").length,1);
+});
+test("po zgodzie w drugim wierszu następna czynność ma własną lokalizację", () => {
+  const a = "Otrzymano zgodę rady. Wydano pozwolenie.";
+  const b = "Gmina otrzymała\nzgodę rady. Wydano pozwolenie.";
+  assert.deepEqual(actor(a,b)[0].after, {line:1, column:1, endLine:2, frag:"Gmina otrzymała\nzgodę rady."});
+  assert.deepEqual(actor("Otrzymano zgodę\nna remont.", "Gmina uzyskała zgodę."), []);
+  assert.deepEqual(actor("Otrzymano zgodę\nprezesa.", "Gmina uzyskała zgodę."), []);
+});

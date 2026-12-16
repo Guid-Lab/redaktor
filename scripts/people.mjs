@@ -180,18 +180,36 @@ const permissions = new Map([
   ["zezwolenie","zezwolenie"], ["zezwolenia","zezwolenie"],
 ]);
 
-function permissionActor(raw, list, location) {
-  const text = raw.replace(/[.!?;]+$/u, "").replace(/ +/g," ");
-  const direct = text.match(/^(\p{L}+) uzyskał[ao]? (zgodę|pozwolenie|zezwolenie)$/iu);
-  const inverse = text.match(/^(zgodę|pozwolenie|zezwolenie) uzyskał[ao]? (\p{L}+)$/iu);
-  const unnamed = text.match(/^uzyskano (zgodę|pozwolenie|zezwolenie)$/iu);
-  const phrase = text.match(/(?:^| )po uzyskaniu (zgody|pozwolenia|zezwolenia)(?: przez (\p{L}+))?(?=$| (?:przyjęto|wydano|otwarto|zatwierdzono|podpisano|wysłano|złożono|rozpoczęto)(?: |$))/iu);
-  const object = direct?.[2] ?? inverse?.[1] ?? unnamed?.[1] ?? phrase?.[1];
-  if (!object) return;
-  const actor = direct?.[1] ?? inverse?.[2] ?? phrase?.[2];
-  const role = actor && participants(actor)[0];
-  if (actor && (!role?.who.role || !role.cases.includes(phrase ? 2 : 0))) return;
-  list.push({ id:"UZYSKANIE", context:permissions.get(object.toLowerCase()), value:role?.who.name ?? null, location });
+const grantor = "(?:rady|komisji|zarządu|prezesa|dyrektora|dyrektorki|kierownika)(?: spółki| szkoły)?";
+const permissionSource = "(?: (?<source>" + grantor + "))?";
+const permissionObject = "(?<object>zgodę|pozwolenie|zezwolenie)" + permissionSource;
+const permissionVerb = "(?:uzyska|otrzyma)";
+const permissionHolder = "(?<actor>\\p{L}+)";
+const directPermission = new RegExp("^(?:" + permissionHolder + " " + permissionVerb + "ł[ao]?|" +
+  permissionVerb + "no) " + permissionObject + "$", "iu");
+const frontedPermission = new RegExp("^" + permissionObject + " " + permissionVerb +
+  "(?:ł[ao]? " + permissionHolder + "|no)$", "iu");
+const afterPermission = "po " + permissionVerb + "niu (?<object>zgody|pozwolenia|zezwolenia)" +
+  permissionSource + "(?: przez " + permissionHolder + ")?";
+const impersonalStep = "(?:przyjęto|wydano|otwarto|zatwierdzono|podpisano|wysłano|złożono|rozpoczęto)(?: \\p{L}+){1,5}";
+const initialPermission = new RegExp("^" + afterPermission + "(?: " + impersonalStep + ")?$", "iu");
+const finalPermission = new RegExp("^" + impersonalStep + " " + afterPermission + "$", "iu");
+
+function permissionActor(raw, list, location, next) {
+  if (!location.endLine && !/[.!?;]$/u.test(raw) && /^ *\p{Ll}/u.test(next)) {
+    const tail = next.match(/^ *\p{Ll}[\p{Ll} ]*[.!](?= |$)/u)?.[0];
+    if (!tail || raw.length + tail.length > 150) return;
+    raw += " " + tail;
+    location = { ...location, endLine:location.line+1, frag:location.frag + "\n" + tail };
+  }
+  const text = raw.toLowerCase().replace(/[.!;]+$/u, "").replace(/ +/g," ");
+  const statement = text.match(directPermission) ?? text.match(frontedPermission);
+  const match = statement ?? text.match(initialPermission) ?? text.match(finalPermission);
+  if (!match) return;
+  const { object, source = "", actor } = match.groups;
+  const who = actor ? decisionRole(actor, statement ? 0 : 2) : null;
+  if (actor && !who) return;
+  list.push({ id:"UZYSKANIE", context:permissions.get(object) + "/" + source, value:who, location });
 }
 
 const outcomes = new Map();
@@ -213,15 +231,16 @@ const documents = new Set("wniosek projekt uchwałę raport plan protokół anek
 const requestTargets = new Set("zgodę pozwolenie zezwolenie zwrot dopłatę dofinansowanie".split(" "));
 
 const decisionRoles = new Map();
-for (const [subject, recipient] of [
-  ["klub", "klubowi"], ["wójt", "wójtowi"],
+for (const [subject, recipient, accusative = subject] of [
+  ["klub", "klubowi"], ["wójt", "wójtowi", "wójta"],
   ["stowarzyszenie", "stowarzyszeniu"], ["miasto", "miastu"],
   ["ministerstwo", "ministerstwu"], ["starostwo", "starostwu"],
   ["biuro", "biuru"], ["przedsiębiorstwo", "przedsiębiorstwu"],
   ["przedszkole", "przedszkolu"], ["nadleśnictwo", "nadleśnictwu"],
   ["muzeum", "muzeum"], ["centrum", "centrum"],
 ]) {
-  decisionRoles.set(subject, [subject, subject === recipient ? subject : null]);
+  decisionRoles.set(subject, [subject, subject === recipient ? subject : null, subject === accusative ? subject : null]);
+  if (subject !== accusative) decisionRoles.set(accusative, [null, null, subject]);
   if (subject !== recipient) decisionRoles.set(recipient, [null, subject]);
 }
 
@@ -292,7 +311,7 @@ function decisionResult(raw, list, location) {
 
 // W „po uzyskaniu zgody prezesa” nie ma informacji o tym, kto podpisał dokument.
 const approval = "po (?:uzyskaniu|otrzymaniu) (?:zgody|pozwolenia|zezwolenia)" +
-  "(?: (?:rady|komisji|zarządu|prezesa|dyrektora|dyrektorki|kierownika)(?: spółki| szkoły)?)?";
+  "(?: " + grantor + ")?";
 const aroundSignature = new RegExp(`^${approval} | ${approval}$`, "iu");
 
 function signatureClause(text) {
@@ -491,7 +510,7 @@ export function compareSigners(a,b,changes) {
 
 const decisions =
   /(?<!\p{L})(zatwierdza|zatwierdził[ao]?|zatwierdzi|otwiera|sporządza|zgłasza|wzywa|nadaje|podpisuje|podpisał[ao]?|podpisze|sprawdza|weryfikuje|rejestruje|rozpatruje|przyjmuje|odnotowuje|opłaca|akceptuje|wykonuje|prowadzi|nadzoruje|pokrywa|ponosi)(?!\p{L})/giu;
-export function decisionActor(text, list, location) {
+export function decisionActor(text, list, location, next = "") {
   const { main, gap, start, initiative, aside } = frame(text);
   const simple = initiative && !start && text.length <= 150 && !/[,?!:]/u.test(main);
   const initial = list.length;
@@ -500,7 +519,8 @@ export function decisionActor(text, list, location) {
     const normalize = s => s.toLowerCase().replace(/ +/gu, " ").trim();
     list.push({ id: "KONTEKST-ZDARZENIA", context: normalize(main), value: normalize(aside), location });
   }
-  if (/uzyska/iu.test(text)) permissionActor(text,list,location);
+  if (/(?:uzyska|otrzyma)/iu.test(text) || (next && /(?:uzyska|otrzyma)/iu.test(next)))
+    permissionActor(simple ? main : text, list, location, next);
   const statement = (gap ? main : text).replace(/[.!?;]+$/u, "");
   const signature = signatureInfo(gap ? main : text);
   if (signature) {

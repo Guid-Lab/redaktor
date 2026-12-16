@@ -775,3 +775,13 @@ test("przeniesienie możliwości między funkcjami w rewizji DOCX",{skip},ctx=>{
   assert.equal(change.after.frag,after);
   assert.ok(change.before.line < change.after.line);
 });
+
+test("zgoda rady i jej odbiorca po złamaniu wiersza w DOCX",{skip},ctx=>{
+  const before = p(t("Po otrzymaniu zgody rady otwarto salę."));
+  const after = p(t("Fundacja otrzymała")+"<w:br/>"+t("zgodę rady. Otwarto salę."));
+  const result = check(ctx,"",[before,after],[],2);
+  const place = result.changes.find(x=>x.id==="UZYSKANIE").after;
+  assert.deepEqual(place,{line:1,column:1,endLine:2,frag:"Fundacja otrzymała\nzgodę rady."});
+  const split = p(t("Fundacja otrzymała")) + p(t("zgodę rady. Otwarto salę."));
+  assert.deepEqual(check(ctx,"",[before,split],[],0).changes,[]);
+});
