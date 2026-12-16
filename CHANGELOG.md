@@ -2,6 +2,12 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.11.1] - 2026-12-16
+
+### Fixed
+- Po złamaniu wiersza w prostym cudzysłowie audyt wykrywa zmianę tekstu także wtedy, gdy cytat zawiera adres, link lub kod w grawisach. Linter i słownik pomijają cytat, a sprawdzają tekst za nim.
+- Prosty cudzysłów nie zasłania już tekstu za separatorem Markdown lub podkreśleniem nagłówka.
+
 ## [1.11.0] - 2026-12-16
 
 ### Added

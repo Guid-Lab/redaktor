@@ -106,20 +106,26 @@ export function proseLines(rows) {
 }
 
 // Przy kilku wierszach końcowy znak po liczbie może oznaczać cale.
-// Nie przekraczaj innych cudzysłowów, tabel ani zamaskowanych fragmentów.
+// Adres i kod w akapicie zostawiają maskę. Granicę bloku wyznacza pusty wiersz.
 const quoted = new RegExp([
   /„[^„“”]*[”“]|“[^“”]*”|«[^«»]*»|»[^«»]*«/u,
   /(?<![\p{L}\p{M}\p{N}\\])"(?=\S)[^"\n]*"/u,
-  /(?<![\p{L}\p{M}\p{N}\\])"(?=\S)[^"\n„“”«»|\t\uFFFC]*\n[^"„“”«»|\t\uFFFC]*(?<![\s\p{N}\\])"(?=$|[\s.,;:!?…)\]])/u,
+  /(?<![\p{L}\p{M}\p{N}\\])"(?=\S)[^"\n„“”«»|\t]*\n[^"„“”«»|\t]*(?<![\s\p{N}\\])"(?=$|[\s.,;:!?…)\]])/u,
   /(?<=\p{N})"/u,
 ].map(pattern => pattern.source).join("|"), "gu");
+
+function quoteBoundary(row) {
+  const text = row.trim();
+  return !text || startsListItem(row) || /^#{1,6}(?: |$)/u.test(text) ||
+    /^(?:=+|-+|([*_\-])(?: *\1){2,})$/u.test(text);
+}
 
 // Przy łamaniu cytatu zachowaj granice wierszy. Niedomknięta para nie ukrywa reszty pliku.
 export function protectQuotes(lines, whole = false) {
   return lines.join("\n")
     .replace(quoted, s => {
       if (s.startsWith('"') && s.includes("\n") &&
-          s.split("\n").some(row => !row.trim() || startsListItem(row) || /^ *#{1,6} /u.test(row))) return s;
+          s.split("\n").some(quoteBoundary)) return s;
       if (whole) return s.length === 1 ? s : mask(s);
       if (s.length === 1) return mask(s); // Oznaczenie cali.
       // Pozostaw widoczne tylko niedomknięte „ i nie myl końca niemieckiego cytatu z początkiem angielskiego.

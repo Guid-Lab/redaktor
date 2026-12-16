@@ -213,3 +213,49 @@ test("znaki kierunku pisma i korekta poza cytatem", () => {
   assert.deepEqual(lint(text,"doc","korekta").hits.map(h=>h.id).sort(),["BIDI","NORMA"]);
   assert.deepEqual(audit(text,text.replace("papierze","kartce")).changes.map(c=>c.id),["CYTAT"]);
 });
+
+for (const [part,kind] of [
+  ["https://example.org/pole","ADRES"],
+  ["www.example.org/pole","ADRES"],
+  ["pole@example.org","ADRES"],
+  ["[odnośnik](https://example.org/pole)","ADRES"],
+  ["`pole`","KOD"],
+]) for (const gap of ["\n","\r\n  "]) {
+  test("cytat z wtrąceniem " + part + JSON.stringify(gap), () => {
+    for (const pieces of [[part,"wziąść bilet"],["wziąść bilet",part],["tekst",part,"wziąść bilet"]]) {
+      const text = '📚 Opis "' + pieces.join(gap) + ' na miejscu". Wziąść.';
+      const hits = lint(text,"doc","korekta").hits.filter(h=>h.id==="NORMA");
+      assert.deepEqual(hits.map(h=>[h.line,h.column]),[[pieces.length,
+        [...text.split("\n").at(-1).split("Wziąść")[0]].length+1]]);
+      const changed = audit(text,text.replace("bilet","karnet")).changes;
+      assert.deepEqual(changed.map(c=>[c.id,c.before.line,c.after.line]),[["CYTAT",
+        pieces.indexOf("wziąść bilet")+1,pieces.indexOf("wziąść bilet")+1]]);
+      const nested = audit(text,text.replace("pole","spis")).changes;
+      assert.ok(nested.some(c=>c.id===kind));
+      assert.deepEqual(audit(text,text).changes,[]);
+    }
+  });
+}
+
+for (const barrier of ["","> komentarz","~~~\nkod\n~~~","# Nagłówek","- wpis","| komórka |"]) {
+  test("granica przy adresie w urwanym cytacie " + barrier, () => {
+    const text = 'Wpis "www.example.org\n' + barrier + '\nTrzeba wziąść bilet".';
+    assert.equal(lint(text,"doc","korekta").hits.filter(h=>h.id==="NORMA").length,1);
+  });
+}
+
+for (const rule of ["---"," *** ","___","===","- - -","* * *","_ _ _","##"]) {
+  test("prosty cudzysłów nie przechodzi przez separator " + rule, () => {
+    const text = 'Opis "Adres www.example.org\n' + rule + '\nWziąść kopię".';
+    assert.deepEqual(lint(text,"doc","korekta").hits.filter(h=>h.id==="NORMA").map(h=>h.line),[3]);
+    assert.deepEqual(audit(text,text.replace("kopię","oryginał")).changes,[]);
+  });
+}
+
+for (const row of ["A---B","Podział *** tekstu","Dwa -- znaki","**wyróżnienie**"]) {
+  test("zachowaj cytat z interpunkcją " + row, () => {
+    const text = 'Opis "Adres www.example.org\n' + row + '\nWziąść kopię".';
+    assert.deepEqual(lint(text,"doc","korekta").hits.filter(h=>h.id==="NORMA"),[]);
+    assert.deepEqual(audit(text,text.replace("kopię","oryginał")).changes.map(c=>c.id),["CYTAT"]);
+  });
+}

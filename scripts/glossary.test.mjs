@@ -295,3 +295,12 @@ test("hasło po zamknięciu prostego cudzysłowu przez trzy wiersze", () => {
   assert.deepEqual(list(text).map(h=>[h.line,h.column]),[[3,15]]);
   assert.deepEqual(changes(text,text.replace("PanelPro","Panel Pro")).map(c=>c.id),["CYTAT"]);
 });
+
+for (const part of ["kontakt@example.org", "[plik](https://example.org/a)", "`nazwa`"]) {
+  test("termin po zamknięciu cytatu z wtrąceniem " + part, () => {
+    const row = 'PanelPro". 🙂 PanelPro.';
+    const text = 'Opis "Otwórz ' + part + ' i\n' + row;
+    assert.deepEqual(list(text).map(h=>[h.line,h.column]),[[2,[...row.slice(0,row.lastIndexOf("PanelPro"))].length+1]]);
+    assert.deepEqual(changes(text,text.replace("PanelPro","Panel Pro")).map(c=>c.id),["CYTAT"]);
+  });
+}

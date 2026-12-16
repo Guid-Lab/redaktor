@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.11.0"
+  version: "1.11.1"
   language: pl
 ---
 
@@ -81,6 +81,7 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    znak po znaku z oryginałem, bez normalizacji Unicode. Nie zamieniaj globalnie
    podobnie wyglądających liter z różnych alfabetów. W cytatach łamanych
    na kilka wierszy sprawdź też łączniki, liczby i miejsce zamknięcia cytatu.
+   Gdy wewnątrz jest adres lub fragment kodu, porównaj również słowa po obu jego stronach.
 2. (Opcjonalnie) szybki pre-skan linterem: wysoka czułość, kandydaci, nie werdykty.
    `node scripts/lint-pl.mjs <plik>` lub `--text "..."`. Przy korekcie podaj
    `--mode korekta`, przy audycie `--mode audyt`. Do oceny preferencji
