@@ -559,6 +559,10 @@ node scripts/audit-pl.mjs --revisions tekst.docx --json
 ```
 
 DOCX wymaga Pythona 3. Domyślnie odczytywany jest tekst główny i proste tabele.
+Jeżeli styl znaku lub akapitu może ukrywać tekst, czytnik zatrzymuje odczyt.
+Na przykład „Wejście nie jest dozwolone” z ukrytym „nie” wygląda na wydruku
+jak zgoda na wejście. Sprawdź treść z autorem przed korektą.
+
 Czytnik ostrzega o automatycznej numeracji ustawionej w akapicie lub
 odziedziczonej ze stylu. Nie dopisuje numerów do tekstu. Gdy po punktach
 1 i 2 następny ma numer 7, sprawdź w edytorze, czy to zamierzone.

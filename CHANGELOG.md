@@ -2,6 +2,12 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.16.2] - 2026-12-16
+
+### Fixed
+- Czytnik DOCX zatrzymuje odczyt, gdy użyty styl znaku lub akapitu może ukrywać słowa, także w rewizjach i analizowanych dodatkach. Wcześniej ukryte „nie” mogło trafić do odczytu i odwrócić sens widocznego zdania.
+- Jawne wyłączenie ukrycia w danym fragmencie nie blokuje już odczytu samo w sobie.
+
 ## [1.16.1] - 2026-12-16
 
 ### Fixed

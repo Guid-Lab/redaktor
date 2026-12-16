@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.16.1"
+  version: "1.16.2"
   language: pl
 ---
 
@@ -174,6 +174,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    razem z sygnałami `changes`, możliwymi parafrazami `paraphrases` i zakresem analizy `coverage`.
    Pliki DOCX odczytuj zgodnie z [ograniczeniami odczytu](references/pliki.md).
    Przy śledzeniu zmian użyj `--revisions`. Dodatki w dwóch plikach sprawdź przez `--parts`.
+   Jeśli styl może ukrywać słowa, ustal z autorem, którą wersję tekstu redagować.
+   Ukryte „nie” może odwrócić sens zdania. Nie usuwaj go samodzielnie.
    Porównaj numery punktów w widoku obu dokumentów, zwłaszcza gdy kolejna lista
    zaczyna się od nowa. Sprawdź też wyniki pól w nagłówkach i stopkach.
    Porównaj cel łącza i słowa, które można kliknąć, również w przypisach,

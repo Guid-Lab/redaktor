@@ -12,7 +12,7 @@ R = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
 LIMIT = 16 * 1024 * 1024
 CHANGES = {W+t for t in ("ins", "del", "delText", "moveFrom", "moveTo", "cellIns", "cellDel",
                            "cellMerge", "moveFromRangeStart", "moveToRangeStart", "delInstrText")}
-HIDDEN = {W+t for t in ("altChunk", "txbxContent", "sdt", "vanish", "webHidden", "subDoc")}
+HIDDEN = {W+t for t in ("altChunk", "txbxContent", "sdt", "subDoc")}
 SPECIAL = {W+"tab": "\t", W+"br": "\n", W+"cr": "\n", W+"noBreakHyphen": "‑", W+"softHyphen": "\u00ad"}
 
 
@@ -123,7 +123,7 @@ def part_links(item, key, rels, parts, ranges):
         offset += 1
 
 
-def scope_warnings(element, tags, numbered, warnings):
+def scope_warnings(tags, has_numbering, warnings):
     for group, message in [
         (("drawing", "object", "pict"), "Pominięto ilustracje lub obiekty."),
         (("fldChar", "fldSimple", "instrText"), "Nie przeliczano pól. Widoczne wyniki mogą być nieaktualne."),
@@ -131,61 +131,94 @@ def scope_warnings(element, tags, numbered, warnings):
         if message not in warnings and any(W+t in tags for t in group):
             warnings.append(message)
     message = "Automatyczna numeracja list może nie być widoczna."
-    if message not in warnings and numbered(element):
+    if message not in warnings and has_numbering:
         warnings.append(message)
 
 
-def numbering_check(archive, names, budget):
-    styles = {}
-    default = None
-    if "word/styles.xml" in names:
-        for style in xml(archive, "word/styles.xml", budget).findall(W+"style"):
+VISIBILITY = {W+"vanish", W+"webHidden"}
+
+
+def disabled(node):
+    return node.get(W+"val", "").strip().lower() in ("0", "false", "off")
+
+
+def hidden_flags(props):
+    if props is None:
+        return set()
+    return {n.tag for n in props if n.tag in VISIBILITY and not disabled(n)}
+
+
+def numbering(element):
+    props = element.find(W+"pPr/"+W+"numPr")
+    if props is None:
+        return None
+    ident = props.find(W+"numId")
+    return ident is None or not re.fullmatch(r"[+-]?0+", ident.get(W+"val", "").strip())
+
+
+class Styles:
+    def __init__(self, archive, names, budget):
+        self.items = {}
+        self.defaults = {}
+        self.cache = {}
+        self.hidden = set()
+        if "word/styles.xml" not in names:
+            return
+        root = xml(archive, "word/styles.xml", budget)
+        self.hidden = hidden_flags(root.find(W+"docDefaults/"+W+"rPrDefault/"+W+"rPr"))
+        for style in root.findall(W+"style"):
             key = style.get(W+"styleId")
-            if key and style.get(W+"type") == "paragraph":
-                styles[key] = style
+            kind = style.get(W+"type")
+            if key and kind in ("paragraph", "character"):
+                self.items[kind, key] = style
                 if style.get(W+"default") in ("1", "true", "on"):
-                    default = key
-    cache = {}
+                    self.defaults[kind] = key
 
-    def setting(element):
-        props = element.find(W+"pPr/"+W+"numPr")
-        if props is None:
-            return None
-        ident = props.find(W+"numId")
-        return ident is None or not re.fullmatch(r"[+-]?0+", ident.get(W+"val", "").strip())
-
-    def inherited(key):
-        path = set()
-        while key in styles and key not in cache:
+    def resolve(self, kind, ref):
+        key = ref.get(W+"val") if ref is not None else self.defaults.get(kind)
+        path = {}
+        while (kind, key) in self.items and (kind, key) not in self.cache:
             if key in path:
-                raise ValueError("Cykl dziedziczenia stylów akapitu.")
-            path.add(key)
-            value = setting(styles[key])
-            if value is not None:
-                break
-            parent = styles[key].find(W+"basedOn")
+                raise ValueError("Cykl dziedziczenia stylów.")
+            style = self.items[kind, key]
+            path[key] = style
+            parent = style.find(W+"basedOn")
             key = parent.get(W+"val") if parent is not None else None
-        else:
-            value = cache.get(key, False)
-        cache.update(dict.fromkeys(path, value))
-        return value
-
-    def numbered(element):
-        for p in element.iter(W+"p"):
-            direct = setting(p)
+        numbered, hidden = self.cache.get((kind, key), (False, set()))
+        while path:
+            key, style = path.popitem()
+            direct = numbering(style)
             if direct is not None:
-                if direct:
-                    return True
-                continue
-            style = p.find(W+"pPr/"+W+"pStyle")
-            if inherited(style.get(W+"val") if style is not None else default):
-                return True
-        return False
+                numbered = direct
+            # Przy kilku przełączeniach w stylach pozostaw ocenę edytorowi.
+            hidden = hidden | hidden_flags(style.find(W+"rPr"))
+            self.cache[kind, key] = numbered, hidden
+        return numbered, hidden
 
-    return numbered
+    def check(self, element):
+        numbered = False
+        for p in element.iter(W+"p"):
+            inherited, hidden = self.resolve("paragraph", p.find(W+"pPr/"+W+"pStyle"))
+            direct = numbering(p)
+            numbered |= inherited if direct is None else direct
+            for run in p.iter(W+"r"):
+                props = run.find(W+"rPr")
+                ref = props.find(W+"rStyle") if props is not None else None
+                _, flags = self.resolve("character", ref)
+                active = self.hidden | hidden | flags
+                if props is not None:
+                    active.difference_update(n.tag for n in props if n.tag in VISIBILITY and disabled(n))
+                if active:
+                    raise ValueError("Styl może zawierać ukryty tekst. Sprawdź widoczność w edytorze.")
+        return numbered
 
 
-def extras(archive, names, body, budget, numbered, warnings):
+def contains_hidden(element, tags):
+    return bool(tags & HIDDEN) or (bool(tags & VISIBILITY) and
+        any(n.tag in VISIBILITY and not disabled(n) for n in element.iter()))
+
+
+def extras(archive, names, body, budget, styles, warnings):
     # Dodatków nie sklejamy z treścią główną. Porównujemy je według części XML.
     parts = {}
     ranges = {}
@@ -194,7 +227,7 @@ def extras(archive, names, body, budget, numbered, warnings):
             continue
         root = xml(archive, name, budget)
         tags = {node.tag for node in root.iter()}
-        if tags & (CHANGES | HIDDEN):
+        if tags & CHANGES or contains_hidden(root, tags):
             raise ValueError("Osobna część zawiera rewizje lub treść ukrytą.")
         note = {"footnotes": "footnote", "endnotes": "endnote", "comments": "comment"}.get(Path(name).stem)
         if note and root.tag != W+note+"s" or not note and root.tag not in (W+"hdr", W+"ftr"):
@@ -203,7 +236,7 @@ def extras(archive, names, body, budget, numbered, warnings):
         for item in root.findall(W+note) if note else [root]:
             if item.get(W+"type") in ("separator", "continuationSeparator", "continuationNotice"):
                 continue
-            scope_warnings(item, {node.tag for node in item.iter()} if note else tags, numbered, warnings)
+            scope_warnings({node.tag for node in item.iter()} if note else tags, styles.check(item), warnings)
             key = name
             if note:
                 ident = item.get(W+"id", "")
@@ -318,34 +351,35 @@ def extract(path, mode):
         if body is None:
             raise ValueError("Nieobsługiwany format dokumentu.")
         tags = {node.tag for node in body.iter()}
-        if tags & HIDDEN:
+        if contains_hidden(body, tags):
             raise ValueError("Tekst ukryty, osadzony lub kontrolki wymagają osobnego sprawdzenia.")
-        numbered = numbering_check(archive, names, budget)
+        styles = Styles(archive, names, budget)
+        has_numbering = styles.check(body)
         if mode == "--revisions":
             views = []
             for view, edits in revision_views(body):
-                data = render(body, names, tags, view, numbered)
+                data = render(body, names, tags, view, has_numbering)
                 data["source"]["revisionView"] = view
                 views.append(data)
             return dict(views=views, edits=edits)
         if tags & CHANGES:
             raise ValueError("Dokument zawiera śledzone zmiany. Użyj audytu --revisions dla prostych zmian tekstu.")
         positions = {} if mode == "--parts" else None
-        result = render(body, names, tags, mode, numbered, positions)
+        result = render(body, names, tags, mode, has_numbering, positions)
         if mode == "--parts":
-            result["parts"], result["partLinkRanges"] = extras(archive, names, body, budget, numbered, result["source"]["warnings"])
+            result["parts"], result["partLinkRanges"] = extras(archive, names, body, budget, styles, result["source"]["warnings"])
             result.update(references(body, result["parts"], result["source"]["warnings"], positions))
             result["source"]["partCount"] = len(result["parts"])
         return result
 
 
-def render(body, names, tags, mode, numbered, positions=None):
+def render(body, names, tags, mode, has_numbering, positions=None):
     warnings = []
     if mode == "--parts":
         warnings.append("Dodatki według nazw i identyfikatorów XML. Sprawdź ręcznie przypisanie do stron, miejsc i sekcji.")
     elif any(n.startswith(("word/header", "word/footer", "word/footnotes", "word/endnotes", "word/comments")) for n in names):
         warnings.append("Poza tekstem głównym są osobne części, np. nagłówki, przypisy lub komentarze.")
-    scope_warnings(body, tags, numbered, warnings)
+    scope_warnings(tags, has_numbering, warnings)
     if mode != "--parts" and W+"hyperlink" in tags:
         warnings.append("Uwzględniono tekst łączy bez sprawdzania adresów.")
 

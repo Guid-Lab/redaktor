@@ -560,3 +560,54 @@ test("numeracja DOCX, cykl w używanym stylu",{skip},ctx=>{
   const body = numberedP(styleRef("Etap"));
   assert.match(check(ctx,"",[body,body],[],1,[extra,extra]),/Cykl dziedziczenia/u);
 });
+
+const hiddenStyles = {"word/styles.xml":'<w:styles '+wordNs+'>'
+  + '<w:style w:type="character" w:styleId="Uwaga"><w:rPr><w:vanish/></w:rPr></w:style>'
+  + '<w:style w:type="character" w:styleId="Dopisek"><w:basedOn w:val="Uwaga"/></w:style>'
+  + '<w:style w:type="paragraph" w:styleId="Szkic"><w:rPr><w:vanish w:val="true"/></w:rPr></w:style>'
+  + '<w:style w:type="character" w:styleId="Siec"><w:rPr><w:webHidden/></w:rPr></w:style>'
+  + '</w:styles>'};
+const character = id => '<w:rStyle w:val="'+id+'"/>';
+const sentence = (props,par="") => numberedP(par,run(t("Wejście "))+run("<w:rPr>"+props+"</w:rPr>"+t("nie "))+run(t("jest dozwolone.")));
+for (const [label,props,par,hidden] of [
+  ["nieużywany styl","","",false],
+  ["styl znaku",character("Uwaga"),"",true],
+  ["styl pochodny",character("Dopisek"),"",true],
+  ["styl akapitu","",styleRef("Szkic"),true],
+  ["styl sieciowy",character("Siec"),"",true],
+  ["ukrycie bezpośrednie","<w:vanish/>","",true],
+  ["wyłączone ukrycie",'<w:vanish w:val="0"/>',"",false],
+  ["wyłączone ukrycie stylu",character("Uwaga")+'<w:vanish w:val="off"/>',"",false],
+  ["wyłączenie innej cechy",character("Siec")+'<w:vanish w:val="false"/>',"",true],
+]) test("widoczność DOCX, "+label,{skip},ctx=>{
+  const body = sentence(props,par);
+  const result = check(ctx,"",[body,body],[],hidden ? 1 : 0,[hiddenStyles,hiddenStyles]);
+  if (hidden) {
+    assert.match(result,/ukryt/iu);
+    assert.doesNotMatch(result,/Wejście|dozwolone/u);
+  } else assert.deepEqual(result.changes,[]);
+});
+test("widoczność DOCX, nagłówek poza zakresem i w --parts",{skip},ctx=>{
+  const extra = {...hiddenStyles,"word/header1.xml":'<w:hdr '+wordNs+'>'+sentence(character("Dopisek"))+'</w:hdr>'};
+  const bodies = [para(blue),para(blue)];
+  assert.deepEqual(check(ctx,"",bodies,[],3,[extra,extra]).changes,[]);
+  assert.match(check(ctx,"",bodies,["--parts"],1,[extra,extra]),/ukryt/iu);
+});
+test("widoczność DOCX, wstawienie ukryte przez styl",{skip},ctx=>{
+  const body = para(blue+"<w:ins>"+run("<w:rPr>"+character("Uwaga")+"</w:rPr>"+t(" dopisek"))+"</w:ins>");
+  assert.match(check(ctx,"",[body],["--revisions"],1,[hiddenStyles]),/ukryt/iu);
+});
+test("widoczność DOCX, wyłączenie ukrycia dotyczy tylko jednego fragmentu",{skip},ctx=>{
+  const first = sentence(character("Uwaga")+'<w:vanish w:val="false"/>');
+  const body = first+sentence(character("Uwaga"));
+  assert.match(check(ctx,"",[body,body],[],1,[hiddenStyles,hiddenStyles]),/ukryt/iu);
+});
+test("widoczność DOCX, domyślne ukrycie w dokumencie",{skip},ctx=>{
+  const extra = {"word/styles.xml":'<w:styles '+wordNs+'><w:docDefaults><w:rPrDefault>'
+    +'<w:rPr><w:vanish/></w:rPr></w:rPrDefault></w:docDefaults></w:styles>'};
+  assert.match(check(ctx,"",[para(blue),para(red)],[],1,[extra,extra]),/ukryt/iu);
+});
+test("widoczność DOCX, ukrycie w komórce",{skip},ctx=>{
+  const body = "<w:tbl><w:tr><w:tc>"+sentence(character("Dopisek"))+"</w:tc></w:tr></w:tbl>";
+  assert.match(check(ctx,"",[body,body],[],1,[hiddenStyles,hiddenStyles]),/ukryt/iu);
+});
