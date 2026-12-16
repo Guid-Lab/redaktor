@@ -289,3 +289,9 @@ test("przeniesienie kompletnych pozycji, a nie zmiana kwot", () => {
     [x,y.replace("8 zł","8 zł netto")],
   ]) assert.ok(changes(a,b).some(c=>c.id==="KWOTA"),b);
 });
+
+test("hasło po zamknięciu prostego cudzysłowu przez trzy wiersze", () => {
+  const text = 'Wpis "Wybierz\nPanelPro\nna liście". 📌 PanelPro.';
+  assert.deepEqual(list(text).map(h=>[h.line,h.column]),[[3,15]]);
+  assert.deepEqual(changes(text,text.replace("PanelPro","Panel Pro")).map(c=>c.id),["CYTAT"]);
+});

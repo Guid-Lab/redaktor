@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.10.21"
+  version: "1.10.22"
   language: pl
 ---
 
@@ -79,7 +79,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    kod, nazwy własne, terminy, podstawy prawne, liczby, linki.
    Sprawdź diakrytyki także w wersalikach. Po korekcie porównaj cytaty i kod
    znak po znaku z oryginałem, bez normalizacji Unicode. Nie zamieniaj globalnie
-   podobnie wyglądających liter z różnych alfabetów.
+   podobnie wyglądających liter z różnych alfabetów. W cytatach łamanych
+   na kilka wierszy sprawdź też łączniki, liczby i miejsce zamknięcia cytatu.
 2. (Opcjonalnie) szybki pre-skan linterem: wysoka czułość, kandydaci, nie werdykty.
    `node scripts/lint-pl.mjs <plik>` lub `--text "..."`. Przy korekcie podaj
    `--mode korekta`, przy audycie `--mode audyt`. Do oceny preferencji

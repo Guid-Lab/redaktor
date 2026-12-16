@@ -147,6 +147,10 @@ Sprawdź wtedy granicę kodu, bo linter analizuje dalsze wiersze jako tekst.
 
 Przy szukaniu słów i mieszanych alfabetów linter pomija cytaty Markdown (`>`),
 adresy HTTP(S) i e-mail, cele prostych linków Markdown i tekst w parach cudzysłowów.
+Proste cudzysłowy (`"`) mogą obejmować kilka wierszy jednego akapitu prozy.
+W takim cytacie sprawdź ręcznie zakończenie po cyfrze (możliwy zapis cali),
+zagnieżdżenia, kod, adresy i granice list. Audyt porównuje cytowane fragmenty
+wierszami, więc samo przeniesienie słowa do innego wiersza może dać sygnał.
 Cytaty w cudzysłowach wlicza do długości zdań. Poza kodem zgłasza **BIDI**
 i **NIEWIDOCZNY** również w cytatach i adresach. Takie miejsca sprawdź osobno
 bez ingerencji w oryginał. Zagnieżdżenia Markdown, granice zdań i skróty

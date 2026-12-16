@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.10.22] - 2026-12-16
+
+### Fixed
+- Audyt wykrywa zmianę treści między prostymi cudzysłowami także po złamaniu wiersza wewnątrz akapitu. Linter i słownik pomijają rozpoznany cytat. Nadal sprawdzają tekst za nim.
+
 ## [1.10.21] - 2026-12-16
 
 ### Fixed

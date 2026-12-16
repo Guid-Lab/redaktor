@@ -170,3 +170,46 @@ test("CLI --events pokazuje przypisanie kwot do odbiorców mimo zmiany kolejnoś
   assert.deepEqual(r.events.pairs.map(({ before, after }) => [before.to, after.to,
     before.markers[0].frag, after.markers[0].frag]), [["Oli", "Oli", "40 zł", "20 zł"], ["Adzie", "Adzie", "20 zł", "40 zł"]]);
 });
+
+for (const gap of ["\n", "\r\n", "\n  "]) {
+  for (const [from,to] of [["A-B","A–B"], ["powiat","gminę"], ["15 zł","17 zł"]]) {
+    test("prosty cudzysłów w kilku wierszach " + JSON.stringify(gap) + from, () => {
+      const row = "📌 Wykaz A-B obejmuje powiat za 15 zł";
+      const text = ['Zapis "Pierwszy wiersz', row, 'oraz koniec".'].join(gap);
+      const changes = audit(text,text.replace(from,to)).changes;
+      assert.deepEqual(changes.map(c=>[c.id,c.before.line,c.after.line]),[["CYTAT",2,2]]);
+      assert.ok(changes[0].before.frag.includes(from));
+      assert.ok(changes[0].after.frag.includes(to));
+    });
+  }
+  test("błąd poza cytatem po jego zamknięciu " + JSON.stringify(gap), () => {
+    const row = 'wziąść \u{1f642} tekst". Wziąść.';
+    const text = 'Opis "Proszę' + gap + row;
+    const column = [...(gap.split("\n")[1] + row.split("Wziąść")[0])].length + 1;
+    assert.deepEqual(lint(text,"doc","korekta").hits.filter(h=>h.id==="NORMA").map(h=>[h.line,h.column]),[[2,column]]);
+    assert.equal(audit(text,text.replace("Wziąść","Wziąć")).changes.length,0);
+  });
+}
+
+for (const text of [
+  'Ekran 17" jest duży.\nTrzeba wziąść "zapas".',
+  'Opis "urwany.\nTrzeba wziąść "zapas".',
+  'Opis "urwany.\nTrzeba wziąść.\n"Drugi cytat".',
+  'Opis "urwany.\nTrzeba wziąść.',
+  'Opis "pierwszy\n\nwziąść papier".',
+  'Opis "pierwszy\n  \nwziąść papier".',
+  'Opis "pierwszy\n# wziąść papier".',
+  '- "pierwszy\n- wziąść papier".',
+  '| "pierwszy |\n| wziąść papier" |',
+  '"Urwany zapis\nwziąść monitor 15".',
+  '"Urwany zapis\nwziąść papier\n> inny fragment\nkoniec".',
+  '"Urwany zapis\nwziąść papier\n~~~\nkod\n~~~\nkoniec".',
+]) test("nie zasłaniaj prozy " + JSON.stringify(text), () => {
+  assert.equal(lint(text,"doc","korekta").hits.filter(h=>h.id==="NORMA").length,1);
+});
+
+test("znaki kierunku pisma i korekta poza cytatem", () => {
+  const text = 'Opis "na\npapierze\u202E". Wziąść.';
+  assert.deepEqual(lint(text,"doc","korekta").hits.map(h=>h.id).sort(),["BIDI","NORMA"]);
+  assert.deepEqual(audit(text,text.replace("papierze","kartce")).changes.map(c=>c.id),["CYTAT"]);
+});

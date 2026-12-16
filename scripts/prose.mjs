@@ -105,10 +105,21 @@ export function proseLines(rows) {
   });
 }
 
+// Przy kilku wierszach końcowy znak po liczbie może oznaczać cale.
+// Nie przekraczaj innych cudzysłowów, tabel ani zamaskowanych fragmentów.
+const quoted = new RegExp([
+  /„[^„“”]*[”“]|“[^“”]*”|«[^«»]*»|»[^«»]*«/u,
+  /(?<![\p{L}\p{M}\p{N}\\])"(?=\S)[^"\n]*"/u,
+  /(?<![\p{L}\p{M}\p{N}\\])"(?=\S)[^"\n„“”«»|\t\uFFFC]*\n[^"„“”«»|\t\uFFFC]*(?<![\s\p{N}\\])"(?=$|[\s.,;:!?…)\]])/u,
+  /(?<=\p{N})"/u,
+].map(pattern => pattern.source).join("|"), "gu");
+
 // Przy łamaniu cytatu zachowaj granice wierszy. Niedomknięta para nie ukrywa reszty pliku.
 export function protectQuotes(lines, whole = false) {
   return lines.join("\n")
-    .replace(/„[^„“”]*[”“]|“[^“”]*”|«[^«»]*»|»[^«»]*«|(?<![\p{L}\p{M}\p{N}\\])"(?=\S)[^"\n]*"|(?<=\p{N})"/gu, s => {
+    .replace(quoted, s => {
+      if (s.startsWith('"') && s.includes("\n") &&
+          s.split("\n").some(row => !row.trim() || startsListItem(row) || /^ *#{1,6} /u.test(row))) return s;
       if (whole) return s.length === 1 ? s : mask(s);
       if (s.length === 1) return mask(s); // Oznaczenie cali.
       // Pozostaw widoczne tylko niedomknięte „ i nie myl końca niemieckiego cytatu z początkiem angielskiego.
