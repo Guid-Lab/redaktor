@@ -606,3 +606,29 @@ test("część wyróżnionej frazy zachowuje granice jednego słowa",()=>{
   const r=audit("_Strefa testowa_","Inna nazwa.",{glossary,markdown:[true,true]});
   assert.deepEqual(r.changes.map(c=>c.before),[{frag:"Strefa",line:1,column:2},{frag:"testowa",line:1,column:9}]);
 });
+
+for(const title of ["**Pakiet Morski**","_Pakiet_ Morski","Pakiet __Morski__","*Pakiet* **Morski**"]) {
+  test("cena i limit pod wyróżnionym tytułem "+title,()=>{
+    const check=(a,b)=>audit(a,b,{glossary:offers,markdown:[true,true]}).changes;
+    for(const [label,unit,id] of [["Cena: ","zł","KWOTA"],["Limit: ","GB","MIARA"]]){
+      const one=(name,n)=>"## "+name+"\n"+label+n+" "+unit;
+      const x=one(title,30)+"\n"+one("Pakiet Leśny",50);
+      assert.deepEqual(check(x,one("Pakiet Leśny",50)+"\n"+one("Pakiet Morski",30)),[]);
+      const r=check(x,one("Pakiet Leśny",30)+"\n"+one("Pakiet Morski",50));
+      assert.deepEqual(r.map(c=>[c.id,c.before.line,c.after.line]),[[id,2,4],[id,4,2]]);
+    }
+  });
+}
+test("wyróżnione tytuły z odrębnymi grupami klientów",()=>{
+  const section=(where,price)=>"# Dla "+where+"\n## Pakiet _Morski_\nCena: "+price+" zł";
+  const x=section("szkół",13)+"\n"+section("firm",25);
+  const y=section("firm",13)+"\n"+section("szkół",25);
+  const r=audit(x,y,{glossary:offers,markdown:[true,true]});
+  assert.deepEqual(r.changes.map(c=>[c.id,c.before.line,c.after.line]),[["KWOTA",3,6],["KWOTA",6,3]]);
+});
+test("wyróżnienie grupy odbiorców i sortowanie ofert Markdown",()=>{
+  const section=(where,price)=>"# "+where+"\n## **Pakiet Morski**\nCena: "+price+" zł";
+  const x=section("Dla **szkół**",13)+"\n"+section("_Dla firm_",25);
+  const y=section("Dla firm",25)+"\n"+section("Dla szkół",13);
+  assert.deepEqual(audit(x,y,{glossary:offers,markdown:[true,true]}).changes,[]);
+});

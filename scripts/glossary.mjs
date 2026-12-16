@@ -304,7 +304,7 @@ export function comparePriceList(items, prices, changes) {
 export const offerName = /^(?:Pakiet|Plan|Taryfa|Abonament|Panel|Karta) +\p{Lu}\p{L}*$/u;
 
 // Krótkie karty ofert. Nazwą musi być cały nagłówek ze słownika.
-export function offerCards(lines, glossary, places) {
+export function offerCards(lines, glossary, places, markdown = false) {
   if (!glossary || lines.length > 60 || lines.join("\n").length > 2400) return;
   const rows = lines.map((line,i)=>({line:line.trimEnd(),i})).filter(row=>row.line);
   if (rows.length < 4 || rows.length > 36) return;
@@ -315,7 +315,10 @@ export function offerCards(lines, glossary, places) {
     const match = places ? null : title.line.match(/^(#{1,6}) (.+)$/u);
     const depth = places?.[title.i]?.headingLevel ?? match?.[1].length;
     if (!depth) return;
-    const name = match ? match[2] : title.line;
+    const raw = match ? match[2] : title.line;
+    const name = markdown && match
+      ? Array.from(raw.matchAll(glossary.marked), m => m[2] ?? m[0]).join("")
+      : raw;
     if (/^Dla \p{Ll}+(?: \p{Ll}+){0,3}$/u.test(name)) {
       if (emptyGroup || groups.has(name) || (level && (!group || depth+1 !== level))) return;
       groups.add(name);

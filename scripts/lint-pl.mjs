@@ -250,7 +250,7 @@ export function lint(text, genre = "doc", mode = "redakcja", { index = false, mo
     hits.push({...location,term,id:"ZAPIS-SLOWNIKA",cls:"SPRAWDŹ"});
   const morph = morfeusz === true ? morphology([text]) : morfeusz || null;
   if(morph) protectQuotes(lines,true).forEach((line,i)=>agreement(line,morph,(offset,frag)=>push(i,offset,"ZGODA-ORZECZENIA","SPRAWDŹ",frag)));
-  const registry = index || mode === "audyt" ? register(protectQuotes(lines,true),original,source?.lines,offerCards(original,glossary,source?.lines)) : null;
+  const registry = index || mode === "audyt" ? register(protectQuotes(lines,true),original,source?.lines,offerCards(original,glossary,source?.lines,markdown)) : null;
   if (registry && mode !== "korekta") {
     for(const {id,first,location} of registry.issues) {
       hits.push({ ...location, id, cls:"SPRAWDŹ", ...(first && {previousLine:first.line,previousColumn:first.column,previousForm:first.frag}) });

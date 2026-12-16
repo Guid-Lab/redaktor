@@ -338,7 +338,7 @@ function readRequirement(item, lines, i, next, meaning) {
 }
 
 // Z każdej warstwy bierzemy tylko nowo zasłonięte fragmenty, z oryginalną pisownią.
-function extract(text, morph, places, glossary) {
+function extract(text, morph, places, glossary, markdown) {
   const rows = text.split(/\r?\n/);
   const items = [], extra = new Map(), events = [], skipped = [], meaning = [];
   const openings = text.length <= 2400 ? new Map() : null;
@@ -489,7 +489,7 @@ function extract(text, morph, places, glossary) {
     if (remaining < skipped.length) events.sort((a,b) => a.location.line - b.location.line);
     skipped.length = remaining;
   }
-  const cards = offerCards(rows,glossary,places);
+  const cards = offerCards(rows,glossary,places,markdown);
   return { rows, cards, lines:plain, openings, items, extra, events, skipped, meaning, circumstances, references:references.records, registry:register(plain,rows,places,cards) };
 }
 
@@ -606,7 +606,8 @@ function sentenceOrder(a, b) {
 
 export function audit(before, after, { events = false, morfeusz = false, glossary, sources = [], markdown = [] } = {}) {
   const morph = morfeusz === true ? morphology([before,after]) : morfeusz || null;
-  const first = extract(before,morph,sources[0]?.lines,glossary), second = extract(after,morph,sources[1]?.lines,glossary), changes = [];
+  const first = extract(before,morph,sources[0]?.lines,glossary,markdown[0]);
+  const second = extract(after,morph,sources[1]?.lines,glossary,markdown[1]), changes = [];
   const keys = new Map([...first.items,...second.items].map(x => [x.location,x.requirement ?? x.key]));
   const match = alignEvents(first.events, second.events);
   const bound = new Set(), changedVerbs = new Set();

@@ -210,6 +210,8 @@ np. „Pakiet Leśny” i „Limit: 20 GB”. W Markdown i DOCX rozpoznaje wybra
 dwuwyrazowe nazwy na tym samym poziomie i jedną wartość pod każdą z nich.
 Ten sam pakiet może mieć różne ceny w działach „Dla szkół” i „Dla firm”.
 Po przestawieniu działów skrypt porównuje wartości w obrębie tej samej grupy.
+W plikach Markdown uwzględnia też wyróżnienia w nagłówkach,
+np. `# Dla **firm**` i `## Pakiet _Leśny_`.
 W niezmienionym nagłówku ze słownika, np. „Taryfa Jutro”, słowo „Jutro”
 nie przeszkadza w dopasowaniu ceny.
 Dokładne warunki opisuje [instrukcja słownika](references/slownik.md).

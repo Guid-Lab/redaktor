@@ -74,6 +74,7 @@ wskazuje wartości do porównania. Przeczytaj także nagłówek nad każdą z ni
   literami. Zachowaj te same nagłówki w obu wersjach. Jeśli w dziale „Dla firm”
   plan ma limit 20 GB, a w dziale „Dla szkół” 50 GB, sprawdź oba przypisania.
   Sama obecność liczb 20 i 50 w obu tekstach nie wystarczy.
+- W plikach Markdown przeczytaj razem nagłówek grupy, nazwę i cenę, także po zmianie wyróżnienia. Przy `# Dla **firm**` oraz `## _Pakiet Leśny_` odszukaj „Pakiet Leśny” w dziale „Dla firm”. Obowiązują te same ograniczenia dotyczące znaczników co przy liczeniu haseł. Jeśli po pominięciu wyróżnień znikają różnice między nazwami grup, sprawdź przypisanie ręcznie.
 - Pod każdą nazwą oferty może być tylko jeden niepusty wiersz z liczbą
   całkowitą do ośmiu cyfr i jednostką GB, MB, dni, godzin, zł lub PLN.
   Przed wartością dopuszczalne są „Limit:”, „Cena:” lub „W cenie:” ze spacją po dwukropku.

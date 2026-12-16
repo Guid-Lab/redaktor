@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.34] - 2026-12-16
+
+### Fixed
+- Przy wyróżnionych nazwach ofert i grup w plikach Markdown audyt odróżnia przestawienie całych ofert od zamiany cen lub limitów. Sprawdza wartość pod właściwym nagłówkiem ze słownika.
+
 ## [1.17.33] - 2026-12-16
 
 ### Fixed

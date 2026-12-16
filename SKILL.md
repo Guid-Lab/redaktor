@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.33"
+  version: "1.17.34"
   language: pl
 ---
 
@@ -114,7 +114,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    zestaw kwot może ukrywać zamianę cen między usługami. Jeśli nazwa pakietu
    jest nagłówkiem, porównaj pod nim również limity z tej samej oferty.
    Jeśli ten sam pakiet występuje w kilku działach, sprawdź jego cenę
-   i limit osobno dla każdej grupy odbiorców. Odróżnij termin od nazwy
+   i limit osobno dla każdej grupy odbiorców. Po sortowaniu odszukaj nazwę
+   i grupę także wtedy, gdy zmieniło się wyróżnienie. Odróżnij termin od nazwy
    handlowej, np. „Taryfa Jutro”.
    Gdy uwaga dotyczy całego zdania lub powtórzenia, zachowaj chronioną nazwę.
    W razie potrzeby zmień jej otoczenie.
