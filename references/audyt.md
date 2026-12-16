@@ -282,7 +282,20 @@ celem odsyłacza. Zgłoś utratę tej funkcji, nawet gdy sam fakt pozostał.
 `PRZECIWIENSTWO` wskazuje zdanie, w którym reszta słów została, a jedno
 słowo zastąpiono przeciwnym, np. „wzrosły” → „spadły”, „włącz” → „wyłącz”,
 „minimalna” → „maksymalna”, „z góry” → „z dołu”, „Sprzedawca” → „Kupujący”,
-„bezpośredni” → „pośredni”. Zgłasza też odwrócenie trasy, np. „od
+„bezpośredni” → „pośredni”. Lista obejmuje także cechy, np. „wysoki” →
+„niski”, „nowy” → „stary”, „tańszy” → „droższy”, „jawny” → „tajny”, etapy
+i czynności, np. „rozpoczynamy” → „kończymy”, „zablokuj” → „odblokuj”,
+„montaż” → „demontaż”, „zatrudniono” → „zwolniono”, przyczynę i ustępstwo, np.
+„ponieważ” → „chociaż”, „z powodu” → „mimo”, termin, np. „w ciągu 14 dni” →
+„po upływie 14 dni”, oraz miejsce, np. „nad rurą” → „pod rurą”. Ruch do
+środka i na zewnątrz skrypt rozpoznaje dla zamkniętej listy rdzeni, np.
+„wpłata” → „wypłata”, „wejście” → „wyjście”, „przyjazd” → „odjazd”,
+„połączenia przychodzące” → „wychodzące”, „wkręcić” → „wykręcić”. Pary
+„wkład” i „wykład” ani poprawionej literówki, np. „wkonawca” → „wykonawca”,
+nie zgłasza. Słowo o dwóch znaczeniach ma dwa odczyty: „przyjąć” ofertę wobec
+„odrzucić” i „przyjąć” towar wobec „wydać”, „wpływy” wobec „wydatków” i wobec
+„wypływów”, „wprowadzić” wobec „znieść” i wobec „wyprowadzić”, „wnieść”
+odwołanie wobec „cofnąć” i „wnieść” sprzęt wobec „wynieść”. Zgłasza też odwrócenie trasy, np. „od
 poniedziałku do piątku” → „od piątku do poniedziałku”, oraz zamianę miejsc,
 np. „Przychody przewyższają koszty” → „Koszty przewyższają przychody”.
 Skrypt zna zamkniętą listę par i nie rozumie zdania. Milczy, gdy zdanie
@@ -294,7 +307,9 @@ w jednej części zdania, np. „Kupujący płaci sprzedawcy” → „Sprzedawc
 kupujący”. Sprawdź wtedy, kto komu płaci w obu wersjach. Gdy to samo zdanie
 dostaje inny alarm, np. `DECYZJA`, `NEGACJA` albo `RELACJA-CZASU`, raport
 podaje tylko tamten. Skrypt sprawdza zdania do 1500 znaków. Dłuższy ciąg bez
-kropki porównaj ręcznie.
+kropki porównaj ręcznie. Poza listą pozostają m.in. „uznanie” i „obciążenie”
+rachunku oraz zamiana ról ze zmianą przypadków, np. „Bank pożyczył firmie” →
+„Firma pożyczyła bankowi”. Takie zdania porównaj ręcznie.
 
 ### Szyk i granice wierszy
 

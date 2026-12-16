@@ -2,6 +2,21 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.54] - 2026-12-16
+
+### Added
+- Sygnał `PRZECIWIENSTWO` zna więcej par. Doszły cechy, np. `Inwestycja wiąże się z wysokim ryzykiem.` wobec `Inwestycja wiąże się z niskim ryzykiem.`, `nowa` i `stara`, `tańszy` i `droższy`, `jawne` i `tajne`, `prawdziwe` i `fałszywe`, `krajowych` i `zagranicznych`. Doszły etapy i czynności, np. `Prace rozpoczynamy 1 czerwca.` wobec `Prace kończymy 1 czerwca.`, `Zablokuj konto.` wobec `Odblokuj konto.`, `montaż` i `demontaż`, `zatrudniono` i `zwolniono`, `nadanie` i `odebranie` przesyłki.
+- Audyt zgłasza zmianę przyczyny na ustępstwo, np. `Wniosek odrzucono, ponieważ był kompletny.` wobec `Wniosek odrzucono, chociaż był kompletny.` oraz `z powodu opóźnień` wobec `mimo opóźnień`. Zgłasza też zmianę terminu, np. `w ciągu 14 dni` wobec `po upływie 14 dni`, i miejsca, np. `Kabel prowadź nad rurą.` wobec `Kabel prowadź pod rurą.`.
+- Audyt zgłasza odwrócony ruch do środka i na zewnątrz, np. `Urząd zarejestrował wpłatę.` wobec `Urząd zarejestrował wypłatę.`, `przy wejściu` wobec `przy wyjściu`, `Przylot zaplanowano na 14.30.` wobec `Odlot zaplanowano na 14.30.` oraz `połączenia przychodzące` wobec `połączenia wychodzące`. Lista rdzeni jest zamknięta. Para `wkład` i `wykład`, poprawiona literówka, np. `wkonawca` na `wykonawca`, oraz `wdech` i `oddech` nie dostają alarmu.
+- Słowo może mieć dwa odczyty. `Komisja przyjęła ofertę.` dostaje alarm wobec `Komisja odrzuciła ofertę.`, a `Magazyn przyjął 40 palet.` wobec `Magazyn wydał 40 palet.`. Tak samo `wpływy` wobec `wydatków` i wobec `wypływów` oraz `wprowadzono` wobec `zniesiono` i wobec `wyprowadzono`. Para `wniósł odwołanie` i `cofnął odwołanie` też dostaje alarm. Jedna zmiana daje jeden alarm.
+
+### Fixed
+- Słowa `przychodzące`, `dochodzenie` i `przychodnia` nie są już odczytywane jako „przychód” i „dochód”.
+- Forma `w koszcie` jest odczytywana jak `koszt`, więc `Kwotę ujęto w przychodzie spółki.` wobec `Kwotę ujęto w koszcie spółki.` dostaje alarm.
+
+### Changed
+- Poza listą pozostają m.in. `uznanie` i `obciążenie` rachunku, `słońce wschodzi` wobec `zachodzi` oraz zamiana ról ze zmianą przypadków, np. `Bank pożyczył firmie 2 mln zł.` wobec `Firma pożyczyła bankowi 2 mln zł.`. Takie zdania porównaj ręcznie.
+
 ## [1.17.53] - 2026-12-16
 
 ### Added

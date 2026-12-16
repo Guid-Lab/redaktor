@@ -17,5 +17,9 @@
 ["odbiorcy","Karol wręczył karty Marii i Annie.","Karol wręczył karty Annie i Marii.","Karol wręczył karty Annie i Zofii.","ODBIORCA"],
 ["słowo przeciwne","Wynik testu był dodatni.","Wynik testu był dodatni","Wynik testu był ujemny.","PRZECIWIENSTWO"],
 ["trasa","Towar jedzie z Krakowa do Warszawy.","Towar jedzie do Warszawy z Krakowa.","Towar jedzie z Warszawy do Krakowa.","PRZECIWIENSTWO"],
-["części równorzędne","Koszty spadły, a przychody wzrosły.","Przychody wzrosły, a koszty spadły.","Koszty wzrosły, a przychody spadły.","PRZECIWIENSTWO"]
+["części równorzędne","Koszty spadły, a przychody wzrosły.","Przychody wzrosły, a koszty spadły.","Koszty wzrosły, a przychody spadły.","PRZECIWIENSTWO"],
+["cecha","Inwestycja wiąże się z wysokim ryzykiem.","Inwestycja wiąże się z wysokim ryzykiem","Inwestycja wiąże się z niskim ryzykiem.","PRZECIWIENSTWO"],
+["ruch do środka","Urząd zarejestrował wpłatę.","Urząd zarejestrował wpłatę","Urząd zarejestrował wypłatę.","PRZECIWIENSTWO"],
+["przyczyna","Wniosek odrzucono, ponieważ był kompletny.","Wniosek odrzucono, gdyż był kompletny.","Wniosek odrzucono, chociaż był kompletny.","PRZECIWIENSTWO"],
+["termin","Zamówienie zrealizujemy w ciągu 14 dni.","W ciągu 14 dni zrealizujemy zamówienie.","Zamówienie zrealizujemy po upływie 14 dni.","PRZECIWIENSTWO"]
 ]

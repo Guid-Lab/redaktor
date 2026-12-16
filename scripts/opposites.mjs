@@ -8,44 +8,123 @@ const groups = [
     a: /^(?:sprzedawc|sprzedając|zbywc|wynajmując|wydzierżawiając|\p{L}+odawc|zamawiając|wierzyciel|nadawc|dostawc|pow[oó]d(?:$|[auy]|em|owi|zie|ow[aie]|ami|ach|ki|ką|kę|ce|ek)|darczyńc|ubezpieczyciel)/u,
     b: /^(?:kupując|nabywc|najemc|dzierżawc|\p{L}+obiorc|wykonawc|pracowni[kc]|dłużni[kc]|odbiorc|adresa[tc]|pozwan|obdarowan|ubezpieczon)/u },
   { name: "zgoda", binary: true,
-    a: /^(?:zgod[ayęąz]|zgód|zezw[oa]l|pozw[oa]l|dozw[oa]l|dopuszcz|dopuści|zatwierdz|zaakcept|akcept|uwzględni|udziel|przyzna[ćłnj]|aprob)/u,
+    a: /^(?:zgod[ayęąz]|zgód|zezw[oa]l|pozw[oa]l|dozw[oa]l|dopuszcz|dopuści|zatwierdz|zaakcept|akcept|uwzględni|udziel|przyzna[ćłnj]|aprob|uzna[ćłnjw]|nakaz|przyję|przyją|przyjm)/u,
     b: /^(?:odm[oó]w|odmawia|odrzuc|oddal|zakaz|sprzeciw|zabr[oa]n|wzbr[oa]n)/u },
   { name: "zmiana",
-    a: /^(?:wzr[oó]s|wzrast|rośnie|rosn|rósł|rosł|zwiększ|podwyższ|podnos|podni[eoó]s|zawyż)/u,
-    b: /^(?:spad|malej|malał|zmalał|zmniejsz|obniż|zaniż)/u },
+    a: /^(?:wzr[oó]s|wzrast|rośnie|rosn|rósł|rosł|zwiększ|podwyż|zwyżk|przyrost|przyby[łw]|podnos|podni[eoó]s|zawyż)/u,
+    b: /^(?:spad|malej|malał|zmalał|zmniejsz|obniż|zniżk|ubyt|uby[łw]|zaniż)/u },
   { name: "zasilanie", a: /^włącz(?!n)/u, b: /^wyłącz(?!n)/u },
   { name: "otwarcie", a: /^(?:otw[oó]rz|otwier|otwar)/u, b: /^(?:zamkn|zamyka|zamknię)/u },
-  { name: "znak", a: /^(?:dodatni|pozytywn|korzystn)/u, b: /^(?:ujemn|negatywn|niekorzystn)/u },
+  { name: "znak", a: /^(?:dodatni|pozytywn|korzystn|plus(?:em|ie)?$)/u, b: /^(?:ujemn|negatywn|niekorzystn|minus(?:em|ie)?$)/u },
   { name: "granica", a: /^(?:minimaln|minimum|najniższ)/u, b: /^(?:maksymaln|maksimum|najwyższ)/u },
   { name: "wynik", a: /^(?:zysk|wygra|sukces|zwycię)/u, b: /^(?:strat(?:$|[ayęąn]|om|ami|ach)|przegra|porażk|klęsk)/u },
   { name: "handel", a: /^(?:kupi|kupuj|kupn|naby[łwćt]|zakup)/u, b: /^(?:sprzeda|zby[łwćt]|zbyci)/u },
-  { name: "poziom", a: /^(?:wyższ|wyżej|górn(?!i[kc])|powyżej|większ|więcej)/u, b: /^(?:niższ|niżej|doln|poniżej|mniejsz|mniej$)/u },
+  { name: "poziom",
+    a: /^(?:wyższ|wyżej|górn(?!i[kc])|powyżej|większ|więcej|wysok(?:[iaąo]|ie|iego|iej|im|ich|imi)$|duż(?:[yaeąo]|ego|ej|ym|ych|ymi)$|gór(?:[ęąay]|ze)$)/u,
+    b: /^(?:niższ|niżej|doln|poniżej|mniejsz|mniej$|nisk(?:[iaąo]|ie|iego|iej|im|ich|imi)$|mał(?:[yaeąo]|ego|ej|ym|ych|ymi)$|d[oó]ł$|doł(?:u|em)$|dole$)/u },
   { name: "kierunek", a: /^lew(?:[aoyąe]|ego|ej|ym)$/u, b: /^praw(?:[aoyąe]|ego|ej|ym)$/u },
   { name: "pora", a: /^(?:rano|rankiem|porann)/u, b: /^wieczor/u },
   { name: "kolejność", a: /^(?:wcześni|najwcześni)/u, b: /^(?:późni|najpóźni)/u },
   { name: "rozliczenie", a: /^zgóry$/u, b: /^zdołu$/u },
   { name: "głos", a: /^za$/u, b: /^przeciw(?:ko)?$/u },
-  { name: "bilans", a: /^(?:przych[oó]d|doch[oó]d|eksport|wpływ[yuó]|należnoś)/u, b: /^(?:koszt|wydat|import|zobowiąza)/u },
+  { name: "bilans", a: /^(?:(?:przy|do)ch[oó]d(?:$|[uy]|em|zie$|ów|om|ami|ach|ow)|eksport|wpływ[yuó]|należnoś)/u, b: /^(?:kosz(?:t|cie$)|wydat|import|zobowiąza)/u },
   { name: "kwantyfikator", a: /^(?:zawsze|wszys[ct]|każd)/u, b: /^(?:nigdy|nikt|nikogo|nikomu|żad[ne])/u },
+  // Dalsze pary zachowują resztę zdania, a odwracają cechę, etap albo czynność.
+  { name: "wiek", a: /^(?:młod(?!zież)|najmłod|now(?:[yaeąi]|ego|ej|ym|ych|ymi|emu)$|nowsz|najnowsz)/u,
+    b: /^(?:star(?:[yaeą]|ego|ej|ym|ych|ymi|emu|zy)$|starsz|najstarsz)/u },
+  { name: "długość", a: /^(?:dług(?:[iaąo]|ie|iego|iej|im|ich|imi)$|długo\p{L}{4,}|dłuż|najdłuż|przedłuż|wydłuż)/u, b: /^(?:krót|najkrót|króc|skróc|skrac)/u },
+  { name: "waga", a: /^(?:cięż(?!ar)|najcięż)/u, b: /^(?:lekk|lżej|najlżej)/u },
+  { name: "jakość", a: /^(?:lepsz|lepiej|najlep|dobrze$|dobr(?:[yaeą]|ego|ej|ym|ych|ymi)$)/u, b: /^(?:gorsz|gorzej|najgor|źle$|zł(?:[yaeą]|ego|ej|ym|ych|ymi)$)/u },
+  { name: "tempo", a: /^(?:szybsz|szybciej|szybk|najszyb|przy[sś]piesz)/u, b: /^(?:wolniej|najwolniej|powoln|powoli$|opóźni|spowolni|spowaln)/u },
+  { name: "cena", a: /^(?:tańsz|taniej|najtań|tani(?:[aeoą]|ego|ej|m|ch|mi)?$|potani|stani(?:eć|ej|ał|el))/u,
+    b: /^(?:droższ|drożej|najdroż|drog(?:[aiąo]|ie|iego|iej|im|ich|imi)$|podroż|zdroż)/u },
+  { name: "częstość", a: /^(?:częst|częściej|najczęś)/u, b: /^(?:rzadk|rzadziej|rzadsz|najrzad)/u },
+  { name: "temperatura", a: /^(?:zimn|chłod|schł[oa]dz|schłodź|ochł[oa]dz|zamr[oa]|mroż|mroź)/u,
+    b: /^(?:ciepł|ciepl|gorąc|goręt|podgrz|ogrz|rozgrz|zagrz|nagrz|grzej|rozmr|odmr)/u },
+  { name: "pełność", a: /^(?:pełn(?:[yaeą]|ego|ej|ym|ych|ymi)$|napełn|zapełn)/u, b: /^(?:pust|opróżn)/u },
+  { name: "całość", a: /^(?:całkowi|całoś|cał(?:[yaeą]|ego|ej|ym|ych|ymi)$|zupełn)/u, b: /^(?:częściow|część$|części$|częścią$)/u },
+  { name: "jawność", binary: true, a: /^jawn/u, b: /^(?:tajn|poufn)/u },
+  { name: "własność", a: /^(?:publiczn|państwow)/u, b: /^prywatn/u },
+  { name: "trwałość", a: /^(?:(?:stał|trwał)(?:[yaeą]|ego|ej|ym|ych|ymi)$|bezterminow)/u, b: /^(?:tymczasow|zmienn|przejściow|doraźn|okresow)/u },
+  { name: "wnętrze", a: /^(?:wewnętrzn|wewnątrz)/u, b: /^(?:zewnętrzn|zewnątrz|nazewnątrz)/u },
+  { name: "południk", a: /^północ/u, b: /^połudn/u },
+  { name: "równoleżnik", a: /^wsch[oó]d(?:$|[uy]|em|zie$|ni|ów|om|ami|ach)/u, b: /^zach[oó]d(?:$|[uy]|em|zie$|ni|ów|om|ami|ach)/u },
+  { name: "przód", a: /^(?:przedni|prz[oó]d(?:$|u|em|zie)|naprzód$)/u, b: /^(?:tyln|tył(?:$|u|em)|wstecz)/u },
+  { name: "aktywa", a: /^aktyw(?:a|ów|om|ami|ach)$/u, b: /^pasyw(?:a|ów|om|ami|ach)$/u },
+  { name: "prawda", binary: true, a: /^(?:prawdziw|prawd(?:[aęyą]|zie)$)/u, b: /^(?:fałsz|kłam)/u },
+  { name: "zasięg", a: /^krajow/u, b: /^(?:zagraniczn|międzynarodow)/u },
+  { name: "tryb", a: /^(?:ręczn|manualn)/u, b: /^(?:automat|samoczynn)/u },
+  { name: "osoba", a: /^fizyczn/u, b: /^prawn(?:[aąey]|ej|ych|ym|ymi)$/u },
+  { name: "siła", a: /^(?:siln(?!i[kc])|mocn|najsiln|najmocn)/u, b: /^(?:słab|najsłab)/u },
+  { name: "trudność", a: /^(?:łatw|najłatw|ułatw)/u, b: /^(?:trudn|najtrudn|utrudn)/u },
+  { name: "sprzedaż", a: /^hurt/u, b: /^detal/u },
+  { name: "ocena", a: /^(?:zalet|korzyś|atut)/u, b: /^(?:wad(?:$|[ayęąo]|om|ami|ach|zie)|mankament)/u },
+  { name: "saldo", a: /^(?:nadwyżk|nadpłat|nadpłac|nadmiar)/u, b: /^(?:niedob[oó]r|niedopłat|niedopłac|deficyt)/u },
+  { name: "doba", a: /^(?:dzień$|dzienn(?:[yaeą]|ego|ej|ym|ych|ymi|ie)$)/u, b: /^(?:noc[yą]?$|nocn(?:[yaeą]|ego|ej|ym|ych|ymi|ie)$)/u },
+  { name: "etap", a: /^(?:począt|wstępn|pierwsz|rozpocz|zacz(?:yn|n|ą|ę))/u, b: /^(?:koniec$|końc|ostateczn|ostatni(?!o)|(?:za|s|u)?kończ)/u },
+  { name: "czas", a: /^(?:przyszł|następn|kolejn)/u, b: /^(?:przeszł|ubiegł|minion|zeszł|poprzedn)/u },
+  { name: "ruch", a: /^(?:(?:przy|do|we?)(?:jazd|jecha|jeżdż|lot|lec|latuj|pływ|płyn|w[oó]z|wie[źz]|woż|chodz|szed|szł|jś[ćc]|jd)|napływ)/u,
+    b: /^(?:ode?|wy)(?:jazd|jecha|jeżdż|lot|lec|latuj|pływ|płyn|w[oó]z|wie[źz]|woż|chodz|szed|szł|jś[ćc]|jd)/u },
+  { name: "łączenie", a: /^(?:pod|przy|do|za|po)łącz(?!n)/u, b: /^(?:od|roz)łącz(?!n)/u },
+  { name: "blokada", a: /^(?:za)?blok(?:uj|ow|ad)/u, b: /^odblok/u },
+  { name: "szyfr", a: /^(?:za)?(?:szyfr|kod(?:uj|ow))/u, b: /^(?:od|roz|de)(?:szyfr|kod)/u },
+  { name: "instalacja", a: /^(?:za|z|po)?instal/u, b: /^(?:od|de)instal/u },
+  { name: "rejestr", a: /^za(?:log|rejestr|meld)/u, b: /^wy(?:log|rejestr|meld)/u },
+  { name: "ładunek", a: /^(?:za|na)?ład(?:uj|ow|un)/u, b: /^(?:roz|wy)ład/u },
+  { name: "opakowanie", a: /^(?:za|s|o)?pak(?:uj|ow)/u, b: /^(?:roz|wy|od)pak/u },
+  { name: "gwint", a: /^(?:do|przy|w|za|s)krę[cć]/u, b: /^(?:od|wy|roz)krę[cć]/u },
+  { name: "montaż", a: /^(?:z|za|w|przy)?mont(?:aż|uj|ow)/u, b: /^(?:de|roz|wy|od)mont/u },
+  { name: "aktywacja", a: /^aktyw(?:uj|ow|acj)/u, b: /^dez?aktyw/u },
+  { name: "zatrudnienie", a: /^zatrudni/u, b: /^zw[oa]lni/u },
+  { name: "magazyn", a: /^(?:przyję|przyją|przyjm)/u, b: /^(?:wyda[ćłnj]|wyda$|wydan|wydaw(?:a|an))/u },
+  { name: "skład", a: /^(?:doda[ćłnj]|doda$|dodan|dodaw|dolicz|dopis)/u, b: /^(?:usu[ńn]|usunię|usuw|odejm|odję|odlicz|skreśl|wykreśl)/u },
+  { name: "moc", a: /^(?:potwierdz|potwierdź|powoł|zwoł|utrzym|podtrzym|zachow(?:a|uj)|wprowadz|wprowadź|ustan[oa]w)/u,
+    b: /^(?:anul|odwoł|unieważ|wycof|uchyl|znie[sś]|zni[oó]s|utrat|u?trac[iąę])/u },
+  { name: "pismo", a: /^wni(?:eść|ós[lł]|os[lł]|esi|os[ąę]$)/u, b: /^(?:wy)?cof(?:n|a[ćłnj])/u },
+  { name: "rygor", a: /^(?:zaostrz|obostrz)/u, b: /^(?:z?łagodz|łagodn|poluz|rozluźn)/u },
+  { name: "przesyłka", a: /^(?:nada[ćłnjw]|nadan|wysła|wyśl|wysył|przesła|prześl|przesyła)/u, b: /^(?:odebra|odbier|odbi[oó]r(?!c)|otrzym)/u },
+  { name: "przyczyna", a: /^(?:ponieważ|gdyż|bo|dlatego|skoro|zpowodu|dzięki|wskutek|naskutek)$/u, b: /^(?:chociaż|choć|mimo|pomimo|wbrew)$/u },
+  { name: "upływ", a: /^(?:wciągu|wterminie|przedupływem)$/u, b: /^poupływie$/u },
 ];
 // Spójniki i przyimki nie niosą bieguna. Ich zmiany sprawdzają inne reguły.
 const joints = new Set("i a oraz lub albo bądź ani ale lecz zaś natomiast".split(" "));
 const skipped = new Set(("w we z ze na do od o u po przed pod nad przy dla się wobec czy niż jak to jest są " +
   "był była było były").split(" ").concat([...joints]));
 
+// Rdzenie ruchu do środka i na zewnątrz: „wpłata” i „wypłata”, „przyjazd” i „odjazd”. Lista jest zamknięta,
+// bo „wkład” i „wykład” nie są przeciwne, a dowolna para „w-” i „wy-” objęłaby też poprawioną literówkę.
+const turning = new RegExp("^(?:pła[tcć]|pły[nw]|jś[cć]|jd|sz(?:ed|ł|l)|chod[zź]|jazd|jech|jeżdż|jeźdz|jedzi|pis|prowad|" +
+  "nie[sś]|nos|ni[oó]s|w(?:ie[zź]|i?[oó][zźż])|lot|dech|dych|lew|la[ćłn]|pu(?:ś|szcz)|su[nw]|syp|pomp|mont|kręc|" +
+  "tł[ao]cz|pi(?:ą[ćłw]|ęt|na)|si(?:ą[śd]|ad)|ciąg[na])", "u");
+// Niektóre słowa mają dwa odczyty: „przyjąć” ofertę (wobec „odrzucić”) i „przyjąć” towar (wobec „wydać”),
+// „wpływy” wobec „wydatków” i wobec „wypływów”, „wprowadzić” wobec „znieść” i wobec „wyprowadzić”.
+// Drugi odczyt daje osobny wiersz zdania, więc każda para zachowuje własne porównanie.
+const second = { zgoda: "magazyn", bilans: "ruch", moc: "pismo" };
 // Słowa w dokumencie się powtarzają, więc odczyt jednego słowa wystarczy zapamiętać.
 const known = new Map();
+function bared(word) {
+  const stem = anchorStem(word);
+  return stem.length > 3 ? stem.replace(/[aąeęioóuy]$/u, "") : stem;
+}
 function read(word) {
   let entry = known.get(word);
   if (entry) return entry;
-  const stem = anchorStem(word);
-  const bare = stem.length > 3 ? stem.replace(/[aąeęioóuy]$/u, "") : stem;
-  entry = { key: bare.slice(0, 5), pole: null };
+  const bare = bared(word);
+  entry = { key: bare.slice(0, 5), pole: null, turn: null, other: null };
   for (const group of groups) {
     const side = group.a.test(word) ? "a" : group.b.test(word) ? "b" : "";
     if (!side) continue;
-    entry.pole = [group, side];
-    break;
+    if (!entry.pole) entry.pole = [group, side];
+    else if (second[entry.pole[0].name] === group.name) entry.other = { pole: [group, side] };
+    if (entry.other || !second[entry.pole[0].name]) break;
+  }
+  // „Wpłata” i „wypłata”, „połączenia przychodzące” i „wychodzące”: ten sam rdzeń, a kierunek do środka albo na zewnątrz.
+  // „Oddech” nie jest ruchem na zewnątrz: „weź wdech” i „weź oddech” znaczą to samo.
+  const inward = word.match(/^(wy|we|w|przy|ode|od(?!d))(\p{L}{3,})$/u);
+  if (inward && turning.test(inward[2])) {
+    const turn = ["~" + bared(inward[2]).slice(0, 5), /^(?:wy|od)/u.test(inward[1]) ? "wy" : "w"];
+    if (!entry.pole) entry.turn = turn;
+    else if (!entry.other && /^(?:moc|pismo)$/u.test(entry.pole[0].name)) entry.other = { turn };
   }
   if (known.size > 20000) known.clear();
   known.set(word, entry);
@@ -53,6 +132,8 @@ function read(word) {
 }
 const key = (word) => read(word).key;
 const pole = (word) => read(word).pole;
+// Przyimek miejsca pozostaje poza odczytem reszty zdania. Liczy się tylko jego zamiana na przeciwny.
+const above = { nad: "a", ponad: "a", pod: "b" };
 
 // Trasa „z X do Y” zachowuje wszystkie słowa po odwróceniu, więc wymaga osobnego odczytu.
 const word = "[\\p{L}\\d]+";
@@ -74,13 +155,20 @@ function routes(text) {
 export function readOpposites(raw, location, list) {
   // Długie zdanie urzędowe też ma jeden sens. Granica chroni tylko przed tekstem bez kropek.
   if (raw.length > 1500) return;
-  const joined = raw.replace(/(?<![\p{L}\d])z +(góry|dołu)(?![\p{L}\d])/giu, "z$1");
+  const joined = raw.replace(/(?<![\p{L}\d])(?:(z) +(góry|dołu|powodu)|(na) +(skutek)|(w) +(ciągu|terminie)|(przed) +(upływem)|(po) +(upływie))(?![\p{L}\d])/giu,
+    (...m) => m.slice(1, 11).join(""));
   const lower = joined.toLowerCase();
   // Znak wyróżnienia przy słowie może być dosłowny, więc „_nie_” nie liczy się jako przeczenie.
   const tokens = lower.match(/[\p{L}\d_*`~\\]+|[,;:()–—]/gu) ?? [];
   const words = tokens.map((x) => x.replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu, ""));
   if (!words.length || words.length > 250) return;
-  const frame = [], poles = [], line = [];
+  if (build(words, tokens, joined, location, list, false)) build(words, tokens, joined, location, list, true);
+}
+
+// „alt” wybiera drugi odczyt słów, które go mają. Wynik mówi, czy zdanie ma takie słowo.
+function build(words, tokens, joined, location, list, alt) {
+  const frame = [], poles = [], line = [], places = [];
+  let dual = false;
   const put = (mark, read, group = "") => {
     frame.push(mark);
     line.push({ read, group });
@@ -105,19 +193,26 @@ export function readOpposites(raw, location, list) {
         word = word.slice(negated.length);
       }
     }
+    if (!negated && above[word]) places.push(above[word]);
     if (!negated && skipped.has(word)) continue;
-    const found = pole(word);
+    const entry = read(word), other = alt && entry.other;
+    if (entry.other) dual = true;
+    const found = other ? other.pole : entry.pole, turn = other ? other.turn : entry.turn;
     if (found) {
       const [group, side] = found;
       const value = !negated ? side : group.binary ? (side === "a" ? "b" : "a") : negated + ":" + side;
       poles.push(group.name + ":" + value);
       put("#" + group.name, group.name + ":" + value, group.name);
+    } else if (turn) {
+      const value = (negated && negated + ":") + turn.join(":");
+      poles.push(value);
+      put("#" + turn[0], value);
     } else {
       if (negated) poles.push(negated + ":" + key(word));
       put(key(word), (negated && negated + ":") + key(word));
     }
   }
-  if (!frame.length) return;
+  if (!frame.length) return false;
   // Bieguny różnych grup w jednej części zdania wiążą się ze sobą: „koszty spadły”. Samotny biegun wiąże się z resztą słów.
   // Części równorzędne można przestawiać, dlatego ich kolejność nie wchodzi do odczytu.
   // „Sprzedawca i kupujący” to para równorzędna: orzeczenie dotyczy obu stron w każdej kolejności.
@@ -141,10 +236,12 @@ export function readOpposites(raw, location, list) {
     order,
     shape: full.map((x) => x.length).sort().join(" "),
     routes: routes(joined),
+    places: places.sort().join(""),
     location,
   };
-  row.whole = [row.value, row.frame, row.order, row.routes.map((x) => x[0].join(" ") + ">" + x[1].join(" ")).join(";")].join("|");
+  row.whole = [row.value, row.places, row.frame, row.order, row.routes.map((x) => x[0].join(" ") + ">" + x[1].join(" ")).join(";")].join("|");
   list.push(row);
+  return dual;
 }
 
 const fits = (p, q) => p.every((x, i) => i >= q.length || x === q[i]);
@@ -166,7 +263,7 @@ export function compareOpposites(before, after, changes) {
     }
     return out;
   };
-  const left = index(before), right = index(after);
+  const left = index(before), right = index(after), seen = new Set();
   for (const [context, all] of left) {
     const other = right.get(context);
     if (!other) continue;
@@ -186,8 +283,13 @@ export function compareOpposites(before, after, changes) {
     if (!rows.length || rows.length !== rest.length) continue;
     if (rows.length > 1 && !(rows.every((x) => x.whole === rows[0].whole) && rest.every((y) => y.whole === rest[0].whole))) continue;
     for (let i = 0; i < rows.length; i++)
-      if (rows[i].value !== rest[i].value || reversed(rows[i], rest[i]))
+      if (rows[i].value !== rest[i].value || reversed(rows[i], rest[i]) ||
+          (rows[i].places !== rest[i].places && rows[i].places.length === rest[i].places.length)) {
+        // Oba odczyty tego samego zdania wskazują jedną zmianę.
+        if (seen.has(rows[i].location)) continue;
+        seen.add(rows[i].location);
         changes.push({ id: "PRZECIWIENSTWO", before: rows[i].location, after: rest[i].location });
+      }
   }
 }
 

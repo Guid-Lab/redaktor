@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.53"
+  version: "1.17.54"
   language: pl
 ---
 
@@ -187,7 +187,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    W regulaminach zestaw zasady osobno dla każdego miejsca, dnia i grupy osób.
    Sprawdź, czy zgoda nie stała się zakazem lub usługa bezpłatna stała się płatna.
    Porównaj słowa o przeciwnym znaczeniu i kierunek, np. „wzrosły” i „spadły”,
-   „minimalna” i „maksymalna”, „z Krakowa do Warszawy” i „z Warszawy do Krakowa”.
+   „minimalna” i „maksymalna”, „z Krakowa do Warszawy” i „z Warszawy do Krakowa”,
+   „wpłata” i „wypłata”, „ponieważ” i „chociaż”, „w ciągu” i „po upływie”.
    Dla każdej funkcji sprawdź czynność, jej przedmiot i różnicę między
    „pozwala pobrać” a „pobiera”, także gdy opis zajmuje dwa wiersze.
    Po zmianie wyróżnień w Markdown sprawdź, do której czynności odnosi się „pozwala”.

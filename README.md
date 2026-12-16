@@ -432,8 +432,12 @@ przeciwnym, a reszta została, np. „Wynik testu był dodatni” → „Wynik t
 ujemny”, „Ceny wzrosły” → „Ceny spadły”, „Sprzedawca płaci karę” → „Kupujący
 płaci karę”. Zgłasza też odwróconą trasę, np. „z Krakowa do Warszawy” → „z
 Warszawy do Krakowa”, i zamianę miejsc, np. „Przychody przewyższają koszty” →
-„Koszty przewyższają przychody”. Lista par jest zamknięta. Zdanie
-przeredagowane innymi słowami sprawdź ręcznie. Relację „przed” i „po” audyt
+„Koszty przewyższają przychody”. Lista par jest zamknięta. Obejmuje też cechy,
+np. „wysokie ryzyko” → „niskie ryzyko”, etapy i czynności, np. „zablokuj” →
+„odblokuj”, ruch do środka i na zewnątrz, np. „wpłata” → „wypłata” i „połączenia
+przychodzące” → „wychodzące”, przyczynę, np. „ponieważ” → „chociaż”, termin,
+np. „w ciągu 14 dni” → „po upływie 14 dni”, oraz miejsce, np. „nad rurą” → „pod
+rurą”. Zdanie przeredagowane innymi słowami sprawdź ręcznie. Relację „przed” i „po” audyt
 porównuje dla tego samego rzeczownika w każdej odmianie, np. „przed
 terminem” → „po terminie” i „przed świętami” → „po świętach”.
 Znacznik punktu wykazu, np. `-`, `*`, `•`, `–`, `1)`, `a)`, `(b)` i pole wyboru
