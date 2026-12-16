@@ -6,7 +6,7 @@
 //         [--genre doc|ui|legal|science] [--mode redakcja|korekta|audyt] [--json]
 // Import: import { lint, GENRES } from "./lint-pl.mjs"; lint(text, genre, mode) zwraca
 // ten sam obiekt co --json.
-import { unmarkStyle, offerCards, readGlossary, displayFragment, glossaryHits, protectedSpans } from "./glossary.mjs";
+import { splitMarks, maskMarks, unmarkStyle, offerCards, readGlossary, displayFragment, glossaryHits, protectedSpans } from "./glossary.mjs";
 import { morphology, agreement } from "./morphology.mjs";
 import { register } from "./register.mjs";
 import { documentHits } from "./document.mjs";
@@ -272,7 +272,9 @@ export function lint(text, genre = "doc", mode = "redakcja", { index = false, mo
     documentHits(plainLines, genre, (i, at, id, frag, details) => push(i, at, id, "STYL", frag, details), protectedAt);
   }
   const marked = new Map();
-  const styleLines = markdown && mode !== "korekta" ? plainLines.map((line, i) => {
+  const split = markdown && mode !== "korekta" && splitMarks(plainLines, glossary);
+  const styleLines = split ? plainLines.map((line, i) => {
+    line = maskMarks(line, split.get(i));
     const clean = unmarkStyle(line, glossary);
     if (!clean) return line;
     marked.set(i, clean.offsets);
@@ -288,7 +290,7 @@ export function lint(text, genre = "doc", mode = "redakcja", { index = false, mo
       if (g.skip.includes(id)) continue;
       const phrase = id === "KALKA/wata";
       const offsets = phrase && marked.get(i);
-      const scan = offsets ? styleLines[i].replace(/\p{Zs}/gu, " ") : normalized;
+      const scan = phrase && styleLines[i] !== plain ? styleLines[i].replace(/\p{Zs}/gu, " ") : normalized;
       for (const m of scan.matchAll(rx)) {
         if (m[0].includes("\uFFFC")) continue;
         const at = offsets ? offsets[m.index] : m.index;

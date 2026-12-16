@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.42] - 2026-12-16
+
+### Fixed
+- Po złamaniu wiersza wewnątrz prostego wyróżnienia w akapicie Markdown słownik nadal rozpoznaje nazwę i zachowuje jej zapis w raporcie. Skan stylu uwzględnia ochronę nazwy oraz kontekst dedykacji.
+
 ## [1.17.41] - 2026-12-16
 
 ### Fixed

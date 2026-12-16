@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.41"
+  version: "1.17.42"
   language: pl
 ---
 
@@ -95,8 +95,9 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    Przy uwadze o stylu przeczytaj całą frazę. Zachowaj określenie, jeśli wskazuje
    konkretną cechę, zakres usługi lub kryterium oceny. Odróżnij osobę, której
    autor dedykował utwór, od grupy, dla której przygotowano ofertę.
-   W Markdown przeczytaj razem wyróżnione słowa i ich otoczenie. Przy redakcji
-   zachowaj zakres wyróżnienia, jeśli autor nie zlecił zmiany formatowania.
+   W Markdown przeczytaj razem wyróżnione słowa i ich otoczenie, także gdy
+   nazwa przechodzi do następnego wiersza. Zachowaj zakres wyróżnienia,
+   jeśli autor nie zlecił zmiany formatowania.
    Przy skracaniu nazw czynności zachowaj osobę i czas. „Dokonano oceny”
    możesz skrócić do „oceniono”. „Oceniliśmy” wymaga potwierdzenia, kto oceniał.
    W drugą stronę zachowaj wykonawcę, np. „dokonałyśmy oceny ofert” → „oceniłyśmy oferty”.

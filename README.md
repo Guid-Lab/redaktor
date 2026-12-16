@@ -242,8 +242,10 @@ Skan uwzględnia też wybrane formy po odmianie. W zdaniu „Rozmawiamy o wiersz
 dedykowanym babci” pomija sugestię stylistyczną przy dedykacji. Przy „pakiecie
 dedykowanym rodzicom” nadal podpowiada, by ocenić dobór słów.
 W plikach Markdown przy podpowiedziach `KALKA/wata` skan czyta też proste
-wyróżnienia w jednym wierszu. Rozpoznaje np. `o **wierszu** dedykowanym babci`
-i `W _oparciu_ o`. Sprawdź ręcznie wyróżnienia obejmujące kilka wierszy.
+wyróżnienia, np. `o **wierszu** dedykowanym babci` i `W _oparciu_ o`.
+Jeśli edytor złamie wiersz wewnątrz `_serwera dedykowanego_`, skan nadal
+rozpozna nazwę ze słownika i uwzględni jej ochronę. Dotyczy to jednego
+zwykłego podziału w akapicie. Dłuższe wyróżnienia sprawdź ręcznie.
 W zdaniu „Celem badania jest pomiar odległości” skan rozpoznaje opis celu.
 W zdaniu „Przyjechali celem omówienia projektu” nadal proponuje ocenę stylu.
 Gdy podpowiedź dotyczy słów z jednego wiersza, skan może rozpoznać ich sens

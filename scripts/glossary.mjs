@@ -10,11 +10,39 @@ function markdownTokens(stars, underscores) {
   const phrase = String.raw`(${word}(?:[\p{Zs}\t]+${word})*)`;
   const wrapped = String.raw`(?<!\S)(${marks.join("|")})${phrase}\1(?=$|[\s.,;:!?])`;
   return {
+    split: new RegExp(String.raw`(?<!\S)(${marks.join("|")})${phrase} ?\n {0,2}${phrase}\1(?=$|[\s.,;:!?])(?!\.[\p{L}\p{N}_])`, "u"),
     marked: new RegExp(wrapped + "|" + tokens.source, "gu"),
     emphasis: new RegExp(wrapped + String.raw`(?!\.[\p{L}\p{N}_])`, "gu"),
   };
 }
 const defaultMarks = markdownTokens(true, true);
+
+// W jednym wierszu może kończyć się jedno wyróżnienie i zaczynać kolejne.
+export function splitMarks(lines, glossary) {
+  const { split } = glossary ?? defaultMarks;
+  const rows = new Map();
+  if (!split) return rows;
+  for (let row = 0; row + 1 < lines.length; row++) {
+    const a = lines[row], b = lines[row + 1];
+    if (!/[*_]/u.test(a) || !/[*_]/u.test(b) || !proseRow(lines, row) || !proseRow(lines, row + 1)) continue;
+    const match = split.exec(a + "\n" + b);
+    if (!match) continue;
+    const { index } = match, width = match[1].length;
+    const end = index + match[0].length - a.length - 1;
+    const span = { row, endRow: row + 1, index, width, end, stop: end - width };
+    rows.set(row, { ...rows.get(row), open: span });
+    rows.set(row + 1, { close: span });
+  }
+  return rows;
+}
+
+export function maskMarks(line, spans, fill = " ") {
+  if (!spans) return line;
+  const { open, close } = spans;
+  if (open) line = line.slice(0, open.index) + fill.repeat(open.width) + line.slice(open.index + open.width);
+  if (close) line = line.slice(0, close.stop) + fill.repeat(close.width) + line.slice(close.end);
+  return line;
+}
 
 // Usunięcie wyróżnienia nie zmienia odstępów. Pozycje raportujemy w oryginale.
 export function unmarkStyle(line, glossary) {
@@ -111,9 +139,12 @@ function nextColumn(line, start, end, column) {
 }
 
 // Przerwa techniczna (null) zatrzymuje szukanie nawet w środku długiego hasła.
-function* items(lines, original, pattern) {
+function* items(lines, original, pattern, split) {
   let carry = false;
-  for (const [row, line] of lines.entries()) {
+  for (const [row, source] of lines.entries()) {
+    const spans = split?.get(row);
+    const line = maskMarks(source, spans, "\uFFFC");
+    const { open, close } = spans ?? {};
     const plain = proseRow(lines, row);
     if (row) yield carry && plain ? { key: " " } : null;
     carry = plain && !/(?: {2}|\\)$/u.test(line);
@@ -121,9 +152,15 @@ function* items(lines, original, pattern) {
     const scanner = /[*_]/u.test(line) ? pattern : tokens;
     for (const { 0: word, 1: marks, 2: inner, index } of line.matchAll(scanner)) {
       const end = index + word.length;
+      if ((open && index >= open.index && index < open.index + open.width)
+        || (close && index >= close.stop && index < close.end)) {
+        if (index === open?.index) open.column = column;
+        column++;
+        continue;
+      }
       if (marks) {
         const first = index + marks.length;
-        const span = { index, end, column, stop: end - marks.length };
+        const span = { row, endRow: row, index, end, column, stop: end - marks.length };
         column += marks.length;
         for (const part of inner.matchAll(tokens)) {
           const at = first + part.index, stop = at + part[0].length;
@@ -136,7 +173,9 @@ function* items(lines, original, pattern) {
       }
       const part = key(word);
       if (part !== " " || (index && end !== line.length))
-        yield { key: part, row, index, end, column };
+        yield { key: part, row, index, end, column,
+          open: open && index === open.index + open.width ? open : null,
+          close: close && end === close.stop ? close : null };
       // Maska ma długość UTF-16 oryginału, lecz emoji zajmuje jedną kolumnę.
       column = nextColumn(original[row], index, end, column);
     }
@@ -149,7 +188,8 @@ export function displayFragment(location) {
 
 export function glossaryHits(lines, glossary, original = lines, markdown = false) {
   const hits = [];
-  const stream = items(lines, original, markdown ? glossary.marked : tokens);
+  const split = markdown ? splitMarks(lines, glossary) : null;
+  const stream = items(lines, original, markdown ? glossary.marked : tokens, split);
   const buffer = [];
   // Przechowuj najwyżej bieżący prefiks słownika i jeden element wyprzedzenia.
   function peek(i) {
@@ -172,9 +212,9 @@ export function glossaryHits(lines, glossary, original = lines, markdown = false
     }
     let { last } = best;
     // Dołącz znaczniki tylko wtedy, gdy trafienie obejmuje cały wyróżniony fragment.
-    if (start.open && (start.row !== last.row || last.end >= start.open.stop))
+    if (start.open && (last.row > start.open.endRow || last.row === start.open.endRow && last.end >= start.open.stop))
       start = { ...start, index: start.open.index, column: start.open.column };
-    if (last.close && (start.row !== last.row || start.index <= last.close.index))
+    if (last.close && (start.row < last.close.row || start.row === last.close.row && start.index <= last.close.index))
       last = { ...last, end: last.close.end };
     const frag = start.row === last.row
       ? lines[start.row].slice(start.index, last.end)

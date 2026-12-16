@@ -755,3 +755,61 @@ test("wyróżnienie zachowuje odstęp, kolumny pozostają rozdzielone", () => {
   assert.deepEqual(scan("W **oparciu**  o wykaz."), []);
   assert.deepEqual(scan("W **oparciu**\to wykaz."), []);
 });
+
+for (const mark of ["_", "__", "*", "**"]) {
+  test("pełny cytat przy jednym podziale wewnątrz " + mark, () => {
+    const name = mark+"Strefa\npróbna"+mark;
+    const s = "🌳 "+name+".";
+    assert.deepEqual(mdPair("🌳 Strefa próbna.", s).changes, []);
+    const c = mdPair(s,"Brak.").changes.find(h=>h.id==="TERMIN-CHRONIONY");
+    assert.deepEqual(c.before,{line:1,column:3,endLine:2,frag:name});
+    const r = lint(s,"doc","audyt",{glossary:emphasis,markdown:true});
+    assert.equal(r.glossary.matches,1);
+  });
+
+  test("hasło i sąsiednia dedykacja w dwóch wierszach " + mark, () => {
+    const s = "O "+mark+"wierszu\ndedykowanym babci"+mark+". Koszt "+mark+"serwera\ndedykowanego"+mark+". Cena pakietu dedykowanego rodzicom.";
+    const r = lint(s,"doc","redakcja",{glossary:compileGlossary([server]),markdown:true});
+    assert.equal(r.glossary.matches,1);
+    assert.deepEqual(stylePositions(r),[[3, s.split("\n")[2].lastIndexOf("dedykowanego")+1,"dedykowanego"]]);
+  });
+}
+for (const gap of ["\n\n","  \n","\t\n","\n- ","\n# ","\n    ","\n> ","|\n","\\\n"])
+  test("wyróżnienie nie łączy przez " + JSON.stringify(gap), () => {
+    const s = "_Strefa"+gap+"próbna_.";
+    assert.equal(mdPair("Strefa próbna",s).glossary.after,0);
+  });
+
+for (const [s, column] of [
+  ["_Strefa\npróbna Plus_", 2],
+  ["__Nowa Strefa\npróbna__", 8],
+  ["**Nowa Strefa\npróbna Plus**", 8],
+  ["Tekst _Strefa próbna\nPlus_", 8],
+]) {
+  test("część wyróżnienia bez samotnego znacznika " + s.replace("\n", "/"), () => {
+    const c = mdPair(s, "Brak.").changes.find(h=>h.id==="TERMIN-CHRONIONY");
+    assert.equal(c.before.column, column);
+    assert.equal(c.before.frag, s.includes("próbna\n") ? "Strefa próbna" : "Strefa\npróbna");
+  });
+}
+
+test("dwa wyróżnienia łączą się z tekstem tego samego hasła", () => {
+  const x = "🎲 __Nowa\nStrefa__ i _Karta\nMiejska_.";
+  const glossary = compileGlossary([{term:"Nowa Strefa i Karta Miejska"}]);
+  const r = audit(x,"Brak.",{glossary,markdown:[true,true]});
+  const c = r.changes.find(h=>h.id==="TERMIN-CHRONIONY");
+  assert.deepEqual(c.before, {line:1, column:3, endLine:3, frag:x.slice(3,-1)});
+});
+
+for (const text of ["_Strefa\npróbna_.pl", "_Strefa\npróbna__", "kod_Strefa\npróbna_", "_Strefa\npróbna_kod", "_Strefa\npróbna*", "`_Strefa\npróbna_`", "„_Strefa\npróbna_”"])
+  test("brak terminu w zapisie " + text.replace("\n", "/"), () => {
+    assert.equal(mdPair("Brak.",text).glossary.after,0);
+  });
+
+test("zapis dosłowny w słowniku i poza Markdown", () => {
+  const text = "_Strefa\npróbna_.";
+  const glossary = compileGlossary([{term:"Strefa próbna"},{term:"_Klucz"}]);
+  assert.equal(lint(text,"doc","audyt",{glossary,markdown:true}).glossary.matches,0);
+  assert.equal(lint(text,"doc","audyt",{glossary:emphasis}).glossary.matches,0);
+  assert.equal(lint("**Strefa\npróbna**.","doc","audyt",{glossary,markdown:true}).glossary.matches,1);
+});
