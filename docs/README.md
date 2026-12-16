@@ -36,6 +36,7 @@ Sygnały wymienione na stronach dokumentacji i miejsce, w którym są opisane.
 | `GRANICA` | [Porównanie dwóch wersji: Przykład z oferty](porownanie.md#przykład-z-oferty), [Porównanie dwóch wersji: Liczby słownie](porownanie.md#liczby-słownie) |
 | `KALKA/wata` | [Słownik użytkownika: Skan stylu: ochrona nazw i dosłowne użycia](slownik.md#skan-stylu-ochrona-nazw-i-dosłowne-użycia) |
 | `KODOWANIE` | [Linter: Sygnały](linter.md#sygnały) |
+| `KOLEJNOSC` | [Porównanie dwóch wersji: Szyk w zdaniu](porownanie.md#szyk-w-zdaniu) |
 | `KOLEJNOSC-WYKAZU` | [Porównanie dwóch wersji: Zakres wyliczenia](porownanie.md#zakres-wyliczenia) |
 | `KONFLIKT-LICZENIA` | [Role, zasady i terminy: Konflikt liczenia](zasady-i-terminy.md#konflikt-liczenia) |
 | `KONFLIKT-ZASADY` | [Role, zasady i terminy: Odwrócenie zasady](zasady-i-terminy.md#odwrócenie-zasady) |

@@ -11,6 +11,7 @@ import { compareCommentRanges, compareLinkRanges, compareNoteReferences, compare
 import { compareTables } from "./tables.mjs";
 import { morphology } from "./morphology.mjs";
 import { readDocument, sourceNotes } from "./lint-pl.mjs";
+import { settleOrder } from "./order.mjs";
 import { maskCode, proseLines, protectQuotes, sentencesOf, startsListItem } from "./prose.mjs";
 import { parcel, possibleRecipientChange, splitTransfer, wrappedTransfer, readEvents, alignEvents, changedFields, describeEvent, alignHints } from "./events.mjs";
 import { movedDay, compareOrdinalScope, compareDeadlines, compareWorkTimes, compareListScopes, readLogic, wrappedCondition, readOpening, readMeaning, readPeriodRelations, compareMeaning, requirementPattern, requirementContent, possibleParaphrase } from "./meaning.mjs";
@@ -1210,6 +1211,7 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
     if(!["KWOTA","PROCENT","MIARA","GODZINA"].includes(id))return JSON.stringify(["literal",raw]);
     return JSON.stringify([id,keyOf(id,raw)]);
   });
+  const joined = [first, second].map(doc => i => Boolean(continuation(doc.lines, i)));
   for (const [a, b] of match.pairs) {
     for (const id of changedFields(a, b)) {
       if (id === "CZYNNOSC") changedVerbs.add([a.location.line, a.verb, b.location.line, b.verb].join(":"));
@@ -1218,7 +1220,7 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
     }
     for (const field of ["fields", "conditions"]) {
       for (const item of [...a[field], ...b[field]]) bound.add(item);
-      compareItems(a[field], b[field], changes, keys);
+      compareItems(...settleOrder([first.rows, second.rows], [a[field], b[field]], joined), changes, keys);
     }
   }
   const possibleRecipient = possibleRecipientChange(match);
@@ -1271,6 +1273,7 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
     const items = doc.items.filter(x => !bound.has(x) && !(records && x.id === "LICZBA"));
     return glossary ? joinPriceGroups(doc.rows,items,prices[i],value=>keyOf("KWOTA",value)) : items;
   });
+  remaining = settleOrder([first.rows, second.rows], remaining, joined);
   compareNumerals(first.numbers, second.numbers, remaining, changes, [first.rows, second.rows]);
   if (glossary && compareOffers([first.cards,second.cards],remaining,changes))
     remaining = [[],[]];
@@ -1291,7 +1294,7 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
   const {uncertain,hints:referenceHints,redundant}=compareReferences(first.references,second.references,changes);
   const stages = compareRelations(first.lines,second.lines,morph,changes,uncertain);
   // Samo przesunięcie wyjątku przed lub za tę samą miarę nie zmienia dnia.
-  if (changes.some(c => c.id === "KOLEJNOSC") && [first, second].every(doc =>
+  if (changes.some(c => c.id === "KOLEJNOSC" || c.id === "WYJATEK") && [first, second].every(doc =>
       doc.items.length === 2 && doc.items.some(x => x.id === "WARUNEK") &&
       doc.items.some(x => x.id === "MIARA") && doc.rows.length <= 2 &&
       (doc.rows.length === 1 || continuation(doc.rows,0)))) {

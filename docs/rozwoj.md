@@ -25,6 +25,7 @@ redaktor/
 │   ├── audit-pl.mjs         porównanie tekstu przed i po redakcji
 │   ├── duration.mjs         długość zdarzeń i jednostki czasu
 │   ├── numerals.mjs         liczby zapisane słownie
+│   ├── order.mjs            szyk słów w jednym członie zdania
 │   ├── opposites.mjs        słowa o przeciwnym znaczeniu
 │   ├── evidence.mjs         obszary zmian w długim tekście
 │   ├── glossary.mjs         ochrona terminologii użytkownika

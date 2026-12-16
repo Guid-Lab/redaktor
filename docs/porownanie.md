@@ -413,6 +413,20 @@ tabelę, nagłówek, wiersz w układzie „etykieta: wartość” ani po znakach
 : ;`. Zdanie złamane w dwuwierszowym akapicie przed nazwą własną, np. `Anna
 przekazała` i `Piotrowi klucze do biura.`, porównaj ręcznie.
 
+### Szyk w zdaniu
+
+Samo przestawienie słów nie daje alarmu `KOLEJNOSC`, np. „Przez 30 dni możesz
+zwrócić towar.” → „Towar możesz zwrócić przez 30 dni.”. Warunki: człon zdania
+ma w obu wersjach te same słowa i wartości, przyimki, granice, „nie” i „tylko”
+stoją przy tych samych słowach, a żadna wartość nie zajęła miejsca innej.
+
+Alarm dostają „nie może” → „może nie”, „Zwrot 500 zł po wpłacie 1000 zł.” →
+„Zwrot 1000 zł po wpłacie 500 zł.” oraz zamienione akapity i punkty listy.
+Fałszywy alarm zdarza się, gdy razem z szykiem zmieniono słowo albo zamieniono
+miejscami człony wokół przecinka lub spójnika. Ręcznie sprawdź, czy „dopiero”,
+„prawie” i nazwy własne zostały przy tych samych liczbach. Pełne zasady
+są w `references/audyt.md`, punkt „Szyk w jednym członie zdania”.
+
 ### Zdania powtórzone
 
 Zdanie powtórzone w dokumencie audyt porównuje w każdym wystąpieniu. Gdy obie

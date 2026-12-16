@@ -2,6 +2,18 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.68] - 2026-12-16
+
+### Fixed
+- Samo przestawienie słów w członie zdania nie daje już alarmu `KOLEJNOSC`, `MIARA`, `KWOTA` ani `LICZBA`: `Przez 30 dni możesz zwrócić towar` wobec `Towar możesz zwrócić przez 30 dni`, `W 2025 r. sprzedano 300 aut za 5 mln zł` wobec `Za 5 mln zł sprzedano 300 aut w 2025 r.`, `Wniosek przeszedł przez 3 komisje w 5 dni` wobec `W 5 dni wniosek przeszedł przez 3 komisje`. Człon musi mieć te same słowa i wartości, przyimki, granice, `nie` i `tylko` muszą stać przy tych samych słowach, a żadna wartość nie może zająć miejsca innej.
+- Gdy zdanie ma nowy szyk, a w tekście zmieniła się też wartość, raport pokazuje tylko tę wartość.
+
+### Added
+- Moduł `scripts/order.mjs` z regułą szyku i testy `scripts/word-order.test.mjs`.
+
+### Known limitations
+- `Dopiero po 5 dniach zapłacisz 100 zł` wobec `Po 5 dniach zapłacisz dopiero 100 zł` przechodzi bez zgłoszenia, tak jak w poprzednich wersjach. Człony zamienione wokół przecinka albo spójnika nadal dają alarm. Opis jest w `references/audyt.md`.
+
 ## [1.17.67] - 2026-12-16
 
 ### Added

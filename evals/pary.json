@@ -50,5 +50,6 @@
 ["godzina słownie","Zajęcia zaczynają się o godzinie dziewiątej.","Zajęcia zaczynają się o 9:00.","Zajęcia zaczynają się o godzinie dziesiątej.","GODZINA"],
 ["granica przed liczbą słownie","Reklamację rozpatrujemy do pięciu dni.","Reklamację rozpatrujemy do 5 dni.","Reklamację rozpatrujemy w pięć dni.","GRANICA"],
 ["granica przed „jeden” z jednostką","Paczka waży do jednego kilograma.","Paczka waży do 1 kg.","Paczka waży jeden kilogram.","GRANICA"],
-["granica przed samą jednostką","Gwarancja trwa do roku.","Gwarancja trwa do jednego roku.","Gwarancja trwa rok.","GRANICA"]
+["granica przed samą jednostką","Gwarancja trwa do roku.","Gwarancja trwa do jednego roku.","Gwarancja trwa rok.","GRANICA"],
+["sam szyk w członie zdania","Przez 30 dni nie pobieramy opłat.","Nie pobieramy opłat przez 30 dni.","Pobieramy opłaty nie przez 30 dni.","KOLEJNOSC"]
 ]

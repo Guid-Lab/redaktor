@@ -281,7 +281,7 @@ celem odsyłacza. Zgłoś utratę tej funkcji, nawet gdy sam fakt pozostał.
 | ODWOLANIE | „tabela A” → „tabela B” | Czy treść nadal odpowiada odsyłaczowi? |
 | RELACJA-CZASU, ZAKRES-NEGACJI | „przed” → „po”, przesunięcie „nie” | Czy dotyczą tej samej czynności? |
 | PRZECIWIENSTWO | „wynik dodatni” → „wynik ujemny”, „z Krakowa do Warszawy” → „z Warszawy do Krakowa” | Czy obie wersje mówią to samo o stronie, kierunku i zmianie? |
-| KOLEJNOSC | „nie może” → „może nie” | Do którego słowa odnosi się negacja? |
+| KOLEJNOSC | „nie może” → „może nie” | Do którego słowa odnosi się negacja? Samo przestawienie słów w zdaniu skrypt pomija, zobacz „Szyk w jednym członie zdania”. |
 
 ### Słowa przeciwne i kierunek
 
@@ -462,7 +462,8 @@ kg” oraz „kilka dni” i „parę dni” znaczą to samo. Tak samo skrypt cz
 kwotę i procent: „kilka tysięcy złotych” → „kilka tysięcy euro” daje alarm
 `KWOTA`, a „kilka procent” → „kilkanaście procent” alarm `PROCENT`. Miara po
 słowie „kilka” nie daje wskazówki o szyku, więc przestawienie „kilku dni”
-względem terminu albo warunku nie daje alarmu `KOLEJNOSC`.
+względem terminu albo warunku nie daje alarmu `KOLEJNOSC`. Miary z cyframi
+skrypt porównuje według reguły z punktu „Szyk w jednym członie zdania”.
 
 Skrypt czyta też liczebniki porządkowe, np. „drugi”, „trzeciego”,
 „dwudziesta pierwsza”, „sto piąty” i „dwa tysiące dwudziestego piątego”,
@@ -666,9 +667,9 @@ Kwartałów i półroczy jako miary skrypt nie czyta w żadnym przypadku: „po
 3 kwartałach” → „po 3 półroczach” i „w ciągu 3 kwartałów” → „w ciągu 3
 półroczy” przechodzą bez zgłoszenia, tak samo jak zmiana związku czasu przy
 kwartałach. Te miejsca sprawdź ręcznie.
-Miara w miejscowniku przestawiona względem innej miary, np. „Po kilku
-dniach wyślemy 2 kg próbek” → „2 kg próbek wyślemy po kilku dniach”,
-dostaje alarm `MIARA` tak jak miara w dopełniaczu.
+Miara przestawiona względem innej miary przy tym samym czasowniku, np. „Po
+kilku dniach wyślemy 2 kg próbek” → „2 kg próbek wyślemy po kilku dniach”,
+dostaje alarm `MIARA`.
 
 Ograniczenia granicy przed liczbą, takie same dla słów i cyfr: zwykłe
 „od” przy czasie i „do” przy ruchu dostają alarm `GRANICA`, gdy znikną
@@ -677,9 +678,7 @@ lata.” i „Raport trafił do czterech działów.” → „Raport otrzymały 
 działy.”. Para „od trzech do pięciu dni” i „3–5 dni” dostaje dwa alarmy
 `GRANICA`, choć zmienił się tylko zapis. Wyrazu rządzącego po liczbie
 skrypt nie widzi: „Do dwóch ekspertów zwróciliśmy się wczoraj.” jest dla
-niego granicą. Przeniesienie granicy na początek zdania przed inną liczbę,
-np. „Jedna osoba może wypożyczyć do trzech rowerów.” → „Do trzech rowerów
-może wypożyczyć jedna osoba.”, dostaje alarm `KOLEJNOSC`. W komórce
+niego granicą. W komórce
 tabeli „do pięciu dni” i „do 5 dni” to nadal różne zapisy i dostają alarm
 `KOMORKA-TABELI`.
 
@@ -706,20 +705,47 @@ przechodzi więc bez alarmu, a „sześćdziesiąt watów” wobec „60 W” do
 alarm. Zmianę przedrostka skrypt widzi: „60 W” → „60 kW”, „16 A” → „16 mA”.
 Skrót „kw.” przed rokiem, np. „2 kw. 2026”, to kwartał, a nie kilowat.
 Słowa „wiele” skrypt nie czyta jako liczby, więc zmiana „wiele godzin” na
-„wiele dni” przechodzi bez alarmu. Miara z przymiotnikiem przestawiona
-względem reszty zdania, np. „Przez kolejne 30 dni możesz zwrócić towar” →
-„Możesz zwrócić towar przez 30 kolejnych dni”, dostaje alarm `KOLEJNOSC` tak
-jak miara bez przymiotnika.
+„wiele dni” przechodzi bez alarmu.
 Zapisy „8 stopni” i „8°C” to dla skryptu różne miary. Dwie miary albo dwie kwoty
 przestawione w zdaniu razem z rzeczownikami, np. „5 kg jabłek i 2 l mleka”
 → „2 l mleka i 5 kg jabłek”, dostają alarm, choć sens się nie zmienił.
-Tak samo miara przestawiona względem terminu, np. „5 kg jabłek kup w maju”
-→ „W maju kup 5 kg jabłek”. Kwoty złożonej, np. „5 złotych i 50 groszy”
-wobec „5,50 zł”, skrypt nie przelicza. Groszy po słowie „kilka” nie czyta
+Kwoty złożonej, np. „5 złotych i 50 groszy” wobec „5,50 zł”, skrypt
+nie przelicza. Groszy po słowie „kilka” nie czyta
 jako kwoty, więc „kilka złotych” → „kilka groszy” daje dwa alarmy: `LICZBA`
 i `KWOTA`. Gdy zamieniono liczby bez waluty i procentu
 i jednocześnie jedną zapisano cyframi albo przebudowano zdanie, alarmu może
 nie być. Słów „para” i „setki” skrypt nie czyta jako liczb.
+
+### Szyk w jednym członie zdania
+
+Samo przestawienie słów nie daje alarmu, np. „Przez 30 dni możesz zwrócić
+towar.” → „Towar możesz zwrócić przez 30 dni.”, „W 2025 r. sprzedano 300 aut
+za 5 mln zł.” → „Za 5 mln zł sprzedano 300 aut w 2025 r.” i „Jedna osoba może
+wypożyczyć do trzech rowerów.” → „Do trzech rowerów może wypożyczyć jedna
+osoba.”. Skrypt uznaje zmianę za sam szyk, gdy spełnione są trzy warunki:
+
+- człon zdania, czyli tekst między znakami przestankowymi i spójnikami, ma
+  w obu wersjach te same słowa w tych samych formach i te same wartości,
+- przyimek, granica, liczba i słowa „nie”, „tylko”, „co najmniej”, „każdy”,
+  „temu” i „netto” stoją przy tym samym słowie co przedtem,
+- żadna wartość nie zajęła miejsca innej wartości.
+
+Alarm zostaje więc przy „Nie możesz zwrócić towaru przez 30 dni.” → „Możesz
+zwrócić towar nie przez 30 dni.”, „Tylko przez 30 dni możesz zwrócić towar.”
+→ „Przez 30 dni możesz zwrócić tylko towar.”, „Zwrot 500 zł po wpłacie 1000
+zł.” → „Zwrot 1000 zł po wpłacie 500 zł.” i przy zamienionych akapitach lub
+punktach listy. Cytaty, kod i adresy muszą zachować swoją kolejność.
+
+Ograniczenia. Gdy razem z szykiem zmieniło się choć jedno słowo w członie,
+np. „zwrócić” → „oddać”, alarm `KOLEJNOSC` może się pojawić mimo tego samego
+sensu. Człony zamienione miejscami wokół przecinka albo spójnika, np. „Jan
+zapłacił 100 zł, a Ewa wpłaciła 200 zł.” → „Ewa wpłaciła 200 zł, a Jan
+zapłacił 100 zł.”, też dostają alarm. Skrypt nie widzi zmiany, gdy słowo
+w rodzaju „dopiero” albo „prawie” przechodzi od jednej wartości do drugiej:
+„Dopiero po 5 dniach zapłacisz 100 zł.” → „Po 5 dniach zapłacisz dopiero 100
+zł.” przechodzi bez zgłoszenia. Nie zgłasza też nazw i imion zamienionych
+miejscami przy niezmienionych liczbach, np. w rozkładzie „Autobus o 8:00
+jedzie do Lublina o 9:00 do Krakowa”. Takie zdania porównaj ręcznie.
 
 ### Szyk i granice wierszy
 
