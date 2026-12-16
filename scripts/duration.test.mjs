@@ -213,3 +213,63 @@ test("liczba kwartałów i półroczy, także na granicy wiersza", () => {
   for (const x of ["Trwa 2 kwartał.", "Trwa 2. kwartał.", "Trwa 2 półrocze.", "Trwa 2. półrocze."])
     assert.deepEqual(ids(x,"Koniec."), ["LICZBA"]);
 });
+
+test("pełny i cały pozostają w cytacie i w porównaniu", () => {
+  for (const [a,b] of [
+    ["przez cały rok", "przez cały miesiąc"], ["trwa pełny tydzień","trwa pełny dzień"],
+    ["potrwa pełne półrocze","potrwa pełny kwartał"], ["przez całą godzinę","przez całą minutę"],
+    ["obowiązuje przez pełny kwartał", "obowiązuje przez kwartał"],
+    ["przez rok", "przez pełny rok"], ["przez cały rok","przez pełny rok"],
+    ["przez cały miesiąc","przez 30 dni"],
+  ]) {
+    const r = audit("Oferta "+a+".","Oferta "+b+".");
+    assert.deepEqual(r.changes.map(c=>c.id),["MIARA"]);
+    assert.equal(r.changes[0].before.frag,a);
+    assert.ok(r.changes[0].after.frag.endsWith(b.replace(/^przez /u,"")));
+  }
+  for(const s of ["cały rok szkolny","pełny dzień roboczy","cały miesiąc rozliczeniowy","cały rok 2026"])
+    assert.ok(!ids("Przez "+s+".","Koniec.").includes("MIARA"));
+});
+
+test("liczebnik przy określeniu pełnego okresu", () => {
+  for (const [a,b] of [
+    ["cały miesiąc","1 cały miesiąc"], ["pełną godzinę","jedną pełną godzinę"],
+    ["dwa pełne lata","2 pełne lata"], ["całe półrocze","jedno całe półrocze"],
+    ["dwie całe minuty","2 całe minuty"], ["pięć pełnych kwartałów","5 pełnych kwartałów"],
+  ]) {
+    const x = "Kurs potrwa " + a + ".";
+    const y = "Kurs potrwa\n" + b + ".";
+    assert.deepEqual(ids(x,y),[]);
+    assert.deepEqual(ids(y,x),[]);
+    assert.deepEqual(ids(x, "Kurs potrwa trzy pełne lata."), ["MIARA"]);
+  }
+  assert.deepEqual(ids("Wybrano „Przez cały rok”.","Wybrano „Przez cały dzień”."),["CYTAT"]);
+});
+
+test("długość przy przeniesieniu wyjątku do następnego wiersza", () => {
+  const x = "Oprócz sobót pracownia działa przez cały tydzień.";
+  for (const gap of [" ", "\n", " \n  ", "\u00a0"]) {
+    for (const tail of ["oprócz sobót", "z wyjątkiem sobót", "poza sobotami", "z wyłączeniem sobót"]) {
+      const y = "Pracownia działa przez cały tydzień" + gap + tail + ".";
+      assert.ok(!ids(x,y).includes("MIARA"));
+      assert.ok(!ids(y,x).includes("MIARA"));
+      const [c] = audit(x,y.replace("tydzień","miesiąc")).changes.filter(c=>c.id==="MIARA");
+      assert.equal(c.before.frag,"przez cały tydzień");
+      assert.equal(c.after.frag,"przez cały miesiąc");
+    }
+  }
+});
+
+test("przesunięcie wyjątku zachowuje zakres tylko przy tym samym dniu", () => {
+  for (const prefix of ["Oprócz","Z wyjątkiem","Z wyłączeniem"]) {
+    const x = prefix+" sobót pracownia działa przez cały tydzień.";
+    const ending = prefix.toLowerCase()+" sobót.";
+    const y = "Pracownia działa przez cały tydzień\n"+ending;
+    assert.deepEqual(ids(x,y),[]);
+    assert.deepEqual(ids(y,x),[]);
+    assert.ok(ids(x,y.replace("sobót","świąt")).includes("WYJATEK"));
+    assert.ok(ids(x,y.replace("tydzień","rok")).includes("MIARA"));
+    assert.ok(ids(x,y.replace("\n","\n\n")).length);
+    assert.ok(ids(x,y.replace("działa","nie działa")).includes("NEGACJA"));
+  }
+});

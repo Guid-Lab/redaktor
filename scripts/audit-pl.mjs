@@ -11,7 +11,7 @@ import { morphology } from "./morphology.mjs";
 import { readDocument, sourceNotes } from "./lint-pl.mjs";
 import { maskCode, proseLines, protectQuotes, sentencesOf, startsListItem } from "./prose.mjs";
 import { parcel, possibleRecipientChange, conditionalTransfer, wrappedTransfer, readEvents, alignEvents, changedFields, describeEvent, alignHints } from "./events.mjs";
-import { compareOrdinalScope, compareDeadlines, compareWorkTimes, compareListScopes, readLogic, wrappedCondition, readOpening, readMeaning, compareMeaning, requirementPattern, requirementContent, possibleParaphrase } from "./meaning.mjs";
+import { movedDay, compareOrdinalScope, compareDeadlines, compareWorkTimes, compareListScopes, readLogic, wrappedCondition, readOpening, readMeaning, compareMeaning, requirementPattern, requirementContent, possibleParaphrase } from "./meaning.mjs";
 import { register, introduced, changedRules } from "./register.mjs";
 import { circumstance, compareCircumstances } from "./syntax.mjs";
 import { compareDocumentSeries, compareSignatureRecords, compareSigners, lookup, trackReferences, compareReferences, decisionActor, wrappedSignature } from "./people.mjs";
@@ -52,9 +52,21 @@ numerals.set("półtora",1.5);
 numerals.set("półtorej",1.5);
 const dayWords = `(?:${compound}|${[...numerals.keys()].join("|")}) +(?:dnia?(?: +(?:robocz(?:ych|e|y)|kalendarzow(?:ych|e|y)))?|dzień(?: +(?:roboczy|kalendarzowy))?|tygodni[ae]?|tydzień|godzin[ęya]?|minut[ęya]?|sekund[ęya]?|kwadrans(?:a|e|ów)?|dob(?:ę|y)|dób|miesiąc(?:a|e)?|miesięcy|rok(?:u)?|lat(?:a)?)`;
 const severalPeriods = "(?:[2-9]|[1-9][0-9]{1,5}|" + dayNumbers.slice(1).join("|") + ")";
-const calendarPeriod = "(?:trwa|potrwa|obowiązuje) +(?:przez +)?(?:(?:(?:1|jeden) +)?kwartał|" +
-  "(?:(?:1|jedno) +)?półrocze|" + severalPeriods + " +(?:kwartał(?:y|ów)|półrocz[ay]))";
-const period = "(?:(?:przez|trwa|potrwa|obowiązuje) +(?:rok|miesiąc|tydzień|dzień|godzinę|minutę|sekundę)|" + calendarPeriod + ")";
+const masculinePeriod = "(?:(?:1|jeden) +)?(?:cały|pełny) +";
+const femininePeriod = "(?:(?:1|jedną) +)?(?:całą|pełną) +";
+const wholeMany = "(?:(?:całe|pełne|całych|pełnych) +)";
+const calendarPeriod = "(?:trwa|potrwa|obowiązuje) +(?:przez +)?(?:" +
+  "(?:(?:1|jeden) +)?(?:(?:cały|pełny) +)?kwartał|" +
+  "(?:(?:1|jedno) +)?(?:(?:całe|pełne) +)?półrocze|" +
+  severalPeriods + " +" + wholeMany + "?(?:kwartał(?:y|ów)|półrocz[ay]))";
+const ordinaryPeriod = "(?:przez|trwa|potrwa|obowiązuje) +(?:" +
+  "(?:" + masculinePeriod + ")?(?:rok|miesiąc|tydzień|dzień)|" +
+  "(?:" + femininePeriod + ")?(?:godzinę|minutę|sekundę)|" +
+  "(?:dwie|" + severalPeriods + ") +" + wholeMany +
+  "(?:lata?|miesiące|miesięcy|tygodnie?|dni|godziny?|minuty?|sekundy?))";
+const period = "(?:" + ordinaryPeriod + "|" + calendarPeriod + ")";
+const periodFollow = "(?:od|oprócz|poza|z +(?:wyjątkiem|wyłączeniem))";
+const periodBoundary = new RegExp("^" + periodFollow + "(?: +|$)", "iu");
 const periodPhrase = new RegExp("^" + period + "$", "iu");
 const monthName = "we? +(?:styczniu|lutym|marcu|kwietniu|maju|czerwcu|lipcu|sierpniu|wrześniu|październiku|listopadzie|grudniu)";
 const quantifier = "każd(?:y|a|e|ego|emu|ej|ą|ym|ych|ymi)|wszyscy|wszystk(?:ie|ich|im|imi|o)|zawsze";
@@ -65,7 +77,7 @@ const rules = {
   GODZINA: String.raw`\d{1,2}:\d{2}(?::\d{2})?`,
   KWOTA: String.raw`${number} *(?:(?:${scale}) *)?(?:zł|pln|eur|euro|usd|[$€])(?: (?:netto|brutto))?`,
   PROCENT: String.raw`${number} *(?:%|‰|proc|procent(?:y|ów)?|p\.p)`,
-  MIARA: String.raw`${durationPattern}|${number} *(?:${units})|${dayWords}|${period}(?= *[.,;!?…]| +od +| *$)|kwadrans|dobę`,
+  MIARA: String.raw`${durationPattern}|${number} *(?:${units})|${dayWords}|${period}(?= *[.,;!?…]| +${periodFollow}(?: +|$)| *$)|kwadrans|dobę`,
   ROZLICZENIE: "netto|brutto",
   LICZBA: String.raw`${number}(?: (?:${scale}))?`,
   GRANICA: "nie +mniej +niż|nie +więcej +niż|nie +później +niż|nie +wcześniej +niż|co +najmniej|przynajmniej|co +najwyżej|najpóźniej|najwcześniej|minimum|maksimum|maksymalnie|minimalnie|około|ok\\.|ponad|powyżej|poniżej|mniej +niż|więcej +niż|(?:mniejsz|większ)[aye] +niż(?= +[−+-]?[0-9])|(?:od|do)(?= +[−+-]?\\d)",
@@ -88,7 +100,8 @@ function continuation(lines, i) {
 
 // „Przez rok szkolny” i „przez rok 2026” nie oznaczają dowolnych 12 miesięcy.
 function extendsPeriod(next) {
-  return /^\s*(?!od\s)[\p{L}\p{N}]/iu.test(next);
+  const rest = next.trimStart().replace(/\p{Zs}/gu, " ");
+  return /^[\p{L}\p{N}]/u.test(rest) && !periodBoundary.test(rest);
 }
 
 // W jednym miejscu może się kończyć tylko jeden zwrot. Zachowaj położenie
@@ -143,20 +156,26 @@ function quantityKey(value) {
   return sign.replace("−", "-") + whole + (tail ? "." + tail : "") + suffix;
 }
 
+function periodKey(text) {
+  const words = text.split(" ");
+  const unit = words.at(-1);
+  const modifier = words.at(-2);
+  const qualified = /^(?:cał|pełn)(?:[yąe]|ych)$/u.test(modifier);
+  const numeral = words.at(qualified ? -3 : -2);
+  const count = numerals.get(numeral) ?? (/^\d+$/u.test(numeral) ? numeral : 1);
+  if (qualified) return modifier + ":" + count + ":" + unit;
+  if (unit.startsWith("kwartał")) return count + "kwartał";
+  if (unit.startsWith("półrocz")) return count + "półrocze";
+  return quantityKey("1"+unit);
+}
+
 function keyOf(id, raw) {
   const lower = raw.toLowerCase().replace(/ +/g, " ");
   if (id === "DATA") return dateKey(lower);
   if (id === "MIARA") { const duration = adjectiveKey(lower); if (duration) return duration; }
   if (id === "MIARA" && /[GM]b$/i.test(raw)) return raw.replace(/ /g, "");
   if (id === "MIARA" && !/^[+−0-9-]/.test(lower)) {
-    if (periodPhrase.test(lower)) {
-      const words = lower.split(" ");
-      const unit = words.at(-1);
-      if (!/^(?:kwartał|półrocz)/u.test(unit)) return quantityKey("1"+unit);
-      const n = words.at(-2);
-      const count = numerals.get(n) ?? (/^\d+$/u.test(n) ? n : 1);
-      return count + (unit.startsWith("kwartał") ? "kwartał" : "półrocze");
-    }
+    if (periodPhrase.test(lower)) return periodKey(lower);
     const [numeral, ...unit] = lower.split(" ");
     if (!unit.length) return quantityKey("1"+numeral);
     const value=numerals.get(numeral);
@@ -666,6 +685,16 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
   const equivalents=compareCircumstances(first.circumstances,second.circumstances,changes);
   const {uncertain,hints:referenceHints,redundant}=compareReferences(first.references,second.references,changes);
   const stages = compareRelations(first.lines,second.lines,morph,changes,uncertain);
+  // Samo przesunięcie wyjątku przed lub za tę samą miarę nie zmienia dnia.
+  if (changes.some(c => c.id === "KOLEJNOSC") && [first, second].every(doc =>
+      doc.items.length === 2 && doc.items.some(x => x.id === "WARUNEK") &&
+      doc.items.some(x => x.id === "MIARA") && doc.rows.length <= 2 &&
+      (doc.rows.length === 1 || continuation(doc.rows,0)))) {
+    const [a,b] = [first,second].map(doc => doc.rows.join(" ").replace(/\p{Zs}/gu, " "));
+    if (![a,b].some(s => /(?:[.!?].*\p{L}| (?:i|albo|lub|ale|oraz) )/iu.test(s)) && (movedDay(a,b) || movedDay(b,a)))
+      for (const c of changes)
+        if (c.id === "KOLEJNOSC" || c.id === "WYJATEK") redundant.add(c);
+  }
   // Początek terminu zawiera już etap. Dopasowanie samego „otrzymania”
   // po nazwie pisma może połączyć dwie różne grupy.
   if (deadlineKeys?.size) {

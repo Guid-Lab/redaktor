@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.26"
+  version: "1.17.27"
   language: pl
 ---
 
@@ -70,6 +70,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    „przez 12 miesięcy” porównaj też początek okresu i sposób jego liczenia.
    Odróżnij długość od wskazania konkretnej części roku. „Kurs trwa kwartał”
    określa czas trwania. „Kurs odbędzie się w drugim kwartale” wskazuje termin.
+   Sprawdź, czy skrót zachowuje wymóg pełnego okresu. Przy „dwóch pełnych
+   miesiącach” ustal, czy niepełny miesiąc wlicza się do tego czasu.
    W „miesiącu zakupu” usunięcie słowa „miesiąc” zmieni okres rozliczenia.
 3. **Rejestr wygrywa**: reguły prostoty/anty-AI ustępują wymogom gatunku
    (prawniczy/naukowy zostawia stronę bierną, hedging, powtarzalne terminy).

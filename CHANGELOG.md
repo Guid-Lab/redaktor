@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.27] - 2026-12-16
+
+### Fixed
+- Audyt wykrywa zamianę „przez cały rok” na „przez cały miesiąc” oraz usunięcie określenia „pełny”. Porównuje też wybrane liczebniki zapisane słownie lub cyframi. W cytacie zachowuje liczbę, określenie i jednostkę.
+
 ## [1.17.26] - 2026-12-16
 
 ### Fixed

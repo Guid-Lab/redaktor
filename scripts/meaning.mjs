@@ -248,8 +248,8 @@ function index(values, key) {
 
 // Porównaj całe zdanie. „Oprócz sobót po południu” ma szerszy
 // opis wyjątku niż „oprócz sobót”, choć początek jest identyczny.
-function movedDay(a, b) {
-  const cleanSentence = x => clean(x.location.frag).replace(/[.!?;]+$/u, "");
+export function movedDay(a, b) {
+  const cleanSentence = x => clean(x).replace(/[.!?;]+$/u, "");
   const first = cleanSentence(a);
   const last = cleanSentence(b);
   const match = first.match(
@@ -466,7 +466,7 @@ export function compareMeaning(before, after, changes, startsBefore, startsAfter
           if ((x.passive || y.passive) &&
               !(standalone(x, sources[0]) && standalone(y, sources[1]))) continue;
         }
-        if (id === "WYJATEK" && (movedDay(x, y) || movedDay(y, x))) continue;
+        if (id === "WYJATEK" && (movedDay(x.location.frag, y.location.frag) || movedDay(y.location.frag, x.location.frag))) continue;
         if (id === "RELACJA-CZASU" && !["po/przed", "przed/po", "od/do", "do/od"].includes(x.value + "/" + y.value))
           continue;
         if (

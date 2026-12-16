@@ -884,3 +884,12 @@ test("DOCX, zmiana kwartałów na półrocza po podziale wiersza", {skip}, ctx =
   assert.deepEqual(r.changes.map(c=>c.id),["MIARA"]);
   assert.equal(r.changes[0].after.frag,"potrwa\ndwa półrocza");
 });
+
+test("DOCX, pełne lata i miesiące z liczbą zapisaną słownie", {skip}, ctx => {
+  const x = p(t("Umowa obowiązuje przez dwa pełne lata."));
+  const y = p(t("Umowa obowiązuje przez dwa")+ "<w:br/>" +t("pełne miesiące."));
+  const r = check(ctx,"",[x,y],[],2);
+  assert.deepEqual(r.changes.map(c=>c.id),["MIARA"]);
+  assert.equal(r.changes[0].before.frag,"przez dwa pełne lata");
+  assert.equal(r.changes[0].after.frag,"przez dwa\npełne miesiące");
+});
