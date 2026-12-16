@@ -308,7 +308,52 @@ function comparePaperwork(before, after, sources, changes) {
     changes.push({id:"WYKONANIE", before:a.location, after:b.location});
 }
 
-export function compareMeaning(before, after, changes, startsBefore, startsAfter, sources, deadlineKeys, documents) {
+// Szukaj zamiany w obu kierunkach. Sama zmiana opisu jednej funkcji
+// może być parafrazą, nawet gdy podmiot występuje dokładnie dwa razy.
+function functionsOf(rows) {
+  if (rows?.length !== 2 || !rows.every(x => /[.!]$/u.test(x.raw))) return;
+  const clauses = rows.map(x => clean(x.raw.slice(0, -1)).split(" ").slice(1));
+  if (!clauses.every(words => words.length >= 2 && words.every(w => /^\p{L}+$/u.test(w)))) return;
+  const i = clauses.findIndex(([word]) => /^(?:pozwala|umożliwia)(?:ją)?$/u.test(word));
+  if (i < 0 || clauses[i].length < 3) return;
+  return { possible: clauses[i], actual: clauses[1-i], location: rows[i].location };
+}
+
+function matchesAction([modal, verb, object, ...tail], [action, noun, ...rest], morph) {
+  if (tail.join(" ") !== rest.join(" ")) return false;
+  const plural = modal.endsWith("ją");
+  if (modal.startsWith("pozwala")) {
+    if (!verb.endsWith("ać") || object !== noun) return false;
+    const finite = /(?:ować|[iy]wać)$/u.test(verb)
+      ? verb.slice(0, -4) + (plural ? "ują" : "uje")
+      : verb.slice(0, -1) + (plural ? "ją" : "");
+    return finite === action;
+  }
+  const lemmas = morph?.gerunds?.(verb);
+  if (lemmas?.size !== 1 || !morph.get(action).some(v =>
+    v.thirdPerson && v.numbers.includes(plural ? "pl" : "sg") && lemmas.has(v.lemma))) return false;
+  const objects = morph.get(object).filter(x => x.cases.includes("gen"));
+  return morph.get(noun).some(x => x.cases.includes("acc") && objects.some(y =>
+    x.lemma === y.lemma && x.numbers.some(n => y.numbers.includes(n))));
+}
+
+function compareFunctions(first, second, left, right, changes, morph) {
+  for (const x of left) {
+    if (x.id !== "ZAKRES-MOZLIWOSCI" ||
+        /^(?:on|ona|ono|oni|one|kto|co|tu|tam|tutaj|wtedy|następnie|później|potem|zawsze|często|zwykle)$/u.test(x.value)) continue;
+    const a = functionsOf(first.get(x.value)), b = functionsOf(second.get(x.value));
+    if (!a || !b || a.location !== x.location ||
+        !matchesAction(a.possible, b.actual, morph) || !matchesAction(b.possible, a.actual, morph) ||
+        matchesAction(a.possible, a.actual, morph) || matchesAction(b.possible, b.actual, morph)) continue;
+    const y = [...right].find(item => item.id === x.id && item.location === b.location);
+    if (!y) continue;
+    changes.push({id:x.id, before:x.location, after:y.location});
+    left.delete(x);
+    right.delete(y);
+  }
+}
+
+export function compareMeaning(before, after, changes, startsBefore, startsAfter, sources, deadlineKeys, documents, morph) {
   comparePaperwork(before, after, sources, changes);
   compareImpersonal(sources, changes, documents);
   const left = new Set(before),
@@ -345,6 +390,7 @@ export function compareMeaning(before, after, changes, startsBefore, startsAfter
       }
     }
   }
+  if (startsBefore && startsAfter) compareFunctions(startsBefore, startsAfter, left, right, changes, morph);
   if (deadlineKeys?.size) pair(x => deadlineKeys.get(x) ?? x);
   pair((x) => JSON.stringify([x.id, x.context, x.value, x.document]), true);
   pair((x) => JSON.stringify([x.id, x.context]));
@@ -356,7 +402,7 @@ export function compareMeaning(before, after, changes, startsBefore, startsAfter
     const rest = set => [...set].filter(x=>x.id === "ZAKRES-MOZLIWOSCI");
     const a = rest(left), b = rest(right);
     if (a.length === 1 && b.length === 1 &&
-        [a[0], b[0]].every(x=>startsBefore.get(x.value) === 1 && startsAfter.get(x.value) === 1))
+        [a[0], b[0]].every(x=>startsBefore.get(x.value)?.length === 1 && startsAfter.get(x.value)?.length === 1))
       changes.push({id:a[0].id, before:a[0].location, after:b[0].location});
   }
   pair((x) => (x.value !== null && ["POCZATEK-TERMINU", "WYJATEK", "PODMIOT", "KIERUNEK", "ODWOLANIE", "TRESC-WARUNKU"].includes(x.id) ? x.id : x));

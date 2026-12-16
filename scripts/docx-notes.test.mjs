@@ -762,3 +762,16 @@ test("DOCX, zmiana wykonawcy pod nagłówkiem w rewizji",{skip},ctx=>{
   for (const header of [title("Nasze czynności"),p(t("## Przebieg prac"))])
     assert.deepEqual(check(ctx,"",[header+revision],["--revisions"],3).changes,[]);
 });
+
+test("przeniesienie możliwości między funkcjami w rewizji DOCX",{skip},ctx=>{
+  const edit = (a,b) => '<w:p><w:del w:id="1"><w:r><w:delText>'+a+'</w:delText></w:r></w:del>'+
+    '<w:ins w:id="2"><w:r>'+t(b)+'</w:r></w:ins></w:p>';
+  const before = "Panel pozwala zapisywać pliki.";
+  const after = "Panel pozwala wysyłać raporty.";
+  const doc = edit(before,"Panel zapisuje pliki.")+edit("Panel wysyła raporty.",after);
+  const r = check(ctx,"",[doc],["--revisions"],2);
+  const [change] = r.changes.filter(x=>x.id==="ZAKRES-MOZLIWOSCI");
+  assert.equal(change.before.frag,before);
+  assert.equal(change.after.frag,after);
+  assert.ok(change.before.line < change.after.line);
+});

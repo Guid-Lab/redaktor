@@ -136,3 +136,75 @@ test("zmiana zezwolenia na zakaz pozostawia sygnał przeczenia",()=>{
   const b = "Karta nie umożliwia wejścia.";
   assert.ok(audit(a,b).changes.some(c=>c.id==="NEGACJA"));
 });
+
+for (const [subject, may, first, does, second, other] of [
+  ["Panel", "pozwala", "drukować etykiety", "drukuje etykiety", "wysyłać faktury", "wysyła faktury"],
+  ["Edytor", "pozwala", "zapisywać tekst", "zapisuje tekst", "wczytywać tekst", "wczytuje tekst"],
+  ["Czytniki", "pozwalają", "otwierać kopie", "otwierają kopie", "porównywać wersje", "porównują wersje"],
+  ["Program", "pozwala", "usuwać wpisy", "usuwa wpisy", "usuwać notatki", "usuwa notatki"],
+]) {
+  const sentence = x => subject + " " + x + ".";
+  const a = sentence(may + " " + first), b = sentence(may + " " + second);
+  for (const sep of [" ", "\n\n"]) test("dwie funkcje tego samego narzędzia " + JSON.stringify([subject, sep]), () => {
+    const source = a + sep + sentence(other);
+    const target = sentence(does) + sep + b;
+    const left = { line: 1, column: 1, frag: a };
+    const right = { line: sep === " " ? 1 : 3, column: sep === " " ? sentence(does).length + 2 : 1, frag: b };
+    assert.deepEqual(context(source,target), [{id:"ZAKRES-MOZLIWOSCI",before:left,after:right}]);
+    assert.deepEqual(context(target,source), [{id:"ZAKRES-MOZLIWOSCI",before:right,after:left}]);
+    assert.deepEqual(context(source,sentence(other) + sep + a), []);
+    assert.deepEqual(context(source,b + sep + sentence(other)), []);
+    assert.deepEqual(context(source,sentence(does) + sep + a), []);
+  });
+}
+const pairSource = "Panel pozwala zapisywać pliki. Panel wysyła raporty.";
+const pairTarget = "Panel zapisuje pliki. Panel pozwala wysyłać raporty.";
+for (const variant of [
+  "Panel nie zapisuje plików.", "Panel zapisuje pliki?", "Panel zapisze pliki.",
+  "Panel zapisuje inne pliki.", "„Panel zapisuje pliki.”", "Panel zapisuje pliki i zdjęcia.",
+  "Panel zapisuje pliki jutro.", "On zapisuje pliki.", "Panel pozwala zapisywać pliki.",
+]) test("brak pewnej pary czynności przy " + variant, () => {
+  const target = pairTarget.replace("Panel zapisuje pliki.", variant);
+  assert.deepEqual(context(pairSource,target), []);
+  assert.deepEqual(context(target,pairSource), []);
+});
+test("trzecie zdanie i nazwa w kodzie nie tworzą prostej pary", () => {
+  assert.deepEqual(context(pairSource+" Panel drukuje etykiety.",pairTarget), []);
+  assert.deepEqual(context(pairSource,pairTarget.replace("Panel zapisuje pliki.", "`Panel zapisuje pliki.`")), []);
+});
+
+for (const word of ["Ona", "Wtedy", "Tutaj", "Następnie"])
+  test("niepewny podmiot " + word, () => {
+    assert.deepEqual(context(pairSource.replaceAll("Panel",word), pairTarget.replaceAll("Panel",word)), []);
+  });
+
+if (process.env.REDAKTOR_TEST_MORFEUSZ === "1") {
+  const swaps = (a,b) => audit(a,b,{morfeusz:true}).changes.filter(x=>x.id==="ZAKRES-MOZLIWOSCI");
+  for (const [source, changed] of [
+    ["Panel umożliwia wysyłanie faktur. Panel drukuje etykiety.",
+     "Panel wysyła faktury. Panel umożliwia drukowanie etykiet."],
+    ["Edytory umożliwiają tworzenie kopii. Edytory porównują pliki.",
+     "Edytory umożliwiają porównywanie plików. Edytory tworzą kopie."],
+    ["Moduł umożliwia pobieranie historii. Moduł wyświetla stan konta.",
+     "Moduł pobiera historię. Moduł umożliwia wyświetlanie stanu konta."],
+  ]) test("rzeczownik i czasownik w opisie funkcji " + source, () => {
+    assert.equal(swaps(source,changed).length, 1);
+    assert.equal(swaps(changed,source).length, 1);
+    assert.deepEqual(swaps(source,source), []);
+  });
+  test("zamiana obiektów bez przeniesienia możliwości na drugi czasownik", () => {
+    assert.deepEqual(swaps("Moduł umożliwia pobieranie historii. Moduł wyświetla stan konta.",
+      "Moduł wyświetla historię. Moduł umożliwia pobieranie stanu konta."), []);
+  });
+  const a = "Panel umożliwia drukowanie etykiet. Panel wysyła pliki.";
+  for (const wrong of ["drukuję etykiety", "drukują etykiety", "drukuje etykietę",
+    "drukuje faktury", "drukuje etykiety adresowe", "nie drukuje etykiet"])
+    test("niezgodność przy formie " + wrong, () => {
+      assert.deepEqual(swaps(a,"Panel " + wrong + ". Panel umożliwia wysyłanie plików."), []);
+    });
+  test("dwa opisy tej samej czynności nie dowodzą zamiany", () => {
+    const b = "Panel umożliwia drukowanie etykiet. Panel drukuje etykiety.";
+    assert.deepEqual(swaps(b,b), []);
+    assert.deepEqual(swaps(a,"Panel drukuje etykiety. Panel umożliwia niewysyłanie plików."), []);
+  });
+}

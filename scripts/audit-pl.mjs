@@ -415,7 +415,10 @@ function extract(text, morph, places, glossary) {
       references.read(raw,location,entry);
       if (openings) {
         const word = raw.match(/^(\p{Lu}\p{L}+) +/u)?.[1].toLowerCase();
-        if (word) openings.set(word, (openings.get(word) ?? 0) + 1);
+        if (word) {
+          if (!openings.has(word)) openings.set(word, []);
+          openings.get(word).push({ raw, location });
+        }
       }
       if (raw.length>420) return;
       const frame = circumstance(raw,location,fields,lookup);
@@ -640,7 +643,7 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
     deadlineKeys = compareDeadlines([before,after],remaining,changes,sources,meanings);
     if (!deadlineKeys) compareItems(remaining[0], remaining[1], changes, keys, stable, pairedConditions);
   }
-  compareMeaning(...meanings, changes, first.openings, second.openings, [before, after], deadlineKeys, sources);
+  compareMeaning(...meanings, changes, first.openings, second.openings, [before, after], deadlineKeys, sources, morph);
   compareSigners(first,second,changes);
   if (!records) compareDocumentSeries(first,second,changes);
   const equivalents=compareCircumstances(first.circumstances,second.circumstances,changes);

@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.13] - 2026-12-16
+
+### Fixed
+- Audyt wykrywa zamianę możliwości i działania między dwiema funkcjami jednego narzędzia. Sprawdza czasownik i przedmiot obu czynności także po przestawieniu zdań. Z Morfeuszem rozpoznaje również wybrane opisy z „umożliwia” i rzeczownikiem odczasownikowym.
+
 ## [1.17.12] - 2026-12-16
 
 ### Fixed

@@ -255,6 +255,16 @@ autor chciał obiecać dostawę dokładnie 150 urządzeń. Termin pozostał ten 
 obietnicą działania. Sygnał `MODALNOSC` wskazuje też zniknięcie lub dodanie
 „pozwala”, „umożliwia”, „daje możliwość” i ich odpowiedników w liczbie mnogiej.
 Przy sygnale `ZAKRES-MOZLIWOSCI` sprawdź, której funkcji dotyczy opis.
+„Panel pozwala zapisywać pliki. Panel wysyła raporty” po zmianie na
+„Panel zapisuje pliki. Panel pozwala wysyłać raporty” opisuje inne działanie
+panelu. Audyt łączy czynności z ich przedmiotami także po zmianie kolejności
+zdań. Wskazuje w obu wersjach zdanie mówiące o możliwości.
+
+Ta kontrola dotyczy krótkich tekstów (do 2400 znaków), w których ta sama
+jednowyrazowa nazwa rozpoczyna dokładnie dwa pełne zdania. Obejmuje wybrane
+formy z „pozwala” i „pozwalają”. Opcja `--morfeusz` pozwala też zestawić
+„umożliwia drukowanie etykiet” z „drukuje etykiety”. Złożone opisy, zaimki
+i zmianę nazwy czynności sprawdź ręcznie.
 
 „Wymagane jest dołączenie kopii decyzji” wyraża obowiązek. „Dołączono kopię
 decyzji” opisuje wykonanie. Audyt sygnalizuje tę różnicę jako `MODALNOSC`.
