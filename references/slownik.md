@@ -35,6 +35,7 @@ node scripts/audit-pl.mjs przed.docx po.docx --glossary moj-slownik.json --html 
 ## Interpretacja
 
 - Skan pomija sugestie leksykalne STYL w całości zawarte w jednym chronionym zapisie `term` lub `forms`. Pomija też jego słowa przy ocenie wielkich liter w nagłówku i przy porównaniu wariantów takich jak „online” i „on-line”. Zapisy z `avoid` oraz hasła z `protect: false` nie korzystają z tej ochrony.
+- W połączeniach takich jak „podjąć decyzję”, „składać wniosek” i „ulec zmianie” wystarczy ochrona jednego członu, by skan pominął sugestię skrótu. Przykładowo hasło „wniosek urlopowy” chroni rzeczownik w zdaniu „Możesz składać wniosek urlopowy”.
 - Nadal sprawdź typografię, pisownię i kontekst. Uwaga o długości zdania, powtórzeniu albo szerszym zwrocie może obejmować nazwę. Przy przeredagowaniu zachowaj jej zapis.
 
 - Skan jednego tekstu wskazuje każde dopasowanie z listy `avoid`. Porównanie dwóch wersji zgłasza wzrost liczby wystąpień danego odradzanego zapisu (`ZAPIS-SLOWNIKA`).

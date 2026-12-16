@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.21"
+  version: "1.17.22"
   language: pl
 ---
 
@@ -97,6 +97,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    Przy skracaniu nazw czynności zachowaj osobę i czas. „Dokonano oceny”
    możesz skrócić do „oceniono”. „Oceniliśmy” wymaga potwierdzenia, kto oceniał.
    W drugą stronę zachowaj wykonawcę, np. „dokonałyśmy oceny ofert” → „oceniłyśmy oferty”.
+   Zanim skrócisz „podjąć decyzję”, sprawdź, czy chodzi o wybór, czy
+   o konkretny dokument. Zachowaj jego nazwę i numer.
    Przy `NIEDOMKNIETY-KOD` ustal granice kodu przed oceną dalszych wierszy.
    Reguły `RJP-*` obejmują tylko wybrane przykłady. Sprawdź pisownię także wtedy,
    gdy linter milczy.

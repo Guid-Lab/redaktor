@@ -425,3 +425,15 @@ test("dwa użycia w jednym zdaniu", () => {
   const hits = ids(lint(s),"PERYFRAZA-analityczna");
   assert.deepEqual(hits.map(x=>x.column),[s.lastIndexOf("przeprowadzimy")+1]);
 });
+
+test("oznaczenie decyzji po skrócie nr lub słowie numer", () => {
+  const hints = text => frags(lint(text), "PERYFRAZA-analityczna");
+  for (const end of [" nr 24.", "\nnr DK/IX/2025.", " numer\nAB.III.24, a potem drugą.",
+    "\u00a0NR\u202fIII/7.", " nr XII.", " nr. A-2.", " nr 45a."])
+    assert.deepEqual(hints("Rada ma podjąć decyzję" + end), [], end);
+  for (const end of [". Numer 5 jest wolny.", " nr wniosku podamy jutro.",
+    ".\nNr AB.III.24", "\n\nnr 2", "  \nnr 5", "\n- nr 3", " numer i datę ustalimy jutro.",
+    " o zakupie 5 urządzeń.", " nr\n\nDK/IX/2025"])
+    assert.deepEqual(hints("Rada ma podjąć decyzję" + end), ["podjąć decyzję"], end);
+  assert.deepEqual(hints("Musimy podjąć decyzję nr A/7 i podjąć decyzję o zakupie."), ["podjąć decyzję"]);
+});

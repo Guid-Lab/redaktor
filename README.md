@@ -174,6 +174,9 @@ Pomija m.in. „ulec pokusie” i „nastrój może się udzielić”. W zdaniu
 Rozróżnia też wybrane dosłowne użycia czasownika „przeprowadzić”.
 W zdaniu „Monter przeprowadził kabel przez ścianę” pomija sugestię skrótu.
 W zdaniu „Monter przeprowadził kontrolę kabla” nadal ją wyświetla.
+Przy „podjąć decyzję nr DK/IX/2025” pomija sugestię skrótu. Szuka oznaczenia
+po „nr” lub „numer”, także po zwykłym złamaniu wiersza w prozie. Nie sprawdza
+poprawności numeru. Bez oznaczenia sam oceń, czy mowa o dokumencie.
 To wskazówka stylistyczna. Zachowaj nazwę czynności, gdy stanowi nazwę
 procedury lub pola. W tekstach prawnych i naukowych ta wskazówka jest wyłączona.
 

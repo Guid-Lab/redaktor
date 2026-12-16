@@ -112,6 +112,13 @@ const changeName = /^( +)(zmianie|poprawie|obniżeniu|zwiększeniu|zmniejszeniu|
 const doneForm = "dokona(?:ł(?:[ae][mś]|[ao]|y(?:śmy|ście)?)?|li(?:śmy|ście)?|no|nia|niu)";
 const actionName = /^( +)(analizy|oceny|weryfikacji|aktualizacji|sprawdzenia|porównania|zatwierdzenia|potwierdzenia)(?=[ .,;:!?)]|$)/u;
 
+function numberedDecision(text, end) {
+  const marker = text.slice(end).match(/^ +(?:nr\.?|numer) +/iu);
+  if (!marker) return false;
+  const code = text.slice(end + marker[0].length).match(/^[\p{L}\d]+(?:[./-][\p{L}\d]+)*/u)?.[0];
+  return !!code && (/^[IVXLCDM]+$/u.test(code) || /^(?:[A-Z]+[./-])*[A-Z]*\d/u.test(code));
+}
+
 function analyticPhrase(context, hit, width, i, protectedAt) {
   if (!context.prose) return false;
   const before = context.text.slice(Math.max(0, hit.index-80),hit.index);
@@ -267,6 +274,12 @@ export function lint(text, genre = "doc", mode = "redakcja", { index = false, mo
           context ??= styleContext(plainLines, i, normalized);
           const hit = { 0: m[0], index: context.offset + m.index };
           if (id === "KALKA/wata" && literalPhrase(context.text, hit)) continue;
+          if (id === "PERYFRAZA-analityczna" && m[0].includes(" ")) {
+            const split = m[0].indexOf(" ");
+            if (protectedAt(i, m.index, split) ||
+                protectedAt(i, m.index + split + 1, m[0].length - split - 1)) continue;
+            if (/^podjąć /iu.test(m[0]) && numberedDecision(context.text, hit.index + m[0].length)) continue;
+          }
           if (literalYield.test(m[0])) continue;
           if (/^udzielić$/iu.test(m[0]) && sharedFeeling(context.text, hit)) continue;
           if (/^(?:dokona(?!ć)|ulec$)/iu.test(m[0]) && !analyticPhrase(context, hit, plain.length, i, protectedAt)) continue;

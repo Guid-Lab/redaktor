@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.22] - 2026-12-16
+
+### Fixed
+- Skan pomija sugestię skrócenia „podjąć decyzję” przed wybranymi numerami dokumentów. W dwuwyrazowych połączeniach objętych regułą `PERYFRAZA-analityczna` uwzględnia też ochronę jednego członu przez słownik.
+
 ## [1.17.21] - 2026-12-16
 
 ### Fixed

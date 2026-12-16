@@ -498,3 +498,21 @@ test("zmiana określenia czasu w nazwie mimo wspólnego hasła",()=>{
   const a="## Plan Jutro\n5 GB\n## Plan Ogród\n10 GB";
   assert.ok(audit(a,a.replace("Jutro","Wczoraj"),{glossary}).changes.some(c=>c.id==="TERMIN"));
 });
+
+test("chroniony człon dwuwyrazowej peryfrazy", () => {
+  for (const [start, verb, noun, tail] of [
+    ["Musimy", "podjąć", "decyzję", "kredytową"],
+    ["Trzeba", "składać", "wniosek", "urlopowy"],
+    ["Możesz", "składać", "podpis", "elektroniczny"],
+    ["Termin może", "ulec", "zmianie", "jutro"],
+  ]) {
+    const text = "📌 " + start + " " + verb + "\u00a0" + noun + "\n" + tail + ".";
+    const count = row => lint(text, "doc", "audyt", {glossary:compileGlossary([row])})
+      .hits.filter(h => h.id === "PERYFRAZA-analityczna").length;
+    for (const term of [verb, noun, start + " " + verb, noun + " " + tail])
+      assert.equal(count({term}), 0, term);
+    assert.equal(count({term:tail}), 1);
+    assert.equal(count({term:noun, protect:false, avoid:["inna forma"]}), 1);
+    assert.equal(count({term:"inna forma", avoid:[noun]}), 1);
+  }
+});
