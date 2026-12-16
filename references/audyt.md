@@ -486,6 +486,10 @@ i jednakowe punktory. Odwołanie musi wprost wskazywać pozycję z powyższej
 listy. Może je poprzedzać jedno krótkie zdanie. Treść pozycji i pozostały
 tekst muszą się zgadzać. Przy kilku listach, wyjątkach, odwołaniu do numeru
 punktu lub innym brzmieniu porównaj wskazane fragmenty ręcznie.
+W Markdown proste wyróżnienie słowa lub grupy słów w jednym wierszu
+wprowadzenia, punktu lub odwołania nie zmienia przypisania. W raporcie
+pozostaje oryginalny zapis, np. „Rabat dotyczy tylko **pierwszej** pozycji
+z powyższej listy”.
 
 Gdy pod wykazem czytasz „Korekta dotyczy tylko pierwszej pozycji z powyższej
 listy”, porównaj całe oznaczenia dokumentów. Po przestawieniu dwóch raportów
@@ -493,7 +497,11 @@ o numerach Ł-7 i L-7 cyfra w pierwszym punkcie się zgadza, ale litera już nie
 Skrypt rozpoznaje wykaz złożony wyłącznie z krótkich nazw dokumentów z numerami,
 np. „raport nr Ł-7” i „aneks nr 9/26”. Nie utożsamia wpisów na podstawie samych
 cyfr. Przy powtórzeniu, zmianie zapisu numeru lub wykazie mieszanym sprawdź
-odwołanie ręcznie. Sygnały dotyczące samych liczb odczytuj osobno.
+odwołanie ręcznie. Jeśli w takim wykazie różni się tylko seria jednego
+dokumentu, sygnał `OZNACZENIE-DOKUMENTU` wskazuje oba zapisy. Typ dokumentu,
+cyfry, zera wiodące, ewentualny rok i pozostałe wpisy muszą się zgadzać.
+Sprawdź, czy zmiana była zamierzona i którego dokumentu dotyczy teraz
+odwołanie. Sygnały dotyczące samych liczb odczytuj osobno.
 
 W rankingu lub kolejce sprawdź osobno, czy zachowano pierwszeństwo.
 W rozpoznanym wykazie z odwołaniem pod listą i nagłówkiem takim jak

@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.43"
+  version: "1.17.44"
   language: pl
 ---
 
@@ -206,8 +206,9 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    pakietów. Sprawdź, której usługi dotyczy wyjątek w każdym pakiecie.
    Po przestawieniu punktów sprawdź, co oznacza „pierwsza pozycja” przed
    redakcją i po niej. Sprawdź odwołania pod listą. W wykazie załączników
-   porównaj pełne oznaczenia wskazanych dokumentów. W rankingu sprawdź
-   też kolejność, nawet gdy odwołanie nadal wskazuje tę samą pozycję.
+   porównaj pełne oznaczenia, także litery przed numerem i zera wiodące.
+   W rankingu sprawdź też kolejność, nawet gdy odwołanie nadal wskazuje
+   tę samą pozycję.
    Przeczytaj każdy punkt razem z wciętą kontynuacją. Jeśli osobny wiersz
    kończy listę, ustal z treści, czy dotyczy ostatniego punktu, czy całości.
    W korekcie sprawdź każde zmienione miejsce, w pisaniu z zarysu porównuj z notatkami.

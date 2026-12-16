@@ -142,3 +142,84 @@ test("nagłówek z zastrzeżeniem, zostaw do oceny", () => {
   const items = ["wniosek nr W-9", "wniosek nr P-9"];
   assert.deepEqual(audit(list(items, 0), list([...items].reverse(), 1)).changes.map(c => c.id), ["ZAKRES-TYLKO"]);
 });
+
+const auditMD = (a,b,opts={}) => audit(a,b,{markdown:[true,true],...opts});
+for (const mark of ["_", "__", "*", "**"]) {
+  for (const part of ["wstęp","bezpłatny parking","Zapewniamy","pierwszej","tylko","tylko pierwszej","pierwszej pozycji"]) {
+    test("odwołanie do pozycji, wyróżniono " + mark + part + mark, () => {
+      const changed = render(pair.slice().reverse(),0).replace(part,mark+part+mark);
+      const eq = changed.replace("pierwszej","drugiej");
+      for (const [a,b] of [[original,changed],[changed,original]]) {
+        const r = auditMD(a,b);
+        assert.deepEqual(r.changes.map(c=>c.id),["ZAKRES-WYLICZENIA"]);
+        assert.equal(r.changes[0].previousAfter.frag,b.split("\n")[1]);
+        assert.equal(r.changes[0].before.frag,a.split("\n").at(-1));
+      }
+      assert.deepEqual(auditMD(original,eq).changes,[]);
+    });
+  }
+}
+
+for(const marker of ["tylko","wyłącznie","jedynie"]) {
+  test("miejsce w rankingu i przeniesienie odwołania " + marker,()=>{
+    const order = pair.slice().reverse();
+    const a=render(pair,0,marker).replace("Zapewniamy","Ranking ofert");
+    const b=render(order,1,marker).replace("Zapewniamy","__Ranking ofert__")
+      .replace("wstęp","**wstęp**").replace(marker,"_"+marker+"_");
+    const r=auditMD(a,b);
+    assert.deepEqual(r.changes.map(h=>h.id),["KOLEJNOSC-WYKAZU"]);
+    assert.equal(r.changes[0].before.frag,"1. wstęp;");
+    assert.deepEqual(auditMD(a,b.replace("drugiej","pierwszej")).changes.map(h=>h.id),
+      ["KOLEJNOSC-WYKAZU","ZAKRES-WYLICZENIA"]);
+  });
+}
+const shifted = render(pair.slice().reverse(),0);
+for(const value of ["**wstęp*","**wstęp**.pl","_wstęp_id","***wstęp***","`wstęp`","„wstęp”","wstęp _oprócz świąt_","wstęp albo parking"]) {
+  test("nie utożsamiaj treści punktu z " + value,()=>{
+    assert.ok(!auditMD(original,shifted.replace("wstęp",value)).changes.some(h=>h.id==="ZAKRES-WYLICZENIA"));
+  });
+}
+test("tylko w pliku Markdown odczytaj wyróżnienie pozycji",()=>{
+  const text=shifted.replace("wstęp","_wstęp_");
+  assert.deepEqual(auditMD(original,text,{markdown:[false,true]}).changes.map(c=>c.id),["ZAKRES-WYLICZENIA"]);
+  assert.deepEqual(auditMD(original,text,{markdown:[true,false]}).changes,[]);
+});
+test("inna litera w oznaczeniu dokumentu pozostaje zmianą",()=>{
+  const docs=["wniosek nr A-22", "wniosek nr B-22"];
+  const a=render(docs,0);
+  const b=render(docs.slice().reverse(),1).replace("A-22","C-22").replaceAll("wniosek","_wniosek_");
+  const ids=auditMD(a,b).changes.map(c=>c.id);
+  assert.ok(ids.includes("ZAKRES-TYLKO"));
+  assert.ok(!ids.includes("ZAKRES-WYLICZENIA"));
+});
+
+const record = (items,n=0) => render(items,n).replace("Zapewniamy","Załączniki").replace("Opłata","Korekta");
+const base = record(["wniosek nr A-22/26", "wniosek nr B-22/26"]);
+const seriesChanges = (a,b) => auditMD(a,b).changes.filter(c=>c.id==="OZNACZENIE-DOKUMENTU");
+for (const name of ["wniosek nr Ł-22/26","__wniosek__ nr C‑22/26","wniosek nr 22/26","wniosek nr AB‐22/26"]) {
+  test("tylko jeden dokument ma inną serię " + name,()=>{
+    const same = base.replace("wniosek nr A-22/26",name);
+    assert.deepEqual(auditMD(base,same).changes.map(c=>c.id),["OZNACZENIE-DOKUMENTU"]);
+    const changed = record(["wniosek nr B-22/26",name],1);
+    const r = auditMD(base,changed);
+    assert.ok(r.changes.some(c=>c.id==="ZAKRES-TYLKO"));
+    const [hit] = seriesChanges(base,changed);
+    assert.deepEqual(hit.before,{line:2,column:1,frag:"1. wniosek nr A-22/26;"});
+    assert.deepEqual(hit.after,{line:3,column:1,frag:"2. "+name+"."});
+    assert.deepEqual(seriesChanges(changed,base)[0].after,hit.before);
+  });
+}
+for(const other of ["pismo nr C-22/26","wniosek nr C-22/25","wniosek nr C-022/26","wniosek nr C-22","wniosek nr B-22/26","wniosek nr A‑22/26","wniosek nr c-22/26"]) {
+  test("bez przypisania różnicy do serii na liście " + other,()=>{
+    assert.deepEqual(seriesChanges(base,base.replace("wniosek nr A-22/26",other)),[]);
+  });
+}
+for(const [reason,change] of [
+  ["druga seria",s=>s.replace("B-22","F-22")],
+  ["inny wstęp",s=>s.replace("Załączniki","Dokumenty")],
+  ["inne odwołanie",s=>s.replace("Korekta","Opłata")],
+  ["przerwana numeracja",s=>s.replace("2.","3.")],
+  ["nowy dokument",s=>s.replace("2.","2. wniosek nr G-22/26;\n3.")]
+]) test("nie wyznaczaj pojedynczej pary, " + reason,()=>{
+  assert.deepEqual(seriesChanges(base,change(base.replace("A-22","C-22"))),[]);
+});

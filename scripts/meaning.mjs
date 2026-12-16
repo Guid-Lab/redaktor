@@ -925,15 +925,16 @@ function continuedRestriction(lines, rows, j, item, plain, visible) {
 const ordinals = ["pierwszej", "drugiej", "trzeciej", "czwartej", "piątej"];
 const ordinalReference = /^(?:(?:ten )?(?:wymóg|warunek|wyjątek|rabat)|(?:ta )?(?:zasada|opłata|korekta)|(?:to )?ograniczenie) dotyczy (?:tylko|wyłącznie|jedynie) (\p{L}+) pozycji z powyższej listy\.$/iu;
 
-const numberedDocument = /^(?:aneks|deklaracja|dokument|oświadczenie|pismo|porozumienie|protokół|raport|umowa|wniosek|zaświadczenie) nr (?:\p{Lu}{1,8}[-‐‑])?\d{1,12}(?:\/\d{1,6})?$/u;
+const numberedDocument = /^((?:aneks|deklaracja|dokument|oświadczenie|pismo|porozumienie|protokół|raport|umowa|wniosek|zaświadczenie) nr) (?:(\p{Lu}{1,8})[-‐‑])?(\d{1,12}(?:\/\d{1,6})?)$/u;
 
 const priorityTitle = /^(?:ranking(?: (?:ofert|projektów|wniosków))?|kolejność (?:rozpatrywania|realizacji|obsługi|wykonywania)(?: (?:ofert|projektów|wniosków|zadań|spraw|zgłoszeń|zamówień))?|w kolejności od (?:najpilniejsz|najważniejsz)(?:ego|ej|ych)):$/iu;
 
 // „Pierwszej pozycji” wskazuje treść, którą można przenieść razem z odwołaniem.
 // Wymagaj jednego wykazu od początku i jednego wyraźnego odwołania po nim.
-function ordinalScope({lines, rows, extra}) {
+function ordinalScope({lines, rows, extra}, markdown, glossary) {
   const hints = extra.get("ZAKRES-TYLKO");
-  if (hints?.length !== 1 || rows.length > 18) return;
+  if (rows.length > 18 || (hints ? hints.length !== 1 : !markdown)) return;
+  const visible = s => markdown ? unmarkStyle(s, glossary)?.text ?? s : s;
   const entries = [];
   for (const [i,raw] of rows.entries()) {
     if (!raw.trim()) continue;
@@ -942,11 +943,12 @@ function ordinalScope({lines, rows, extra}) {
     entries.push({line:i+1, column:raw.search(/\S/u)+1, frag:raw.trim()});
   }
   if (entries.length < 4) return;
-  const header = entries.shift().frag;
+  const header = visible(entries.shift().frag);
   if (!/^\p{Lu}[\p{L} ]+:$/u.test(header)) return;
   const reference = entries.pop();
-  if (reference.line !== hints[0].location.line) return;
-  const parts = reference.frag.split(/(?<=\.) +/u);
+  const ref = visible(reference.frag);
+  if (hints ? reference.line !== hints[0].location.line : ref === reference.frag) return;
+  const parts = ref.split(/(?<=\.) +/u);
   const statement = parts.pop();
   if (!parts.length && !bullet.test(entries.at(-1).frag)) parts.push(entries.pop().frag);
   if (parts.length > 1 || (parts.length && !/^\p{Lu}[\p{L} ]+\.$/u.test(parts[0]))) return;
@@ -964,7 +966,7 @@ function ordinalScope({lines, rows, extra}) {
     if (entry === entries.at(-1) ? !text.endsWith(".") : !/[,;]$/u.test(text)) return;
     if (previous ? !continues(previous,marker) : !/^(?:1[.)]|a\)|[-+*•])$/u.test(marker)) return;
     previous = marker;
-    const name = text.slice(0,-1);
+    const name = visible(text).slice(0,-1);
     const numbered = numberedDocument.test(name);
     documents ??= numbered;
     if (numbered !== documents) return;
@@ -975,17 +977,34 @@ function ordinalScope({lines, rows, extra}) {
     seen.add(key);
     names.push(name);
   }
-  const context = JSON.stringify([header, parts, statement.replace(" "+match[1]+" ", " # "), names.slice().sort()]);
+  const context = JSON.stringify([header, parts, statement.replace(" "+match[1]+" ", " # ")]);
   const ranked = priorityTitle.test(header);
   if (!ranked && documents && /^(?:ranking |kolejność (?:rozpatrywania|realizacji|obsługi|wykonywania) |w kolejności od )/iu.test(header)) return;
-  return {context, reference, entry:entries[index], name:names[index], ranked, entries, names};
+  return {context, reference, entry:entries[index], name:names[index], ranked, entries, names, documents};
 }
 
-export function compareOrdinalScope(first,second,changes) {
-  const a = ordinalScope(first);
+// Pozostałe pozycje muszą się zgadzać niezależnie od kolejności.
+function changedSeries(a, b, changes) {
+  if (!a.documents || !b.documents) return;
+  const missing = (x,y) => x.names.filter(name => !y.names.includes(name));
+  const from = missing(a,b), to = missing(b,a);
+  if (from.length !== 1 || to.length !== 1) return;
+  const [,noun,series,number] = from[0].match(numberedDocument);
+  const [,other,otherSeries,otherNumber] = to[0].match(numberedDocument);
+  if (noun !== other || number !== otherNumber || series === otherSeries) return;
+  changes.push({id:"OZNACZENIE-DOKUMENTU",
+    before:a.entries[a.names.indexOf(from[0])], after:b.entries[b.names.indexOf(to[0])]});
+}
+
+export function compareOrdinalScope(first,second,changes,markdown = [],glossary) {
+  const a = ordinalScope(first, markdown[0], glossary);
   if (!a) return false;
-  const b = ordinalScope(second);
-  if (!b || a.context !== b.context) return false;
+  const b = ordinalScope(second, markdown[1], glossary);
+  if (!b || a.context !== b.context || a.names.length !== b.names.length) return false;
+  if (a.names.some(name => !b.names.includes(name))) {
+    changedSeries(a,b,changes);
+    return false;
+  }
   // Odwołanie może nadal wskazywać ten sam wpis mimo zmiany pierwszeństwa.
   if (a.ranked) {
     const moved = a.names.findIndex((name,i) => name !== b.names[i]);
@@ -997,7 +1016,7 @@ export function compareOrdinalScope(first,second,changes) {
     id:"ZAKRES-WYLICZENIA", before:a.reference, after:b.reference,
     previousBefore:a.entry, previousAfter:b.entry,
   });
-  return true;
+  return [a.reference.line, b.reference.line];
 }
 
 function listScopes({ lines, rows }, markdown, glossary) {

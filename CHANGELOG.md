@@ -2,6 +2,12 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.44] - 2026-12-16
+
+### Fixed
+- Przy odwołaniu do pozycji pod listą audyt rozpoznaje zmianę wskazanego punktu i kolejności w rankingu także po zmianie wyróżnień w Markdown.
+- W krótkim wykazie z takim odwołaniem audyt wskazuje zmianę liter przed numerem jednego dokumentu, nawet gdy cyfry się zgadzają.
+
 ## [1.17.43] - 2026-12-16
 
 ### Fixed

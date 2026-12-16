@@ -639,8 +639,17 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
   pairReturn(first, second);
   pairReturn(second, first);
   let pairs = match.pairs.length;
+  const ordinal = compareOrdinalScope(first, second, changes, markdown, glossary);
+  if (ordinal) {
+    pairs++;
+    // Porównano już cały zapis odwołania, w tym słowo ograniczające zakres.
+    for (const [i, doc] of [first, second].entries())
+      for (const item of doc.items)
+        if (item.location.line === ordinal[i] && item.id === "WARUNEK" && /^(?:tylko|wyłącznie|jedynie)$/iu.test(item.location.frag))
+          bound.add(item);
+  }
   for (const [id, hints] of first.extra) {
-    if (id === "ZAKRES-TYLKO" && compareOrdinalScope(first, second, changes)) { pairs++; continue; }
+    if (id === "ZAKRES-TYLKO" && ordinal) continue;
     for (const [a, b, parcelPair] of alignHints(id, hints, second.extra.get(id) ?? [])) {
       pairs++;
       if (a.context && a.context === b.context && a.scope && b.scope) {
