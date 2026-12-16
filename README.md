@@ -171,6 +171,9 @@ wskazuje też wybrane połączenia, np. „dokonała analizy” i „po dokonani
 Przy zwykłym złamaniu wiersza w „ulec zmianie” wskazuje sam czasownik.
 Pomija m.in. „ulec pokusie” i „nastrój może się udzielić”. W zdaniu
 „Powinno się udzielić odpowiedzi” nadal podpowiada, że warto rozważyć skrót.
+Rozróżnia też wybrane dosłowne użycia czasownika „przeprowadzić”.
+W zdaniu „Monter przeprowadził kabel przez ścianę” pomija sugestię skrótu.
+W zdaniu „Monter przeprowadził kontrolę kabla” nadal ją wyświetla.
 To wskazówka stylistyczna. Zachowaj nazwę czynności, gdy stanowi nazwę
 procedury lub pola. W tekstach prawnych i naukowych ta wskazówka jest wyłączona.
 

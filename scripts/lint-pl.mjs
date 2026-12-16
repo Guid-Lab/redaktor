@@ -160,7 +160,10 @@ function literalPhrase(line, match) {
 function literalMove(line, match) {
   const end = match.index + match[0].length;
   const after = line.slice(end, end+80);
-  if (/^ +(?:dzieci|dziecko|uczniów|grupę|pieszych) +przez +(?:ulicę|jezdnię|drogę|most)(?!\p{L})/iu.test(after)) return true;
+  if (/^ +(?:dzieci|dziecko|uczniów|grupę|pieszych|osobę|pacjenta|pacjentkę|turystów|rower) +przez +(?:ulicę|jezdnię|drogę|most|kładkę|pasy|przejście|korytarz)(?![\p{L}\p{M}\p{N}_-])/iu.test(after))
+    return true;
+  if (/^ +(?:(?:kabel|przewód)(?: +zasilający)?|(?:kable|przewody)(?: +zasilające)?|linkę|rurę|wąż) +przez +(?:otwór|przepust|ścianę|przegrodę|obudowę|kanał|tuleję)(?![\p{L}\p{M}\p{N}_-])/iu.test(after))
+    return true;
   const before = line.slice(Math.max(0,match.index-16),match.index);
   const follows = /^ +się(?![\p{L}\p{N}_])/iu.test(after);
   if (!follows && !/(?:^| )się +$/iu.test(before)) return false;

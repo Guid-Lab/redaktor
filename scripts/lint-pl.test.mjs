@@ -393,3 +393,35 @@ for (const noun of ["zmianie","poprawie","obniżeniu","zwiększeniu","zmniejszen
     for (const sep of ["  \n","\n\n","\n# ","\n- ","\n> ","\n\t","\n| "])
       assert.deepEqual(frags(lint(a+sep+b),periphrase),[]);
   });
+
+for (const [head,tail] of [
+  ["Opiekunka przeprowadziła", "dziecko przez pasy."],
+  ["Chcę przeprowadzić", "rower przez przejście dla pieszych."],
+  ["Przewodnik przeprowadza", "turystów przez kładkę."],
+  ["Pielęgniarz przeprowadził", "pacjenta przez korytarz."],
+  ["Trzeba przeprowadzić", "przewód przez otwór w pokrywie."],
+  ["Monter przeprowadził", "kabel przez ścianę."],
+  ["Przeprowadzono", "linkę przez otwór."],
+  ["Przeprowadzamy", "przewody przez przepust."],
+  ["Przeprowadziliśmy", "rurę przez przegrodę."],
+  ["Należy przeprowadzić", "kabel zasilający przez obudowę."],
+  ["Ekipa przeprowadziła", "kable przez kanał."],
+  ["Pomogę przeprowadzić", "osobę przez ulicę."],
+  ["Ekipa przeprowadzi", "wąż przez tuleję."],
+]) test("dosłowne przejście " + tail, () => {
+  for (const sep of [" ","\u00a0","\n"])
+    assert.deepEqual(frags(lint(head+sep+tail),"PERYFRAZA-analityczna"),[]);
+});
+for (const tail of [
+  "badanie przez otwór w pokrywie.", "kontrolę przez cały tydzień.",
+  "kontrolę przewodu przez otwór.", "grupę przez procedurę.", "analizę przejść dla pieszych.",
+  "szkolenie przez internet.", "przewód przez otwór2.", "kabel przez kanał_testowy.",
+  "\n\nprzewód przez otwór.", "\n- dzieci przez pasy.",
+]) test("zachowanie sugestii przy innym kontekście " + JSON.stringify(tail), () => {
+  assert.deepEqual(frags(lint("Należy przeprowadzić "+tail),"PERYFRAZA-analityczna"),["przeprowadzić"]);
+});
+test("dwa użycia w jednym zdaniu", () => {
+  const s = "Najpierw przeprowadzimy przewód przez otwór, potem przeprowadzimy kontrolę.";
+  const hits = ids(lint(s),"PERYFRAZA-analityczna");
+  assert.deepEqual(hits.map(x=>x.column),[s.lastIndexOf("przeprowadzimy")+1]);
+});

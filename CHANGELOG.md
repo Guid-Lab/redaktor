@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.16] - 2026-12-16
+
+### Fixed
+- Linter pomija sugestię skrótu w opisach takich jak „przeprowadzić kabel przez ścianę” i „przeprowadzić pacjenta przez korytarz”. Przy sprawdzaniu stylu nadal wskazuje „przeprowadzić kontrolę przewodu”.
+
 ## [1.17.15] - 2026-12-16
 
 ### Fixed

@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.15"
+  version: "1.17.16"
   language: pl
 ---
 
@@ -143,6 +143,7 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    Zostaw poprawne warianty, np. „tak długo, jak”.
    Zanim skrócisz zwrot, sprawdź znaczenie czasownika. „Ulec presji”
    opisuje reakcję, a „ulec zmianie” można często skrócić do „zmienić się”.
+   Zachowaj dosłowny opis ruchu, np. „przeprowadzić dziecko przez pasy”.
 4. W audycie nie przepisuj tekstu. W innych trybach stosuj tylko dozwolone poprawki.
    Nie dopisuj wykonawcy ani odbiorcy. Zachowaj pełne nazwy i różnice między rolami.
    Sprawdź również nagłówek. „Nasze czynności” wskazuje wykonawcę, „Stan sprawy” go nie wskazuje.
