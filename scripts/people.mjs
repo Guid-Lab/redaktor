@@ -1,4 +1,4 @@
-import { continuedStatement, sentencesOf } from "./prose.mjs";
+import { continuedStatement, proseRow, sentencesOf } from "./prose.mjs";
 import { frame, extendedGroup, inferredRole, otherReference } from "./syntax.mjs";
 // Formy są wskazówkami do porównania tekstów. Nie stanowią słownika poprawności.
 import { morphPair } from "./morphology.mjs";
@@ -371,27 +371,42 @@ const onDocument = new Map([
 
 // Zmiana liter przy tym samym numerze nie daje sygnału LICZBA.
 // Porównaj tylko pełne zdania z jednym oznaczeniem i identyczną resztą.
+const documentNumber = /^(\p{Lu}[\p{L} ]*?) (\p{L}+) nr ((?:\p{Lu}{1,8}[\p{Pd}−/.]){0,3})(\d{1,12}(?:\/\d{1,6})?)\.$/u;
+
+function seriesContinuation(lines, rows, i, head) {
+  const next = lines[i+1];
+  if (!next || next.length > 2000 || next !== rows[i+1] || !proseRow(lines,i) || !proseRow(lines,i+1) ||
+      / {2}$/u.test(lines[i]) || !/\p{L}$/u.test(head)) return;
+  const tail = next.match(/^\p{Zs}*(?:nr\p{Zs}+)?[\p{Lu}\d][\p{Lu}\d\p{Pd}−/.]*\.(?=\p{Zs}|$)/u)?.[0];
+  if (!tail || (!/\p{Zs}nr$/u.test(head) && !/^\p{Zs}*nr/u.test(tail))) return;
+  return tail;
+}
+
 function documentSeries({lines, rows}) {
   const groups = new Map();
   for (const [i,line] of lines.entries()) {
-    if (!line.includes("nr") || line !== rows[i] || line.length > 2000 || /[|\t\uFFFC]|^ {3}/u.test(line)) continue;
+    if ((!line.includes("nr") && !/^\p{Zs}*nr\p{Zs}/u.test(lines[i+1] ?? "")) ||
+        line !== rows[i] || line.length > 2000 || /[|\t\uFFFC]|^ {3}/u.test(line)) continue;
     let column = 1, last = 0;
     for (const {start,end} of sentencesOf(line)) {
-      const frag = line.slice(start,end).trim();
+      let frag = line.slice(start,end).trim();
       const at = line.indexOf(frag,start);
       column += [...line.slice(last,at)].length;
       last = at;
       if (frag.length > 160) continue;
-      const match = frag.replace(/\p{Zs}+/gu," ").match(
-        /^(\p{Lu}[\p{L} ]*?) (\p{L}+) nr (?:(\p{Lu}{1,8})([\p{Pd}−/]))?(\d{1,12}(?:\/\d{1,6})?)\.$/u,
-      );
+      const tail = end === line.length && seriesContinuation(lines,rows,i,frag);
+      if (tail) frag = line.slice(at) + "\n" + tail;
+      if (frag.length > 160) continue;
+      const match = frag.replace(/[\p{Zs}\n]+/gu," ").match(documentNumber);
       if (!match) continue;
-      const [,lead,noun,series,separator,number] = match;
+      const [,lead,noun,prefix,number] = match;
       if (!signedObjects.has(noun) && !onDocument.has(noun)) continue;
       const key = lead+" "+noun+" "+number;
-      const location = {line:i+1,column,frag};
-      const ambiguous = groups.has(key) || (separator && !/[-‐‑]/u.test(separator));
-      groups.set(key, ambiguous ? null : {series,location});
+      const location = {line:i+1,column,frag,...(tail && {endLine:i+2})};
+      const series = prefix.replace(/[‐‑]/gu,"-");
+      const format = series.replace(/\p{Lu}+/gu,"");
+      const ambiguous = groups.has(key) || /[^./-]/u.test(format);
+      groups.set(key, ambiguous ? null : {series,format,location});
     }
   }
   return groups;
@@ -403,7 +418,8 @@ export function compareDocumentSeries(first,second,changes) {
   const b = documentSeries(second);
   for (const [key,x] of a) {
     const y = b.get(key);
-    if (x && y && x.series !== y.series)
+    if (x && y && x.series !== y.series && (x.format === y.format ||
+        (!x.format && y.format === "-") || (!y.format && x.format === "-")))
       changes.push({id:"OZNACZENIE-DOKUMENTU",before:x.location,after:y.location});
   }
 }

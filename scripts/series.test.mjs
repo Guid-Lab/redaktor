@@ -94,3 +94,30 @@ for (const h of ["‐", "‑", "–", "−", "/"]) {
     if (["–", "−", "/"].includes(h)) assert.deepEqual(series(extra, other), []);
   });
 }
+
+for (const [a,b] of [["DK/IX/2025","DK/XI/2025"], ["ŚL.II.007","SL.II.007"],
+  ["W/09","K/09"], ["Ł-007/26","L-007/26"]]) {
+  const x = "Odwołano decyzję nr " + a + ".";
+  const y = x.replace(a,b);
+  test("zmiana oznaczenia " + a + " na " + b, () => {
+    for (const text of [y, y.replace(" nr", " \nnr"), y.replace("nr ", "nr\n  "), y.replace(" nr ", "\u00a0nr \n")]) {
+      const [c] = series("Dziś. " + x, "📄 Kopia. " + text + " Koniec.");
+      assert.deepEqual(c.before, {line:1, column:7, frag:x});
+      assert.deepEqual(c.after, {line:1, column:10, frag:text, ...(text.includes("\n") && {endLine:2})});
+      assert.deepEqual(series(x + "\n" + text.replace(b,a), y), []);
+      assert.deepEqual(series(text, x + "\n" + x), []);
+    }
+  });
+  test("granice oznaczenia " + a, () => {
+    for (const gap of ["\n\n","  \n","\n> ","\n# ","\n- ","\n    ","\n| "])
+      assert.deepEqual(series(x, y.replace(" nr",gap+"nr")), []);
+    for (const other of [y.replace(/\d/u,"6"), y.replace(/[-/.]/u,"–"), y.replace("decyzję","pismo"),
+      y.replace("Odwołano","Wydano"), y.replace("nr ","nr. "), y.replace(" nr"," lub nr")])
+      assert.deepEqual(series(x, other), []);
+  });
+}
+
+test("nie uznawaj punktu listy za numer dokumentu", () => {
+  assert.deepEqual(series("Przesłano aneks nr Z-5.", "Przesłano aneks nr\n5. Uzupełnij dane."), []);
+  assert.deepEqual(series("Wydano decyzję nr DK/IX/2025.", "Wydano decyzję nr\nDK/XI/2025.\n---"), []);
+});

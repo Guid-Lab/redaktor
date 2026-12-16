@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.23] - 2026-12-16
+
+### Fixed
+- Audyt wykrywa zmianę liter w złożonych oznaczeniach dokumentów, np. „DK/IX/2025” na „DK/XI/2025”. Przy podziale wiersza przed „nr” lub po nim zachowuje oba wiersze w cytacie i uwzględnia powtórzenia przy dopasowaniu.
+
 ## [1.17.22] - 2026-12-16
 
 ### Fixed

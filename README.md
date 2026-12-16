@@ -531,6 +531,10 @@ lub brakach pozostaje ogólny audyt. Sprawdź wtedy rejestr i wykonawców ręczn
 Przy zmianie „Przesłano aneks nr Ł-008/26.” na „Przesłano aneks nr L-008/26.”
 audyt zgłasza `OZNACZENIE-DOKUMENTU`. Sprawdza dodanie, usunięcie lub zmianę
 wielkich liter przed łącznikiem, również nierozdzielającym z DOCX.
+Porównuje też do trzech członów literowych przy takim samym układzie kropek,
+ukośników i łączników, np. „DK/IX/2025” i „DK/XI/2025”. W prozie uwzględnia
+jedno zwykłe złamanie wiersza przed „nr” lub po nim. Pomija połączenie
+wierszy, gdy drugi wygląda jak punkt listy.
 Rozpoznaje wybrane nazwy dokumentów w krótkich
 zdaniach zakończonych numerem i kropką. Pozostałe słowa i cyfry muszą się
 zgadzać, a zdanie bez liter serii musi być jednoznaczne w obu tekstach.

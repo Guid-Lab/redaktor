@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.22"
+  version: "1.17.23"
   language: pl
 ---
 
@@ -226,7 +226,9 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    Przy kilku dokumentach sprawdź rodzaj, rejestr i pełny numer z rokiem,
    zanim przypiszesz każdą z tych czynności konkretnej osobie.
    Zachowaj też litery i zera wiodące. Numery Ł-008/26 i L-008/26 mogą
-   wskazywać różne dokumenty.
+   wskazywać różne dokumenty. Przy oznaczeniach złożonych porównaj każdą
+   część, także po złamaniu wiersza. W DK/IX/2025 i DK/XI/2025 różni się
+   środkowy człon.
    Ustal, czego dotyczy decyzja. Przyjęcie wniosku o zatwierdzenie planu naprawy
    nie potwierdza zatwierdzenia planu ani wykonania naprawy.
    Po zmianie kolejności zdań sprawdź osobno, kiedy zatwierdzono plan lub zlecono

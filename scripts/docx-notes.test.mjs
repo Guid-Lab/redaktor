@@ -832,3 +832,13 @@ test("przedmiot i odbiorca po złamaniu terminu w DOCX",{skip},ctx=>{
   assert.equal(c.after.endLine,2);
   assert.equal(r.sources.after.lines[1].paragraph,1);
 });
+
+test("DOCX, zmiana drugiej części oznaczenia po podziale wiersza", {skip}, ctx => {
+  const body = '<w:p><w:r>'+t("Doręczono decyzję nr")+'<w:br/>'+t("DK/")+'</w:r>'+
+    '<w:del><w:r><w:delText>IX</w:delText></w:r></w:del>'+
+    '<w:ins><w:r>'+t("XI")+'</w:r></w:ins><w:r>'+t("/2025.")+'</w:r></w:p>';
+  const r = check(ctx,"",[body],["--revisions"],2);
+  assert.deepEqual(r.changes.map(c=>c.id),["OZNACZENIE-DOKUMENTU"]);
+  assert.equal(r.changes[0].before.frag,"Doręczono decyzję nr\nDK/IX/2025.");
+  assert.equal(r.changes[0].after.endLine,2);
+});
