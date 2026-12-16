@@ -38,7 +38,7 @@ function check(ctx, kind, bodies, flags, status, extras = []) {
   const result = spawnSync(process.execPath,[path("audit-pl.mjs"),...flags,...files,"--json","--strict"],{encoding:"utf8"});
   files.forEach((f,i)=>assert.deepEqual(readFileSync(f),copies[i]));
   assert.equal(result.status,status,result.stderr || result.stdout);
-  return JSON.parse(result.stdout);
+  return status === 1 ? result.stderr : JSON.parse(result.stdout);
 }
 
 for (const kind of ["footnote","endnote"]) {
@@ -390,6 +390,18 @@ for (const spec of [
   const key = "word/"+spec[0]+".xml"+(spec[2] ? "#7" : "");
   const compare = (ctx,x,y,status) => check(ctx,"",[colors,colors],["--parts"],status,
     [extraPart(...spec,x),extraPart(...spec,y)]);
+  test("nieprzeliczone pola i pominięte ilustracje w "+key,{skip},ctx=>{
+    const simple = '<w:fldSimple w:instr=" PAGE ">'+run(t("83"))+'</w:fldSimple>';
+    const complex = run('<w:fldChar w:fldCharType="begin"/><w:instrText> PAGE </w:instrText>'
+      +'<w:fldChar w:fldCharType="separate"/>'+t("83")+'<w:fldChar w:fldCharType="end"/>');
+    for (const field of [simple,complex]) {
+      const r = compare(ctx,{extra:para(run(t("83")))},{extra:para(field+run("<w:drawing/>"))},3);
+      assert.deepEqual(r.parts,[]);
+      assert.equal(r.sources.before.warnings.some(w=>/pól|ilustracje/u.test(w)),false);
+      for (const word of ["pól","ilustracje"])
+        assert.equal(r.sources.after.warnings.filter(w=>w.includes(word)).length,1);
+    }
+  });
   test("cel łącza w "+key,{skip},ctx=>{
     const r = compare(ctx,{}, {target:"druga"},2);
     assert.deepEqual(r.parts.map(x=>x.part),["link#1@"+key]);
@@ -497,4 +509,54 @@ test("DOCX, zamiana załączników różniących się literą serii", {skip}, ct
   assert.deepEqual(r.changes.map(c=>c.id),["ZAKRES-WYLICZENIA"]);
   assert.equal(r.changes[0].previousBefore.frag,"1. raport nr Ł‑06/26;");
   assert.equal(r.changes[0].previousAfter.frag,"1. raport nr L‑06/26;");
+});
+
+const wordNs = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+const numbering = n => '<w:numPr><w:numId w:val="'+n+'"/></w:numPr>';
+const styleRef = id => '<w:pStyle w:val="'+id+'"/>';
+const numberedP = (props,text=blue) => para("<w:pPr>"+props+"</w:pPr>"+text);
+const styles = {
+  "word/styles.xml": '<w:styles '+wordNs+'>'
+    + '<w:style w:type="paragraph" w:styleId="Szlak"><w:pPr>'+numbering(5)+'</w:pPr></w:style>'
+    + '<w:style w:type="paragraph" w:styleId="Etap"><w:basedOn w:val="Szlak"/></w:style>'
+    + '<w:style w:type="paragraph" w:styleId="Opis"><w:basedOn w:val="Etap"/><w:pPr>'+numbering(0)+'</w:pPr></w:style>'
+    + '</w:styles>',
+};
+const hasNumbering = source => source.warnings.filter(s=>s.includes("numeracja")).length;
+for (const [label,props,expected] of [
+  ["bezpośrednia",numbering(5),1],
+  ["styl akapitu",styleRef("Szlak"),1],
+  ["styl pochodny",styleRef("Etap"),1],
+  ["nieużywany styl","",0],
+  ["wyłączona w akapicie",styleRef("Etap")+numbering(0),0],
+  ["wyłączona w stylu",styleRef("Opis"),0],
+  ["włączona ponownie",styleRef("Opis")+numbering(8),1],
+]) test("numeracja DOCX, "+label,{skip},ctx=>{
+  const body = numberedP(props)+numberedP(props,red);
+  const r = check(ctx,"",[body,body],[],expected ? 3 : 0,[styles,styles]);
+  assert.equal(hasNumbering(r.sources.before),expected);
+  assert.deepEqual(r.changes,[]);
+});
+test("numeracja DOCX w nagłówku strony tylko w zakresie --parts",{skip},ctx=>{
+  const extra = {...styles,"word/header1.xml":'<w:hdr '+wordNs+'>'+numberedP(styleRef("Etap"))+'</w:hdr>'};
+  for (const flags of [[],["--parts"]]) {
+    const r = check(ctx,"",[para(red),para(red)],flags,3,[extra,extra]);
+    assert.equal(hasNumbering(r.sources.after),flags.length);
+  }
+});
+test("numeracja DOCX w domyślnym stylu w obu widokach rewizji",{skip},ctx=>{
+  const extra = {"word/styles.xml":styles["word/styles.xml"].replace('w:styleId="Etap"','w:styleId="Etap" w:default="1"')};
+  const r = check(ctx,"",[para(blue+"<w:ins>"+run(t(" szlak"))+"</w:ins>")],["--revisions"],3,[extra]);
+  assert.equal(hasNumbering(r.sources.before),1);
+  assert.equal(hasNumbering(r.sources.after),1);
+});
+test("numeracja DOCX w komórce tabeli",{skip},ctx=>{
+  const body = "<w:tbl><w:tr><w:tc>"+numberedP(styleRef("Etap"))+"</w:tc></w:tr></w:tbl>";
+  const r = check(ctx,"",[body,body],[],3,[styles,styles]);
+  assert.equal(hasNumbering(r.sources.before),1);
+});
+test("numeracja DOCX, cykl w używanym stylu",{skip},ctx=>{
+  const extra = {"word/styles.xml":styles["word/styles.xml"].replace('w:val="Szlak"','w:val="Etap"')};
+  const body = numberedP(styleRef("Etap"));
+  assert.match(check(ctx,"",[body,body],[],1,[extra,extra]),/Cykl dziedziczenia/u);
 });

@@ -123,7 +123,69 @@ def part_links(item, key, rels, parts, ranges):
         offset += 1
 
 
-def extras(archive, names, body, budget):
+def scope_warnings(element, tags, numbered, warnings):
+    for group, message in [
+        (("drawing", "object", "pict"), "Pominięto ilustracje lub obiekty."),
+        (("fldChar", "fldSimple", "instrText"), "Nie przeliczano pól. Widoczne wyniki mogą być nieaktualne."),
+    ]:
+        if message not in warnings and any(W+t in tags for t in group):
+            warnings.append(message)
+    message = "Automatyczna numeracja list może nie być widoczna."
+    if message not in warnings and numbered(element):
+        warnings.append(message)
+
+
+def numbering_check(archive, names, budget):
+    styles = {}
+    default = None
+    if "word/styles.xml" in names:
+        for style in xml(archive, "word/styles.xml", budget).findall(W+"style"):
+            key = style.get(W+"styleId")
+            if key and style.get(W+"type") == "paragraph":
+                styles[key] = style
+                if style.get(W+"default") in ("1", "true", "on"):
+                    default = key
+    cache = {}
+
+    def setting(element):
+        props = element.find(W+"pPr/"+W+"numPr")
+        if props is None:
+            return None
+        ident = props.find(W+"numId")
+        return ident is None or not re.fullmatch(r"[+-]?0+", ident.get(W+"val", "").strip())
+
+    def inherited(key):
+        path = set()
+        while key in styles and key not in cache:
+            if key in path:
+                raise ValueError("Cykl dziedziczenia stylów akapitu.")
+            path.add(key)
+            value = setting(styles[key])
+            if value is not None:
+                break
+            parent = styles[key].find(W+"basedOn")
+            key = parent.get(W+"val") if parent is not None else None
+        else:
+            value = cache.get(key, False)
+        cache.update(dict.fromkeys(path, value))
+        return value
+
+    def numbered(element):
+        for p in element.iter(W+"p"):
+            direct = setting(p)
+            if direct is not None:
+                if direct:
+                    return True
+                continue
+            style = p.find(W+"pPr/"+W+"pStyle")
+            if inherited(style.get(W+"val") if style is not None else default):
+                return True
+        return False
+
+    return numbered
+
+
+def extras(archive, names, body, budget, numbered, warnings):
     # Dodatków nie sklejamy z treścią główną. Porównujemy je według części XML.
     parts = {}
     ranges = {}
@@ -141,6 +203,7 @@ def extras(archive, names, body, budget):
         for item in root.findall(W+note) if note else [root]:
             if item.get(W+"type") in ("separator", "continuationSeparator", "continuationNotice"):
                 continue
+            scope_warnings(item, {node.tag for node in item.iter()} if note else tags, numbered, warnings)
             key = name
             if note:
                 ident = item.get(W+"id", "")
@@ -257,40 +320,34 @@ def extract(path, mode):
         tags = {node.tag for node in body.iter()}
         if tags & HIDDEN:
             raise ValueError("Tekst ukryty, osadzony lub kontrolki wymagają osobnego sprawdzenia.")
+        numbered = numbering_check(archive, names, budget)
         if mode == "--revisions":
             views = []
             for view, edits in revision_views(body):
-                data = render(body, names, tags, view)
+                data = render(body, names, tags, view, numbered)
                 data["source"]["revisionView"] = view
                 views.append(data)
             return dict(views=views, edits=edits)
         if tags & CHANGES:
             raise ValueError("Dokument zawiera śledzone zmiany. Użyj audytu --revisions dla prostych zmian tekstu.")
         positions = {} if mode == "--parts" else None
-        result = render(body, names, tags, mode, positions)
+        result = render(body, names, tags, mode, numbered, positions)
         if mode == "--parts":
-            result["parts"], result["partLinkRanges"] = extras(archive, names, body, budget)
+            result["parts"], result["partLinkRanges"] = extras(archive, names, body, budget, numbered, result["source"]["warnings"])
             result.update(references(body, result["parts"], result["source"]["warnings"], positions))
             result["source"]["partCount"] = len(result["parts"])
         return result
 
 
-def render(body, names, tags, mode, positions=None):
+def render(body, names, tags, mode, numbered, positions=None):
     warnings = []
     if mode == "--parts":
         warnings.append("Dodatki według nazw i identyfikatorów XML. Sprawdź ręcznie przypisanie do stron, miejsc i sekcji.")
     elif any(n.startswith(("word/header", "word/footer", "word/footnotes", "word/endnotes", "word/comments")) for n in names):
         warnings.append("Poza tekstem głównym są osobne części, np. nagłówki, przypisy lub komentarze.")
-    for group, msg in [
-        (("drawing", "object", "pict"), "Pominięto ilustracje lub obiekty."),
-        (("fldChar", "fldSimple", "instrText"), "Nie przeliczano pól. Widoczne wyniki mogą być nieaktualne."),
-        (("numPr",), "Automatyczna numeracja list może nie być widoczna."),
-        (("hyperlink",), "Uwzględniono tekst łączy bez sprawdzania adresów."),
-    ]:
-        if mode == "--parts" and "hyperlink" in group:
-            continue
-        if any(W+t in tags for t in group):
-            warnings.append(msg)
+    scope_warnings(body, tags, numbered, warnings)
+    if mode != "--parts" and W+"hyperlink" in tags:
+        warnings.append("Uwzględniono tekst łączy bez sprawdzania adresów.")
 
     lines, places = [], []
     tables = paragraphs = 0

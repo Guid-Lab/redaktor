@@ -559,6 +559,11 @@ node scripts/audit-pl.mjs --revisions tekst.docx --json
 ```
 
 DOCX wymaga Pythona 3. Domyślnie odczytywany jest tekst główny i proste tabele.
+Czytnik ostrzega o automatycznej numeracji ustawionej w akapicie lub
+odziedziczonej ze stylu. Nie dopisuje numerów do tekstu. Gdy po punktach
+1 i 2 następny ma numer 7, sprawdź w edytorze, czy to zamierzone.
+W trybie `--parts` uwagi o numeracji, polach i ilustracjach obejmują też dodatki.
+
 Opcja `--parts` porównuje także tekst w dodatkowych częściach, cele hiperłączy
 oraz kolejność odsyłaczy przypisów dolnych i końcowych. W nagłówkach,
 stopkach, przypisach i komentarzach wykrywa zmianę celu łącza także przy

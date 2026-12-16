@@ -2,6 +2,12 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.16.1] - 2026-12-16
+
+### Fixed
+- Czytnik DOCX ostrzega o numeracji list nadanej przez styl akapitu, także dziedziczony. Pomija nieużywane style i uwzględnia wyłączenie numeracji.
+- Przy `--parts` czytnik ostrzega również o numeracji, nieprzeliczonych polach i pominiętych obiektach w nagłówkach, stopkach, przypisach i komentarzach.
+
 ## [1.16.0] - 2026-12-16
 
 ### Added
