@@ -696,6 +696,9 @@ node scripts/audit-pl.mjs --revisions tekst.docx --json
 ```
 
 DOCX wymaga Pythona 3. Domyślnie odczytywany jest tekst główny i proste tabele.
+Gdy w jednej komórce słowa „Panel” i „Pro” rozdziela pojedyncze ręczne
+złamanie wiersza, czytnik może odczytać „Panel Pro”. Ostrzega o zamianie
+na spację. Sprawdź [miejsce podziału w tabeli](references/pliki.md#tabele).
 Jeżeli styl znaku lub akapitu może ukrywać tekst, czytnik zatrzymuje odczyt.
 Na przykład „Wejście nie jest dozwolone” z ukrytym „nie” wygląda na wydruku
 jak zgoda na wejście. Sprawdź treść z autorem przed korektą.

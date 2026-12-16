@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.30] - 2026-12-16
+
+### Fixed
+- Pojedyncze ręczne złamanie wiersza między literami w komórce prostej tabeli DOCX nie zatrzymuje już audytu. Czytnik oznacza miejsce podziału w `cellBreaks`, ostrzega o odczytaniu go jako spacji i zachowuje pozycje łączy.
+
 ## [1.17.29] - 2026-12-16
 
 ### Changed

@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.29"
+  version: "1.17.30"
   language: pl
 ---
 
@@ -217,6 +217,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    i przypisy nadal odnoszą się do właściwych fragmentów. Nawet przy korekcie
    samego wstępu odsyłacz mógł trafić do innego akapitu. Po dodaniu akapitu
    odszukaj zaznaczone słowa także w komórkach tabel. Sama zmiana numeru akapitu nie przesądza o błędzie.
+   Przy `cellBreaks` sprawdź w DOCX, czy słowa po obu stronach
+   złamania wiersza tworzą jedną nazwę, czy należą do osobnych pozycji.
    W tabelach porównaj etykiety, jednostki i wartości, również po sortowaniu.
    Jeśli skonfigurowano Morfeusza, użyj `--morfeusz` przy trudnej odmianie, zaimkach lub zmianie ról.
    Przy zaimku podaj naturalny odczyt, jeśli wynika z kontekstu, i zaznacz inne realne możliwości.

@@ -27,9 +27,12 @@ def xml(archive, name, budget):
     return ET.fromstring(data.decode("utf-8-sig"))
 
 
+def paragraph_text(p):
+    return "".join((item.text or "") if item.tag == W+"t" else SPECIAL.get(item.tag, "") for item in p.iter())
+
+
 def paragraph(p):
-    value = "".join((item.text or "") if item.tag == W+"t" else SPECIAL.get(item.tag, "") for item in p.iter())
-    return value.replace("\r\n", "\n").replace("\r", "\n")
+    return paragraph_text(p).replace("\r\n", "\n").replace("\r", "\n")
 
 
 def revision_views(body):
@@ -390,6 +393,24 @@ def extract(path, mode):
         return result
 
 
+def table_cell(p, cell, breaks):
+    value = paragraph_text(p)
+    if "|" in value or "\r" in value:
+        raise ValueError("Nie można jednoznacznie odczytać granic komórek.")
+    if "\n" not in value:
+        return value
+    if value.count("\n") == 1:
+        left, right = value.split("\n")
+        if left[-1:].isalpha() and right[:1].isalpha():
+            for node in p.iter():
+                simple_cr = node.tag == W+"cr" and not node.attrib
+                simple_br = node.tag == W+"br" and node.attrib in ({}, {W+"type": "textWrapping"})
+                if simple_cr or simple_br:
+                    breaks.append(dict(cell=cell, offset=len(left)))
+                    return left + " " + right
+    raise ValueError("Nie można jednoznacznie odczytać granic komórek.")
+
+
 def render(body, names, tags, mode, has_numbering, headings, positions=None):
     warnings = []
     if mode == "--parts":
@@ -402,6 +423,7 @@ def render(body, names, tags, mode, has_numbering, headings, positions=None):
 
     lines, places = [], []
     tables = paragraphs = 0
+    has_cell_break = False
 
     # Początek kolejnego wiersza w tym samym tekście, który trafi do audytu.
     cursor = 0
@@ -433,15 +455,13 @@ def render(body, names, tags, mode, has_numbering, headings, positions=None):
             width = 0
             rows = element.findall(W+"tr")
             for row, tr in enumerate(rows, 1):
-                cells = []
+                cells, breaks = [], []
                 column = 2  # początkowe "| "
                 for tc in tr.findall(W+"tc"):
                     ps = tc.findall(W+"p")
                     if len(ps)!=1 or tc.find(W+"tbl") is not None:
                         raise ValueError("Tabela zawiera zagnieżdżenie lub wieloakapitową komórkę.")
-                    value = paragraph(ps[0])
-                    if any(c in value for c in "|\n"):
-                        raise ValueError("Nie można jednoznacznie odczytać granic komórek.")
+                    value = table_cell(ps[0], len(cells) + 1, breaks)
                     if positions is not None:
                         positions[ps[0]] = cursor + column
                         column += len(value) + 3  # separator " | "
@@ -449,13 +469,19 @@ def render(body, names, tags, mode, has_numbering, headings, positions=None):
                 if width and width != len(cells) or not cells:
                     raise ValueError("Nieregularna tabela.")
                 width = len(cells)
-                add("| " + " | ".join(cells) + " |", table=tables, row=row)
+                place = dict(table=tables, row=row)
+                if breaks:
+                    place["cellBreaks"] = breaks
+                    has_cell_break = True
+                add("| " + " | ".join(cells) + " |", **place)
                 if row == 1 and width > 1:
                     add("| " + " | ".join(["---"]*width) + " |", table=tables, separator=True)
             if not rows:
                 raise ValueError("Pusta tabela.")
         else:
             raise ValueError("Nieobsługiwany element w tekście głównym.")
+    if has_cell_break:
+        warnings.append("Ręczne złamanie wiersza w komórce odczytano jako spację. Sprawdź podział w tabeli.")
     if tables:
         warnings.append("Pierwszy wiersz przyjęto za nagłówki, pierwszą kolumnę za etykiety. Sprawdź układ tabeli.")
     text = "\n".join(lines)

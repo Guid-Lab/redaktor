@@ -904,3 +904,56 @@ test("DOCX, przy rozwinięciu terminu zniknęło potwierdzenie", {skip}, ctx => 
   assert.equal(c.after.frag,"od chwili, gdy otrzymasz\nskargę");
   assert.ok(r.changes.some(c=>c.id==="WARUNEK"));
 });
+
+const packageTable = content => {
+  const row = (a,b) => "<w:tr><w:tc>"+p(t(a))+"</w:tc><w:tc>"+para(b)+"</w:tc></w:tr>";
+  return "<w:tbl>"+row("Kod",run(t("Pakiet")))+row("K",content)+"</w:tbl>";
+};
+for (const br of ["<w:br/>", "<w:cr/>", '<w:br w:type="textWrapping"/>']) {
+  test("ręczne złamanie nazwy w jednej komórce "+br,{skip},ctx=>{
+    const a=packageTable(run(t("🌿 Panel Pro")));
+    const b=packageTable(run(t("🌿 Panel")+br)+run(t("Pro")));
+    const r=check(ctx,"",[a,b],glossary,3);
+    assert.deepEqual(r.changes,[]);
+    assert.equal(r.glossary.after,1);
+    assert.deepEqual(r.sources.after.lines[2],{table:1,row:2,cellBreaks:[{cell:2,offset:7}]});
+    assert.ok(r.sources.after.warnings.some(x=>x.includes("złamanie wiersza")));
+    assert.equal(r.sources.before.lines[2].cellBreaks,undefined);
+  });
+}
+test("zmiana nazwy po złamaniu w komórce w widoku rewizji",{skip},ctx=>{
+  const x=packageTable(run(t("🌿 Panel")+"<w:br/>")+
+    '<w:del w:id="1"><w:r><w:delText>Pro</w:delText></w:r></w:del>'+
+    '<w:ins w:id="2">'+run(t("Plus"))+'</w:ins>');
+  const r=check(ctx,"",[x],["--revisions",...glossary],2);
+  assert.equal(r.glossary.before,1);
+  assert.equal(r.glossary.after,0);
+  const c=r.changes.find(x=>x.id==="TERMIN-CHRONIONY");
+  assert.deepEqual(c.before,{line:3,column:9,frag:"Panel Pro"});
+});
+test("zakres łącza po złamaniu w komórce",{skip},ctx=>{
+  const start=run(t("🌿 Kolor")+"<w:br/>");
+  const x=packageTable(start+link(blue)+or+blue), y=packageTable(start+blue+or+link(blue));
+  const r=check(ctx,"",[x,y],["--parts"],2);
+  assert.match(r.parts[0].before,/po 8 znakach, długość 9/u);
+  assert.match(r.parts[0].after,/po 22 znakach, długość 9/u);
+});
+for (const gap of ['<w:br w:type="page"/>','<w:br w:type="column"/>','<w:br/><w:br/>','<w:br w:clear="all"/>',t("|"),t("\n"),t("&#13;")+"<w:br/>"]) {
+  test("niejednoznaczna granica w komórce "+JSON.stringify(gap),{skip},ctx=>{
+    const doc=packageTable(run(t("Panel")+gap+t("Pro")));
+    assert.match(check(ctx,"",[doc,doc],glossary,1),/granic komórek/u);
+  });
+}
+test("po jednym złamaniu w dwóch komórkach bez łączenia nazw przez separator",{skip},ctx=>{
+  const cell=(a,b)=>"<w:tc>"+p(t(a)+"<w:br/>"+t(b))+"</w:tc>";
+  const doc="<w:tbl><w:tr>"+cell("Nowy","Panel")+cell("Pro","zielony")+"</w:tr></w:tbl>";
+  const r=check(ctx,"",[doc,doc],glossary,3);
+  assert.equal(r.glossary.before,0);
+  assert.deepEqual(r.sources.before.lines[0].cellBreaks,[{cell:1,offset:4},{cell:2,offset:3}]);
+});
+for (const words of [["","Panel"],["Panel",""],["Limit","4"],["Plan.","Zysk"]]) {
+  test("ręczne złamanie poza parą liter w komórce "+JSON.stringify(words),{skip},ctx=>{
+    const doc=packageTable(run(t(words[0])+"<w:br/>"+t(words[1])));
+    assert.match(check(ctx,"",[doc,doc],glossary,1),/granic komórek/u);
+  });
+}
