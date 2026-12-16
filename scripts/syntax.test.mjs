@@ -169,3 +169,24 @@ test("inny dokument nie dowodzi dopisania wykonawcy", () => {
   assert.deepEqual(ids("Podpisano protokół.","Dyrektor podpisał umowę."),[]);
   assert.deepEqual(ids("Komisja, po naradzie, zatwierdziła projekt.","Komisja zatwierdziła projekt."),[]);
 });
+for(const lead of ["na prośbę","na wezwanie","na polecenie","na zlecenie","na żądanie","na wniosek"]){
+  const gap = ", "+lead+" koordynatorki projektu, ";
+  test("inicjator odrębny od podpisującego "+lead,()=>{
+    const a="Komisja"+gap+"podpisała protokół.";
+    for(const b of ["Rada"+gap+"podpisała protokół.","Koordynatorka podpisała protokół.","Podpisano protokół."]){
+      assert.deepEqual(ids(a,b),["PODMIOT"]);
+      assert.deepEqual(ids(b,a),["PODMIOT"]);
+    }
+    assert.deepEqual(ids(a,"Komisja podpisała protokół."),[]);
+    assert.deepEqual(ids(a,"Rada podpisała umowę."),["PODMIOT"]);
+    assert.deepEqual(ids(a,"Komisja podpisała umowę."),[]);
+    assert.deepEqual(ids(a,"Podpisano umowę."),[]);
+  });
+  test("przekazanie z wtrąceniem "+lead,()=>{
+    const a="Marta"+gap+"przekazała Oli mapę.";
+    assert.deepEqual(ids(a,"Ola"+gap+"przekazała Marcie mapę."),["ROLE"]);
+    assert.deepEqual(ids(a,a.replace("Oli","Ewie")),["ODBIORCA"]);
+    assert.deepEqual(ids(a,a.replace("koordynatorki","kierownika")),["KONTEKST-ZDARZENIA"]);
+    assert.deepEqual(ids(a,a),[]);
+  });
+}

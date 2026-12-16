@@ -309,6 +309,13 @@ Przy formach „muzeum”, „centrum” czy „wnioskodawczyni” ustal rolę z
 zdania. Odróżnij „Muzeum uzyskało zgodę” od „Muzeum udzielono zgody”.
 Nie przypisuj wydania decyzji instytucji tylko dlatego, że otwiera zdanie.
 
+We wtrąceniu oddzielonym przecinkami odszukaj osobę lub instytucję,
+na której wniosek, prośbę, wezwanie, polecenie, zlecenie lub żądanie ktoś
+działał. Odczytaj główną część zdania osobno. Przy tym samym zdaniu głównym
+i rozpoznanej czynności sygnał `KONTEKST-ZDARZENIA` może wskazać zmianę
+treści wtrącenia. Po przeniesieniu go do innego zdania lub usunięciu
+sprawdź obie role ręcznie.
+
 Skrypt porównuje krótkie zdania oznajmujące w czasie przeszłym, do ośmiu
 wyrazów i 150 jednostek UTF-16. Używa wybranych nazw dokumentów i ról.
 Przy zaimkach, kilku osobach, negacji, zdaniach warunkowych, podziale między

@@ -292,9 +292,15 @@ function decisionResult(raw, list, location) {
 const decisions =
   /(?<!\p{L})(zatwierdza|zatwierdził[ao]?|zatwierdzi|otwiera|sporządza|zgłasza|wzywa|nadaje|podpisuje|podpisał[ao]?|podpisze|sprawdza|weryfikuje|rejestruje|rozpatruje|przyjmuje|odnotowuje|opłaca|akceptuje|wykonuje|prowadzi|nadzoruje|pokrywa|ponosi)(?!\p{L})/giu;
 export function decisionActor(text, list, location) {
-  decisionResult(text, list, location);
+  const { main, gap, start, initiative, aside } = frame(text);
+  const simple = initiative && !start && text.length <= 150 && !/[,?!:]/u.test(main);
+  const initial = list.length;
+  decisionResult(simple ? main : text, list, location);
+  if (simple && (list.length > initial || main.match(decisions)?.length === 1)) {
+    const normalize = s => s.toLowerCase().replace(/ +/gu, " ").trim();
+    list.push({ id: "KONTEKST-ZDARZENIA", context: normalize(main), value: normalize(aside), location });
+  }
   if (/uzyska/iu.test(text)) permissionActor(text,list,location);
-  const { main, gap } = frame(text);
   const statement = (gap ? main : text).replace(/[.!?;]+$/u, "");
   const fronted = statement.match(
     /^(zgodę|aneks|wniosek|projekt|umowę|protokół|decyzję|plan|raport|porozumienie) +(zatwierdz(?:ono|ił[ao]?)|podpis(?:ano|ał[ao]?))(?: +(\p{L}+))?$/iu,

@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.10.13"
+  version: "1.10.14"
   language: pl
 ---
 
@@ -139,6 +139,7 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    przypisujesz uzyskanie zgody. Po zmianie szyku odróżnij dopełnienie od części nazwiska.
    Odróżnij złożenie wniosku, jego przyjęcie, rozpatrzenie i rozstrzygnięcie.
    Z samego przyjęcia wniosku nie wnioskuj, że wnioskodawca uzyskał zgodę.
+   Przy wtrąceniu „na prośbę” sprawdź osobno, kto poprosił, a kto wykonał czynność.
    Po złamaniu wiersza przeczytaj razem warunek i skutek. Sprawdź, co musi
    się wydarzyć, kto ma wtedy działać i czy warunek obejmuje wszystkie czynności.
    Czytaj wstęp z każdym punktem, także po pustym wierszu. Po zmianie numeracji

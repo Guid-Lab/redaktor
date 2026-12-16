@@ -237,7 +237,7 @@ const opening =
 const clause =
   /^(?:gdy|kiedy|zanim|ponieważ|chociaż|choć|jak tylko|po tym jak|dopiero gdy|mimo że|skoro|jeśli|jeżeli) +[^,;:]{3,110}, +/iu;
 const aside =
-  /, +(?:któr[ayez]\p{L}*|na wniosek|po|mimo|jak|choć|ponieważ|zanim|gdy|zgodnie z|kiedy|zamiast|wracając|korzystając|mając|zakończywszy|obecnie|zajmując\p{L}*) +[^,;:]{2,100}, +/iu;
+  /, +(?:(na +(?:wniosek|prośbę|wezwanie|polecenie|zlecenie|żądanie))|któr[ayez]\p{L}*|po|mimo|jak|choć|ponieważ|zanim|gdy|zgodnie z|kiedy|zamiast|wracając|korzystając|mając|zakończywszy|obecnie|zajmując\p{L}*) +[^,;:]{2,100}, +/iu;
 export function frame(text) {
   let start = 0,
     gap,
@@ -268,5 +268,6 @@ export function frame(text) {
   if (m && m.index > 0 && !rest.slice(0, m.index).includes(","))
     gap = { at: m.index + start, length: m[0].length };
   const main = gap ? text.slice(start, gap.at) + " " + text.slice(gap.at + gap.length) : rest;
-  return { start, gap, main, intro, aside: gap ? text.slice(gap.at, gap.at + gap.length) : "" };
+  const asideText = gap ? text.slice(gap.at, gap.at + gap.length) : "";
+  return { start, gap, main, intro, aside: asideText, initiative: !!(gap && m[1]) };
 }

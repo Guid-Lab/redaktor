@@ -112,3 +112,53 @@ for(const [actor,recipient] of [
     assert.deepEqual(check(a,actor+" odmówił"+end+" zgody."),[]);
   });
 }
+for(const initiator of ["na wniosek komisji","na prośbę skarbnika","na wezwanie urzędu","na polecenie prezesa","na zlecenie fundacji","na żądanie rady"]){
+  const gap=", "+initiator+", ";
+  test("etap i strony decyzji z wtrąceniem "+initiator,()=>{
+    const a="Rada"+gap+"przyjęła wniosek.";
+    const b="Rada"+gap+"odrzuciła wniosek.";
+    const c="Stowarzyszenie"+gap+"wystąpiło o zgodę.";
+    const d="Rada"+gap+"udzieliła zgody fundacji.";
+    assert.deepEqual(check(a,b).map(x=>x.id),["DECYZJA"]);
+    assert.deepEqual(check(b,a).map(x=>x.id),["DECYZJA"]);
+    assert.deepEqual(check(c,"Stowarzyszenie uzyskało zgodę.").map(x=>x.id),["DECYZJA"]);
+    assert.deepEqual(check(d,"Fundacja udzieliła zgody radzie.").map(x=>x.id),["STRONY-ZGODY"]);
+    assert.deepEqual(check(c,"Fundacja uzyskała zgodę."),[]);
+    assert.deepEqual(check(a,"Rada przyjęła wniosek."),[]);
+    assert.deepEqual(check(a,"Rada odrzuciła projekt."),[]);
+  });
+}
+for(const a of ["Rada, na prośbę skarbnika, nie przyjęła wniosku.",
+  "Rada, na prośbę skarbnika, przyjęła wniosek?",
+  "Rada, na prośbę skarbnika, przyjęła wniosek lub projekt.",
+  "Rada, jeśli uzyska zgodę, przyjęła wniosek.",
+  "Rada, na prośbę skarbnika, przyjęła wniosek na remont."])
+  test("ograniczenia porównania decyzji "+a,()=>assert.deepEqual(check(a,"Rada odrzuciła wniosek."),[]));
+for(const a of [
+  "Rada, na wniosek prezesa, zatwierdziła projekt.",
+  "Komisja, na prośbę prezesa, podpisała umowę.",
+  "Rada, na żądanie prezesa, przyjęła uchwałę.",
+  "Urząd, na prośbę prezesa, wydał zgodę.",
+  "Miasto, na polecenie prezesa, złożyło wniosek.",
+]){
+  test("zmiana inicjatora przy tej samej czynności "+a,()=>{
+    const b=a.replace("prezesa","dyrektora");
+    for(const [x,y] of [[a,b],[b,a]]) {
+      const r=audit(x,y);
+      assert.deepEqual(r.changes.map(c=>c.id),["KONTEKST-ZDARZENIA"]);
+      assert.equal(r.changes[0].before.frag,x);
+      assert.equal(r.changes[0].after.frag,y);
+    }
+    assert.deepEqual(audit(a,a.replace("prezesa","  prezesa")).changes,[]);
+    assert.deepEqual(audit(a+" "+b,b+" "+a).changes,[]);
+  });
+}
+for(const a of [
+  "Rada, na wniosek prezesa, zatwierdziła projekt.",
+  "Komisja, na prośbę prezesa, podpisała protokół.",
+]){
+  test("nie przenoś inicjatora na inny dokument "+a,()=>{
+    const b=a.replace("prezesa","dyrektora").replace(/projekt|protokół/u,"aneks");
+    assert.deepEqual(audit(a,b).changes,[]);
+  });
+}

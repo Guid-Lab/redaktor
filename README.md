@@ -205,6 +205,9 @@ na „uzyskał zgodę” i „przyjęto wniosek” na „odrzucono wniosek”.
 Sprawdza też wybrane nazwy instytucji, np. „stowarzyszenie” i „ministerstwo”.
 Przy `STRONY-ZGODY` ustal, kto udzielił zgody lub jej odmówił i kogo dotyczyła
 decyzja. Wynik wymaga sprawdzenia w obu tekstach.
+W zdaniu „Komisja, na prośbę prezesa, podpisała umowę” zamiana komisji
+na radę zmienia podpisującego. Zamiana prezesa na dyrektora zmienia osobę,
+która o to poprosiła. Audyt rozróżnia te zmiany w krótkich zdaniach.
 
 Program porównuje także kwoty, procenty, daty, jednostki, numery przepisów,
 cytaty, adresy i kod. Pomija wybrane różnice zapisu, np. „1 200,50 zł”

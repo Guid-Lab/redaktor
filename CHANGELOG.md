@@ -2,6 +2,12 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.10.14] - 2026-12-16
+
+### Fixed
+- Przy krótkich wtrąceniach takich jak „na prośbę dyrektora” audyt rozróżnia osobę proszącą, wykonawcę i odbiorcę. Sprawdza też etap decyzji i jej strony.
+- Przy tym samym zdaniu głównym o podpisie lub decyzji audyt wskazuje zmianę treści takiego wtrącenia. Zmiana samych odstępów nie wywołuje tego sygnału.
+
 ## [1.10.13] - 2026-12-16
 
 ### Fixed
