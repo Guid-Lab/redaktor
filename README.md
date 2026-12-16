@@ -226,9 +226,13 @@ Zmiany szyku, rozbudowane opisy i wypowiedzi przytoczone sprawdź ręcznie.
 Sygnał `ZLECENIE` wskazuje zamianę „Zlecono sporządzenie protokołu” na
 „Sporządzono protokół” albo „Protokół sporządzono”, również w drugą stronę.
 Skrypt rozpoznaje wybrane nazwy czynności i ich przedmioty w krótkich
-zdaniach bezosobowych. Poszukaj w sąsiednich zdaniach potwierdzenia,
-odwołania zlecenia lub informacji o częściowym wykonaniu. Stronę bierną
-i swobodne parafrazy sprawdź ręcznie.
+zdaniach bezosobowych. Rozpoznaje też 18 sformułowań w stronie biernej,
+np. „Protokół został sporządzony”. W tym przypadku zgłasza zmianę tylko
+przy porównaniu samodzielnych zdań. Po zleceniu może wystąpić jeszcze
+„Zlecenie odwołano” lub „Zlecenie anulowano”, także w odwrotnym szyku.
+W dłuższym tekście sprawdź ręcznie, czy i kto potwierdził wynik oraz czy
+wykonano całą pracę. Przy skracaniu tekstu audyt uwzględnia też wybrane
+potwierdzenia typu „Potwierdzono, że sporządzono protokół”.
 
 W krótkich zdaniach `DECYZJA` sygnalizuje m.in. zmianę „wystąpił o zgodę”
 na „uzyskał zgodę” i „przyjęto wniosek” na „odrzucono wniosek”.

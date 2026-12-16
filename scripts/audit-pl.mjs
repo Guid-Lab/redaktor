@@ -529,7 +529,7 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
   if (glossary && samePriceList(remaining,prices))
     remaining = remaining.map(rows => rows.filter(x => x.id !== "KWOTA"));
   compareItems(remaining[0], remaining[1], changes, keys, stable);
-  compareMeaning(first.meaning, second.meaning, changes, first.openings, second.openings);
+  compareMeaning(first.meaning, second.meaning, changes, first.openings, second.openings, [before, after]);
   compareListScopes(first, second, changes);
   const equivalents=compareCircumstances(first.circumstances,second.circumstances,changes);
   const {uncertain,hints:referenceHints,redundant}=compareReferences(first.references,second.references,changes);

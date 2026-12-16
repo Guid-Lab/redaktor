@@ -122,7 +122,7 @@ const pastForms = new Map([
 ]);
 
 function execution(raw, location, list, original, next) {
-  if (raw.length > 150 || !/^\p{Lu}\p{Ll}+(?: |$)/u.test(raw)) return;
+  if (raw.length > 150 || !/^(?:\p{Lu}\p{Ll}+(?: |$)|Potwierdzono, )/u.test(raw)) return;
   let text = raw, place = location;
   if (!/[.!]$/u.test(raw)) {
     const tail = next.match(/^\p{Zs}*\p{Ll}[^.!?;:]*[.!](?=\s|$)/u)?.[0];
@@ -217,7 +217,7 @@ function movedDay(a, b) {
   return match && last === match[2] + " " + match[1];
 }
 
-export function compareMeaning(before, after, changes, startsBefore, startsAfter) {
+export function compareMeaning(before, after, changes, startsBefore, startsAfter, sources) {
   const left = new Set(before),
     right = new Set(after);
   function pair(key, exact = false) {
@@ -234,6 +234,11 @@ export function compareMeaning(before, after, changes, startsBefore, startsAfter
         const changedDocument = differentDocuments(x.document, y.document);
         if (x.value === y.value && !changedDocument) continue;
         const id = x.id;
+        if (id === "ZLECENIE") {
+          if (x.confirmed || y.confirmed) continue;
+          if ((x.passive || y.passive) &&
+              !(standalone(x, sources[0]) && standalone(y, sources[1]))) continue;
+        }
         if (id === "WYJATEK" && (movedDay(x, y) || movedDay(y, x))) continue;
         if (id === "RELACJA-CZASU" && !["po/przed", "przed/po", "od/do", "do/od"].includes(x.value + "/" + y.value))
           continue;
@@ -331,11 +336,48 @@ const commissions = new Map([
 ]);
 const completed = new Set(commissions.values());
 
+// Pełne formy z przedmiotem. Samo „został” nie identyfikuje czynności.
+const passiveResults = new Map([
+  ["regulamin został opracowany", "opracowano regulamin"],
+  ["projekt został przygotowany", "przygotowano projekt"],
+  ["opinia została sporządzona", "sporządzono opinię"],
+  ["dach został odnowiony", "odnowiono dach"],
+  ["adres został sprawdzony", "sprawdzono adres"],
+  ["kod został usunięty", "usunięto kod"],
+  ["badania zostały wykonane", "wykonano badania"],
+  ["mapa została zaktualizowana", "zaktualizowano mapę"],
+  ["materiały zostały wysłane", "wysłano materiały"],
+  ["elewacja została oczyszczona", "oczyszczono elewację"],
+  ["instalacja została naprawiona", "naprawiono instalację"],
+  ["kontrola została przeprowadzona", "przeprowadzono kontrolę"],
+  ["protokół został sporządzony", "sporządzono protokół"],
+  ["dach został naprawiony", "naprawiono dach"],
+  ["raport został sporządzony", "sporządzono raport"],
+  ["projekt został wykonany", "wykonano projekt"],
+  ["usterka została usunięta", "usunięto usterkę"],
+  ["umowa została przygotowana", "przygotowano umowę"],
+]);
+
+// W dłuższym opisie kolejne zdanie może potwierdzać wynik innymi słowami.
+function standalone(item, source) {
+  if (source.length > 240) return false;
+  const text = source.replace(/\r\n/gu, "\n").trim();
+  const frag = item.location.frag;
+  if (text === frag) return true;
+  return item.value && text.startsWith(frag) &&
+    /^\s+(?:Zlecenie (?:odwołano|anulowano)|(?:Odwołano|Anulowano) zlecenie)\.$/u.test(text.slice(frag.length));
+}
+
 function commission(text, location, list) {
-  const words = clean(text.slice(0,-1)).split(" ");
+  const sentence = clean(text.slice(0,-1));
+  const confirmed = sentence.startsWith("potwierdzono, że ");
+  const clause = confirmed ? sentence.slice("potwierdzono, że ".length) : sentence;
+  const passive = passiveResults.get(clause);
+  const words = (passive ?? clause).split(" ");
   const ordered = words[0] === "zlecono";
   let action, object;
   if (ordered) {
+    if (confirmed) return;
     action = commissions.get(words[1]);
     if (!action) return;
     object = orderObjects.get(words.slice(2).join(" "));
@@ -346,7 +388,7 @@ function commission(text, location, list) {
     object = words.join(" ");
     if (!completedObjects.has(object)) return;
   }
-  if (object) list.push({ id: "ZLECENIE", context: action + " " + object, value: ordered, location });
+  if (object) list.push({ id: "ZLECENIE", context: action + " " + object, value: ordered, location, passive: !!passive, confirmed });
 }
 
 const classes = new Map();

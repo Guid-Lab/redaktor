@@ -138,3 +138,62 @@ for (const [a,b] of [
   ["Zlecono\n# naprawę dachu.", "Naprawiono dach."],
   ["Zlecono\n| naprawę dachu.", "Naprawiono dach."],
 ]) test("bez pary zlecenia " + a + " " + b, () => assert.deepEqual(orders(a,b),[]));
+
+for (const [task, result, done] of [
+  ["sporządzenie protokołu", "Protokół został sporządzony", "Sporządzono protokół"],
+  ["naprawę dachu", "Dach został naprawiony", "Naprawiono dach"],
+  ["sporządzenie raportu", "Raport został sporządzony", "Sporządzono raport"],
+  ["wykonanie projektu", "Projekt został wykonany", "Wykonano projekt"],
+  ["usunięcie usterki", "Usterka została usunięta", "Usunięto usterkę"],
+  ["przygotowanie umowy", "Umowa została przygotowana", "Przygotowano umowę"],
+  ["opracowanie regulaminu", "Regulamin został opracowany", "Opracowano regulamin"],
+  ["przygotowanie projektu", "Projekt został przygotowany", "Przygotowano projekt"],
+  ["sporządzenie opinii", "Opinia została sporządzona", "Sporządzono opinię"],
+  ["odnowienie dachu", "Dach został odnowiony", "Odnowiono dach"],
+  ["sprawdzenie adresu", "Adres został sprawdzony", "Sprawdzono adres"],
+  ["usunięcie kodu", "Kod został usunięty", "Usunięto kod"],
+  ["wykonanie badań", "Badania zostały wykonane", "Wykonano badania"],
+  ["aktualizację mapy", "Mapa została zaktualizowana", "Zaktualizowano mapę"],
+  ["wysyłkę materiałów", "Materiały zostały wysłane", "Wysłano materiały"],
+  ["oczyszczenie elewacji", "Elewacja została oczyszczona", "Oczyszczono elewację"],
+  ["naprawę instalacji", "Instalacja została naprawiona", "Naprawiono instalację"],
+  ["przeprowadzenie kontroli", "Kontrola została przeprowadzona", "Przeprowadzono kontrolę"],
+]) {
+  const x = "Zlecono " + task + ".", y = result + ".", z = done + ".";
+  test("wynik w stronie biernej " + task, () => {
+    for (const suffix of ["", " Zlecenie odwołano.", "\nAnulowano zlecenie."]) {
+      assert.deepEqual(orders(x + suffix,y).map(c=>[c.before.frag,c.after.frag]),[[x,y]]);
+      assert.deepEqual(orders(y,x + suffix).map(c=>[c.before.frag,c.after.frag]),[[y,x]]);
+    }
+    for (const match of y.matchAll(/ /gu)) {
+      const wrapped = y.slice(0,match.index) + "\n  " + y.slice(match.index+1);
+      assert.deepEqual(orders(x,wrapped).map(c=>c.after),[{line:1,column:1,endLine:2,frag:wrapped}]);
+    }
+  });
+  test("zachowany wynik " + task, () => {
+    for (const evidence of [y, z, "Potwierdzono, że " + z.toLowerCase(), "Potwierdzono, że " + y.toLowerCase()]) {
+      for (const output of [y,z]) {
+        assert.deepEqual(orders(x + " " + evidence,output),[]);
+        assert.deepEqual(orders(output,x + " " + evidence),[]);
+      }
+    }
+    for (const prefix of ["Przypuszczano, że ", "Nie potwierdzono, że ", "Zaprzeczono, że "])
+      assert.equal(orders(x + " " + prefix + z.toLowerCase(),z).length,1);
+  });
+}
+
+for (const [a,b] of [
+  ["Zlecono naprawę dachu.", "Dach został odnowiony."],
+  ["Zlecono odnowienie elewacji.", "Dach został odnowiony."],
+  ["Zlecono odnowienie dachu.", "Czy dach został odnowiony?"],
+  ["Zlecono odnowienie dachu.", "Dach został odnowiony?"],
+  ["Zlecono odnowienie dachu.", "Dach nie został odnowiony."],
+  ["Zlecono odnowienie dachu.", "Według firmy dach został odnowiony."],
+  ["Zlecono odnowienie dachu.", "Dach został częściowo odnowiony."],
+  ["Zlecono odnowienie dachu.", "Dach został\n\nodnowiony."],
+  ["Zlecono odnowienie dachu.", "„Dach został odnowiony.”"],
+  ["Zlecono odnowienie dachu.", "Przykład. Dach został odnowiony."],
+  ["Zlecono odnowienie dachu. Ekipa odnowiła dach.", "Dach został odnowiony."],
+  ["Zlecono odnowienie dachu. Zlecenie odwołano. Ekipa odnowiła dach.", "Dach został odnowiony."],
+  ["Zlecono odnowienie dachu. Wykonawca podał, że odnowił dach.", "Dach został odnowiony."],
+]) test("ograniczenie strony biernej " + a + " " + b, () => assert.deepEqual(orders(a,b),[]));

@@ -2,6 +2,12 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.10.21] - 2026-12-16
+
+### Fixed
+- Audyt wykrywa zamianę samego zlecenia lub zlecenia odwołanego na wynik w 18 krótkich sformułowaniach w stronie biernej, także w odwrotnym kierunku.
+- Przy skróceniu opisu do wyniku audyt uwzględnia rozpoznane potwierdzenie wykonania w sąsiednim zdaniu.
+
 ## [1.10.20] - 2026-12-16
 
 ### Fixed

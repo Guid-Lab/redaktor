@@ -226,6 +226,13 @@ i fragmentów bez ostrzeżeń.
 Odróżnij naprawę części dachu od ukończenia całości. Zachowaj źródło
 informacji, np. „Według wykonawcy naprawa dobiegła końca”.
 
+- „Zlecono naprawę dachu. Zlecenie anulowano.” Z tych zdań nie wynika,
+  że dach został naprawiony. Nie przesądzają też, że nikt go nie naprawił.
+- „Zlecono naprawę dachu. Potwierdzono, że naprawiono dach.” Jeśli zadanie
+  dotyczy samego wyniku, można napisać „Dach został naprawiony”.
+- „Przypuszczano, że naprawiono dach.” Zachowaj niepewność, nawet gdy
+  audyt nie zgłasza zmiany.
+
 „Miał odebrać paczkę” może opisywać umówioną czynność albo informację
 z drugiej ręki. Sprawdź, kto ją podaje. Jeśli dalszy tekst potwierdza odbiór,
 zachowaj zarówno pierwotne ustalenie, jak i wynik, o ile zlecenie tego wymaga.
