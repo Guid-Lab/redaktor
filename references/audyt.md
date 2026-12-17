@@ -906,13 +906,16 @@ Bez alarmu `ROLE` przechodzą:
 - inny szyk: „Wniosek rozpatruje dyrektor” i „Dyrektor rozpatruje wniosek”,
 - strona bierna: „Rada uchwaliła budżet” i „Budżet został uchwalony przez radę”,
 - relacje z równymi stronami: „umowa Jana z bankiem” i „umowa banku z Janem”,
+  „Jan jest bratem Piotra” i „Piotr jest bratem Jana”,
 - wyliczenia: „w poniedziałki i środy” i „w środy i poniedziałki”,
 - zmiana liczby: „faktura zawiera błąd” i „faktury zawierają błędy”.
 
 Gdy obie nazwy brzmią tak samo w mianowniku i bierniku, o roli decyduje tylko
 kolejność: „Samochód wyprzedził autobus”, „Moduł A wywołuje moduł B”. Skrypt
 nie zgłasza tu zamiany, bo w zdaniu „Wniosek rozpatruje dyrektor” ten sam ruch
-niczego nie zmienia. Nie zgłasza też zamiany, gdy zmieniono inne słowa.
+niczego nie zmienia. Wyjątkiem są dwa nieodmienne nazwiska z „pani”, np. „Pani
+Nowak pożyczyła pani Wrona”: tu szyk wskazuje rolę. Skrypt nie zgłasza też
+zamiany, gdy zmieniono inne słowa.
 
 Przy `ZRODLO` sprawdź, kto mówi i jak pewnie. „Według”, „zdaniem”, „w ocenie”,
 „twierdzi, że” i „jak podaje” możesz zamieniać, jeśli zostaje ta sama osoba.

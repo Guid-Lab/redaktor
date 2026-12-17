@@ -12,7 +12,7 @@ const soften = (x) => {
   return x + "e";
 };
 // Twardy temat form na „-ów” i „-om”: „pracownicy” i „pracowników”, „studenci” i „studentów”.
-const harder = [["rz", "r"], ["dz", "g"], ["c", "k"], ["ci", "t"], ["dzi", "d"], ["ści", "st"], ["śl", "sł"], ["l", "ł"], ["si", "s"], ["zi", "z"], ["ni", "n"]];
+const harder = [["rz", "r"], ["dz", "g"], ["c", "k"], ["ci", "t"], ["dzi", "d"], ["ści", "st"], ["śl", "sł"], ["l", "ł"], ["si", "s"], ["si", "sz"], ["zi", "z"], ["ni", "n"]];
 const harden = (x) => [x, ...harder.filter(([from]) => x.endsWith(from)).map(([from, to]) => x.slice(0, -from.length) + to)];
 
 // „Marek” i „Marka”, „pies” i „psa”, „Kraków” i „Krakowa”, „mąż” i „męża”, „uczeń” i „ucznia”.
@@ -38,7 +38,12 @@ const people = [
   ["on", "jego go niego jemu mu niemu nim"], ["ona", "jej niej ją nią"], ["ono", "jego go niego jemu mu niemu nim"], ["oni", "ich nich im nim nimi"], ["one", "ich nich im nim nimi je nie"],
   ["ja", "mnie mi mną"], ["ty", "ciebie cię ci tobie tobą"], ["my", "nas nam nami"], ["wy", "was wam wami"], ["kto", "kogo komu kim"],
 ];
-const pronouns = new Map(people.map(([n, list]) => [n, new Set(list.split(" "))]));
+// Liczba mnoga z wymianą w temacie: „sąsiedzi” i „sąsiadów”, „bracia” i „braciom”.
+const plural = [
+  ["sąsiedzi", "sąsiadów sąsiadom sąsiadami"], ["bracia", "braci braciom braćmi"], ["przyjaciele", "przyjaciół przyjaciołom przyjaciółmi"], ["nieprzyjaciele", "nieprzyjaciół nieprzyjaciołom nieprzyjaciółmi"],
+  ["księża", "księży księżom księżmi"], ["ludzie", "ludzi ludziom ludźmi"], ["goście", "gości gościom gośćmi"], ["dzieci", "dzieciom dziećmi"],
+];
+const pronouns = new Map([...people, ...plural].map(([n, list]) => [n, new Set(list.split(" "))]));
 const stand = new Set(people.flatMap(([n, list]) => [n, ...list.split(" ")]).filter(x => x !== "nie"));
 // „Zapłacisz mi” i „zapłacę ci”: strony zmieniają się razem z osobą czasownika.
 const me = new Set("ja mnie mi mną my nas nam nami".split(" ")), you = new Set("ty ciebie cię ci tobie tobą wy was wam wami".split(" "));
@@ -51,6 +56,9 @@ function person(a, b) {
   if (bare(a).slice(0, 3) !== bare(b).slice(0, 3)) return 0;
   return first.test(a) && second.test(b) ? 1 : second.test(a) && first.test(b) ? -1 : 0;
 }
+
+// Rzeczownik na „-ni”, ale nie czasownik: „sprzedawczyni” i „uczyni”.
+const woman = /^(?:pani|(?!(?:\p{L}{1,3})?czyni$)\p{L}{3,}[yi]ni)$/u;
 
 // 2: forma „x” na pewno jest przypadkiem zależnym mianownika „n”; 1: może być też liczbą mnogą; 0: to nie ta para.
 function oblique(n, x) {
@@ -73,10 +81,14 @@ function oblique(n, x) {
   const s = n.slice(0, -1), tail = x.startsWith(s) ? x.slice(s.length) : null;
   if (last === "a") {
     if (tail !== null && /^(?:ę|ą|ej)$/u.test(tail)) return 2;
+    // „Kowalska” i „Kowalskiej”, „droga” i „drogiej”.
+    if (tail === "iej" && /[kg]$/u.test(s)) return 2;
     if (x === soften(s)) return 2;
     if (/^sędzi$/u.test(s) && /^(?:ego|emu)$/u.test(tail ?? "")) return 2;
     return tail === "y" || tail === "i" || (tail === "" && s.endsWith("i")) ? 1 : 0;
   }
+  // „Szewczenko” i „Szewczenkę”, „Matejko” i „Matejki”.
+  if (last === "o" && tail !== null && /^(?:ę|ą|i)$/u.test(tail) && s.length > 4 && /(?:[^i]enk|[uy]szk|jk)$/u.test(s)) return 2;
   if (last === "o") return tail !== null && /^(?:u|em|iem)$/u.test(tail) || x === soften(s) ? 2 : tail === "a" ? 1 : 0;
   if (last === "e") {
     if (tail !== null && /^(?:u|m|em|go|mu|ego|emu|ym|im|ów|om|ami|ach)$/u.test(tail)) return 2;
@@ -87,7 +99,11 @@ function oblique(n, x) {
   if (last === "y" || last === "i") {
     if (tail !== null && /^(?:ego|emu|ym|im|m|ch|mi|ych|ich)$/u.test(tail)) return 2;
     if (x.startsWith(n) && /^(?:ego|emu|m|ch|mi|om|ów|ami|ach)$/u.test(x.slice(n.length))) return 2;
-    for (const h of [...harden(s), ...(last === "i" ? harden(n) : [])]) if (x.startsWith(h) && /^(?:ów|om|ami|ach)$/u.test(x.slice(h.length))) return 2;
+    // „Kowalscy” i „Kowalskich”, „młodzi” i „młodym”, „uprawnieni” i „uprawnionych”.
+    for (const h of [...harden(s), ...(last === "i" ? harden(n) : [])]) if (x.startsWith(h) && /^(?:ów|om|ami|ach|[iy](?:ch|m|mi))$/u.test(x.slice(h.length))) return 2;
+    if (last === "i" && s.endsWith("ien") && x.startsWith(s.slice(0, -2) + "on") && /^y(?:ch|m|mi)$/u.test(x.slice(s.length))) return 2;
+    // „Pani” i „panią”, „sprzedawczyni” i „sprzedawczynię”.
+    if (woman.test(n) && x.startsWith(n) && /^[ęą]$/u.test(x.slice(n.length))) return 2;
     if (last === "i" && x === s.replace(/c$/u, "ć") + "mi") return 2;
     return tail === "" ? 1 : 0;
   }
@@ -129,7 +145,10 @@ function adjective(a, b) {
 }
 
 // Relacje, w których zamiana stron niczego nie zmienia: „Anna spotkała Jana”, „działka graniczy z drogą”.
-const mutual = /^(?:nie)?(?:spot(?:ka|yka)|poślub|ożen|granicz|sąsiad|sąsiedn|równ[aoy]|równoległ|równoważn|równoznaczn|prostopadł|podobn|różni|różn[aeyi]|przypomina|identyczn|tożsam|zbliżon|przecin|krzyżuj|styka|przyleg|kolid|konkur|koresponduj|wspóln|współ|jednocze|synonim|odpowiednik|przeciwie|odwrotn|siostr|sióstr|brat|brac|kuzyn|koleg|koleż|kolez|przyjaci|znajom|krewn|małżonk|rywal|przeciwni|partner|rówieśni|bliźnia|mija|minął|minęł|zamieni|wymieni|odpowiada)/u;
+const mutual = /^(?:nie)?(?:spot(?:ka|yka)|poślub|ożen|granicz|sąsiaduj|sąsiadowa[ćł]|sąsiadowal|sąsiedn|równ[aoy]|równoległ|równoważn|równoznaczn|prostopadł|podobn|różni|różn[aeyi]|przypomina|identyczn|tożsam|zbliżon|przecin|krzyżuj|styka|przyleg|kolid|konkur(?!en[tc])|koresponduj|wspóln(?!i[kc])|współ(?!\p{L}*(?:ni[kc]|tor|ciel|małżon))|jednocze|synonim|odpowiednik|przeciwie|odwrotn|rywaliz|przeciwni(?![kc])|mija|minął|minęł|zamieni|wymieni|odpowiada)/u;
+// „Jan jest bratem Piotra” znaczy to samo po zamianie imion, ale „brat oszukał Annę” już nie.
+const near = /^(?:sąsiad(?!uj|owa[ćł]|owal)|sąsied(?!n)|siostr|sióstr|brat|brac|kuzyn|koleg|koleż|kolez|przyjaci|znajom|krewn|małżon[ke]|rywal(?!iz)|przeciwni[kc]|partner|rówieśni|bliźnia|konkuren[tc]|wspólni[kc]|współ\p{L}*(?:ni[kc]|tor|ciel|małżon))/u;
+const tie = /^(?:to|ma|mają|miał[aoy]?|mieli|jako|za)$/u;
 const apart = /^(?:wygra|przegra|zerwa|zryw|wypowi|rozwiąz|odstąp|odstęp|zrezygn|rezygn|skorzysta|korzysta|zwolni)/u;
 const being = /^(?:jest|są|był[aoy]?|byli|będzie|będą|został[aoy]?|zostali|zostanie|zostaną|sta(?:ł|ła|ło|ły|li|je|nie|ną|ją)|pozosta(?:ł|ła|ło|ły|li|je|nie|ną|ją)|okaza(?:ł|ła|ło|ły|li))$/u;
 const instrumental = /(?:em|ą|ami|ym|im|mi)$/u;
@@ -262,18 +281,31 @@ function names(p, q) {
   return null;
 }
 
+const beforeName = /^(?:obok|koło|blisko|niż|podobnie|dzięki|wbrew|według|zamiast|oprócz|poza|wokół|razem|wraz)$/u;
 // Zwraca miejsca wykonawcy w obu zdaniach albo null, gdy role się nie zmieniły.
 function swap(p, q) {
   const [left, right] = rest(p, q);
   if (left.length > 12 || left.length !== right.length) return null;
-  if (p.list.some(x => mutual.test(x.word) && !(/^odpowiada/u.test(x.word) && p.list.some(y => y.word === "za")))) return null;
+  if (p.list.some(x => mutual.test(x.word) && !(/^odpowiada/u.test(x.word) && p.list.some(y => /^(?:za|przed)$/u.test(y.word))))) return null;
   const list = pairs(p, q, left, right);
   if (!list) return null;
+  const spoken = p.list.some(x => active.test(x.word)) && !p.list.some(x => tie.test(x.word) || being.test(x.word));
+  if (!spoken && p.list.some((x, n) => near.test(x.word) && !list.some(y => y.n === n && y.turn))) return null;
   // „Umowa z bankiem” i „umowa z klientem”: „z” łączy równorzędne strony, chyba że jedna wygrywa albo zrywa.
   const beside = (row, n) => after(row, n) === "z" && instrumental.test(row.list[n].word) && !row.list.some(x => apart.test(x.word));
   if (!left.length || list.every(x => x.verb)) {
     const found = names(p, q);
     if (found) return beside(p, found.heads[1]) || beside(q, found.ends[0]) ? null : [found.n, found.k];
+  }
+  // „Pani Nowak pożyczyła pani Wrona”: obie formy są nieodmienne, więc rolę wskazuje sam szyk.
+  if (!left.length) {
+    const read = (row) => {
+      const list = row.list.flatMap((x, n) => x.word === "pani" && /^\p{Lu}/u.test(row.list[n + 1]?.raw ?? "") ? [n + 1] : []);
+      if (list.length !== 2 || !active.test(row.list[list[0] + 1]?.word ?? "") || list[0] > 1 || beforeName.test(row.list[list[1] - 2].word) || small.has(row.list[list[1] - 2].word)) return null;
+      return list;
+    };
+    const a = read(p), b = a && read(q);
+    if (b && p.list[a[0]].word === q.list[b[1]].word && p.list[a[1]].word === q.list[b[0]].word && p.list[a[0]].word !== p.list[a[1]].word && p.list[a[0] + 1].word === q.list[b[0] + 1].word) return [a[0], b[1]];
   }
   // „Rozmawiał” i „rozmawiała” wyglądają jak „Michał” i „Michała”, dlatego pierwszeństwo ma inna para.
   const best = (x, y) => x.gender - y.gender || y.sure - x.sure;

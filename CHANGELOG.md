@@ -2,6 +2,17 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.89] - 2026-12-17
+
+### Fixed
+- `ROLE` wykrywa zamianę osób o nazwiskach na „-ska” i „-cka”, np. „Pan Nowak zapłacił pani Kowalskiej 100 zł” wobec „Pani Kowalska zapłaciła panu Nowakowi 100 zł”. Wcześniej taka zmiana przechodziła bez sygnału.
+- Sygnał obejmuje też „Kowalscy” i „Kowalskim”, „Szewczenko” i „Szewczenkę”, „sąsiedzi” i „sąsiadów”, „uprawnieni” i „uprawnionym” oraz „sprzedawczyni” i „sprzedawczynię”.
+- Nazwy osób związanych, np. `brat`, `sąsiad`, `partner`, `konkurent` i `wspólnik`, nie wyłączają już kontroli ról. „Brat oszukał Annę” wobec „Anna oszukała brata” daje `ROLE`, a „Jan jest bratem Piotra” wobec „Piotr jest bratem Jana” nadal przechodzi bez alarmu.
+- Przy dwóch nieodmiennych nazwiskach z „pani” rolę wskazuje szyk: „Pani Nowak pożyczyła pani Wrona” wobec „Pani Wrona pożyczyła pani Nowak” daje `ROLE`.
+
+### Known limitations
+- Bez „pani” dwie nazwy o jednakowej formie wykonawcy i przedmiotu nadal wymagają ręcznej kontroli, np. „Czeskie przepisy zastąpiły polskie”.
+
 ## [1.17.88] - 2026-12-17
 
 ### Added

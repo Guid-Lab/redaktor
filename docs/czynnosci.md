@@ -71,11 +71,15 @@ się odwróciły:
 O roli decydują końcówki, dlatego sam szyk i strona bierna przechodzą bez
 alarmu: „Kota goni pies”, „Kot jest goniony przez psa”. Alarmu nie ma też
 w relacjach, w których obie strony są równe, np. „Anna spotkała Jana”
-i „Jan spotkał Annę”.
+i „Jan spotkał Annę” albo „Jan jest bratem Piotra” i „Piotr jest bratem Jana”.
+Gdy brat, sąsiad, partner lub wspólnik coś robi, role się liczą: „Brat oszukał
+Annę” → „Anna oszukała brata” daje `ROLE`.
 
 Sprawdź samodzielnie zdania, w których obie nazwy mają tę samą formę jako
 wykonawca i jako przedmiot. W parze „Samochód wyprzedził autobus” → „Autobus
 wyprzedził samochód” o roli mówi tylko kolejność, a skrypt jej nie zgłasza.
+Wyjątkiem są dwa nieodmienne nazwiska z „pani”: „Pani Nowak pożyczyła pani
+Wrona” → „Pani Wrona pożyczyła pani Nowak” daje `ROLE`.
 Nie zgłasza też zamiany połączonej z wymianą słów.
 
 W zdaniu „Wydano wnioskodawcy decyzję” audyt zna adresata, a pole `from`
