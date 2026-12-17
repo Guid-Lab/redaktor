@@ -333,8 +333,27 @@ poniedziałek”.
 
 Audyt nie wie, że czasownik sam wymaga „do”. „Zadzwoń do 15.” → „zadzwoń po 15.”
 i „przepis stosuje się do 2026 r.” → „przepis stosuje się po 2026 r.” przechodzą
-bez sygnału. „Najpóźniej w piątek” wobec „do piątku” daje sygnał `GRANICA`, choć
-sens jest ten sam.
+bez sygnału.
+
+### Ten sam termin w innym zapisie
+
+Termin zapisany inaczej nie daje sygnału, jeśli dzień, godzina i strona granicy
+są te same:
+
+- „do dnia 15 maja”, „do 15 maja” i „najpóźniej 15 maja”,
+- „do piątku” i „najpóźniej w piątek”,
+- „do godz. 16” i „do 16:00”,
+- „od 1 maja do 31 maja”, „1–31 maja” i „1-31 maja”,
+- „do końca maja” i „do 31 maja”,
+- „nabór kończy się 15 maja” i „nabór trwa do 15 maja”.
+
+Ten sam dzień po drugiej stronie granicy daje sygnał `GRANICA`: „wniosek złóż do
+dnia 15 maja” → „wniosek złóż po 15 maja”, „umowa obowiązuje od dnia 1 marca” →
+„umowa obowiązuje przed 1 marca”. „4–6 maja” → „4 i 6 maja” daje sygnał
+`ZAKRES`, bo wypada 5 maja. Zamiana terminów dwóch osób też zostaje zgłoszona.
+
+Sam miesiąc bez dnia audyt czyta słabo. „Do końca maja” → „do końca czerwca”
+przechodzi bez sygnału, więc miesiące porównaj samodzielnie.
 
 ### Dni tygodnia i częstotliwość
 

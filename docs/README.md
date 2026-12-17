@@ -34,7 +34,7 @@ Sygnały wymienione na stronach dokumentacji i miejsce, w którym są opisane.
 | `DECYZJA` | [Porównanie dwóch wersji: Decyzje i zgody](porownanie.md#decyzje-i-zgody) |
 | `ETAP` | [Porównanie dwóch wersji: Etap i sposób przekazania](porownanie.md#etap-i-sposób-przekazania) |
 | `FRAZEOLOGIA` | [Linter: Frazeologia](linter.md#frazeologia) |
-| `GRANICA` | [Porównanie dwóch wersji: Przykład z oferty](porownanie.md#przykład-z-oferty), [Porównanie dwóch wersji: Liczby słownie](porownanie.md#liczby-słownie), [Porównanie dwóch wersji: Przybliżenia](porownanie.md#przybliżenia), [Porównanie dwóch wersji: Granice po liczbie i w czasowniku](porownanie.md#granice-po-liczbie-i-w-czasowniku) |
+| `GRANICA` | [Porównanie dwóch wersji: Przykład z oferty](porownanie.md#przykład-z-oferty), [Porównanie dwóch wersji: Liczby słownie](porownanie.md#liczby-słownie), [Porównanie dwóch wersji: Przybliżenia](porownanie.md#przybliżenia), [Porównanie dwóch wersji: Granice po liczbie i w czasowniku](porownanie.md#granice-po-liczbie-i-w-czasowniku), [Porównanie dwóch wersji: Ten sam termin w innym zapisie](porownanie.md#ten-sam-termin-w-innym-zapisie) |
 | `KALKA/wata` | [Słownik użytkownika: Skan stylu: ochrona nazw i dosłowne użycia](slownik.md#skan-stylu-ochrona-nazw-i-dosłowne-użycia) |
 | `KODOWANIE` | [Linter: Sygnały](linter.md#sygnały) |
 | `KOLEJNOSC` | [Porównanie dwóch wersji: Szyk w zdaniu](porownanie.md#szyk-w-zdaniu) |
@@ -85,7 +85,7 @@ Sygnały wymienione na stronach dokumentacji i miejsce, w którym są opisane.
 | `WARUNEK` | [Porównanie dwóch wersji: Przybliżenia](porownanie.md#przybliżenia) |
 | `WNIOSKODAWCA` | [Role, zasady i terminy: Role w krótkich zdaniach](zasady-i-terminy.md#role-w-krótkich-zdaniach) |
 | `WYKONANIE` | [Porównanie dwóch wersji: Wykonanie, termin etapu i zlecenie](porownanie.md#wykonanie-termin-etapu-i-zlecenie) |
-| `ZAKRES` | [Porównanie dwóch wersji: Dni tygodnia i częstotliwość](porownanie.md#dni-tygodnia-i-częstotliwość) |
+| `ZAKRES` | [Porównanie dwóch wersji: Dni tygodnia i częstotliwość](porownanie.md#dni-tygodnia-i-częstotliwość), [Porównanie dwóch wersji: Ten sam termin w innym zapisie](porownanie.md#ten-sam-termin-w-innym-zapisie) |
 | `ZAKRES-MOZLIWOSCI` | [Porównanie dwóch wersji: Możliwość i obowiązek](porownanie.md#możliwość-i-obowiązek) |
 | `ZAKRES-WYLICZENIA` | [Porównanie dwóch wersji: Zakres wyliczenia](porownanie.md#zakres-wyliczenia) |
 | `ZLECENIE` | [Porównanie dwóch wersji: Wykonanie, termin etapu i zlecenie](porownanie.md#wykonanie-termin-etapu-i-zlecenie) |

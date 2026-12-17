@@ -89,5 +89,10 @@
 ["ten sam brak","Zajęcia odwołano z powodu braku prądu.","Zajęcia odwołano, bo nie było prądu.","Zajęcia odwołano z powodu prądu.","NEGACJA"],
 ["termin na dzień i po dniu","Odpowiedz do piątku.","Do piątku odpowiedz.","Odpowiedz po piątku.","RELACJA-CZASU"],
 ["początek i koniec okresu","Złóż wniosek do końca roku.","Do końca roku złóż wniosek.","Złóż wniosek po końcu roku.","RELACJA-CZASU"],
-["początek i koniec obowiązywania","Ustawa wchodzi w życie 1 stycznia.","1 stycznia ustawa wchodzi w życie.","Ustawa traci moc 1 stycznia.","PRZECIWIENSTWO"]
+["początek i koniec obowiązywania","Ustawa wchodzi w życie 1 stycznia.","1 stycznia ustawa wchodzi w życie.","Ustawa traci moc 1 stycznia.","PRZECIWIENSTWO"],
+["ostatni dzień terminu","Wniosek złóż do dnia 15 maja.","Wniosek złóż najpóźniej 15 maja.","Wniosek złóż po 15 maja.","GRANICA"],
+["zakres dni","Konferencja potrwa od 12 do 14 września.","Konferencja potrwa od 12 września do 14 września.","Konferencja potrwa 12 i 14 września.","GRANICA"],
+["koniec naboru","Nabór kończy się 30 czerwca.","Nabór trwa do 30 czerwca.","Nabór trwa od 30 czerwca.","GRANICA"],
+["godziny pracy","Biuro jest czynne w godz. 8–16.","Biuro jest czynne od 8:00 do 16:00.","Biuro jest czynne od 8:00 do 18:00.","GODZINA"],
+["strona granicznego dnia","Faktury wystawione do dnia 10 marca zapłacimy w marcu.","Faktury wystawione do 10 marca zapłacimy w marcu.","Faktury wystawione po 10 marca zapłacimy w marcu.","GRANICA"]
 ]

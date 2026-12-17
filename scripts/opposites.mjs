@@ -186,11 +186,14 @@ const force = /(?<![\p{L}\d])(?:(w(?:chodz|ejd|ejś|esz|szed)\p{L}* +w +życie|w
 // „Wejście umowy w życie” rozdziela zwrot nazwą aktu.
 const entry = /(?<![\p{L}\d])wejści\p{L}* +((?:\p{L}+ +){0,4}?)w +życie(?![\p{L}\d])/giu;
 
+// „Nie później niż w piątek” i „najpóźniej w piątek” to ta sama granica, nie dwa bieguny.
+const latest = /(?<![\p{L}\d])nie +(później|wcześniej) +niż(?![\p{L}\d])/giu;
+
 export function readOpposites(raw, location, list) {
   // Długie zdanie urzędowe też ma jeden sens. Granica chroni tylko przed tekstem bez kropek.
   if (raw.length > 1500) return;
   const joined = joinVariants(raw).replace(entry, "mocstart $1").replace(force, (all, start) => start ? "mocstart" : "mockoniec").replace(/(?<![\p{L}\d])(?:(z) +(góry|dołu|powodu)|(na) +(skutek)|(w) +(ciągu|terminie)|(przed) +(upływem)|(po) +(upływie))(?![\p{L}\d])/giu,
-    (...m) => m.slice(1, 11).join("")).replace(bound, "$1");
+    (...m) => m.slice(1, 11).join("")).replace(bound, "$1").replace(latest, "naj$1");
   const lower = joined.toLowerCase();
   // Znak wyróżnienia przy słowie może być dosłowny, więc „_nie_” nie liczy się jako przeczenie.
   const tokens = lower.match(/[\p{L}\d_*`~\\]+|[,;:()–—]/gu) ?? [];

@@ -660,8 +660,8 @@ Ograniczenia tych form. „Po 30 dniach” i „za 30 dni” skrypt traktuje
 jednakowo, choć liczą czas od innej chwili. Zwroty z „najpóźniej”,
 „najdalej”, „maksymalnie”, „najwyżej”, „nie później niż” i „nie dłużej
 niż” przed przyimkiem skrypt pomija, bo „najpóźniej po 5 dniach” znaczy
-prawie to samo co „w ciągu 5 dni”. Para z „najpóźniej”, „maksymalnie”
-albo „nie później niż” dostaje alarm `GRANICA`, a para z „najdalej” albo
+prawie to samo co „w ciągu 5 dni”. Przy okresie para z „najpóźniej”,
+„maksymalnie” albo „nie później niż” dostaje alarm `GRANICA`, a para z „najdalej” albo
 „najwyżej” przechodzi bez zgłoszenia.
 
 Skrypt porównuje też przyimek przed nazwaną chwilą: dniem tygodnia,
@@ -670,7 +670,19 @@ wakacjami, feriami oraz końcem, początkiem i połową okresu. „Odpowiedz do
 piątku.” → „Odpowiedz po piątku.”, „Zapłać do wtorku.” → „Zapłać we
 wtorek.” i „Umowy zawarte przed 2020 r.” → „Umowy zawarte w 2020 r.”
 dostają alarm `RELACJA-CZASU`. Przy dacie i godzinie zapisanej cyframi
-„od” i „do” zgłasza `GRANICA`.
+„od” i „do” zgłasza `GRANICA`, także po słowie „dnia”: „Wniosek złóż do
+dnia 15 maja.” → „Wniosek złóż po 15 maja.”
+
+Ten sam termin w innym zapisie nie dostaje alarmu. Skrypt czyta razem
+stronę granicy i dzień albo godzinę, więc równe są „do dnia 15 maja”, „do
+15 maja” i „najpóźniej 15 maja”, „do piątku” i „najpóźniej w piątek”, „do
+godz. 16” i „do 16:00”, „od 1 maja do 31 maja” i „1–31 maja”, „do końca
+maja” i „do 31 maja”. „Nabór kończy się 15 maja.” i „Nabór trwa do 15
+maja.” też są równe, ale „Zakończ prace 15 maja.” i „Zakończ prace do 15
+maja.” już nie. Gdy terminy dwóch osób zamienią się miejscami, alarm
+zostaje. „4–6 maja” → „4 i 6 maja” dostaje alarm `ZAKRES`. Zmiany samego
+miesiąca bez dnia, np. „do końca maja” → „do końca czerwca”, skrypt nie
+zgłasza. Miesiące porównaj samodzielnie.
 
 „W” przy czasowniku końca znaczy „do”, a przy czasowniku początku „od”,
 dlatego „Termin mija w piątek.” i „Termin trwa do piątku.” nie dostają

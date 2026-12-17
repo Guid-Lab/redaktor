@@ -2,6 +2,21 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.79] - 2026-12-17
+
+### Added
+- Alarm `GRANICA` obejmuje datę po słowie „dnia” i „dniem”. `Wniosek złóż do dnia 15 maja` wobec `Wniosek złóż po 15 maja`, `Umowa obowiązuje od dnia 1 marca` wobec `Umowa obowiązuje przed 1 marca` i `Zadzwoń do godziny 15` wobec `Zadzwoń o 15` przechodziły wcześniej bez sygnału.
+- Alarm `ZAKRES` odróżnia `4–6 maja` od `4 i 6 maja`.
+- Moduł `scripts/boundaries.mjs` z testami.
+
+### Fixed
+- Ten sam termin w innym zapisie nie daje już alarmu: `do dnia 15 maja` i `najpóźniej 15 maja`, `do piątku` i `najpóźniej w piątek`, `do godz. 16` i `do 16:00`, `od 1 maja do 31 maja`, `1–31 maja` i `1-31 maja`, `8:00-16:00` i `od 8:00 do 16:00`, `Nabór kończy się 15 maja` i `Nabór trwa do 15 maja`. Alarm zostaje, gdy zmienia się dzień, godzina, strona granicy albo osoba, której termin dotyczy.
+- Złamanie wiersza przed dniem lub godziną nie zasłania już zmiany, np. `Nabór kończy się` i w następnym wierszu `15 maja` wobec `Nabór zaczyna się 15 maja`, ani nie wywołuje fałszywego alarmu po słowach „po dniu” i „przed dniem”.
+
+### Known limitations
+- Zamiana samego miesiąca bez dnia, np. `do końca maja` wobec `do końca czerwca`, przechodzi bez sygnału, tak jak w poprzednich wersjach.
+- `Biuro jest zamknięte od 3 do 7 czerwca` wobec `między 3 a 7 czerwca` oraz terminy przestawione w zdaniu nadal dają alarm. To samo dotyczy zakresu bez godziny i daty, np. `8–16 lat` wobec `od 8 do 16 lat`.
+
 ## [1.17.78] - 2026-12-17
 
 ### Added

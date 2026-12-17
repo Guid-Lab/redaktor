@@ -36,6 +36,7 @@ redaktor/
 │   ├── force.mjs            siła wypowiedzi: „należy złożyć” i „złóż”, „zabrania się” i „nie wolno”
 │   ├── absence.mjs          ten sam brak: „z powodu braku środków” i „bo nie było środków”
 │   ├── points.mjs           związek z chwilą: „do piątku”, „w piątek” i „po piątku”
+│   ├── boundaries.mjs       ten sam termin w innym zapisie: „do dnia 15 maja” i „najpóźniej 15 maja”
 │   ├── limits.mjs           granice po liczbie, w czasowniku i w znaku
 │   ├── order.mjs            szyk słów w jednym członie zdania
 │   ├── opposites.mjs        słowa o przeciwnym znaczeniu

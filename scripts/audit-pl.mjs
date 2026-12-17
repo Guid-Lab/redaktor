@@ -22,6 +22,7 @@ import { settlePeriods } from "./periods.mjs";
 import { settleForces } from "./force.mjs";
 import { settleAbsences } from "./absence.mjs";
 import { compareRhythms, readRhythms, settleRhythms } from "./rhythm.mjs";
+import { compareRanges, compareSides, readBoundaries, settleBoundaries } from "./boundaries.mjs";
 import { maskCode, proseLines, protectQuotes, sentencesOf, startsListItem } from "./prose.mjs";
 import { parcel, possibleRecipientChange, splitTransfer, wrappedTransfer, readEvents, alignEvents, changedFields, describeEvent, alignHints } from "./events.mjs";
 import { movedDay, compareOrdinalScope, compareDeadlines, compareWorkTimes, compareListScopes, readLogic, wrappedCondition, readOpening, readMeaning, readPeriodRelations, compareMeaning, requirementPattern, requirementContent, possibleParaphrase } from "./meaning.mjs";
@@ -351,6 +352,8 @@ const openEnding = /(?<![\p{L}\p{N}_])(?:w|we|z|ze|do|od|na|po|za|przed|przez|pr
 // „W ciągu”, „po upływie” i podobne zwroty czekają na okres z następnego wiersza. „W terminie” może kończyć zdanie, więc wymaga liczby.
 const openPeriod = /(?<![\p{L}\p{N}_])(?:w +(?:ciągu|przeciągu)|na +przestrzeni|po +upływie|(?:przed|z) +upływem)$/iu;
 const openDeadline = /(?<![\p{L}\p{N}_])w +terminie$/iu;
+// „Po dniu” i „kończy się” przed wierszem, który zaczyna się od liczby, czekają na dzień lub godzinę.
+const openDay = /(?<![\p{L}\p{N}_])(?:(?:do|od|o|po|przed|w|z) +(?:dni(?:a|u|em)|godzin(?:y|ie|ą))|o|(?:kończy|zaczyna|rozpoczyna) +się|w +życie|wygasa)$/iu;
 
 // Początek zdania, które przechodzi do następnego wiersza akapitu, albo -1.
 // Wiersz zaczęty wielką literą lub liczbą bywa tytułem albo pozycją wykazu,
@@ -366,7 +369,7 @@ function softBreak(text, after, lines, i) {
   if (/^\p{Ll}/u.test(head)) return cut;
   if (!/^[\p{L}\p{N}]/u.test(head)) return -1;
   if (/ /u.test(tail) && openEnding.test(tail)) return cut;
-  if (openPeriod.test(tail) || (/^\d/u.test(head) && openDeadline.test(tail))) return cut;
+  if (openPeriod.test(tail) || (/^\d/u.test(head) && (openDeadline.test(tail) || openDay.test(tail)))) return cut;
   const size = n => lines[n].trimEnd().length;
   let width = 0;
   if (i && continuation(lines, i-1)) width = size(i-1);
@@ -1328,6 +1331,8 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
   remaining = settleOrder([first.rows, second.rows], remaining, joined);
   const rhythms = readRhythms([first.rows, second.rows]);
   remaining = settleRhythms(rhythms, remaining, [first.numbers, second.numbers]);
+  const boundaries = readBoundaries([first.rows, second.rows]);
+  remaining = settleBoundaries(boundaries, remaining);
   remaining = settlePeriods([first.rows, second.rows], remaining, changes, rhythms?.spans);
   const forces = [];
   remaining = settleForces([first.rows, second.rows], remaining, forces);
@@ -1349,6 +1354,8 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
   compareSources([first.rows, second.rows], changes);
   compareTenses([first.rows, second.rows], changes);
   compareRhythms(rhythms, changes, c => possibleParaphrase(c, keys));
+  compareRanges(boundaries, changes);
+  compareSides(boundaries, changes);
   compareSigners(first,second,changes);
   if (!records) compareDocumentSeries(first,second,changes);
   const equivalents=compareCircumstances(first.circumstances,second.circumstances,changes);
