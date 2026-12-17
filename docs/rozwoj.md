@@ -29,6 +29,7 @@ redaktor/
 │   ├── days.mjs             nazwy dni tygodnia we wszystkich formach
 │   ├── variants.mjs         okresy, sposoby, strony porównania i kolejność czynności
 │   ├── periods.mjs          częstotliwość: „co miesiąc”, „raz na dobę”, „rocznie”
+│   ├── rhythm.mjs           częstotliwość z liczbą: „co 12 miesięcy” i „co rok”
 │   ├── sources.mjs          źródło opinii i relacji: „według producenta”, „świadek twierdzi, że”
 │   ├── tense.mjs            czas zdania: „przyjął” wobec „przyjmie”
 │   ├── limits.mjs           granice po liczbie, w czasowniku i w znaku

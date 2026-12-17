@@ -18,6 +18,7 @@ import { morphology } from "./morphology.mjs";
 import { readDocument, sourceNotes } from "./lint-pl.mjs";
 import { settleOrder } from "./order.mjs";
 import { settlePeriods } from "./periods.mjs";
+import { compareRhythms, readRhythms, settleRhythms } from "./rhythm.mjs";
 import { maskCode, proseLines, protectQuotes, sentencesOf, startsListItem } from "./prose.mjs";
 import { parcel, possibleRecipientChange, splitTransfer, wrappedTransfer, readEvents, alignEvents, changedFields, describeEvent, alignHints } from "./events.mjs";
 import { movedDay, compareOrdinalScope, compareDeadlines, compareWorkTimes, compareListScopes, readLogic, wrappedCondition, readOpening, readMeaning, readPeriodRelations, compareMeaning, requirementPattern, requirementContent, possibleParaphrase } from "./meaning.mjs";
@@ -1321,7 +1322,9 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
     return glossary ? joinPriceGroups(doc.rows,items,prices[i],value=>keyOf("KWOTA",value)) : items;
   });
   remaining = settleOrder([first.rows, second.rows], remaining, joined);
-  remaining = settlePeriods([first.rows, second.rows], remaining, changes);
+  const rhythms = readRhythms([first.rows, second.rows]);
+  remaining = settleRhythms(rhythms, remaining, [first.numbers, second.numbers]);
+  remaining = settlePeriods([first.rows, second.rows], remaining, changes, rhythms?.spans);
   compareNumerals(first.numbers, second.numbers, remaining, changes, [first.rows, second.rows]);
   if (glossary && compareOffers([first.cards,second.cards],remaining,changes))
     remaining = [[],[]];
@@ -1338,6 +1341,7 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
   compareOpposites(first.opposites, second.opposites, changes);
   compareSources([first.rows, second.rows], changes);
   compareTenses([first.rows, second.rows], changes);
+  compareRhythms(rhythms, changes, c => possibleParaphrase(c, keys));
   compareSigners(first,second,changes);
   if (!records) compareDocumentSeries(first,second,changes);
   const equivalents=compareCircumstances(first.circumstances,second.circumstances,changes);

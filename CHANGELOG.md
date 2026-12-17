@@ -2,6 +2,18 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.75] - 2026-12-17
+
+### Added
+- Audyt zauważa zmianę częstotliwości, w której zostały te same słowa lub liczby. `Raz dziennie` wobec `raz w miesiącu` daje alarm `ZAKRES`, a `co 8 godzin` wobec `przez 8 godzin` i `co 3 tygodnie` wobec `po 3 tygodniach` alarm `RELACJA-CZASU`.
+- Moduł `scripts/rhythm.mjs` z testami.
+
+### Fixed
+- Ta sama częstotliwość w innym zapisie nie daje już alarmu: `co 12 miesięcy` i `co rok`, `co drugi dzień` i `co dwa dni`, `dwa razy w tygodniu` i `2 razy na tydzień`, `co 24 godziny` i `co dobę`.
+
+### Known limitations
+- Audyt nadal zgłasza `co 12 miesięcy` wobec `raz w roku` i `raz dziennie` wobec `codziennie`, bo te zapisy nie zawsze znaczą to samo. Wyjaśnienie jest w `references/audyt.md`.
+
 ## [1.17.74] - 2026-12-17
 
 ### Added

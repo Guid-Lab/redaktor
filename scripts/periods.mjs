@@ -41,8 +41,10 @@ const of = (list, value) => list.filter((x) => x.value === value);
 // „Każdego miesiąca” i „co miesiąc”, „raz na dobę” i „raz dziennie” to ten sam okres zapisany innymi słowami.
 // Gdy obie wersje mają tyle samo takich określeń tego okresu, samo „każdego” ani „dobę” nie jest zmianą.
 // Gdy w jednej wersji ubyło określeń okresu i żadne inne nie weszło na ich miejsce, zmienia się częstotliwość albo stawka.
-export function settlePeriods(rows, sides, changes) {
+// „settled” to częstotliwości, które druga wersja podaje w innym zapisie, np. „co rok” i „co 12 miesięcy”.
+export function settlePeriods(rows, sides, changes, settled = [[], []]) {
   if (!rows.some((lines) => lines.some((line) => hint.test(line)))) return sides;
+  const within = (side, { line, column }) => settled[side].some(({ location: x }) => x.line === line && x.column <= column && column < x.column + [...x.frag].length);
   const both = rows.map(read), [a, b] = both;
   for (const [i, own] of both.entries()) {
     const other = both[1 - i];
@@ -54,6 +56,7 @@ export function settlePeriods(rows, sides, changes) {
       if (lost <= 0) continue;
       const kept = theirs.map((x) => x.near);
       const free = mine.filter((x) => {
+        if (within(i, x.location)) return false;
         const at = kept.indexOf(x.near);
         if (at >= 0) kept.splice(at, 1);
         return at < 0;
@@ -68,7 +71,7 @@ export function settlePeriods(rows, sides, changes) {
   const [ordinal, number] = [every, everyCount].map((rx) => rows.map((lines) => matches(lines, rx)));
   for (const i of [0, 1])
     if (ordinal[i].length && !ordinal[1 - i].length && number[1 - i].length <= number[i].length)
-      for (const location of ordinal[i]) changes.push({ id: "ZAKRES", before: i ? null : location, after: i ? location : null });
+      for (const location of ordinal[i].filter((x) => !within(i, x))) changes.push({ id: "ZAKRES", before: i ? null : location, after: i ? location : null });
   if (!sides.some((items) => items.some((x) => worded.test(x.location.frag)))) return sides;
   return sides.map((items, i) => items.filter(({ location: { line, column, frag } }) => {
     if (!worded.test(frag)) return true;

@@ -768,7 +768,8 @@ bywa używane także o kwocie trochę większej. Takie pary porównaj samodzieln
 |---|---|---|
 | TERMIN | dzień tygodnia albo „zwykle w ten dzień” i „w ten jeden dzień” | „w poniedziałki” → „we wtorki”, „w poniedziałki” → „w poniedziałek” |
 | PRZECIWIENSTWO | okres | „50 zł miesięcznie” → „50 zł rocznie”, „co rok” → „co miesiąc” |
-| ZAKRES | częstotliwość zniknęła albo zmienił się jej krok | „50 zł miesięcznie” → „50 zł”, „co drugi tydzień” → „co tydzień” |
+| ZAKRES | częstotliwość zniknęła albo zmieniła się | „50 zł miesięcznie” → „50 zł”, „co drugi tydzień” → „co tydzień”, „raz dziennie” → „raz w miesiącu” |
+| RELACJA-CZASU | częstotliwość stała się czasem trwania albo terminem | „co 8 godzin” → „przez 8 godzin”, „co 3 tygodnie” → „po 3 tygodniach” |
 | MODALNOSC | domysł stał się faktem albo fakt domysłem | „podobno odszedł” → „odszedł” |
 | ZRODLO | zniknął, pojawił się albo zmienił autor opinii lub relacji | „według producenta lek jest bezpieczny” → „lek jest bezpieczny”, „zdaniem sprzedawcy” → „zdaniem kupującego” |
 | CZAS | czynność wykonana stała się zapowiedzią lub trwa, albo odwrotnie | „przyjął” → „przyjmie”, „był otwarty” → „jest otwarty” |
@@ -776,15 +777,23 @@ bywa używane także o kwocie trochę większej. Takie pary porównaj samodzieln
 Bez alarmu przechodzą zapisy o tym samym znaczeniu: „w poniedziałki” i „w każdy
 poniedziałek”, „w soboty i niedziele” i „w weekendy”, „co miesiąc”, „każdego
 miesiąca”, „raz w miesiącu” i „miesięcznie”, „raz na dobę” i „raz dziennie”,
+„co 12 miesięcy” i „co rok”, „co drugi dzień” i „co dwa dni”, „dwa razy
+w tygodniu” i „2 razy na tydzień”, „co 24 godziny” i „co dobę”,
 „prawdopodobnie” i „przypuszczalnie”, „podobno” i „ponoć”.
 
 „Raczej” liczy się jako domysł w zdaniu „raczej nie zdążymy”. Skrypt pomija je
 w porównaniu („raczej dla dzieci niż dla dorosłych”) i w poprawce („albo raczej
 gadułą”). „Chyba że” to wyjątek, a nie domysł.
 
-Ograniczenia. Skrypt nie przelicza częstotliwości zapisanej liczbą: „co 12
-miesięcy” wobec „co rok” i „co drugi dzień” wobec „co dwa dni” daje alarm
-`MIARA`, a „raz dziennie” wobec „codziennie” alarm `ZAKRES`.
+Dwie pary wymagają Twojej decyzji, dlatego skrypt zawsze je zgłasza. „Co 12
+miesięcy” wyznacza odstęp, a „raz w roku” liczy wykonania w roku, więc przegląd
+w styczniu i następny w grudniu kolejnego roku spełnia tylko drugi zapis. „Raz
+dziennie” ogranicza liczbę razy, a „codziennie” mówi tylko, że żaden dzień nie
+wypada.
+
+Ograniczenia. Miesięcy skrypt nie przelicza na dni ani tygodnie: „co miesiąc”
+wobec „co 30 dni” i „co 4 tygodnie” daje alarm, bo to różne terminy. Gdy w zdaniu
+stoją trzy miary czasu, zmiana ich kolejności może dać zbędny alarm `MIARA`.
 
 Przy `CZAS` sprawdź, czy czynność już wykonano, trwa, czy dopiero nastąpi. Nie
 zmieniaj zapowiedzi w informację o wykonaniu bez potwierdzenia w tekście. Skrypt

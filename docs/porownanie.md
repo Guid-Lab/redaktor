@@ -291,8 +291,17 @@ Tak samo działa częstotliwość. „Co miesiąc”, „każdego miesiąca”, 
 i „miesięcznie” możesz zamieniać bez alarmu. Zmiana okresu, np. „50 zł
 miesięcznie” → „50 zł rocznie”, daje sygnał `PRZECIWIENSTWO`, a usunięcie, np.
 „50 zł miesięcznie” → „50 zł” albo „co drugi tydzień” → „co tydzień”, sygnał
-`ZAKRES`. Okresów zapisanych liczbą nie przelicza: „co rok” → „co 12 miesięcy”
-daje alarm, choć sens jest ten sam.
+`ZAKRES`.
+
+Okres zapisany liczbą audyt przelicza. Bez alarmu przechodzą „co 12 miesięcy” →
+„co rok”, „co drugi dzień” → „co dwa dni”, „dwa razy w tygodniu” → „2 razy na
+tydzień” i „co 60 minut” → „co godzinę”. Alarm pojawia się, gdy zmienia się sens:
+
+- „raz dziennie” → „raz w miesiącu” daje `ZAKRES`,
+- „co 8 godzin” → „przez 8 godzin” albo „po 8 godzinach” daje `RELACJA-CZASU`,
+- „co 12 miesięcy” → „raz w roku” daje alarm, bo raz w roku może znaczyć styczeń
+  jednego roku i grudzień następnego,
+- „codziennie” → „raz dziennie” daje alarm, bo druga wersja ogranicza liczbę razy.
 
 ### Domysł i pewność
 

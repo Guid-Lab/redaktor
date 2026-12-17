@@ -74,5 +74,9 @@
 ["czas czynności","Sąd przyjął skargę.","Skargę przyjęto.","Sąd przyjmie skargę.","CZAS"],
 ["czas stanu","Sklep był otwarty w niedzielę.","W niedzielę sklep był otwarty.","Sklep jest otwarty w niedzielę.","CZAS"],
 ["czas w stronie biernej","Most wyremontowano w maju.","Most został wyremontowany w maju.","Most zostanie wyremontowany w maju.","CZAS"],
+["odstęp liczbą i słowem","Przegląd wykonuj co 12 miesięcy.","Przegląd wykonuj co rok.","Przegląd wykonuj co 6 miesięcy.","MIARA"],
+["co drugi i co dwa","Podlewaj kwiaty co drugi dzień.","Podlewaj kwiaty co dwa dni.","Podlewaj kwiaty co trzy dni.","MIARA"],
+["liczba razy w okresie","Ćwicz raz dziennie.","Ćwicz raz na dobę.","Ćwicz raz w miesiącu.","ZAKRES"],
+["odstęp a czas trwania","Mierz ciśnienie co 8 godzin.","Ciśnienie mierz co osiem godzin.","Mierz ciśnienie przez 8 godzin.","RELACJA-CZASU"],
 ["wynik a czynność w toku","Windę naprawiono.","Winda została naprawiona.","Winda jest naprawiana.","CZAS"]
 ]
