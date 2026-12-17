@@ -6,6 +6,7 @@ import { unmarkStyle, padStyle, splitMarks, looseMarks, maskMarks, readGlossary,
 import { duration, durationPattern, adjectiveKey } from "./duration.mjs";
 import { approximations } from "./approx.mjs";
 import { weekdays, opensWithDay } from "./days.mjs";
+import { romanDate, romanMonth, openDates, splitDate, startsWithDigitalMonth } from "./dates.mjs";
 import { monthEntries, opensWithMonth, isMonth, sameStart } from "./months.mjs";
 import { compareSources } from "./sources.mjs";
 import { compareTenses } from "./tense.mjs";
@@ -33,7 +34,7 @@ import { compareDocumentSeries, compareSignatureRecords, compareSigners, lookup,
 import { visible } from "./unicode.mjs";
 
 const months = "stycznia lutego marca kwietnia maja czerwca lipca sierpnia września października listopada grudnia".split(" ");
-const date = String.raw`\d{4}-\d{2}-\d{2}|\d{1,2}[./]\d{1,2}[./]\d{4}|\d{1,2} (?:${months.join("|")})(?: \d{4})?`;
+const date = String.raw`\d{4}-\d{2}-\d{2}|\d{1,2}[./]\d{1,2}[./]\d{4}|\d{1,2} (?:${months.join("|")})(?: \d{4})?|${romanDate}`;
 const legal = String.raw`(?:art\.?|§|ust\.?|pkt\.?|par\.) *\d+[a-z]?|lit(?:\. *| +)[a-z]`;
 const number = String.raw`[+−-]?(?:\d{1,3}(?: \d{3})+|\d+)(?:[.,]\d+)?`;
 // Pełne formy przed skrótem: inaczej „tys” zabiera początek słowa „tysięcy”, a reszta trafia do jednostki.
@@ -365,6 +366,7 @@ function softBreak(text, after, lines, i) {
   if (!last) return -1;
   const cut = last.start + body.slice(last.start).match(/^\s*/u)[0].length;
   const tail = body.slice(cut);
+  if (splitDate(tail, head)) return cut;
   if (!/\p{L}/u.test(tail) || /^[\p{L}\p{N} _-]{1,32}:(?: |$)/u.test(head)) return -1;
   if (/^\p{Ll}/u.test(head)) return cut;
   if (!/^[\p{L}\p{N}]/u.test(head)) return -1;
@@ -406,7 +408,7 @@ function wrappedPhrase(line, next, consumed, lines, i) {
     const size = m.index + m[0].length - boundary - 1;
     if (size === -1 && m.groups.WARUNEK && /^kiedy$/iu.test(m[0]))
       return { id: "WARUNEK", at: start + m.index, key: "kiedy", end: 0 };
-    if (size === -1 && m.groups.GRANICA && /^(?:od|do)$/iu.test(m[0]))
+    if (size === -1 && m.groups.GRANICA && /^(?:od|do)$/iu.test(m[0]) && !startsWithDigitalMonth(right))
       return { id: "GRANICA", at: start + m.index, key: keyOf("GRANICA",m[0]), end: 0 };
     if (size <= 0) continue;
     const id = Object.keys(m.groups).find(k => m.groups[k] !== undefined);
@@ -425,6 +427,7 @@ function dateKey(value) {
   if (value.includes("-")) return value;
   let [day, month, year] = value.split(/[ ./]/);
   if (months.includes(month)) month = String(months.indexOf(month) + 1);
+  else if (/^[ivx]/u.test(month)) month = String(romanMonth(month));
   return [year ?? "", month.padStart(2, "0"), day.padStart(2, "0")].join("-");
 }
 
@@ -718,6 +721,8 @@ function markedValues(line, next, glossary, consumed, lines, i, loose) {
     direct ??= new Map(Array.from(line.matchAll(pattern),x=>[x.index,x]));
     const id = fieldOf(m), same = direct.get(first);
     if (same?.[0] === m[0] && fieldOf(same) === id) continue;
+    // „Od **03.2026 r.**”: przyimek należy do miesiąca.
+    if (id === "GRANICA" && /^(?:od|do)$/iu.test(m[0]) && startsWithDigitalMonth(text.slice(m.index + 2).trimStart())) continue;
     const key = readingKey(id,m,text,tail);
     if (key === undefined) continue;
     const last = left.offsets[m.index+m[0].length-1]+1;
@@ -923,6 +928,7 @@ function extract(text, morph, places, glossary, markdown) {
     const turned = new Set(bounds.map(x => x.skip));
     const days = weekdays(whole, normalized.trimEnd().length, opensWithDay(normalized) ? ending() : ""), sameList = days.filter(x => x.skip);
     near.push(...bounds, ...days.filter(x => !x.skip), ...monthEntries(whole, normalized.trimEnd().length, opensWithMonth(normalized) ? ending() : ""));
+    if (next) for (const m of openDates(whole, normalized)) near.push({ id: "DATA", key: keyOf("DATA", m[0]), at: m.index, size: m[0].length });
     // „10 lub więcej sztuk” to granica i miara „10 sztuk”.
     for (const x of bounds) {
       const m = x.amount && x.amount.matchAll(pattern).next().value;
@@ -946,6 +952,8 @@ function extract(text, morph, places, glossary, markdown) {
     }
     for (const [k, m] of direct.entries()) {
       if (m.index < consumed || (wrapped && m.index >= wrapped.at)) continue;
+      // „Od 03.2026 r.” to „od marca 2026 r.”: przyimek należy do miesiąca.
+      if (m.groups.GRANICA && /^(?:od|do)$/iu.test(m[0]) && spoken.some(x => x.id === "TERMIN" && x.use && x.at === direct[k + 1]?.index)) continue;
       // „Zwrócił się do 3 firm”: przyimek przy czasowniku przed samą liczbą nie jest granicą, tak jak przed liczbą słownie.
       if (m.groups.GRANICA && /^(?:od|do)$/iu.test(m[0]) && direct[k + 1]?.groups.LICZBA !== undefined
         && !spoken.some(x => x.at <= direct[k + 1].index && direct[k + 1].index < x.at + x.size) && governed(m[0], prior + normalized.slice(0, m.index))) continue;

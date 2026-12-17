@@ -100,5 +100,8 @@
 ["część miesiąca","Wniosek złóż do końca maja.","Do końca maja złóż wniosek.","Wniosek złóż do maja.","TERMIN"],
 ["pora roku","Latem biuro jest czynne krócej.","Biuro jest latem czynne krócej.","Zimą biuro jest czynne krócej.","TERMIN"],
 ["tylko przed liczbą","Tylko w domu kupisz 3 sztuki.","3 sztuki kupisz tylko w domu.","W domu kupisz tylko 3 sztuki.","ZAKRES-TYLKO"],
-["dwa ograniczenia","Tylko w domu kupisz książkę, a tylko w biurze gazetę.","Książkę kupisz tylko w domu, a gazetę tylko w biurze.","W domu kupisz tylko książkę, a w biurze tylko gazetę.","ZAKRES-TYLKO"]
+["dwa ograniczenia","Tylko w domu kupisz książkę, a tylko w biurze gazetę.","Książkę kupisz tylko w domu, a gazetę tylko w biurze.","W domu kupisz tylko książkę, a w biurze tylko gazetę.","ZAKRES-TYLKO"],
+["data z miesiącem rzymskim","Umowę podpisano 15 III 2026 r.","Umowę podpisano 15 marca 2026 r.","Umowę podpisano 15 IV 2026 r.","DATA"],
+["miesiąc rzymski bez dnia","Faktura za III 2026 r.","Faktura za marzec 2026 r.","Faktura za kwiecień 2026 r.","TERMIN"],
+["miesiąc cyframi","Umowa obowiązuje od 03.2026 r.","Umowa obowiązuje od marca 2026 r.","Umowa obowiązuje do marca 2026 r.","RELACJA-CZASU"]
 ]

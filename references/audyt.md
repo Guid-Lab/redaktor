@@ -687,9 +687,12 @@ końca czerwca”, „raport za maj” → „raport za czerwiec”, „majowy�
 „czerwcowy”, „latem” → „zimą”. Część miesiąca to inny termin niż cały
 miesiąc („do końca maja” → „do maja”). Wyliczenie i zakres to ta sama lista
 miesięcy, więc „od marca do maja” i „w marcu, kwietniu i maju” są równe.
-Zakres „I–III 2026 r.” jest równy „od stycznia do marca 2026 r.”, ale
-pojedynczy miesiąc zapisany liczbą rzymską („za III 2026 r.”) daje alarm także
-po zamianie na nazwę.
+
+Miesiąc zapisany liczbą skrypt łączy z nazwą, gdy obok stoi rok: „15 III 2026
+r.”, „15 marca 2026 r.” i „15.03.2026 r.” to ta sama data, a „za III 2026 r.”,
+„za 03.2026 r.” i „za marzec 2026 r.” to ten sam miesiąc. „II kwartał 2026 r.”,
+„tom II 2026 r.” i „faktura 03/2026” to numery. Daty bez roku („15 III” i „15
+marca”) skrypt nie łączy i zgłasza alarm mimo tego samego dnia.
 
 „W” przy czasowniku końca znaczy „do”, a przy czasowniku początku „od”,
 dlatego „Termin mija w piątek.” i „Termin trwa do piątku.” nie dostają

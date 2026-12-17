@@ -368,10 +368,19 @@ Wyliczenie i zakres audyt rozwija do listy miesięcy. „Od marca do maja”,
 maja” → „od marca do czerwca” nie. Miesiąc możesz przestawić w zdaniu bez
 alarmu: „raport za maj wyślij do czerwca” i „do czerwca wyślij raport za maj”.
 
-Zakres zapisany liczbami rzymskimi przed rokiem, np. „I–III 2026 r.”, audyt
-czyta tak samo jak „od stycznia do marca 2026 r.”. Pojedynczego miesiąca
-(„za III 2026 r.”) nie łączy z nazwą, więc taka zamiana daje sygnał, choć
-termin jest ten sam.
+### Miesiąc zapisany liczbą
+
+„15 III 2026 r.”, „15.III.2026 r.”, „15 marca 2026 r.” i „15.03.2026 r.” to ta
+sama data. Tak samo audyt czyta miesiąc bez dnia: „za III 2026 r.”, „za
+03.2026 r.”, „za 03/2026” i „za marzec 2026 r.” znaczą to samo, a „I–III 2026
+r.” to „od stycznia do marca 2026 r.”. „15 III 2026 r.” → „15 kwietnia 2026 r.”
+daje sygnał `DATA`, a „za 03.2026 r.” → „za kwiecień 2026 r.” sygnał `TERMIN`.
+
+Liczba rzymska jest miesiącem tylko obok dnia, po przyimku albo w zakresie,
+i tylko gdy potem stoi rok. „II kwartał 2026 r.” i „tom II 2026 r.” zostają
+numerami. Miesiąc cyframi audyt czyta wyłącznie po przyimku, bo „faktura
+03/2026” i „wersja 3.2026” to numery. Daty bez roku, np. „15 III” i „15 marca”,
+nie łączy, więc taka zamiana daje sygnał, choć dzień jest ten sam.
 
 ### Słowa „tylko” i „dopiero”
 

@@ -2,6 +2,21 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.81] - 2026-12-17
+
+### Added
+- Moduł `scripts/dates.mjs` z testami: miesiąc zapisany liczbą rzymską albo cyframi.
+
+### Fixed
+- Data z miesiącem rzymskim jest już czytana jak każda inna data. `Umowę podpisano 15 III 2026 r.` wobec `15 marca 2026 r.`, `15.III.2026 r.` albo `15.03.2026 r.` dawało fałszywe alarmy `LICZBA` i `DATA`. To samo dotyczy zakresu i wyliczenia, np. `od 15 III do 3 IV 2026 r.` i `5 i 12 II 2026 r.`.
+- Pojedynczy miesiąc zapisany liczbą nie daje już alarmu po zamianie na nazwę: `za III 2026 r.`, `za 03.2026 r.`, `za 03/2026` i `za marzec 2026 r.` znaczą to samo.
+- Zmiana takiej daty daje jeden dokładny alarm zamiast dwóch, np. `15 III 2026 r.` wobec `15 kwietnia 2026 r.` tylko `DATA`.
+- Zmiana przyimka przed miesiącem zapisanym liczbą daje alarm `RELACJA-CZASU`, np. `od 03.2026 r.` wobec `do marca 2026 r.`.
+- Koniec wiersza w środku daty, np. `15 III` i w następnym wierszu `2026 r.`, nie rozdziela już jej na dwie części.
+
+### Known limitations
+- Data bez roku, np. `15 III` wobec `15 marca`, nadal daje alarm, choć dzień jest ten sam.
+
 ## [1.17.80] - 2026-12-17
 
 ### Added
@@ -16,7 +31,7 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjon
 - `Biuro działa w lipcu` wobec `Biuro działa od lipca` dostaje dokładniejszy alarm `RELACJA-CZASU` zamiast `TERMIN`, tak jak dzień tygodnia.
 
 ### Known limitations
-- Pojedynczy miesiąc zapisany liczbą rzymską, np. `za III 2026 r.` wobec `za marzec 2026 r.`, daje alarm, choć termin jest ten sam. Zakres `I–III 2026 r.` audyt czyta poprawnie.
+- Pojedynczy miesiąc zapisany liczbą rzymską, np. `za III 2026 r.` wobec `za marzec 2026 r.`, daje alarm, choć termin jest ten sam. Zakres `I–III 2026 r.` audyt czyta poprawnie. Poprawione w 1.17.81.
 - Pora dnia zmieniona z `rano` na `w nocy` albo `w południe` przechodzi bez sygnału, tak jak w poprzednich wersjach.
 
 ## [1.17.79] - 2026-12-17

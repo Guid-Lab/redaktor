@@ -1,6 +1,8 @@
 // Ten sam termin w innym zapisie: „do dnia 15 maja” i „najpóźniej 15 maja”, „od 1 maja do 31 maja” i „1–31 maja”,
 // „do godz. 16” i „do 16:00”, „nabór kończy się 15 maja” i „nabór trwa do 15 maja”.
 // Moduł czyta granicę (od, do, w) razem z dniem lub godziną. Zdejmuje sygnały tylko wtedy, gdy zgadza się jedno i drugie.
+import { romanDay, romanMonth } from "./dates.mjs";
+
 const start = "(?<![\\p{L}\\p{N}_])", edge = "(?![\\p{L}\\p{N}_])";
 const mark = "[*_]{0,3}", gap = mark + " +" + mark;
 const monthForms = [
@@ -19,6 +21,7 @@ const yearTail = "(?:" + gap + "(\\d{4})(?![\\d.,]\\d))?(?: *(?:r\\.|roku" + edg
 // Przed liczbą nie może stać „-”, chyba że zamyka zakres: „1-31 maja”, „8:00-16:00”.
 const open = "(?<![\\p{L}\\p{N}_.,:/§])(?<!(?<!(?:^|[ (*_])(?:\\d{1,2}(?:[.:]\\d{2}|\\.\\d{1,2}\\.\\d{4})?))-)";
 const point = new RegExp([
+  open + romanDay,
   open + "(?<day>\\d{1,2})" + gap + "(?<month>" + genitive + ")" + edge + yearTail.replace("(\\d{4})", "(?<year>\\d{4})"),
   open + "(?<d>\\d{1,2})\\.(?<m>\\d{1,2})\\.(?<y>\\d{4})(?![\\d]|[.,:/]\\d|-(?!\\d{1,2}\\.\\d{1,2}\\.\\d{4})\\d)(?: *(?:r\\.|roku" + edge + "))?",
   "końca" + gap + "(?:(?<endMonth>" + genitive + ")" + edge + yearTail.replace("(\\d{4})", "(?<endYear>\\d{4})") + "|(?<endOfYear>\\d{4}) *(?:r\\.|roku" + edge + ")|roku +(?<endOfNamed>\\d{4})(?!\\d))",
@@ -91,6 +94,7 @@ function readBlock(rows, top) {
   for (const m of line.matchAll(point)) {
     const g = m.groups, x = { at: m.index, stop: m.index + m[0].length };
     if (g.day) Object.assign(x, { type: "date", y: g.year, m: monthOf.get(g.month), d: Number(g.day) });
+    else if (g.romanDay) Object.assign(x, { type: "date", y: g.romanYear, m: romanMonth(g.romanMonth ?? g.romanOnly), d: Number(g.romanDay) });
     else if (g.d) Object.assign(x, { type: "date", y: g.y, m: Number(g.m), d: Number(g.d) });
     else if (g.endMonth || g.endOfYear || g.endOfNamed) {
       const month = g.endMonth ? monthOf.get(g.endMonth) : 12;

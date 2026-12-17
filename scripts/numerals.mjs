@@ -1,5 +1,6 @@
 // Liczby zapisane słownie. Zmiana „dwóch” na „trzech” albo „połowy” na „jedną trzecią”
 // zmienia fakt tak samo jak zmiana cyfry. Zamiana słowa na cyfrę o tej samej wartości go nie zmienia.
+import { romanPlaces } from "./dates.mjs";
 
 const value = new Map();
 const put = (n, words) => { for (const w of words.split(" ")) value.set(w, n); };
@@ -231,7 +232,7 @@ function scan(raw, skip) {
   }
   const lower = plain.toLowerCase();
   const tokens = Array.from(lower.matchAll(/\p{L}+|\d+|[^\s\p{L}\d]/gu));
-  return { lower, words: tokens.map(m => m[0]), starts: tokens.map(m => m.index), plain };
+  return { lower, words: tokens.map(m => m[0]), starts: tokens.map(m => m.index), plain, months: romanPlaces(raw) };
 }
 
 // Słowo liczby albo liczba rzymska od pozycji i.
@@ -241,6 +242,8 @@ function readAt(text, i) {
   const hit = read(text.words, i);
   if (hit || word.length > 6 || !/^[ivx]+$/u.test(word)) return hit;
   const at = text.starts[i], written = text.plain.slice(at, at + word.length);
+  // „15 III 2026 r.” i „za III 2026 r.”: miesiąc, a nie liczba.
+  if (text.months.has(at)) return null;
   // Liczba rzymska w oznaczeniu, np. „DK/IV/25”, należy do sygnału oznaczenia dokumentu.
   if (!/^(?:|[\s(„])$/u.test(text.plain[at - 1] ?? "") || !/^(?:|[\s.,;:)!?”])$/u.test(text.plain[at + word.length] ?? "")) return null;
   // Pojedyncza litera („I kwartał”, „rozdział V”) bywa spójnikiem albo oznaczeniem, dlatego sama nie daje sygnału.

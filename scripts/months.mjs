@@ -1,6 +1,7 @@
 // Miesiące i pory roku bez numeru dnia: „od maja”, „za maj”, „majowy raport”, „latem”, „w okresie letnim”.
 // Miesiąc z numerem dnia („15 maja”, „piątego maja”, „3 Maja”) czyta sygnał DATA.
 import { ordinalStems } from "./numerals.mjs";
+import { hasMonthNumber, monthNumbers, startsWithMonthNumber } from "./dates.mjs";
 
 const start = "(?<![\\p{L}\\p{N}_-])", edge = "(?![\\p{L}\\p{N}_])";
 // Kolejno: klucz, dopełniacz, pozostałe formy, temat przymiotnika.
@@ -29,7 +30,7 @@ const any = names.map(([key, genitive, other, adjective]) => [key, genitive, oth
 const part = new RegExp(start + "(?:" + any + ")" + edge, "giu");
 const hint = /(?:stycz|lut|mar[zc]|kwie[ct]|maj|czerw|lip[ic]|sierp|wrze|paździer|listopad|grud|wio[sś]|lat[oae]|lecie|letn|jesie|zim)/iu;
 // Miesiąc blisko początku wiersza może należeć do wyliczenia albo daty z poprzedniego wiersza.
-export const opensWithMonth = (text) => hint.test(text.trimStart().slice(0, 40));
+export const opensWithMonth = (text) => hint.test(text.trimStart().slice(0, 40)) || startsWithMonthNumber(text);
 export const isMonth = (key) => monthKey.test(key);
 const monthKey = new RegExp("^(?:" + names.map(([key]) => key).join("|") + ")", "u");
 
@@ -41,23 +42,6 @@ const capital = new RegExp("(?:^|[.!?:;|•–—\"„”()#>*_-])[\\p{Zs}*_]*$"
 const afterLead = new RegExp("(?<![\\p{L}\\p{N}])(?:" + lead + "|miesiąc\\p{L}*|koń(?:ca|cu|cem)|koniec|począt\\p{L}+|poł[oó]w\\p{L}*)[ *_]+$", "iu");
 const summer = /(?<!\p{L})(?:od|do|koń(?:ca|cem|cu)|koniec|począt(?:ku|kiem|ek)|połow\p{L}+|środku|pełni|podczas|t(?:ego)|(?:ubiegł|zeszł|przyszł|następn)ego)[ *_]+$/iu;
 const reach = 60;
-// „Za I–III 2026 r.” i „w III 2026 r.”: liczba rzymska przed rokiem. „15 III 2026 r.” to data, a „edycja III 2026 r.” to numer.
-const roman = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
-const digit = "(?:XI{0,2}|IX|IV|VI{0,3}|I{1,3})", year = "(?= +(?:19|20)\\d\\d *(?:r(?![\\p{L}\\p{N}])|rok))";
-const romanHint = new RegExp(digit + year, "u");
-const romans = new RegExp("(?<![\\p{L}\\p{N}_.–—-])(?<!\\d *)(?:(?<first>" + digit + ")(?:(?= ?[-–—] ?(?<last>" + digit + ")" + year + ")|(?<=(?<![\\p{L}])[Oo]d +" + digit + ")(?= +do +(?<end>" + digit + ")" + year + "))|(?<=(?<![\\p{L}])(?:[Zz]a|[Ww]e?|[Oo]d|[Dd]o|[Zz]|[Pp]o|[Pp]rzed) +)" + digit + year + ")", "gu");
-
-// Zwraca miejsca miesięcy zapisanych liczbą rzymską.
-function romanMonths(text) {
-  if (!romanHint.test(text)) return [];
-  return [...text.matchAll(romans)].flatMap(m => {
-    const { first, last, end } = m.groups, word = first ?? m[0], other = last ?? end;
-    const found = [{ word, index: m.index, month: roman.indexOf(word) }];
-    if (last) found.push({ word: last, index: text.indexOf(last, m.index + word.length), month: roman.indexOf(other) });
-    return found;
-  });
-}
-
 // „Z początkiem maja” bywa tym samym co „na początku maja” i „od początku maja”, czyli „od maja”.
 export function sameStart(x, y) {
   return (x.use === "z początkiem" && y.use === "od" && x.key === y.key + " (część)") || (y.use === "z początkiem" && x.use === "od" && y.key === x.key + " (część)");
@@ -94,8 +78,8 @@ const link = /^(?:,|,? +(?:i|oraz|lub|albo|bądź))(?: +(?:także|też|również
 
 function read(text) {
   const tokens = [];
-  const found = [...Array.from(text.matchAll(part), m => ({ word: m[0], index: m.index })), ...romanMonths(text)].sort((a, b) => a.index - b.index);
-  for (const { word, index: at, month: known } of found) {
+  const found = [...Array.from(text.matchAll(part), m => ({ word: m[0], index: m.index })), ...monthNumbers(text)].sort((a, b) => a.index - b.index);
+  for (const { word, index: at, month: known, year } of found) {
     const before = text.slice(Math.max(0, at - reach), at), stop = at + word.length;
     const after = text.slice(stop, stop + 12), month = known ?? named(word, before, after);
     if (month < 0) continue;
@@ -105,7 +89,7 @@ function read(text) {
     const same = prev && (month < 12) === (prev.month < 12);
     const range = same && ((!piece && /^ *[-–—] *$/u.test(gap)) || (open && (piece ? piece.from === "do" && /^ +$/u.test(gap) : /^ +do +$/iu.test(gap))));
     const use = readers[month].adjective.test(word.toLowerCase()) ? "za" : leading.exec(before)?.[1].toLowerCase() ?? (/(?<!\p{L})we?[ *_]+(?:\p{L}+[ *_]+){0,2}$/iu.test(before) || word.toLowerCase() === "latem" ? "w" : "");
-    tokens.push({ month, at, stop, piece, use: piece?.from === "z" && piece.kind === "początek" ? "z początkiem" : use, range, joined: same && !piece && link.test(gap) });
+    tokens.push({ month, at, stop, piece, use: piece?.from === "z" && piece.kind === "początek" ? "z początkiem" : use, range, joined: same && !piece && link.test(gap), year });
   }
   return tokens;
 }
@@ -114,9 +98,10 @@ function read(text) {
 // więc „od lipca do sierpnia”, „lipiec–sierpień” oraz „w lipcu i w sierpniu” mają ten sam klucz.
 // „Before” to koniec poprzedniego wiersza, a miesiące należące do wpisu z tamtego wiersza są pominięte.
 export function monthEntries(text, end = text.length, before = "") {
-  if (!hint.test(text) && !romanHint.test(text)) return [];
+  if (!hint.test(text) && !hasMonthNumber(text)) return [];
   const full = before + text, from = before.length, list = [];
-  for (const token of read(full)) {
+  const tokens = read(full);
+  for (const token of tokens) {
     const last = list.at(-1);
     if (token.range && last.months.length === 1) {
       const size = token.month < 12 ? 12 : 4, base = token.month < 12 ? 0 : 12, first = last.months[0];
@@ -131,6 +116,8 @@ export function monthEntries(text, end = text.length, before = "") {
       last.stop = token.stop;
     } else list.push({ months: [token.month], use: token.use, at: token.at, stop: token.stop, marks: token.piece && !token.piece.whole ? ["część"] : [] });
   }
-  return list.filter(x => x.at >= from && x.at < from + end).map(x => ({ id: "TERMIN", at: x.at - from, size: x.stop - x.at, use: x.use,
-    key: [...new Set(x.months)].sort((a, b) => a - b).map(i => names[i][0]).join("+") + (x.marks.length ? " (" + x.marks.join(", ") + ")" : "") }));
+  // „03.2026” to miesiąc i rok: po zdjęciu miesiąca rok zostaje liczbą, jak w „marzec 2026”.
+  const dotted = tokens.filter(x => x.year && full[x.stop] === ".").map(x => ({ id: "LICZBA", key: x.year, at: x.stop + 1 - from, size: 4, behind: true })).filter(x => x.at >= 0 && x.at < end);
+  return dotted.concat(list.filter(x => x.at >= from && x.at < from + end).map(x => ({ id: "TERMIN", at: x.at - from, size: x.stop - x.at, use: x.use,
+    key: [...new Set(x.months)].sort((a, b) => a - b).map(i => names[i][0]).join("+") + (x.marks.length ? " (" + x.marks.join(", ") + ")" : "") })));
 }

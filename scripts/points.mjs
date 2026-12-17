@@ -1,5 +1,7 @@
 // Przyimek przed nazwą chwili: „do piątku”, „po piątku”, „w piątek”, „przed 15 maja”, „po godzinie 16”.
 // Dzień i godzina zostają te same, a termin się zmienia. Moduł podaje nazwę chwili i związek z nią.
+import { romanMonth } from "./dates.mjs";
+
 const edge = "(?![\\p{L}\\p{N}_])";
 const group = (list) => "(?:" + list.join("|") + ")";
 
@@ -40,6 +42,8 @@ const months = group(["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwc
 const dated = new RegExp("(?:^|[^\\p{L}\\p{N}_.,:/-])(?:(\\p{L}+) +)?(?:dni(?:u|a|em) +)?(\\d{1,2}) +(" + months + ")" + edge, "gu");
 const hour = new RegExp("(?:^|[^\\p{L}\\p{N}_-])(o|po|przed|do|od) +(?:(godz\\.|godzin(?:ie|ą|y)) +)?(\\d{1,2})(?:[:.](\\d{2}))?(?![\\p{L}\\p{N}_:]|[.,]\\d)", "gu");
 const yearly = new RegExp("(?:^|[^\\p{L}\\p{N}_-])(w|po|przed) +(?:rok(?:u|iem) +)?((?:19|20)\\d{2}) +(?:r\\.?|rok(?:u|iem))" + edge, "gu");
+// „Od III 2026 r.” i „do 03.2026 r.”: miesiąc zapisany liczbą.
+const numbered = new RegExp("(?:^|[^\\p{L}\\p{N}_-])(do|od|po|przed|w|we)[ *_]+(?:(i{1,3}|i[vx]|vi{0,3}|xi{0,2})[ .]+(?:19|20)\\d\\d *r|(0?[1-9]|1[0-2])[./](?:19|20)\\d\\d(?![\\p{L}\\p{N}]|[./-]\\d))", "gu");
 const ordinals = { pierwsz: 1, drug: 2, trzeci: 3, czwart: 4, piąt: 5, szóst: 6, siódm: 7, ósm: 8, dziewiąt: 9, dziesiąt: 10, jedenast: 11, dwunast: 12, trzynast: 13,
   czternast: 14, piętnast: 15, szesnast: 16, siedemnast: 17, osiemnast: 18, dziewiętnast: 19, dwudziest: 20 };
 const spoken = new RegExp("(?:^|[^\\p{L}\\p{N}_-])(o|po|przed) +(?:godzin(?:ie|ą) +)?(" + Object.keys(ordinals).join("|") + ")(?:iej|ej|ią|ą)(?= *(?:$|[,;:)]| (?:rano|wieczorem|po +południu|w +nocy|i|lub|albo|oraz)" + edge + "))", "gu");
@@ -70,6 +74,10 @@ export function readPoints(lower) {
     if (name) put(m, lead, name, lead === "w" ? now : lead);
   }
   for (const m of lower.matchAll(/(?<![\p{L}\p{N}_-])(?<!(?:przed|nad|pod|z) +(?:\p{L}+ +)?)wieczorem(?![\p{L}\p{N}_])/gu)) put(m, "w", "wieczór", now);
+  if (/\d/u.test(lower)) for (const m of lower.matchAll(numbered)) {
+    const month = m[2] ? romanMonth(m[2]) : Number(m[3]), lead = m[1] === "we" ? "w" : m[1];
+    if (month) put(m, lead, named[10 + month][0], lead === "w" ? now : lead);
+  }
   for (const m of lower.matchAll(turning)) {
     if (m[1] === "z" && !m[2].endsWith("em")) continue;
     const kind = { p: "połowa", k: "koniec" }[m[2][0] + (m[2].startsWith("pocz") ? "!" : "")] ?? "początek", lead = /^(?:z|pod|na|w)$/u.test(m[1]) ? "w" : m[1];
