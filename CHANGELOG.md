@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.117] - 2026-12-17
+
+### Fixed
+- `TRESC-WYMOGU` działa w punktach listy („- ”, „* ”, „• ”, „1. ”, „1) ”, „a) ”), także zawiniętych na drugi wiersz: „- Trzeba podpisać umowę” → „- Należy podpisać aneks”, „1) Podpisz umowę” → „1) Trzeba podpisać aneks” i „a) Należy złożyć wniosek” → „a) Złóż skargę” dają alarm (wcześniej tylko możliwa parafraza `MODALNOSC`). Znacznik nie należy do treści, więc „- Podpisz umowę” → „- Trzeba podpisać umowę” zostaje parafrazą, a „a) …” → „b) …” przy tej samej treści nie daje alarmu. Na 20 nowych parach niezgodności było 12, zostały 3 spoza tej poprawki (`LICZBA` przy zmianie numeru punktu, `PODMIOT` przy szyku).
+
 ## [1.17.116] - 2026-12-17
 
 ### Fixed

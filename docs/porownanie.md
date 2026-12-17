@@ -128,8 +128,10 @@ umowę” jest parafrazą. Między dwoma poleceniami, np. „Podpisz umowę” �
 „Podpisz aneks”, zmienione słowo wskazuje lista słów. Inny podmiot zgłasza `PODMIOT`. Ta kontrola obejmuje
 wybrane krótkie zdania zakończone kropką lub wykrzyknikiem w jednym lub dwóch
 wierszach prozy i kilka znanych czynności (złożyć, podpisać, dołączyć,
-opłacić, podać, wycofać, usunąć, przekazać). Warunki, listy, kilka zdań
-w jednym wierszu i złożone obowiązki porównaj ręcznie.
+opłacić, podać, wycofać, usunąć, przekazać). Punkt listy („- ”, „1. ”,
+„a) ”), także zawinięty na drugi wiersz, czytamy bez znacznika: „- Trzeba
+podpisać umowę” → „- Należy podpisać aneks” daje `TRESC-WYMOGU`. Warunki,
+kilka zdań w jednym wierszu i złożone obowiązki porównaj ręcznie.
 
 ### Ta sama siła innymi słowami
 

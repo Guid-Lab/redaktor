@@ -634,6 +634,7 @@ function focusHints(plain, add) {
   }
 }
 
+const listMark = /^\s*(?:[-*+•]|\d+[.)]|\p{L}\))\s+/u;
 function readRequirement(item, lines, i, next, meaning) {
   const { location, key } = item;
   let start = i, stop = location.endLine ? i + 1 : i;
@@ -648,13 +649,16 @@ function readRequirement(item, lines, i, next, meaning) {
     }
   }
   if (lines[stop].length > 150) return;
-  const sentence = start === stop ? line : lines[start] + "\n" + lines[stop];
+  // Znacznik punktu listy („- ”, „1. ”, „a) ”) nie należy do treści wymogu.
+  const mark = listMark.exec(lines[start])?.[0] ?? "";
+  const first = lines[start].slice(mark.length);
+  const sentence = start === stop ? first : first + "\n" + lines[stop];
   const content = requirementContent(sentence, key);
   // „Klient musi podpisać umowę” nie dostaje klucza wymogu: siłę obowiązku nadal porównuje MODALNOSC.
   const duty = content ? null : obligationContent(sentence, key);
   if (!content && !duty) return;
   if (content) item.requirement = "wymóg:" + content;
-  const place = { line: start + 1, column: 1, frag: sentence };
+  const place = { line: start + 1, column: mark.length + 1, frag: sentence };
   if (start !== stop) place.endLine = stop + 1;
   const context = duty ? duty.context : commonRequirement(content) ? "wymóg" : key;
   meaning.push({ id: "TRESC-WYMOGU", context, value: content ?? duty.content, location: place });
@@ -1068,8 +1072,8 @@ function extract(text, morph, places, glossary, markdown) {
       tokens.push({ item, at, size: raw.length, extra: hint });
     }
     // Polecenie bez słowa obowiązku, np. „Podpisz umowę.”, ma tę samą treść co „trzeba podpisać umowę”.
-    const order = orderContent(plain[i]);
-    if (order) meaning.push({ id: "TRESC-WYMOGU", context: "wymóg", value: order, order: true, location: { line: i + 1, column: 1, frag: plain[i] } });
+    const mark = listMark.exec(plain[i])?.[0] ?? "", order = orderContent(plain[i].slice(mark.length));
+    if (order) meaning.push({ id: "TRESC-WYMOGU", context: "wymóg", value: order, order: true, location: { line: i + 1, column: mark.length + 1, frag: plain[i].slice(mark.length) } });
     // Zdania czytamy bez pewnych wyróżnień. Wartości zachowują położenie z oryginału.
     const view = markdown && /[*_]/u.test(normalized) ? unmarkStyle(normalized,glossary,true,loose?.get(i)) : undefined;
     const nextView = markdown && /[*_]/u.test(next) ? unmarkStyle(next,glossary,true,loose?.get(i+1)) : undefined;

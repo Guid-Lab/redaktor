@@ -325,6 +325,38 @@ test("kilka wymogów łączy się według czynności", () => {
     ["TRESC-WYMOGU","Podaj adres.","Trzeba podać kod."],
   ]);
 });
+// Znacznik punktu listy nie zasłania treści wymogu.
+for (const [a,b,before] of [
+  ["- Trzeba podpisać umowę.", "- Należy podpisać aneks.", "Trzeba podpisać umowę."],
+  ["1. Trzeba podpisać umowę.", "1. Należy podpisać aneks.", "Trzeba podpisać umowę."],
+  ["* Musisz podpisać umowę.", "* Trzeba podpisać aneks.", "Musisz podpisać umowę."],
+  ["1) Podpisz umowę.", "1) Trzeba podpisać aneks.", "Podpisz umowę."],
+  ["a) Należy złożyć wniosek.", "a) Złóż skargę.", "Należy złożyć wniosek."],
+  ["• Wymagane jest podanie adresu.", "• Trzeba podać kod.", "Wymagane jest podanie adresu."],
+]) test("treść wymogu w punkcie listy " + a + " → " + b, () => {
+  const r = audit(a,b);
+  assert.deepEqual(r.changes.map(c=>[c.id,c.before.frag,c.before.column]), [["TRESC-WYMOGU",before,a.indexOf(before)+1]]);
+  assert.deepEqual(audit(b,a).changes.map(c=>c.id), ["TRESC-WYMOGU"]);
+});
+for (const [a,b] of [
+  ["- Podpisz umowę.", "- Trzeba podpisać umowę."],
+  ["1. Należy złożyć wniosek.", "1. Złóż wniosek."],
+  ["* Musisz podpisać umowę.", "* Trzeba podpisać umowę."],
+  ["- Wymagane jest podanie adresu.", "- Trzeba podać adres."],
+  ["a) Trzeba złożyć wniosek.", "b) Należy złożyć wniosek."],
+]) test("bez alarmu treści wymogu w punkcie listy " + a + " → " + b, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.ok(!audit(x,y).changes.some(c=>c.id==="TRESC-WYMOGU"));
+});
+test("treść wymogu w zawiniętym punkcie listy", () => {
+  for (const [a,b] of [["- Trzeba podpisać\n  umowę.\n", "- Należy podpisać\n  aneks.\n"], ["1. Podpisz\n   umowę.\n", "1. Trzeba podpisać\n   aneks.\n"]])
+    for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(audit(x,y).changes.map(c=>c.id), ["TRESC-WYMOGU"]);
+  assert.ok(!audit("- Podpisz\n  umowę.\n", "- Trzeba podpisać\n  umowę.\n").changes.some(c=>c.id==="TRESC-WYMOGU"));
+});
+test("polecenie do polecenia w punkcie listy", () => {
+  const r = audit("- Podpisz umowę.", "- Podpisz aneks.");
+  assert.deepEqual(r.changes, []);
+  assert.deepEqual((r.words??[]).map(w=>[w.before.frag,w.after.frag]), [["umowę","aneks"]]);
+});
 
 for (const lead of ["o", "o godz.", "o godzinie", "od godziny", "O"]) {
   test("godzina po miękkim złamaniu " + lead, () => {
