@@ -680,9 +680,16 @@ godz. 16” i „do 16:00”, „od 1 maja do 31 maja” i „1–31 maja”, �
 maja” i „do 31 maja”. „Nabór kończy się 15 maja.” i „Nabór trwa do 15
 maja.” też są równe, ale „Zakończ prace 15 maja.” i „Zakończ prace do 15
 maja.” już nie. Gdy terminy dwóch osób zamienią się miejscami, alarm
-zostaje. „4–6 maja” → „4 i 6 maja” dostaje alarm `ZAKRES`. Zmiany samego
-miesiąca bez dnia, np. „do końca maja” → „do końca czerwca”, skrypt nie
-zgłasza. Miesiące porównaj samodzielnie.
+zostaje. „4–6 maja” → „4 i 6 maja” dostaje alarm `ZAKRES`.
+
+Miesiąc i porę roku bez numeru dnia zgłasza `TERMIN`: „do końca maja” → „do
+końca czerwca”, „raport za maj” → „raport za czerwiec”, „majowy” →
+„czerwcowy”, „latem” → „zimą”. Część miesiąca to inny termin niż cały
+miesiąc („do końca maja” → „do maja”). Wyliczenie i zakres to ta sama lista
+miesięcy, więc „od marca do maja” i „w marcu, kwietniu i maju” są równe.
+Zakres „I–III 2026 r.” jest równy „od stycznia do marca 2026 r.”, ale
+pojedynczy miesiąc zapisany liczbą rzymską („za III 2026 r.”) daje alarm także
+po zamianie na nazwę.
 
 „W” przy czasowniku końca znaczy „do”, a przy czasowniku początku „od”,
 dlatego „Termin mija w piątek.” i „Termin trwa do piątku.” nie dostają
@@ -795,6 +802,7 @@ bywa używane także o kwocie trochę większej. Takie pary porównaj samodzieln
 | Sygnał | Co się zmieniło | Przykład |
 |---|---|---|
 | TERMIN | dzień tygodnia albo „zwykle w ten dzień” i „w ten jeden dzień” | „w poniedziałki” → „we wtorki”, „w poniedziałki” → „w poniedziałek” |
+| TERMIN | miesiąc albo pora roku bez numeru dnia | „za maj” → „za czerwiec”, „do końca maja” → „do maja” |
 | PRZECIWIENSTWO | okres | „50 zł miesięcznie” → „50 zł rocznie”, „co rok” → „co miesiąc” |
 | ZAKRES | częstotliwość zniknęła albo zmieniła się | „50 zł miesięcznie” → „50 zł”, „co drugi tydzień” → „co tydzień”, „raz dziennie” → „raz w miesiącu” |
 | RELACJA-CZASU | częstotliwość stała się czasem trwania albo terminem | „co 8 godzin” → „przez 8 godzin”, „co 3 tygodnie” → „po 3 tygodniach” |
@@ -1035,8 +1043,8 @@ Nie odtwarzaj na tej podstawie pełnych danych osoby.
    prostą nazwą przedmiotu i warunkiem przed lub po czynności. Listy, tabele,
    cytaty oraz złożone zdania wymagają oddzielnej kontroli.
    Porównaj, do której części zdania należą kwoty i daty.
-3. Przy `ZAKRES-TYLKO` wskaż w każdej wersji osobno wyrazy po „tylko”
-   i „część”. Nigdy nie zastępuj „tylko zespół” przez „wszyscy w zespole”
+3. Przy `ZAKRES-TYLKO` wskaż w każdej wersji osobno wyrazy po „tylko”,
+   „dopiero” i „część”. Nigdy nie zastępuj „tylko zespół” przez „wszyscy w zespole”
    bez potwierdzenia w tekście.
 4. `ZDARZENIE` oznacza czynność wykrytą po jednej stronie przy innych
    dopasowanych zdaniach. Sprawdź, czy odpowiednik ukrył się pod zaimkiem.

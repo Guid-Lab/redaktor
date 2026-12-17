@@ -2,6 +2,23 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.80] - 2026-12-17
+
+### Added
+- Alarm `TERMIN` obejmuje miesiąc i porę roku bez numeru dnia. `Od maja pracujemy zdalnie` wobec `Od czerwca pracujemy zdalnie`, `Raport za maj` wobec `Raport za czerwiec`, `Majowy raport` wobec `Czerwcowy raport`, `do końca maja` wobec `do maja` i `Latem biuro jest czynne krócej` wobec `Zimą biuro jest czynne krócej` przechodziły wcześniej bez sygnału.
+- Alarm `ZAKRES-TYLKO` czyta „tylko” przed liczbą oraz słowo „dopiero”, np. `Tylko w domu kupisz 3 sztuki` wobec `W domu kupisz tylko 3 sztuki`.
+- Moduł `scripts/months.mjs` z testami.
+
+### Fixed
+- Audyt nie przerywa już pracy, gdy oba zdania mają po dwa słowa „tylko”, które dotyczą innych wyrazów niż wcześniej, np. `Tylko w domu kupisz książkę, a tylko w biurze gazetę` wobec `W domu kupisz tylko książkę, a w biurze tylko gazetę`. Taka para dostaje teraz alarm `ZAKRES-TYLKO` dla każdego z nich.
+- Wyliczenie i zakres tych samych miesięcy nie dają już alarmu: `od marca do maja` i `w marcu, kwietniu i maju`, `w lipcu i w sierpniu` i `w lipcu oraz sierpniu`, `w maju lub czerwcu` i `w maju albo w czerwcu`.
+- Przestawienie miesiąca w zdaniu nie daje już alarmu `KOLEJNOSC`, np. `W maju zapłacisz 10 zł mniej` i `Zapłacisz 10 zł mniej w maju`.
+- `Biuro działa w lipcu` wobec `Biuro działa od lipca` dostaje dokładniejszy alarm `RELACJA-CZASU` zamiast `TERMIN`, tak jak dzień tygodnia.
+
+### Known limitations
+- Pojedynczy miesiąc zapisany liczbą rzymską, np. `za III 2026 r.` wobec `za marzec 2026 r.`, daje alarm, choć termin jest ten sam. Zakres `I–III 2026 r.` audyt czyta poprawnie.
+- Pora dnia zmieniona z `rano` na `w nocy` albo `w południe` przechodzi bez sygnału, tak jak w poprzednich wersjach.
+
 ## [1.17.79] - 2026-12-17
 
 ### Added
@@ -14,7 +31,7 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjon
 - Złamanie wiersza przed dniem lub godziną nie zasłania już zmiany, np. `Nabór kończy się` i w następnym wierszu `15 maja` wobec `Nabór zaczyna się 15 maja`, ani nie wywołuje fałszywego alarmu po słowach „po dniu” i „przed dniem”.
 
 ### Known limitations
-- Zamiana samego miesiąca bez dnia, np. `do końca maja` wobec `do końca czerwca`, przechodzi bez sygnału, tak jak w poprzednich wersjach.
+- Zamiana samego miesiąca bez dnia, np. `do końca maja` wobec `do końca czerwca`, przechodzi bez sygnału, tak jak w poprzednich wersjach. Poprawione w 1.17.80.
 - `Biuro jest zamknięte od 3 do 7 czerwca` wobec `między 3 a 7 czerwca` oraz terminy przestawione w zdaniu nadal dają alarm. To samo dotyczy zakresu bez godziny i daty, np. `8–16 lat` wobec `od 8 do 16 lat`.
 
 ## [1.17.78] - 2026-12-17

@@ -66,7 +66,7 @@ for (const [a, b] of [
 test("zakres od–do porównuje tylko odwrócenie, a resztę zgłasza TERMIN", () => {
   const value = (text) => readPoints(text).out.map(x => x.key + " " + x.value);
   assert.deepEqual(value("czynne od poniedziałku do piątku"), ["poniedziałek od…", "piątek do…"]);
-  assert.deepEqual(value("w maju"), []);
+  assert.deepEqual(value("w maju"), ["maj w"]);
   assert.deepEqual(value("każdy piątek jest wolny"), []);
   assert.equal(pointChanged("piątek", "do…", "w"), false);
   assert.equal(pointChanged("piątek", "do…", "od…"), true);

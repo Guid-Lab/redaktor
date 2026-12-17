@@ -6,6 +6,7 @@ import { unmarkStyle, padStyle, splitMarks, looseMarks, maskMarks, readGlossary,
 import { duration, durationPattern, adjectiveKey } from "./duration.mjs";
 import { approximations } from "./approx.mjs";
 import { weekdays, opensWithDay } from "./days.mjs";
+import { monthEntries, opensWithMonth, isMonth, sameStart } from "./months.mjs";
 import { compareSources } from "./sources.mjs";
 import { compareTenses } from "./tense.mjs";
 import { compareSwaps } from "./swaps.mjs";
@@ -162,7 +163,6 @@ const periodFollow = "(?:(?:od|oprócz|poza|z +(?:wyjątkiem|wyłączeniem))(?: 
   "(?:rok|lata?|miesiąc[ae]?|miesięcy|tydzień|tygodni[e]?|dzień|dni|dob[ęay]|godzin[ęay]?|minut[ęay]?|sekund[ęay]?|kwartał(?:y|ów)?|półrocz[ae]|pół)(?![\\p{L}])|\\d)|$))";
 const periodBoundary = new RegExp("^" + periodFollow, "iu");
 const periodPhrase = new RegExp("^" + period + "$", "iu");
-const monthName = "we? +(?:styczniu|lutym|marcu|kwietniu|maju|czerwcu|lipcu|sierpniu|wrześniu|październiku|listopadzie|grudniu)";
 const quantifier = "każd(?:y|a|e|ego|emu|ej|ą|ym|ych|ymi)|wszyscy|wszystk(?:ie|ich|im|imi|o)|zawsze";
 const ability = "pozwala(?:ją)?|umożliwia(?:ją)?|(?:daje|dają) +możliwość";
 // Zakres zapisany słownie, np. „od dwóch do pięciu osób”. Samo „do trzech klientów” nie jest granicą.
@@ -174,7 +174,7 @@ const rangeEnd = "(?:[−+-]?\\d+|" + wordNumber + ")";
 const remark = "(?!(?<=(?:^|[.!?]) *(?:(?:ponadto|jednocześnie|jednak|dodatkowo|również|tu|tutaj) +)?)(?:należy|trzeba) +(?:także +|też +|również +|jednak +)?(?:podkreślić|zauważyć|zaznaczyć|dodać|wspomnieć|nadmienić|przypomnieć|pamiętać)(?: +(?:także|też|również|jednak))?, +(?:że|iż)(?![\\p{L}]))";
 const rules = {
   DATA: date,
-  TERMIN: monthName + "|niezwłocznie|bezzwłocznie|natychmiast|bez +zbędnej +zwłoki|w +dniu +dzisiejszym|temu|dziś|dzisiaj|jutro|pojutrze|wczoraj|przedwczoraj|poniedziałek|wtorek|środ[ęa]|czwartek|piątek|sobot[ęa]|niedziel[ęa]",
+  TERMIN: "niezwłocznie|bezzwłocznie|natychmiast|bez +zbędnej +zwłoki|w +dniu +dzisiejszym|temu|dziś|dzisiaj|jutro|pojutrze|wczoraj|przedwczoraj|poniedziałek|wtorek|środ[ęa]|czwartek|piątek|sobot[ęa]|niedziel[ęa]",
   PRZEPIS: legal,
   GODZINA: String.raw`\d{1,2}:\d{2}(?::\d{2})?`,
   KWOTA: String.raw`${number} *(?:(?:${scale}) *)?(?:zł|złot(?:y|e|ych|ego|ymi)|pln|eur|euro|usd|dolar(?:y|ów|a|ami)?|[$€])(?: (?:netto|brutto))?`,
@@ -538,7 +538,8 @@ function recognizeTimes(line, items, lines, row) {
 }
 
 const stage = /(?<![\p{L}\p{N}_])(?:(wysła|nada|przesła|odesła)|(zwróci)|(dostarczy|doręczy)|odebra|otrzyma|dosta)(?:ł(?:[ae][mś]|[ao]|y(?:śmy|ście)?)?|li(?:śmy|ście)?|(?<![iy])no)(?![\p{L}\p{N}_])/giu;
-const focus = /(?<![\p{L}\p{N}_])(?:tylko|wyłącznie|jedynie) +(\p{L}{1,40})(?![\p{L}\p{N}_])/giu;
+const focus = /(?<![\p{L}\p{N}_])(?:tylko|wyłącznie|jedynie|dopiero) +(?:(?:przez|po) +(?=\d))?(?:(\p{L}{1,40})(?![\p{L}\p{N}_])|\d)/giu;
+const counted = new RegExp("^(?:" + numberWords + "|jed(?:en|n(?:ego|ej|emu|ym|[aoąe])))$", "u");
 
 // Porównuj tylko jednoznacznie sparowane sygnały, osobno od kolejności liczb i dat.
 function stages(plain, add) {
@@ -625,8 +626,10 @@ function modeLocation(rows, verb, mode) {
 
 function focusHints(plain, add) {
   for (const m of plain.matchAll(focus)) {
-    const next = m[1].toLowerCase();
-    if (!["wtedy", "gdy", "jeśli"].includes(next)) add("ZAKRES-TYLKO", m.index, m[0], next);
+    // Liczba słownie i cyframi to to samo: „tylko 3 sztuki”, „tylko trzy sztuki”.
+    const word = m[1]?.toLowerCase(), next = !word || counted.test(word) ? "#" : word;
+    // „Dopiero po zapłacie” i „dopiero gdy zapłacisz” to ten sam warunek.
+    if (!["wtedy", "gdy", "jeśli"].includes(next) && !(next === "po" && /^d/iu.test(m[0]))) add("ZAKRES-TYLKO", m.index, m[0], next);
   }
 }
 
@@ -877,8 +880,8 @@ function extract(text, morph, places, glossary, markdown) {
   const fixed = new WeakSet();
   for (const [i, line] of rows.entries()) {
     const found = [];
-    function add(id, at, raw, key = raw, word) {
-      found.push({ id, at, raw, key, word });
+    function add(id, at, raw, key = raw, word, use) {
+      found.push({ id, at, raw, key, word, use });
     }
     function protectedParts(input, masked, id) {
       if (masked === input) return;
@@ -919,7 +922,7 @@ function extract(text, morph, places, glossary, markdown) {
     const near = approximations(whole, normalized.trimEnd().length), bounds = limits(whole, normalized.trimEnd().length);
     const turned = new Set(bounds.map(x => x.skip));
     const days = weekdays(whole, normalized.trimEnd().length, opensWithDay(normalized) ? ending() : ""), sameList = days.filter(x => x.skip);
-    near.push(...bounds, ...days.filter(x => !x.skip));
+    near.push(...bounds, ...days.filter(x => !x.skip), ...monthEntries(whole, normalized.trimEnd().length, opensWithMonth(normalized) ? ending() : ""));
     // „10 lub więcej sztuk” to granica i miara „10 sztuk”.
     for (const x of bounds) {
       const m = x.amount && x.amount.matchAll(pattern).next().value;
@@ -928,7 +931,7 @@ function extract(text, morph, places, glossary, markdown) {
     const spoken = [...near.filter(x => !x.behind), ...(wordHint.test(normalized) ? wordAmounts(normalized, measuredWords, wordAmount, prior) : []), ...strictMeasures(normalized), ...turns(normalized), ...agos(normalized), ...bare].filter(x => x.at >= consumed && !(wrapped && x.at + x.size > wrapped.at)
       && !values.some(v => v.at < x.at + x.size && v.stop > x.at) && !direct.some(m => m.index < x.at && m.index + m[0].length > x.at));
     for (const x of near) if (x.behind && x.at >= consumed && (x.at + x.size <= (wrapped?.at ?? line.length) || (x.id === "GRANICA" && x.at <= (wrapped?.at ?? line.length)))) add(x.id, x.at, line.slice(x.at, x.at + x.size), x.key);
-    for (const x of spoken) add(x.id, x.at, line.slice(x.at, x.at + x.size), x.key, x.value);
+    for (const x of spoken) add(x.id, x.at, line.slice(x.at, x.at + x.size), x.key, x.value, x.use);
     // „Do” na końcu wiersza przed liczbą słownie w następnym: granica jak w jednym wierszu.
     // To samo po „do jednego” na końcu wiersza przed jednostką i po „do” przed samą jednostką czasu.
     const hanging = next && /(?<![\p{L}\p{N}_])(?:od|do)(?: +jed(?:en|n(?:ego|ej|ą|a|o|emu|ym)))? *$/iu.exec(normalized);
@@ -983,7 +986,7 @@ function extract(text, morph, places, glossary, markdown) {
     recognizeTimes(normalized, found, plain, i);
     const tokens = [];
     let previous = 0, column = 1;
-    for (const { id, at, raw, key, end, context, word } of found) {
+    for (const { id, at, raw, key, end, context, word, use } of found) {
       while (previous < at) {
         previous += line.codePointAt(previous) > 0xFFFF ? 2 : 1;
         column++;
@@ -997,6 +1000,7 @@ function extract(text, morph, places, glossary, markdown) {
       const item = { id, key, location };
       if (context) item.context = context;
       if (word) item.word = word;
+      if (use) item.use = use;
       if (id === "MODALNOSC") readRequirement(item, plain, i, next, meaning);
       if (id === "KWOTA") {
         // Krótkie oznaczenia w cennikach, np. „A kosztuje 80 zł, B 90 zł”.
@@ -1181,11 +1185,30 @@ function turnParts(left, right) {
   return same(turns) ? same(rest) || rest : same(rest) ? turns : null;
 }
 
+// „Raport za maj wyślij do czerwca” i „do czerwca wyślij raport za maj”: przyimek mówi, do czego służy miesiąc.
+// Zwraca drugą listę w kolejności pierwszej, jeśli terminy o tym samym przyimku nie zamieniły się miejscami.
+function sameUse(left, right) {
+  if (left.length < 2 || left.length !== right.length || left.every((x, i) => x.key === right[i].key)) return right;
+  const use = x => x.use ?? "w", places = new Map(), last = new Map(), out = [];
+  for (const [i, x] of right.entries()) {
+    const sign = use(x) + " " + x.key;
+    places.has(sign) ? places.get(sign).push(i) : places.set(sign, [i]);
+  }
+  for (const x of left) {
+    const i = places.get(use(x) + " " + x.key)?.shift();
+    if (i === undefined || i < (last.get(use(x)) ?? -1)) return right;
+    last.set(use(x), i);
+    out.push(right[i]);
+  }
+  return out;
+}
+
 function compareItems(left, right, changes, keys, stable, pairedConditions) {
   const count = changes.length;
   for (const id of new Set([...left, ...right].map(x => x.id))) {
     let a = left.filter(x => x.id === id), b = right.filter(x => x.id === id);
     if (id === "KWOTA" && comparePrices(a, b, changes)) continue;
+    if (id === "TERMIN") b = sameUse(a, b).map((x, i) => a[i] && sameStart(a[i], x) ? { ...x, key: a[i].key } : x);
     const parts = id === "LICZBA" ? turnParts(a, b) : null;
     if (parts === true) continue;
     if (parts) [a, b] = parts;
@@ -1212,13 +1235,12 @@ function compareItems(left, right, changes, keys, stable, pairedConditions) {
   // Te same sygnały, ale w innej kolejności, np. „nie może” i „może nie”.
   if (changes.length === count || (left.some(x => x.id === "NEGACJA") && changes.slice(count).every(c => possibleParaphrase(c, keys)))) {
     // Miesiąc i czas trwania mogą wystąpić w dowolnym szyku. Obie wartości
-    // porównaliśmy osobno, więc nie gubimy np. zmiany trzech dni na cztery.
-    const role = x => (x.id === "TERMIN" && /^we? /.test(x.key))
-      || (x.id === "MIARA" && /^(?:(?:adj:)?\d+|(?:cał|pełn)\p{L}+:\d+:)(?:dni|dzień|tydzień|tygodni)/u.test(x.key))
+    // porównaliśmy osobno, więc nie gubimy np. zmiany trzech dni na cztery. Miesiące i pory roku pomijamy.
+    const role = x => (x.id === "MIARA" && /^(?:(?:adj:)?\d+|(?:cał|pełn)\p{L}+:\d+:)(?:dni|dzień|tydzień|tygodni)/u.test(x.key))
       || (x.id === "LICZBA" && /^nr\d+ (?:dzień|tydzień)(?: |$)/u.test(x.key)) ? "KALENDARZ" : x.id;
     // „Kilka dni” to luźne określenie: jego miejsce w zdaniu nie daje wskazówki o szyku.
     // „Przed 5 dniami” i „5 dni temu” mają słowo „temu” po różnych stronach miary, więc ono też nie daje takiej wskazówki.
-    const [a, b] = [left, right].map(side => side.filter(x => !/^kilk\p{L}+(?:\*\d+)?×/u.test(x.key) && !(x.id === "TERMIN" && x.key === "temu")));
+    const [a, b] = [left, right].map(side => side.filter(x => !/^kilk\p{L}+(?:\*\d+)?×/u.test(x.key) && !(x.id === "TERMIN" && (x.key === "temu" || isMonth(x.key)))));
     const moved = a.findIndex((x, i) => role(x) !== role(b[i]));
     if (moved >= 0) changes.push({ id: "KOLEJNOSC", before: a[moved].location, after: b[moved].location });
   }

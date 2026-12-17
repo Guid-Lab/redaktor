@@ -352,8 +352,33 @@ dnia 15 maja” → „wniosek złóż po 15 maja”, „umowa obowiązuje od dn
 „umowa obowiązuje przed 1 marca”. „4–6 maja” → „4 i 6 maja” daje sygnał
 `ZAKRES`, bo wypada 5 maja. Zamiana terminów dwóch osób też zostaje zgłoszona.
 
-Sam miesiąc bez dnia audyt czyta słabo. „Do końca maja” → „do końca czerwca”
-przechodzi bez sygnału, więc miesiące porównaj samodzielnie.
+### Miesiące i pory roku
+
+Miesiąc i porę roku bez numeru dnia audyt czyta w każdej formie, także
+w przymiotniku. „Od maja” → „od czerwca”, „raport za maj” → „raport za
+czerwiec”, „majowy raport” → „czerwcowy raport” i „latem” → „zimą” dają sygnał
+`TERMIN`, tak samo jak usunięty albo dopisany miesiąc.
+
+Część miesiąca to inny termin niż cały miesiąc, dlatego „do końca maja” → „do
+maja” i „w maju” → „na początku maja” też dostają sygnał. „Od początku maja”
+i „od maja” znaczą to samo.
+
+Wyliczenie i zakres audyt rozwija do listy miesięcy. „Od marca do maja”,
+„marzec–maj” i „w marcu, kwietniu i maju” to ten sam termin, a „od marca do
+maja” → „od marca do czerwca” nie. Miesiąc możesz przestawić w zdaniu bez
+alarmu: „raport za maj wyślij do czerwca” i „do czerwca wyślij raport za maj”.
+
+Zakres zapisany liczbami rzymskimi przed rokiem, np. „I–III 2026 r.”, audyt
+czyta tak samo jak „od stycznia do marca 2026 r.”. Pojedynczego miesiąca
+(„za III 2026 r.”) nie łączy z nazwą, więc taka zamiana daje sygnał, choć
+termin jest ten sam.
+
+### Słowa „tylko” i „dopiero”
+
+Sygnał `ZAKRES-TYLKO` pokazuje, że „tylko”, „wyłącznie”, „jedynie” albo
+„dopiero” dotyczy innego słowa niż wcześniej: „tylko w maju kupisz 3 sztuki” →
+„w maju kupisz tylko 3 sztuki”. Wskaż w obu wersjach słowo, które to
+ograniczenie obejmuje, i sprawdź, czy zakres jest ten sam.
 
 ### Dni tygodnia i częstotliwość
 

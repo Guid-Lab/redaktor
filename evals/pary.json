@@ -94,5 +94,11 @@
 ["zakres dni","Konferencja potrwa od 12 do 14 września.","Konferencja potrwa od 12 września do 14 września.","Konferencja potrwa 12 i 14 września.","GRANICA"],
 ["koniec naboru","Nabór kończy się 30 czerwca.","Nabór trwa do 30 czerwca.","Nabór trwa od 30 czerwca.","GRANICA"],
 ["godziny pracy","Biuro jest czynne w godz. 8–16.","Biuro jest czynne od 8:00 do 16:00.","Biuro jest czynne od 8:00 do 18:00.","GODZINA"],
-["strona granicznego dnia","Faktury wystawione do dnia 10 marca zapłacimy w marcu.","Faktury wystawione do 10 marca zapłacimy w marcu.","Faktury wystawione po 10 marca zapłacimy w marcu.","GRANICA"]
+["strona granicznego dnia","Faktury wystawione do dnia 10 marca zapłacimy w marcu.","Faktury wystawione do 10 marca zapłacimy w marcu.","Faktury wystawione po 10 marca zapłacimy w marcu.","GRANICA"],
+["miesiąc bez dnia","Raport za maj wyślij do czerwca.","Do czerwca wyślij raport za maj.","Raport za kwiecień wyślij do czerwca.","TERMIN"],
+["zakres miesięcy","Kurs trwa od marca do maja.","Kurs trwa w marcu, kwietniu i maju.","Kurs trwa od marca do czerwca.","TERMIN"],
+["część miesiąca","Wniosek złóż do końca maja.","Do końca maja złóż wniosek.","Wniosek złóż do maja.","TERMIN"],
+["pora roku","Latem biuro jest czynne krócej.","Biuro jest latem czynne krócej.","Zimą biuro jest czynne krócej.","TERMIN"],
+["tylko przed liczbą","Tylko w domu kupisz 3 sztuki.","3 sztuki kupisz tylko w domu.","W domu kupisz tylko 3 sztuki.","ZAKRES-TYLKO"],
+["dwa ograniczenia","Tylko w domu kupisz książkę, a tylko w biurze gazetę.","Książkę kupisz tylko w domu, a gazetę tylko w biurze.","W domu kupisz tylko książkę, a w biurze tylko gazetę.","ZAKRES-TYLKO"]
 ]

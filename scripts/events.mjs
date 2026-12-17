@@ -450,14 +450,14 @@ function group(values, key) {
 }
 
 // Najpierw zdejmij identyczne wystąpienia, potem paruj tylko unikatowe klucze.
-function join(left, right, key, many = false) {
+function join(left, right, key, many = false, ordered = copies) {
   const pairs = [],
     a = group(left, key),
     b = group(right, key);
   for (const [k, rows] of a) {
     const other = b.get(k);
     // Tyle samo kopii tej samej czynności łącz według kolejności.
-    if (!other || (!many && (rows.length !== 1 || other.length !== 1) && !(rows.length === other.length && copies(rows) && copies(other)))) continue;
+    if (!other || (!many && (rows.length !== 1 || other.length !== 1) && !(rows.length === other.length && ordered(rows) && ordered(other)))) continue;
     for (let i = 0; i < Math.min(rows.length, other.length); i++) {
       pairs.push([rows[i], other[i]]);
       left.delete(rows[i]);
@@ -620,9 +620,10 @@ export function alignHints(id, before, after) {
       : (x.context ?? "")
           .toLowerCase()
           .split(/ +/)
-          .filter((w) => w !== "część" && w !== "tylko" && w !== "wyłącznie" && w !== "jedynie")
+          .filter((w) => w !== "część" && w !== "tylko" && w !== "wyłącznie" && w !== "jedynie" && w !== "dopiero")
           .join(" ");
-  for (const pair of join(left, right, skeleton)) pairs.push(pair);
+  // Kilka słów „tylko” w tym samym zdaniu łącz według kolejności. Niezmienione są już sparowane.
+  for (const pair of join(left, right, skeleton, false, () => true)) pairs.push(pair);
   if (left.size === 1 && right.size === 1 && (before.length === 1 || pairs.length > 0))
     pairs.push([[...left][0], [...right][0]]);
   return pairs;

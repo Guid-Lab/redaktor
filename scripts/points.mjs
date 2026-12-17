@@ -16,12 +16,11 @@ const named = [
   ["święta", "świąt", "świętach", "świętami", "święta"],
   ["wakacje", "wakacji", "wakacjach", "wakacjami", "wakacje"],
   ["ferie", "ferii", "feriach", "feriami", "ferie"],
-  // Miesiąc w miejscowniku („w maju”) czyta już sygnał TERMIN.
   ...[["stycz", "eń", "nia", "niu", "niem"], ["lut", "y", "ego", "ym", "ym"], ["mar", "zec", "ca", "cu", "cem"],
     ["kwie", "cień", "tnia", "tniu", "tniem"], ["maj", "", "a", "u", "em"], ["czerw", "iec", "ca", "cu", "cem"],
     ["lip", "iec", "ca", "cu", "cem"], ["sierp", "ień", "nia", "niu", "niem"], ["wrze", "sień", "śnia", "śniu", "śniem"],
     ["październik", "", "a", "u", "iem"], ["listopad", "", "a", "zie", "em"], ["grud", "zień", "nia", "niu", "niem"],
-  ].map(([stem, ...ends]) => [...ends.map((end) => stem + end), ""]),
+  ].map(([stem, ...ends]) => [...ends.map((end) => stem + end), stem + ends[2]]),
   ["południe", "południa", "południu", "południem", "południe"],
   ["wieczór", "wieczora", "", "wieczorem", ""],
   ["noc", "nocy", "", "nocą", "nocy"],
@@ -47,7 +46,7 @@ const spoken = new RegExp("(?:^|[^\\p{L}\\p{N}_-])(o|po|przed) +(?:godzin(?:ie|�
 
 // „Termin mija w piątek” znaczy „do piątku”, a „kurs zaczyna się w piątek” znaczy „od piątku”.
 const closing = /(?<!\p{L})(?:upływ|upłyn|mija|mini|(?:za|s|u)?kończ|ostatni|ostateczn|zamyka|zamkn(?!ięt)|wygas|trac[ią]|przesta[jn]|termin\p{L}* +(?:płatn|zapłat|wpłat|składan|złożen|zgłosz|zgłasz|nadsył|nadesł|zwrot))/u;
-const opening = /(?<!\p{L})(?:(?:za|roz)(?:czyn|czni|czę|czą|pocz)|start|rusz|wch?odzi|wejdzie|wejdą|wesz[łl]|wszed|otw(?:ier|orz|arci)|pierwsz|począt|odkąd|wznow|wznaw)/u;
+const opening = /(?<!\p{L})(?:(?:za|roz)(?:czyn|czni|czę|czą|pocz)|start|rusz|wch?odzi|wejdzie|wejdą|wesz[łl]|wszed|otw(?:ier|orz|arci)|pierwsz|począt|odkąd|wznow|wznaw|wprowadz)/u;
 // „Zamknięte do poniedziałku” znaczy tyle co „otwarte od poniedziałku”, więc przy przerwie oba kierunki się wymieniają.
 const paused = /(?<!\p{L})(?:zamknię|nieczynn|niedostępn|wyłączon|wstrzyman|zawieszon|nie +(?:\p{L}+ +)?(?:działa|pracuj|przyjmuj|wydaj))/u;
 // „Najpóźniej w piątek” i „nie wcześniej niż w piątek” podają granicę innym słowem. Czyta ją sygnał GRANICA.

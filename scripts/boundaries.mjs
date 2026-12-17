@@ -40,6 +40,8 @@ const lead = new RegExp("(?<![\\p{L}\\p{N}]|[\\p{L}\\p{N}]_{1,3})(?:"
   + "|(?<at>(?:we?|o)" + noun + "|dni(?:a|u|ach)|godz\\.|godzin(?:a|ie|ach))"
   + ")" + mark + " *" + mark + "$", "u");
 const timeNoun = /(?:godz\.|godzin\p{L}*)[*_ ]*$/u;
+// „Na początku maja” i „do połowy maja” to nie cały maj.
+const partOfMonth = /(?<!\p{L})(?:koń|począ|poł[oó]w)\p{L}+[*_ ]+$/u;
 const dash = /^ *[–—-] *$/u;
 const series = new RegExp("^(?:,|,? +(?:i|oraz|lub|albo))" + gap.replace("+", "*") + "(?:(?:dni(?:a|u)|godz\\.|o|we?) +)?$", "u");
 const upto = new RegExp("^" + gap + "do" + gap + "(?:(?:dnia|godz\\.|godziny) +)?$", "u");
@@ -97,8 +99,8 @@ function readBlock(rows, top) {
       if (g.colon || /(?<!\p{L})(?:o|od|do|godz\.|godzin\p{L}*)[*_ ]*$|\d *[–—-] *$/u.test(line.slice(Math.max(0, x.at - 20), x.at)) || /^ *[–—-] *\d{1,2}[.:]\d\d/u.test(line.slice(x.stop, x.stop + 8)))
         Object.assign(x, { type: "hour", h: Number(g.hour), min: g.minute });
     } else if (g.name) Object.assign(x, { type: "week", key: "t" + dayOf.get(g.name) + (g.near?.slice(0, 5) ?? "") });
-    else if (g.only) Object.assign(x, { type: "month", key: "m" + monthOf.get(g.only) + (g.onlyYear ?? "") });
-    else Object.assign(x, { type: "bare", n: Number(g.bare) });
+    else if (g.only && !partOfMonth.test(line.slice(Math.max(0, x.at - 20), x.at))) Object.assign(x, { type: "month", key: "m" + monthOf.get(g.only) + (g.onlyYear ?? "") });
+    else if (g.bare) Object.assign(x, { type: "bare", n: Number(g.bare) });
     if (x.type === "date" && (x.m < 1 || x.m > 12 || x.d < 1 || x.d > 31)) x.type = undefined;
     tokens.push(x);
   }
