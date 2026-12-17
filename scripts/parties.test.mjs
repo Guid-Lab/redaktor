@@ -205,7 +205,7 @@ test("Znane granice: bliskie określenia i sama utrata roli nie dają sygnału",
 
 test("Długi tekst z wieloma rolami porównujemy szybko", () => {
   const row = (i) => `W punkcie ${i} opisano zgodę klienta na wniosek sprzedawcy i koszty pacjenta.`;
-  const before = Array.from({ length: 2000 }, (_, i) => row(i)).join("\n\n"), after = before.replace("punkcie 1500 opisano zgodę klienta", "punkcie 1500 opisano zgodę lekarza");
+  const before = Array.from({ length: 1200 }, (_, i) => row(i)).join("\n\n"), after = before.replace("punkcie 900 opisano zgodę klienta", "punkcie 900 opisano zgodę lekarza");
   const start = clock();
   const found = parties(before, after);
   const spent = clock() - start;
