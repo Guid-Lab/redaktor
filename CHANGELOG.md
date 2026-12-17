@@ -2,6 +2,20 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.108] - 2026-12-17
+
+### Fixed
+- Zdanie z „kiedy” przeniesione przed zdanie główne albo za nie nie daje już fałszywego `WARUNEK` ani `KOLEJNOSC`: „Nie otwieraj obudowy, kiedy urządzenie jest włączone” i „Kiedy urządzenie jest włączone, nie otwieraj obudowy”, „Zadzwoń, kiedy dojedziesz” i „Kiedy dojedziesz, zadzwoń”. Zamiana „kiedy” na „gdy” w tym samym miejscu i „tylko wtedy, kiedy” na „tylko wtedy, gdy” też przechodzą bez alarmu. Na 55 nowych parach niezgodności było 38, zostały 2.
+- Zmieniona treść warunku z „kiedy” na końcu zdania daje `TRESC-WARUNKU`, tak jak przy „gdy”: „Zadzwoń, kiedy dojedziesz” → „Zadzwoń, kiedy wyjedziesz”.
+
+### Changed
+- „Kiedy” po przecinku na końcu zdania liczy się jako warunek. Nie liczy się po słowach wiedzy i pytania („nie wiem, kiedy”, „zapytaj, kiedy”, „nie jestem pewien, kiedy”), po słowach mówienia z zaimkiem („powiedz mi, kiedy”), po nazwie czasu („dzień, kiedy”, „chwila, kiedy”), w pytaniu i w „kiedy indziej”. Wzorzec tych słów jest w `scripts/meaning.mjs` i służy obu sygnałom.
+- `scripts/order.mjs` przy przestawionym zdaniu podrzędnym bierze też pod uwagę „kiedy”.
+
+### Known limitations
+- „Nie wiem, kiedy przyjdzie” → „Nie wiem, czy przyjdzie” nie daje alarmu. Pytanie zależne porównaj ręcznie.
+- Gdy podmiot przeszedł do zdania podrzędnego („Klient płaci, kiedy odbiera towar” → „Kiedy klient odbiera towar, płaci”), zostaje `TRESC-WARUNKU`, tak jak przy „gdy” i „jeśli”.
+
 ## [1.17.107] - 2026-12-17
 
 ### Fixed

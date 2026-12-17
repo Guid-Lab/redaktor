@@ -1011,8 +1011,10 @@ Zdanie podrzędne przeniesione na drugą stronę zdania głównego też nie daje
 alarmu: „Nie płacisz, jeśli masz kartę.” → „Jeśli masz kartę, nie płacisz.”.
 Zdanie z „jeśli”, „gdy”, „dopóki”, „o ile”, „chyba że” i podobnymi spójnikami
 musi mieć te same słowa w tym samym szyku, a w zdaniu głównym „nie”, przyimki
-i liczby muszą stać przy tych samych słowach. Zdania z „kiedy”, „aby” i „żeby”
-porównaj ręcznie.
+i liczby muszą stać przy tych samych słowach. To samo dotyczy „kiedy”, gdy
+stawia warunek: „Zadzwoń, kiedy dojedziesz.” → „Kiedy dojedziesz, zadzwoń.”.
+Po „nie wiem”, „zapytaj” albo „dzień” słowo „kiedy” zaczyna pytanie lub
+określenie czasu i nie jest warunkiem. Zdania z „aby” i „żeby” porównaj ręcznie.
 
 ### Przestawione zdania
 

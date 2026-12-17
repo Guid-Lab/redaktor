@@ -1092,7 +1092,11 @@ zapłacisz 100 zł, nie wydamy towaru.”. Zdanie podrzędne z „jeśli”, „
 „gdy”, „dopóki”, „zanim”, „ponieważ”, „skoro”, „choć”, „gdyby”, „o ile”,
 „chyba że” lub „mimo że” musi mieć w obu wersjach te same słowa w tym samym
 szyku. W zdaniu głównym może zmienić się szyk według reguły powyżej.
-„Kiedy”, „aby” i „żeby” skrypt pomija, bo mogą zaczynać pytanie albo cel.
+„Kiedy” liczy się tak jak „gdy”, z wyjątkiem pytania zależnego („Nie wiem,
+kiedy przyjdzie”), określenia czasu („Pamiętam dzień, kiedy otwarto biuro”)
+i pytania. Zamiana „kiedy” na „czy” w pytaniu zależnym nie daje alarmu:
+porównaj takie zdania ręcznie. „Aby” i „żeby” skrypt pomija, bo mogą zaczynać
+cel.
 Gdy podmiot przeszedł do zdania podrzędnego („Pracownik nie dostanie premii,
 jeśli nie wykona planu” → „Jeśli pracownik nie wykona planu, nie dostanie
 premii”), alarm zostaje i trzeba sprawdzić zdanie ręcznie.

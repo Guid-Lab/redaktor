@@ -158,9 +158,9 @@ function sameSense(a, b) {
 // Zdanie podrzędne przeniesione przed zdanie główne albo za nie, np. „Nie płacisz, jeśli masz kartę.”
 // i „Jeśli masz kartę, nie płacisz.”. Zdanie podrzędne musi mieć te same słowa w tym samym szyku.
 // Zdanie główne może mieć inny szyk, gdy nie ma przecinka, a każde „nie”, każdy przyimek i każda liczba
-// stoją przy tym samym słowie. „Kiedy”, „aby” i „żeby” pomijamy: „Powiedz, kiedy wracasz” to pytanie,
-// a „Nie przyszedłem, żeby się kłócić” przeczy celowi.
-const opener = /^(?:jeśli|jeżeli|gdy|dopóki|zanim|ponieważ|skoro|chociaż|choć|gdyby|jeśliby|jeżeliby)$/u;
+// stoją przy tym samym słowie. „Aby” i „żeby” pomijamy: „Nie przyszedłem, żeby się kłócić” przeczy celowi.
+// „Powiedz, kiedy wracasz” to pytanie, a „Kiedy wracasz, powiedz” warunek: tę zmianę zgłasza WARUNEK.
+const opener = /^(?:jeśli|jeżeli|gdy|kiedy|dopóki|zanim|ponieważ|skoro|chociaż|choć|gdyby|jeśliby|jeżeliby)$/u;
 const openers = [["o", "ile"], ["chyba", "że"], ["mimo", "że"]];
 const opens = (w, i) => Boolean(w[i]) && (opener.test(w[i].text) || openers.some(([a, b]) => w[i].text === a && w[i + 1]?.text === b));
 const fence = /^[;:[\]–—]$/u;

@@ -10,7 +10,16 @@ import { sameLead } from "./leads.mjs";
 // powtarzających się etykiet. Treść cytatów i kodu jest już zamaskowana.
 const modal =
   /^(\p{Lu}\p{Ll}+(?: +\p{Lu}\p{Ll}+)?) +(?:nie +)?(może|musi|ma prawo|ma obowiązek|jest zobowiązan[ay]|powinien|powinna|mogą|muszą|mają prawo|mają obowiązek) +(?:nie +)?(.+)$/u;
-const cond = /(?:^|, *(?:a +)?)(?:jeśli|jeżeli|o ile|gdy|^kiedy(?= [^,]{2,100},)|pod warunkiem,? że) +([^,]+)/iu;
+// Po „wiem”, „zapytaj” albo nazwie czasu („dzień, kiedy”) „kiedy” zaczyna pytanie zależne lub określa rzeczownik,
+// nie stawia warunku. Po czasowniku wiedzy mogą stać jeszcze dwa słowa („nie wiem jeszcze, kiedy”), po czasowniku
+// mówienia tylko zaimek („powiedz mi, kiedy”).
+const knowWhen = "wie(?:m|sz|my|cie|dzą|dzieć|dział\\p{L}*)?|wiadomo|(?:za|s)?pyt\\p{L}*|sprawd\\p{L}*|ustal\\p{L}*|z?decyd\\p{L}*|zależy|pamięt\\p{L}*|zastanaw\\p{L}*|dowi\\p{L}*|ciekaw\\p{L}*|pewn\\p{L}*|pewien|obojętn\\p{L}*|zgad\\p{L}*|tego";
+const tellWhen = "określ\\p{L}*|poda\\p{L}*|powie\\p{L}*|powiedz\\p{L}*|mówi\\p{L}*|(?:po)?inform\\p{L}*|przypom\\p{L}*|wyjaśn\\p{L}*|wskaz\\p{L}*";
+const namedTime = "dzie[ńn]|dni(?:a|u|em)?|chwil\\p{L}*|moment\\p{L}*|czas\\p{L}*|okres\\p{L}*|rok\\p{L}*|lat\\p{L}*|dob\\p{L}*|godzin\\p{L}*|sytuacj\\p{L}*|wiecz[oó]r\\p{L}*|ran\\p{L}*|noc\\p{L}*|por[aęy]|epoc\\p{L}*|tydzień|tygodni\\p{L}*|miesiąc\\p{L}*|sezon\\p{L}*|etap\\p{L}*";
+export const whenLead = String.raw`(?<![\p{L}\p{N}_])(?:(?:${knowWhen})(?: +[\p{L}\d]+){0,2}|(?:${tellWhen})(?: +(?:mi|nam|mu|jej|im|go|ją|ich|się|to|ci|wam))?|${namedTime})`;
+// „Zadzwoń, kiedy dojedziesz” stawia ten sam warunek co „Zadzwoń, gdy dojedziesz”, więc „kiedy” na końcu zdania
+// też niesie treść warunku. Pytanie („Powiedz, kiedy wracasz?”) zostaje poza warunkiem.
+const cond = new RegExp(String.raw`(?:^|, *(?:a +)?)(?:jeśli|jeżeli|o ile|gdy|^kiedy(?= [^,]{2,100},)|(?<!${whenLead} *, *(?:a +)?)(?<=, *(?:a +)?)kiedy(?! +indziej)(?= [^,?]{2,100}[.!;…]?$)|pod warunkiem,? że) +([^,]+)`, "iu");
 export const conditionOf = (text) => text.match(cond)?.[1].toLowerCase();
 const attachment =
   /(?<!\p{L})(załącznik(?:ach|iem|ów|a|u|i)?|tabel(?:a|i|ę|ą)|rozdział(?:u|em|ach)?|(?:punkt(?:u|em)?|punkcie)|sekcj[aię]) +(?:nr\.? +)?([A-Z]|\d+[a-zA-Z]?(?:\.\d+)*|[IVXLCDM]+)(?![\p{L}\d])/gu;

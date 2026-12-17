@@ -49,7 +49,7 @@ import { compareRhythms, readRhythms, settleRhythms } from "./rhythm.mjs";
 import { compareRanges, compareSides, readBoundaries, settleBoundaries, settledWords } from "./boundaries.mjs";
 import { maskCode, proseLines, protectQuotes, sentencesOf, startsListItem } from "./prose.mjs";
 import { parcel, possibleRecipientChange, splitTransfer, wrappedTransfer, readEvents, alignEvents, changedFields, describeEvent, alignHints } from "./events.mjs";
-import { movedDay, compareOrdinalScope, compareDeadlines, compareWorkTimes, compareListScopes, readLogic, wrappedCondition, readOpening, readMeaning, readPeriodRelations, compareMeaning, requirementPattern, requirementContent, possibleParaphrase } from "./meaning.mjs";
+import { movedDay, compareOrdinalScope, compareDeadlines, compareWorkTimes, compareListScopes, readLogic, wrappedCondition, readOpening, readMeaning, readPeriodRelations, compareMeaning, requirementPattern, requirementContent, possibleParaphrase, whenLead } from "./meaning.mjs";
 import { register, introduced, changedRules } from "./register.mjs";
 import { circumstance, compareCircumstances } from "./syntax.mjs";
 import { compareDocumentSeries, compareSignatureRecords, compareSigners, lookup, trackReferences, compareReferences, decisionActor, wrappedSignature } from "./people.mjs";
@@ -361,6 +361,11 @@ function wordAmount(value, rest, before, hazy, ordinal) {
 const onePeriod = new RegExp("^" + dayWords + "$", "iu");
 const oneUnit = word => Boolean(wordAmount("1", " " + word)) || onePeriod.test("jeden " + word);
 const measuredWords = new RegExp('(?<![\\p{L}\\p{N}_])(?:' + dayWords + '|' + period + '(?= *[.,;!?…]| +' + periodFollow + '| *$))(?![\\p{L}\\p{N}_])', 'giu');
+// „Zadzwoń, kiedy dojedziesz.” to ten sam warunek czasu co „Kiedy dojedziesz, zadzwoń”. Wspólny wzorzec liczy
+// „kiedy” tylko przed przecinkiem, a zdanie podrzędne na końcu zdania czyta ten osobny wzorzec. Słowa, po których
+// „kiedy” zaczyna pytanie zależne albo określa rzeczownik („nie wiem, kiedy”, „dzień, kiedy”), opisuje whenLead.
+const laterWhen = new RegExp(String.raw`(?<=, +)(?<!${whenLead} *, +)kiedy(?! +indziej)(?= +[^,.;:!?…]{2,100}(?:[.;!…]|$))`, "giu");
+const onlyWhen = /(?<![\p{L}\p{N}_])tylko +wtedy,? +kiedy(?![\p{L}\p{N}_])/giu;
 const abilityMarker = new RegExp(String.raw`(?<![\p{L}\p{N}_])(?:${ability})(?![\p{L}\p{N}_])`, "giu");
 const phrases = new Set(["DATA", "TERMIN", "GRANICA", "WARUNEK", "MODALNOSC", "KWOTA", "MIARA", "PROCENT"]);
 
@@ -979,6 +984,19 @@ function extract(text, morph, places, glossary, markdown) {
       const id = fieldOf(m), key = readingKey(id,m,normalized,next);
       if (key === undefined) continue;
       add(id, m.index, line.slice(m.index, m.index + m[0].length), key);
+    }
+    for (const m of whole.matchAll(laterWhen)) {
+      if (m.index >= normalized.length) break;
+      if (m.index < consumed || (wrapped && m.index >= wrapped.at) || direct.some(x => x.index === m.index)) continue;
+      add("WARUNEK", m.index, line.slice(m.index, m.index + m[0].length), "kiedy");
+    }
+    // „Tylko wtedy, kiedy” to jeden warunek, tak jak „tylko wtedy, gdy”.
+    for (const m of normalized.matchAll(onlyWhen)) {
+      const at = m.index + m[0].length - 5;
+      const only = found.findIndex(x => x.id === "WARUNEK" && x.at === m.index), when = found.findIndex(x => x.id === "WARUNEK" && x.at === at);
+      if (only < 0 || when < 0) continue;
+      found[only] = { ...found[only], raw: line.slice(m.index, at + 5), key: keyOf("WARUNEK", m[0].slice(0, -5) + "gdy") };
+      found.splice(when, 1);
     }
     if (scan !== normalized || tail !== next)
       markedAbilities(scan, tail, rows, i, found);

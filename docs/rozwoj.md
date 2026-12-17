@@ -66,7 +66,7 @@ redaktor/
 │   ├── opposites.mjs        słowa o przeciwnym znaczeniu
 │   ├── evidence.mjs         obszary zmian w długim tekście
 │   ├── glossary.mjs         ochrona terminologii użytkownika
-│   ├── meaning.mjs          kontekst, odwołania i możliwe parafrazy
+│   ├── meaning.mjs          kontekst, odwołania, możliwe parafrazy i treść warunku, także „kiedy” na końcu zdania
 │   ├── docx-text.py         odczyt DOCX i prostych rewizji
 │   ├── relations.mjs        przypadki zależne i zaimki przy kilku czynnościach
 │   ├── review-doc.mjs       porównanie dodatków i bezpieczny zapis raportu HTML

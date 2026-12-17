@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.107"
+  version: "1.17.108"
   language: pl
 ---
 
