@@ -85,6 +85,8 @@ const groups = [
   { name: "rygor", a: /^(?:zaostrz|obostrz)/u, b: /^(?:z?łagodz|łagodn|poluz|rozluźn)/u },
   { name: "przesyłka", a: /^(?:nada[ćłnjw]|nadan|wysła|wyśl|wysył|przesła|prześl|przesyła)/u, b: /^(?:odebra|odbier|odbi[oó]r(?!c)|otrzym)/u },
   { name: "przyczyna", a: /^(?:ponieważ|gdyż|bo|dlatego|skoro|zpowodu|dzięki|wskutek|naskutek)$/u, b: /^(?:chociaż|choć|mimo|pomimo|wbrew)$/u },
+  // „Wchodzi w życie” i „zaczyna obowiązywać” otwierają obowiązywanie, a „traci moc” i „przestaje obowiązywać” je kończą.
+  { name: "obowiązywanie", a: /^mocstart$/u, b: /^(?:mockoniec$|wygas)/u },
   { name: "upływ", a: /^(?:wciągu|wterminie|przedupływem)$/u, b: /^poupływie$/u },
 ];
 // Spójniki i przyimki nie niosą bieguna. Ich zmiany sprawdzają inne reguły.
@@ -179,10 +181,15 @@ function routes(text) {
 // „50 osób lub więcej” i „nie mniej niż 50 osób” to granice liczby. Porównuje je sygnał GRANICA.
 const bound = /(?<![\p{L}\d])nie +(?:mniej|więcej) +niż +(?=\d)|(\d(?:[ ,.]?\d)*(?: *[%€$]| +[\p{L}²³]+\.?){0,2}) +(?:lub|albo|bądź|i) +(?:więcej|mniej)(?![\p{L}\d])/giu;
 
+// Zwroty z kilku słów o początku i końcu obowiązywania czytamy jak jedno słowo.
+const force = /(?<![\p{L}\d])(?:(w(?:chodz|ejd|ejś|esz|szed)\p{L}* +w +życie|w +życie +w(?:chodz|ejd|ejś|esz|szed)\p{L}*|(?:zaczyna|zaczną|zacznie|zacz[ęą])\p{L}* +obowiązywać)|(?:u|s)?tra(?:c|t)\p{L}* +mocy?|przesta(?:j|n|ł)\p{L}* +obowiązywać)(?![\p{L}\d])/giu;
+// „Wejście umowy w życie” rozdziela zwrot nazwą aktu.
+const entry = /(?<![\p{L}\d])wejści\p{L}* +((?:\p{L}+ +){0,4}?)w +życie(?![\p{L}\d])/giu;
+
 export function readOpposites(raw, location, list) {
   // Długie zdanie urzędowe też ma jeden sens. Granica chroni tylko przed tekstem bez kropek.
   if (raw.length > 1500) return;
-  const joined = joinVariants(raw).replace(/(?<![\p{L}\d])(?:(z) +(góry|dołu|powodu)|(na) +(skutek)|(w) +(ciągu|terminie)|(przed) +(upływem)|(po) +(upływie))(?![\p{L}\d])/giu,
+  const joined = joinVariants(raw).replace(entry, "mocstart $1").replace(force, (all, start) => start ? "mocstart" : "mockoniec").replace(/(?<![\p{L}\d])(?:(z) +(góry|dołu|powodu)|(na) +(skutek)|(w) +(ciągu|terminie)|(przed) +(upływem)|(po) +(upływie))(?![\p{L}\d])/giu,
     (...m) => m.slice(1, 11).join("")).replace(bound, "$1");
   const lower = joined.toLowerCase();
   // Znak wyróżnienia przy słowie może być dosłowny, więc „_nie_” nie liczy się jako przeczenie.

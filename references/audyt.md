@@ -663,6 +663,22 @@ niż” przed przyimkiem skrypt pomija, bo „najpóźniej po 5 dniach” znaczy
 prawie to samo co „w ciągu 5 dni”. Para z „najpóźniej”, „maksymalnie”
 albo „nie później niż” dostaje alarm `GRANICA`, a para z „najdalej” albo
 „najwyżej” przechodzi bez zgłoszenia.
+
+Skrypt porównuje też przyimek przed nazwaną chwilą: dniem tygodnia,
+miesiącem, datą, godziną, rokiem, porą dnia, weekendem, świętami,
+wakacjami, feriami oraz końcem, początkiem i połową okresu. „Odpowiedz do
+piątku.” → „Odpowiedz po piątku.”, „Zapłać do wtorku.” → „Zapłać we
+wtorek.” i „Umowy zawarte przed 2020 r.” → „Umowy zawarte w 2020 r.”
+dostają alarm `RELACJA-CZASU`. Przy dacie i godzinie zapisanej cyframi
+„od” i „do” zgłasza `GRANICA`.
+
+„W” przy czasowniku końca znaczy „do”, a przy czasowniku początku „od”,
+dlatego „Termin mija w piątek.” i „Termin trwa do piątku.” nie dostają
+alarmu. Przerwa „do poniedziałku” to ten sam termin co otwarcie „od
+poniedziałku”. Skrypt nie rozpoznaje „do” wymaganego przez czasownik:
+„Przepis stosuje się do 2026 r.” → „Przepis stosuje się po 2026 r.” i
+„Zadzwoń do 15.” → „Zadzwoń po 15.” przechodzą bez zgłoszenia. Takie pary
+sprawdź samodzielnie.
 Skrót „ok.” między przyimkiem a miarą nie jest czytany. Czasu trwania
 z „przez” skrypt nie zalicza do żadnej grupy, więc „Lek stosuj przez 30
 dni.” → „Lek stosuj po 30 dniach.” przechodzi bez zgłoszenia. Dopisanie albo

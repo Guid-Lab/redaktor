@@ -2,6 +2,17 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.78] - 2026-12-17
+
+### Added
+- Alarm `RELACJA-CZASU` obejmuje przyimek przed nazwaną chwilą. `Odpowiedz do piątku` wobec `Odpowiedz po piątku`, `Zapłać do wtorku` wobec `Zapłać we wtorek`, `Złóż wniosek do końca roku` wobec `Złóż wniosek po końcu roku` i `Umowy zawarte przed 2020 r.` wobec `Umowy zawarte w 2020 r.` przechodziły wcześniej bez sygnału. Ten sam termin innymi słowami nie daje alarmu, np. `Termin mija w piątek` i `Termin trwa do piątku`.
+- Alarm `PRZECIWIENSTWO` rozróżnia początek i koniec obowiązywania: `wchodzi w życie` wobec `traci moc`, `zaczyna obowiązywać` wobec `przestaje obowiązywać`.
+- Moduł `scripts/points.mjs` z testami.
+
+### Known limitations
+- Audyt nie rozpoznaje „do”, którego wymaga sam czasownik. `Przepis stosuje się do 2026 r.` wobec `Przepis stosuje się po 2026 r.` i `Zadzwoń do 15.` wobec `Zadzwoń po 15.` przechodzą bez sygnału.
+- `Najpóźniej w piątek` wobec `do piątku` nadal daje alarm `GRANICA`.
+
 ## [1.17.77] - 2026-12-17
 
 ### Added

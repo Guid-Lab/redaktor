@@ -35,6 +35,7 @@ redaktor/
 │   ├── swaps.mjs            zamiana ról: „pies goni kota” wobec „kot goni psa”
 │   ├── force.mjs            siła wypowiedzi: „należy złożyć” i „złóż”, „zabrania się” i „nie wolno”
 │   ├── absence.mjs          ten sam brak: „z powodu braku środków” i „bo nie było środków”
+│   ├── points.mjs           związek z chwilą: „do piątku”, „w piątek” i „po piątku”
 │   ├── limits.mjs           granice po liczbie, w czasowniku i w znaku
 │   ├── order.mjs            szyk słów w jednym członie zdania
 │   ├── opposites.mjs        słowa o przeciwnym znaczeniu

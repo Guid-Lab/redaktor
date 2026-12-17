@@ -313,6 +313,29 @@ częstości („raz w roku”) ani stawki („300 zł za dzień”). Okresu bez 
 zrównuje też z okresem z liczbą: „wróć po tygodniu” → „wróć po 7 dniach” daje
 sygnał `MIARA`, choć sens jest ten sam. Taką parę oceń samodzielnie.
 
+### Ten sam dzień, inny termin
+
+„Do piątku”, „w piątek”, „po piątku” i „od piątku” to cztery różne terminy.
+Audyt porównuje przyimek przed dniem tygodnia, miesiącem, datą, godziną, rokiem,
+porą dnia, weekendem, świętami, wakacjami i feriami oraz przed „końcem” i
+„początkiem” okresu. Sygnał `RELACJA-CZASU` dają np.:
+
+- „odpowiedz do piątku” → „odpowiedz po piątku”,
+- „zapłać do wtorku” → „zapłać we wtorek”,
+- „złóż wniosek do końca roku” → „złóż wniosek po końcu roku”,
+- „umowy zawarte przed 2020 r.” → „umowy zawarte w 2020 r.”,
+- „zbiórka jest o ósmej” → „zbiórka jest przed ósmą”.
+
+Ten sam termin możesz zapisać innymi słowami. Bez alarmu przechodzą „termin mija
+w piątek” → „termin trwa do piątku”, „kurs zaczyna się w środę” → „kurs trwa od
+środy” i „biuro będzie zamknięte do poniedziałku” → „biuro otworzymy w
+poniedziałek”.
+
+Audyt nie wie, że czasownik sam wymaga „do”. „Zadzwoń do 15.” → „zadzwoń po 15.”
+i „przepis stosuje się do 2026 r.” → „przepis stosuje się po 2026 r.” przechodzą
+bez sygnału. „Najpóźniej w piątek” wobec „do piątku” daje sygnał `GRANICA`, choć
+sens jest ten sam.
+
 ### Dni tygodnia i częstotliwość
 
 Dzień tygodnia audyt czyta w każdej formie: „w poniedziałki” → „we wtorki” i „od
@@ -480,6 +503,11 @@ wszystkie słowa zostają:
 
 „Wynajem jest tańszy niż zakup” i „Zakup jest droższy niż wynajem” znaczą to
 samo i nie dają alarmu.
+
+Początek i koniec obowiązywania to też przeciwieństwa: „ustawa wchodzi w życie
+1 stycznia” → „ustawa traci moc 1 stycznia”, „regulamin zaczyna obowiązywać
+jutro” → „regulamin przestaje obowiązywać jutro”. „Traci moc”, „wygasa” i
+„przestaje obowiązywać” możesz zamieniać bez alarmu.
 
 Ten sam sygnał dostaje podmiana sposobu działania: drogi podania leku
 („dożylnie” → „domięśniowo”), sposobu kontaktu („osobiście” → „online”), formy

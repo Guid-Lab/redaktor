@@ -24,6 +24,10 @@ for (const [a, b] of [
   ["Za wnioskiem głosowało 5 osób.", "Przeciw wnioskowi głosowało 5 osób."],
   ["Rosną przychody spółki.", "Rosną koszty spółki."],
   ["Bezpośredni przełożony zatwierdza urlop.", "Pośredni przełożony zatwierdza urlop."],
+  ["Uchwała wchodzi w życie z dniem podjęcia.", "Uchwała traci moc z dniem podjęcia."],
+  ["Regulamin zaczyna obowiązywać jutro.", "Regulamin przestaje obowiązywać jutro."],
+  ["Umowa wchodzi w życie z dniem 1 maja.", "Umowa wygasa z dniem 1 maja."],
+  ["Po wejściu umowy w życie strony zwrócą dokumenty.", "Po utracie mocy umowy strony zwrócą dokumenty."],
 ]) test("słowo przeciwne: " + a + " → " + b, () => {
   for (const [x, y] of both(a, b)) for (const markdown of [true, false]) {
     const result = audit(x, y, { markdown: [markdown, markdown] });
@@ -51,6 +55,10 @@ for (const [a, b] of [
   ["Towar jedzie do Warszawy z Krakowa.", "Towar jedzie z Krakowa do Warszawy."],
   ["Pociąg z Krakowa do Warszawy odjeżdża rano.", "Rano odjeżdża pociąg z Krakowa do Warszawy."],
   ["Koszty spadły, a przychody wzrosły.", "Przychody wzrosły, a koszty spadły."],
+  ["Regulamin zacznie obowiązywać jutro.", "Regulamin wejdzie w życie jutro."],
+  ["Uchwała utraciła moc.", "Uchwała przestała obowiązywać."],
+  ["Ustawa traci moc z końcem roku.", "Ustawa wygasa z końcem roku."],
+  ["Silnik traci moc.", "Silnik słabnie."],
   ["Zysk wzrósł, a strata zmalała.", "Strata zmalała, a zysk wzrósł."],
   ["Włącz zasilanie i wyłącz alarm.", "Wyłącz alarm i włącz zasilanie."],
   ["Urząd otwieramy rano, a zamykamy wieczorem.", "Urząd zamykamy wieczorem, a otwieramy rano."],

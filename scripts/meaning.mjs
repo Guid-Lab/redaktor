@@ -3,6 +3,7 @@ import { continuedStatement, sentencesOf } from "./prose.mjs";
 import { offerName, unmarkStyle } from "./glossary.mjs";
 import { duration } from "./duration.mjs";
 import { countWord, governed, oneWord } from "./numerals.mjs";
+import { pointChanged, readPoints } from "./points.mjs";
 import { plainLimits } from "./limits.mjs";
 // Poszlaki dla krótkich zdań. Paruj po kontekście, bez zgadywania kolejności
 // powtarzających się etykiet. Treść cytatów i kodu jest już zamaskowana.
@@ -372,7 +373,10 @@ export function readMeaning(raw, location, entry, list, original = raw, next = "
     add("PODMIOT", party[3], party[1]);
   const except = lower.match(/(?:^| )(?:z wyjątkiem|oprócz|poza|z wyłączeniem) +([^,]+)/u);
   if (except) add("WYJATEK", lower.replace(except[0], "#"), logic(except[1]));
+  const points = readPoints(lower);
+  for (const x of points.out) add("RELACJA-CZASU", "chwila " + x.key, x.value);
   for (const m of lower.matchAll(/(?:^| )(przed|po|od|do) +([\p{L}\d]+(?: +[\p{L}\d]+)?)/gu)) {
+    if (points.taken.has(m.index + (m[0][0] === " " ? 1 : 0))) continue;
     // Granicę przed liczbą, także słownie („do stu osób”), czyta audyt liczb. Przyimek przy czasowniku zostaje tutaj.
     // To samo przed „jeden” z jednostką: „do jednego miesiąca” i „od jednego kilograma”.
     const [first, second = ""] = m[2].split(" ");
@@ -631,7 +635,9 @@ export function compareMeaning(before, after, changes, startsBefore, startsAfter
               !(standalone(x, sources[0]) && standalone(y, sources[1]))) continue;
         }
         if (id === "WYJATEK" && (movedDay(x.location.frag, y.location.frag) || movedDay(y.location.frag, x.location.frag))) continue;
-        if (id === "RELACJA-CZASU" && !["po/przed", "przed/po", "po/przez", "przez/po", "od/do", "do/od"].includes(x.value + "/" + y.value))
+        if (id === "RELACJA-CZASU" && x.context.startsWith("chwila ")) {
+          if (!pointChanged(x.context.slice(7), x.value, y.value)) continue;
+        } else if (id === "RELACJA-CZASU" && !["po/przed", "przed/po", "po/przez", "przez/po", "od/do", "do/od"].includes(x.value + "/" + y.value))
           continue;
         if (
           id === "TRESC-WARUNKU" &&

@@ -68,7 +68,7 @@ Sygnały wymienione na stronach dokumentacji i miejsce, w którym są opisane.
 | `PRZECINEK-KTORY` | [Linter: Sygnały](linter.md#sygnały) |
 | `PRZECINEK-ZE` | [Linter: Sygnały](linter.md#sygnały) |
 | `PRZECIWIENSTWO` | [Porównanie dwóch wersji: Przeciwieństwa](porownanie.md#przeciwieństwa), [Porównanie dwóch wersji: Dni tygodnia i częstotliwość](porownanie.md#dni-tygodnia-i-częstotliwość) |
-| `RELACJA-CZASU` | [Porównanie dwóch wersji: Miary czasu w odmianie i związek czasu](porownanie.md#miary-czasu-w-odmianie-i-związek-czasu) |
+| `RELACJA-CZASU` | [Porównanie dwóch wersji: Miary czasu w odmianie i związek czasu](porownanie.md#miary-czasu-w-odmianie-i-związek-czasu), [Porównanie dwóch wersji: Ten sam dzień, inny termin](porownanie.md#ten-sam-dzień-inny-termin) |
 | `RJP-CZY-BY` | [Linter: Sygnały](linter.md#sygnały) |
 | `RJP-MARKA` | [Linter: Sygnały](linter.md#sygnały) |
 | `RJP-MIESZKANIEC` | [Linter: Sygnały](linter.md#sygnały) |

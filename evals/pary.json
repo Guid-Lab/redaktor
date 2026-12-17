@@ -86,5 +86,8 @@
 ["polecenie zamiast nakazu","Należy złożyć wniosek.","Złóż wniosek.","Możesz złożyć wniosek.","MODALNOSC"],
 ["zakaz innymi słowami","Zabrania się palenia.","Nie wolno palić.","Nie trzeba palić.","MODALNOSC"],
 ["warunek z przeczeniem","W przypadku braku wpłaty umowa wygasa.","Jeśli nie wpłacisz pieniędzy, umowa wygasa.","W przypadku wpłaty umowa wygasa.","NEGACJA"],
-["ten sam brak","Zajęcia odwołano z powodu braku prądu.","Zajęcia odwołano, bo nie było prądu.","Zajęcia odwołano z powodu prądu.","NEGACJA"]
+["ten sam brak","Zajęcia odwołano z powodu braku prądu.","Zajęcia odwołano, bo nie było prądu.","Zajęcia odwołano z powodu prądu.","NEGACJA"],
+["termin na dzień i po dniu","Odpowiedz do piątku.","Do piątku odpowiedz.","Odpowiedz po piątku.","RELACJA-CZASU"],
+["początek i koniec okresu","Złóż wniosek do końca roku.","Do końca roku złóż wniosek.","Złóż wniosek po końcu roku.","RELACJA-CZASU"],
+["początek i koniec obowiązywania","Ustawa wchodzi w życie 1 stycznia.","1 stycznia ustawa wchodzi w życie.","Ustawa traci moc 1 stycznia.","PRZECIWIENSTWO"]
 ]
