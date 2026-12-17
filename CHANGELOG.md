@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.121] - 2026-12-18
+
+### Fixed
+- `TRESC-WYMOGU` widzi dodaną lub usuniętą możliwość wyboru: „Trzeba podpisać umowę lub aneks” → „Trzeba podpisać umowę”, „Podaj adres lub telefon” → „Podaj adres”, „Musisz złożyć wniosek lub skargę” → „Musisz złożyć skargę” i „Można złożyć wniosek lub skargę” → „Można złożyć wniosek” dają alarm (wcześniej brak alarmu i pusta lista słów). „Albo” i „bądź” znaczą tu to samo co „lub”, a kolejność nie zmienia wymogu, więc „umowę lub aneks” → „aneks lub umowę” zostaje bez alarmu. Zmianę samego spójnika („i” → „lub”) nadal pokazuje tylko `SPOJNIK`. Lista z „i” razem z „lub” nie jest porównywana. Na 20 nowych parach niezgodności było 9, nie została żadna.
+
 ## [1.17.120] - 2026-12-18
 
 ### Fixed

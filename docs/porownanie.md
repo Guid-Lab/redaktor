@@ -143,8 +143,12 @@ tym samym bezokoliczniku i innym słowie wymogu: „Trzeba wypełnić wniosek”
 Kilka przedmiotów jednej czynności połączonych przez „i” lub „oraz” to jedna
 treść, bez względu na kolejność: „Trzeba podpisać umowę” → „Trzeba podpisać
 umowę i aneks” daje `TRESC-WYMOGU`, a „umowę i aneks” → „aneks oraz umowę”
-nie daje. Warunki, kilka zdań w jednym wierszu, kilka czynności („złożyć
-wniosek i podpisać umowę”) i „lub” lub „albo” w treści porównaj ręcznie.
+nie daje. Wybór przez „lub”, „albo” lub „bądź” czytany jest tak samo:
+„Trzeba podpisać umowę lub aneks” → „Trzeba podpisać umowę” daje
+`TRESC-WYMOGU`, a „umowę lub aneks” → „aneks albo umowę” nie daje. Zmianę
+samego spójnika („umowę i aneks” → „umowę lub aneks”) pokazuje `SPOJNIK`.
+Warunki, kilka zdań w jednym wierszu, kilka czynności („złożyć wniosek
+i podpisać umowę”) i „i” razem z „lub” w jednej liście porównaj ręcznie.
 
 ### Ta sama siła innymi słowami
 

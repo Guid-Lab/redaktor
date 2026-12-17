@@ -433,6 +433,36 @@ for (const [a,b] of [
 ]) test("bez alarmu zakresu treści wymogu " + a + " → " + b, () => {
   for (const [x,y] of [[a,b],[b,a]]) assert.ok(!audit(x,y).changes.some(c=>c.id==="TRESC-WYMOGU"));
 });
+// „Umowę lub aneks” to wybór. Dodana lub usunięta możliwość zmienia wymóg tak samo jak dodany przedmiot.
+for (const [a,b] of [
+  ["Trzeba podpisać umowę lub aneks.", "Trzeba podpisać umowę."],
+  ["Należy złożyć wniosek albo skargę.", "Należy złożyć wniosek."],
+  ["Podaj adres lub telefon.", "Podaj adres."],
+  ["Musisz złożyć wniosek lub skargę.", "Musisz złożyć skargę."],
+  ["Klient musi opłacić fakturę lub zaliczkę.", "Klient musi opłacić fakturę."],
+  ["Można złożyć wniosek lub skargę.", "Można złożyć wniosek."],
+  ["Klient może podpisać umowę lub aneks.", "Klient może podpisać umowę."],
+  ["Trzeba podpisać umowę lub aneks.", "Trzeba podpisać umowę lub protokół."],
+]) test("zakres wyboru w treści wymogu " + a + " → " + b, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.ok(audit(x,y).changes.some(c=>c.id==="TRESC-WYMOGU"));
+});
+for (const [a,b] of [
+  ["Trzeba podpisać umowę lub aneks.", "Trzeba podpisać aneks lub umowę."],
+  ["Należy złożyć wniosek albo skargę.", "Należy złożyć skargę albo wniosek."],
+  ["Musisz złożyć wniosek lub skargę.", "Trzeba złożyć wniosek lub skargę."],
+  ["Podpisz umowę lub aneks.", "Trzeba podpisać umowę lub aneks."],
+  ["Klient może podpisać umowę lub aneks.", "Klient ma prawo podpisać umowę lub aneks."],
+  ["Usuń konto lub dane.", "Usuń dane lub konto."],
+]) test("bez alarmu zakresu wyboru w treści wymogu " + a + " → " + b, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.ok(!audit(x,y).changes.some(c=>c.id==="TRESC-WYMOGU"));
+});
+// Sam spójnik („i” → „lub”) pokazuje SPOJNIK, bez drugiego alarmu. „I” razem z „lub” w jednej liście nie jest porównywane.
+test("spójnik w treści wymogu bez drugiego alarmu", () => {
+  for (const [x,y] of [["Trzeba podpisać umowę i aneks.", "Trzeba podpisać umowę lub aneks."], ["Trzeba podpisać umowę lub aneks.", "Trzeba podpisać umowę i aneks."]])
+    assert.deepEqual(audit(x,y).changes.map(c=>c.id), ["SPOJNIK"]);
+  for (const [x,y] of [["Trzeba podpisać umowę i aneks lub protokół.", "Trzeba podpisać umowę."], ["Trzeba podpisać umowę.", "Trzeba podpisać umowę i aneks lub protokół."]])
+    assert.ok(!audit(x,y).changes.some(c=>c.id==="TRESC-WYMOGU"));
+});
 // To samo słowo wymogu: zmienione słowo wskazuje lista słów. Inny czasownik zostaje parafrazą słowa wymogu.
 test("inna czynność przy tym samym słowie wymogu", () => {
   for (const [a,b] of [["Trzeba wypełnić wniosek.", "Trzeba wypełnić skargę."], ["Klient musi wypełnić wniosek.", "Klient musi wypełnić skargę."]]) {

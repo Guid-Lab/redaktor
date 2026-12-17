@@ -668,6 +668,7 @@ export function compareMeaning(before, after, changes, startsBefore, startsAfter
         // „Podpisz umowę” → „Podpisz aneks”: zmienione słowo wskazuje lista słów, a inną stronę `STRONA`.
         // „Możesz podpisać umowę” → „Możesz podpisać aneks”: to samo słowo pozwolenia, zmianę wskazuje lista słów.
         const sameCount = itemCount(String(x.value)) === itemCount(String(y.value));
+        if (id === "TRESC-WYMOGU" && sameItems(String(x.value), String(y.value))) continue;
         if (id === "TRESC-WYMOGU" && sameCount && ((x.order && y.order) || (x.permit && x.permit === y.permit))) continue;
         // Inną czynność porównujemy tylko przy tym samym bezokoliczniku i innym słowie wymogu.
         // „Trzeba wypełnić wniosek” → „trzeba wypełnić skargę”: zmianę wskazuje lista słów.
@@ -758,13 +759,20 @@ export const looseRequirement = content => looseInfinitive(content.split(" ")[0]
 // Treść w postaci „bezokolicznik + przedmiot” da się porównać między „trzeba”, „należy” i „wymagane jest”.
 export const commonRequirement = content => isAction(content.split(" ")[0]);
 // „Podpisać umowę i aneks”: kilka przedmiotów jednej czynności. „Oraz” znaczy to samo co „i”, a kolejność nie zmienia wymogu.
+// „Podpisać umowę lub aneks” to wybór: „albo” i „bądź” zapisujemy jako „lub”. Zmianę samego spójnika pokazuje SPOJNIK,
+// a „i” razem z „lub” w jednej liście bywa niejednoznaczne, więc takiej treści nie porównujemy.
 const listed = parts => {
-  const items = parts.slice(1).join(" ").split(/ (?:i|oraz) /u);
-  if (items.some(x => !x || /^(?:i|oraz)(?: |$)|(?:^| )(?:i|oraz)$/u.test(x))) return;
-  return parts[0] + " " + items.sort().join(" i ");
+  const rest = parts.slice(1).join(" ");
+  const links = [...rest.matchAll(/ (i|oraz|lub|albo|bądź) /gu)].map(m => /^(?:i|oraz)$/u.test(m[1]) ? " i " : " lub ");
+  if (new Set(links).size > 1) return;
+  const items = rest.split(/ (?:i|oraz|lub|albo|bądź) /u);
+  if (items.some(x => !x || /^(?:i|oraz|lub|albo|bądź)(?: |$)|(?:^| )(?:i|oraz|lub|albo|bądź)$/u.test(x))) return;
+  return parts[0] + " " + items.sort().join(links[0] ?? " i ");
 };
 // Liczba przedmiotów: „podpisać umowę” → „podpisać umowę i aneks” zmienia zakres, a lista słów tego nie pokaże.
-export const itemCount = content => content.split(" i ").length;
+export const itemCount = content => content.split(/ (?:i|lub) /u).length;
+// „Podpisać aneks i umowę” → „podpisać aneks lub umowę”: te same przedmioty, inny spójnik.
+const sameItems = (a, b) => a.replace(/ lub /gu, " i ") === b.replace(/ lub /gu, " i ");
 
 export function requirementContent(text, marker) {
   if (text.length > 150 || !requirementMarker.test(marker)) return;
@@ -773,7 +781,7 @@ export function requirementContent(text, marker) {
   const words = sentence.slice(0, -1);
   const rest = words.startsWith(marker + " ") ? words.slice(marker.length + 1)
     : words.endsWith(" " + marker) ? words.slice(0, -marker.length - 1) : "";
-  if (!rest || /(?:^| )(?:nie|lub|albo|jeśli|gdy|tylko)(?: |$)/u.test(rest)) return;
+  if (!rest || /(?:^| )(?:nie|jeśli|gdy|tylko)(?: |$)/u.test(rest)) return;
   const parts = rest.split(" ");
   if (marker === "trzeba" || marker === "należy") {
     if (parts.length < 2) return;
@@ -781,7 +789,7 @@ export function requirementContent(text, marker) {
     if (!isAction(parts[0]) || parts.slice(1).some(w => isAction(w))) return;
     return listed(parts);
   }
-  if (/(?:^| )(?:i|oraz)(?: |$)/u.test(rest)) return;
+  if (/(?:^| )(?:i|oraz|lub|albo|bądź)(?: |$)/u.test(rest)) return;
   const [action, ...tail] = parts;
   const object = tail.join(" ");
   const infinitive = operations.get(marker === "wymaga się" ? action.replace(/a$/u, "e") : action);
@@ -804,7 +812,7 @@ export function obligationContent(text, marker) {
   const holder = words.slice(0, m.index).toLowerCase(), parts = words.slice(m.index + m[0].length + 1).split(" ");
   if (holder.split(" ").length > 2 || parts.length < 2 || holder.split(" ").some(w => isAction(w)) ||
     /(?:^| )(?:nie|i|lub|albo|oraz|jeśli|gdy|tylko)(?: |$)/u.test(holder) ||
-    /(?:^| )(?:nie|lub|albo|jeśli|gdy|tylko)(?: |$)/u.test(parts.join(" "))) return;
+    /(?:^| )(?:nie|jeśli|gdy|tylko)(?: |$)/u.test(parts.join(" "))) return;
   if (isAction(parts.at(-1))) parts.unshift(parts.pop());
   if (!isAction(parts[0]) || parts.slice(1).some(w => isAction(w))) return;
   const content = listed(parts);
@@ -834,7 +842,7 @@ export function permissionContent(text, marker) {
   // Dłuższa reszta, np. „w każdym momencie”, częściej zmienia się bez zmiany treści.
   if ((!kind && holder) || holder.split(" ").length > 2 || parts.length < 2 || parts.length > 4 || holder.split(" ").some(w => isAction(w)) ||
     /(?:^| )(?:nie|i|lub|albo|oraz|jeśli|gdy|tylko)(?: |$)/u.test(holder) ||
-    /(?:^| )(?:nie|lub|albo|jeśli|gdy|tylko)(?: |$)/u.test(parts.join(" "))) return;
+    /(?:^| )(?:nie|jeśli|gdy|tylko)(?: |$)/u.test(parts.join(" "))) return;
   if (isAction(parts.at(-1))) parts.unshift(parts.pop());
   if (!isAction(parts[0]) || parts.slice(1).some(w => isAction(w))) return;
   const content = listed(parts);
@@ -859,7 +867,7 @@ export function orderContent(text) {
     parts.unshift(parts.pop()), parts[1] = parts[1].replace(/^\p{Lu}(?!\p{Lu})/u, c => c.toLowerCase());
   const rest = parts.slice(1);
   if (!verb(parts[0]) || rest.some(w => verb(w) || infinitives.has(w.toLowerCase())) ||
-    /(?:^| )(?:nie|lub|albo|jeśli|gdy|tylko)(?: |$)/iu.test(rest.join(" "))) return;
+    /(?:^| )(?:nie|jeśli|gdy|tylko)(?: |$)/iu.test(rest.join(" "))) return;
   return listed([verb(parts[0]), ...rest]);
 }
 
