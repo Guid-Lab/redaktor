@@ -85,7 +85,6 @@ for (const [a, b] of [
   ["Pierwszy rozdział omawia metodę. Drugi rozdział przedstawia wyniki.", "Pierwszy rozdział przedstawia wyniki. Drugi rozdział omawia metodę."],
   ["Wniosek składa się online. Reklamację składa się listownie.", "Wniosek składa się listownie. Reklamację składa się online."],
   ["Okna myje Anna, a podłogi Piotr.", "Okna myje Piotr, a podłogi Anna."],
-  ["Zamawiający przekazuje projekt. Wykonawca przekazuje harmonogram.", "Zamawiający przekazuje harmonogram. Wykonawca przekazuje projekt."],
   ["Psy szczepimy wiosną. Koty szczepimy jesienią.", "Psy szczepimy jesienią. Koty szczepimy wiosną."],
   ["Psy szczepimy wiosną, a koty jesienią.", "Psy szczepimy jesienią, a koty wiosną."],
   ["Pokój pierwszy ma balkon. Pokój drugi ma taras.", "Pokój pierwszy ma taras. Pokój drugi ma balkon."],
@@ -95,6 +94,14 @@ for (const [a, b] of [
 ]) test(`Nie powtarzamy dokładniejszego sygnału: ${title(a, b)}`, () => {
   const ids = all(a, b).map((c) => c.id);
   assert.ok(ids.length && !ids.includes("ZAMIANA"), ids.join());
+});
+
+// Przeciwne słowa zostają na miejscu, a wymieniła się reszta zdań: jeden sygnał zamiast dwóch na krzyż.
+for (const [a, b] of [
+  ["Zamawiający przekazuje projekt. Wykonawca przekazuje harmonogram.", "Zamawiający przekazuje harmonogram. Wykonawca przekazuje projekt."],
+  ["Duży zbiornik zasila kuchnię.\nMały zbiornik zasila łazienkę.", "Duży zbiornik zasila łazienkę.\nMały zbiornik zasila kuchnię."],
+]) test(`Zamiana przy przeciwnych słowach to jeden sygnał: ${title(a, b)}`, () => {
+  for (const [x, y] of [[a, b], [b, a]]) assert.deepEqual(all(x, y).map((c) => c.id), ["ZAMIANA"], `${x} → ${y}`);
 });
 
 test("Sygnał wskazuje wyraz, który zmienił zdanie, i pyta o powiązanie", () => {

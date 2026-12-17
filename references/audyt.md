@@ -32,6 +32,10 @@ sprawdź sygnały. Nie łącz wersji w opowieść o kolejnych zdarzeniach.
   możliwość lub uprawnienie. Sprawdź, czy „ma prawo” pasuje do tego użycia.
   Zachowaj jednostkę terminu. Zmianę sposobu liczenia zgłaszaj tylko wtedy,
   gdy wynika z tekstu.
+- `words` podaje zdania, w których zmieniło się jedno słowo albo krótkie określenie,
+  a żadna reguła nie zgłosiła sygnału, np. „usuwamy” → „archiwizujemy” i „wniosek” →
+  „skarga”. Skrypt nie odróżnia tu synonimu od zmiany treści. Sprawdź każdą parę
+  w zdaniu i przywróć słowo oryginału, jeśli nowe znaczy co innego.
 - Przy `POCZATEK-TERMINU` odczytaj obie frazy. „Od wydania decyzji” i „od
   uprawomocnienia się decyzji” wskazują różne zdarzenia. W parze „od doręczenia
   pisma” i „od doręczenia wezwania” ustal, czy chodzi o ten sam dokument.
@@ -306,6 +310,10 @@ nie zgłasza. Słowo o dwóch znaczeniach ma dwa odczyty: „przyjąć” ofert�
 odwołanie wobec „cofnąć” i „wnieść” sprzęt wobec „wynieść”. Zgłasza też odwrócenie trasy, np. „od
 poniedziałku do piątku” → „od piątku do poniedziałku”, oraz zamianę miejsc,
 np. „Przychody przewyższają koszty” → „Koszty przewyższają przychody”.
+Porównuje też kolory („czerwona lampka” → „zielona lampka”), zwrot i pobranie opłaty,
+wszczęcie i umorzenie postępowania, zawarcie lub przedłużenie i wypowiedzenie umowy
+oraz „załóż” i „zdejmij”. Przestawione człony wyliczenia, np. „kartą lub gotówką” →
+„gotówką lub kartą”, nie dają alarmu.
 Skrypt zna zamkniętą listę par i nie rozumie zdania. Milczy, gdy zdanie
 przeredagowano innymi słowami, gdy zmieniono też inne słowa oraz gdy słowo
 zastąpiono bliskim, np. „oddalił” → „odrzucił”. Przestawienie równorzędnych

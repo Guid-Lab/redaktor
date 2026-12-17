@@ -2,6 +2,20 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.102] - 2026-12-17
+
+### Added
+- Raport porównania podaje zdania, w których zmieniło się jedno słowo albo krótkie określenie, np. „Plik usuwamy” → „Plik archiwizujemy” i „wniosek” → „skargę”. Wcześniej taka zmiana przechodziła bez śladu. W JSON lista ma nazwę `words` i nie wpływa na kod wyjścia `--strict`.
+- Sygnał `PRZECIWIENSTWO` zna kolory oraz kolejne pary, np. zwrot i pobranie opłaty, wszczęcie i umorzenie postępowania, przedłużenie i wypowiedzenie umowy, „załóż” i „zdejmij”, „czynny” i „zamknięty”.
+- Moduł `scripts/words.mjs` z testami i opis w dokumentacji.
+
+### Fixed
+- Przestawione człony wyliczenia, np. „gotówką, kartą lub przelewem” → „przelewem, gotówką lub kartą”, nie dają już alarmu `PRZECIWIENSTWO`.
+- Wymiana informacji między zdaniami o przeciwnych cechach, np. o dużym i małym zbiorniku, to jeden sygnał `ZAMIANA`. Wcześniej raport podawał dwa razy `PRZECIWIENSTWO`.
+
+### Known limitations
+- Lista zmienionych słów zawiera też synonimy, a zdania napisane od nowa trzeba porównać w całości.
+
 ## [1.17.101] - 2026-12-17
 
 ### Added

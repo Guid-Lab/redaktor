@@ -13,10 +13,10 @@ const groups = [
     a: /^(?:zgod[ayęąz]|zgód|zezw[oa]l|pozw[oa]l|dozw[oa]l|dopuszcz|dopuści|zatwierdz|zaakcept|akcept|uwzględni|udziel|przyzna[ćłnj]|aprob|uzna[ćłnjw]|nakaz|przyję|przyją|przyjm)/u,
     b: /^(?:odm[oó]w|odmawia|odrzuc|oddal|zakaz|sprzeciw|zabr[oa]n|wzbr[oa]n)/u },
   { name: "zmiana",
-    a: /^(?:wzr[oó]s|wzrast|rośnie|rosn|rósł|rosł|zwiększ|podwyż|zwyżk|przyrost|przyby[łw]|podnos|podni[eoó]s|zawyż)/u,
-    b: /^(?:spad|malej|malał|zmalał|zmniejsz|obniż|zniżk|ubyt|uby[łw]|zaniż)/u },
+    a: /^(?:wzr[oó]s|wzrast|rośnie|rosn|rósł|rosł|zwiększ|podwyż|zwyżk|przyrost|przyby[łw]|podnos|podni[eoó][sś]|zawyż)/u,
+    b: /^(?:spad|malej|malał|zmalał|zmniejsz|obniż|opuść|opuszcz|opuści|zniżk|ubyt|uby[łw]|zaniż)/u },
   { name: "zasilanie", a: /^włącz(?!n)/u, b: /^wyłącz(?!n)/u },
-  { name: "otwarcie", a: /^(?:otw[oó]rz|otwier|otwar)/u, b: /^(?:zamkn|zamyka|zamknię)/u },
+  { name: "otwarcie", a: /^(?:otw[oó]rz|otwier|otwar|czynn(?:[yaeią]|ego|ej|ym|ych|ymi)$)/u, b: /^(?:zamkn|zamyka|zamknię|nieczynn)/u },
   { name: "znak", a: /^(?:dodatni|pozytywn|korzystn|plus(?:em|ie)?$)/u, b: /^(?:ujemn|negatywn|niekorzystn|minus(?:em|ie)?$)/u },
   { name: "granica", a: /^(?:minimaln|minimum|najniższ)/u, b: /^(?:maksymaln|maksimum|najwyższ)/u },
   { name: "wynik", a: /^(?:zysk|wygra|sukces|zwycię)/u, b: /^(?:strat(?:$|[ayęąn]|om|ami|ach)|przegra|porażk|klęsk)/u },
@@ -63,7 +63,7 @@ const groups = [
   { name: "ocena", a: /^(?:zalet|korzyś|atut)/u, b: /^(?:wad(?:$|[ayęąo]|om|ami|ach|zie)|mankament)/u },
   { name: "saldo", a: /^(?:nadwyżk|nadpłat|nadpłac|nadmiar)/u, b: /^(?:niedob[oó]r|niedopłat|niedopłac|deficyt)/u },
   { name: "doba", a: /^(?:dzień$|dzienn(?:[yaeą]|ego|ej|ym|ych|ymi|ie)$)/u, b: /^(?:noc[yą]?$|nocn(?:[yaeą]|ego|ej|ym|ych|ymi|ie)$)/u },
-  { name: "etap", a: /^(?:począt|wstępn|pierwsz|rozpocz|zacz(?:yn|n|ą|ę))/u, b: /^(?:koniec$|końc|ostateczn|ostatni(?!o)|(?:za|s|u)?kończ)/u },
+  { name: "etap", a: /^(?:począt|wstępn|pierwsz|rozpocz|zacz(?:yn|n|ą|ę))/u, b: /^(?:koniec$|końc|ostateczn|ostatni(?!o)|(?:za|s|u)?kończ|upływa|upłyn|mija|minie$)/u },
   { name: "czas", a: /^(?:przyszł|następn|kolejn)/u, b: /^(?:przeszł|ubiegł|minion|zeszł|poprzedn)/u },
   { name: "ruch", a: /^(?:(?:przy|do|we?)(?:jazd|jeźdz|jecha|jeżdż|lot|lec|latuj|pływ|płyn|w[oó]z|wie[źz]|woż|chodz|szed|szł|jś[ćc]|jd)|napływ)/u,
     b: /^(?:ode?|wy)(?:jazd|jeźdz|jecha|jeżdż|lot|lec|latuj|pływ|płyn|w[oó]z|wie[źz]|woż|chodz|szed|szł|jś[ćc]|jd)/u },
@@ -79,12 +79,18 @@ const groups = [
   { name: "aktywacja", a: /^aktyw(?:uj|ow|acj)/u, b: /^dez?aktyw/u },
   { name: "zatrudnienie", a: /^zatrudni/u, b: /^zw[oa]lni/u },
   { name: "magazyn", a: /^(?:przyję|przyją|przyjm)/u, b: /^(?:wyda[ćłnj]|wyda$|wydan|wydaw(?:a|an))/u },
-  { name: "skład", a: /^(?:doda[ćłnj]|doda$|dodan|dodaw|dolicz|dopis)/u, b: /^(?:usu[ńn]|usunię|usuw|odejm|odję|odlicz|skreśl|wykreśl)/u },
+  { name: "skład", a: /^(?:u?tw[oó]rz|założ|zapis(?:a|z|yw)|doda[ćłnj]|doda$|dodan|dodaw|dolicz|dopis)/u, b: /^(?:usu[ńn]|usunię|usuw|odejm|odję|odlicz|skreśl|wykreśl)/u },
   { name: "moc", a: /^(?:potwierdz|potwierdź|powoł|zwoł|utrzym|podtrzym|zachow(?:a|uj)|wprowadz|wprowadź|ustan[oa]w)/u,
     b: /^(?:anul|odwoł|unieważ|wycof|uchyl|znie[sś]|zni[oó]s|utrat|u?trac[iąę])/u },
+  { name: "postępowanie", a: /^wszcz/u, b: /^um[oa]rz/u },
+  { name: "nauka", a: /^początkując/u, b: /^zaawansowan/u },
+  { name: "opłata", a: /^(?:zwr[oó][tcć]|zwraca)/u, b: /^(?:pobier|pobra|nalicz)/u },
+  { name: "umowa", a: /^(?:przedłuż|odn[oa]wi|zawar[tcł]|zawrz)/u, b: /^(?:wypowiedz|wypowiada|rozwiąz(?:a|u)|zerwa)/u },
+  { name: "ubiór", a: /^(?:załóż|założ|zakłada)/u, b: /^zd(?:ejm|ję[tcł]|jął|jąć)/u },
+  { name: "budowa", a: /^(?:z|wy|od)?budow(?:a[ćłn]|uj)/u, b: /^(?:z|wy)burz/u },
   { name: "pismo", a: /^wni(?:eść|ós[lł]|os[lł]|esi|os[ąę]$)/u, b: /^(?:wy)?cof(?:n|a[ćłnj])/u },
   { name: "rygor", a: /^(?:zaostrz|obostrz)/u, b: /^(?:z?łagodz|łagodn|poluz|rozluźn)/u },
-  { name: "przesyłka", a: /^(?:nada[ćłnjw]|nadan|wysła|wyśl|wysył|przesła|prześl|przesyła)/u, b: /^(?:odebra|odbier|odbi[oó]r(?!c)|otrzym)/u },
+  { name: "przesyłka", a: /^(?:odda(?:[ćłnj]|$|w)|nada[ćłnjw]|nadan|wysła|wyśl|wysył|przesła|prześl|przesyła)/u, b: /^(?:odebra|odbier|odbi[oó]r(?!c)|otrzym)/u },
   { name: "przyczyna", a: /^(?:ponieważ|gdyż|bo|dlatego|skoro|zpowodu|dzięki|wskutek|naskutek)$/u, b: /^(?:chociaż|choć|mimo|pomimo|wbrew)$/u },
   // „Wchodzi w życie” i „zaczyna obowiązywać” otwierają obowiązywanie, a „traci moc” i „przestaje obowiązywać” je kończą.
   { name: "obowiązywanie", a: /^mocstart$/u, b: /^(?:mockoniec$|wygas)/u },
@@ -103,7 +109,7 @@ const turning = new RegExp("^(?:pła[tcć]|pły[nw]|jś[cć]|jd|sz(?:ed|ł|l)|ch
 // Niektóre słowa mają dwa odczyty: „przyjąć” ofertę (wobec „odrzucić”) i „przyjąć” towar (wobec „wydać”),
 // „wpływy” wobec „wydatków” i wobec „wypływów”, „wprowadzić” wobec „znieść” i wobec „wyprowadzić”.
 // Drugi odczyt daje osobny wiersz zdania, więc każda para zachowuje własne porównanie.
-const second = { zgoda: "magazyn", bilans: "ruch", moc: "pismo" };
+const second = { zgoda: "magazyn", bilans: "ruch", moc: "pismo", etap: "nauka", "długość": "umowa", "skład": "ubiór" };
 // Słowa w dokumencie się powtarzają, więc odczyt jednego słowa wystarczy zapamiętać.
 const known = new Map();
 function bared(word) {
@@ -211,9 +217,9 @@ export function readOpposites(raw, location, list) {
 function build(words, tokens, joined, location, list, alt) {
   const frame = [], poles = [], line = [], places = [], seats = [], moments = [];
   let dual = false;
-  const put = (mark, read, group = "") => {
+  const put = (mark, read, group = "", kin = group) => {
     frame.push(mark);
-    line.push({ read, group });
+    line.push({ read, group, kin });
   };
   for (let i = 0; i < words.length; i++) {
     let word = words[i], negated = "";
@@ -262,7 +268,7 @@ function build(words, tokens, joined, location, list, alt) {
     } else if (value) {
       const full = (negated && negated + ":") + value.join(":");
       poles.push(full);
-      put("#" + value[0], full);
+      put("#" + value[0], full, "", value[0]);
     } else if (turn) {
       const value = (negated && negated + ":") + turn.join(":");
       poles.push(value);
@@ -280,8 +286,9 @@ function build(words, tokens, joined, location, list, alt) {
   for (let i = 0; i < line.length; i++) {
     const item = line[i], last = parts.at(-1).at(-1);
     if (item) parts.at(-1).push(item);
-    else if (last?.group && last.group === line[i + 1]?.group) {
-      last.read = [last.read, line[++i].read].sort().join("+");
+    else if (last?.kin && last.kin === line[i + 1]?.kin) {
+      // „Gotówką, kartą lub przelewem” to też człony równorzędne.
+      last.read = [...last.read.split("+"), line[++i].read].sort().join("+");
     } else parts.push([]);
   }
   const full = parts.filter((x) => x.length);

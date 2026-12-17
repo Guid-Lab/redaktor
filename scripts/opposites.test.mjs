@@ -363,3 +363,44 @@ test("kotwica czasu zachowuje daty i odróżnia inne rzeczowniki", () => {
   for (const [x, y] of both("Zaliczkę wpłacono przed 5 maja.", "Zaliczkę wpłacono po 5 maja."))
     assert.deepEqual(ids(x, y), ["RELACJA-CZASU"]);
 });
+
+// Kolejne pary czynności, stanów i kolorów.
+for (const [a, b] of [
+  ["Opłata jest zwracana w ciągu 14 dni.", "Opłata jest pobierana w ciągu 14 dni."],
+  ["Kurs dla początkujących trwa 3 dni.", "Kurs dla zaawansowanych trwa 3 dni."],
+  ["Sąd umorzył postępowanie.", "Sąd wszczął postępowanie."],
+  ["Termin upływa w maju.", "Termin zaczyna się w maju."],
+  ["Umowę wypowiedziano.", "Umowę przedłużono."],
+  ["Umowę zawarto w maju.", "Umowę rozwiązano w maju."],
+  ["Konto zostanie utworzone.", "Konto zostanie usunięte."],
+  ["Załóż rękawice.", "Zdejmij rękawice."],
+  ["Podnieś dźwignię.", "Opuść dźwignię."],
+  ["Sklep jest czynny w święta.", "Sklep jest zamknięty w święta."],
+  ["Sklep jest czynny w święta.", "Sklep jest nieczynny w święta."],
+  ["Sklep jest nieczynny w święta.", "Sklep jest otwarty w święta."],
+  ["Budynek zburzono.", "Budynek odbudowano."],
+  ["Pracownik odebrał klucze.", "Pracownik oddał klucze."],
+  ["Drzwi są czerwone.", "Drzwi są zielone."],
+  ["Lampka świeci na żółto.", "Lampka świeci na zielono."],
+  ["Wniosek złóż osobiście, a skargę telefonicznie.", "Wniosek złóż telefonicznie, a skargę osobiście."],
+  ["Płać gotówką, kartą lub przelewem.", "Płać gotówką, kartą lub blikiem."],
+]) test("przeciwieństwo: " + a + " → " + b, () => {
+  for (const [x, y] of both(a, b)) assert.deepEqual(ids(x, y), ["PRZECIWIENSTWO"]);
+});
+
+// Człony równorzędne można wymienić w dowolnej kolejności.
+for (const [a, b] of [
+  ["Lek podaje się doustnie i dożylnie.", "Lek podaje się dożylnie i doustnie."],
+  ["Wniosek złóż osobiście lub telefonicznie.", "Wniosek złóż telefonicznie lub osobiście."],
+  ["Płać gotówką, kartą lub przelewem.", "Płać przelewem, gotówką lub kartą."],
+  ["Flaga jest biała i czerwona.", "Flaga jest czerwona i biała."],
+  ["Umowę można przedłużyć albo wypowiedzieć.", "Umowę można wypowiedzieć albo przedłużyć."],
+  ["Początkujący i zaawansowani ćwiczą razem.", "Zaawansowani i początkujący ćwiczą razem."],
+  ["Sklep nieczynny w niedzielę.", "W niedzielę sklep jest zamknięty."],
+  ["Sklep jest czynny od 8 do 16.", "Sklep jest otwarty od 8 do 16."],
+  ["Konto zostanie utworzone.", "Konto zostanie założone."],
+  ["Termin upływa w maju.", "Termin kończy się w maju."],
+  ["Przycisk jest koloru czerwonego.", "Przycisk jest czerwony."],
+]) test("bez przeciwieństwa: " + a + " → " + b, () => {
+  for (const [x, y] of both(a, b)) assert.deepEqual(ids(x, y), []);
+});

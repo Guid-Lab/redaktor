@@ -27,6 +27,12 @@ const families = [
   ["egzemplarz", [
     ["kopia", /^(?:ksero)?kopi(?:a|ę|i|ą|e|om|ami|ach)$/u], ["oryginał", /^oryginał(?:$|[uy]|em|owi|ów|om|ami|ach)$/u],
   ]],
+  ["kolor", [
+    ["czerwony", /^czerwon(?!k)/u], ["zielony", /^zielon(?!k)/u], ["niebieski", /^niebiesk/u], ["żółty", /^żółt(?!k)/u],
+    ["biały", /^biał(?:[yaeąo]|ego|ej|ym|ych|ymi|emu)$/u], ["czarny", /^czarn(?:[yaeąo]|ego|ej|ym|ych|ymi|emu)$/u],
+    ["szary", /^szar(?:[yaeąo]|ego|ej|ym|ych|ymi|emu)$/u], ["pomarańczowy", /^pomarańczow/u], ["brązowy", /^brązow/u],
+    ["fioletowy", /^fioletow/u], ["różowy", /^różow/u],
+  ]],
 ];
 
 // Zwraca nazwę rodziny i wartość słowa.

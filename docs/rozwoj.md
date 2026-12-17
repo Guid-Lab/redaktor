@@ -51,6 +51,7 @@ redaktor/
 │   ├── parties.mjs          strony umowy, role i grupy osób
 │   ├── reader.mjs           role zapisane jako „ty” albo „my”: „najemca płaci” i „płacisz”
 │   ├── exchange.mjs         informacje zamienione między zdaniami
+│   ├── words.mjs            zdania, w których zmieniło się jedno słowo: „wniosek” i „skarga”
 │   ├── literals.mjs         adresy, nazwy plików, numery i cytaty, które mają zostać bez zmian
 │   ├── reorder.mjs          niezależne informacje w innej kolejności, bez zmiany treści
 │   ├── leads.mjs            słowa przed „nie” i przestawiona okoliczność

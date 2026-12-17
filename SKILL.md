@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.101"
+  version: "1.17.102"
   language: pl
 ---
 
@@ -250,7 +250,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    Gdy masz pliki i Node, uruchom także `node scripts/audit-pl.mjs oryginal.md wynik.md`
    na samym tekście, przy wielu czynnościach dodaj `--events`. Przy porównywaniu
    dokumentów z drobnymi zmianami użyj `--evidence --json`. Sprawdź różniące się wiersze
-   razem z sygnałami `changes`, możliwymi parafrazami `paraphrases` i zakresem analizy `coverage`.
+   razem z sygnałami `changes`, możliwymi parafrazami `paraphrases`, zmienionymi słowami `words`
+   i zakresem analizy `coverage`.
    Pliki DOCX odczytuj zgodnie z [ograniczeniami odczytu](references/pliki.md).
    Przy śledzeniu zmian użyj `--revisions`. Dodatki w dwóch plikach sprawdź przez `--parts`.
    Jeśli styl może ukrywać słowa, ustal z autorem, którą wersję tekstu redagować.

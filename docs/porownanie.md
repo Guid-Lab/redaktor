@@ -39,6 +39,23 @@ Sprawdź kontekst także w tej grupie. Algorytm szuka podmiany podmiotu, zmiany
 spójnika, wyjątku, relacji czasowej i wskazanych odwołań do załączników,
 tabel, punktów, sekcji i rozdziałów. Sygnał odwołania wymaga sprawdzenia celu.
 
+### Zmienione pojedyncze słowa
+
+Gdy w zdaniu zmieniło się jedno słowo albo krótkie określenie, a żadna reguła
+nie zgłosiła sygnału, raport podaje osobno starą i nową wersję:
+
+- „Plik usuwamy po 30 dniach” → „Plik archiwizujemy po 30 dniach”,
+- „Pokaż paszport przy wejściu” → „Pokaż dowód osobisty przy wejściu”,
+- „Klient płaci karę” → „Klient płaci odsetki”.
+
+Skrypt nie ocenia, czy nowe słowo znaczy to samo. Na liście są więc także
+synonimy, np. „auto” → „samochód”. Porównaj każdą parę i sprawdź, czy zmiana
+była celowa. W JSON lista ma nazwę `words`, a każdy wpis pola `before` i `after`.
+Lista nie zmienia kodu wyjścia `--strict`.
+
+Na listę nie trafiają odmiana słowa, inny szyk, zamiana „gdy” i „kiedy” ani
+zdania napisane od nowa. Te ostatnie porównaj w całości.
+
 ## Różnice w długim tekście
 
 ```bash
@@ -689,6 +706,18 @@ przyczynę, np. „ponieważ” → „chociaż”, termin, np. „w ciągu 14 d
 upływie 14 dni”, oraz miejsce, np. „nad rurą” → „pod rurą”. Zdanie
 przeredagowane innymi słowami sprawdź ręcznie.
 
+Na liście są także kolory, np. „czerwona lampka” → „zielona lampka”, oraz
+decyzje i stany:
+
+- „Opłata jest zwracana” → „Opłata jest pobierana”,
+- „Sąd umorzył postępowanie” → „Sąd wszczął postępowanie”,
+- „Umowę wypowiedziano” → „Umowę przedłużono”,
+- „Załóż rękawice” → „Zdejmij rękawice”,
+- „Sklep jest czynny” → „Sklep jest zamknięty”.
+
+Człony wyliczenia możesz przestawić bez alarmu: „gotówką, kartą lub przelewem”
+i „przelewem, gotówką lub kartą” znaczą to samo.
+
 Relację „przed” i „po” audyt porównuje dla tego samego rzeczownika w każdej
 odmianie, np. „przed terminem” → „po terminie” i „przed świętami” → „po
 świętach”. Osobno liczy też „podczas” i „w trakcie”: „przed jedzeniem” →
@@ -950,6 +979,9 @@ się wyrazami. W tekście nadal są wszystkie słowa, ale dotyczą czegoś inneg
 
 Jedna zamiana to jeden sygnał. Zamienione kwoty, daty, godziny, nazwy i przeciwieństwa
 pokazuje już inny sygnał, np. `KWOTA` lub `NAZWA`, więc skrypt ich nie powtarza.
+Gdy przeciwne słowa zostają na początku zdań, a wymienia się reszta („Duży zbiornik
+zasila kuchnię. Mały zbiornik zasila łazienkę.” po zamianie pomieszczeń), raport podaje
+jeden sygnał `ZAMIANA` zamiast dwóch `PRZECIWIENSTWO`.
 
 Skrypt porównuje zmienione zdania, które stoją blisko siebie (do sześciu dalej).
 Nie wykryje informacji przesuniętych w koło między trzema zdaniami ani zamiany

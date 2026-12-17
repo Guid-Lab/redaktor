@@ -40,13 +40,13 @@ function splits(row, i, gap, part) {
 }
 
 // Zdania albo ich części: „dzieci wchodzą wejściem A” i „a dorośli wejściem B”.
-function units(doc, inner) {
+export function units(doc, inner) {
   const list = [];
   doc.rows.forEach((row, place) => {
     let part = [];
     const close = () => {
       const words = part.filter(useful);
-      if (words.length > 1 && words.length <= 25) list.push({ place, words, line: part.map((x) => x.low).join(" "), keys: new Set(words.map(key)) });
+      if (words.length > 1 && words.length <= 25) list.push({ place, words, part, line: part.map((x) => x.low).join(" "), keys: new Set(words.map(key)) });
       part = [];
     };
     row.words.forEach((word, i) => {
@@ -61,7 +61,7 @@ function units(doc, inner) {
 }
 
 // Wyrazy, które ma tylko jedno z dwóch zdań.
-const own = (a, b) => a.words.filter((x) => !b.words.some((y) => same(x, y)));
+export const own = (a, b) => a.words.filter((x) => !b.words.some((y) => same(x, y)));
 const inside = (words, unit) => words.filter((x) => unit.words.some((y) => same(x, y)));
 
 function exchanged(a, b, pool) {
@@ -85,7 +85,7 @@ function exchanged(a, b, pool) {
 const whole = (a, b) => a.words.every((x) => b.words.some((y) => same(x, y)));
 
 // Najbliższe zdania drugiej wersji: najwięcej wspólnych wyrazów, potem najmniejsza odległość.
-function nearest(list) {
+export function nearest(list) {
   const index = new Map(), seen = new Map();
   list.forEach((unit, i) => unit.keys.forEach((k) => index.get(k)?.push(i) ?? index.set(k, [i])));
   // Wyraz z setek zdań sprawdzamy tylko w pobliżu tego samego miejsca tekstu.
@@ -112,11 +112,16 @@ export function compareExchange(rows, changes, redundant = new Set()) {
   const docs = texts.map(read), done = new Set(), told = new Set();
   // Liczbę, godzinę albo przeciwieństwo w zamienionym miejscu wskazał już dokładniejszy sygnał.
   const known = new Map();
-  for (const c of changes) if (c.before && !redundant.has(c)) known.set(c.before.line, [...(known.get(c.before.line) ?? []), c.before]);
-  const covered = (word) => {
+  for (const c of changes) if (c.before && !redundant.has(c)) known.set(c.before.line, [...(known.get(c.before.line) ?? []), c]);
+  const covering = (word) => {
     const { line, column } = location(texts[0], word), end = column + [...word.text].length;
-    return known.get(line)?.some((loc) => loc.column < end && column < loc.column + [...loc.frag].length);
+    return known.get(line)?.filter(({ before }) => before.column < end && column < before.column + [...before.frag].length) ?? [];
   };
+  // „Białe do ryby. Czerwone do steku.” po zamianie dań daje dwa zdania z przeciwnym kolorem na krzyż. To jedna zamiana.
+  const later = (x, y) => x.line - y.line || x.column - y.column;
+  const letters = (pair, side) => pair.flatMap((c) => c[side].frag.toLowerCase().match(/[\p{L}\d]+/gu) ?? []).sort().join(" ");
+  const crossed = (pair) => pair.length === 2 && pair.every((c) => c.id === "PRZECIWIENSTWO" && c.after) &&
+    letters(pair, "before") === letters(pair, "after") && later(pair[0].before, pair[1].before) * later(pair[0].after, pair[1].after) < 0;
   for (const inner of [false, true]) {
     const all = docs.map((doc) => units(doc, inner)), lines = all.map((list) => new Set(list.map((x) => x.line)));
     const [left, right] = all.map((list, n) => list.filter((x) => !lines[1 - n].has(x.line)));
@@ -132,7 +137,10 @@ export function compareExchange(rows, changes, redundant = new Set()) {
         if (!hit) continue;
         done.add(a).add(b);
         // Ta sama zamiana widziana w całym zdaniu i w jego części to jeden sygnał.
-        if (hit.words.some((w) => told.has(w)) || hit.words.some(covered)) continue;
+        if (hit.words.some((w) => told.has(w))) continue;
+        const found = [...new Set(hit.words.flatMap(covering))];
+        if (found.length && !crossed(found)) continue;
+        found.forEach((c) => redundant.add(c));
         hit.words.forEach((w) => told.add(w));
         const { p, q } = hit;
         const moved = q.x.at(-1), came = p.unit.words.find((w) => p.y.some((y) => same(w, y)));

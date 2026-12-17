@@ -24,6 +24,7 @@ import { compareReader } from "./reader.mjs";
 import { hideReordered } from "./reorder.mjs";
 import { addressKey, addressParts, bareAddresses, groupedNumbers, quoteKey } from "./literals.mjs";
 import { compareExchange } from "./exchange.mjs";
+import { changedWords } from "./words.mjs";
 import { compareSources } from "./sources.mjs";
 import { compareTopics } from "./topics.mjs";
 import { compareTenses } from "./tense.mjs";
@@ -1512,6 +1513,8 @@ function compareTexts(before, after, { events = false, morfeusz = false, glossar
   if (positions) result.sentencePositions = positions;
   if(uncertain.length)result.uncertain=uncertain;
   if(stages.length)result.stages=stages;
+  const words = changedWords([first.rows, second.rows], changes, redundant);
+  if(words.length)result.words=words;
   restoreVerbatim([result, first.events, second.events, first.references, second.references]);
   if(events)result.context={
     before:first.references.filter(x=>x.implicit),after:second.references.filter(x=>x.implicit),
@@ -1594,7 +1597,7 @@ const prompts = {
   PRZECIWIENSTWO: "Słowo zastąpiono przeciwnym albo odwrócono kierunek. Czy obie wersje mówią to samo o stronie, decyzji, kierunku i zmianie?",
 };
 
-export function reportAudit({ evidence: blocks, revisions, parts, glossary, stages = [], changes, checked, unresolved, paraphrases = [], coverage, sources, tables, sentencePositions, sections, uncertain = [], morphology: info }) {
+export function reportAudit({ evidence: blocks, revisions, parts, glossary, stages = [], changes, checked, unresolved, paraphrases = [], coverage, sources, tables, sentencePositions, sections, uncertain = [], words = [], morphology: info }) {
   const describe = x => x ? x.line + ":" + x.column + " „" + visible(displayFragment(x)) + "”" : "brak";
   function changeText(c) {
     if (c.explicitRecipient) {
@@ -1643,6 +1646,8 @@ export function reportAudit({ evidence: blocks, revisions, parts, glossary, stag
       ? ["Sprawdź, czy kropka w kwocie oddziela tysiące, czy część dziesiętną."] : []),
     ...(paraphrases.length ? ["Możliwe parafrazy. Potwierdź sens w kontekście.", ...paraphrases.map(c =>
       "[" + c.id + "] " + describe(c.before) + " → " + describe(c.after))] : []),
+    ...(words.length ? ["Zdania, w których zmieniło się głównie jedno słowo lub krótkie określenie. Sprawdź, czy nowe znaczy to samo.", ...words.map(w =>
+      describe(w.before) + " → " + describe(w.after))] : []),
     "Porównano wybrane sygnały. Sprawdź również sens całych zdań i powiązania między danymi.",
   ].join("\n");
 }
