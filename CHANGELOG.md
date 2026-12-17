@@ -2,6 +2,16 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.98] - 2026-12-17
+
+### Added
+- Sygnał `ZAMIANA` w porównaniu dwóch wersji: dwa zdania, punkty listy lub człony wymieniły się informacjami, np. „Oddział nr 1 działa w Krakowie. Oddział nr 2 działa w Gdyni.” po zamianie miast. Wcześniej taka zmiana przechodziła bez uwag, bo wszystkie słowa zostały w tekście.
+- Sygnał nie obejmuje kolejności zdań, szyku, wyliczeń ani podziału i łączenia zdań. Nie powtarza też zamiany, którą pokazuje już dokładniejszy sygnał, np. `KWOTA`, `GODZINA` lub `NAZWA`.
+- Moduł `scripts/exchange.mjs` z testami i opis w dokumentacji.
+
+### Known limitations
+- Skrypt nie wykrywa informacji przesuniętych w koło między trzema zdaniami ani zamiany połączonej z użyciem synonimów.
+
 ## [1.17.97] - 2026-12-17
 
 ### Added

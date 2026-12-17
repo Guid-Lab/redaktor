@@ -841,6 +841,7 @@ bywa używane także o kwocie trochę większej. Takie pary porównaj samodzieln
 | ZRODLO | zniknął, pojawił się albo zmienił autor opinii lub relacji | „według producenta lek jest bezpieczny” → „lek jest bezpieczny”, „zdaniem sprzedawcy” → „zdaniem kupującego” |
 | NAZWA | inna osoba, miejscowość, firma, instytucja albo program | „w Krakowie” → „w Gdańsku”, „Jan Kowalski” → „Jan Nowak”, „jako PDF” → „jako DOCX” |
 | STRONA | inna strona umowy, rola albo grupa osób | „zgoda inwestora” → „zgoda wykonawcy”, „dla dzieci” → „dla dorosłych” |
+| ZAMIANA | dwa zdania wymieniły się informacjami | „Faktury do księgowości, umowy do sekretariatu” → „Faktury do sekretariatu, umowy do księgowości” |
 | TEMAT | zdanie dotyczy innej sprawy | „w sprawie opłat” → „w sprawie kar”, „co do terminu” → „co do ceny” |
 | PODSTAWA | zmienił się, zniknął albo pojawił się dokument lub kryterium | „zgodnie z umową” → „według cennika”, „na podstawie umowy najmu” → „na podstawie umowy dzierżawy”, „zgodnie z umową” → „wbrew umowie” |
 | CZAS | czynność wykonana stała się zapowiedzią lub trwa, albo odwrotnie | „przyjął” → „przyjmie”, „był otwarty” → „jest otwarty” |
@@ -951,6 +952,10 @@ Przy `STRONA` wróć do roli z oryginału. W umowie i regulaminie zostaw to samo
 określenie strony w całym tekście, nawet gdy się powtarza. Skrypt milczy przy
 bliskich określeniach, np. „klient” i „konsument”, a w prawie to różne pojęcia,
 więc taką zamianę sprawdź ręcznie.
+
+Przy `ZAMIANA` ustal w oryginale, co z czym się łączy, i przywróć te pary w obu
+zdaniach. Kolejność zdań możesz zmienić. Skrypt nie zgłasza informacji przesuniętych
+w koło między trzema zdaniami, więc w wykazach sprawdź każdy wiersz osobno.
 
 Przy `ZRODLO` skrypt rozpoznaje osoby, instytucje i nazwy własne z zamkniętej
 listy podstaw wyrazów. Rzadkiej nazwy funkcji po „według” może nie rozpoznać. Nie sprawdza

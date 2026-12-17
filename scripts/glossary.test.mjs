@@ -373,8 +373,9 @@ test("dwie powtarzające się ceny przy czterech nazwach",()=>{
   assert.match(reportAudit(found),/Malarstwo/u);
   assert.equal(found.changes[0].after.endLine,4);
   assert.deepEqual(audit(a,list(["Malarstwo","Rysunek","Taniec","Rzeźba"]),{glossary}).changes,[]);
-  assert.deepEqual(audit(a,b).changes,[]);
-  assert.deepEqual(audit(a,b,{glossary:compileGlossary([{term:"Malarstwo"}])}).changes,[]);
+  // Bez tych nazw w słowniku zostaje ogólny sygnał o zamianie między zdaniami.
+  assert.deepEqual(audit(a,b).changes.map(c=>c.id),["ZAMIANA"]);
+  assert.deepEqual(audit(a,b,{glossary:compileGlossary([{term:"Malarstwo"}])}).changes.map(c=>c.id),["ZAMIANA"]);
 });
 
 test("dwie unikalne ceny obok powtórzonej, bez podwójnego raportu",()=>{

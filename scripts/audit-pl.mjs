@@ -20,6 +20,7 @@ import { romanDate, romanMonth, openDates, startsWithDigitalMonth } from "./date
 import { monthEntries, opensWithMonth, isMonth, sameStart } from "./months.mjs";
 import { compareNames } from "./names.mjs";
 import { compareParties } from "./parties.mjs";
+import { compareExchange } from "./exchange.mjs";
 import { compareSources } from "./sources.mjs";
 import { compareTopics } from "./topics.mjs";
 import { compareTenses } from "./tense.mjs";
@@ -1469,6 +1470,7 @@ function compareTexts(before, after, { events = false, morfeusz = false, glossar
   repeatedNoon(changes, redundant);
   compareNames([first.rows, second.rows], changes, redundant);
   compareParties([first.rows, second.rows], changes, redundant);
+  compareExchange([first.rows, second.rows], changes, redundant);
   changes.sort((a, b) => {
     const x = a.before ?? a.after, y = b.before ?? b.after;
     return x.line - y.line || x.column - y.column;
@@ -1543,6 +1545,7 @@ const prompts = {
   PODMIOT: "Kto wykonuje czynność lub ma do niej prawo? Czy oryginał wskazuje tę osobę?",
   NAZWA: "Czy nazwa wskazuje tę samą osobę, miejsce, firmę lub instytucję?",
   STRONA: "Czy zdanie nadal dotyczy tej samej strony umowy, roli lub grupy osób?",
+  ZAMIANA: "Czy każda osoba, rzecz, miejsce i czynność nadal stoi w tym samym zdaniu co w oryginale?",
   SPOJNIK: "Czy trzeba spełnić warunki łącznie, czy wystarczy jeden?",
   WYJATEK: "Kogo lub co wyłączono z reguły?",
   ODWOLANIE: "Sprawdź, czy odwołanie nadal prowadzi do właściwej części dokumentu.",

@@ -97,6 +97,7 @@ Sygnały wymienione na stronach dokumentacji i miejsce, w którym są opisane.
 | `ZAKRES-MOZLIWOSCI` | [Porównanie dwóch wersji: Możliwość i obowiązek](porownanie.md#możliwość-i-obowiązek) |
 | `ZAKRES-TYLKO` | [Porównanie dwóch wersji: Słowa „tylko” i „dopiero”](porownanie.md#słowa-tylko-i-dopiero) |
 | `ZAKRES-WYLICZENIA` | [Porównanie dwóch wersji: Zakres wyliczenia](porownanie.md#zakres-wyliczenia) |
+| `ZAMIANA` | [Porównanie dwóch wersji: Informacje zamienione między zdaniami](porownanie.md#informacje-zamienione-między-zdaniami) |
 | `ZLECENIE` | [Porównanie dwóch wersji: Wykonanie, termin etapu i zlecenie](porownanie.md#wykonanie-termin-etapu-i-zlecenie) |
 | `ZMIANA-ZASADY` | [Role, zasady i terminy: Odwrócenie zasady](zasady-i-terminy.md#odwrócenie-zasady) |
 | `ZRODLO` | [Porównanie dwóch wersji: Źródło opinii](porownanie.md#źródło-opinii) |

@@ -866,6 +866,25 @@ Gdy zamianę ról pokazuje już inny sygnał, np. `ROLE`, `PODMIOT` lub `ODBIORC
 skrypt jej nie powtarza. Pary z dwóch stron jednej umowy, np. „zamawiający”
 i „wykonawca”, zgłasza jako `PRZECIWIENSTWO`.
 
+### Informacje zamienione między zdaniami
+
+Sygnał `ZAMIANA` pojawia się, gdy dwa zdania, punkty listy lub człony wymieniły
+się wyrazami. W tekście nadal są wszystkie słowa, ale dotyczą czegoś innego.
+
+| Przed | Po | Wynik |
+|---|---|---|
+| Oddział nr 1 działa w Krakowie. Oddział nr 2 działa w Gdyni. | Oddział nr 1 działa w Gdyni. Oddział nr 2 działa w Krakowie. | `ZAMIANA`: Krakowie → Gdyni |
+| Dzieci wchodzą wejściem A, a dorośli wejściem B. | Dzieci wchodzą wejściem B, a dorośli wejściem A. | `ZAMIANA`: A → B |
+| Czerwona lampka oznacza błąd. Zielona lampka oznacza gotowość. | Zielona lampka oznacza gotowość, a czerwona – błąd. | bez uwag |
+| Biura mamy w Krakowie, Łodzi i Gdańsku. | Biura mamy w Gdańsku, Krakowie i Łodzi. | bez uwag |
+
+Jedna zamiana to jeden sygnał. Zamienione kwoty, daty, godziny, nazwy i przeciwieństwa
+pokazuje już inny sygnał, np. `KWOTA` lub `NAZWA`, więc skrypt ich nie powtarza.
+
+Skrypt porównuje zmienione zdania, które stoją blisko siebie (do sześciu dalej).
+Nie wykryje informacji przesuniętych w koło między trzema zdaniami ani zamiany
+połączonej z podmianą słów na synonimy. Takie miejsca sprawdź ręcznie.
+
 ### Zdania powtórzone
 
 Zdanie powtórzone w dokumencie audyt porównuje w każdym wystąpieniu. Gdy obie
