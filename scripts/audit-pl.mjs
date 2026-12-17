@@ -365,6 +365,8 @@ const measuredWords = new RegExp('(?<![\\p{L}\\p{N}_])(?:' + dayWords + '|' + pe
 // „kiedy” tylko przed przecinkiem, a zdanie podrzędne na końcu zdania czyta ten osobny wzorzec. Słowa, po których
 // „kiedy” zaczyna pytanie zależne albo określa rzeczownik („nie wiem, kiedy”, „dzień, kiedy”), opisuje whenLead.
 const laterWhen = new RegExp(String.raw`(?<=, +)(?<!${whenLead} *, +)kiedy(?! +indziej)(?= +[^,.;:!?…]{2,100}(?:[.;!…]|$))`, "giu");
+// To samo przed przecinkiem: „nie wiem, kiedy przyjdzie, ale zadzwonię” nie stawia warunku.
+const askedWhen = new RegExp(String.raw`${whenLead} *, +$`, "iu");
 const onlyWhen = /(?<![\p{L}\p{N}_])tylko +wtedy,? +kiedy(?![\p{L}\p{N}_])/giu;
 const abilityMarker = new RegExp(String.raw`(?<![\p{L}\p{N}_])(?:${ability})(?![\p{L}\p{N}_])`, "giu");
 const phrases = new Set(["DATA", "TERMIN", "GRANICA", "WARUNEK", "MODALNOSC", "KWOTA", "MIARA", "PROCENT"]);
@@ -978,6 +980,7 @@ function extract(text, morph, places, glossary, markdown) {
       if (valueIndex < values.length && m.index + m[0].length > values[valueIndex].at) continue;
       if (spoken.some(x => m.index >= x.at && m.index < x.at + x.size)) continue;
       if (turned.has(m.index) && m.groups.NEGACJA) continue;
+      if (m.groups.WARUNEK && /^kiedy$/iu.test(m[0]) && askedWhen.test(normalized.slice(0, m.index))) continue;
       if (m.groups.TERMIN && sameList.some(x => m.index >= x.at && m.index < x.at + x.size)) continue;
       // „Od razu po awarii” to kolejność, a „od razu widać” ocena. Żadne z nich nie jest terminem.
       if (m.groups.TERMIN && /^od +razu$/iu.test(m[0]) && /^ +(?:po|widać|wiadomo)(?!\p{L})/iu.test(normalized.slice(m.index + m[0].length))) continue;

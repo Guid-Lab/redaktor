@@ -2,6 +2,12 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.112] - 2026-12-17
+
+### Fixed
+- „Nie mam pojęcia, kiedy” zaczyna pytanie zależne tak jak „nie wiem, kiedy”, więc nie daje fałszywego `WARUNEK`: „Nie wiem, kiedy przyjdzie” → „Nie mam pojęcia, kiedy przyjdzie”.
+- Pytanie zależne z przecinkiem za nim też nie jest warunkiem: „Nie wiem, kiedy przyjdzie” → „Nie wiem, kiedy przyjdzie, ale zadzwonię” i „Zapytaj, kiedy przyjdzie, i daj znać” → „Zapytaj, kiedy przyjdzie, a potem daj znać” nie dają `WARUNEK`. Alarm zostaje przy usuniętym warunku: „Kiedy przyjdzie, zadzwonię” → „Zadzwonię”. Na 14 nowych parach niezgodności były 4, została 1 („Nikt nie ma pojęcia” → „Nie wiadomo” zmienia przeczenie).
+
 ## [1.17.111] - 2026-12-17
 
 ### Fixed

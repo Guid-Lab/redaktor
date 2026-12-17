@@ -41,8 +41,12 @@ test("pytanie zależne i określenie czasu nie są warunkiem", () => {
     ["Podaj, kiedy możesz przyjść.", "Podaj, o której możesz przyjść."],
     ["Nie jestem pewien, kiedy wróci.", "Nie wiem dokładnie, kiedy wróci."],
     ["Wróć do mnie, kiedy indziej.", "Wróć do mnie później."],
+    ["Nie wiem, kiedy przyjdzie.", "Nie mam pojęcia, kiedy przyjdzie."],
+    ["Nie mam pojęcia, kiedy przyjdzie.", "Nie mam pojęcia, kiedy przyjdzie, ale zadzwonię."],
+    ["Nie wiem, kiedy przyjdzie.", "Nie wiem, kiedy przyjdzie, ale zadzwonię."],
+    ["Zapytaj, kiedy przyjdzie, i daj znać.", "Zapytaj, kiedy przyjdzie, a potem daj znać."],
   ]) both(a, b, []);
-  for (const text of ["nie wiem, kiedy przyjdzie", "pamiętam dzień, kiedy otwarto biuro", "powiedz mi, kiedy wracasz?", "wróć, kiedy indziej"])
+  for (const text of ["nie wiem, kiedy przyjdzie", "pamiętam dzień, kiedy otwarto biuro", "powiedz mi, kiedy wracasz?", "wróć, kiedy indziej", "nie mam pojęcia, kiedy przyjdzie."])
     assert.equal(conditionOf(text), undefined, text);
   assert.equal(conditionOf("zadzwoń, kiedy dojedziesz."), "dojedziesz.");
 });
@@ -56,6 +60,8 @@ test("usunięty albo zmieniony warunek z „kiedy” zostaje alarmem", () => {
     ["Zadzwoń, kiedy dojedziesz.", "Zadzwoń teraz."],
     ["Zadzwoń, kiedy dojedziesz.", "Zadzwoń, kiedy wyjedziesz."],
     ["Zadzwoń, kiedy dojedziesz do domu.", "Zadzwoń, kiedy dojedziesz do pracy."],
+    ["Kiedy przyjdzie, zadzwonię.", "Zadzwonię."],
+    ["Zadzwonię, kiedy przyjdzie, i dam znać.", "Zadzwonię i dam znać."],
   ]) {
     assert.notDeepEqual(ids(a, b), [], a + " → " + b);
     assert.notDeepEqual(ids(b, a), [], b + " → " + a);
