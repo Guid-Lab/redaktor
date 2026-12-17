@@ -61,6 +61,8 @@ for (const [a, b] of [
   ["Klientka podkreśliła, że zależy jej na czasie.", "Klientka podkreśliła wagę terminu."],
   ["Świadek\ntwierdzi, że drzwi były otwarte.", "Zdaniem świadka\ndrzwi były otwarte."],
   ["Według badań lek działa.", "Badania wykazały, że lek działa."],
+  ["Badanie wykazało spadek sprzedaży.", "Badanie wykazało, że sprzedaż spadła."],
+  ["Autorzy wskazują na wzrost cen.", "Autorzy wskazują, że ceny wzrosły."],
 ]) test("to samo źródło: " + a + " → " + b, () => {
   for (const [x, y] of [[a, b], [b, a]]) assert.deepEqual(sources(x, y), []);
 });

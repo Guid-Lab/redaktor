@@ -89,6 +89,10 @@ const same = [
   ["- Należy wystawić fakturę.", "- Wystaw fakturę."],
   ["Należy przekazać klucze portierowi.", "Przekaż klucze portierowi."],
   ["Należy odstąpić miejsce seniorom.", "Odstąp miejsce seniorom."],
+  ["Istnieje konieczność wymiany filtra.", "Trzeba wymienić filtr."],
+  ["Zachodzi potrzeba naprawy dachu.", "Trzeba naprawić dach."],
+  ["Wymagane jest podanie numeru telefonu.", "Trzeba podać numer telefonu."],
+  ["Firma zastrzega sobie prawo do zmiany cen.", "Firma może zmienić ceny."],
 ];
 
 // Inna siła, inny warunek albo inna treść polecenia.
@@ -166,6 +170,8 @@ const other = [
   ["Wyłącz telefon przed seansem.", "Wyłącz telefon po seansie."],
   ["Trzeba sprawdzić projekty umów.", "Można sprawdzić projekty umów."],
   ["Wykaz ustaw może być zmieniony.", "Wykaz ustaw musi być zmieniony."],
+  ["Istnieje konieczność wymiany filtra.", "Można wymienić filtr."],
+  ["Firma zastrzega sobie prawo do zmiany cen.", "Firma musi zmienić ceny."],
 ];
 
 for (const [a, b] of same) test("ten sam sens: " + a + " / " + b, () => {

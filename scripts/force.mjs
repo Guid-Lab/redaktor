@@ -59,9 +59,11 @@ const rules = [
   ["P", "x", "należy", "inf"],
   ["P", "x", `trzeba|wymaga${g}się|${state(needed)}`],
   ["P", "x", "wymaga|wymagają|warunkiem"],
+  ["P", "x", `(?:istnieje|zachodzi|jest)${g}(?:konieczność|potrzeba|obowiązek)`],
   ["P", "verb", `${must}|${have}${g}${polite}obowiązek|${am}${g}z?obowiązan[yaei]|z?obowiązan[yaei]${g}${am}`],
   // zgoda
   ["W", "x", `wolno|można|${state(allowed)}|dopuszcza${g}się(?:${g}możliwość)?|zezwala${g}się|(?:istnieje|jest)${g}możliwość`],
+  ["W", "verb", `zastrzega(?:my|m|ją)?${g}sobie${g}(?:prawo|możliwość)(?:${g}do)?`],
   ["W", "able", enable],
   ["W", "verb", `(?<!być${g})${can}(?!${g}nie${to})|${have}${g}${polite}(?:prawo|możliwość|uprawnieni[ea](?=${g}do${to}))|${am}${g}uprawnion[yaei]`],
 ];
@@ -261,6 +263,7 @@ function number(text, marks) {
   return several.test(part) ? 2 : single.test(part) ? 1 : 0;
 }
 function sameNeed(a, b) {
-  const [p, q] = [a, b].map(x => [...x.slice(6).matchAll(/\p{L}{3,}/gu)].map(y => stem(y[0])).sort().join(" "));
-  return p === q;
+  const [p, q] = [a, b].map(x => [...x.slice(6).matchAll(/\p{L}{3,}/gu)].map(y => stem(y[0])).sort());
+  // „Wymagane jest podanie numeru” i „trzeba podać numer”.
+  return p.length === q.length && p.every((x, n) => x.startsWith(q[n]) || q[n].startsWith(x));
 }

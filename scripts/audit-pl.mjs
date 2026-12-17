@@ -41,6 +41,8 @@ import { settleOrder } from "./order.mjs";
 import { settlePeriods } from "./periods.mjs";
 import { settleForces } from "./force.mjs";
 import { settleAbsences } from "./absence.mjs";
+import { compareHidden, settleHidden } from "./hidden.mjs";
+import { compareClauses, compareOrder, settleClauses } from "./clauses.mjs";
 import { compareRhythms, readRhythms, settleRhythms } from "./rhythm.mjs";
 import { compareRanges, compareSides, readBoundaries, settleBoundaries, settledWords } from "./boundaries.mjs";
 import { maskCode, proseLines, protectQuotes, sentencesOf, startsListItem } from "./prose.mjs";
@@ -1412,6 +1414,8 @@ function compareTexts(before, after, { events = false, morfeusz = false, glossar
   const forces = [];
   remaining = settleForces([first.rows, second.rows], remaining, forces);
   remaining = settleAbsences([first.rows, second.rows], remaining, forces);
+  remaining = settleHidden([first.rows, second.rows], remaining, forces);
+  remaining = settleClauses([first.rows, second.rows], remaining, forces);
   compareNumerals(first.numbers, second.numbers, remaining, changes, [first.rows, second.rows]);
   if (glossary && compareOffers([first.cards,second.cards],remaining,changes))
     remaining = [[],[]];
@@ -1484,6 +1488,9 @@ function compareTexts(before, after, { events = false, morfeusz = false, glossar
   for(const item of added) changes.push({id:item.id,before:null,after:item.location,related:item.first});
   repeatedOpposites(changes, redundant);
   repeatedNoon(changes, redundant);
+  compareHidden([first.rows, second.rows], changes, redundant);
+  compareClauses([first.rows, second.rows], changes);
+  compareOrder([first.rows, second.rows], changes);
   compareNames([first.rows, second.rows], changes, redundant);
   compareParties([first.rows, second.rows], changes, redundant);
   compareReader([first.rows, second.rows], changes, redundant);

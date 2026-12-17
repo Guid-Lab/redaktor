@@ -52,6 +52,8 @@ redaktor/
 │   ├── reader.mjs           role zapisane jako „ty” albo „my”: „najemca płaci” i „płacisz”
 │   ├── exchange.mjs         informacje zamienione między zdaniami
 │   ├── words.mjs            zdania, w których zmieniło się jedno słowo: „wniosek” i „skarga”
+│   ├── hidden.mjs           przeczenie w słowie: „nieopłacenie faktury” i „jeśli nie opłacisz”
+│   ├── clauses.mjs          rzeczownik zamiast zdania: „po otrzymaniu wpłaty” i „gdy otrzymamy wpłatę”
 │   ├── literals.mjs         adresy, nazwy plików, numery i cytaty, które mają zostać bez zmian
 │   ├── reorder.mjs          niezależne informacje w innej kolejności, bez zmiany treści
 │   ├── leads.mjs            słowa przed „nie” i przestawiona okoliczność

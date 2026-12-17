@@ -94,3 +94,80 @@ test("długi tekst i długi akapit nie spowalniają odczytu", () => {
     assert.equal(changes.length, 4000);
   }
 });
+
+// Zamiar, plan i cel nie są jeszcze faktem.
+for (const [a, b] of [
+  ["Planowaliśmy zatrudnić dwie osoby.", "Zatrudniliśmy dwie osoby."],
+  ["Zatrudniliśmy dwie osoby.", "Planujemy zatrudnić dwie osoby."],
+  ["Gmina zbudowała nową szkołę.", "Gmina planuje budowę nowej szkoły."],
+  ["Gmina planuje remont mostu.", "Gmina wyremontowała most."],
+  ["Obniżyliśmy ceny, aby zwiększyć sprzedaż.", "Obniżyliśmy ceny i zwiększyliśmy sprzedaż."],
+  ["Zamiarem spółki jest przejęcie konkurenta.", "Spółka przejęła konkurenta."],
+  ["Trwają starania o usunięcie usterki.", "Usterka została usunięta."],
+  ["Spółka chce sprzedać udziały w fabryce.", "Spółka sprzedała udziały w fabryce."],
+  ["Mieliśmy naprawić dach do maja.", "Naprawiliśmy dach do maja."],
+  ["Skrócenie kolejek to nasz cel.", "Skróciliśmy kolejki."],
+  ["Autor próbuje przekonać czytelników.", "Autor przekonał czytelników."],
+  ["Ustawa ma ograniczyć hałas w miastach.", "Ustawa ograniczyła hałas w miastach."],
+  ["Szpital planuje modernizację oddziału.", "Szpital zmodernizował oddział."],
+  ["Zespół zamierza wdrożyć system w marcu.", "Zespół wdrożył system w marcu."],
+  ["Wykonawca obiecał poprawić ogrodzenie.", "Wykonawca poprawił ogrodzenie."],
+  ["Miasto stara się pozyskać dotację.", "Miasto pozyskało dotację."],
+  ["Planowane otwarcie przychodni: marzec.", "Otwarto przychodnię: marzec."],
+  ["Chcieliśmy kupić działkę pod Krakowem.", "Kupiliśmy działkę pod Krakowem."],
+  ["Celem akcji było zebranie 100 podpisów.", "W akcji zebrano 100 podpisów."],
+  ["Akcja ma na celu zmniejszenie kolejek.", "Akcja zmniejszyła kolejki."],
+  ["Projekt ma zwiększyć liczbę czytelników.", "Projekt zwiększył liczbę czytelników."],
+  ["Planujemy otwarcie trzech sklepów.", "Otworzyliśmy trzy sklepy."],
+  ["Zamierzamy zatrudnić kucharza.", "Zatrudniliśmy kucharza."],
+  ["Firma dąży do ograniczenia emisji.", "Firma ograniczyła emisję."],
+  ["Chcemy skrócić kolejki.", "Skróciliśmy kolejki."],
+  ["Staramy się skrócić kolejki.", "Skróciliśmy kolejki."],
+  ["Próbujemy naprawić błąd.", "Naprawiliśmy błąd."],
+  ["Pracujemy nad usunięciem awarii.", "Usunęliśmy awarię."],
+  ["Prace zmierzają do usunięcia awarii.", "Awaria została usunięta."],
+  ["Zarząd rozważa wprowadzenie opłat za parking.", "Zarząd wprowadził opłaty za parking."],
+  ["Miasto chce wyremontować most do końca roku.", "Miasto wyremontowało most do końca roku."],
+  ["Firma planuje zatrudnić dwudziestu inżynierów.", "Firma zatrudniła dwudziestu inżynierów."],
+  ["Nasz cel to skrócenie czasu oczekiwania. Dlatego zatrudniamy dwie osoby.", "Skróciliśmy czas oczekiwania. Dlatego zatrudniamy dwie osoby."],
+]) test("zamiar i fakt: " + a + " / " + b, () => {
+  for (const markdown of [true, false]) for (const [x, y] of [[a, b], [b, a]]) {
+    const changes = run(x, y, markdown);
+    assert.ok(changes.some(c => c.id === "CZAS"), JSON.stringify(changes));
+  }
+});
+for (const [a, b] of [
+  ["Planowaliśmy zatrudnić dwie osoby.", "Mieliśmy w planach zatrudnienie dwóch osób."],
+  ["Planowaliśmy skrócić kolejki i je skróciliśmy.", "Skróciliśmy kolejki, tak jak planowaliśmy."],
+  ["Zgodnie z planem otworzyliśmy sklep.", "Otworzyliśmy sklep zgodnie z planem."],
+  ["Celem badania była ocena skuteczności leku.", "W badaniu oceniono skuteczność leku."],
+  ["Celem artykułu jest przedstawienie wyników ankiety.", "W artykule przedstawiono wyniki ankiety."],
+  ["Celem pracy jest porównanie dwóch metod.", "W pracy porównano dwie metody."],
+  ["Udało się nam skrócić kolejki.", "Skróciliśmy kolejki."],
+  ["Osiągnęliśmy cel: skróciliśmy kolejki.", "Skróciliśmy kolejki, czyli osiągnęliśmy cel."],
+  ["Ma prawo odstąpić od umowy, kto otrzymał towar.", "Kto otrzymał towar, ma prawo odstąpić od umowy."],
+  ["Po zakończeniu remontu planujemy otworzyć sklep.", "Gdy zakończymy remont, planujemy otworzyć sklep."],
+  ["Zakończyliśmy remont i planujemy otworzyć sklep.", "Po zakończeniu remontu planujemy otworzyć sklep."],
+  ["Obniżyliśmy ceny, aby zwiększyć sprzedaż.", "Żeby zwiększyć sprzedaż, obniżyliśmy ceny."],
+  ["W celu zwiększenia sprzedaży obniżyliśmy ceny.", "Obniżyliśmy ceny, aby zwiększyć sprzedaż."],
+  ["Chcemy, aby klient otrzymał odpowiedź w dwa dni.", "Chcemy odpowiedzieć klientowi w dwa dni."],
+  ["Rozpoczęliśmy prace nad usunięciem awarii.", "Zaczęliśmy usuwać awarię."],
+  ["Zamówiliśmy materiały i mamy zacząć w maju.", "Materiały zamówiliśmy, a zacząć mamy w maju."],
+  ["Klient, który ma zapłacić, dostał wezwanie.", "Wezwanie dostał klient, który ma zapłacić."],
+  ["Pracownik miał złożyć wniosek, ale go nie złożył.", "Pracownik nie złożył wniosku, choć miał go złożyć."],
+  ["Celem projektu jest zwiększenie liczby czytelników.", "Projekt ma zwiększyć liczbę czytelników."],
+  ["Akcja ma na celu zmniejszenie kolejek.", "Akcja ma zmniejszyć kolejki."],
+  ["Planujemy otwarcie trzech sklepów.", "Planujemy otworzyć trzy sklepy."],
+  ["Planujemy otwarcie trzech sklepów.", "Zamierzamy otworzyć trzy sklepy."],
+  ["Pracujemy nad usunięciem awarii.", "Usuwamy awarię."],
+  ["Planujemy otworzyć nowy oddział w maju.", "Zamierzamy otworzyć nowy oddział w maju."],
+  ["Zarząd rozważa wprowadzenie opłat za parking.", "Zarząd rozważa, czy wprowadzić opłaty za parking."],
+  ["Firma planuje zatrudnić dwudziestu inżynierów.", "Firma zamierza zatrudnić dwudziestu inżynierów."],
+  ["Nasz cel to skrócenie czasu oczekiwania. Dlatego zatrudniamy dwie osoby.", "Chcemy skrócić czas oczekiwania. Dlatego zatrudniamy dwie osoby."],
+]) test("ten sam zamiar: " + a + " / " + b, () => {
+  for (const markdown of [true, false]) for (const [x, y] of [[a, b], [b, a]]) assert.deepEqual(run(x, y, markdown), []);
+});
+
+test("zamiar zastąpiony wykonaniem daje jeden sygnał", () => {
+  assert.deepEqual(run("Ola miała podpisać umowę.", "Ola podpisała umowę.").map(c => c.id), ["WYKONANIE"]);
+});

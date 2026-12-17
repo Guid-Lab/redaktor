@@ -76,6 +76,11 @@ powtarzają się te same słowa lub liczby. Skrypt zwraca uwagę też na pomini�
 Przeniesienie akapitu może dać dwa bloki, a kilka zmian w akapicie jeden.
 Opcja nie zmienia kodu zakończenia `--strict`.
 
+Rzeczownik zamieniony na zdanie i przeczenie w słowie skrypt porównuje tylko
+między zdaniami, które mają wspólne słowo. Z jednakowych zdań bierze najbliższe.
+W dokumencie z kilkuset różnymi zmianami tego rodzaju liczba par może przekroczyć
+milion. Skrypt pomija wtedy to porównanie i zostawia zwykłe alarmy do sprawdzenia.
+
 ## Sygnały
 
 ### Możliwość i obowiązek
@@ -143,6 +148,41 @@ czasownika, jeśli reszta polecenia brzmi tak samo („należy wypełnić” →
 i „natychmiast”. Zamiana „niezwłocznie” → „natychmiast” zostaje alarmem, bo
 w przepisach i umowach te słowa mogą oznaczać różne terminy.
 
+„Istnieje konieczność wymiany filtra” ma siłę obowiązku jak „Trzeba wymienić
+filtr”, a „Firma zastrzega sobie prawo do zmiany cen” siłę zgody jak „Firma może
+zmienić ceny”.
+
+### Rzeczownik zamiast zdania
+
+Prosty język zamienia rzeczowniki odczasownikowe na czasowniki. Gdy czynność
+i siła wypowiedzi zostały, para trafia do możliwych parafraz:
+
+| Zapis w oryginale | Prostszy zapis |
+|---|---|
+| „Po otrzymaniu wpłaty wyślemy towar” | „Gdy otrzymamy wpłatę, wyślemy towar” |
+| „Warunkiem otrzymania zwrotu jest zachowanie paragonu” | „Otrzymasz zwrot, jeśli zachowasz paragon” |
+| „Do zadań komisji należy ocena wniosków” | „Komisja ocenia wnioski” |
+| „Do obowiązków najemcy należy opłacanie czynszu” | „Najemca musi opłacać czynsz” |
+| „Podczas awarii zadzwoń do serwisu” | „W przypadku awarii zadzwoń do serwisu” |
+| „Aplikacja umożliwia zamawianie posiłków” | „W aplikacji zamówisz posiłki” |
+
+Alarm zostaje, gdy razem z zapisem zmienił się sens:
+
+- „Po otrzymaniu wpłaty” → „Jeśli otrzymamy wpłatę” daje `WARUNEK`, bo pewne
+  zdarzenie stało się warunkiem,
+- „Do zadań komisji należy ocena wniosków” → „Komisja może ocenić wnioski” daje
+  `MODALNOSC`,
+- „Warunkiem otrzymania zwrotu jest zachowanie paragonu” → „Otrzymasz zwrot
+  i zachowasz paragon” daje `WARUNEK`, bo warunek zniknął,
+- „Po opłaceniu faktury wyślemy towar” → „Wyślemy towar, zanim opłacisz fakturę”
+  daje `RELACJA-CZASU`, bo kolejność się odwróciła.
+
+Skrypt zna rzeczowniki na „-anie” i „-enie” oraz częste nazwy czynności, np.
+„wpłata”, „ocena”, „kontrola”, „odbiór”, „zwrot” i „rejestracja”. Zdanie musi
+zachować większość pozostałych słów. „Aplikacja umożliwia wysyłanie plików” →
+„Aplikacja wysyła pliki” zostaje alarmem `MODALNOSC`, bo możliwość stała się
+stałym działaniem.
+
 ### Tekst przepisany na „ty” albo „my”
 
 „Podatnik musi” i „musisz” mogą mówić o różnych osobach. Przy każdej roli
@@ -173,6 +213,25 @@ daje `NEGACJA`. Gdy druga wersja mówi o tym samym braku słowem „nie” lub �
 para trafia do parafraz: „z powodu braku środków” i „bo nie było środków”.
 Rozpoznanie wymaga tej samej formy rzeczownika. „Brak podpisu” i „nie był
 podpisany” porównaj samodzielnie, bo tu alarm zostaje.
+
+Przeczenie bywa też częścią słowa: „nieopłacenie faktury”, „nieopłacona
+faktura”, „bezpłatny wstęp”. Gdy druga wersja zachowuje je w innym zapisie,
+para trafia do parafraz:
+
+- „W przypadku nieopłacenia faktury naliczymy odsetki” i „Jeśli nie opłacisz
+  faktury, naliczymy odsetki”,
+- „Za niedotrzymanie terminu grozi kara” i „Jeśli nie dotrzymasz terminu, grozi
+  ci kara”,
+- „Nieopłacone faktury trafią do windykacji” i „Faktury, których nie opłacisz,
+  trafią do windykacji”,
+- „Wstęp jest bezpłatny” i „Za wstęp nie płacisz”.
+
+Gdy przeczenie zniknęło, audyt daje `NEGACJA`: „W przypadku nieopłacenia
+faktury” → „Jeśli opłacisz fakturę”, „Niezłożenie wniosku powoduje utratę
+zasiłku” → „Jeśli złożysz wniosek, stracisz zasiłek”, „Wstęp jest bezpłatny” →
+„Za wstęp płacisz”, „Prosimy o niepalenie” → „Prosimy palić”. Przeczenie
+w przymiotniku opisane całym zdaniem, np. „niewielki ból” i „ból, który nie był
+duży”, może dać zbędny alarm.
 
 ### Etap i sposób przekazania
 
@@ -560,6 +619,9 @@ zdaniem”, „świadek twierdzi, że”, „jak podaje gazeta” i „wydaje si
 - „Według raportu NIK” → „według raportu GUS” daje alarm, bo raport ma innego autora.
 - „Sortuj według daty” i „montuj według instrukcji” to podstawa czynności, a nie
   czyjaś opinia.
+- „Badanie wykazało spadek sprzedaży” i „Badanie wykazało, że sprzedaż spadła”
+  podają to samo źródło, więc alarmu nie ma. Gdy takie źródło zniknie („Sprzedaż
+  spadła”), skrypt tego nie zgłosi. Sprawdź to samodzielnie.
 
 ### Czas zdania
 
@@ -574,6 +636,20 @@ przyszły albo odwrotnie, audyt daje sygnał `CZAS`.
   podaje tę samą treść.
 - „Wysyłamy” → „wyślemy” audyt pomija. Nie rozpozna też zmiany czasu, gdy razem
   z nią zmieni się czasownik: „kupił” → „nabędzie”. Te zmiany sprawdź samodzielnie.
+
+Plan, zamiar i cel nie są jeszcze faktem. Sygnał `CZAS` dają też:
+
+- „Planujemy otwarcie trzech sklepów” → „Otworzyliśmy trzy sklepy”,
+- „Chcemy skrócić kolejki” → „Skróciliśmy kolejki”,
+- „Pracujemy nad usunięciem awarii” → „Usunęliśmy awarię”,
+- „Celem akcji było zebranie 100 podpisów” → „W akcji zebrano 100 podpisów”,
+- „Obniżyliśmy ceny, aby zwiększyć sprzedaż” → „Obniżyliśmy ceny i zwiększyliśmy
+  sprzedaż”,
+- „Gmina zbudowała nową szkołę” → „Gmina planuje budowę nowej szkoły”.
+
+Ten sam plan w innym zapisie przechodzi bez alarmu: „Planujemy otwarcie trzech
+sklepów” i „Planujemy otworzyć trzy sklepy”, „Pracujemy nad usunięciem awarii”
+i „Usuwamy awarię”.
 
 ### Daty, kwoty i miary słownie
 

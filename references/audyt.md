@@ -893,6 +893,13 @@ Skrypt nie odróżnia czasu teraźniejszego od przyszłego („wysyłamy” → 
 Nie widzi też zmiany czasu, gdy redakcja wymieniła czasownik („kupił” →
 „nabędzie”) albo przebudowała większość zdania. Te miejsca sprawdź samodzielnie.
 
+Alarm `CZAS` dostaje też plan zamieniony w fakt i fakt zamieniony w plan:
+„Planujemy otwarcie trzech sklepów” → „Otworzyliśmy trzy sklepy”, „Chcemy skrócić
+kolejki” → „Skróciliśmy kolejki”, „Obniżyliśmy ceny, aby zwiększyć sprzedaż” →
+„Obniżyliśmy ceny i zwiększyliśmy sprzedaż”. Skrypt czyta m.in. „planujemy”,
+„zamierzamy”, „chcemy”, „staramy się”, „pracujemy nad”, „celem jest” i „ma na
+celu”. Nie pisz, że cel osiągnięto, jeśli oryginał podaje tylko zamiar.
+
 Przy `MODALNOSC`, `NEGACJA` i `WARUNEK` ustal, czy tekst nakazuje, pozwala,
 zabrania, czy zwalnia z obowiązku. Skrypt przenosi do możliwych parafraz parę,
 w której ta siła została: „Należy złożyć wniosek” i „Złóż wniosek”, „Zabrania
@@ -916,6 +923,17 @@ Alarm zostaje przy:
 → „Z powodu środków” daje `NEGACJA`, a „Z powodu braku środków” i „bo nie było
 środków” trafiają do parafraz. Pary z inną formą słowa, np. „brak podpisu”
 i „nie był podpisany”, zostają alarmem.
+
+Przeczenie w słowie liczy się tak samo: „nieopłacenie faktury”, „nieopłacona
+faktura” i „bezpłatny wstęp”. „W przypadku nieopłacenia faktury” i „Jeśli nie
+opłacisz faktury” trafiają do parafraz, a „Jeśli opłacisz fakturę” daje
+`NEGACJA`. Rzeczownik rozwinięty w zdanie też trafia do parafraz, gdy czynność
+została: „Po otrzymaniu wpłaty” i „Gdy otrzymamy wpłatę”, „Warunkiem zwrotu jest
+zachowanie paragonu” i „jeśli zachowasz paragon”, „Do zadań komisji należy ocena
+wniosków” i „Komisja ocenia wnioski”. Zgubiony warunek („Otrzymasz zwrot
+i zachowasz paragon”) daje `WARUNEK`, a odwrócona kolejność („Po opłaceniu
+faktury wyślemy towar” → „Wyślemy towar, zanim opłacisz fakturę”) daje
+`RELACJA-CZASU`.
 
 Przy `ROLE` ustal w obu wersjach, kto wykonuje czynność, kogo lub czego ona
 dotyczy i co stoi przy każdym przyimku. Skrypt porównuje zdania złożone z tych

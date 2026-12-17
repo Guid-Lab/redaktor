@@ -2,6 +2,27 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.103] - 2026-12-17
+
+### Added
+- Sygnał `CZAS` odróżnia plan od faktu, np. „Planujemy otwarcie trzech sklepów” → „Otworzyliśmy trzy sklepy”, „Chcemy skrócić kolejki” → „Skróciliśmy kolejki” i „Obniżyliśmy ceny, aby zwiększyć sprzedaż” → „Obniżyliśmy ceny i zwiększyliśmy sprzedaż”. Wcześniej taka zmiana przechodziła bez uwag.
+- Sygnał `NEGACJA` czyta przeczenie ukryte w słowie, np. „W przypadku nieopłacenia faktury” → „Jeśli opłacisz fakturę”, „Wstęp jest bezpłatny” → „Za wstęp płacisz” i „Prosimy o niepalenie” → „Prosimy palić”.
+- Sygnał `WARUNEK` zgłasza zgubiony warunek, np. „Warunkiem otrzymania zwrotu jest zachowanie paragonu” → „Otrzymasz zwrot i zachowasz paragon”.
+- Sygnał `RELACJA-CZASU` zgłasza odwróconą kolejność czynności, np. „Po opłaceniu faktury wyślemy towar” → „Wyślemy towar, zanim opłacisz fakturę”.
+- Moduły `scripts/clauses.mjs` i `scripts/hidden.mjs` z testami i opis w dokumentacji.
+
+### Fixed
+- Rzeczownik zamieniony na zdanie z czasownikiem nie daje już alarmu, gdy czynność i siła wypowiedzi zostały. Dotyczy to par takich jak „Po otrzymaniu wpłaty” i „Gdy otrzymamy wpłatę”, „Warunkiem zwrotu jest zachowanie paragonu” i „jeśli zachowasz paragon”, „Do zadań komisji należy ocena wniosków” i „Komisja ocenia wnioski”, „Podczas awarii” i „W przypadku awarii”. Para trafia do możliwych parafraz.
+- Zachowane przeczenie w innym zapisie trafia do możliwych parafraz: „Za niedotrzymanie terminu grozi kara” i „Jeśli nie dotrzymasz terminu, grozi ci kara”, „Nieopłacone faktury” i „Faktury, których nie opłacisz”, „Wstęp jest bezpłatny” i „Za wstęp nie płacisz”.
+- „Istnieje konieczność wymiany filtra” i „Trzeba wymienić filtr” oraz „Firma zastrzega sobie prawo do zmiany cen” i „Firma może zmienić ceny” mają tę samą siłę, więc nie dają alarmu `MODALNOSC`.
+- „Badanie wykazało spadek sprzedaży” i „Badanie wykazało, że sprzedaż spadła” nie dają już alarmu `ZRODLO`.
+
+### Known limitations
+- „Aplikacja umożliwia wysyłanie plików” → „Aplikacja wysyła pliki” i „Termin płatności wynosi 14 dni” → „Zapłać w ciągu 14 dni” nadal dają alarm `MODALNOSC`.
+- Usunięte źródło zapisane rzeczownikiem, np. „Badanie wykazało spadek sprzedaży” → „Sprzedaż spadła”, przechodzi bez alarmu `ZRODLO`.
+- Przeczenie w przymiotniku opisane zdaniem, np. „niewielki ból” i „ból, który nie był duży”, daje zbędny alarm `NEGACJA`.
+- W bardzo długim dokumencie, w którym zmieniono kilkaset różnych zdań tego rodzaju, skrypt pomija porównanie rzeczownika ze zdaniem i przeczenia w słowie. Zostają wtedy zwykłe alarmy do sprawdzenia. Granica to milion par zdań o wspólnym słowie.
+
 ## [1.17.102] - 2026-12-17
 
 ### Added

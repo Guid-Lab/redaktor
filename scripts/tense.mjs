@@ -65,7 +65,7 @@ const known = new Map();
 const closed = (x) => x.replace(/ą$/u, "ę").replace(/ó(?=[^aeiouyąęó]$)/u, "o").replace(/i?e$/u, (m) => m === "ie" ? "ia" : "a").replace(/nieś$|nies$/u, "nios");
 const nouns = /^(?:dział|zakład|udział|przedział|podział|rozdział|oddział|wydział|materiał|artykuł|protokół|kapitał|kanał|stół|dół|tył|styl|skład|szczegół|zespół|kościół|szpital|tytuł|przemysł|pomysł|zmysł|umysł|poseł|węzeł|orzeł|ogół|metal|styl|wał|cał|mał|biał|był(?=ych|ym)|szkoła|skała|chwała|siła|pszczoła|reguła|formuła|tabliczka|jeśli|jeżeli|czyli|niżeli|aniżeli|to|ta|te|ten|lato|złoto|błoto|konto|auto|miasto|często|prosto|ciasto|święto|państwo|około|dużo|rano|wino|okno|pismo|prawo|ono|grono|gniazdo|kolano|siano|wiano|jasno|trudno|późno|łatwo|ponadto|przeto|oto|dlatego|zamiast|strona|cena|ilość|data|opłata|wpłata|wypłata|kwota|lata|rata|wada|zasada|minuta|godzina|rodzina|firma|zmiana|wymiana|sprawa|ściana|kolumna|umowa)$/u;
 
-function roots(word) {
+export function roots(word) {
   if (nouns.test(word)) return null;
   let m = word.match(/^(\p{L}{1,}?)(?:ł(?:[ae][mś]|[aoy])?|łyśmy|łyście)$/u) ?? word.match(/^(\p{L}{1,}?)li(?:śmy|ście)?$/u);
   if (m && /[aąeęiouyórsśzźdgk]$/u.test(m[1])) {
@@ -92,7 +92,26 @@ function roots(word) {
   return list.length ? { kind: end === "o" ? "impersonal" : "participle", list } : null;
 }
 
-function later(s) {
+// „Zwiększenie” i „zwiększył”, „usunięcie” i „usunęli”, „budowa” i „zbudowaliśmy”: rzeczownik też nazywa czynność.
+const deeds = { budow: "budowa", rozbudow: "rozbudowa", przebudow: "przebudowa", odbudow: "odbudowa", napraw: "naprawi", popraw: "poprawi", wymian: "wymieni", zmian: "zmieni", zakup: "kupi", sprzedaż: "sprzeda", remont: "remontowa", zakaz: "zakaza", likwidacj: "likwidowa" };
+const ending = "(?:e|u|a|em|ami|om|ach)";
+const deed = [
+  [new RegExp(`^(\\p{L}{2,})ani${ending}$`, "u"), (x) => [x + "a"]],
+  [new RegExp(`^(\\p{L}{2,})eni${ending}$`, "u"), (x) => roots(x + "ony")?.list],
+  [new RegExp(`^(\\p{L}{2,})ęci${ending}$`, "u"), (x) => [x + "ę", x.replace(/i$/u, "") + "ę"]],
+  [new RegExp(`^(\\p{L}{2,}(?:ar|y|i|u))ci${ending}$`, "u"), (x) => /twar$/u.test(x) ? [x, x.replace(/twar$/u, "tworzy")] : [x]],
+  [/^(\p{L}{3,})acj(?:a|i|ę|ą|e|om|ami|ach)$/u, (x) => [x + "owa", "z" + x + "owa", "prze" + x + "owa"]],
+  [/^(\p{L}{4,}?)(?:[aąęyiou]|ie|em|owi|ami|om)?$/u, (x) => Object.hasOwn(deeds, x) ? ["", "z", "wy", "na", "za", "po"].map(y => y + deeds[x]) : null],
+];
+export function nounDeed(word) {
+  for (const [form, make] of deed) {
+    const m = word.match(form), list = m && make(m[1]);
+    if (list) return list;
+  }
+  return null;
+}
+
+export function later(s) {
   const out = [];
   for (const [form, make] of irregular) {
     const m = s.match(form);
@@ -154,8 +173,28 @@ const passed = /^(?:był(?:[aoy]|[ae][mś]|yśmy|yście)?|byli(?:śmy|ście)?|zo
 const coming = /^(?:zostan(?:ie|ą|ę|iesz|iemy|iecie)|będ(?:ę|zie|ą|ziesz|ziemy|ziecie))$/u;
 const was = /^(?:był(?:[aoy]|[ae][mś]|yśmy|yście)?|byli(?:śmy|ście)?)$/u;
 const is = /^(?:jest(?:em|eś|eśmy|eście)?|są|będ(?:ę|zie|ą|ziesz|ziemy|ziecie))$/u;
-const loose = new Set("w we z ze na do od o u po przed pod nad przy dla się i a oraz lub albo ale nie że to ten ta te tego tej tym jest są był była było były będzie będą został została zostało zostały zostali zostanie zostaną przez jego jej ich".split(" "));
-const key = (word) => word.replace(/ó/gu, "o").replace(/(?:ami|ach|ich|ych|ymi|imi|iem|ego|emu|owi|ów|om|em|ie|ej|ią|ię|ia|iu|[aąeęioóuy])$/u, "").slice(0, 5) || word;
+export const loose = new Set("w we z ze na do od o u po przed pod nad przy dla się i a oraz lub albo ale nie że to ten ta te tego tej tym jest są był była było były będzie będą został została zostało zostały zostali zostanie zostaną przez jego jej ich".split(" "));
+
+// „Planujemy otwarcie sklepu” mówi o zamiarze, a „otworzyliśmy sklep” o tym, co już się stało.
+const aims = /^(?:plan(?:|y|u|em|ów|ach|ie|ami|owa\p{L}+|uj\p{L}+)|zaplanowa\p{L}+|zamierza\p{L}*|zamiar(?:|u|em)|chc(?:ę|ą|esz|e|emy|ecie|ieli?(?:śmy|ście)?|iał\p{L}*)|pragn\p{L}+|prób(?:a|y|ę|ą|uj\p{L}+|owa\p{L}+)|spróbuj\p{L}*|usiłuj\p{L}+|usiłowa\p{L}+|stara(?:m|sz|my|cie|ją|ł\p{L}*|li\p{L}*|nia)?|postara\p{L}+|obiecuj\p{L}+|obieca\p{L}+|ma|mają|masz|macie|mam|mamy|miał[aoy]?|mieli(?:śmy|ście)?|miał[ay]?(?:m|ś|śmy|ście)|aby(?:m|ś|śmy|ście)?|żeby(?:m|ś|śmy|ście)?|by)$/u;
+// Po tych słowach zamiar wyraża rzeczownik: „ma na celu skrócenie kolejek”, „dąży do ograniczenia emisji”.
+const goals = /^(?:cel(?:|e|u|em|ów|ami|ach)|dąż(?:y|ą|ymy|ył\p{L}*|yli\p{L}*)|zmierza(?:|ją|my|ł\p{L}*|li\p{L}*)|prac(?:uj\p{L}+|owa\p{L}+|e)|przygotow(?:uj\p{L}+|ania)|rozważa(?:|ją|my|ł\p{L}*|li\p{L}*)|proponuj\p{L}+|zaproponowa\p{L}+|zapowiada(?:|ją|my|ł\p{L}*|li\p{L}*)|zapowiedzi(?:ał\p{L}*|eli))$/u;
+const noted = /^(?:plan|zaplanowa|zamiar|prób(?:a|y|ę|ą)$|stara(?:nia)$)/u;
+// „Po zakończeniu remontu” wskazuje czas, a nie zamierzoną czynność.
+const timing = /^(?:po|przed|podczas|trakcie|czasie|mimo|pomimo|powodu|wskutek|dzięki|przez|od|przy|bez|wobec)$/u;
+// „Celem badania była ocena” i „w badaniu oceniono”: cel opracowania i jego opis mówią to samo.
+const study = /^(?:z?bada|z?analizowa|przeanalizowa|oceni|ocenia|porówna|porównywa|sprawdzi|sprawdza|określi|określa|przybliży|przybliża|zmierzy|zweryfikowa|weryfikowa|poszuka|rozważy)$/u;
+
+export const key = (word) => word.replace(/ó/gu, "o").replace(/(?:ami|ach|ich|ych|ymi|imi|iem|ego|emu|owi|ów|om|em|ie|ej|ią|ię|ia|iu|ii|[aąeęioóuy])$/u, "").slice(0, 5) || word;
+
+// „Otwierać” i „otworzysz”, „zamawianie” i „zamówisz”: ta sama czynność w drugim aspekcie.
+const aspects = new Map();
+export function kin(word, forms) {
+  const m = word.match(/^(\p{L}{3,}[aiyę])(?:ć|sz|my|cie)?$/u);
+  if (!m) return false;
+  if (!aspects.has(m[1])) { if (aspects.size > 5000) aspects.clear(); aspects.set(m[1], later(m[1])); }
+  return aspects.get(m[1]).some(x => x.length > 4 && forms.has(x));
+}
 
 export const sentence = /[^.!?\n]+(?:[.!?](?!\p{Zs}|\n|$)[^.!?\n]*|\n(?!\n)[^.!?\n]*)*[.!?]*/gu;
 function read(text) {
@@ -179,7 +218,7 @@ export function changed(left, right) {
 }
 function analyse(row, place) {
   row.place = place;
-  row.done = []; row.next = []; row.copula = { was: null, is: null };
+  row.done = []; row.next = []; row.plan = intended(row.words); row.copula = { was: null, is: null };
   const { words } = row;
   let open = 0, mode = "";
   for (let n = 0; n < words.length; n++) {
@@ -222,6 +261,24 @@ function analyse(row, place) {
   row.set = new Map(words.map(x => [x.word, x]));
   return row;
 }
+function intended(words) {
+  const out = [];
+  for (let n = 0; n < words.length; n++) {
+    const { word } = words[n], goal = goals.test(word);
+    if (!goal && !aims.test(word)) continue;
+    let start = n, end = n;
+    while (end + 1 < words.length && !/^[,;:]$/u.test(words[end + 1].word)) end++;
+    // „Skrócenie kolejek to nasz cel”.
+    if (/^cel/u.test(word)) while (start > 0 && !/^[,;:]$/u.test(words[start - 1].word)) start--;
+    for (let k = start; k <= end; k++) {
+      const x = words[k].word;
+      const list = /[aeiyuąó]ć$/u.test(x) ? [closed(x.slice(0, -1))]
+        : (goal || noted.test(word)) && !timing.test(words[k - 1]?.word ?? "") ? nounDeed(x) : null;
+      if (list && !list.some(y => report.test(y) || study.test(y))) out.push({ ...words[k], entry: { list }, plan: true });
+    }
+  }
+  return out;
+}
 const akin = (p, q) => p.list.some(x => q.list.includes(x));
 
 function shared(p, q, skip) {
@@ -232,10 +289,10 @@ function shared(p, q, skip) {
 }
 
 // Miejsce formy teraźniejszej lub przyszłej tego samego czasownika w zdaniu.
-function found(row, entry) {
+function found(row, entry, plans = true) {
   for (const x of row.next) if (x.skip ? x.state && x.entry.list.some(y => entry.forms.has(y)) : akin(x.entry, entry)) return x;
   for (const x of row.words) if (entry.forms.has(x.word) || entry.forms.has(x.bare)) return x;
-  return null;
+  return plans ? row.plan.find(x => akin(x.entry, entry)) ?? null : null;
 }
 
 function scan(rows, others, report) {
@@ -244,7 +301,7 @@ function scan(rows, others, report) {
   const add = (map, k, v) => { if (!map.has(k)) map.set(k, []); if (map.get(k).at(-1) !== v) map.get(k).push(v); };
   for (const q of others) {
     for (const x of q.words) { add(byWord, x.word, q); if (x.bare !== x.word) add(byWord, x.bare, q); }
-    for (const x of [...q.done, ...q.next]) for (const r of x.entry.list) add(byRoot, r, q);
+    for (const x of [...q.done, ...q.next, ...q.plan]) for (const r of x.entry.list) add(byRoot, r, q);
   }
   // Listy rosną według miejsca w tekście, więc sąsiadów wskazuje wyszukiwanie binarne.
   const closest = (list, p) => {
@@ -258,7 +315,7 @@ function scan(rows, others, report) {
     return list.slice(start, start + 24);
   };
   for (const p of rows) for (const item of p.done) {
-    if (found(p, item.entry)) continue;
+    if (found(p, item.entry, false)) continue;
     const pool = new Set();
     for (const r of item.entry.list) for (const q of closest(byRoot.get(r) ?? [], p)) pool.add(q);
     for (const w of item.entry.forms) for (const map of [byWord, byRoot]) if (map.has(w)) for (const q of closest(map.get(w), p)) pool.add(q);
@@ -302,6 +359,8 @@ export function compareTenses(rows, changes) {
   const places = texts.map(locate), taken = [new Set(), new Set()];
   // Przekazanie rzeczy („Adam przekazał Ewie list”) opisuje już odczyt zdarzeń.
   const events = changes.filter(c => c.id === "CZAS" && c.before?.frag && c.after?.frag);
+  // „Ola miała podpisać umowę” i „Ola podpisała umowę”: zamiar i wykonanie całego zdania mają już własny sygnał.
+  const stages = changes.filter(c => /^(?:WYKONANIE|TERMIN-ETAPU|ZLECENIE)$/u.test(c.id) && c.before?.frag && c.after?.frag);
   const within = (x, e) => e.line === x.line ? e.column <= x.column && x.column < e.column + [...e.frag].length : e.line < x.line && x.line <= e.line + e.frag.split("\n").length - 1;
   const push = (p, x, q, y, turned) => {
     const [first, second] = turned ? [[q, y], [p, x]] : [[p, x], [q, y]];
@@ -309,7 +368,7 @@ export function compareTenses(rows, changes) {
     if (taken[0].has(first[0]) || taken[1].has(second[0])) return;
     taken[0].add(first[0]); taken[1].add(second[0]);
     const before = places[0](first[1]), after = places[1](second[1]);
-    if (events.some(c => within(before, c.before) || within(after, c.after))) return;
+    if ([...events, ...(x.plan || y.plan ? stages : [])].some(c => within(before, c.before) || within(after, c.after))) return;
     changes.push({ id: "CZAS", before, after });
   };
   scan(left, right, (p, x, q, y) => push(p, x, q, y, false));

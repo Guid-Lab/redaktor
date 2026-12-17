@@ -51,7 +51,8 @@ test("różna liczba kopii zostaje bez pary", () => {
     assert.deepEqual(result.unresolved, { before: x.length, after: y.length });
   }
   assert.deepEqual(ids("Zlecono naprawę dachu. Zlecono naprawę dachu.", "Naprawiono dach."), []);
-  assert.deepEqual(ids("Ola miała podpisać umowę. Ola miała podpisać umowę.", "Ola podpisała umowę."), []);
+  // Zamiar zmienił się w wykonanie niezależnie od tego, którą kopię weźmiemy.
+  assert.deepEqual(ids("Ola miała podpisać umowę. Ola miała podpisać umowę.", "Ola podpisała umowę."), ["CZAS"]);
 });
 
 // Różne zdania o tym samym kluczu nie są kopiami.

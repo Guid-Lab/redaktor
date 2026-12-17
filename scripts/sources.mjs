@@ -105,7 +105,7 @@ function read(text) {
   const list = [], taken = [];
   if (!hint.test(text)) return list;
   for (const [kind, rx] of patterns) for (const m of text.matchAll(rx)) {
-    let names = null, key = "", sure = false, owned = [], at = m.index, size = m[0].length;
+    let names = null, key = "", sure = false, proof = false, owned = [], at = m.index, size = m[0].length;
     if (kind === "own") key = /my(?!\p{L})|^jesteśmy/iu.test(m[1]) ? "my" : "ja";
     else if (kind === "owner") {
       const owner = owners.find(([r]) => r.test((m[2] ?? "").toLowerCase()));
@@ -144,7 +144,8 @@ function read(text) {
       if (sure) owned = holders(own, names);
       if (shows.test(verb) && !sure) continue;
       if (names?.some(x => documents.test(x.toLowerCase()))) continue;
-      if (fact.test(verb) && !sure) {
+      proof = fact.test(verb);
+      if (proof && !sure) {
         // „To nie dowodzi, że” pilnuje alarm NEGACJA.
         if (/^nie$/iu.test(words.at(-1) ?? "")) continue;
         key = "!";
@@ -154,7 +155,7 @@ function read(text) {
     }
     if (taken.some(x => at < x.stop && x.at < at + size)) continue;
     taken.push({ at, stop: at + size });
-    list.push({ at, size, key, sure, owned, names: names?.map(stem) ?? [] });
+    list.push({ at, size, key, sure, proof, owned, names: names?.map(stem) ?? [] });
   }
   return list.sort((a, b) => a.at - b.at);
 }
@@ -167,9 +168,10 @@ function same(a, b) {
   if (a.key || b.key) return a.key === b.key && (a.key !== "!" || !a.names.length || !b.names.length || a.names.some(x => b.names.some(y => alike(x, y))));
   return !a.names.length || !b.names.length || a.names.some(x => b.names.some(y => alike(x, y)));
 }
-const near = /(?<!\p{L})(?:opini|zdani|twierdz|uważa|ocen|relacj|zezna|zarzu[ct]|skarż|skarg|mówi|powiedz|pisa|pisz|poda[jłwn]|zapewni|zgłosi|zgłasza|oświadcz|deklar|szac|podejrz|przypuszcz|przekona|informac|poinform|przyzna|wskaz|uzna|sugeru|donos|doni[eo]|wyjaśn|tłumacz|stanowisk|wątpliw|obaw|podkreśl|cytat|cytuj|zapowi|opis|ogłos|oznajm|jako +(?:błęd|wad)|słow)/iu;
+const near = /(?<!\p{L})(?:opini|zdani|s?twierdz|uważa|ocen|relacj|zezna|zarzu[ct]|skarż|skarg|mówi|powiedz|pisa|pisz|poda[jłwn]|zapewni|zgłosi|zgłasza|oświadcz|deklar|szac|podejrz|przypuszcz|przekona|informac|poinform|przyzna|wskaz|uzna|sugeru|donos|doni[eo]|wyjaśn|tłumacz|stanowisk|wątpliw|obaw|podkreśl|cytat|cytuj|zapowi|opis|ogłos|oznajm|jako +(?:błęd|wad)|słow)/iu;
 // „Na podstawie badań stwierdzono wzrost” podaje to samo źródło co „według badań”.
 const grounds = /(?<!\p{L})(?:(?:na\s+podstawie|w\s+świetle|w\s+oparciu\s+o|zgodnie\s+ze?)(?!\p{L}))/iu;
+const firm = new RegExp("(?<!(?<!\\p{L})nie\\s+)" + start + "(?:" + proven + ")" + edge, "iu");
 // „Uważa się, że metoda jest skuteczna” i „metodę uważa się za skuteczną”.
 const general = /(?<!\p{L})(?:(?:wydaje|mówi|uważa|przypuszcza|podejrzewa|twierdzi|szacuje|uznaje)\s+się|się\s+(?:wydaje|mówi|uważa|przypuszcza|podejrzewa|twierdzi|szacuje|uznaje))(?!\p{L})/iu;
 // Inny zapis źródła: „opinia klienta jest taka”, „klient zgłosił błąd”.
@@ -208,8 +210,11 @@ export function compareSources(rows, changes) {
   const sentences = texts.map(x => x.match(sentence) ?? []);
   const told = sentences.map(x => [...new Set(x.filter(y => near.test(y)).flatMap(split).map(stem))]);
   const based = sentences.map(x => [...new Set(x.filter(y => grounds.test(y)).flatMap(split).map(stem))]);
+  // „Badanie wykazało spadek” i „badanie wykazało, że sprzedaż spadła”.
+  const stated = sentences.map(x => x.filter(y => firm.test(y)).map(y => split(y).map(stem)));
   const left = free.map((list, i) => list.filter(x => {
     if (x.sure && x.key !== "!" && mentioned(x, based[1 - i])) return false;
+    if (x.proof && stated[1 - i].some(y => mentioned(x, y))) return false;
     // „Świadek twierdzi” i „świadek udowodnił”: ta sama osoba, ale inna pewność.
     if (free[1 - i].some(y => (x.key === "!") !== (y.key === "!") && mentioned(x, y.names))) return true;
     if (x.key === "?" && general.test(texts[1 - i])) return false;
