@@ -2,6 +2,21 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.77] - 2026-12-17
+
+### Added
+- Nowe możliwe parafrazy przy upraszczaniu pism. `Należy złożyć wniosek` i `Złóż wniosek`, `Zabrania się palenia` i `Nie wolno palić`, `Nie ma obowiązku rejestracji` i `Rejestracja nie jest obowiązkowa`, `W przypadku braku wpłaty` i `Jeśli nie wpłacisz` nie dają już alarmu. Alarm zostaje, gdy zmienia się siła wypowiedzi, osoba, liczba albo czynność. `Należy wypełnić formularz` i `Podpisz formularz` to nadal zmiana.
+- `Z powodu braku środków` i `bo nie było środków` trafiają do możliwych parafraz.
+- Moduły `scripts/force.mjs` i `scripts/absence.mjs` z testami.
+
+### Fixed
+- Odmienione „brak” liczy się jak przeczenie. Zmiana `W przypadku braku wpłaty umowa wygasa` na `W przypadku wpłaty umowa wygasa` przechodziła wcześniej bez sygnału.
+- „Należy do” w znaczeniu własności nie jest już czytane jako obowiązek.
+
+### Known limitations
+- `Podatnik ma obowiązek` wobec `Musisz`, `powinien` wobec `musi` i `brak podpisu` wobec `nie był podpisany` nadal dają alarm. Opis jest w `references/audyt.md`.
+- `Należy wypełnić formularz` wobec `Należy podpisać formularz` przechodzi bez sygnału, tak jak w poprzednich wersjach. Czynności trzeba porównać samodzielnie.
+
 ## [1.17.76] - 2026-12-17
 
 ### Added

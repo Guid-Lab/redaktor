@@ -82,5 +82,9 @@
 ["wykonawca i przedmiot","Pies goni kota.","Kota goni pies.","Kot goni psa.","ROLE"],
 ["słowa przy przyimkach","Sól dodaj do wody.","Do wody dodaj sól.","Wodę dodaj do soli.","ROLE"],
 ["strony kredytu","Bank odmówił klientowi.","Klientowi odmówił bank.","Klient odmówił bankowi.","ROLE"],
-["zamiast","Zamiast dzwonić, napisz.","Napisz, zamiast dzwonić.","Zamiast pisać, zadzwoń.","ROLE"]
+["zamiast","Zamiast dzwonić, napisz.","Napisz, zamiast dzwonić.","Zamiast pisać, zadzwoń.","ROLE"],
+["polecenie zamiast nakazu","Należy złożyć wniosek.","Złóż wniosek.","Możesz złożyć wniosek.","MODALNOSC"],
+["zakaz innymi słowami","Zabrania się palenia.","Nie wolno palić.","Nie trzeba palić.","MODALNOSC"],
+["warunek z przeczeniem","W przypadku braku wpłaty umowa wygasa.","Jeśli nie wpłacisz pieniędzy, umowa wygasa.","W przypadku wpłaty umowa wygasa.","NEGACJA"],
+["ten sam brak","Zajęcia odwołano z powodu braku prądu.","Zajęcia odwołano, bo nie było prądu.","Zajęcia odwołano z powodu prądu.","NEGACJA"]
 ]

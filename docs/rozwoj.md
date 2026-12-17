@@ -33,6 +33,8 @@ redaktor/
 │   ├── sources.mjs          źródło opinii i relacji: „według producenta”, „świadek twierdzi, że”
 │   ├── tense.mjs            czas zdania: „przyjął” wobec „przyjmie”
 │   ├── swaps.mjs            zamiana ról: „pies goni kota” wobec „kot goni psa”
+│   ├── force.mjs            siła wypowiedzi: „należy złożyć” i „złóż”, „zabrania się” i „nie wolno”
+│   ├── absence.mjs          ten sam brak: „z powodu braku środków” i „bo nie było środków”
 │   ├── limits.mjs           granice po liczbie, w czasowniku i w znaku
 │   ├── order.mjs            szyk słów w jednym członie zdania
 │   ├── opposites.mjs        słowa o przeciwnym znaczeniu

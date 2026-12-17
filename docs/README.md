@@ -46,8 +46,9 @@ Sygnały wymienione na stronach dokumentacji i miejsce, w którym są opisane.
 | `LICZBA` | [Porównanie dwóch wersji: Zakres wyliczenia](porownanie.md#zakres-wyliczenia), [Porównanie dwóch wersji: Liczby słownie](porownanie.md#liczby-słownie) |
 | `MIARA` | [Porównanie dwóch wersji: Czas trwania](porownanie.md#czas-trwania), [Role, zasady i terminy: Terminy dla grup adresatów](zasady-i-terminy.md#terminy-dla-grup-adresatów), [Porównanie dwóch wersji: Miary czasu w odmianie i związek czasu](porownanie.md#miary-czasu-w-odmianie-i-związek-czasu), [Porównanie dwóch wersji: Daty, kwoty i miary słownie](porownanie.md#daty-kwoty-i-miary-słownie), [Porównanie dwóch wersji: Jednostki złożone i miary z przymiotnikiem](porownanie.md#jednostki-złożone-i-miary-z-przymiotnikiem) |
 | `MIESZANE-PISMA` | [Linter: Sygnały](linter.md#sygnały), [Linter: Pozycje i pola JSON](linter.md#pozycje-i-pola-json) |
-| `MODALNOSC` | [Porównanie dwóch wersji: Przykład z oferty](porownanie.md#przykład-z-oferty), [Porównanie dwóch wersji: Możliwość i obowiązek](porownanie.md#możliwość-i-obowiązek), [Porównanie dwóch wersji: Domysł i pewność](porownanie.md#domysł-i-pewność) |
+| `MODALNOSC` | [Porównanie dwóch wersji: Przykład z oferty](porownanie.md#przykład-z-oferty), [Porównanie dwóch wersji: Możliwość i obowiązek](porownanie.md#możliwość-i-obowiązek), [Porównanie dwóch wersji: Domysł i pewność](porownanie.md#domysł-i-pewność), [Porównanie dwóch wersji: Ta sama siła innymi słowami](porownanie.md#ta-sama-siła-innymi-słowami) |
 | `NADAWCA` | [Kto komu co przekazuje: Frazy imiesłowowe](czynnosci.md#frazy-imiesłowowe), [Kto komu co przekazuje: Zamiana ról i wykonawca](czynnosci.md#zamiana-ról-i-wykonawca) |
+| `NEGACJA` | [Porównanie dwóch wersji: Brak i przeczenie](porownanie.md#brak-i-przeczenie) |
 | `NFC` | [Linter: Sygnały](linter.md#sygnały) |
 | `NIEDOMKNIETY-CUDZYSLOW` | [Linter: Kod, odnośniki i cytaty](linter.md#kod-odnośniki-i-cytaty) |
 | `NIEDOMKNIETY-KOD` | [Linter: Kod, odnośniki i cytaty](linter.md#kod-odnośniki-i-cytaty) |

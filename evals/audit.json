@@ -94,7 +94,7 @@
     ["Paczkę można odebrać.", "Paczkę należy odebrać.", ["MODALNOSC"]],
     ["Oni mogą odmówić.", "Oni muszą odmówić.", ["MODALNOSC"]],
     ["Operator powinien odpisać.", "Operator ma obowiązek odpisać.", ["MODALNOSC"]],
-    ["Trzeba złożyć wniosek.", "Złóż wniosek.", ["MODALNOSC"]],
+    ["Trzeba złożyć wniosek.", "Złóż wniosek.", []],
     ["Zespół pracuje zdalnie.", "Zespół może pracować zdalnie.", ["MODALNOSC"]],
     ["Nie może wejść.", "Może nie wejść.", ["KOLEJNOSC"]],
     ["Nie przyjmujemy zwrotów.", "Przyjmujemy zwroty.", ["NEGACJA"]],

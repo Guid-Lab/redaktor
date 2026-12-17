@@ -99,6 +99,39 @@ decyzji na kopię raportu daje `TRESC-WYMOGU`. Ta kontrola obejmuje wybrane
 krótkie zdania zakończone kropką lub wykrzyknikiem w jednym lub dwóch
 wierszach prozy. Warunki, listy i złożone obowiązki porównaj ręcznie.
 
+### Ta sama siła innymi słowami
+
+Przejście z języka urzędowego na prosty zwykle wymienia słowa, a nie obowiązek.
+Jeśli zdanie zachowało siłę wypowiedzi, para trafia do możliwych parafraz:
+
+| Siła | Zapisy |
+|---|---|
+| obowiązek | należy złożyć, trzeba złożyć, złóż, masz obowiązek złożyć, wymagane jest złożenie |
+| zgoda | można, możesz, masz prawo, dopuszcza się, istnieje możliwość |
+| zakaz | nie wolno, zabrania się, nie pal, palenie jest zabronione |
+| brak obowiązku | nie trzeba, nie musisz, nie ma obowiązku, jest dobrowolne |
+| warunek z przeczeniem | w przypadku braku wpłaty, w razie niedokonania wpłaty, jeśli nie wpłacisz |
+
+Alarm zostaje, gdy zapis przechodzi do innego wiersza tabeli: „można” → „trzeba”,
+„nie musisz składać” → „nie składaj”, „powinien” → „musi”. Zostaje też, gdy
+jedna wersja jest pytaniem, gdy w poleceniu przybyła druga rzecz („podaj kod”
+→ „podaj kod i adres”) i gdy polecenie się odwróciło („należy wyłączyć” →
+„włącz”). Ta sama siła nie wystarcza też, gdy zmieniła się czynność: „należy
+wypełnić formularz” → „podpisz formularz” daje `MODALNOSC`. Skrypt zna częste
+pary bliskoznaczne, np. „uregulować” i „zapłać”. Nie zgłasza zamiany samego
+czasownika, jeśli reszta polecenia brzmi tak samo („należy wypełnić” →
+„należy podpisać”), więc czynności porównaj samodzielnie. „Podatnik musi” i „musisz” mówią o różnych osobach, więc sprawdź, czy
+tekst nadal trafia do właściwego adresata.
+
+### Brak i przeczenie
+
+Audyt czyta „brak”, „braku”, „brakiem”, „brakuje” i „zabrakło” jak przeczenie.
+„W przypadku braku wpłaty umowa wygasa” → „W przypadku wpłaty umowa wygasa”
+daje `NEGACJA`. Gdy druga wersja mówi o tym samym braku słowem „nie” lub „bez”,
+para trafia do parafraz: „z powodu braku środków” i „bo nie było środków”.
+Rozpoznanie wymaga tej samej formy rzeczownika. „Brak podpisu” i „nie był
+podpisany” porównaj samodzielnie, bo tu alarm zostaje.
+
 ### Etap i sposób przekazania
 
 Sygnał `ETAP` pozwala wychwycić np. zmianę „Po nadaniu listu” na

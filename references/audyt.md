@@ -812,6 +812,29 @@ Skrypt nie odróżnia czasu teraźniejszego od przyszłego („wysyłamy” → 
 Nie widzi też zmiany czasu, gdy redakcja wymieniła czasownik („kupił” →
 „nabędzie”) albo przebudowała większość zdania. Te miejsca sprawdź samodzielnie.
 
+Przy `MODALNOSC`, `NEGACJA` i `WARUNEK` ustal, czy tekst nakazuje, pozwala,
+zabrania, czy zwalnia z obowiązku. Skrypt przenosi do możliwych parafraz parę,
+w której ta siła została: „Należy złożyć wniosek” i „Złóż wniosek”, „Zabrania
+się palenia” i „Nie wolno palić”, „Istnieje możliwość złożenia wniosku online”
+i „Wniosek można złożyć online”, „W przypadku braku wpłaty” i „Jeśli nie
+wpłacisz”. W parafrazach sprawdź resztę zdania: adresata, termin, zakres i to,
+czego dotyczy polecenie. Skrypt ocenia tu tylko siłę.
+
+Alarm zostaje przy:
+
+- zmianie siły: „można” → „trzeba”, „nie musisz” → „nie możesz”, „powinien” → „musi”,
+- zmianie osoby: „Podatnik ma obowiązek” → „Musisz”, „Klient może” → „Można”,
+- przejściu z pytania w stwierdzenie i z liczby pojedynczej w mnogą: „Wymagane
+  są opinie” → „Opinia jest wymagana”,
+- dopisanym członie: „Należy podać kod” → „Podaj kod i adres”,
+- odwróconym poleceniu: „Należy wyłączyć telefon” → „Włącz telefon”,
+- prośbie zamiast nakazu: „Prosimy o wypełnienie” → „Należy wypełnić”.
+
+„Brak” we wszystkich formach liczy się jak przeczenie. „Z powodu braku środków”
+→ „Z powodu środków” daje `NEGACJA`, a „Z powodu braku środków” i „bo nie było
+środków” trafiają do parafraz. Pary z inną formą słowa, np. „brak podpisu”
+i „nie był podpisany”, zostają alarmem.
+
 Przy `ROLE` ustal w obu wersjach, kto wykonuje czynność, kogo lub czego ona
 dotyczy i co stoi przy każdym przyimku. Skrypt porównuje zdania złożone z tych
 samych słów i odczytuje role z końcówek: „Firma zleciła audyt bankowi” → „Bank

@@ -138,6 +138,22 @@ function read(word) {
   known.set(word, entry);
   return entry;
 }
+// Bieguny słów bez oceny zdania: „wyłączyć” daje „zasilanie: b”, a „wypłacić” ruch na zewnątrz.
+export function poles(words) {
+  const out = new Map();
+  const put = (name, side) => out.set(name, (out.get(name) ?? "") + side);
+  for (const word of words) {
+    const { pole, turn } = read(word);
+    if (pole) put(pole[0].name, pole[1]);
+    else if (turn) put(turn[0].slice(0, 4), turn[1] === "wy" ? "b" : "a");
+  }
+  return out;
+}
+export function opposed(left, right) {
+  const [p, q] = [left, right].map(poles);
+  const only = (x, side) => x && !x.includes(side);
+  return [...p].some(([name, x]) => (only(x, "a") && only(q.get(name), "b")) || (only(x, "b") && only(q.get(name), "a")));
+}
 const key = (word) => read(word).key;
 const pole = (word) => read(word).pole;
 // Przyimek miejsca albo czasu pozostaje poza odczytem reszty zdania. Liczy się tylko jego zamiana na inny.

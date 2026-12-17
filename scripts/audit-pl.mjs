@@ -19,6 +19,8 @@ import { morphology } from "./morphology.mjs";
 import { readDocument, sourceNotes } from "./lint-pl.mjs";
 import { settleOrder } from "./order.mjs";
 import { settlePeriods } from "./periods.mjs";
+import { settleForces } from "./force.mjs";
+import { settleAbsences } from "./absence.mjs";
 import { compareRhythms, readRhythms, settleRhythms } from "./rhythm.mjs";
 import { maskCode, proseLines, protectQuotes, sentencesOf, startsListItem } from "./prose.mjs";
 import { parcel, possibleRecipientChange, splitTransfer, wrappedTransfer, readEvents, alignEvents, changedFields, describeEvent, alignHints } from "./events.mjs";
@@ -182,7 +184,7 @@ const rules = {
   GRANICA: "nie +mniej +niż|nie +więcej +niż|nie +później +niż|nie +wcześniej +niż|co +najmniej|przynajmniej|co +najwyżej|najpóźniej|najwcześniej|minimum|maksimum|maksymalnie|minimalnie|około|ok\\.|ponad|powyżej|poniżej|mniej +niż|więcej +niż|(?:mniejsz|większ)[aye] +niż(?= +[−+-]?[0-9])|(?:od|do)(?= +[−+-]?\\d)|(?:najmniej|najwyżej|najwięcej)(?= +(?:[−+-]?\\d|" + wordStart + "))|od(?= +" + rangeEnd + " +do +(?:[−+-]?\\d+(?![\\p{L}\\p{N}_])|" + wordStart + "))|(?<=(?<![\\p{L}\\p{N}_])od +" + rangeEnd + " +)do(?= +" + wordStart + ")",
   WARUNEK: "tylko +wtedy,? +gdy|gdy|kiedy(?= +[^,.;!?]{2,100},)|nawet +jeśli|w +miarę +możliwości|pod +warunkiem(?:,? +że)?|o +ile|jeśli|jeżeli|chyba +że|z +wyjątkiem|w +razie|w +przypadku|wyłącznie|tylko|jedynie|oprócz|z +wyłączeniem",
   MODALNOSC: requirementPattern + "|" + ability + "|prawdopodobnie|przypuszczalnie|być +może|może|możesz|możecie|możemy|mogę|mogą|można|mógłby|mogłaby|mogliby|powinien|powinna|powinni|powinno|powinny|musi|musisz|musicie|musimy|muszę|muszą|" + remark + "należy|" + remark + "trzeba|wolno|(?:ma|mam|masz|mamy|macie|mają) +(?:obowiązek|prawo|obowiązku|prawa)|jest +zobowiązan[aye]|zobowiązuje +się|dopuszcza +się|wymaga +się|zakazuje +się",
-  NEGACJA: `nie +(?:${quantifier})|nie|nigdy|bez|brak|żaden|żadna|żadne|nikt|nic`,
+  NEGACJA: `nie +(?:${quantifier})|nie|nigdy|bez|(?:za)?brak(?:nie|ło)|brak(?:u|iem|uje|owało)?|żaden|żadna|żadne|nikt|nic`,
   ZAKRES: "każdego dnia|codziennie|oba|obie|obaj|jeden z nich|jedna z nich|" + quantifier + "|większość|większości|mniejszość|mniejszości|co do zasady|niektórzy|niektóre|czasami|zwykle|zazwyczaj|część|dowolny|dowolna|dowolne",
 };
 const alternatives = Object.entries(rules).map(([id, pattern]) => '(?<' + id + '>' + pattern + ')');
@@ -491,6 +493,7 @@ function keyOf(id, raw) {
     const extra=value>=20 && numerals.has(unit[0]) ? numerals.get(unit.shift()) : 0;
     return quantityKey(String(value+extra) + unit.join(""));
   }
+  if (id === "NEGACJA" && /^(?:za)?brak/.test(lower)) return "brak";
   if (id === "TERMIN") return ["dzisiaj", "w dniu dzisiejszym"].includes(lower) ? "dziś" : lower;
   if (id === "MODALNOSC" && lower === "przypuszczalnie") return "prawdopodobnie";
   if (id === "ZAKRES" && lower === "każdego dnia") return "codziennie";
@@ -1326,6 +1329,9 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
   const rhythms = readRhythms([first.rows, second.rows]);
   remaining = settleRhythms(rhythms, remaining, [first.numbers, second.numbers]);
   remaining = settlePeriods([first.rows, second.rows], remaining, changes, rhythms?.spans);
+  const forces = [];
+  remaining = settleForces([first.rows, second.rows], remaining, forces);
+  remaining = settleAbsences([first.rows, second.rows], remaining, forces);
   compareNumerals(first.numbers, second.numbers, remaining, changes, [first.rows, second.rows]);
   if (glossary && compareOffers([first.cards,second.cards],remaining,changes))
     remaining = [[],[]];
@@ -1398,7 +1404,7 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
     const x = a.before ?? a.after, y = b.before ?? b.after;
     return x.line - y.line || x.column - y.column;
   });
-  const result = { changes: [], paraphrases: referenceHints, coverage: {
+  const result = { changes: [], paraphrases: [...referenceHints, ...forces], coverage: {
     contextBefore: first.meaning.length, contextAfter: second.meaning.length,
     paired: match.pairs.length, skippedBefore: first.skipped, skippedAfter: second.skipped,
     unmatchedBefore: match.left.map(e=>e.location), unmatchedAfter: match.right.map(e=>e.location),
