@@ -665,6 +665,8 @@ export function compareMeaning(before, after, changes, startsBefore, startsAfter
           if ((x.passive || y.passive) &&
               !(standalone(x, sources[0]) && standalone(y, sources[1]))) continue;
         }
+        // „Podpisz umowę” → „Podpisz aneks”: zmienione słowo wskazuje lista słów, a inną stronę `STRONA`.
+        if (id === "TRESC-WYMOGU" && x.order && y.order) continue;
         if (id === "ZAKRES-NEGACJI" && sameLead({ lead: x.value, tail: x.tail }, { lead: y.value, tail: y.tail }, x.context, anchorStem)) continue;
         if (id === "WYJATEK" && (movedDay(x.location.frag, y.location.frag) || movedDay(y.location.frag, x.location.frag))) continue;
         if (id === "RELACJA-CZASU" && x.context.startsWith("chwila ")) {
@@ -686,6 +688,8 @@ export function compareMeaning(before, after, changes, startsBefore, startsAfter
     [startsBefore.lines, startsAfter.lines], documents);
   if (deadlineKeys?.size) pair(x => deadlineKeys.get(x) ?? x);
   pair((x) => JSON.stringify([x.id, x.context, x.value, x.document, x.recipient]), true);
+  // Kilka wymogów w jednym kontekście, np. „trzeba złożyć wniosek” i „podaj adres”: łącz według czynności.
+  pair((x) => x.id === "TRESC-WYMOGU" && commonRequirement(x.value) ? JSON.stringify([x.id, x.context, x.value.split(" ")[0]]) : x);
   pair((x) => JSON.stringify([x.id, x.context]));
   // Nie alarmuj po przeniesieniu odwołania razem z opisem lub redakcji otoczenia.
   pair((x) => JSON.stringify([x.id, x.value, x.document, x.recipient]), true);
@@ -785,6 +789,27 @@ export function obligationContent(text, marker) {
   const content = parts.join(" ");
   const shared = !holder && ["musisz", "musicie"].includes(kind);
   return { content, context: shared ? "wymóg" : `wymóg:${kind}:${holder}` };
+}
+
+// „Podpisz umowę” mówi to samo co „trzeba podpisać umowę”, więc treść polecenia porównujemy z „trzeba” i „należy”.
+// Tylko czynności z listy operacji, jak przy „trzeba”: inne czasowniki w poleceniach redaktor często zamienia na bliskoznaczne.
+const orders = new Map([
+  ["dołącz", "dołączyć"], ["złóż", "złożyć"], ["podpisz", "podpisać"], ["opłać", "opłacić"],
+  ["podaj", "podać"], ["wycofaj", "wycofać"], ["usuń", "usunąć"], ["przekaż", "przekazać"],
+].flatMap(([form, verb]) => [[form, verb], [form + "cie", verb]]));
+export function orderContent(text) {
+  if (text.length > 150) return;
+  const sentence = clean(text.replace(/[\p{Zs}\n]/gu, " "));
+  if (!/^\p{L}+(?: \p{L}+){1,9}[.!]$/u.test(sentence)) return;
+  const parts = sentence.slice(0, -1).split(" ");
+  const verb = w => orders.get(w.toLowerCase());
+  // „Umowę podpisz”: wielka litera należała do początku zdania, nie do przedmiotu.
+  if (!verb(parts[0]) && verb(parts.at(-1)))
+    parts.unshift(parts.pop()), parts[1] = parts[1].replace(/^\p{Lu}(?!\p{Lu})/u, c => c.toLowerCase());
+  const rest = parts.slice(1);
+  if (!verb(parts[0]) || rest.some(w => verb(w) || infinitives.has(w.toLowerCase())) ||
+    /(?:^| )(?:nie|i|lub|albo|oraz|jeśli|gdy|tylko)(?: |$)/iu.test(rest.join(" "))) return;
+  return [verb(parts[0]), ...rest].join(" ");
 }
 
 const orderObjects = new Map([

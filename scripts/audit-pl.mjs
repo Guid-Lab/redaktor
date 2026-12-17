@@ -49,7 +49,7 @@ import { compareRhythms, readRhythms, settleRhythms } from "./rhythm.mjs";
 import { compareRanges, compareSides, readBoundaries, settleBoundaries, settledWords } from "./boundaries.mjs";
 import { maskCode, proseLines, protectQuotes, sentencesOf, startsListItem } from "./prose.mjs";
 import { parcel, possibleRecipientChange, splitTransfer, wrappedTransfer, readEvents, alignEvents, changedFields, describeEvent, alignHints } from "./events.mjs";
-import { movedDay, compareOrdinalScope, compareDeadlines, compareWorkTimes, compareListScopes, readLogic, wrappedCondition, readOpening, readMeaning, readPeriodRelations, compareMeaning, requirementPattern, requirementContent, obligationContent, commonRequirement, possibleParaphrase, whenLead } from "./meaning.mjs";
+import { movedDay, compareOrdinalScope, compareDeadlines, compareWorkTimes, compareListScopes, readLogic, wrappedCondition, readOpening, readMeaning, readPeriodRelations, compareMeaning, requirementPattern, requirementContent, obligationContent, orderContent, commonRequirement, possibleParaphrase, whenLead } from "./meaning.mjs";
 import { register, introduced, changedRules } from "./register.mjs";
 import { circumstance, compareCircumstances } from "./syntax.mjs";
 import { compareDocumentSeries, compareSignatureRecords, compareSigners, lookup, trackReferences, compareReferences, decisionActor, wrappedSignature } from "./people.mjs";
@@ -1067,6 +1067,9 @@ function extract(text, morph, places, glossary, markdown) {
       } else items.push(item);
       tokens.push({ item, at, size: raw.length, extra: hint });
     }
+    // Polecenie bez słowa obowiązku, np. „Podpisz umowę.”, ma tę samą treść co „trzeba podpisać umowę”.
+    const order = orderContent(plain[i]);
+    if (order) meaning.push({ id: "TRESC-WYMOGU", context: "wymóg", value: order, order: true, location: { line: i + 1, column: 1, frag: plain[i] } });
     // Zdania czytamy bez pewnych wyróżnień. Wartości zachowują położenie z oryginału.
     const view = markdown && /[*_]/u.test(normalized) ? unmarkStyle(normalized,glossary,true,loose?.get(i)) : undefined;
     const nextView = markdown && /[*_]/u.test(next) ? unmarkStyle(next,glossary,true,loose?.get(i+1)) : undefined;

@@ -122,7 +122,10 @@ zmienia: „Trzeba podpisać umowę” → „Należy podpisać aneks”. Szyk n
 znaczenia: „Należy umowę podpisać” to ten sam wymóg. Obowiązek osoby lub roli
 też ma porównywaną treść: „Klient musi podpisać umowę” → „Klient ma obowiązek
 podpisać aneks” i „Musisz podpisać umowę” → „Trzeba podpisać aneks” dają
-`TRESC-WYMOGU`. Inny podmiot zgłasza `PODMIOT`. Ta kontrola obejmuje
+`TRESC-WYMOGU`. Polecenie działa tak samo: „Podpisz umowę” → „Trzeba
+podpisać aneks” daje `TRESC-WYMOGU`, a „Podpisz umowę” → „Trzeba podpisać
+umowę” jest parafrazą. Między dwoma poleceniami, np. „Podpisz umowę” →
+„Podpisz aneks”, zmienione słowo wskazuje lista słów. Inny podmiot zgłasza `PODMIOT`. Ta kontrola obejmuje
 wybrane krótkie zdania zakończone kropką lub wykrzyknikiem w jednym lub dwóch
 wierszach prozy i kilka znanych czynności (złożyć, podpisać, dołączyć,
 opłacić, podać, wycofać, usunąć, przekazać). Warunki, listy, kilka zdań

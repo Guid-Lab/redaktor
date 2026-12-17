@@ -2,6 +2,12 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.116] - 2026-12-17
+
+### Fixed
+- `TRESC-WYMOGU` porównuje polecenie w trybie rozkazującym z „trzeba”, „należy” i „musisz”: „Podpisz umowę” → „Trzeba podpisać aneks”, „Dołącz kopię decyzji” → „Należy dołączyć kopię raportu” i „Musisz podpisać umowę” → „Podpisz aneks” dają alarm (wcześniej tylko możliwa parafraza `MODALNOSC`). „Podpisz umowę” → „Trzeba podpisać umowę” i „Umowę podpisz” nie dają tego alarmu. Między dwoma poleceniami, np. „Podpisz umowę” → „Podpisz aneks”, zmienione słowo nadal wskazuje lista słów. Obejmuje to te same czynności co przy „trzeba”.
+- Kilka zmienionych wymogów w jednym tekście łączy się w pary według czynności: „Trzeba złożyć wniosek. Podaj adres.” → „Trzeba złożyć raport. Trzeba podać kod.” daje dwa alarmy zamiast żadnego. Na 20 nowych parach niezgodności było 7, nie została żadna.
+
 ## [1.17.115] - 2026-12-17
 
 ### Fixed

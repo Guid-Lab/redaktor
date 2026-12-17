@@ -282,6 +282,49 @@ for (const [a,b] of [
 ]) test("bez alarmu treści obowiązku " + a + " → " + b, () => {
   for (const [x,y] of [[a,b],[b,a]]) assert.ok(!audit(x,y).changes.some(c=>c.id==="TRESC-WYMOGU"));
 });
+for (const [a,b] of [
+  ["Podpisz umowę.", "Trzeba podpisać aneks."],
+  ["Dołącz kopię decyzji.", "Należy dołączyć kopię raportu."],
+  ["Musisz podpisać umowę.", "Podpisz aneks."],
+  ["Podpiszcie umowę.", "Musicie podpisać aneks."],
+]) test("treść polecenia " + a + " → " + b, () => {
+  for (const [x,y] of [[a,b],[b,a]]) {
+    const r = audit(x,y);
+    assert.deepEqual(r.changes.map(c=>c.id),["TRESC-WYMOGU"]);
+  }
+});
+// Inna czynność nie daje parafrazy „trzeba”, więc obok `MODALNOSC` widać też zmianę treści.
+test("treść polecenia przy innej czynności", () => {
+  for (const [x,y] of [["Złóż wniosek.", "Trzeba wycofać wniosek."], ["Trzeba wycofać wniosek.", "Złóż wniosek."]])
+    assert.deepEqual(audit(x,y).changes.map(c=>c.id).sort(),["MODALNOSC","TRESC-WYMOGU"]);
+});
+// Między dwoma poleceniami zmienione słowo wskazuje lista słów, bez alarmu.
+for (const [a,b,one,two] of [
+  ["Podpisz umowę.", "Podpisz aneks.", "umowę", "aneks"],
+  ["Złóż wniosek.", "Wycofaj wniosek.", "Złóż", "Wycofaj"],
+  ["Usuń kod.", "Usuń adres.", "kod", "adres"],
+]) test("polecenie do polecenia " + a + " → " + b, () => {
+  const r = audit(a,b);
+  assert.deepEqual(r.changes, []);
+  assert.deepEqual((r.words??[]).map(w=>[w.before.frag,w.after.frag]), [[one,two]]);
+});
+for (const [a,b] of [
+  ["Podpisz umowę.", "Trzeba podpisać umowę."],
+  ["Złóż wniosek.", "Należy złożyć wniosek."],
+  ["Podpisz umowę.", "Umowę podpisz."],
+  ["Podpisz umowę.", "Musisz podpisać umowę."],
+  ["Podpisz umowę.\nPodaj adres.", "Podaj adres.\nPodpisz umowę."],
+  ["Złóż wniosek.", "Złóż wniosek i opłać go."],
+]) test("bez alarmu treści polecenia " + a + " → " + b, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.ok(!audit(x,y).changes.some(c=>c.id==="TRESC-WYMOGU"));
+});
+test("kilka wymogów łączy się według czynności", () => {
+  const r = audit("Trzeba złożyć wniosek.\nPodaj adres.\n", "Trzeba złożyć raport.\nTrzeba podać kod.\n");
+  assert.deepEqual(r.changes.map(c=>[c.id,c.before.frag,c.after.frag]), [
+    ["TRESC-WYMOGU","Trzeba złożyć wniosek.","Trzeba złożyć raport."],
+    ["TRESC-WYMOGU","Podaj adres.","Trzeba podać kod."],
+  ]);
+});
 
 for (const lead of ["o", "o godz.", "o godzinie", "od godziny", "O"]) {
   test("godzina po miękkim złamaniu " + lead, () => {
