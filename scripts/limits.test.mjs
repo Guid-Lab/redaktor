@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { audit } from "./audit-pl.mjs";
 import { limits } from "./limits.mjs";
+import { clock } from "./cpu-clock.mjs";
 
 const ids = (a, b) => audit(a, b).changes.map(c => c.id);
 const both = (a, b, check) => { check(ids(a, b)); check(ids(b, a)); };
@@ -70,7 +71,7 @@ test("nie musi przekraczać nie staje się granicą górną", () => {
 
 test("długi tekst bez granic nie spowalnia odczytu", () => {
   const text = "Koszt to 500 zł, a termin to 14 dni. ".repeat(4000);
-  const before = performance.now();
+  const before = clock();
   limits(text + "Koszt przekracza 500 zł.");
-  assert.ok(performance.now() - before < 3000);
+  assert.ok(clock() - before < 3000);
 });

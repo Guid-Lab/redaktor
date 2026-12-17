@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { audit, reportAudit } from "./audit-pl.mjs";
 import { anchorStem } from "./meaning.mjs";
 import { readOpposites, compareOpposites, repeatedOpposites } from "./opposites.mjs";
+import { clock } from "./cpu-clock.mjs";
 
 const ids = (x, y, markdown = true) => audit(x, y, { markdown: [markdown, markdown] }).changes.map(c => c.id);
 const both = (a, b) => [[a, b], [b, a]];
@@ -337,10 +338,10 @@ test("wiele zdań o tym samym zestawie słów nie spowalnia porównania", () => 
   });
   const before = many(down), after = many(up), changes = [{ id: "NEGACJA", before: before[0].location, after: after[0].location }];
   const redundant = new Set();
-  const start = performance.now();
+  const start = clock();
   compareOpposites(before, after, changes);
   repeatedOpposites(changes, redundant);
-  assert.ok(performance.now() - start < 15000);
+  assert.ok(clock() - start < 15000);
   assert.equal(changes.length, 28572 + 1);
   assert.equal(redundant.size, 1);
 });

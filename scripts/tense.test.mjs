@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { audit } from "./audit-pl.mjs";
 import { compareTenses } from "./tense.mjs";
+import { clock } from "./cpu-clock.mjs";
 
 const run = (x, y, markdown = true) => audit(x, y, { markdown: [markdown, markdown] }).changes;
 const tenses = (x, y, markdown) => run(x, y, markdown).filter(c => c.id === "CZAS");
@@ -87,9 +88,9 @@ test("numer wiersza i kolumny wskazuje czasownik", () => {
 test("długi tekst i długi akapit nie spowalniają odczytu", () => {
   const text = (verb, join) => Array.from({ length: 4000 }, (_, i) => "Urząd " + verb + " wniosek numer " + i + ".").join(join);
   for (const join of [" ", "\n"]) {
-    const changes = [], before = performance.now();
+    const changes = [], before = clock();
     compareTenses([text("przyjął", join).split("\n"), text("przyjmie", join).split("\n")], changes);
-    assert.ok(performance.now() - before < 3000);
+    assert.ok(clock() - before < 3000);
     assert.equal(changes.length, 4000);
   }
 });

@@ -2,14 +2,14 @@
 
 W sprawach pisowni pierwszeństwo ma [aktualny komunikat RJP](https://rjp.pan.pl/komunikat-rady-jezyka-polskiego-przy-prezydium-pan-z-dnia-7-listopada-2025-r/)
 z załącznikami. Przykłady uzupełniają Zasady pisowni i interpunkcji PWN, Poradnia Językowa PWN i
-NCK „Ojczysty". Mapowanie na werdykty skilla: złamanie TWARDEJ reguły → **[BŁĄD]**;
+NCK „Ojczysty”. Mapowanie na werdykty skilla: złamanie TWARDEJ reguły → **[BŁĄD]**;
 rozstrzygnięcie zależne od kontekstu źle rozpoznane → **[BŁĄD]** tylko gdy kontekst jest
 jednoznaczny. Przy niejasnym kontekście zachowaj zapis. Nie nazywaj niepewności wariantem.
 W razie wątpliwości sprawdź [rozdz. 8 RJP](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=42).
 Nie przypisuj wszystkim stronom poradni tej samej daty aktualizacji.
 
 ## Spis treści
-- [BLOK „ZMIANY 2026" (RJP, w mocy od 2026-01-01)](#blok-zmiany-2026-rjp-w-mocy-od-2026-01-01)
+- [BLOK „ZMIANY 2026” (RJP, w mocy od 2026-01-01)](#blok-zmiany-2026-rjp-w-mocy-od-2026-01-01)
 - [PODZIAŁ: TWARDE REGUŁY vs ZALEŻNE OD KONTEKSTU](#podział-twarde-reguły-vs-zależne-od-kontekstu)
   - [A. TWARDE (jednoznaczne; złamanie = [BŁĄD])](#a-twarde-jednoznaczne-złamanie-błąd)
   - [B. ZALEŻNE OD KONTEKSTU (sprawdź znaczenie; [BŁĄD] tylko przy jednoznacznym kontekście)](#b-zależne-od-kontekstu-sprawdź-znaczenie-błąd-tylko-przy-jednoznacznym-kontekście)
@@ -26,7 +26,7 @@ Nie przypisuj wszystkim stronom poradni tej samej daty aktualizacji.
 
 ---
 
-## BLOK „ZMIANY 2026" (RJP, w mocy od 2026-01-01)
+## BLOK „ZMIANY 2026” (RJP, w mocy od 2026-01-01)
 
 Podstawa: [RJP, tekst zaktualizowany 7 listopada 2025 r.](https://rjp.pan.pl/komunikat-rady-jezyka-polskiego-przy-prezydium-pan-z-dnia-7-listopada-2025-r/).
 Poniżej skrót załącznika nr 1. Numery w nawiasach odsyłają do zasad RJP.
@@ -116,8 +116,8 @@ w akcie nie wystarcza do zmiany. W korespondencji sprawdź też pkt 1 powyżej.
 zatoka) + rzeczownik w mianowniku → człon rodzajowy MAŁĄ (nie jest częścią nazwy). + przymiotnik
 lub rzeczownik w dopełniaczu → człon rodzajowy WIELKĄ.
 
-- 18.24: „jezioro Gopło", „morze Bałtyk", „półwysep Hel" (mianownik → małą) vs „Jezioro Bodeńskie",
-  „Wyspa Sobieszewska", „Nizina Mazowiecka", „Zatoka Gdańska" (przymiotnik/dopełniacz → wielką).
+- 18.24: „jezioro Gopło”, „morze Bałtyk”, „półwysep Hel” (mianownik → małą) vs „Jezioro Bodeńskie”,
+  „Wyspa Sobieszewska”, „Nizina Mazowiecka”, „Zatoka Gdańska” (przymiotnik/dopełniacz → wielką).
   Przykład z przymiotnikiem: „Morze Bałtyckie”.
   https://sjp.pwn.pl/zasady/81-18-24-wielowyrazowe-oficjalne-oraz-zwyczajowe-nazwy-geograficzne;629400.html
 
@@ -125,33 +125,33 @@ lub rzeczownik w dopełniaczu → człon rodzajowy WIELKĄ.
 most, pomnik, kościół → WIELKĄ (integralna część nazwy). **Wyjątek: ulica → MAŁĄ.**
 
 - 18.25.1: wyrazy typu aleja/bulwar/plac/park „uznajemy za integralną część nazwy i piszemy wielką
-  literą" (Aleja Krakowska, Bulwar Nadmorski, Plac Bankowy, Park Cytadela, Most Londyński).
-- Wyjątek: „Wyjątkowo nie traktujemy jako integralnej części nazwy rzeczownika ulica"
+  literą” (Aleja Krakowska, Bulwar Nadmorski, Plac Bankowy, Park Cytadela, Most Londyński).
+- Wyjątek: „Wyjątkowo nie traktujemy jako integralnej części nazwy rzeczownika ulica”
   (ulica Sławkowska, ulica Żwirki i Wigury).
   https://sjp.pwn.pl/zasady/82-18-25-jedno--i-wielowyrazowe-oficjalne-nazwy-ulic-placów-ogrodów-parków-bulwarów-budynków-budowli-zabytków;629401.html
-- Podstawa zmiany 2026: Blok „ZMIANY 2026", pkt 5 (RJP, pkt 8c załącznika).
+- Podstawa zmiany 2026: Blok „ZMIANY 2026”, pkt 5 (RJP, pkt 8c załącznika).
 
-**Przykłady.** „mieszkam przy ulicy Długiej" (małą) • „spotkanie na Placu Zbawiciela" (wielką,
-od 2026; dawniej: plac Zbawiciela) • „żegluga po jeziorze Śniardwy" (mianownik → małą).
+**Przykłady.** „mieszkam przy ulicy Długiej” (małą) • „spotkanie na Placu Zbawiciela” (wielką,
+od 2026; dawniej: plac Zbawiciela) • „żegluga po jeziorze Śniardwy” (mianownik → małą).
 
 ## 5. Nazwy świąt, wydarzeń, nagród
 
 **Reguła.** Nazwy świąt i dni świątecznych → wielką literą. Nazwy obrzędów/zabaw/zwyczajów →
 małą. Nazwy imprez, zawodów, konkursów → wielką (18.14). Nagrody/odznaczenia → wielką (18.29).
 
-- Święta (18.13, [70]): „Wielką literą piszemy nazwy świąt i dni świątecznych" (Boże Narodzenie,
+- Święta (18.13, [70]): „Wielką literą piszemy nazwy świąt i dni świątecznych” (Boże Narodzenie,
   Wielkanoc, Wszystkich Świętych, Dzień Matki); wyjątek: „Poniedziałek Wielkanocny (ale: lany
-  poniedziałek)". https://sjp.pwn.pl/zasady/70-18-13-nazwy-świąt-i-dni-świątecznych;629388.html
+  poniedziałek)”. https://sjp.pwn.pl/zasady/70-18-13-nazwy-świąt-i-dni-świątecznych;629388.html
 - Obrzędy/zabawy małą (andrzejki, mikołajki) — zob. odwołanie 20.7 w 18.13 (URL jw.);
-  przymiotnik odświąteczny małą: „Wielkanoc – wielkanocny", „szopka bożonarodzeniowa". NCK „Ojczysty":
+  przymiotnik odświąteczny małą: „Wielkanoc – wielkanocny”, „szopka bożonarodzeniowa”. NCK „Ojczysty”:
   https://nck.pl/projekty-kulturalne/projekty/ojczysty-dodaj-do-ulubionych/ciekawostki-jezykowe/boze-narodzenie-i-bozonarodzeniowy
 - Nagrody (18.29): wielką oficjalne i potoczne nazwy nagród, medali, orderów (Pokojowa Nagroda
-  Nobla, Order Orła Białego, Krzyż Walecznych); „imienia" i przyimki małą.
+  Nobla, Order Orła Białego, Krzyż Walecznych); „imienia” i przyimki małą.
   https://sjp.pwn.pl/zasady/86-18-29-jedno--i-wielowyrazowe-oficjalne-i-potoczne-nazwy-nagród-medali-orderów-odznaczeń-i-tytułów-honorowych;629405.html
 - Imprezy/zawody/konkursy (18.14) wielką. https://sjp.pwn.pl/zasady/71-18-14-nazwy-międzynarodowych-lub-krajowych-imprez-zawodów-sportowych-turniejów-konkursów-akcji-społecznych-operacji-wojskowych-itp;629389.html
 
-**Przykłady.** „życzenia na Boże Narodzenie" (wielką) • „stroik bożonarodzeniowy" (przymiotnik, małą)
-• „dostał Nagrodę Nobla" (wielką) • „bawili się na andrzejkach" (obrzęd, małą).
+**Przykłady.** „życzenia na Boże Narodzenie” (wielką) • „stroik bożonarodzeniowy” (przymiotnik, małą)
+• „dostał Nagrodę Nobla” (wielką) • „bawili się na andrzejkach” (obrzęd, małą).
 
 ## 6. Marki, produkty, egzemplarze produktu, nazwy pospolite
 
@@ -161,8 +161,8 @@ rzeczownik pospolity, MAŁĄ literą.
 
 [RJP, 8.1.2 pkt 12](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=46). Przy niejednoznacznym użyciu zachowaj zapis.
 
-**Przykłady.** „kupił Forda" / „czerwony Ford" (egzemplarz, wielką — od 2026) • „nosi adidasy"
-(pot. buty sportowe dowolnej marki, małą) • „słuchał muzyki na walkmanie" (pospolicie, małą).
+**Przykłady.** „kupił Forda” / „czerwony Ford” (egzemplarz, wielką — od 2026) • „nosi adidasy”
+(pot. buty sportowe dowolnej marki, małą) • „słuchał muzyki na walkmanie” (pospolicie, małą).
 
 **SPORNE/uwaga.** Rozróżnienie egzemplarz (Ford, wielką) vs nazwa pospolita (adidasy, małą)
 wymaga oceny znaczenia: czy mowa o wyrobie KONKRETNEJ marki, czy o typie wyrobu w ogóle.
@@ -173,17 +173,17 @@ wymaga oceny znaczenia: czy mowa o wyrobie KONKRETNEJ marki, czy o typie wyrobu 
 WIELKĄ (zmiana). Przymiotniki od tych nazw → MAŁĄ. Homonim, który stał się nazwą pospolitą → małą.
 
 - Mieszkańcy regionów (18.10, [67]): „Wielką literą piszemy nazwy mieszkańców terenów
-  geograficznych" (Kaszub, Mazur, Kurp, Pomorzanin); wyjątki pospolite małą: „mazur (= taniec)",
-  „kurp (= chodak z łyka)", „bawarka (= herbata z mlekiem)".
+  geograficznych” (Kaszub, Mazur, Kurp, Pomorzanin); wyjątki pospolite małą: „mazur (= taniec)”,
+  „kurp (= chodak z łyka)”, „bawarka (= herbata z mlekiem)”.
   https://sjp.pwn.pl/zasady/67-18-10-nazwy-mieszkańców-terenów-geograficznych;629385.html
-- Mieszkańcy państw/miast (18.8, [65], stan po 2026): wielką — „Polak, Polka", „Francuz",
-  „Warszawianka, Wrocławianin, Paryżanka".
+- Mieszkańcy państw/miast (18.8, [65], stan po 2026): wielką — „Polak, Polka”, „Francuz”,
+  „Warszawianka, Wrocławianin, Paryżanka”.
   https://sjp.pwn.pl/zasady/65-18-8-nazwy-mieszkańców-państw-krajów-miast-i-ich-części-wsi-kolonii-i-przysiółków;629383.html
-- Zmiana 2026 (miasta małą → wielką): Blok „ZMIANY 2026", pkt 1 (RJP pkt 1).
-- Przymiotnik od nazwy miejscowej → małą: „warszawski", „krakowski" (zasada ogólna; por. 18.8/18.10 jw.).
+- Zmiana 2026 (miasta małą → wielką): Blok „ZMIANY 2026”, pkt 1 (RJP pkt 1).
+- Przymiotnik od nazwy miejscowej → małą: „warszawski”, „krakowski” (zasada ogólna; por. 18.8/18.10 jw.).
 
-**Przykłady.** „Warszawianin z dziada pradziada" (mieszkaniec, wielką — od 2026) • „warszawski
-ratusz" (przymiotnik, małą) • „tańczyli mazura" (taniec, małą) vs „to rodowity Mazur" (mieszkaniec, wielką).
+**Przykłady.** „Warszawianin z dziada pradziada” (mieszkaniec, wielką — od 2026) • „warszawski
+ratusz” (przymiotnik, małą) • „tańczyli mazura” (taniec, małą) vs „to rodowity Mazur” (mieszkaniec, wielką).
 
 ## 8. Przymiotniki od nazw własnych (szekspirowski)
 
@@ -191,17 +191,17 @@ Przymiotniki od nazw osobowych, np. „szekspirowski”, pisz małą literą.
 Przy formach na -owy, -in (-yn), -ów od imion lub rzadziej nazwisk dopuszczalne
 są dwa zapisy. [RJP, pkt 5](https://rjp.pan.pl/komunikat-rady-jezyka-polskiego-przy-prezydium-pan-z-dnia-7-listopada-2025-r/).
 
-**Przykłady.** „sonet szekspirowski", „styl mozartowski", „maszyna turingowska" (przymiotnik, małą)
-• „Zosina / zosina lalka" (formant -in, wariant).
+**Przykłady.** „sonet szekspirowski”, „styl mozartowski”, „maszyna turingowska” (przymiotnik, małą)
+• „Zosina / zosina lalka” (formant -in, wariant).
 
 ## 9. Tytuły książek i dzieł, nagłówki (tylko pierwszy wyraz)
 
 **Reguła (18.16).** W wielowyrazowym tytule książki, utworu, artykułu, filmu wielką literą piszemy
-tylko PIERWSZY wyraz (pozostałe małą, o ile nie są nazwami własnymi). Angielskie „Title Case"
+tylko PIERWSZY wyraz (pozostałe małą, o ile nie są nazwami własnymi). Angielskie „Title Case”
 (każdy wyraz wielką) to KALKA — w polszczyźnie błąd.
 
 - 18.16: „Wielką literą piszemy tytuły jednowyrazowe oraz pierwszy wyraz w wielowyrazowych
-  tytułach" (Lalka, Potop, Ziemia obiecana).
+  tytułach” (Lalka, Potop, Ziemia obiecana).
   https://sjp.pwn.pl/zasady/73-18-16-tytuły-jednowyrazowe-oraz-pierwszy-wyraz-w-wielowyrazowych-tytułach;629391.html
 - Tytuły biblijne — wszystkie człony wielką (Stary Testament, Księga Rodzaju); potoczne skróty
   ustaw małą (ustawa antyalkoholowa). URL jw.
@@ -209,8 +209,8 @@ tylko PIERWSZY wyraz (pozostałe małą, o ile nie są nazwami własnymi). Angie
   https://sjp.pwn.pl/zasady/72-18-15-tytuły-czasopism-i-cykli-wydawniczych-oraz-nazwy-wydawnictw-seryjnych;629390.html
 - Nagłówki i podpisy — bez kropki na końcu (por. references/norma.md).
 
-**Przykłady.** „Ziemia obiecana", „Zbrodnia i kara", „W pustyni i w puszczy" (pierwszy wyraz wielką;
-nazwy własne zachowane) • BŁĄD (kalka): „Zbrodnia I Kara", „W Pustyni I W Puszczy".
+**Przykłady.** „Ziemia obiecana”, „Zbrodnia i kara”, „W pustyni i w puszczy” (pierwszy wyraz wielką;
+nazwy własne zachowane) • BŁĄD (kalka): „Zbrodnia I Kara”, „W Pustyni I W Puszczy”.
 
 **SPORNE.** Tytuły czasopism (18.15) — inna reguła niż tytuły dzieł (18.16); nie ujednolicaj
 na siłę. Marketingowe nazwy produktów/kampanii nie podlegają 18.16.

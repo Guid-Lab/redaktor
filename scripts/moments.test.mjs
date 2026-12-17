@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { audit, reportAudit } from "./audit-pl.mjs";
 import { eventAfter, joinMoments, momentAt, movedMoment } from "./moments.mjs";
+import { clock } from "./cpu-clock.mjs";
 
 const ids = (a, b, o) => audit(a, b, o).changes.map((c) => c.id);
 const read = (text) => {
@@ -99,8 +100,8 @@ test("porównanie chwil liczy się dla tego samego zdarzenia", () => {
 });
 
 test("długi tekst z powtórzonymi wyrazami nie spowalnia odczytu", () => {
-  const start = performance.now();
+  const start = clock();
   audit("w dniu ".repeat(4000) + ".", "w chwili ".repeat(4000) + ".");
   joinMoments("w chwili pierwszej drugiej ".repeat(4000));
-  assert.ok(performance.now() - start < 4000);
+  assert.ok(clock() - start < 4000);
 });

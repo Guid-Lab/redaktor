@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { audit } from "./audit-pl.mjs";
 import { plainRanges } from "./ranges.mjs";
+import { clock } from "./cpu-clock.mjs";
 
 const run = (a, b, markdown) => audit(a, b, markdown && { markdown: [true, true] }).changes;
 const ids = (a, b, markdown) => [...new Set(run(a, b, markdown).map((x) => x.id))].sort().join(",");
@@ -315,8 +316,8 @@ test("liczba wierszy się nie zmienia", () => {
 
 test("bardzo długi wiersz nie zatrzymuje audytu", () => {
   for (const [a, b] of [["od 8 do 16 lat ", "8–16 lat "], ["strony 12, 13, 14 i 15 ", "strony 12–15 "], ["strony 12 i 15 ", "strony 12–15 "], ["trzy ", "od trzech "], ["_", "–"]]) {
-    const start = performance.now();
+    const start = clock();
     plainRanges(a.repeat(3000), b.repeat(3000));
-    assert.ok(performance.now() - start < 3000, a);
+    assert.ok(clock() - start < 3000, a);
   }
 });

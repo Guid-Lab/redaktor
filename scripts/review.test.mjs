@@ -242,7 +242,7 @@ test("kod wcięty i kod łamany w akapicie zachowują pozycje poza kodem", () =>
   const text = '    "wziąść"\n\tprаca\n\nTekst `kod\nwziąść` 🙂 prаca';
   assert.deepEqual(hits(text).map(h => [h.line, h.column, h.id]), [[5, 13, "MIESZANE-PISMA"]]);
   assert.deepEqual(ids("Znak `\n\nwziąść`"), ["NORMA"]);
-  assert.deepEqual(ids("Przykład\n    wziąść"), ["PODWOJNA-SPACJA", "NORMA"]);
+  assert.deepEqual(ids("Przykład\n    wziąść"), ["NORMA"]);
 });
 
 test("znaki sterujące w cytatach i adresach, ochrona kodu i zwykłych słów", () => {

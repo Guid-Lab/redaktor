@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { audit } from "./audit-pl.mjs";
+import { clock } from "./cpu-clock.mjs";
 
 const changes = (a, b) => audit(a, b).changes;
 
@@ -192,7 +193,7 @@ test("zgodna częstotliwość nie zasłania zmiany innej liczby w zdaniu", () =>
 
 test("długi tekst z częstotliwościami nie spowalnia audytu", () => {
   const text = "Filtr wymieniaj co 12 miesięcy, a wkład co drugi tydzień.\n".repeat(400);
-  const before = performance.now();
+  const before = clock();
   assert.deepEqual(changes(text, text.replaceAll("co 12 miesięcy", "co rok").replaceAll("co drugi tydzień", "co dwa tygodnie")), []);
-  assert.ok(performance.now() - before < 6000);
+  assert.ok(clock() - before < 6000);
 });

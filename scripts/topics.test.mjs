@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { audit, reportAudit } from "./audit-pl.mjs";
+import { clock } from "./cpu-clock.mjs";
 
 const run = (x, y, markdown = true) => audit(x, y, { markdown: [markdown, markdown] }).changes;
 const topics = (x, y, markdown) => run(x, y, markdown).filter(c => c.id === "TEMAT" || c.id === "PODSTAWA");
@@ -266,7 +267,7 @@ test("osobę, raport i numer przepisu porównują inne sygnały", () => {
 test("długi tekst z wieloma tematami", () => {
   const names = ["opłat", "kar", "umów", "faktur", "zwrotów", "dostaw"];
   const text = Array.from({ length: 600 }, (_, i) => `W sprawie ${names[i % 6]} zgodnie z regulaminem zadzwoń do biura numer ${i}.`).join(" ");
-  const start = performance.now();
+  const start = clock();
   assert.equal(topics(text, text.replace("sprawie kar zgodnie z regulaminem zadzwoń do biura numer 301.", "sprawie reklam zgodnie z regulaminem zadzwoń do biura numer 301.")).length, 1);
-  assert.ok(performance.now() - start < 20000);
+  assert.ok(clock() - start < 20000);
 });

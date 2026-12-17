@@ -32,7 +32,7 @@ https://sjp.pwn.pl/zasady/99-interpunkcja-polska--podsumowanie;629884.html
 - [B. REGUŁY ZALEŻNE OD STRUKTURY / INTENCJI (nie stawiaj [BŁĄD] bez analizy)](#b-reguły-zależne-od-struktury-intencji-nie-stawiaj-błąd-bez-analizy)
   - [B1. „jak”: przecinek TYLKO gdy wprowadza zdanie (z orzeczeniem); zwykłe porównanie — BEZ](#b1-jak-przecinek-tylko-gdy-wprowadza-zdanie-z-orzeczeniem-zwykłe-porównanie-bez)
   - [B2. „niż”: przecinek gdy po nim orzeczenie (zdanie); porównanie niezdaniowe — BEZ](#b2-niż-przecinek-gdy-po-nim-orzeczenie-zdanie-porównanie-niezdaniowe-bez)
-  - [B3. Przydawka imiesłowowa: dopowiadająca — przecinek; integralna — bez. („który" to NIE to samo — patrz niżej)](#b3-przydawka-imiesłowowa-dopowiadająca-przecinek-integralna-bez-który-to-nie-to-samo-patrz-niżej)
+  - [B3. Przydawka imiesłowowa: dopowiadająca — przecinek; integralna — bez. („który” to NIE to samo — patrz niżej)](#b3-przydawka-imiesłowowa-dopowiadająca-przecinek-integralna-bez-który-to-nie-to-samo-patrz-niżej)
   - [B4. Dopowiedzenie wprowadzane spójnikiem łącznym („i to”) — przecinek](#b4-dopowiedzenie-wprowadzane-spójnikiem-łącznym-i-to-przecinek)
   - [B5. Spójnik „a”: łączny (= „i”) — przecinek niekonieczny; przeciwstawny — przecinek obowiązkowy](#b5-spójnik-a-łączny-i-przecinek-niekonieczny-przeciwstawny-przecinek-obowiązkowy)
   - [B6. Powtórzony spójnik — tylko na tym samym poziomie składniowym](#b6-powtórzony-spójnik-tylko-na-tym-samym-poziomie-składniowym)
@@ -185,7 +185,7 @@ https://sjp.pwn.pl/zasady/99-interpunkcja-polska--podsumowanie;629884.html
 - Naprawy: domyślnie usuń przecinek („Jeden czy nawet dwa etaty nie sprawią”). Jeśli autor chce
   dopowiedzenia, przebuduj: „Jeden etat, czy nawet dwa, nie sprawi” (Bańko woli tu nawias lub
   myślniki, bo przecinek przed „lub/czy” „może budzić obiekcje czytelników”; przy włączonej
-  preferencji „bez długich myślników": przecinki albo nawias).
+  preferencji „bez długich myślników”: przecinki albo nawias).
 - NIE uogólniaj: dopowiedzenie na KOŃCU zdania z jednym przecinkiem jest poprawne („Wystarczy
   jeden etat, czy nawet dwa.”), a granica między zwykłym członem a dopowiedzeniem jest nieostra
   (dr A. Hącia, 2.12.2015), więc wybór należy do autora.
@@ -227,14 +227,14 @@ https://sjp.pwn.pl/zasady/99-interpunkcja-polska--podsumowanie;629884.html
   przecinek przed członami porównującymi” (M. Malinowski, 12.04.2019)
   https://sjp.pwn.pl/poradnia/haslo/Przecinek-przed-niz-w-zdaniach-porownawczych-zlozonych;19386.html
 
-### B3. Przydawka imiesłowowa: dopowiadająca — przecinek; integralna — bez. („który" to NIE to samo — patrz niżej)
-Dotyczy TYLKO przydawek imiesłowowych (np. „bawiące się na podwórku"), NIE zdań z „który".
+### B3. Przydawka imiesłowowa: dopowiadająca — przecinek; integralna — bez. („który” to NIE to samo — patrz niżej)
+Dotyczy TYLKO przydawek imiesłowowych (np. „bawiące się na podwórku”), NIE zdań z „który”.
 - Kryterium: czy określenie wskazuje obiekt (integralne → bez przecinka), czy to komentarz
   uboczny (dopowiadane → przecinek).
-- Bez przecinka (integralne): „Dzieci bawiące się na podwórku to sąsiedzi."
-- Z przecinkiem (dopowiadane): „Moja córka, bawiąca się właśnie na podwórku, ma pięć lat."
-- Cytat: „Przydawek integralnych nie oddziela się przecinkiem od reszty wypowiedzenia";
-  „Natomiast przydawki dopowiadane wymagają oddzielenia interpunkcyjnego od reszty zdania"
+- Bez przecinka (integralne): „Dzieci bawiące się na podwórku to sąsiedzi.”
+- Z przecinkiem (dopowiadane): „Moja córka, bawiąca się właśnie na podwórku, ma pięć lat.”
+- Cytat: „Przydawek integralnych nie oddziela się przecinkiem od reszty wypowiedzenia”;
+  „Natomiast przydawki dopowiadane wymagają oddzielenia interpunkcyjnego od reszty zdania”
   (dr hab. A. Wolański, 21.07.2009)
   https://sjp.pwn.pl/poradnia/haslo/przecinek-a-imieslowy-przymiotnikowe;10407.html
 

@@ -29,9 +29,12 @@ Sygnały wymienione na stronach dokumentacji i miejsce, w którym są opisane.
 | `BIDI` | [Linter: Sygnały](linter.md#sygnały), [Linter: Kod, odnośniki i cytaty](linter.md#kod-odnośniki-i-cytaty) |
 | `BIERNIK-TE` | [Linter: Sygnały](linter.md#sygnały) |
 | `CENA-POZYCJI` | [Porównanie dwóch wersji: Cenniki](porownanie.md#cenniki) |
+| `CUDZYSLOW-ang` | [Linter: Znaki i układ tekstu](linter.md#znaki-i-układ-tekstu) |
 | `CZAS` | [Porównanie dwóch wersji: Czas zdania](porownanie.md#czas-zdania) |
 | `DATA` | [Porównanie dwóch wersji: Daty, kwoty i miary słownie](porownanie.md#daty-kwoty-i-miary-słownie), [Porównanie dwóch wersji: Miesiąc zapisany liczbą](porownanie.md#miesiąc-zapisany-liczbą) |
 | `DECYZJA` | [Porównanie dwóch wersji: Decyzje i zgody](porownanie.md#decyzje-i-zgody) |
+| `EM-DASH` | [Linter: Znaki i układ tekstu](linter.md#znaki-i-układ-tekstu) |
+| `EN-DASH-jako-mysl` | [Linter: Znaki i układ tekstu](linter.md#znaki-i-układ-tekstu) |
 | `ETAP` | [Porównanie dwóch wersji: Etap i sposób przekazania](porownanie.md#etap-i-sposób-przekazania) |
 | `FRAZEOLOGIA` | [Linter: Frazeologia](linter.md#frazeologia) |
 | `GRANICA` | [Porównanie dwóch wersji: Przykład z oferty](porownanie.md#przykład-z-oferty), [Porównanie dwóch wersji: Liczby słownie](porownanie.md#liczby-słownie), [Porównanie dwóch wersji: Przybliżenia](porownanie.md#przybliżenia), [Porównanie dwóch wersji: Granice po liczbie i w czasowniku](porownanie.md#granice-po-liczbie-i-w-czasowniku), [Porównanie dwóch wersji: Ten sam termin w innym zapisie](porownanie.md#ten-sam-termin-w-innym-zapisie) |
@@ -64,6 +67,7 @@ Sygnały wymienione na stronach dokumentacji i miejsce, w którym są opisane.
 | `PODMIOT` | [Linter: Wykonawca po skróceniu zdania](linter.md#wykonawca-po-skróceniu-zdania), [Kto komu co przekazuje: Zamiana ról i wykonawca](czynnosci.md#zamiana-ról-i-wykonawca) |
 | `PODPIS` | [Kto komu co przekazuje: Podpis i potwierdzenie podpisu](czynnosci.md#podpis-i-potwierdzenie-podpisu) |
 | `PODSTAWA` | [Porównanie dwóch wersji: Temat i podstawa](porownanie.md#temat-i-podstawa) |
+| `PODWOJNA-SPACJA` | [Linter: Znaki i układ tekstu](linter.md#znaki-i-układ-tekstu) |
 | `POTWIERDZENIE-PODPISU` | [Kto komu co przekazuje: Podpis i potwierdzenie podpisu](czynnosci.md#podpis-i-potwierdzenie-podpisu) |
 | `PROCENT` | [Porównanie dwóch wersji: Daty, kwoty i miary słownie](porownanie.md#daty-kwoty-i-miary-słownie), [Porównanie dwóch wersji: Minus, plus i tolerancja](porownanie.md#minus-plus-i-tolerancja) |
 | `PRZECINEK-KTORY` | [Linter: Sygnały](linter.md#sygnały) |

@@ -6,6 +6,7 @@
 //         [--genre doc|ui|legal|science] [--mode redakcja|korekta|audyt] [--json]
 // Import: import { lint, GENRES } from "./lint-pl.mjs"; lint(text, genre, mode) zwraca
 // ten sam obiekt co --json.
+import { layout } from "./layout.mjs";
 import { splitMarks, maskMarks, unmarkStyle, offerCards, readGlossary, displayFragment, glossaryHits, protectedSpans } from "./glossary.mjs";
 import { morphology, agreement } from "./morphology.mjs";
 import { register } from "./register.mjs";
@@ -236,6 +237,7 @@ export function lint(text, genre = "doc", mode = "redakcja", { index = false, mo
   if (!g) throw new Error(`Nieznany gatunek "${genre}". Dozwolone: ${Object.keys(GENRES).join(", ")}`);
   const hits = [];
   const original = text.split(/\r?\n/);
+  const syntax = source ? null : layout(original, markdown);
   const columns = new Map();
   function push(i, offset, id, cls, frag, details) {
     if (mode === "korekta" && cls === "STYL") return;
@@ -296,6 +298,7 @@ export function lint(text, genre = "doc", mode = "redakcja", { index = false, mo
         const at = offsets ? offsets[m.index] : m.index;
         const stop = m.index + m[0].length;
         const end = offsets ? offsets[stop-1] + 1 : stop;
+        if (cls === "TYPO" && syntax?.(i, at, end, id)) continue;
         if (cls === "STYL" && protectedAt(i, at, end-at)) continue;
         if (phrase) {
           phraseContext ??= styleContext(plainLines, i, scan, styleLines);

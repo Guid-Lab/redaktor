@@ -68,8 +68,10 @@ redaktor/
 │   ├── events.mjs           rozpoznawanie i dopasowanie czynności
 │   ├── document.mjs         spójność i powtórzenia
 │   ├── lint-pl.mjs          pre-skan, zero zależności
+│   ├── layout.mjs           wcięcia, tabele i znaczniki poza sygnałami TYPO
 │   ├── prose.mjs            Markdown, cytaty i zdania
 │   ├── unicode.mjs          pisma i znaki Unicode
+│   ├── cpu-clock.mjs        zegar do testów szybkości
 │   ├── *.test.mjs           testy lintera i danych wejściowych
 │   ├── validate-skill.mjs   walidacja frontmatter i linków w SKILL.md
 │   └── package.sh           buduje paczkę .skill/.zip do dist/

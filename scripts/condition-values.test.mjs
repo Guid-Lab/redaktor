@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { audit } from "./audit-pl.mjs";
 import { plainLimits } from "./limits.mjs";
+import { clock } from "./cpu-clock.mjs";
 
 const changes = (a, b) => audit(a, b, { markdown: [true, true] }).changes;
 
@@ -155,9 +156,9 @@ for (const [text, expected] of forms)
 
 test("warunek z dużą liczbą granic nie spowalnia odczytu", () => {
   const text = "cena przekracza 500 zł i termin wynosi 14 dni lub więcej ".repeat(2000);
-  const before = performance.now();
+  const before = clock();
   plainLimits(text);
-  assert.ok(performance.now() - before < 3000);
+  assert.ok(clock() - before < 3000);
 });
 
 const connectorSame = [

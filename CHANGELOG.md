@@ -2,6 +2,22 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.95] - 2026-12-17
+
+### Fixed
+- Linter nie zgłasza już wcięć, wyrównania kolumn w tabeli i dwóch spacji łamiących wiersz Markdown jako `PODWOJNA-SPACJA`. W plikach z zagnieżdżonymi listami takie fałszywe sygnały zasłaniały prawdziwe uwagi.
+- `CUDZYSLOW-ang`, `EM-DASH` i `EN-DASH-jako-mysl` pomijają nagłówek YAML, znaczniki i komentarze HTML, tytuły odnośników oraz kreskę w pustej komórce tabeli.
+- `SKILL.md` i pliki w `references/` mają w całości polskie cudzysłowy „…”. Wcześniej 230 par kończył prosty znak.
+
+### Added
+- Moduł `scripts/layout.mjs` z testami i opis sygnałów `TYPO` w dokumentacji.
+
+### Changed
+- Testy szybkości mierzą czas procesora i uwzględniają tempo komputera. Obciążona maszyna w CI nie daje już fałszywego błędu.
+
+### Known limitations
+- Komentarz lub znacznik HTML rozłożony na kilka wierszy wymaga ręcznej kontroli. W DOCX wcięcie ze spacji nadal daje sygnał.
+
 ## [1.17.94] - 2026-12-17
 
 ### Added

@@ -5,7 +5,7 @@ W komunikacji urzędowej przydają się [zalecenia dla administracji](https://ww
 Wymogi gatunku i precyzja terminów mają pierwszeństwo przed uproszczeniem.
 
 ## Tabela KEEP / CUT per gatunek
-Linter: `--genre doc|ui|legal|science` ustawia próg długości zdania i gęstości „który"
+Linter: `--genre doc|ui|legal|science` ustawia próg długości zdania i gęstości „który”
 oraz wycisza klasy, które dany rejestr każe zostawić (tabela GENRES w scripts/lint-pl.mjs).
 Prawniczy/naukowy = `legal`/`science`; UI/microcopy = `ui`; reszta = `doc`.
 
@@ -14,10 +14,10 @@ Prawniczy/naukowy = `legal`/`science`; UI/microcopy = `ui`; reszta = `doc`.
 - **UI / microcopy**: tryb rozkazujący (Dodaj zlecenie, Wybierz kategorię), bez
   grzecznościowej waty. Próg 12 słów jest sygnałem do lektury. Zachowaj warunki i nazwy przycisków.
 - **E-mail / powiadomienie**: najważniejsza informacja w pierwszym zdaniu. Użyj „wysłaliśmy”
-  tylko wtedy, gdy materiał wskazuje nadawcę jako wykonawcę i pasuje to do jego głosu. CUT: formuły otwierające typu „Mam nadzieję, że…".
-- **B2B / oferta**: „Państwo" lub bezosobowo; „Ty" tylko jeśli taki głos marki. KEEP:
+  tylko wtedy, gdy materiał wskazuje nadawcę jako wykonawcę i pasuje to do jego głosu. CUT: formuły otwierające typu „Mam nadzieję, że…”.
+- **B2B / oferta**: „Państwo” lub bezosobowo; „Ty” tylko jeśli taki głos marki. KEEP:
   konkret produktu, CTA. CUT: superlatywy, sztuczna pilność, reguła trójki.
-- **Blog / marketing**: bezpośrednie „ty", pytania; emoji wyjątkowo. Korzyść musi
+- **Blog / marketing**: bezpośrednie „ty”, pytania; emoji wyjątkowo. Korzyść musi
   wynikać z cechy (nie zmyślaj); oceny zastępuj dowodem (liczba/warunek/przykład).
 - **Naukowy**: KEEP hedging, strona bierna w metodach, terminologia. CUT: wata wstępów,
   inflacja przymiotników, kalki.

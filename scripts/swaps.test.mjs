@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { audit } from "./audit-pl.mjs";
+import { clock } from "./cpu-clock.mjs";
 
 const changes = (a, b) => audit(a, b).changes;
 
@@ -450,7 +451,7 @@ test("zamiana rozłożona na dwa zdania nie jest zmianą", () => {
 test("długi tekst z wieloma podobnymi zdaniami jest porównywany szybko", () => {
   const a = Array.from({ length: 1500 }, (_, n) => `Firma ${n} kupiła towar od dostawcy ${n + 1}.`).join("\n");
   const b = a.replace("Firma 700 kupiła towar od dostawcy 701.", "Dostawca 701 kupił towar od firmy 700.");
-  const start = performance.now();
+  const start = clock();
   audit(a, b);
-  assert.ok(performance.now() - start < 20000);
+  assert.ok(clock() - start < 20000);
 });

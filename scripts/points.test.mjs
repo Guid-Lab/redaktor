@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { audit } from "./audit-pl.mjs";
 import { pointChanged, readPoints } from "./points.mjs";
+import { clock } from "./cpu-clock.mjs";
 
 const run = (x, y, markdown = true) => audit(x, y, { markdown: [markdown, markdown] }).changes;
 const ids = (x, y, markdown) => run(x, y, markdown).map(c => c.id);
@@ -91,7 +92,7 @@ test("czasownik początku lub końca zmienia znaczenie „w”", () => {
 });
 
 test("odczyt długiego zdania nie zwalnia", () => {
-  const text = "odpowiedz do piątku przed 15 maja po godzinie 16 w dniu ".repeat(400), start = performance.now();
+  const text = "odpowiedz do piątku przed 15 maja po godzinie 16 w dniu ".repeat(400), start = clock();
   readPoints(text);
-  assert.ok(performance.now() - start < 1500);
+  assert.ok(clock() - start < 1500);
 });

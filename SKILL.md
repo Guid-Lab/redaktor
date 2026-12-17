@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.94"
+  version: "1.17.95"
   language: pl
 ---
 
@@ -22,7 +22,7 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
 ## Kiedy używać / kiedy NIE
 - Używaj: korekta, redakcja, audyt lub tłumaczenie polskiego tekstu użytkowego
   (dokument, mail, README, UI/microcopy, post, oferta, raport).
-- NIE używaj: pisanie od zera bez zarysu (z zarysem: tryb „Pisanie z zarysu"), zmiana
+- NIE używaj: pisanie od zera bez zarysu (z zarysem: tryb „Pisanie z zarysu”), zmiana
   sensu na życzenie, tekst wynikowy w innym języku, poezja i literatura, identyfikatory i komentarze w kodzie.
 
 ## Tryby (ustal na starcie; domyślnie: redakcja + audyt)
@@ -35,8 +35,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
   Zobacz [odmiana i składnia](references/norma.md).
 - **Pisanie z zarysu**: użytkownik daje szkic lub przedstawienie tematu i prosi o nowy
   tekst (nie o redakcję szkicu). Lista kontrolna:
-  1. Fakty, liczby, nazwy i modalność („około", „orientacyjnie", „jeśli") tylko z zarysu;
-     nie wzmacniaj („około 180 tys." nie staje się „nawet 180 tys.").
+  1. Fakty, liczby, nazwy i modalność („około”, „orientacyjnie”, „jeśli”) tylko z zarysu;
+     nie wzmacniaj („około 180 tys.” nie staje się „nawet 180 tys.”).
   2. Głos i rola autora: osoba gramatyczna z zarysu, kto pisze i w jakiej roli, podpis.
   3. Budowa wg anty-ai.md pkt 7b: długość akapitów z wagi wątków, śródtytuł tylko nad
      wyodrębnionym wątkiem. Nie narzucaj liczby akapitów ani długości sekcji.
@@ -48,21 +48,21 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
      zapytaj poza tekstem o rozstrzygnięcie.
   5. Sprawdź aktualność odniesień czasowych względem dzisiejszej daty i zgłoś rozjazd.
   6. Po napisaniu przepuść tekst przez pełny standard (kategorie z Procesu, linter)
-     i zrób audyt semantyczny względem zarysu zamiast względem „oryginału".
+     i zrób audyt semantyczny względem zarysu zamiast względem „oryginału”.
 
 ## Zasady nadrzędne
 1. **Priorytet konfliktów**: sens/fakty/intencja > gatunek/marka > naturalność >
    jasność > poprawność > zwięzłość. Nie upraszczaj kosztem precyzji; nie zmieniaj
    terminologii, która ma zostać stała.
 2. **Werdykt dla każdej uwagi językowej** (dokładnie jeden):
-   - **[BŁĄD]**: niezgodne z normą, w audycie tylko zgłoś (np. „wziąść", „poszłem",
+   - **[BŁĄD]**: niezgodne z normą, w audycie tylko zgłoś (np. „wziąść”, „poszłem”,
      brak przecinka w „myślę że”, brak wymaganej odmiany nazwiska).
    - **[WARIANT]**: dopuszczalne potocznie, nietrafione w normie wzorcowej
      (np. „widzę tą firmę”). Poprawiaj tylko w rejestrze oficjalnym.
      W oficjalnym mailu zmień „tą firmę” na „tę firmę” z etykietą [WARIANT].
      Zachowaj narzędnik „z tą firmą” oraz oryginalną formę w cytacie.
    - **[STYL]**: poprawne, zmiana z innego powodu (np. „póki co”, „w chwili obecnej”,
-     „realizować", kalka, maniera AI).
+     „realizować”, kalka, maniera AI).
    Bez źródła normatywnego: najwyżej **[STYL]**, nigdy [BŁĄD]. **Częstość nie
    zmienia werdyktu.** Sprawdź dosłowne znaczenie zwrotu przed skróceniem.
    W „miesiącu zakupu” usunięcie słowa „miesiąc” zmieni okres rozliczenia.
@@ -71,7 +71,7 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    Szczegóły i tabela KEEP/CUT: [references/rejestr.md](references/rejestr.md).
 4. **W redakcji** zachowaj akapity, które nie wymagają zmian. Zmieniaj konstrukcję
    zdania, gdy pomaga to odbiorcy i zachowuje sens. Nie zakładaj minimalnej liczby poprawek.
-5. **Zero fabrykacji**: nie „konkretyzuj" ogólnika zmyśloną liczbą; pusty fragment
+5. **Zero fabrykacji**: nie „konkretyzuj” ogólnika zmyśloną liczbą; pusty fragment
    usuń lub oznacz, nie wypełniaj.
 
 ## Jak pracować z tekstem
@@ -138,8 +138,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
      3–6 definicji, odmiany i granic nazw, 7 sensu, 8 rozwijania skrótów.
    - Norma, fleksja, rekcja, ortografia 2026: [references/norma.md](references/norma.md)
    - Wielkie/małe litery (grzecznościowe, urzędy, święta, marki, mieszkańcy, tytuły,
-     skrótowce) ze źródłami PWN i RJP oraz blokiem „ZMIANY 2026": [references/wielkie-litery.md](references/wielkie-litery.md)
-   - Interpunkcja (przecinek, zdania podrzędne/współrzędne, jak/niż, imiesłowy, „to",
+     skrótowce) ze źródłami PWN i RJP oraz blokiem „ZMIANY 2026”: [references/wielkie-litery.md](references/wielkie-litery.md)
+   - Interpunkcja (przecinek, zdania podrzędne/współrzędne, jak/niż, imiesłowy, „to”,
      wtrącenia, dwukropek/średnik/nawias/myślnik, mity) z cytatami PWN: [references/interpunkcja.md](references/interpunkcja.md)
    - Kalki składniowe i leksykalne, połączenia wyrazów, fałszywi przyjaciele: [references/kalki.md](references/kalki.md)
    - Wskazówki stylistyczne i ochrona głosu autora: [references/anty-ai.md](references/anty-ai.md)

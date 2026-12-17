@@ -8,29 +8,29 @@ Sprawdź, co czytelnik zyska. Przykładowe skróty stosuj tylko wtedy,
 gdy zachowują sens, rejestr i głos autora. W korekcie nie przepisuj stylu.
 
 ## 2. Otwarcia, łączniki, zamknięcia (wytnij lub przebuduj)
-- Otwarcia/wtręty: „Warto zauważyć/podkreślić, że", „Należy zauważyć, że", „Kluczowym
-  elementem jest", „Kluczową rolę odgrywa", „W dzisiejszym (dynamicznie/szybko)
-  zmieniającym się świecie", „W obecnych czasach", „W dobie/erze", „W tym artykule
-  przyjrzymy się/omówimy", „Nie ulega wątpliwości", „Powszechnie wiadomo".
-- Łączniki w nadmiarze: „Co istotne", „Co więcej", „Ponadto", „Niemniej
-  jednak", „W kontekście", „W rezultacie", „Tym samym", „Dzięki temu".
-- Powtarzalne zakończenia: „Podsumowując", „Reasumując",
-  „Konkludując", „Z powyższych rozważań wynika", „Biorąc pod uwagę powyższe".
+- Otwarcia/wtręty: „Warto zauważyć/podkreślić, że”, „Należy zauważyć, że”, „Kluczowym
+  elementem jest”, „Kluczową rolę odgrywa”, „W dzisiejszym (dynamicznie/szybko)
+  zmieniającym się świecie”, „W obecnych czasach”, „W dobie/erze”, „W tym artykule
+  przyjrzymy się/omówimy”, „Nie ulega wątpliwości”, „Powszechnie wiadomo”.
+- Łączniki w nadmiarze: „Co istotne”, „Co więcej”, „Ponadto”, „Niemniej
+  jednak”, „W kontekście”, „W rezultacie”, „Tym samym”, „Dzięki temu”.
+- Powtarzalne zakończenia: „Podsumowując”, „Reasumując”,
+  „Konkludując”, „Z powyższych rozważań wynika”, „Biorąc pod uwagę powyższe”.
   WYJĄTEK gatunkowy: w referacie i wystąpieniu to zwykłe formuły ostatniego akapitu
   („Formuły wprowadzające ostatni akapit to np. Podsumowując..., Reasumując..., Sumując...”,
   Wzory tekstów użytkowych, w: Polszczyzna na co dzień, red. M. Bańko, PWN, s. 754). Tnij
   w krótkim tekście użytkowym i publicystycznym, gdy zamykają coś, co właśnie padło.
-- Formuły do rozważenia, gdy nic nie wnoszą: „Pragnę nadmienić, że…",
-  „Uprzejmie informuję…", „W trosce o najwyższą jakość…", „Mam nadzieję, że ten
-  e-mail zastaje Pana w dobrym zdrowiu".
+- Formuły do rozważenia, gdy nic nie wnoszą: „Pragnę nadmienić, że…”,
+  „Uprzejmie informuję…”, „W trosce o najwyższą jakość…”, „Mam nadzieję, że ten
+  e-mail zastaje Pana w dobrym zdrowiu”.
 
 ## 3. Przymiotniki-wata (wytnij, jeśli znikają bez straty sensu)
 dedykowany, kompleksowy, holistyczny, synergiczny, rewolucyjny, innowacyjny,
 intuicyjny, nowoczesny, wszechstronny, dynamiczny, przełomowy; oraz inflacyjne
 kluczowy/istotny/znaczący/fundamentalny (sprawdź, czy określają konkretną cechę).
-Test: „jeśli przymiotnik znika bez straty znaczenia, był watą".
-WYJĄTEK kontekstowy: „kompleksowa obsługa/usługa" bywa rzeczowym opisem usługi
-(zostaw); „kompleksowe rozwiązanie/podejście/budownictwo" flaguj.
+Test: „jeśli przymiotnik znika bez straty znaczenia, był watą”.
+WYJĄTEK kontekstowy: „kompleksowa obsługa/usługa” bywa rzeczowym opisem usługi
+(zostaw); „kompleksowe rozwiązanie/podejście/budownictwo” flaguj.
 
 Przy opisie usługi sprawdź, co obejmuje oferta. Jeśli „kompleksowa obsługa”
 oznacza pomiar, dostawę i montaż, zachowaj te trzy czynności. Nie uzupełniaj
@@ -47,7 +47,7 @@ Pytanie na początku tekstu może zapowiadać odpowiedź. W FAQ to naturalny
 układ. Jeśli pytanie sugeruje niepotwierdzoną tezę, nie przekształcaj go
 w stanowcze twierdzenie. Sprawdź, co faktycznie wynika z materiału.
 
-## 4. Unikanie „jest/to" → przywróć (polski często opuszcza łącznik: „X to Y")
+## 4. Unikanie „jest/to” → przywróć (polski często opuszcza łącznik: „X to Y”)
 stanowi → jest/to; posiadać → mieć; pełni funkcję / odgrywa rolę → jest; jawi się
 jako; charakteryzuje się; może poszczycić się.
 
@@ -72,8 +72,8 @@ radość. Zachowaj „udzielić się”.
 „Plan może ulec zmianie” można zastąpić zdaniem „Plan może się zmienić”.
 Zachowaj „może”. Nie przenoś tego skrótu na „ulec presji” ani „ulec rywalce”.
 
-Wata: „w celu" → „żeby"; „z uwagi na fakt, że" → „bo/ponieważ"; „w zakresie / w ramach
-/ jeśli chodzi o" → często do wycięcia; „który jest" → do wycięcia.
+Wata: „w celu” → „żeby”; „z uwagi na fakt, że” → „bo/ponieważ”; „w zakresie / w ramach
+/ jeśli chodzi o” → często do wycięcia; „który jest” → do wycięcia.
 Pleonazmy: okres czasu, cofać się do tyłu, w pełni kompletny, w miesiącu maju,
 najbardziej optymalny, potencjalna możliwość, akwen wodny, fakt autentyczny.
 
@@ -88,28 +88,28 @@ Najpierw sprawdź, czy skrót zmieni pewność, częstotliwość lub zakres twie
 Zachowaj „może”, „prawdopodobnie”, „zwykle”, „większość” i „co do zasady”,
 jeśli niosą tę informację. W razie wątpliwości zachowaj zastrzeżenie.
 Nadmierny hedging: potencjalnie, prawdopodobnie, niejako, poniekąd, w pewnym sensie,
-wydaje się, można przypuszczać. Lizusostwo: „Świetne pytanie!", „Masz całkowitą rację!".
-Artefakty: „Oto…", „Mam nadzieję, że to pomoże", „Oczywiście!", „Jasne!", „Czy
-chciałbyś…", „Daj znać". Zachowaj zastrzeżenia dotyczące aktualności danych, jeśli są ważne dla czytelnika.
+wydaje się, można przypuszczać. Lizusostwo: „Świetne pytanie!”, „Masz całkowitą rację!”.
+Artefakty: „Oto…”, „Mam nadzieję, że to pomoże”, „Oczywiście!”, „Jasne!”, „Czy
+chciałbyś…”, „Daj znać”. Zachowaj zastrzeżenia dotyczące aktualności danych, jeśli są ważne dla czytelnika.
 
 ## 7. Struktury
-- Binarny kontrast / redefinicja: „To nie X, to Y", „Nie chodzi o X, chodzi o Y",
-  „Nie tylko…, ale…"; warianty angielskie (It isn't…, This is about…, This isn't…,
+- Binarny kontrast / redefinicja: „To nie X, to Y”, „Nie chodzi o X, chodzi o Y”,
+  „Nie tylko…, ale…”; warianty angielskie (It isn't…, This is about…, This isn't…,
   They don't just…, The real shift…); UKRYTA wersja rozbita na dwa krótkie zdania;
-  polska triada „Bez… Bez… Bez…". Zaczynaj od twierdzenia, nie od negacji.
+  polska triada „Bez… Bez… Bez…”. Zaczynaj od twierdzenia, nie od negacji.
 - Reguła trójki / triady staccato — zostaw tylko, gdy wszystkie trzy człony niosą fakt.
 - Zachowaj zakres „zawsze”, „nigdy”, „każdy”. Nie dopisuj liczb.
-- Puste zapowiedzi: „Implikacje są znaczące" → nazwij jakie.
+- Puste zapowiedzi: „Implikacje są znaczące” → nazwij jakie.
 - Jeśli w raporcie wskazano wykonawcę, można go nazwać. Nie zgaduj, kto odpowiada za wynik.
-- Płytkie ogony imiesłowowe: „co podkreśla jego znaczenie", „odzwierciedlając",
-  „przyczyniając się do".
+- Płytkie ogony imiesłowowe: „co podkreśla jego znaczenie”, „odzwierciedlając”,
+  „przyczyniając się do”.
 - Zachowaj powtarzalność terminów. Zmiana nazwy może sugerować inny przedmiot.
-- Fałszywe zakresy „od X do Y", gdzie X,Y nie są na skali.
+- Fałszywe zakresy „od X do Y”, gdzie X,Y nie są na skali.
 - Dummy-nagłówki (nagłówek, po nim zdanie będące jego parafrazą).
-- Metakomentarz: „zanurzmy się", „przyjrzyjmy się bliżej", „rozłóżmy to na czynniki".
-- Aforyzmy-formuły: „dane to ropa naftowa XXI wieku", „X to język Y", „święty Graal".
-- Sztuczne puenty i staccato-dramat; rozmowne otwarcia: „Szczerze?", „Umówmy się",
-  „Prawda jest taka", „Powiem wprost".
+- Metakomentarz: „zanurzmy się”, „przyjrzyjmy się bliżej”, „rozłóżmy to na czynniki”.
+- Aforyzmy-formuły: „dane to ropa naftowa XXI wieku”, „X to język Y”, „święty Graal”.
+- Sztuczne puenty i staccato-dramat; rozmowne otwarcia: „Szczerze?”, „Umówmy się”,
+  „Prawda jest taka”, „Powiem wprost”.
 
 ## 7b. Budowa tekstu
 

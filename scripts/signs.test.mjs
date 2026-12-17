@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { audit } from "./audit-pl.mjs";
 import { plainSigns } from "./signs.mjs";
+import { clock } from "./cpu-clock.mjs";
 
 const run = (a, b, markdown) => audit(a, b, markdown && { markdown: [true, true] }).changes;
 const ids = (a, b, markdown) => [...new Set(run(a, b, markdown).map(x => x.id))].sort().join(",");
@@ -103,8 +104,8 @@ test("komórka tabeli bez minusa daje alarm", () => {
 
 test("bardzo długi wiersz nie zatrzymuje audytu", () => {
   for (const part of ["minus pięć stopni ", "od –5 do –3 stopni mrozu ", "plus minus 5 mm ", "–5 "]) {
-    const text = part.repeat(3000), start = performance.now();
+    const text = part.repeat(3000), start = clock();
     plainSigns(text, text);
-    assert.ok(performance.now() - start < 3000, part);
+    assert.ok(clock() - start < 3000, part);
   }
 });

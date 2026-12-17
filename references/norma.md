@@ -1,7 +1,7 @@
 # Norma: ortografia 2026, fleksja, rekcja, interpunkcja
 
-Spis: 1. Formy z potwierdzeniem  2. Interpunkcja  3. Przypadki i rekcja (QA)  4. Liczebniki
-5. Odmiana nazwisk i obcych nazw  6. Imiesłowy przysłówkowe  7. Ortografia 2026 (RJP)
+Spis: 1. Formy z potwierdzeniem · 2. Interpunkcja · 3. Przypadki i rekcja (QA) · 4. Liczebniki
+5. Odmiana nazwisk i obcych nazw · 6. Imiesłowy przysłówkowe · 7. Ortografia 2026 (RJP)
 W sprawach pisowni i interpunkcji stosuj [hierarchię źródeł](zrodla.md).
 Rozstrzygnięcia dotyczące formy słowa sprawdzaj w jego haśle lub w odpowiedzi poradni.
 
@@ -17,7 +17,7 @@ Odróżniaj podwójne stopniowanie („bardziej lepszy”) od oceny stylistyczne
 wyrażenia „najbardziej optymalny”.
 
 ## 2. Interpunkcja → osobny moduł
-Pełne reguły przecinka, spójników, „jak/niż", imiesłowów, „to", wtrąceń, dwukropka/
+Pełne reguły przecinka, spójników, „jak/niż”, imiesłowów, „to”, wtrąceń, dwukropka/
 średnika/nawiasu/myślnika oraz mity → [interpunkcja.md](interpunkcja.md).
 
 ## 3. Przypadki i rekcja (lista QA)
@@ -29,14 +29,14 @@ Pełne reguły przecinka, spójników, „jak/niż", imiesłowów, „to", wtrą
   np. „mam czas” → „nie mam czasu”. Zachowaj celownik w „nie pomagam koledze”.
 - Sprawdzaj znaczenie czasownika, np. „używam klucza”, „szukam klucza”,
   „zapomniałem o kluczu”. Nie przypisuj jednego przypadka wszystkim znaczeniom.
-- Celownik po: pomagać, ufać, dziękować, przyglądać się („pomagam koledze").
+- Celownik po: pomagać, ufać, dziękować, przyglądać się („pomagam koledze”).
 - Odróżnij orzecznik rzeczownikowy „jest lekarzem” od przymiotnikowego „jest spokojny”.
 - Biernik zaimka „ta” w piśmie wzorcowym ma formę „tę”. W oficjalnym mailu
   popraw „zaprosić tą firmę” na „zaprosić tę firmę”. W systemie Redaktora
   oznacz zmianę jako [WARIANT], bo biernik „tą” występuje w potocznej mowie.
   W narzędniku zachowaj „z tą firmą”. [Poradnia UW](https://poradniajezykowa.uw.edu.pl/porady/te-czy-ta/).
 - W neutralnej prozie preferuj „podobny do kogoś”. Przy stylizacji sprawdź kontekst.
-- Miejscownik po „w" w nazwach miesięcy: „w kwietniu" (nie „w kwiecień").
+- Miejscownik po „w” w nazwach miesięcy: „w kwietniu” (nie „w kwiecień”).
 
 ### Dwa czasowniki i jedno dopełnienie
 
@@ -61,8 +61,8 @@ rzeczywiście mają wspólne dopełnienie.
   Porównaj też „trzy osoby przyszły” i „więcej niż trzy osoby przyszło”
   ([Poradnia UW](https://poradniajezykowa.uw.edu.pl/porady/wiecej-niz-trzy-osoby-weszlo-czy-weszly/)).
 - Liczebniki zbiorowe dla dzieci / grup mieszanych / rzeczowników pluralia tantum:
-  „dwoje dzieci", „troje drzwi", „czworo studentów" (grupa mieszana).
-- Zgoda z liczebnikiem nieokreślonym: „wielu pisarzy starało się" (nie „starali się").
+  „dwoje dzieci”, „troje drzwi”, „czworo studentów” (grupa mieszana).
+- Zgoda z liczebnikiem nieokreślonym: „wielu pisarzy starało się” (nie „starali się”).
 
 ## 5. Odmiana nazwisk i obcych nazw
 Sprawdź wymowę, rodzaj i funkcję nazwy. Nie zakładaj, że każda forma wymaga
@@ -100,7 +100,7 @@ Podstawą jest [załącznik nr 1 do komunikatu RJP](https://rjp.pan.pl/komunikat
   „superpomysł” i „super pomysł”, „ekosklep” i „eko sklep”, „miniserial” i „mini serial”.
 - Pkt 10. Cząstki niby- i quasi- z wyrazem rozpoczynającym się małą literą pisz
   razem („nibyartysta”, „quasinauka”). Odróżniaj samodzielne „niby”, np. „Niby dlaczego?”.
-- Przymiotniki od nazwisk małą literą: „dramat szekspirowski", „styl mozartowski".
+- Przymiotniki od nazwisk małą literą: „dramat szekspirowski”, „styl mozartowski”.
 - W nazwach typu „Plac Zbawiciela” pierwszy człon pisz wielką literą. Wyjątkiem jest
   „ulica”, np. „ulica Długa”. Osobna reguła dotyczy geografii, np. „jezioro Śniardwy”.
   [RJP, wycofanie pkt 8b oraz pkt 8c](https://rjp.pan.pl/komunikat-rady-jezyka-polskiego-przy-prezydium-pan-z-dnia-7-listopada-2025-r/).

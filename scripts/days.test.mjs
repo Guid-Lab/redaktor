@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { audit } from "./audit-pl.mjs";
 import { weekdays } from "./days.mjs";
+import { clock } from "./cpu-clock.mjs";
 
 const changes = (a, b) => audit(a, b).changes;
 
@@ -81,7 +82,7 @@ for (const [text, expected] of [
 
 test("długi tekst z nazwami dni nie spowalnia odczytu", () => {
   const text = "w poniedziałki i środy, a także od czwartku do soboty ".repeat(4000);
-  const before = performance.now();
+  const before = clock();
   weekdays(text);
-  assert.ok(performance.now() - before < 1500);
+  assert.ok(clock() - before < 1500);
 });

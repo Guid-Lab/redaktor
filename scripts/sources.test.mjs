@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { audit } from "./audit-pl.mjs";
 import { compareSources } from "./sources.mjs";
+import { clock } from "./cpu-clock.mjs";
 
 const run = (x, y, markdown = true) => audit(x, y, { markdown: [markdown, markdown] }).changes;
 const sources = (x, y, markdown) => run(x, y, markdown).filter(c => c.id === "ZRODLO");
@@ -93,9 +94,9 @@ test("numer wiersza i kolumny wskazuje źródło", () => {
 
 test("długi tekst ze źródłami opinii nie spowalnia odczytu", () => {
   const rows = suffix => Array.from({ length: 1000 }, (_, i) => "Według producenta wynik numer " + i + suffix + " jest dobry.");
-  const changes = [], before = performance.now();
+  const changes = [], before = clock();
   compareSources([rows(""), rows("a")], changes);
-  assert.ok(performance.now() - before < 3000);
+  assert.ok(clock() - before < 3000);
   assert.deepEqual(changes, []);
 });
 

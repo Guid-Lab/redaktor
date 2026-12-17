@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { audit } from "./audit-pl.mjs";
+import { clock } from "./cpu-clock.mjs";
 
 const changes = (a, b) => audit(a, b).changes;
 
@@ -124,7 +125,7 @@ test("usunięta częstotliwość wskazuje właściwe miejsce", () => {
 
 test("długi tekst z okresami nie spowalnia audytu", () => {
   const text = "Płacisz 50 zł miesięcznie.\n".repeat(500);
-  const before = performance.now();
+  const before = clock();
   assert.deepEqual(changes(text, text), []);
-  assert.ok(performance.now() - before < 6000);
+  assert.ok(clock() - before < 6000);
 });

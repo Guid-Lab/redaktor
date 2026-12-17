@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { audit } from "./audit-pl.mjs";
+import { clock } from "./cpu-clock.mjs";
 
 const changes = (a, b) => audit(a, b).changes;
 
@@ -357,14 +358,14 @@ test("dwa kolejne dni jako przedział i wyliczenie", () => {
 test("wiele terminów w długim tekście", () => {
   const line = (i, word) => `Etap ${i}: prace zakończ ${word} ${i % 28 + 1} maja 2026 r.`;
   const text = (word) => Array.from({ length: 1500 }, (_, i) => line(i, word)).join("\n");
-  const start = performance.now();
+  const start = clock();
   assert.deepEqual(changes(text("do dnia"), text("najpóźniej")), []);
-  assert.ok(performance.now() - start < 20000);
+  assert.ok(clock() - start < 20000);
 });
 
 test("wiele terminów w jednym akapicie bez podziału na punkty", () => {
   const text = (word) => Array.from({ length: 400 }, (_, i) => `prace zakończ ${word} ${i % 28 + 1} maja 2026 r. oraz`).join("\n");
-  const start = performance.now();
+  const start = clock();
   assert.deepEqual(changes(text("do dnia"), text("najpóźniej")), []);
-  assert.ok(performance.now() - start < 20000);
+  assert.ok(clock() - start < 20000);
 });

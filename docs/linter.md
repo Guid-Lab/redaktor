@@ -104,6 +104,27 @@ i **NIEWIDOCZNY** również w cytatach i adresach. Takie miejsca sprawdź osobno
 bez ingerencji w oryginał. Zagnieżdżenia Markdown, granice zdań i skróty
 rozpoznaje w przybliżeniu.
 
+### Znaki i układ tekstu
+
+Klasa `TYPO` obejmuje cztery sygnały, które dotyczą zapisu zdania:
+
+- **PODWOJNA-SPACJA** wskazuje co najmniej dwie spacje między wyrazami.
+- **CUDZYSLOW-ang** wskazuje prosty lub angielski cudzysłów, np. "oferta".
+- **EM-DASH** wskazuje pauzę (—), a **EN-DASH-jako-mysl** półpauzę w roli myślnika.
+
+Trzy ostatnie działają tylko w trybie `redakcja`, bo są preferencją stylu.
+
+Znaki, które budują układ pliku, nie dają tych sygnałów. Dotyczy to:
+
+- wcięcia na początku wiersza, także przy punkcie listy i przypisie,
+- wyrównania kolumn w tabeli oraz kreski w pustej komórce,
+- dwóch spacji na końcu wiersza Markdown, które wymuszają złamanie,
+- cudzysłowów w nagłówku YAML, w tytule odnośnika i w znacznikach HTML.
+
+W DOCX wcięcie ze spacji nadal daje sygnał, bo w edytorze służy do tego
+ustawienie akapitu. W pliku `.txt` sygnał dają też zbędne spacje na końcu wiersza.
+Komentarz lub znacznik HTML rozłożony na kilka wierszy sprawdź ręcznie.
+
 ## Wskazówki stylu
 
 Wskazania stylu wymagają lektury zdania. „W miesiącu zakupu” określa okres,

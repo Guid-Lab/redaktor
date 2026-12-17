@@ -1,7 +1,7 @@
 # Kalki, anglicyzmy, połączenia wyrazów, fałszywi przyjaciele
 
-Spis: 1. Skan kalek jako TEST  2. Kalki składniowe  3. Anglicyzmy leksykalne i biznesowe
-4. Połączenia wyrazów  5. Fałszywi przyjaciele  6. Pisma i znaki Unicode  7. Co zostawić
+Spis: 1. Skan kalek jako TEST · 2. Kalki składniowe · 3. Anglicyzmy leksykalne i biznesowe
+4. Połączenia wyrazów · 5. Fałszywi przyjaciele · 6. Pisma i znaki Unicode · 7. Co zostawić
 
 ## 1. Skan kalek jako TEST (nie zamknięta lista)
 To robocze propozycje do redakcji. Podobieństwo do zwrotu obcego nie rozstrzyga
@@ -9,41 +9,41 @@ o poprawności. Sprawdź znaczenie i rejestr. Odrzuć zamiennik, który zmienia
 zakres, wykonawcę, stopień pewności lub termin branżowy. W korekcie pozostaw styl autora.
 
 ## 2. Kalki składniowe (przed → po)
-- „tak długo, jak (się robi)" → „dopóki (się robi)" [STYL, nie BŁĄD]. Wg PWN konstrukcja
-  jest poprawna, a drugie „długo" zbędne (K. Kłosińska, zrodla.md). „Dopóki" to tylko
+- „tak długo, jak (się robi)” → „dopóki (się robi)” [STYL, nie BŁĄD]. Wg PWN konstrukcja
+  jest poprawna, a drugie „długo” zbędne (K. Kłosińska, zrodla.md). „Dopóki” to tylko
   oszczędniejsza alternatywa; proponuj, nie poprawiaj jako błąd.
 - „Wydaje się być trafny” można skrócić do „wydaje się trafny” [STYL].
   Zachowaj stopień pewności autora. Zamiana na „jest trafny” zmieniłaby sens.
-- „w oparciu o" → „na podstawie" / „według".
-- „adresować problem" / „zaadresować potrzebę" → „zająć się" / „odpowiedzieć na potrzebę".
-- „dostarczać wartość" → „wnosić wartość" / „dawać coś od siebie".
+- „w oparciu o” → „na podstawie” / „według”.
+- „adresować problem” / „zaadresować potrzebę” → „zająć się” / „odpowiedzieć na potrzebę”.
+- „dostarczać wartość” → „wnosić wartość” / „dawać coś od siebie”.
 - Zostaw „być w stanie”, gdy „móc” mogłoby sugerować pozwolenie zamiast zdolności.
 - „Ma to sens” może wyrażać ocenę celowości. Zostaw, gdy „to logiczne” zmienia ocenę.
 - „Na koniec dnia” może wskazywać porę, np. w grafiku dyżurów. Zachowaj ją.
   W rozmowie zwrot może podkreślać wniosek mimo zastrzeżeń
   ([WSJP PAN](https://wsjp.pl/haslo/podglad/105994/na-koniec-dnia)).
   W oficjalnym podsumowaniu rozważ „ostatecznie”, o ile zachowasz nacisk.
-- „wywierać wpływ" → „wpływać".
-- „w kontekście X" → „jeśli chodzi o X" / „co do X".
+- „wywierać wpływ” → „wpływać”.
+- „w kontekście X” → „jeśli chodzi o X” / „co do X”.
 - „Na poziomie” może określać wysokość, wartość lub etap. Zachowaj np. „na poziomie
   morza”. „Sprzedaż była na poziomie około stu sztuk” można skrócić do
   „Sprzedano około stu sztuk”. Nie usuwaj przybliżenia.
-- „dedykowany" → „przeznaczony" / „skierowany do" / „osobny".
-- „pójść głębiej w temat" / „deep dive" → „zgłębić" / „wgryźć się".
-- „w temacie X" → „w sprawie X".
+- „dedykowany” → „przeznaczony” / „skierowany do” / „osobny”.
+- „pójść głębiej w temat” / „deep dive” → „zgłębić” / „wgryźć się”.
+- „w temacie X” → „w sprawie X”.
 - „Przyszli celem omówienia planu” można uprościć do „Przyszli, żeby omówić plan”.
   Gdy autor nazywa cel, zachowaj tę informację. W zdaniach „Celem spotkania jest
   omówienie planu” i „Omówienie planu jest celem spotkania” zamiana „celem”
   na „żeby” naruszyłaby składnię.
-- „posiadać" (nadużywane) → „mieć".
-- „w przypadku, gdy" → „gdy" / „jeśli".
-- „pomimo faktu, że" / „z uwagi na fakt, że" → „mimo że / choć", „bo / ponieważ".
-- „na chwilę obecną" / „na dzień dzisiejszy" → „teraz" / „obecnie".
-- „procesować" → „przetwarzać"; „requestować" → „żądać/prosić"; „alignować się" → „uzgadniać".
-- „bazować o" → „bazować na"; „dyskutować temat" → „dyskutować o/nad tematem".
+- „posiadać” (nadużywane) → „mieć”.
+- „w przypadku, gdy” → „gdy” / „jeśli”.
+- „pomimo faktu, że” / „z uwagi na fakt, że” → „mimo że / choć”, „bo / ponieważ”.
+- „na chwilę obecną” / „na dzień dzisiejszy” → „teraz” / „obecnie”.
+- „procesować” → „przetwarzać”; „requestować” → „żądać/prosić”; „alignować się” → „uzgadniać”.
+- „bazować o” → „bazować na”; „dyskutować temat” → „dyskutować o/nad tematem”.
 - Zawieszony przysłówek (szyk angielski): przysłówek po dopełnieniu, gdy naprawdę
   określa rzeczownik → zamień na przymiotnik i przesuń przed rzeczownik. „przepływu
-  informacji cyklicznie" → „cyklicznego przepływu informacji". [STYL, heurystyka]
+  informacji cyklicznie” → „cyklicznego przepływu informacji”. [STYL, heurystyka]
 
 ### 2b. Kiedy zamiennik zmienia sens
 - „Wsparcie dla zespołu” wskazuje odbiorcę. „Wsparcie zespołu” może też sugerować,
@@ -99,10 +99,10 @@ W redakcji możesz zaproponować „budować relację” w miejsce „budować r
 jeśli nie chodzi o nazwę pojęcia specjalistycznego.
 
 ## 5. Fałszywi przyjaciele (wymagają kontekstu, sama obecność to nie błąd)
-aktualnie (≠ ang. „actually" = właściwie; „aktualnie" = obecnie); ewentualnie
-(≠ „eventually" = ostatecznie); sympatyczny (≠ „sympathetic" = współczujący);
-transparentny (często lepiej „przejrzysty"); definitywnie (≠ „definitely" = na pewno);
-dekada (po polsku też „10 dni"); kondycja (≠ „condition" = warunek; częstszy kłopot to
+aktualnie (≠ ang. „actually” = właściwie; „aktualnie” = obecnie); ewentualnie
+(≠ „eventually” = ostatecznie); sympatyczny (≠ „sympathetic” = współczujący);
+transparentny (często lepiej „przejrzysty”); definitywnie (≠ „definitely” = na pewno);
+dekada (po polsku też „10 dni”); kondycja (≠ „condition” = warunek; częstszy kłopot to
 „kondycja” o rzeczach zamiast „stan”, patrz 2b).
 
 ## 6. Pisma i znaki Unicode

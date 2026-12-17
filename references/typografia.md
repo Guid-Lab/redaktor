@@ -28,7 +28,7 @@ Sam wybór pauzy nie stanowi błędu ani dowodu na pochodzenie tekstu.
   własne. Zachowaj hashtagi i identyfikatory.
 - Bez zdań WERSALIKAMI. Diakrytyki także w wersalikach (ŚWIĘTO, nie SWIETO).
 - Bez mechanicznego pogrubiania (markdown bold co drugie zdanie). W plain-text/mailu/
-  formularzu bez markdownu `**` (renderuje się dosłownie). Bez „eyebrow microcaps"
+  formularzu bez markdownu `**` (renderuje się dosłownie). Bez „eyebrow microcaps”
   (małe wersaliki jako etykieta nad nagłówkiem).
 - Emoji: nie w tekście biznesowym/naukowym, nie w nagłówkach i punktach list.
 
@@ -47,9 +47,9 @@ Sam wybór pauzy nie stanowi błędu ani dowodu na pochodzenie tekstu.
 - W składzie preferuj znak wielokropka …, zachowaj konwencję pliku źródłowego.
 
 ## Strzałki (→, ->, ⇒) [STYL/SYGNAŁ, nie błąd normy]
-- Schematy i technika: strzałka OK (diagramy, tabele, „wejście → wyjście", przepływy UI,
+- Schematy i technika: strzałka OK (diagramy, tabele, „wejście → wyjście”, przepływy UI,
   zapis reakcji). Nie ruszać.
 - Proza/tekst ciągły: strzałka brzmi notatkowo i jak AI/LinkedIn. Zamień na słowa wg sensu:
-  skutek/wynik „→" → „prowadzi do / daje / w efekcie / zatem"; przejście/zmiana „→" →
-  „zmienia się w / staje się"; „przed → po" → „z … na …" albo opis.
+  skutek/wynik „→” → „prowadzi do / daje / w efekcie / zatem”; przejście/zmiana „→” →
+  „zmienia się w / staje się”; „przed → po” → „z … na …” albo opis.
 - W kodzie i zapisie technicznym zachowaj oryginalny operator `->`.
