@@ -43,6 +43,7 @@ import { settleForces } from "./force.mjs";
 import { settleAbsences } from "./absence.mjs";
 import { compareHidden, settleHidden } from "./hidden.mjs";
 import { settleLitotes } from "./litotes.mjs";
+import { compareScope } from "./scope.mjs";
 import { compareClauses, compareOrder, settleClauses } from "./clauses.mjs";
 import { compareRhythms, readRhythms, settleRhythms } from "./rhythm.mjs";
 import { compareRanges, compareSides, readBoundaries, settleBoundaries, settledWords } from "./boundaries.mjs";
@@ -1498,6 +1499,7 @@ function compareTexts(before, after, { events = false, morfeusz = false, glossar
   compareReader([first.rows, second.rows], changes, redundant);
   compareExchange([first.rows, second.rows], changes, redundant);
   hideReordered([first.rows, second.rows], changes, redundant);
+  compareScope([first.rows, second.rows], changes, redundant);
   changes.sort((a, b) => {
     const x = a.before ?? a.after, y = b.before ?? b.after;
     return x.line - y.line || x.column - y.column;

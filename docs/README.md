@@ -95,6 +95,7 @@ Sygnały wymienione na stronach dokumentacji i miejsce, w którym są opisane.
 | `WYKONANIE` | [Porównanie dwóch wersji: Wykonanie, termin etapu i zlecenie](porownanie.md#wykonanie-termin-etapu-i-zlecenie) |
 | `ZAKRES` | [Porównanie dwóch wersji: Dni tygodnia i częstotliwość](porownanie.md#dni-tygodnia-i-częstotliwość), [Porównanie dwóch wersji: Ten sam termin w innym zapisie](porownanie.md#ten-sam-termin-w-innym-zapisie), [Porównanie dwóch wersji: Przedziały i wyliczenia liczb](porownanie.md#przedziały-i-wyliczenia-liczb) |
 | `ZAKRES-MOZLIWOSCI` | [Porównanie dwóch wersji: Możliwość i obowiązek](porownanie.md#możliwość-i-obowiązek) |
+| `ZAKRES-NEGACJI` | [Porównanie dwóch wersji: Uproszczone zwroty](porownanie.md#uproszczone-zwroty), [Porównanie dwóch wersji: Przeczenie przy innej czynności](porownanie.md#przeczenie-przy-innej-czynności) |
 | `ZAKRES-TYLKO` | [Porównanie dwóch wersji: Słowa „tylko” i „dopiero”](porownanie.md#słowa-tylko-i-dopiero) |
 | `ZAKRES-WYLICZENIA` | [Porównanie dwóch wersji: Zakres wyliczenia](porownanie.md#zakres-wyliczenia) |
 | `ZAMIANA` | [Porównanie dwóch wersji: Informacje zamienione między zdaniami](porownanie.md#informacje-zamienione-między-zdaniami) |

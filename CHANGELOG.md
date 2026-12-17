@@ -2,6 +2,25 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.106] - 2026-12-17
+
+### Added
+- Sygnał `ZAKRES-NEGACJI` zgłasza przeczenie przeniesione do innej części zdania przy tej samej liczbie przeczeń. Dotąd taka zmiana przechodziła bez alarmu: „Klient nie zgłosił, że towar jest uszkodzony” → „Klient zgłosił, że towar nie jest uszkodzony”, „Nie wiemy, czy dostawa dotrze w piątek” → „Wiemy, że dostawa nie dotrze w piątek”, „Nie polecamy tego produktu osobom, które mają alergię” → „Polecamy ten produkt osobom, które nie mają alergii”, „Nie ulega wątpliwości, że termin płatności minął” → „Termin płatności nie minął”, „Nie ma dowodów, że urządzenie było uszkodzone” → „Urządzenie nie było uszkodzone”.
+- Alarm wskazuje oba „nie”: to, które zniknęło sprzed pierwszej czynności, i to, które stanęło przed drugą.
+
+### Changed
+- Nowy moduł `scripts/scope.mjs` porównuje, które słowo zaprzecza każde „nie” i w której części zdania stoi. Części rozdzielają przecinek, średnik, dwukropek oraz „że”, „czy”, „żeby”, „aby”, „by” i „iż”. Po „jest”, „został”, „będzie” i „powinien” przeczenie obejmuje też następne słowo: „nie została wydana”.
+- Alarmu nie ma, gdy przeczenie zostało przy tej samej czynności, a zmienił się szyk lub strona: „Urząd nie wydał decyzji” i „Decyzja nie została wydana przez urząd”, „Komisja nie przyjęła wniosku, który złożono po terminie” i „Wniosku, który złożono po terminie, komisja nie przyjęła”. Nie ma go też, gdy obie czynności stoją w tej samej części zdania („Nie udało się naprawić usterki” i „Usterki nie naprawiono”), po „nie jest prawdą, że”, „nie jest tak, że” i „nie zdarzyło się, żeby” oraz po czasownikach, przy których przeniesienie „nie” nie zmienia sensu: „Nie sądzę, że termin jest realny” i „Sądzę, że termin nie jest realny”.
+- Gdy w zdaniu stoi już inny alarm o przeczeniu, warunku lub kolejności, drugiego alarmu nie ma.
+- W spisie sygnałów w `docs/README.md` przybył brakujący wiersz `ZAKRES-NEGACJI`.
+
+### Known limitations
+- Moduł liczy tylko słowo „nie”. Przeczenia zapisane przez „bez”, „ani”, „brak” i przedrostek „nie-” czytają inne sygnały.
+- Przeciwne słowo pod tym samym przeczeniem nadal nie daje alarmu: „Nie zapomnij o podpisie” → „Nie pamiętaj o podpisie”.
+- Część zdania wyznaczają przecinki i spójniki, bez rozbioru składniowego. Przeczenia przeniesionego między dwiema czynnościami bez przecinka („Nie próbował naprawić usterki” → „Próbował nie naprawić usterki”) ten moduł nie zgłasza. Taką parę wychwytują tylko inne sygnały, w tym przykładzie `PRZECIWIENSTWO`.
+- Lista czasowników, przy których przeniesienie „nie” nie zmienia sensu, jest zamknięta: „sądzić”, „myśleć”, „uważać”, „wydawać się”, „przypuszczać”, „wierzyć”, „chcieć”, „spodziewać się”, „wyglądać”. Przy innych czasownikach skrypt pyta o zakres przeczenia.
+- Przestawione zdanie podrzędne z „jeśli” lub „gdy” obok „nie” nadal bywa zgłaszane jako `KOLEJNOSC`, choć sens jest ten sam: „Nie pobieramy opłat, gdy konto jest nieaktywne” i „Gdy konto jest nieaktywne, opłat nie pobieramy”. Tak było też przed tą wersją.
+
 ## [1.17.105] - 2026-12-17
 
 ### Fixed

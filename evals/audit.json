@@ -98,6 +98,8 @@
     ["Zespół pracuje zdalnie.", "Zespół może pracować zdalnie.", ["MODALNOSC"]],
     ["Nie może wejść.", "Może nie wejść.", ["KOLEJNOSC"]],
     ["Nie przyjmujemy zwrotów.", "Przyjmujemy zwroty.", ["NEGACJA"]],
+    ["Klient nie zgłosił, że towar jest uszkodzony.", "Klient zgłosił, że towar nie jest uszkodzony.", ["ZAKRES-NEGACJI"]],
+    ["Nie wiemy, czy dostawa dotrze w piątek.", "Wiemy, że dostawa nie dotrze w piątek.", ["ZAKRES-NEGACJI"]],
     ["Paczka dotarła.", "Paczka nie dotarła.", ["NEGACJA"]],
     ["Wstęp bez biletu.", "Wstęp za biletem.", ["NEGACJA"]],
     ["Nikt nie zgłaszał uwag.", "Kierownik nie zgłaszał uwag.", ["NEGACJA"]],

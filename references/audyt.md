@@ -285,7 +285,7 @@ celem odsyłacza. Zgłoś utratę tej funkcji, nawet gdy sam fakt pozostał.
 | SPOJNIK, WYJATEK | „i” → „lub” w warunku i w jego skutku, „oprócz sobót” → „oprócz niedziel” | Co wystarcza i jakie są wyjątki? |
 | ODWOLANIE | „tabela A” → „tabela B” | Czy treść nadal odpowiada odsyłaczowi? |
 | RELACJA-CZASU | „przed” → „po” | Czy relacja dotyczy tej samej czynności? |
-| ZAKRES-NEGACJI | „W piątek sklep nie pracuje” → „W piątek biuro nie pracuje” | Czy „nie” dotyczy tej samej osoby, rzeczy i okoliczności? |
+| ZAKRES-NEGACJI | „W piątek sklep nie pracuje” → „W piątek biuro nie pracuje”, „nie zgłosił, że towar jest uszkodzony” → „zgłosił, że towar nie jest uszkodzony” | Czy „nie” dotyczy tej samej osoby, rzeczy, czynności i okoliczności? |
 | PRZECIWIENSTWO | „wynik dodatni” → „wynik ujemny”, „z Krakowa do Warszawy” → „z Warszawy do Krakowa” | Czy obie wersje mówią to samo o stronie, kierunku i zmianie? |
 | KOLEJNOSC | „nie może” → „może nie” | Do którego słowa odnosi się negacja? Samo przestawienie słów w zdaniu skrypt pomija, zobacz „Szyk w jednym członie zdania”. |
 
@@ -944,10 +944,15 @@ nieodwołalna” i „Decyzja jest odwołalna”, „Nie wszyscy otrzymali premi
 i „Część nie otrzymała premii”. Przy takiej parafrazie sprawdź ton: podwójne
 przeczenie bywa ostrożniejsze niż proste twierdzenie i autor mógł wybrać je
 celowo. „Urząd nie odmówił wydania zgody” → „Urząd wydał zgodę” zostaje
-alarmem, bo brak odmowy to jeszcze nie zgoda. Audyt liczy przeczenia w zdaniu
-i nie sprawdza, które słowo zaprzeczają. Gdy „nie” przeszło na inne słowo
-(„Nie ulega wątpliwości, że termin minął” → „Termin nie minął”), alarmu nie
-będzie: przy zdaniach z przeczeniem porównaj sam, co jest zaprzeczone.
+alarmem, bo brak odmowy to jeszcze nie zgoda. Gdy „nie” przeszło do innej
+części zdania i stanęło przy innej czynności, audyt daje `ZAKRES-NEGACJI`:
+„Klient nie zgłosił, że towar jest uszkodzony” → „Klient zgłosił, że towar nie
+jest uszkodzony”, „Nie ulega wątpliwości, że termin minął” → „Termin nie
+minął”. Po „sądzę”, „myślę”, „wydaje się”, „chcemy” i „spodziewamy się” takie
+przeniesienie nie zmienia sensu i alarmu nie ma. Audyt nie zgłosi
+przeciwnego słowa pod tym samym przeczeniem („Nie zapomnij o podpisie” → „Nie
+pamiętaj o podpisie”): przy zdaniach z przeczeniem porównaj sam, co jest
+zaprzeczone.
 Rzeczownik rozwinięty w zdanie też trafia do parafraz, gdy czynność
 została: „Po otrzymaniu wpłaty” i „Gdy otrzymamy wpłatę”, „Warunkiem zwrotu jest
 zachowanie paragonu” i „jeśli zachowasz paragon”, „Do zadań komisji należy ocena

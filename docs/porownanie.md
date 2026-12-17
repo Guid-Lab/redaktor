@@ -383,6 +383,37 @@ pracuje” i „Sklep nie pracuje w piątek” znaczą to samo. Sygnał
 okoliczności, np. „W piątek sklep nie pracuje” → „W piątek biuro nie pracuje”
 i „Klient bez umowy nie płaci” → „Klient nie płaci bez umowy”.
 
+### Przeczenie przy innej czynności
+
+Zdanie może zachować jedno „nie”, a mimo to mówić co innego, gdy przeczenie
+stanie przy innej czynności. Audyt sprawdza, które słowo zaprzecza każde „nie”
+i w której części zdania stoi. Części rozdzielają przecinek, średnik,
+dwukropek oraz „że”, „czy”, „żeby”, „aby”, „by” i „iż”. Gdy przeczenie
+zniknęło sprzed jednej czynności i stanęło przed czynnością z innej części
+zdania, pojawia się sygnał `ZAKRES-NEGACJI`. Wskazuje oba „nie”.
+
+| Przed | Po | Wynik |
+|---|---|---|
+| „Klient nie zgłosił, że towar jest uszkodzony” | „Klient zgłosił, że towar nie jest uszkodzony” | `ZAKRES-NEGACJI` |
+| „Nie wiemy, czy dostawa dotrze w piątek” | „Wiemy, że dostawa nie dotrze w piątek” | `ZAKRES-NEGACJI` |
+| „Nie polecamy tego produktu osobom, które mają alergię” | „Polecamy ten produkt osobom, które nie mają alergii” | `ZAKRES-NEGACJI` |
+| „Nie ulega wątpliwości, że termin płatności minął” | „Termin płatności nie minął” | `ZAKRES-NEGACJI` |
+| „Urząd nie wydał decyzji w terminie” | „Decyzja nie została wydana przez urząd w terminie” | bez alarmu |
+| „Komisja nie przyjęła wniosku, który złożono po terminie” | „Wniosku, który złożono po terminie, komisja nie przyjęła” | bez alarmu |
+| „Nie udało się naprawić usterki” | „Usterki nie naprawiono” | bez alarmu |
+| „Nie jest prawdą, że firma zapłaciła” | „Firma nie zapłaciła” | bez alarmu |
+| „Nie sądzę, że termin jest realny” | „Sądzę, że termin nie jest realny” | bez alarmu |
+
+Alarmu nie ma po czasownikach, przy których przeniesienie „nie” nie zmienia
+sensu: „sądzić”, „myśleć”, „uważać”, „wydawać się”, „przypuszczać”, „wierzyć”,
+„chcieć”, „spodziewać się” i „wyglądać”. Nie ma go też, gdy w zdaniu stoi już
+inny alarm o przeczeniu, warunku lub kolejności.
+
+Ograniczenia: moduł liczy tylko słowo „nie” i dzieli zdanie po przecinkach
+i spójnikach, bez rozbioru składniowego. Przeciwne słowo pod tym samym
+przeczeniem („Nie zapomnij o podpisie” → „Nie pamiętaj o podpisie”) nie daje
+alarmu.
+
 Usunięte „możliwe, że” lub „niewykluczone, że” zamienia domysł w fakt i daje
 sygnał `MODALNOSC`.
 
