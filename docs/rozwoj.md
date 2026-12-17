@@ -43,7 +43,7 @@ redaktor/
 │   ├── sources.mjs          źródło opinii i relacji: „według producenta”, „świadek twierdzi, że”
 │   ├── tense.mjs            czas zdania: „przyjął” wobec „przyjmie”
 │   ├── swaps.mjs            zamiana ról: „pies goni kota” wobec „kot goni psa”
-│   ├── force.mjs            siła wypowiedzi: „należy złożyć” i „złóż”, „zabrania się” i „nie wolno”
+│   ├── force.mjs            siła wypowiedzi: „należy złożyć” i „złóż”, „zabrania się” i „nie wolno”, „nie musisz” i „możesz nie”
 │   ├── absence.mjs          ten sam brak: „z powodu braku środków” i „bo nie było środków”
 │   ├── phrases.mjs          uproszczone zwroty: „na chwilę obecną” i „teraz”
 │   ├── topics.mjs           temat i podstawa: „w sprawie opłat”, „zgodnie z umową”

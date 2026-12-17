@@ -904,13 +904,14 @@ Przy `MODALNOSC`, `NEGACJA` i `WARUNEK` ustal, czy tekst nakazuje, pozwala,
 zabrania, czy zwalnia z obowiązku. Skrypt przenosi do możliwych parafraz parę,
 w której ta siła została: „Należy złożyć wniosek” i „Złóż wniosek”, „Zabrania
 się palenia” i „Nie wolno palić”, „Istnieje możliwość złożenia wniosku online”
-i „Wniosek można złożyć online”, „W przypadku braku wpłaty” i „Jeśli nie
-wpłacisz”. W parafrazach sprawdź resztę zdania: adresata, termin, zakres i to,
+i „Wniosek można złożyć online”, „Nie musisz przychodzić” i „Możesz nie
+przychodzić”, „W przypadku braku wpłaty” i „Jeśli nie wpłacisz”. W parafrazach sprawdź resztę zdania: adresata, termin, zakres i to,
 czego dotyczy polecenie. Skrypt ocenia tu tylko siłę.
 
 Alarm zostaje przy:
 
 - zmianie siły: „można” → „trzeba”, „nie musisz” → „nie możesz”, „powinien” → „musi”,
+  „nie możesz nie przyjść” → „możesz nie przyjść”,
 - zmianie osoby: „Podatnik ma obowiązek” → „Musisz” (raz dla każdej roli,
   kolejne zmiany są w możliwych parafrazach), „Klient może” → „Można”,
 - przejściu z pytania w stwierdzenie i z liczby pojedynczej w mnogą: „Wymagane

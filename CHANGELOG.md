@@ -2,6 +2,14 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.111] - 2026-12-17
+
+### Fixed
+- „Możesz nie X” i „nie musisz X” mówią to samo: zwalniają z czynności, nie zabraniają jej. Taka para trafia do możliwych parafraz zamiast fałszywego `MODALNOSC`: „Nie musisz przychodzić na spotkanie” → „Możesz nie przychodzić na spotkanie”, „Pracownik nie musi podpisywać listy” → „Pracownik może nie podpisywać listy”, „Nie muszę tego robić” → „Mogę tego nie robić”, „Nie trzeba składać wniosku” → „Można nie składać wniosku”. Na 27 nowych parach niezgodności było 12, została 1: „Nie jest konieczne, aby klient podpisał umowę” → „Klient nie musi podpisywać umowy”.
+
+### Changed
+- „Może nie” liczy się jako brak obowiązku tylko wtedy, gdy zaraz po „nie” stoi bezokolicznik (dopuszczalny jest jeden zaimek przed „nie”, np. „tego”, „go”). Alarm zostaje przy „nie możesz nie przyjść” (to obowiązek), „można nie tylko płacić kartą”, „możesz nie przychodzić” → „musisz przychodzić” lub „możesz przychodzić” oraz przy zmianie osoby („Klient nie musi” → „Pracownik może nie”).
+
 ## [1.17.110] - 2026-12-17
 
 ### Fixed

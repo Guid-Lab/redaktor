@@ -36,6 +36,9 @@ const noun = /^(?:wuj|maj|kraj|raj|gaj|skraj|zwyczaj|obyczaj|rodzaj|urodzaj|nieu
 // Te formy są też dopełniaczem rzeczowników („zmiana ustaw”, „projekty umów”), więc rozkazują tylko na początku zdania lub jego części.
 const twofold = /^(?:ustaw|wystaw|podstaw|nastaw|postaw|popraw|napraw|umów|odmów|wymów|odnów|zapraw)$/u;
 const imperative = `(?:(?:${order}|${endings})(?:cie)?)`;
+// „Możesz nie przychodzić”, „można tego nie robić”: przeczenie przy bezokoliczniku po „móc”.
+const pronoun = `(?:(?:tego|go|jej|ich|tej|tych)${g})?`;
+const notTo = `${pronoun}nie(?=${g}(?:\\p{L}+ć|\\p{L}*móc|\\p{L}+(?:strzec|biec|wlec|piec))${to})`;
 
 const rules = [
   // zakaz
@@ -49,6 +52,9 @@ const rules = [
   ["B", "x", `nie${g}(?:trzeba|potrzeba|wymaga${g}się)|${denied(needed)}|${state("dobrowoln|nieobowiązkow|opcjonaln")}`],
   ["B", "x3", `nie${g}ma${g}(?:konieczności|potrzeby|wymogu|obowiązku)`],
   ["B", "verb", `nie${g}${must}|nie${g}${have}${g}${polite}obowiązku|nie${g}${am}${g}z?obowiązan[yaei]`],
+  // „Możesz nie przychodzić” i „nie musisz przychodzić” zwalniają z tej samej czynności. „Może nie tylko” nie przeczy, a „nie możesz nie przyjść” to obowiązek.
+  ["B", "verb", `(?<!(?:być|nie)${g})${can}${g}${notTo}`],
+  ["B", "x", `(?<!nie${g})można${g}${notTo}`],
   // powinność
   ["N", "3", `nie${g}(?:powinien|powinna|powinno)`], ["N", "3p", `nie${g}(?:powinni|powinny)`],
   ["N", "you", `nie${g}powin(?:ieneś|naś|niście|nyście)`], ["N", "1p", `nie${g}powinn[iy]śmy`], ["N", "1", `nie${g}(?:powinienem|powinnam)`],
@@ -62,7 +68,7 @@ const rules = [
   ["P", "x", `(?:istnieje|zachodzi|jest)${g}(?:konieczność|potrzeba|obowiązek)`],
   ["P", "verb", `${must}|${have}${g}${polite}obowiązek|${am}${g}z?obowiązan[yaei]|z?obowiązan[yaei]${g}${am}`],
   // zgoda
-  ["W", "x", `wolno|można|${state(allowed)}|dopuszcza${g}się(?:${g}możliwość)?|zezwala${g}się|(?:istnieje|jest)${g}możliwość`],
+  ["W", "x", `wolno|można(?!${g}${notTo})|${state(allowed)}|dopuszcza${g}się(?:${g}możliwość)?|zezwala${g}się|(?:istnieje|jest)${g}możliwość`],
   ["W", "verb", `zastrzega(?:my|m|ją)?${g}sobie${g}(?:prawo|możliwość)(?:${g}do)?`],
   ["W", "able", enable],
   ["W", "verb", `(?<!być${g})${can}(?!${g}nie${to})|${have}${g}${polite}(?:prawo|możliwość|uprawnieni[ea](?=${g}do${to}))|${am}${g}uprawnion[yaei]`],

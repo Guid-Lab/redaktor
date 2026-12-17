@@ -93,6 +93,10 @@ const same = [
   ["Zachodzi potrzeba naprawy dachu.", "Trzeba naprawić dach."],
   ["Wymagane jest podanie numeru telefonu.", "Trzeba podać numer telefonu."],
   ["Firma zastrzega sobie prawo do zmiany cen.", "Firma może zmienić ceny."],
+  ["Nie musisz przychodzić na spotkanie.", "Możesz nie przychodzić na spotkanie."],
+  ["Pracownik nie musi podpisywać listy.", "Pracownik może nie podpisywać listy."],
+  ["Nie muszę tego robić.", "Mogę tego nie robić."],
+  ["Nie trzeba składać wniosku.", "Można nie składać wniosku."],
 ];
 
 // Inna siła, inny warunek albo inna treść polecenia.
@@ -172,6 +176,13 @@ const other = [
   ["Wykaz ustaw może być zmieniony.", "Wykaz ustaw musi być zmieniony."],
   ["Istnieje konieczność wymiany filtra.", "Można wymienić filtr."],
   ["Firma zastrzega sobie prawo do zmiany cen.", "Firma musi zmienić ceny."],
+  ["Możesz nie przychodzić na spotkanie.", "Musisz przychodzić na spotkanie."],
+  ["Możesz nie przychodzić na spotkanie.", "Możesz przychodzić na spotkanie."],
+  ["Nie musisz przychodzić na spotkanie.", "Musisz nie przychodzić na spotkanie."],
+  ["Nie możesz nie przyjść na spotkanie.", "Możesz nie przyjść na spotkanie."],
+  ["Można nie tylko płacić kartą.", "Nie trzeba płacić kartą."],
+  ["Nie trzeba składać wniosku.", "Nie można składać wniosku."],
+  ["Klient nie musi podawać numeru.", "Pracownik może nie podawać numeru."],
 ];
 
 for (const [a, b] of same) test("ten sam sens: " + a + " / " + b, () => {
