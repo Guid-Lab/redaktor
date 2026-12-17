@@ -26,6 +26,9 @@ redaktor/
 │   ├── duration.mjs         długość zdarzeń i jednostki czasu
 │   ├── numerals.mjs         liczby zapisane słownie
 │   ├── approx.mjs           słowa przybliżenia przy liczbach
+│   ├── days.mjs             nazwy dni tygodnia we wszystkich formach
+│   ├── variants.mjs         okresy, sposoby, strony porównania i kolejność czynności
+│   ├── periods.mjs          częstotliwość: „co miesiąc”, „raz na dobę”, „rocznie”
 │   ├── limits.mjs           granice po liczbie, w czasowniku i w znaku
 │   ├── order.mjs            szyk słów w jednym członie zdania
 │   ├── opposites.mjs        słowa o przeciwnym znaczeniu

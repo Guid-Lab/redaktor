@@ -36,7 +36,6 @@ for (const [a, b] of [
 for (const [a, b] of [
   ["Towar jedzie z Krakowa do Warszawy.", "Towar jedzie z Warszawy do Krakowa."],
   ["Towar jedzie z Krakowa do Warszawy.", "Towar jedzie do Krakowa z Warszawy."],
-  ["Biuro działa od poniedziałku do piątku.", "Biuro działa od piątku do poniedziałku."],
   ["Dane przenosimy z systemu A do systemu B.", "Dane przenosimy z systemu B do systemu A."],
   ["Sprzedawca płaci kupującemu karę.", "Kupujący płaci sprzedawcy karę."],
   ["Przychody przewyższają koszty.", "Koszty przewyższają przychody."],

@@ -1,6 +1,7 @@
 // Podmiana słowa na przeciwne przy zachowanej reszcie zdania odwraca sens,
 // choć liczby, daty i nazwy pozostają bez zmian.
 import { anchorStem } from "./meaning.mjs";
+import { variant, joinVariants, sides, swapped } from "./variants.mjs";
 
 // Każda grupa ma dwa bieguny. „binary” oznacza, że przeczenie jednego bieguna daje drugi.
 const groups = [
@@ -89,7 +90,7 @@ const groups = [
 // Spójniki i przyimki nie niosą bieguna. Ich zmiany sprawdzają inne reguły.
 const joints = new Set("i a oraz lub albo bądź ani ale lecz zaś natomiast".split(" "));
 const skipped = new Set(("w we z ze na do od o u po przed pod nad przy dla się wobec czy niż jak to jest są " +
-  "był była było były").split(" ").concat([...joints]));
+  "był była było były podczas").split(" ").concat([...joints]));
 
 // Rdzenie ruchu do środka i na zewnątrz: „wpłata” i „wypłata”, „przyjazd” i „odjazd”. Lista jest zamknięta,
 // bo „wkład” i „wykład” nie są przeciwne, a dowolna para „w-” i „wy-” objęłaby też poprawioną literówkę.
@@ -106,11 +107,14 @@ function bared(word) {
   const stem = anchorStem(word);
   return stem.length > 3 ? stem.replace(/[aąeęioóuy]$/u, "") : stem;
 }
+// Wymiana głosek w odmianie krótkich słów: „miód” i „miodu”, „cukier” i „cukru”, „zamek” i „zamka”, „ojciec” i „ojca”.
+const steady = (stem) => stem.replace(/ó/gu, "o")
+  .replace(/^(?=.{5,6}$)(.*[aeiouy].*[^aeiouy])ie([ckłlnr])$|^(?=.{4,5}$)(.*[aeiouy].*[^aeiouy])e([ckłlnr])$/u, "$1$2$3$4").replace(/cc$/u, "c");
 function read(word) {
   let entry = known.get(word);
   if (entry) return entry;
   const bare = bared(word);
-  entry = { key: bare.slice(0, 5), pole: null, turn: null, other: null };
+  entry = { key: steady(bare).slice(0, 5), pole: null, turn: null, other: null };
   for (const group of groups) {
     const side = group.a.test(word) ? "a" : group.b.test(word) ? "b" : "";
     if (!side) continue;
@@ -118,13 +122,17 @@ function read(word) {
     else if (second[entry.pole[0].name] === group.name) entry.other = { pole: [group, side] };
     if (entry.other || !second[entry.pole[0].name]) break;
   }
+  // „Dzień” ma przeciwny biegun „noc” i jest też jednym z okresów: „raz dziennie” i „raz w tygodniu”.
+  const value = variant(word);
+  if (value && !entry.pole) entry.value = value;
+  else if (value && !entry.other) entry.other = { value };
   // „Wpłata” i „wypłata”, „połączenia przychodzące” i „wychodzące”: ten sam rdzeń, a kierunek do środka albo na zewnątrz.
   // „Oddech” nie jest ruchem na zewnątrz: „weź wdech” i „weź oddech” znaczą to samo.
   const inward = word.match(/^(wy|we|w|przy|ode|od(?!d))(\p{L}{3,})$/u);
   if (inward && turning.test(inward[2])) {
     const turn = ["~" + bared(inward[2]).slice(0, 5), /^(?:wy|od)/u.test(inward[1]) ? "wy" : "w"];
-    if (!entry.pole) entry.turn = turn;
-    else if (!entry.other && /^(?:moc|pismo)$/u.test(entry.pole[0].name)) entry.other = { turn };
+    if (!entry.pole && !value) entry.turn = turn;
+    else if (!entry.other && entry.pole && /^(?:moc|pismo)$/u.test(entry.pole[0].name)) entry.other = { turn };
   }
   if (known.size > 20000) known.clear();
   known.set(word, entry);
@@ -132,8 +140,8 @@ function read(word) {
 }
 const key = (word) => read(word).key;
 const pole = (word) => read(word).pole;
-// Przyimek miejsca pozostaje poza odczytem reszty zdania. Liczy się tylko jego zamiana na przeciwny.
-const above = { nad: "a", ponad: "a", pod: "b" };
+// Przyimek miejsca albo czasu pozostaje poza odczytem reszty zdania. Liczy się tylko jego zamiana na inny.
+const above = { nad: "a", ponad: "a", pod: "b", przed: "c", po: "d", podczas: "e" };
 
 // Trasa „z X do Y” zachowuje wszystkie słowa po odwróceniu, więc wymaga osobnego odczytu.
 const word = "[\\p{L}\\d]+";
@@ -158,12 +166,13 @@ const bound = /(?<![\p{L}\d])nie +(?:mniej|więcej) +niż +(?=\d)|(\d(?:[ ,.]?\d
 export function readOpposites(raw, location, list) {
   // Długie zdanie urzędowe też ma jeden sens. Granica chroni tylko przed tekstem bez kropek.
   if (raw.length > 1500) return;
-  const joined = raw.replace(/(?<![\p{L}\d])(?:(z) +(góry|dołu|powodu)|(na) +(skutek)|(w) +(ciągu|terminie)|(przed) +(upływem)|(po) +(upływie))(?![\p{L}\d])/giu,
+  const joined = joinVariants(raw).replace(/(?<![\p{L}\d])(?:(z) +(góry|dołu|powodu)|(na) +(skutek)|(w) +(ciągu|terminie)|(przed) +(upływem)|(po) +(upływie))(?![\p{L}\d])/giu,
     (...m) => m.slice(1, 11).join("")).replace(bound, "$1");
   const lower = joined.toLowerCase();
   // Znak wyróżnienia przy słowie może być dosłowny, więc „_nie_” nie liczy się jako przeczenie.
   const tokens = lower.match(/[\p{L}\d_*`~\\]+|[,;:()–—]/gu) ?? [];
-  const words = tokens.map((x) => x.replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu, ""));
+  // „Najpierw zapłać, a następnie wyślij” i „najpierw zapłać, potem wyślij” znaczą to samo.
+  const words = tokens.map((x) => x.replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu, "")).map((x) => x === "następnie" ? "potem" : x);
   if (!words.length || words.length > 250) return;
   if (build(words, tokens, joined, location, list, false)) build(words, tokens, joined, location, list, true);
 }
@@ -201,11 +210,16 @@ function build(words, tokens, joined, location, list, alt) {
     const entry = read(word), other = alt && entry.other;
     if (entry.other) dual = true;
     const found = other ? other.pole : entry.pole, turn = other ? other.turn : entry.turn;
+    const value = other ? other.value : entry.value;
     if (found) {
       const [group, side] = found;
       const value = !negated ? side : group.binary ? (side === "a" ? "b" : "a") : negated + ":" + side;
       poles.push(group.name + ":" + value);
       put("#" + group.name, group.name + ":" + value, group.name);
+    } else if (value) {
+      const full = (negated && negated + ":") + value.join(":");
+      poles.push(full);
+      put("#" + value[0], full);
     } else if (turn) {
       const value = (negated && negated + ":") + turn.join(":");
       poles.push(value);
@@ -240,9 +254,11 @@ function build(words, tokens, joined, location, list, alt) {
     shape: full.map((x) => x.length).sort().join(" "),
     routes: routes(joined),
     places: places.sort().join(""),
+    sides: sides(words, key, (x) => joints.has(x) || skipped.has(x) || x === "nie"),
+    digits: /\d/u.test(joined),
     location,
   };
-  row.whole = [row.value, row.places, row.frame, row.order, row.routes.map((x) => x[0].join(" ") + ">" + x[1].join(" ")).join(";")].join("|");
+  row.whole = [row.value, row.places, row.frame, row.order, row.sides.map((x) => x.mark + ":" + x.first[0]).join(","), row.routes.map((x) => x[0].join(" ") + ">" + x[1].join(" ")).join(";")].join("|");
   list.push(row);
   return dual;
 }
@@ -255,6 +271,13 @@ function reversed(x, y) {
   const kept = (a, b) => fits(a[0], b[0]) && fits(a[1], b[1]);
   return x.routes.some((a) => y.routes.some((b) => turned(a, b)) && !y.routes.some((b) => kept(a, b)) &&
     !x.routes.some((b) => turned(a, b)));
+}
+
+// „Wynajem jest tańszy niż zakup” i „zakup jest droższy niż wynajem” znaczą to samo: zmieniły się strony i biegun.
+function mirrored(x, y) {
+  if (x.digits || !swapped(x.sides, y.sides)) return false;
+  const [p, q] = [x, y].map((row) => row.value.split(" ")), left = p.filter((v) => !q.includes(v)), right = q.filter((v) => !p.includes(v));
+  return left.length === 1 && right.length === 1 && left[0].slice(0, -2) === right[0].slice(0, -2) && /^[^:]+:[ab]$/u.test(left[0]);
 }
 
 export function compareOpposites(before, after, changes) {
@@ -285,21 +308,23 @@ export function compareOpposites(before, after, changes) {
     });
     if (!rows.length || rows.length !== rest.length) continue;
     if (rows.length > 1 && !(rows.every((x) => x.whole === rows[0].whole) && rest.every((y) => y.whole === rest[0].whole))) continue;
-    for (let i = 0; i < rows.length; i++)
-      if (rows[i].value !== rest[i].value || reversed(rows[i], rest[i]) ||
+    for (let i = 0; i < rows.length; i++) {
+      if (mirrored(rows[i], rest[i])) continue;
+      if (rows[i].value !== rest[i].value || reversed(rows[i], rest[i]) || swapped(rows[i].sides, rest[i].sides) ||
           (rows[i].places !== rest[i].places && rows[i].places.length === rest[i].places.length)) {
         // Oba odczyty tego samego zdania wskazują jedną zmianę.
         if (seen.has(rows[i].location)) continue;
         seen.add(rows[i].location);
         changes.push({ id: "PRZECIWIENSTWO", before: rows[i].location, after: rest[i].location });
       }
+    }
   }
 }
 
 // Inny alarm w tym samym zdaniu już wskazuje podmianę. Drugi sygnał byłby powtórzeniem.
 export function repeatedOpposites(changes, redundant) {
   const inside = (outer, inner) => outer && inner && inner.line >= outer.line && inner.line <= (outer.endLine ?? outer.line) &&
-    (inner.line !== outer.line || (inner.column >= outer.column && inner.column < outer.column + [...outer.frag].length));
+    (inner.line !== outer.line || (inner.column + [...inner.frag].length > outer.column && inner.column < outer.column + [...outer.frag].length));
   // Indeks po wierszu: przy wielu alarmach każdy sygnał ogląda tylko swoje zdanie.
   const sides = (c) => [c.before, c.after];
   const lines = [new Map(), new Map()];

@@ -58,5 +58,13 @@
 ["granica po liczbie","Pomoc dostaje rodzina, która ma 3 dzieci lub więcej.","Pomoc dostaje rodzina, która ma co najmniej 3 dzieci.","Pomoc dostaje rodzina, która ma 3 dzieci.","GRANICA"],
 ["granica w czasowniku","Waga bagażu nie przekracza 20 kg.","Waga bagażu to najwyżej 20 kg.","Waga bagażu przekracza 20 kg.","GRANICA"],
 ["granica w warunku","Jeśli kupisz 10 sztuk lub więcej, dostaniesz rabat.","Jeśli kupisz co najmniej 10 sztuk, dostaniesz rabat.","Jeśli zwrócisz 10 sztuk lub więcej, dostaniesz rabat.","TRESC-WARUNKU"],
-["miara w warunku","Jeżeli umowa trwa rok, opłata jest niższa.","Jeżeli umowa trwa 12 miesięcy, opłata jest niższa.","Jeżeli promocja trwa rok, opłata jest niższa.","TRESC-WARUNKU"]
+["miara w warunku","Jeżeli umowa trwa rok, opłata jest niższa.","Jeżeli umowa trwa 12 miesięcy, opłata jest niższa.","Jeżeli promocja trwa rok, opłata jest niższa.","TRESC-WARUNKU"],
+["dzień tygodnia w liczbie mnogiej","Odpady odbieramy w poniedziałki i czwartki.","Odpady odbieramy w każdy poniedziałek i czwartek.","Odpady odbieramy we wtorki i czwartki.","TERMIN"],
+["domysł","Awarię prawdopodobnie usuniemy jutro.","Awarię przypuszczalnie usuniemy jutro.","Awarię usuniemy jutro.","MODALNOSC"],
+["strony porównania","Abonament jest tańszy niż bilety jednorazowe.","Bilety jednorazowe są droższe niż abonament.","Bilety jednorazowe są tańsze niż abonament.","PRZECIWIENSTWO"],
+["kolejność czynności bez liczb","Najpierw zamknij zawór, potem odkręć filtr.","Najpierw zamknij zawór, a następnie odkręć filtr.","Najpierw odkręć filtr, potem zamknij zawór.","PRZECIWIENSTWO"],
+["zamiennik przy „zamiast”","Zamiast cukru dodaj miód.","Dodaj miód zamiast cukru.","Zamiast miodu dodaj cukier.","PRZECIWIENSTWO"],
+["droga podania","Zastrzyk robi się domięśniowo.","Domięśniowo robi się zastrzyk.","Zastrzyk robi się podskórnie.","PRZECIWIENSTWO"],
+["częstotliwość","Abonament kosztuje 40 zł miesięcznie.","Abonament kosztuje 40 zł za miesiąc.","Abonament kosztuje 40 zł.","ZAKRES"],
+["okres przy częstotliwości","Filtr wymieniaj co miesiąc.","Filtr wymieniaj każdego miesiąca.","Filtr wymieniaj co kwartał.","PRZECIWIENSTWO"]
 ]

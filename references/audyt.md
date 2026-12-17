@@ -317,6 +317,21 @@ kropki porównaj ręcznie. Poza listą pozostają m.in. „uznanie” i „obci�
 rachunku oraz zamiana ról ze zmianą przypadków, np. „Bank pożyczył firmie” →
 „Firma pożyczyła bankowi”. Takie zdania porównaj ręcznie.
 
+Ten sam sygnał wskazuje cztery inne zmiany, przy których pozostałe słowa zostają:
+
+- strony porównania i zamiennik: „A jest tańszy niż B” → „B jest tańszy niż A”,
+  „zamiast masła użyj oleju” → „zamiast oleju użyj masła”, „zamień stary filtr
+  na nowy” → „zamień nowy filtr na stary”,
+- kolejność czynności przy „potem” i „następnie”,
+- „przed”, „po” i „podczas” przy tym samym rzeczowniku,
+- podmianę w zamkniętej rodzinie: droga podania leku, sposób kontaktu, forma
+  zapłaty, kopia i oryginał, okres („miesięcznie” → „rocznie”).
+
+„A jest tańszy niż B” i „B jest droższy niż A” znaczą to samo, więc alarmu nie
+ma. „A kosztuje mniej niż B” skrypt czyta jako granicę i daje alarm `GRANICA`.
+„Miejscowo” nie należy do dróg podania, a zmianę obu czynności przy „zamiast”
+(„zamiast dzwonić, napisz” → „zamiast pisać, zadzwoń”) trzeba znaleźć samodzielnie.
+
 ### Liczby zapisane słownie
 
 `LICZBA` obejmuje także liczby zapisane słowami. Skrypt czyta liczebniki
@@ -746,6 +761,30 @@ ratunkowe”, „szkolenie przeszło 30 osób”, „z rzędu 5 meczów”, „p
 
 Ograniczenie. Skrypt nie odróżnia „niespełna” od „blisko”, choć „blisko 500 zł”
 bywa używane także o kwocie trochę większej. Takie pary porównaj samodzielnie.
+
+### Dni tygodnia, częstotliwość i domysł
+
+| Sygnał | Co się zmieniło | Przykład |
+|---|---|---|
+| TERMIN | dzień tygodnia albo „zwykle w ten dzień” i „w ten jeden dzień” | „w poniedziałki” → „we wtorki”, „w poniedziałki” → „w poniedziałek” |
+| PRZECIWIENSTWO | okres | „50 zł miesięcznie” → „50 zł rocznie”, „co rok” → „co miesiąc” |
+| ZAKRES | częstotliwość zniknęła albo zmienił się jej krok | „50 zł miesięcznie” → „50 zł”, „co drugi tydzień” → „co tydzień” |
+| MODALNOSC | domysł stał się faktem albo fakt domysłem | „podobno odszedł” → „odszedł” |
+
+Bez alarmu przechodzą zapisy o tym samym znaczeniu: „w poniedziałki” i „w każdy
+poniedziałek”, „w soboty i niedziele” i „w weekendy”, „co miesiąc”, „każdego
+miesiąca”, „raz w miesiącu” i „miesięcznie”, „raz na dobę” i „raz dziennie”,
+„prawdopodobnie” i „przypuszczalnie”, „podobno” i „ponoć”.
+
+„Raczej” liczy się jako domysł w zdaniu „raczej nie zdążymy”. Skrypt pomija je
+w porównaniu („raczej dla dzieci niż dla dorosłych”) i w poprawce („albo raczej
+gadułą”). „Chyba że” to wyjątek, a nie domysł.
+
+Ograniczenia. Skrypt nie przelicza częstotliwości zapisanej liczbą: „co 12
+miesięcy” wobec „co rok” i „co drugi dzień” wobec „co dwa dni” daje alarm
+`MIARA`, a „raz dziennie” wobec „codziennie” alarm `ZAKRES`. Nie zgłasza też
+usuniętego źródła opinii („według producenta”, „świadek twierdzi, że”) ani
+zmiany czasu („przyjął” → „przyjmie”). Sprawdź je samodzielnie.
 
 ### Granice po liczbie, w czasowniku i w znaku
 

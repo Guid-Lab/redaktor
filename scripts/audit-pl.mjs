@@ -5,6 +5,7 @@ import { evidence, evidenceNotes, unchangedLines } from "./evidence.mjs";
 import { unmarkStyle, padStyle, splitMarks, looseMarks, maskMarks, readGlossary, displayFragment, compareGlossary, joinPriceGroups, offerCards, compareOffers, comparePriceList } from "./glossary.mjs";
 import { duration, durationPattern, adjectiveKey } from "./duration.mjs";
 import { approximations } from "./approx.mjs";
+import { weekdays, opensWithDay } from "./days.mjs";
 import { limits, plainLimits } from "./limits.mjs";
 import { compareRelations } from "./relations.mjs";
 import { readOpposites, compareOpposites, repeatedOpposites } from "./opposites.mjs";
@@ -14,6 +15,7 @@ import { compareTables } from "./tables.mjs";
 import { morphology } from "./morphology.mjs";
 import { readDocument, sourceNotes } from "./lint-pl.mjs";
 import { settleOrder } from "./order.mjs";
+import { settlePeriods } from "./periods.mjs";
 import { maskCode, proseLines, protectQuotes, sentencesOf, startsListItem } from "./prose.mjs";
 import { parcel, possibleRecipientChange, splitTransfer, wrappedTransfer, readEvents, alignEvents, changedFields, describeEvent, alignHints } from "./events.mjs";
 import { movedDay, compareOrdinalScope, compareDeadlines, compareWorkTimes, compareListScopes, readLogic, wrappedCondition, readOpening, readMeaning, readPeriodRelations, compareMeaning, requirementPattern, requirementContent, possibleParaphrase } from "./meaning.mjs";
@@ -484,6 +486,7 @@ function keyOf(id, raw) {
     return quantityKey(String(value+extra) + unit.join(""));
   }
   if (id === "TERMIN") return ["dzisiaj", "w dniu dzisiejszym"].includes(lower) ? "dziś" : lower;
+  if (id === "MODALNOSC" && lower === "przypuszczalnie") return "prawdopodobnie";
   if (id === "ZAKRES" && lower === "każdego dnia") return "codziennie";
   if (id === "ZAKRES" && lower === "zazwyczaj") return "zwykle";
   if (id === "PRZEPIS") return lower.replace(/[. ]/g, "").replace(/^par/, "§");
@@ -889,8 +892,8 @@ function extract(text, morph, places, glossary, markdown) {
     // Kwota słowna, np. „sto złotych netto”, wchodzi do porównania jak „100 zł netto”, chyba że należy do innego sygnału.
     const direct = Array.from(normalized.matchAll(pattern));
     // Czasownik rządzący przyimkiem „od” albo „do” z początku wiersza może stać w poprzednim wierszu akapitu.
-    const prior = i > 0 && /^ *(?:[^ ]+ +){0,3}(?:od|do) /iu.test(normalized) && continuation(plain, i - 1)
-      ? plain[i - 1].slice(-60).replace(/[\p{Zs}\t]/gu, " ") + " " : "";
+    const ending = () => i > 0 && continuation(plain, i - 1) ? plain[i - 1].slice(-60).replace(/[\p{Zs}\t]/gu, " ") + " " : "";
+    const prior = /^ *(?:[^ ]+ +){0,3}(?:od|do) /iu.test(normalized) ? ending() : "";
     // „Do roku” w jednym wierszu albo z „do” na końcu poprzedniego: granica stoi przy „do”, a miara przy jednostce.
     const whole = next ? normalized.trimEnd() + " " + next.trimStart().replace(/\p{Zs}/gu, " ") : normalized;
     const bare = bareLimits(whole, prior, normalized.trimEnd().length)
@@ -903,7 +906,8 @@ function extract(text, morph, places, glossary, markdown) {
     }
     const near = approximations(whole, normalized.trimEnd().length), bounds = limits(whole, normalized.trimEnd().length);
     const turned = new Set(bounds.map(x => x.skip));
-    near.push(...bounds);
+    const days = weekdays(whole, normalized.trimEnd().length, opensWithDay(normalized) ? ending() : ""), sameList = days.filter(x => x.skip);
+    near.push(...bounds, ...days.filter(x => !x.skip));
     // „10 lub więcej sztuk” to granica i miara „10 sztuk”.
     for (const x of bounds) {
       const m = x.amount && x.amount.matchAll(pattern).next().value;
@@ -934,6 +938,7 @@ function extract(text, morph, places, glossary, markdown) {
       if (valueIndex < values.length && m.index + m[0].length > values[valueIndex].at) continue;
       if (spoken.some(x => m.index >= x.at && m.index < x.at + x.size)) continue;
       if (turned.has(m.index) && m.groups.NEGACJA) continue;
+      if (m.groups.TERMIN && sameList.some(x => m.index >= x.at && m.index < x.at + x.size)) continue;
       const id = fieldOf(m), key = readingKey(id,m,normalized,next);
       if (key === undefined) continue;
       add(id, m.index, line.slice(m.index, m.index + m[0].length), key);
@@ -1312,6 +1317,7 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
     return glossary ? joinPriceGroups(doc.rows,items,prices[i],value=>keyOf("KWOTA",value)) : items;
   });
   remaining = settleOrder([first.rows, second.rows], remaining, joined);
+  remaining = settlePeriods([first.rows, second.rows], remaining, changes);
   compareNumerals(first.numbers, second.numbers, remaining, changes, [first.rows, second.rows]);
   if (glossary && compareOffers([first.cards,second.cards],remaining,changes))
     remaining = [[],[]];

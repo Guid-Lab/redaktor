@@ -128,8 +128,9 @@ function sameSense(a, b) {
     if (bindsNext(a, i) && (i + 1 < a.length ? at[i + 1] !== at[i] + 1 : at[i] !== b.length - 1)) return false;
     if (trailing.test(a[i].text) && (i ? at[i - 1] !== at[i] - 1 : at[i] !== 0)) return false;
   }
+  // „Bez przerwy” przeczy tylko swojemu rzeczownikowi, więc może stać przed „codziennie” i po nim.
   for (const ids of [scopeIds, exactIds]) {
-    const order = a.flatMap((w, i) => ids.has(w.item?.id) ? [at[i]] : []);
+    const order = a.flatMap((w, i) => ids.has(w.item?.id) && w.text !== "bez" ? [at[i]] : []);
     if (order.some((x, i) => i && x < order[i - 1])) return false;
   }
   // Wartość nie może zająć miejsca innej wartości: „opóźnienie 5 dni, rabat 10%” i „opóźnienie 10%, rabat 5 dni”.

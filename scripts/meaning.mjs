@@ -1,3 +1,4 @@
+import { comparative } from "./variants.mjs";
 import { continuedStatement, sentencesOf } from "./prose.mjs";
 import { offerName, unmarkStyle } from "./glossary.mjs";
 import { duration } from "./duration.mjs";
@@ -109,6 +110,8 @@ function deadlines(raw, location, list, original, next, trailing) {
     if (match.index >= raw.length) break;
     const [, marker, event, extra, document] = match;
     const prefix = raw.slice(0, match.index);
+    // „Wynajem jest tańszy od zakupu” to porównanie, a nie początek terminu.
+    if (!marker && comparative.test(prefix.trimEnd().split(" ").at(-1).toLowerCase())) continue;
     if (!marker && dependency.test(prefix) && !/(?:^| )termin(?:u|y|ów)? +/iu.test(prefix)) continue;
     if (extra && !document && !marker && !/(?:^| )(?:termin|dni|dzień|tygodni|godzin|miesięcy) +$/iu.test(prefix)) continue;
     let end = match.index + match[0].length;

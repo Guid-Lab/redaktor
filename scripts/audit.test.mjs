@@ -248,7 +248,7 @@ for (const rule of ["---"," *** ","___","===","- - -","* * *","_ _ _","##"]) {
   test("prosty cudzysłów nie przechodzi przez separator " + rule, () => {
     const text = 'Opis "Adres www.example.org\n' + rule + '\nWziąść kopię".';
     assert.deepEqual(lint(text,"doc","korekta").hits.filter(h=>h.id==="NORMA").map(h=>h.line),[3]);
-    assert.deepEqual(audit(text,text.replace("kopię","oryginał")).changes,[]);
+    assert.deepEqual(audit(text,text.replace("kopię","oryginał")).changes.map(c=>c.id),["PRZECIWIENSTWO"]);
   });
 }
 

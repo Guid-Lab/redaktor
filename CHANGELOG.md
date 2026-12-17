@@ -2,6 +2,25 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.72] - 2026-12-17
+
+### Added
+- Audyt czyta dzień tygodnia w każdej formie. `Lekarz przyjmuje w poniedziałki` wobec `Lekarz przyjmuje we wtorki` i `Zamknięte od poniedziałku do piątku` wobec `Zamknięte od poniedziałku do soboty` dają alarm `TERMIN`.
+- Zmiana okresu daje alarm `PRZECIWIENSTWO` (`50 zł miesięcznie` wobec `50 zł rocznie`), a usunięta częstotliwość alarm `ZAKRES` (`50 zł miesięcznie` wobec `50 zł`, `co drugi tydzień` wobec `co tydzień`).
+- Słowa domysłu dają alarm `MODALNOSC`, gdy znikną albo zostaną dopisane: `podobno`, `rzekomo`, `domniemany`, `zapewne`, `chyba`, `raczej`.
+- Zamiana stron daje alarm `PRZECIWIENSTWO`, choć wszystkie słowa zostają: `Wynajem jest tańszy niż zakup` wobec `Zakup jest tańszy niż wynajem`, `Zamiast masła użyj oleju` wobec `Zamiast oleju użyj masła`, `Najpierw wyłącz prąd, potem zdejmij obudowę` wobec `Najpierw zdejmij obudowę, potem wyłącz prąd`.
+- Podmiana drogi podania leku, sposobu kontaktu, formy zapłaty oraz kopii i oryginału daje alarm `PRZECIWIENSTWO`: `dożylnie` wobec `domięśniowo`, `osobiście` wobec `online`, `gotówką` wobec `kartą`. To samo dotyczy `przed jedzeniem` wobec `podczas jedzenia`.
+- Moduły `scripts/days.mjs`, `scripts/periods.mjs` i `scripts/variants.mjs` z testami.
+
+### Fixed
+- Zapisy o tym samym znaczeniu nie dają już alarmu: `w poniedziałki` i `w każdy poniedziałek`, `każdego miesiąca` i `co miesiąc`, `raz na dobę` i `raz dziennie`, `prawdopodobnie` i `przypuszczalnie`.
+- `Wynajem jest tańszy niż zakup` i `Zakup jest droższy niż wynajem` znaczą to samo i nie dają już alarmu `PRZECIWIENSTWO`.
+- Audyt rozpoznaje to samo słowo mimo wymiany głosek w odmianie: `miód` i `miodu`, `cukier` i `cukru`.
+
+### Known limitations
+- `Co rok` wobec `co 12 miesięcy`, `co drugi dzień` wobec `co dwa dni` i `raz dziennie` wobec `codziennie` nadal dają alarm, choć znaczą to samo.
+- Audyt nie zgłasza usuniętego źródła opinii (`według producenta`) ani zmiany czasu (`przyjął` wobec `przyjmie`). Opis jest w `references/audyt.md`.
+
 ## [1.17.71] - 2026-12-16
 
 ### Fixed

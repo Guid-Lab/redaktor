@@ -280,6 +280,29 @@ częstości („raz w roku”) ani stawki („300 zł za dzień”). Okresu bez 
 zrównuje też z okresem z liczbą: „wróć po tygodniu” → „wróć po 7 dniach” daje
 sygnał `MIARA`, choć sens jest ten sam. Taką parę oceń samodzielnie.
 
+### Dni tygodnia i częstotliwość
+
+Dzień tygodnia audyt czyta w każdej formie: „w poniedziałki” → „we wtorki” i „od
+poniedziałku do piątku” → „od poniedziałku do soboty” dają sygnał `TERMIN`.
+„W poniedziałki”, „w każdy poniedziałek” i „co poniedziałek” znaczą to samo, ale
+„w poniedziałki” → „w poniedziałek” już nie.
+
+Tak samo działa częstotliwość. „Co miesiąc”, „każdego miesiąca”, „raz w miesiącu”
+i „miesięcznie” możesz zamieniać bez alarmu. Zmiana okresu, np. „50 zł
+miesięcznie” → „50 zł rocznie”, daje sygnał `PRZECIWIENSTWO`, a usunięcie, np.
+„50 zł miesięcznie” → „50 zł” albo „co drugi tydzień” → „co tydzień”, sygnał
+`ZAKRES`. Okresów zapisanych liczbą nie przelicza: „co rok” → „co 12 miesięcy”
+daje alarm, choć sens jest ten sam.
+
+### Domysł i pewność
+
+„Podobno”, „rzekomo”, „prawdopodobnie”, „zapewne”, „chyba” i „raczej” mówią, że
+autor nie ma pewności. Gdy znikną albo zostaną dopisane, audyt daje sygnał
+`MODALNOSC`: „Firma rzekomo zalega z płatnością” → „Firma zalega z płatnością”.
+„Prawdopodobnie” i „przypuszczalnie” oraz „podobno” i „ponoć” znaczą to samo.
+Usuniętego źródła opinii („według producenta”, „świadek twierdzi, że”) audyt nie
+zgłasza. Sprawdź je samodzielnie.
+
 ### Daty, kwoty i miary słownie
 
 Datę i godzinę słownie audyt czyta jak zapis cyfrowy: „piątego maja” i „5 maja”
@@ -374,7 +397,25 @@ przeredagowane innymi słowami sprawdź ręcznie.
 
 Relację „przed” i „po” audyt porównuje dla tego samego rzeczownika w każdej
 odmianie, np. „przed terminem” → „po terminie” i „przed świętami” → „po
-świętach”.
+świętach”. Osobno liczy też „podczas” i „w trakcie”: „przed jedzeniem” →
+„podczas jedzenia”.
+
+Audyt wykrywa również zamianę stron porównania i kolejności czynności, gdy
+wszystkie słowa zostają:
+
+- „Wynajem jest tańszy niż zakup” → „Zakup jest tańszy niż wynajem”,
+- „Zamiast masła użyj oleju” → „Zamiast oleju użyj masła”,
+- „Zamień stary filtr na nowy” → „Zamień nowy filtr na stary”,
+- „Najpierw wyłącz prąd, potem zdejmij obudowę” → „Najpierw zdejmij obudowę,
+  potem wyłącz prąd”.
+
+„Wynajem jest tańszy niż zakup” i „Zakup jest droższy niż wynajem” znaczą to
+samo i nie dają alarmu.
+
+Ten sam sygnał dostaje podmiana sposobu działania: drogi podania leku
+(„dożylnie” → „domięśniowo”), sposobu kontaktu („osobiście” → „online”), formy
+zapłaty („gotówką” → „kartą”) oraz kopii i oryginału dokumentu. „Online”, „przez
+internet” i „elektronicznie” znaczą to samo.
 
 ### Punkty wykazu i etykiety uwag
 
