@@ -108,5 +108,7 @@
 ["pora dnia codziennie","Co rano mierz ciśnienie.","Każdego ranka mierz ciśnienie.","Każdej nocy mierz ciśnienie.","TERMIN"],
 ["godzina z porą dnia","Koncert zaczyna się o 8 wieczorem.","Koncert zaczyna się o 20.00.","Koncert zaczyna się o 8 rano.","GODZINA"],
 ["godzina nocna","Alarm włączył się o 3 w nocy.","Alarm włączył się o 3.00.","Alarm włączył się o 3 po południu.","GODZINA"],
-["godziny słownie","Biuro działa od ósmej do szesnastej.","Biuro działa w godzinach 8–16.","Biuro działa w godzinach 8–17.","GRANICA"]
+["godziny słownie","Biuro działa od ósmej do szesnastej.","Biuro działa w godzinach 8–16.","Biuro działa w godzinach 8–17.","GRANICA"],
+["godzina liczona od pełnej","Pociąg odjeżdża kwadrans po ósmej.","Pociąg odjeżdża o 8.15.","Pociąg odjeżdża za kwadrans ósma.","GODZINA"],
+["wpół do z porą dnia","Wniosek złóż do wpół do piątej po południu.","Wniosek złóż do 16.30.","Wniosek złóż do 17.30.","GODZINA"]
 ]

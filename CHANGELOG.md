@@ -2,6 +2,20 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.84] - 2026-12-17
+
+### Added
+- Audyt czyta godziny liczone od pełnej: `wpół do ósmej`, `kwadrans po ósmej`, `za pięć ósma`, `dziesięć minut przed północą`. Zmiany `o wpół do ósmej` na `do ósmej` i `kwadrans po ósmej` na `za kwadrans ósma` przechodziły wcześniej bez sygnału, a teraz dają alarm `GODZINA`.
+- Moduł `scripts/quarters.mjs` z testami.
+
+### Fixed
+- `Wpół do ósmej` i `7.30`, `kwadrans po ósmej wieczorem` i `20.15` oraz `za kwadrans ósma` i `7.45` to ta sama godzina i nie dają już fałszywych alarmów. W wyniku audytu widać słowa z tekstu, a nie przeliczone cyfry.
+
+### Known limitations
+- `Pół godziny po ósmej` i `trzy kwadranse na ósmą` nie są przeliczane.
+- Godzina rozbita na trzy wiersze, po jednym słowie w każdym, nie jest przeliczana.
+- `O 18.00 gramy mecz` jest czytane jak miara w gramach, więc inny zapis tej godziny daje zbędny alarm `MIARA`.
+
 ## [1.17.83] - 2026-12-17
 
 ### Added
@@ -14,7 +28,7 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjon
 - Godziny słownie bez słowa `godzina`, np. `od ósmej do szesnastej` wobec `w godzinach 8–16`, nie dają już alarmu `GRANICA`. Dotyczy to też pary `do godziny szesnastej` wobec `do 16:00`.
 
 ### Known limitations
-- `Wpół do piątej` i `kwadrans po ósmej` wobec `16.30` i `20.15` nadal dają zbędny alarm.
+- `Wpół do piątej` i `kwadrans po ósmej` wobec `16.30` i `20.15` nadal dają zbędny alarm. Poprawione w 1.17.84.
 - `Od 8 do 10 wieczorem` jest czytane jako 20.00–22.00, więc wobec `8.00–22.00` pojawia się alarm.
 - Sama liczba, np. `koło 8`, nie łączy się z `około 20.00` ani `około 8`, bo może być numerem.
 

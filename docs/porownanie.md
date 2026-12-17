@@ -398,8 +398,16 @@ Pora przy godzinie należy do godziny. „O 8 wieczorem”, „o ósmej wieczore
 szesnastej” i „w godzinach 8–16”. Zmiana „o 3 w nocy” → „o 3 po południu” daje
 alarm `GODZINA`.
 
-Audyt nie przelicza „wpół do piątej” ani „kwadrans po ósmej”, więc wobec „16.30”
-i „20.15” zgłosi zbędny alarm. „Od 8 do 10 wieczorem” czyta jako 20.00–22.00.
+Audyt przelicza też godziny liczone od pełnej: „wpół do ósmej” to 7.30,
+„kwadrans po ósmej” to 8.15, a „za pięć ósma” to 7.55. Zmiana „kwadrans po
+ósmej” → „za kwadrans ósma” daje alarm `GODZINA`. W wyniku widać słowa z tekstu,
+a nie przeliczone cyfry. Cytatów i kodu audyt nie przelicza, więc „wpół do ósmej”
+w cudzysłowie musi zostać bez zmian.
+
+Odstęp od godziny to nie godzina: „przerwa trwa kwadrans po ósmej” i „co najmniej
+15 minut przed ósmą” audyt porównuje jako czas trwania (`MIARA`). Nie przelicza
+„pół godziny po ósmej” ani „trzy kwadranse na ósmą”. „Od 8 do 10 wieczorem” czyta
+jako 20.00–22.00.
 
 ### Słowa „tylko” i „dopiero”
 

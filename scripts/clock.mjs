@@ -41,6 +41,8 @@ const nouns = "(?:(?:artyku|tytu|rozdzia|udzia|materia|sto|szko|wydzia|oddzia|po
 const verb = new RegExp("^[ *_]+(?:się|mam|ma|trwa|działa|(?:od|za|roz|s|wy)?(?:rusza|dzwoni|kończy|poczyna|budzi|wiera|mykają?|otwiera|zamyka|zaczyna|jeżdża)|odjeżdża|startuje|wstaje|wraca|przychodzi|wychodzi|odbywa|spotyka|odlatuje"
   + "|(?!" + nouns + ")\\p{L}+(?:(?<!(?<!\\p{L})z)ł[aoy]?|[aeiy]my|[aeiy]cie|[aeu]ją|uj[eę]|(?<!kr|cz|dz)aje|[aeiy]ć|[aeiy]sz|li))" + edge, "iu");
 export const clockTail = (text) => free.test(text) || verb.test(text);
+export const dayPartAfter = (text) => following.test(text);
+export const dayPartBefore = (text) => leading.test(text);
 
 // Zwraca godziny razem z porą: miejsce cyfr („at”, „stop”), koniec pory („end”) i początek pory, gdy stoi przed godziną („from”).
 export function readClocks(text) {

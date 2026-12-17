@@ -552,10 +552,11 @@ Ograniczenia liczebników porządkowych: zwrot stały z numerem od trzech
 wzwyż, np. „piąte koło u wozu”, dostaje alarm `LICZBA`, gdy zniknie
 w redakcji. Numer jednostki redakcyjnej słownie i cyframi, np. „z punktem
 trzecim regulaminu” i „z punktem 3 regulaminu”, dostaje alarm `ODWOLANIE`.
-Godzin „wpół do piątej” i „kwadrans po ósmej” skrypt nie łączy z „16:30”
-i „20:15”, więc takie pary dostają zbędny alarm. Roku słownie w pełnej dacie
-skrypt nie łączy z datą: „piątego maja dwa tysiące dwudziestego szóstego roku” i „5 maja
-2026 roku” dostają alarmy `LICZBA` i `DATA`. Liczby rzymskiej na początku
+Godziny „wpół do ósmej”, „kwadrans po ósmej” i „za pięć ósma” skrypt czyta jako
+7:30, 8:15 i 7:55, ale nie przelicza „pół godziny po ósmej” ani „trzy kwadranse
+na ósmą”. Roku słownie w pełnej dacie skrypt nie łączy z datą: „piątego maja
+dwa tysiące dwudziestego szóstego roku” i „5 maja 2026 roku” dostają alarmy
+`LICZBA` i `DATA`. Liczby rzymskiej na początku
 wiersza przed kropką, np. „II. Postanowienia”, skrypt nie czyta. Nie czyta
 też liczb rzymskich od XL wzwyż, zapisu „XXX” ani liczby wewnątrz
 oznaczenia, np. „DK/IV/25”. W komórce tabeli „piątego maja” i „5 maja” to

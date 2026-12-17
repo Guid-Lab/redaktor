@@ -8,6 +8,7 @@ import { approximations } from "./approx.mjs";
 import { weekdays, opensWithDay } from "./days.mjs";
 import { dayParts, opensWithPart, isDayPart, repeatedNoon } from "./dayparts.mjs";
 import { clockEntries, hourWord, opensWithClock, settleClocks } from "./clock.mjs";
+import { digitalHours, restoreHours } from "./quarters.mjs";
 import { romanDate, romanMonth, openDates, splitDate, startsWithDigitalMonth } from "./dates.mjs";
 import { monthEntries, opensWithMonth, isMonth, sameStart } from "./months.mjs";
 import { compareSources } from "./sources.mjs";
@@ -1293,7 +1294,14 @@ function sentenceOrder(a, b) {
   return first.map(x => second.indexOf(x) + 1);
 }
 
-export function audit(before, after, { events = false, morfeusz = false, glossary, sources = [], markdown = [] } = {}) {
+// „Wpół do ósmej” porównujemy jako „7:30”, a wynik wskazuje zapis autora.
+export function audit(before, after, options = {}) {
+  const sides = [before, after].map(digitalHours);
+  const result = compareTexts(sides[0].text, sides[1].text, options);
+  return sides.some(x => x.places) ? restoreHours(result, sides.map(x => x.places)) : result;
+}
+
+function compareTexts(before, after, { events = false, morfeusz = false, glossary, sources = [], markdown = [] } = {}) {
   const morph = morfeusz === true ? morphology([before,after]) : morfeusz || null;
   const first = extract(before,morph,sources[0]?.lines,glossary,markdown[0]);
   const second = extract(after,morph,sources[1]?.lines,glossary,markdown[1]), changes = [];
