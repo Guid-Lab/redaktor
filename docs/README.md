@@ -82,6 +82,7 @@ Sygnały wymienione na stronach dokumentacji i miejsce, w którym są opisane.
 | `RJP-ZLOZENIE` | [Kontrola gotowej redakcji](kontrola-redakcji.md) |
 | `ROLE` | [Kto komu co przekazuje: Zamiana ról i wykonawca](czynnosci.md#zamiana-ról-i-wykonawca) |
 | `SPOSOB-PRZEKAZANIA` | [Porównanie dwóch wersji: Etap i sposób przekazania](porownanie.md#etap-i-sposób-przekazania) |
+| `STRONA` | [Porównanie dwóch wersji: Strony umowy i grupy osób](porownanie.md#strony-umowy-i-grupy-osób) |
 | `STRONY-ZGODY` | [Porównanie dwóch wersji: Decyzje i zgody](porownanie.md#decyzje-i-zgody) |
 | `SWIADEK` | [Role, zasady i terminy: Role w krótkich zdaniach](zasady-i-terminy.md#role-w-krótkich-zdaniach) |
 | `TEMAT` | [Porównanie dwóch wersji: Temat i podstawa](porownanie.md#temat-i-podstawa) |

@@ -99,7 +99,7 @@ function wrapped(text, at, previous) {
   return /^,?[\p{Zs}]*\n[\p{Zs}]*$/u.test(gap) && !/^[\p{Zs}]*#/u.test(line) && (line.length >= 45 || isGiven(previous.text));
 }
 
-function read(text) {
+export function read(text) {
   const open = text.replace(hidden, (x) => x.replace(/[^\n]/gu, " "));
   const rows = [...text.matchAll(sentence)].map((m) => ({ at: m.index, stop: m.index + m[0].length, words: [], names: [] }));
   const words = [];
@@ -126,7 +126,12 @@ function read(text) {
     const first = !i || (/(?:^|[.!?…:;|•*_#>)\]\n„"«“(–—/\\]|\n[\p{Zs}]*[-+])[\p{Zs}]*$/u.test(before) && !abbreviation.test(before) && !wrapped(text, word.at, words[i - 1]));
     word.name = first ? "start" : "sure";
   });
-  return { text, rows, words };
+  const index = new Map();
+  rows.forEach((row, i) => {
+    row.keys = new Set(row.words.filter((x) => x.low.length > 2).map((x) => bare(x.low).slice(0, 5)));
+    for (const key of row.keys) index.get(key)?.push(i) ?? index.set(key, [i]);
+  });
+  return { text, rows, words, index };
 }
 
 // Tytuł z wielkimi literami w każdym wyrazie: „Warunki Dostawy i Płatności”.
@@ -200,14 +205,23 @@ function unite(doc, other) {
   }
 }
 
-function partner(own, other, i) {
+// Numer zdania o tej samej treści w drugim tekście albo -1.
+export function partner(own, other, i) {
   const scores = new Map(), mine = own.rows[i].keys;
   for (const key of mine) for (const j of other.index.get(key) ?? []) scores.set(j, (scores.get(j) ?? 0) + 1);
   const even = own.rows.length === other.rows.length, rate = (j) => (scores.get(j) ?? 0) / Math.max(1, Math.min(mine.size, other.rows[j].keys.size));
-  let best = even ? i : -1, top = even ? rate(i) : 0;
-  for (const j of scores.keys()) if (rate(j) > top) { best = j; top = rate(j); }
-  return best >= 0 && (top >= 0.4 || (even && best === i && (top > 0 || own.rows.length === 1))) ? best : -1;
+  // Zdanie bez zmian ma już swoją parę: „Zmiana § 3 wymaga zgody Klienta” nie jest parą zmienionego zdania o § 4.
+  const line = wording(own.rows[i]), known = (own.lines ??= new Set(own.rows.map(wording)));
+  const taken = (j) => known.has(wording(other.rows[j])) && wording(other.rows[j]) !== line;
+  const pick = (free) => {
+    let best = even && (!free || !taken(i)) ? i : -1, top = best < 0 ? 0 : rate(i);
+    for (const j of scores.keys()) if (rate(j) > top && !(free && taken(j))) { best = j; top = rate(j); }
+    return best >= 0 && (top >= 0.4 || (even && best === i && (top > 0 || own.rows.length === 1))) ? best : -1;
+  };
+  const best = pick(true);
+  return best >= 0 ? best : pick(false);
 }
+const wording = (row) => (row.line ??= row.words.map((x) => x.low).join(" "));
 
 export function compareNames(rows, changes, redundant = new Set()) {
   const texts = rows.map((lines) => lines.join("\n"));
@@ -228,11 +242,6 @@ export function compareNames(rows, changes, redundant = new Set()) {
   unite(docs[0], docs[1]);
   unite(docs[1], docs[0]);
   for (const doc of docs) {
-    doc.index = new Map();
-    doc.rows.forEach((row, i) => {
-      row.keys = new Set(row.words.filter((x) => x.low.length > 2).map((x) => bare(x.low).slice(0, 5)));
-      for (const key of row.keys) doc.index.get(key)?.push(i) ?? doc.index.set(key, [i]);
-    });
     doc.all = indexOf(doc.words);
     let lows;
     doc.lows = () => (lows ??= [...new Set(doc.words.map((x) => x.low))]);

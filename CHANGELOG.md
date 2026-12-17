@@ -2,6 +2,21 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.97] - 2026-12-17
+
+### Added
+- Sygnał `STRONA` w porównaniu dwóch wersji: inna strona umowy, rola lub grupa osób. Wcześniej zmiana „zgoda inwestora” na „zgoda wykonawcy” albo „dla dzieci” na „dla dorosłych” przechodziła bez uwag.
+- Sygnał obejmuje też role zamienione miejscami, np. „zgoda klienta na wniosek sprzedawcy”. Nie zgłasza odmiany, szyku, liczby ani bliskich określeń, np. „klient” i „kupujący”.
+- Moduł `scripts/parties.mjs` z testami i opis w dokumentacji.
+
+### Fixed
+- `NAZWA` wykrywa zmianę w jednym z kilku zdań o tym samym wzorze, np. w wykazie „Punkt 3 w mieście prowadzi Anna Nowak”. Wcześniej skrypt porównywał takie zdanie z sąsiednim i nic nie zgłaszał.
+- „Umowa wynajmującego z najemcą” i „Umowa najemcy z wynajmującym” nie dają już sygnału `PRZECIWIENSTWO`.
+- Przy sygnale `NAZWA` raport podaje pytanie kontrolne.
+
+### Known limitations
+- Skrypt zna zamkniętą listę ról. Nie zgłasza roli, która tylko zniknęła lub została dopisana. Zamianę bliskich określeń, np. „klient” na „konsument”, sprawdź ręcznie.
+
 ## [1.17.96] - 2026-12-17
 
 ### Added

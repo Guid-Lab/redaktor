@@ -159,7 +159,8 @@ for(const a of [
 ]){
   test("nie przenoś inicjatora na inny dokument "+a,()=>{
     const b=a.replace("prezesa","dyrektora").replace(/projekt|protokół/u,"aneks");
-    assert.deepEqual(audit(a,b).changes,[]);
+    // To inna czynność, więc zostaje samo pytanie o rolę.
+    assert.deepEqual(audit(a,b).changes.map(c=>[c.id,c.before.frag,c.after.frag]),[["STRONA","prezesa","dyrektora"]]);
   });
 }
 

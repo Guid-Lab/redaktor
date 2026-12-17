@@ -232,3 +232,10 @@ test("nazwy na -el w odmianie i zapisane razem zostają tą samą nazwą", () =>
   assert.equal(names("Otwórz Panel Pro.", "Otwórz PanelLite.").length, 1);
   assert.equal(names("Otwórz Panel Pro.", "Użyj Panelu Lite.").length, 1);
 });
+test("zmiana w jednym z kilku zdań o tym samym wzorze jest widoczna", () => {
+  const before = Array.from({ length: 5 }, (_, i) => `Punkt ${i + 1} w mieście prowadzi Anna Nowak.`).join("\n\n");
+  const after = before.replace("Punkt 3 w mieście prowadzi Anna", "Punkt 3 w mieście prowadzi Ewa");
+  const found = names(before, after);
+  assert.deepEqual(found.map((c) => [c.before.line, c.before.frag, c.after.line, c.after.frag]), [[5, "Anna", 5, "Ewa"]]);
+  assert.match(reportAudit(audit(before, after)), /tę samą osobę, miejsce, firmę lub instytucję/u);
+});

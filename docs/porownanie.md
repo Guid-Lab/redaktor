@@ -838,6 +838,34 @@ grzecznościowe nie są tu nazwami. Nazwy w cytatach i w kodzie mają osobne
 porównania. Tłumaczenie nazwy, np. „Customer Service” na „obsługa klienta”,
 daje sygnał i wymaga decyzji człowieka.
 
+### Strony umowy i grupy osób
+
+Sygnał `STRONA` wskazuje inną stronę umowy, rolę lub grupę osób, gdy reszta
+zdania mówi o tym samym.
+
+| Przed | Po | Wynik |
+|---|---|---|
+| Zmiana wymaga zgody inwestora. | Zmiana wymaga zgody wykonawcy. | `STRONA`: inwestora → wykonawcy |
+| Bilet dla dzieci kosztuje 10 zł. | Bilet dla dorosłych kosztuje 10 zł. | `STRONA`: dzieci → dorosłych |
+| Dane pacjenta widzi lekarz. | Dane pacjenta widzi pielęgniarka. | `STRONA`: lekarz → pielęgniarka |
+| Zgoda klienta na wniosek sprzedawcy. | Zgoda sprzedawcy na wniosek klienta. | `STRONA`: klienta → sprzedawcy |
+| Lokal odbiera najemca. | Najemca odbiera lokal. | bez uwag |
+| Klient składa reklamację. | Kupujący składa reklamację. | bez uwag |
+
+Skrypt zna zamkniętą listę około 200 ról, od stron umowy przez zawody po członków
+rodziny. Rozpoznaje odmianę, formy żeńskie i liczbę mnogą. Roli spoza listy
+nie porównuje.
+
+Bliskie określenia, np. „klient” i „kupujący”, „rodzic” i „opiekun”, nie dają
+sygnału. W umowie i regulaminie mogą oznaczać co innego, więc sprawdź, czy
+tekst używa jednego określenia dla jednej strony. Skrypt nie zgłasza też roli,
+która tylko zniknęła lub została dopisana, ani zmiany liczby („klient” i „klienci”).
+„Powód” liczy się jako strona tylko w tekście o sporze sądowym.
+
+Gdy zamianę ról pokazuje już inny sygnał, np. `ROLE`, `PODMIOT` lub `ODBIORCA`,
+skrypt jej nie powtarza. Pary z dwóch stron jednej umowy, np. „zamawiający”
+i „wykonawca”, zgłasza jako `PRZECIWIENSTWO`.
+
 ### Zdania powtórzone
 
 Zdanie powtórzone w dokumencie audyt porównuje w każdym wystąpieniu. Gdy obie
