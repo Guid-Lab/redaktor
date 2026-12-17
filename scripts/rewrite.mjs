@@ -117,14 +117,13 @@ function restoreLocation(value, { spans, source, rows }, whole) {
   if (stop > first) value.endLine = stop + 1;
 }
 
-// Wynik ma pokazywać słowa autora: „wpół do ósmej”, a nie „7:30”.
-export function restoreText(result, sides) {
+// Odwiedza każde miejsce wyniku i podaje, z którego tekstu pochodzi: 0 to pierwszy, 1 to drugi.
+export function visitPlaces(result, change) {
   const seen = new Set();
   const visit = (value, side, whole) => {
     if (!value || typeof value !== "object" || seen.has(value)) return;
     seen.add(value);
-    if (typeof value.line === "number" && typeof value.column === "number" && typeof value.frag === "string" && sides[side])
-      restoreLocation(value, sides[side], whole);
+    if (typeof value.line === "number") change(value, side, whole);
     const own = value.side === "after" ? 1 : value.side === "before" ? 0 : side;
     for (const [key, inner] of value instanceof Map ? value : Object.entries(value))
       visit(inner, /before/iu.test(key) ? 0 : /after|related/iu.test(key) ? 1 : own, whole || typeof value.term === "string");
@@ -132,3 +131,8 @@ export function restoreText(result, sides) {
   visit(result, 0);
   return result;
 }
+
+// Wynik ma pokazywać słowa autora: „wpół do ósmej”, a nie „7:30”.
+export const restoreText = (result, sides) => visitPlaces(result, (value, side, whole) => {
+  if (typeof value.column === "number" && typeof value.frag === "string" && sides[side]) restoreLocation(value, sides[side], whole);
+});

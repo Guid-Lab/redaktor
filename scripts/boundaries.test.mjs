@@ -326,7 +326,7 @@ for (const [a, b] of [
 
 test("miejsce zmiany obejmuje oba wiersze złamanego terminu", () => {
   const [change] = changes("Wniosek złóż do\ndnia 15 maja.", "Wniosek złóż po 15 maja.");
-  assert.deepEqual(change.before, { line: 1, column: 14, frag: "do\ndnia 15 maja" });
+  assert.deepEqual(change.before, { line: 1, column: 14, endLine: 2, frag: "do\ndnia 15 maja" });
 });
 
 test("granica w osobnym punkcie listy nie przechodzi do następnego", () => {

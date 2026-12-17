@@ -40,24 +40,36 @@ const start = "Otwieramy:\n1. ogród,\n   jeśli jest ciepło;\n2. taras.";
 const edited = "Otwieramy:\n1. taras, jeśli jest ciepło;\n2. ogród.";
 for (const [label, text] of [
   ["inna hierarchia", start.replace("2.", "  2.")],
-  ["zmiana numeracji", start.replace("2.", "4.")],
   ["brak wcięcia", start.replace("   ", "")],
   ["wyrównanie do cyfry", start.replace("   ", " ")],
   ["nadmiarowe wcięcie", start.replace("   ", "    ")],
   ["twardy koniec", start.replace("ogród,", "ogród,  ")],
   ["akapit", start.replace("ogród,", "ogród,\n")],
-  ["brak końca punktu", start.replace(";", "")],
   ["kod", start.replace("jeśli jest ciepło", "`jeśli jest ciepło`")],
   ["cytat", start.replace("jeśli jest ciepło", "„jeśli jest ciepło”")],
   ["inny warunek", start.replace("ciepło", "jasno")],
   ["osobne zdanie", start.replace("ogród,", "ogród.")],
   ["dwa zastrzeżenia", start.replace("ogród,", "ogród, gdy jest jasno,")],
   ["podpunkt", start.replace("jeśli", "a) jeśli")],
-  ["koniec listy", "Otwieramy:\n1. taras,\n2. ogród,\n   jeśli jest ciepło."],
 ])
   test("nie łącz punktu i wiersza, " + label, () => {
     assert.deepEqual(scopes(text, edited), []);
     assert.deepEqual(scopes(edited, text), []);
+  });
+
+// Złamany punkt ma dawać to samo, co punkt zapisany w jednym wierszu.
+for (const [label, text] of [
+  ["zmiana numeracji", start.replace("2.", "4.")],
+  ["brak końca punktu", start.replace(";", "")],
+  ["koniec listy", "Otwieramy:\n1. taras,\n2. ogród,\n   jeśli jest ciepło."],
+])
+  test("złamany punkt jak punkt w jednym wierszu, " + label, () => {
+    const flat = text.replace(",\n   jeśli", ", jeśli");
+    for (const list of [(x) => [x, edited], (x) => [edited, x]]) {
+      const ids = (x) => scopes(...list(x)).length;
+      assert.equal(ids(flat), 1);
+      assert.equal(ids(text), 1);
+    }
   });
 
 const benefits = (name,idx,marker="## ") => [marker+name,"Zapewniamy:",

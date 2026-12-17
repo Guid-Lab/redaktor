@@ -2,6 +2,18 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.91] - 2026-12-17
+
+### Fixed
+- Samo złamanie wiersza w akapicie, punkcie listy, cytacie blokowym, cytacie w cudzysłowie i kodzie w grawisach nie daje już sygnałów. Wcześniej cytat rozdzielony między dwa wiersze wyglądał jak dwie zmiany `CYTAT`, a „w terminie 14” i „dni” w kolejnym wierszu jak zmiana liczby. Na akapitach własnej dokumentacji zawijanych do 60, 78 i 100 znaków liczba fałszywych różnic spadła z 492 do 1 na 1168 porównań.
+- Zmiana w zdaniu złamanym na trzy wiersze lub więcej jest jednym sygnałem, a fragment, `line`, `column` i `endLine` wskazują miejsce w dokumencie autora.
+
+### Added
+- Moduł `scripts/wraps.mjs` z testami.
+
+### Known limitations
+- Krótkie wiersze, w których dalszy ciąg zaczyna się wielką literą lub liczbą, np. „10” i „000 zł”, audyt nadal czyta osobno, bo tak samo wyglądają adres i cennik. W zwykłym tekście punkt listy złamany bez wcięcia także wymaga ręcznej kontroli.
+
 ## [1.17.90] - 2026-12-17
 
 ### Fixed

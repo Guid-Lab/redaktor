@@ -100,12 +100,15 @@ test("etykieta z wartością nie jest dalszym ciągiem zdania", () => {
   assert.deepEqual(place(r.changes[0].before), [1, undefined, 1, "Organ wydał wnioskodawcy zgodę"]);
 });
 
-test("wielka litera w drugim wierszu dwuwierszowego akapitu nie łączy wierszy", () => {
+test("wielka litera w drugim wierszu łączy wiersze, gdy pierwszy jest zapełniony", () => {
   const a = "Anna przekazała Piotrowi klucze do biura w budynku przy ulicy\nDługiej. Piotr je odebrał.";
   const b = a.replace("Anna przekazała Piotrowi", "Piotr przekazał Annie");
   const r = audit(a, b);
   assert.deepEqual(r.changes.map(c => c.id), ["ROLE"]);
-  assert.equal(r.changes[0].before.endLine, undefined);
+  assert.deepEqual([r.changes[0].before.line, r.changes[0].before.endLine], [1, 2]);
+  const short = a.replace(" w budynku przy ulicy", ""), changed = b.replace(" w budynku przy ulicy", "");
+  const [found] = audit(short, changed).changes;
+  assert.deepEqual([found.id, found.before.endLine], ["ROLE", undefined]);
 });
 
 test("wielka litera po słowie bez dokończenia łączy wiersze", () => {

@@ -692,17 +692,25 @@ granice akapitów i tabele wymagają osobnego sprawdzenia.
 
 ### Zdania złamane między wierszami
 
-Zdanie złamane między wierszami akapitu audyt czyta w całości, tak jak zdanie
-w jednym wierszu. Dalszy ciąg rozpoznaje po małej literze na początku następnego
+Miejsce złamania wiersza nie jest zmianą treści. Audyt czyta akapit, punkt
+listy i cytat w całości, niezależnie od tego, ile wierszy zajmują. Tekst
+zapisany w jednym wierszu i ten sam tekst złamany co 60 lub 80 znaków nie dają
+więc sygnałów. Dotyczy to też cytatu blokowego i kodu w grawisach.
+
+Dalszy ciąg zdania audyt rozpoznaje po małej literze na początku następnego
 wiersza. Wiersz zaczęty wielką literą lub liczbą dołącza tylko wtedy, gdy
-poprzedni kończy się słowem bez dokończenia, np. „w”, „do”, „oraz” lub „nr”,
-albo gdy wiersz jest zapełniony do szerokości akapitu. W raporcie fragment
-obejmuje wszystkie wiersze zdania i zachowuje odstępy z dokumentu.
+poprzedni kończy się słowem bez dokończenia, np. „w”, „do”, „oraz”, „art.”
+lub „nr”, albo gdy wiersze akapitu są zapełnione do jednej szerokości.
+W raporcie fragment obejmuje wszystkie wiersze zmienionego miejsca, a numery
+wierszy i kolumn odnoszą się do dokumentu, a nie do połączonego tekstu.
 
 Audyt nie łączy wierszy przez pusty wiersz, twarde złamanie, punkt listy,
 tabelę, nagłówek, wiersz w układzie „etykieta: wartość” ani po znakach `. ! ? …
-: ;`. Zdanie złamane w dwuwierszowym akapicie przed nazwą własną, np. `Anna
-przekazała` i `Piotrowi klucze do biura.`, porównaj ręcznie.
+: ;`. Ręcznie porównaj krótkie wiersze, których dalszy ciąg zaczyna się wielką
+literą lub liczbą: `Anna przekazała` i `Piotrowi klucze do biura.` albo `10`
+i `000 zł`. Tak samo wyglądają adres, wiersz i cennik, dlatego audyt zostawia je
+osobno. W zwykłym tekście dalszy ciąg punktu listy musi mieć wcięcie równe
+z treścią punktu. W Markdown wcięcie nie jest potrzebne.
 
 ### Szyk w zdaniu
 

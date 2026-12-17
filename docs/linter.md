@@ -97,8 +97,8 @@ Proste cudzysłowy (`"`) mogą obejmować kilka wierszy jednego akapitu prozy.
 Wstawiony adres, prosty link lub kod w grawisach nie przerywa takiego cytatu.
 Pusty wiersz, separator Markdown lub początek kolejnego punktu listy wyznacza
 granicę. Sprawdź ręcznie zakończenia po cyfrze (możliwy zapis cali),
-zagnieżdżenia i granice list. Audyt porównuje cytowane fragmenty
-wierszami, więc samo przeniesienie słowa do innego wiersza może dać sygnał.
+zagnieżdżenia i granice list. Audyt porównuje cytat w całości, także gdy
+w drugiej wersji jest złamany w innym miejscu.
 Cytaty w cudzysłowach wlicza do długości zdań. Poza kodem zgłasza **BIDI**
 i **NIEWIDOCZNY** również w cytatach i adresach. Takie miejsca sprawdź osobno
 bez ingerencji w oryginał. Zagnieżdżenia Markdown, granice zdań i skróty

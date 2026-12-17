@@ -228,8 +228,12 @@ for (const [part,kind] of [
       assert.deepEqual(hits.map(h=>[h.line,h.column]),[[pieces.length,
         [...text.split("\n").at(-1).split("Wziąść")[0]].length+1]]);
       const changed = audit(text,text.replace("bilet","karnet")).changes;
-      assert.deepEqual(changed.map(c=>[c.id,c.before.line,c.after.line]),[["CYTAT",
-        pieces.indexOf("wziąść bilet")+1,pieces.indexOf("wziąść bilet")+1]]);
+      assert.deepEqual(changed.map(c=>c.id),["CYTAT"]);
+      const row = pieces.indexOf("wziąść bilet")+1;
+      for (const [side,word] of [["before","wziąść bilet"],["after","wziąść karnet"]]) {
+        const { line, endLine = line, frag } = changed[0][side];
+        assert.ok(line <= row && row <= endLine && frag.includes(word));
+      }
       const nested = audit(text,text.replace("pole","spis")).changes;
       assert.ok(nested.some(c=>c.id===kind));
       assert.deepEqual(audit(text,text).changes,[]);

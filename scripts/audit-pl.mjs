@@ -13,8 +13,9 @@ import { restoreText } from "./rewrite.mjs";
 import { plainSigns } from "./signs.mjs";
 import { plainEmphasis } from "./emphasis.mjs";
 import { restoreLines, sameSections } from "./sections.mjs";
+import { continuation, restoreWraps, softBreak, unwrapText } from "./wraps.mjs";
 import { addRanges, plainRanges } from "./ranges.mjs";
-import { romanDate, romanMonth, openDates, splitDate, startsWithDigitalMonth } from "./dates.mjs";
+import { romanDate, romanMonth, openDates, startsWithDigitalMonth } from "./dates.mjs";
 import { monthEntries, opensWithMonth, isMonth, sameStart } from "./months.mjs";
 import { compareSources } from "./sources.mjs";
 import { compareTenses } from "./tense.mjs";
@@ -349,45 +350,6 @@ const oneUnit = word => Boolean(wordAmount("1", " " + word)) || onePeriod.test("
 const measuredWords = new RegExp('(?<![\\p{L}\\p{N}_])(?:' + dayWords + '|' + period + '(?= *[.,;!?…]| +' + periodFollow + '| *$))(?![\\p{L}\\p{N}_])', 'giu');
 const abilityMarker = new RegExp(String.raw`(?<![\p{L}\p{N}_])(?:${ability})(?![\p{L}\p{N}_])`, "giu");
 const phrases = new Set(["DATA", "TERMIN", "GRANICA", "WARUNEK", "MODALNOSC", "KWOTA", "MIARA", "PROCENT"]);
-
-function continuation(lines, i) {
-  const first = lines[i], next = lines[i+1];
-  if (!next || /(?: {2}|\\)$/u.test(first)) return "";
-  for (const line of [first,next])
-    if (/[|\t]| {3}|^ *#/u.test(line) || startsListItem(line)) return "";
-  return next.slice(0,120);
-}
-
-// Słowa, po których zdanie nie może się skończyć.
-const openEnding = /(?<![\p{L}\p{N}_])(?:w|we|z|ze|do|od|na|po|za|przed|przez|przy|pod|nad|dla|bez|między|i|oraz|lub|albo|że|iż|nr)$/u;
-// „W ciągu”, „po upływie” i podobne zwroty czekają na okres z następnego wiersza. „W terminie” może kończyć zdanie, więc wymaga liczby.
-const openPeriod = /(?<![\p{L}\p{N}_])(?:w +(?:ciągu|przeciągu)|na +przestrzeni|po +upływie|(?:przed|z) +upływem)$/iu;
-const openDeadline = /(?<![\p{L}\p{N}_])w +terminie$/iu;
-// „Po dniu” i „kończy się” przed wierszem, który zaczyna się od liczby, czekają na dzień lub godzinę.
-const openDay = /(?<![\p{L}\p{N}_])(?:(?:do|od|o|po|przed|w|z) +(?:dni(?:a|u|em)|godzin(?:y|ie|ą))|o|(?:kończy|zaczyna|rozpoczyna) +się|w +życie|wygasa)$/iu;
-
-// Początek zdania, które przechodzi do następnego wiersza akapitu, albo -1.
-// Wiersz zaczęty wielką literą lub liczbą bywa tytułem albo pozycją wykazu,
-// dlatego wymaga dodatkowego znaku: słowa bez dokończenia albo wiersza zapełnionego do szerokości akapitu.
-function softBreak(text, after, lines, i) {
-  const body = text.trimEnd(), head = after.trimStart();
-  if (!head || /[.!?…:;]["”»’)\]]*$/u.test(body)) return -1;
-  const last = sentencesOf(body).at(-1);
-  if (!last) return -1;
-  const cut = last.start + body.slice(last.start).match(/^\s*/u)[0].length;
-  const tail = body.slice(cut);
-  if (splitDate(tail, head)) return cut;
-  if (!/\p{L}/u.test(tail) || /^[\p{L}\p{N} _-]{1,32}:(?: |$)/u.test(head)) return -1;
-  if (/^\p{Ll}/u.test(head)) return cut;
-  if (!/^[\p{L}\p{N}]/u.test(head)) return -1;
-  if (/ /u.test(tail) && openEnding.test(tail)) return cut;
-  if (openPeriod.test(tail) || (/^\d/u.test(head) && (openDeadline.test(tail) || openDay.test(tail)))) return cut;
-  const size = n => lines[n].trimEnd().length;
-  let width = 0;
-  if (i && continuation(lines, i-1)) width = size(i-1);
-  if (continuation(lines, i+1)) width = Math.max(width, size(i+1));
-  return width && size(i) + 1 + head.match(/^\S+/u)[0].length > width ? cut : -1;
-}
 
 // Część wiersza z własnym odwzorowaniem na znaki oryginału.
 function slicePart(part, from, to) {
@@ -1307,6 +1269,9 @@ function sentenceOrder(a, b) {
 // „Wpół do ósmej” porównujemy jako „7:30”, a „minus pięć” jako „-5”. Wynik wskazuje zapis autora.
 export function audit(before, after, options = {}) {
   const { markdown = [], glossary, sources = [] } = options, styled = sources.map(x => x?.lines);
+  // Miejsce złamania wiersza w akapicie nie zmienia treści, więc porównujemy całe akapity.
+  const wraps = [before, after].map((text, n) => styled[n] ? { text, places: null } : unwrapText(text, markdown[n]));
+  [before, after] = wraps.map(x => x.text);
   const sections = [0, 1].every(n => markdown[n] || styled[n]) ? sameSections(before, after, styled) : null;
   if (sections) {
     after = sections.text;
@@ -1327,6 +1292,7 @@ export function audit(before, after, options = {}) {
     restoreLines(result, sections.lines);
     result.sections = sections.moved;
   }
+  restoreWraps(result, wraps.map(x => x.places));
   return result;
 }
 

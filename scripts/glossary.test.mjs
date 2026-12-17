@@ -263,7 +263,9 @@ test("pełny kontekst i powtórzone kwoty z liczbą mnogą", () => {
   assert.deepEqual(check(a,b+"\n"+a),[]);
   assert.deepEqual(check(a,b.replace("240,90","240,91")),[]);
   assert.deepEqual(check(a,b.replace("1\n","1\n\n")),[]);
-  assert.deepEqual(check(a.replace("1 240","2 001 240"),b.replace("1\n","2\n001\n")),[]);
+  const long = b.replace("1\n","2\n001\n");
+  assert.deepEqual(check(a.replace("1 240","2 001 240"),long).map(c=>c.after),[{line:1,column:1,endLine:6,frag:long}]);
+  assert.deepEqual(check(a.replace("1 240","2 002 240"),long),[]);
 });
 
 test("dalsze hasło w wierszu z kwotą przerywa kontekst", () => {

@@ -48,7 +48,6 @@ for (const [i, [before, after]] of [
   ],
   [[x, y, z], [x]],
   [[x, y], [z]],
-  [[x, y], ["Zobacz Plan\nroczny."]],
   [[x + " " + y], [x]],
   [[x, y], ["Zobacz Plan roczny?"]],
   [
@@ -87,7 +86,7 @@ for (const sep of ["\n"," \n  ","\u00a0","\u202f","\t"]) {
   });
 }
 for (const text of [
-  "Zobacz Plan\nroczny?", "Zobacz  Plan\nroczny.", "Zobacz Plan\nroczny.\nOpis.",
+  "Zobacz Plan\nroczny?", "Zobacz  Plan\nroczny.",
   "Zobacz Planu\nrocznego.", "Zobacz Plan\n\nroczny.", "Zobacz Plan  \nroczny.",
 ]) test("nie uzgadniaj innego otoczenia lub granicy " + JSON.stringify(text), () => {
   const change = compare([x,"",y,"",z], [text,"",y]).changes.find(c=>c.term);
@@ -107,3 +106,10 @@ test("więcej odradzanych zapisów po przeniesieniu słowa w innym akapicie",()=
   assert.deepEqual(e.after,{line:1,column:9,frag:"Pakiet dla rodzin"});
   assert.ok(!audit(b,a,{glossary}).changes.some(x=>x.term));
 });
+
+for (const text of ["Zobacz Plan\nroczny.", "Zobacz Plan\nroczny.\nOpis."])
+  test("złamane hasło należy do akapitu, a bez pary zostaje drugie " + JSON.stringify(text), () => {
+    const change = compare([x, y], [text]).changes.find((c) => c.term);
+    assert.equal(change.unmatched, "before");
+    assert.deepEqual([change.before.line, change.before.frag], [2, "Planu rocznego"]);
+  });
