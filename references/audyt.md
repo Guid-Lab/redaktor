@@ -685,6 +685,11 @@ maja.” też są równe, ale „Zakończ prace 15 maja.” i „Zakończ prace 
 maja.” już nie. Gdy terminy dwóch osób zamienią się miejscami, alarm
 zostaje. „4–6 maja” → „4 i 6 maja” dostaje alarm `ZAKRES`.
 
+Ten sam przedział liczb też nie dostaje alarmu: „od trzech do pięciu dni”
+i „3–5 dni”, „klasy od I do III” i „klasy 1–3”, „strony 12, 13 i 14”
+i „strony 12–14”. Wyliczenie samych krańców dostaje alarm `ZAKRES`: „strony
+12–15” → „strony 12 i 15”. Sprawdź wtedy, czy liczby ze środka wypadły celowo.
+
 Miesiąc i porę roku bez numeru dnia zgłasza `TERMIN`: „do końca maja” → „do
 końca czerwca”, „raport za maj” → „raport za czerwiec”, „majowy” →
 „czerwcowy”, „latem” → „zimą”. Część miesiąca to inny termin niż cały
@@ -744,9 +749,7 @@ Ograniczenia granicy przed liczbą, takie same dla słów i cyfr: zwykłe
 „od” przy czasie i „do” przy ruchu dostają alarm `GRANICA`, gdy znikną
 w redakcji, np. „Od trzech lat prowadzimy sklep.” → „Prowadzimy sklep trzy
 lata.” i „Raport trafił do czterech działów.” → „Raport otrzymały cztery
-działy.”. Para „od trzech do pięciu dni” i „3–5 dni” dostaje dwa alarmy
-`GRANICA`, choć zmienił się tylko zapis. Wyrazu rządzącego po liczbie
-skrypt nie widzi: „Do dwóch ekspertów zwróciliśmy się wczoraj.” jest dla
+działy.”. Wyrazu rządzącego po liczbie skrypt nie widzi: „Do dwóch ekspertów zwróciliśmy się wczoraj.” jest dla
 niego granicą. W komórce
 tabeli „do pięciu dni” i „do 5 dni” to nadal różne zapisy i dostają alarm
 `KOMORKA-TABELI`.

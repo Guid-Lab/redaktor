@@ -519,6 +519,29 @@ daje alarm. Audyt zna również miary kuchenne i dawki: łyżkę, łyżeczkę, s
 kroplę, tabletkę i kapsułkę. Słowa „wiele” nie czyta jako liczby, więc parę
 „wiele godzin” i „wiele dni” porównaj ręcznie.
 
+### Przedziały i wyliczenia liczb
+
+Przedział zapisany inaczej nie daje sygnału, gdy ma te same krańce i tę samą
+jednostkę:
+
+- „dla dzieci od 8 do 16 lat” i „dla dzieci 8–16 lat”,
+- „od trzech do pięciu dni” i „3–5 dni”,
+- „od 5 zł do 10 zł” i „5–10 zł”,
+- „klasy od pierwszej do trzeciej”, „klasy od I do III” i „klasy 1–3”,
+- „od –20°C do 40°C” i „od –20 do 40°C”.
+
+Wyliczenie co najmniej trzech kolejnych liczb to też przedział, więc „strony 12,
+13 i 14” i „strony 12–14” znaczą to samo. Dwa kolejne dni audyt czyta jako
+przedział przy dacie: „od 15 do 16 maja” i „15 i 16 maja”.
+
+Wyliczenie samych krańców daje sygnał `ZAKRES`, bo wypadają liczby ze środka:
+„strony 12–15” → „strony 12 i 15”, „3–5 zł” → „3 lub 5 zł”. Zmieniony lub
+usunięty kraniec daje `LICZBA` albo `GRANICA`: „8–16 lat” → „od 8 lat”.
+
+Pary „2- do 4-osobowych” i „2–4-osobowych” oraz „lata 2020/2021–2023/2024” → „lata
+2020/2021 i 2023/2024” porównaj ręcznie. Pierwsza daje zbędny alarm, a druga
+przechodzi bez sygnału. Bez sygnału przechodzi też „12 i 13” → „12–13”.
+
 ### Minus, plus i tolerancja
 
 Audyt czyta minus zapisany łącznikiem, półpauzą, znakiem minus i słowem, więc

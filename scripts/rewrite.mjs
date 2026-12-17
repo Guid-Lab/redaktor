@@ -1,6 +1,39 @@
 // Zamiana wybranych zapisów przed porównaniem i powrót do zapisu autora w wyniku.
 // Korzystają z niej godziny („wpół do ósmej” to 7:30) i znaki liczb („minus pięć” to -5).
+import { maskCode, proseLines, protectQuotes } from "./prose.mjs";
+
 const size = (text) => [...text].length;
+
+// Proza tekstu bez kodu, adresów i cytatów oraz lista zmian, które trafią do „rewriteRows”.
+export function editor(text) {
+  const rows = text.split(/\r?\n/), plain = protectQuotes(proseLines(maskCode(rows, () => {})), true).join("\n");
+  const starts = [0];
+  for (const row of plain.split("\n")) starts.push(starts.at(-1) + row.length + 1);
+  const lineOf = (at) => {
+    let low = 0, high = starts.length - 1;
+    while (low < high) {
+      const middle = (low + high + 1) >> 1;
+      if (starts[middle] <= at) low = middle;
+      else high = middle - 1;
+    }
+    return low;
+  };
+  // Na decyzję wystarcza kilkadziesiąt znaków przed zapisem w tym samym wierszu.
+  const lead = (line, at) => plain.slice(Math.max(starts[line], at - 80), at);
+  // To samo razem z poprzednimi wierszami akapitu.
+  const back = (at) => plain.slice(Math.max(0, at - 80), at).split(/\n[ \t]*\n/u).at(-1).replaceAll("\n", " ");
+  const found = [];
+  // Zapis złamany na dwa wiersze wpisujemy w jeden z nich, ale tak, by drugi nie został pusty.
+  const put = (from, to, value) => {
+    const first = lineOf(from), last = lineOf(to - 1), left = from - starts[first], right = to - starts[last];
+    if (first === last) return found.push({ line: first, from: left, to: right, value });
+    const lower = plain.slice(starts[first], from).trim();
+    if (last > first + 1 || !(lower || plain.slice(to, starts[last + 1] - 1).trim())) return 0;
+    return found.push({ line: first, from: left, to: starts[last] - 1 - starts[first], value: lower ? "" : value, first, last },
+      { line: last, from: 0, to: right, value: lower ? value : "", first, last });
+  };
+  return { rows, plain, starts, lineOf, lead, back, found, put };
+}
 
 // Zmiana: { line, from, to, value, first, last }. „First” i „last” to wiersze zapisu złamanego na dwa.
 // Zwraca tekst po zmianach i ich miejsca w wierszach. Liczba wierszy się nie zmienia.

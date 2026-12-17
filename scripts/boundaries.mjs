@@ -185,7 +185,7 @@ function readBlock(rows, top) {
     else if (g.with) { x.dir = "z"; x.from = from(); }
     else if (prev?.type === "hour" && x.type === "hour" && prev.between && andTo.test(between[i])) { x.dir = "do"; x.from = prev.stop; prev.range = x.range = true; }
     else if (g.between) { x.dir = x.type === "hour" ? "od" : undefined; x.between = true; x.from = from(); }
-    else if (prev?.type === x.type && series.test(between[i])) { x.dir = prev.dir === "w" ? "w" : undefined; x.listed = true; }
+    else if (prev?.type === x.type && series.test(between[i])) { x.dir = prev.dir === "w" ? "w" : undefined; x.listed = true; x.either = /(?:lub|albo)/u.test(between[i]); }
     else if (g.other) {
       x.dir = undefined;
       const side = /^(?:po|przed)(?!\p{L})/u.exec(g.other)?.[0];
@@ -215,7 +215,7 @@ function readBlock(rows, top) {
 }
 
 const bounds = (x, y) => x.verb === y.dir && (lasting.test(y.clause) || x.verb === "do" && closed.test(x.clause));
-const equal = (x, y) => x.key === y.key && (x.dir === y.dir || x.dir === "w" && bounds(x, y) || y.dir === "w" && bounds(y, x));
+const equal = (x, y) => x.key === y.key && (x.dir === y.dir || x.both && y.both && x.both === y.both || x.dir === "w" && bounds(x, y) || y.dir === "w" && bounds(y, x));
 
 // Najdłuższy wspólny ciąg: terminy stoją w obu wersjach w tej samej kolejności.
 function align(a, b) {
@@ -256,15 +256,32 @@ const overlaps = (x, location) => {
   return from < stop && to > start;
 };
 
+// „15–16 maja”, „od 15 do 16 maja” oraz „15 i 16 maja” to te same dwa dni, także na przełomie miesięcy.
+const dayNumber = ({ type, key }) => {
+  if (type === "week") return Number(key.slice(1));
+  const [, year, month, day] = /^(\d*)-(\d+)-(\d+)$/u.exec(key) ?? [];
+  return type === "date" && day ? Date.UTC(year || 2025, month - 1, day) / 864e5 : NaN;
+};
+function markTwoDays(list) {
+  for (const [i, y] of list.entries()) {
+    const x = list[i - 1];
+    if (!x || x.type !== y.type || dayNumber(y) - dayNumber(x) !== 1) continue;
+    const range = x.dir === "od" && y.dir === "do" && x.range && y.range;
+    const listed = x.dir === "w" && y.dir === "w" && y.listed && !y.either && !x.listed && !list[i + 1]?.listed;
+    if (range || listed) [x.both, y.both] = ["od", "do"];
+  }
+}
+
 export function readBoundaries(rows) {
   const all = rows.map(readText);
   const both = all.map((list) => list.filter((x) => x.dir));
   if (!both[0].length || !both[1].length || both[0].length * both[1].length > 4e6) return { all, both: [[], []], pairs: [], used: new Set() };
+  both.forEach(markTwoDays);
   const pairs = keepOwners(align(...both));
   return { all, both, pairs, used: new Set(pairs.flat()) };
 }
 
-const settledPairs = ({ pairs }) => pairs.filter(([a, b]) => a.text !== b.text || a.range !== b.range && a.type === "week");
+const settledPairs = ({ pairs }) => pairs.filter(([a, b]) => a.text !== b.text || a.dir !== b.dir && a.both || a.range !== b.range && a.type === "week");
 // Godziny słowne z ustalonych granic. Nie wracają potem jako liczby słowne zdania.
 export const settledWords = (boundaries) => [0, 1].map((i) => settledPairs(boundaries)
   .flatMap((pair) => (pair[i].spoken ?? []).map((word) => ({ word, location: pair[i].location }))));
@@ -310,7 +327,7 @@ export function settleBoundaries(boundaries, sides) {
   }));
 }
 
-// „4–6 maja” i „4 i 6 maja” mają te same dni, ale inny zakres.
+// „4–6 maja” i „4 i 6 maja” mają skrajne dni te same, ale inny zakres.
 export function compareRanges(boundaries, changes) {
   const { both, used } = boundaries;
   for (const i of [0, 1]) for (const [j, x] of both[i].entries()) {
@@ -343,7 +360,7 @@ export function compareSides({ all }, changes) {
     for (const [i, x] of rest.entries()) {
       const y = others[i];
       // „Termin upływa 15 maja” i „do 15 maja” to ten sam dzień, gdy czasownik sam nazywa koniec lub początek.
-      if (!y || x.reported || y.reported || [[x, y], [y, x]].some(([a, b]) => a.verb && (a.verb === relation(b) || b.dir === "w"))) continue;
+      if (!y || x.reported || y.reported || x.both && x.both === y.both || [[x, y], [y, x]].some(([a, b]) => a.verb && (a.verb === relation(b) || b.dir === "w"))) continue;
       if (changes.some((c) => overlaps(x, c.before) || overlaps(y, c.after))) continue;
       changes.push({ id: "GRANICA", before: x.location, after: y.location });
     }

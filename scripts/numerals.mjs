@@ -100,7 +100,7 @@ const rank = new RegExp("^(?:(" + ranks.map(x => x[0]).join("|") + ")(y|a|e|ego|
 const rankOf = new Map([...ranks, ["drug", 2], ["trzec", 3]]);
 // Początki słów porządkowych dla szybkiego sita wiersza.
 export const ordinalStems = [...rankOf.keys()].join("|");
-function rankWord(word) {
+export function rankWord(word) {
   const found = word && rank.exec(word);
   return found ? { n: rankOf.get(found[1] ?? found[3] ?? found[5]), end: (found[2] ?? found[4] ?? found[6]).replace(/^i(?=[aeą])/u, "").replace(/^i/u, "y") } : null;
 }

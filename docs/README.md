@@ -85,7 +85,7 @@ Sygnały wymienione na stronach dokumentacji i miejsce, w którym są opisane.
 | `WARUNEK` | [Porównanie dwóch wersji: Przybliżenia](porownanie.md#przybliżenia) |
 | `WNIOSKODAWCA` | [Role, zasady i terminy: Role w krótkich zdaniach](zasady-i-terminy.md#role-w-krótkich-zdaniach) |
 | `WYKONANIE` | [Porównanie dwóch wersji: Wykonanie, termin etapu i zlecenie](porownanie.md#wykonanie-termin-etapu-i-zlecenie) |
-| `ZAKRES` | [Porównanie dwóch wersji: Dni tygodnia i częstotliwość](porownanie.md#dni-tygodnia-i-częstotliwość), [Porównanie dwóch wersji: Ten sam termin w innym zapisie](porownanie.md#ten-sam-termin-w-innym-zapisie) |
+| `ZAKRES` | [Porównanie dwóch wersji: Dni tygodnia i częstotliwość](porownanie.md#dni-tygodnia-i-częstotliwość), [Porównanie dwóch wersji: Ten sam termin w innym zapisie](porownanie.md#ten-sam-termin-w-innym-zapisie), [Porównanie dwóch wersji: Przedziały i wyliczenia liczb](porownanie.md#przedziały-i-wyliczenia-liczb) |
 | `ZAKRES-MOZLIWOSCI` | [Porównanie dwóch wersji: Możliwość i obowiązek](porownanie.md#możliwość-i-obowiązek) |
 | `ZAKRES-TYLKO` | [Porównanie dwóch wersji: Słowa „tylko” i „dopiero”](porownanie.md#słowa-tylko-i-dopiero) |
 | `ZAKRES-WYLICZENIA` | [Porównanie dwóch wersji: Zakres wyliczenia](porownanie.md#zakres-wyliczenia) |

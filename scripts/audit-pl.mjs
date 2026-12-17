@@ -11,6 +11,7 @@ import { clockEntries, hourWord, opensWithClock, settleClocks } from "./clock.mj
 import { digitalHours } from "./quarters.mjs";
 import { restoreText } from "./rewrite.mjs";
 import { plainSigns } from "./signs.mjs";
+import { addRanges, plainRanges } from "./ranges.mjs";
 import { romanDate, romanMonth, openDates, splitDate, startsWithDigitalMonth } from "./dates.mjs";
 import { monthEntries, opensWithMonth, isMonth, sameStart } from "./months.mjs";
 import { compareSources } from "./sources.mjs";
@@ -1299,8 +1300,13 @@ function sentenceOrder(a, b) {
 // „Wpół do ósmej” porównujemy jako „7:30”, a „minus pięć” jako „-5”. Wynik wskazuje zapis autora.
 export function audit(before, after, options = {}) {
   const signs = [plainSigns(before, after), plainSigns(after, before)], hours = signs.map(x => digitalHours(x.text));
-  const result = compareTexts(hours[0].text, hours[1].text, options);
-  for (const sides of [hours, signs]) if (sides.some(x => x.places)) restoreText(result, sides.map(x => x.places));
+  const { texts, listed } = plainRanges(hours[0].text, hours[1].text);
+  const result = compareTexts(texts[0].text, texts[1].text, options);
+  const restore = sides => { if (sides.some(x => x.places)) restoreText(result, sides.map(x => x.places)); };
+  restore(texts);
+  addRanges(result, listed);
+  restore(hours);
+  restore(signs);
   return result;
 }
 

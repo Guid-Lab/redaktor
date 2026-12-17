@@ -113,5 +113,9 @@
 ["wpół do z porą dnia","Wniosek złóż do wpół do piątej po południu.","Wniosek złóż do 16.30.","Wniosek złóż do 17.30.","GODZINA"],
 ["minus słownie i znakiem","Saldo wynosi –200 zł.","Saldo wynosi minus 200 zł.","Saldo wynosi 200 zł.","KWOTA"],
 ["stopnie mrozu","Rano było 5 stopni mrozu.","Rano było –5 stopni.","Rano było 5 stopni.","MIARA"],
-["tolerancja","Tolerancja wynosi ±5 mm.","Tolerancja wynosi plus minus 5 mm.","Tolerancja wynosi 5 mm.","MIARA"]
+["tolerancja","Tolerancja wynosi ±5 mm.","Tolerancja wynosi plus minus 5 mm.","Tolerancja wynosi 5 mm.","MIARA"],
+["przedział od do","Zajęcia są dla dzieci od 8 do 16 lat.","Zajęcia są dla dzieci 8–16 lat.","Zajęcia są dla dzieci 8–15 lat.","GRANICA"],
+["przedział i same krańce","Przeczytaj strony 12, 13, 14 i 15.","Przeczytaj strony 12–15.","Przeczytaj strony 12–16.","LICZBA"],
+["przedział słownie","Dostawa trwa od trzech do pięciu dni.","Dostawa trwa 3–5 dni.","Dostawa trwa 3–5 tygodni.","MIARA"],
+["dwa kolejne dni","Targi trwają od 15 do 16 maja.","Targi trwają 15 i 16 maja.","Targi trwają 15 lub 16 maja.","GRANICA"]
 ]

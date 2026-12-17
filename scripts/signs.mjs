@@ -1,8 +1,7 @@
 // Znak minus przed liczbą: „-5°C”, „–5°C”, „−5°C” i „minus pięć stopni” to ta sama wartość, a „5°C” już nie.
 // Moduł sprowadza te zapisy do jednego przed porównaniem, a wynik wskazuje zapis autora.
-import { maskCode, proseLines, protectQuotes } from "./prose.mjs";
 import { oneWord, wordValues } from "./numerals.mjs";
-import { rewriteRows } from "./rewrite.mjs";
+import { editor, rewriteRows } from "./rewrite.mjs";
 
 const space = "[ \\u00a0\\u202f]";
 // Odstęp, także z jednym złamaniem wiersza.
@@ -55,32 +54,7 @@ function frostCounts(before) {
 
 export function plainSigns(text, other) {
   if (!quick.test(text)) return { text, places: null };
-  const rows = text.split(/\r?\n/), plain = protectQuotes(proseLines(maskCode(rows, () => {})), true).join("\n");
-  const starts = [0];
-  for (const row of plain.split("\n")) starts.push(starts.at(-1) + row.length + 1);
-  const lineOf = (at) => {
-    let low = 0, high = starts.length - 1;
-    while (low < high) {
-      const middle = (low + high + 1) >> 1;
-      if (starts[middle] <= at) low = middle;
-      else high = middle - 1;
-    }
-    return low;
-  };
-  // Na decyzję wystarcza kilkadziesiąt znaków przed zapisem w tym samym wierszu.
-  const lead = (line, at) => plain.slice(Math.max(starts[line], at - 80), at);
-  // To samo razem z poprzednimi wierszami akapitu.
-  const back = (at) => plain.slice(Math.max(0, at - 80), at).split(/\n[ \t]*\n/u).at(-1).replaceAll("\n", " ");
-  const found = [];
-  // Zapis złamany na dwa wiersze wpisujemy w jeden z nich, ale tak, by drugi nie został pusty.
-  const put = (from, to, value) => {
-    const first = lineOf(from), last = lineOf(to - 1), left = from - starts[first], right = to - starts[last];
-    if (first === last) return found.push({ line: first, from: left, to: right, value });
-    const lower = plain.slice(starts[first], from).trim();
-    if (last > first + 1 || !(lower || plain.slice(to, starts[last + 1] - 1).trim())) return 0;
-    return found.push({ line: first, from: left, to: starts[last] - 1 - starts[first], value: lower ? "" : value, first, last },
-      { line: last, from: 0, to: right, value: lower ? value : "", first, last });
-  };
+  const { rows, plain, starts, lineOf, lead, back, found, put } = editor(text);
   for (const m of plain.matchAll(dash)) {
     const line = lineOf(m.index), from = m.index - starts[line], before = lead(line, m.index);
     if (counted.test(before) || (m[0] === "–" && parted(m.groups.digits, other))) continue;

@@ -189,7 +189,7 @@ const changed = [
   ["Sklep działa od ósmej do dwudziestej pierwszej.", "Sklep działa w godz. 8–20.", "GRANICA,LICZBA"],
   ["Sklep działa od ósmej do dwudziestej, a w sobotę od dziesiątej do czternastej.", "Sklep działa 10.00–14.00, a w sobotę 8.00–20.00.", "GRANICA"],
   ["Sklep działa od ósmej do dwudziestej, a w sobotę od dziesiątej do czternastej.", "Sklep działa 8.00–14.00, a w sobotę 10.00–20.00.", "GRANICA"],
-  ["Ania pracuje od ósmej do szesnastej, a Jan od dziewiątej do siedemnastej.", "Ania pracuje w godz. 9–17, a Jan w godz. 8–16.", "GRANICA"],
+  ["Ania pracuje od ósmej do szesnastej, a Jan od dziewiątej do siedemnastej.", "Ania pracuje w godz. 9–17, a Jan w godz. 8–16.", "LICZBA"],
   ["Biuro działa od ósmej do szesnastej.", "Biuro działa do 16.00.", "GRANICA,LICZBA"],
   ["Biuro działa od ósmej do szesnastej.", "Biuro działa od 16.00 do 8.00.", "GRANICA"],
   ["Wniosek złóż do południa.", "Wniosek złóż po 12.00.", "LICZBA,TERMIN"],

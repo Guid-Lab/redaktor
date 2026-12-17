@@ -33,6 +33,7 @@ redaktor/
 │   ├── clock.mjs            godzina z porą dnia: „o 8 wieczorem” i „o 20.00”
 │   ├── quarters.mjs         godzina liczona od pełnej: „wpół do ósmej”, „kwadrans po ósmej”
 │   ├── signs.mjs            znak liczby: „–5”, „minus pięć”, „5 stopni mrozu”, „±5”
+│   ├── ranges.mjs           przedział liczb: „od 8 do 16 lat”, „8–16 lat”, „12, 13 i 14”
 │   ├── rewrite.mjs          zamiana zapisu przed porównaniem i powrót do słów autora
 │   ├── variants.mjs         okresy, sposoby, strony porównania i kolejność czynności
 │   ├── periods.mjs          częstotliwość: „co miesiąc”, „raz na dobę”, „rocznie”

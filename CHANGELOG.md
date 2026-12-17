@@ -2,6 +2,23 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.86] - 2026-12-17
+
+### Added
+- `Strony 12–15` wobec `strony 12 i 15` oraz `3–5 zł` wobec `3 lub 5 zł` dają alarm `ZAKRES`, bo wypadają liczby ze środka. Wcześniej takie zmiany przechodziły bez sygnału.
+- Moduł `scripts/ranges.mjs` z testami.
+
+### Fixed
+- `Od 8 do 16 lat` i `8–16 lat`, `od trzech do pięciu dni` i `3–5 dni` oraz `klasy od I do III` i `klasy 1–3` to ten sam przedział i nie dają już fałszywych alarmów.
+- `Strony 12, 13 i 14` wobec `strony 12–14` i `15 i 16 maja` wobec `od 15 do 16 maja` nie dają alarmu.
+- `Od –20°C do 40°C` wobec `od –20 do 40°C` i `5–10 stopni mrozu` wobec `od 5 do 10 stopni mrozu` nie dają już alarmów z listy ograniczeń wersji 1.17.85.
+
+### Known limitations
+- `2- do 4-osobowych` wobec `2–4-osobowych` nadal daje zbędny alarm.
+- `Lata 2020/2021–2023/2024` wobec `lata 2020/2021 i 2023/2024` przechodzi bez sygnału.
+- `Dopłata od 5 do 10 zł` wobec `dopłata 5–10 zł za osobę` przechodzi bez sygnału.
+- `Biuro działa 9.00–17.00` wobec `biuro działa 9–17` daje alarm, bo przedział bez jednostki może oznaczać strony lub lata.
+
 ## [1.17.85] - 2026-12-17
 
 ### Added
@@ -14,7 +31,7 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjon
 - Inny zapis minusa i `+5°C` wobec `5°C` nie dają już fałszywych alarmów.
 
 ### Known limitations
-- `Od –20°C do 40°C` wobec `od –20 do 40°C` oraz `5–10 stopni mrozu` wobec `od 5 do 10 stopni mrozu` nadal dają zbędne alarmy.
+- `Od –20°C do 40°C` wobec `od –20 do 40°C` oraz `5–10 stopni mrozu` wobec `od 5 do 10 stopni mrozu` nadal dają zbędne alarmy. Poprawione w 1.17.86.
 - `Kilka stopni mrozu` wobec `kilka stopni` przechodzi bez sygnału.
 - Łącznik przed liczbą zawsze oznacza minus, więc `Kawa -8 zł` wobec `Kawa – 8 zł` daje alarm `KWOTA`.
 

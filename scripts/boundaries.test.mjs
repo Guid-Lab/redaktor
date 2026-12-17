@@ -338,6 +338,22 @@ test("wyróżnienie podkreślnikiem tuż przed słowem granicznym", () => {
     assert.deepEqual(audit(`Termin: ${x}`, "Termin: do 12 maja 2026 r.", { markdown: [true, true] }).changes, []);
 });
 
+test("dwa kolejne dni jako przedział i wyliczenie", () => {
+  for (const [a, b] of [
+    ["Targi trwają 15–16 maja.", "Targi trwają 15 i 16 maja."],
+    ["Targi trwają od 15 do 16 maja.", "Targi trwają 15 oraz 16 maja."],
+    ["Targi trwają od 31 maja do 1 czerwca.", "Targi trwają 31 maja i 1 czerwca."],
+    ["Targi trwają od piątku do soboty.", "Targi trwają w piątek i sobotę."],
+  ]) for (const [x, y] of [[a, b], [b, a]]) assert.deepEqual(changes(x, y), [], `${x} → ${y}`);
+  for (const [a, b] of [
+    ["Targi trwają od 15 do 16 maja.", "Targi trwają 15 lub 16 maja."],
+    ["Targi trwają od 15 do 17 maja.", "Targi trwają 15 i 17 maja."],
+    ["Targi trwają od 30 maja do 1 czerwca.", "Targi trwają 30 maja i 1 czerwca."],
+    ["Targi trwają od piątku do soboty.", "Targi trwają w piątek lub sobotę."],
+    ["Targi trwają od piątku do niedzieli.", "Targi trwają w piątek i niedzielę."],
+  ]) for (const [x, y] of [[a, b], [b, a]]) assert.notDeepEqual(changes(x, y), [], `${x} → ${y}`);
+});
+
 test("wiele terminów w długim tekście", () => {
   const line = (i, word) => `Etap ${i}: prace zakończ ${word} ${i % 28 + 1} maja 2026 r.`;
   const text = (word) => Array.from({ length: 1500 }, (_, i) => line(i, word)).join("\n");
