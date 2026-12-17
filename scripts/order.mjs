@@ -6,6 +6,10 @@ const separator = /^(?:[,;:()[\]„”"«»…–—!?]|i|a|oraz|lub|albo|ale|le
 const skipped = /^[*_`'’-]$/u;
 const preposition = /^(?:we?|ze?|do|od|na|po|za|przed|przez|przy|pod|nad|dla|bez|między|u|ku|o|wobec|według|podczas|dzięki|mimo|wśród|spośród|oprócz|poza|około|ok|ponad|powyżej|poniżej|co|ciągu|upływie|upływem|razie|przypadku)$/u;
 const leading = /^(?:nie|tylko|wyłącznie|jedynie|też|także|również|nawet|aż|już|dopiero|jeszcze|prawie|niemal(?:że)?|blisko|koło|niespełna|niecał\p{L}+|zaledwie|ledwie|ledwo|raptem|właśnie|najmniej|najwyżej|najpóźniej|najwcześniej|najdalej|przynajmniej|minimum|maksimum|maksymalnie|minimalnie|mniej|więcej|każd\p{L}+|żad\p{L}+|bardzo|tak|taki\p{L}*|wszys\p{L}+|cał\p{L}+)$/u;
+// Słowa, które mogą przejść ze zdania głównego do zdania podrzędnego jako wspólny podmiot. Przysłówki,
+// partykuły, przyimki i spójniki zmieniają zasięg, więc ich nie przenosimy.
+const scopeWord = /^(?:ani|nigdy|zawsze|wtedy|wówczas|to|dopiero|zwykle|często|rzadko|zaraz|natychmiast|dalej|nadal|wciąż|może|chyba|się|a|i|lub|albo|oraz|bądź|ale|lecz)$/u;
+export const subjectWord = w => /^\p{L}+$/u.test(w) && !leading.test(w) && !preposition.test(w) && !scopeWord.test(w) && !opener.test(w);
 const trailing = /^(?:temu|później|wcześniej|netto|brutto|łącznie|dziennie|tygodniowo|miesięcznie|rocznie)$/u;
 const valueIds = new Set(["KWOTA", "PROCENT", "MIARA", "LICZBA", "DATA", "GODZINA", "TERMIN", "PRZEPIS"]);
 const scopeIds = new Set(["NEGACJA", "ZAKRES", "MODALNOSC"]);
@@ -234,6 +238,17 @@ function splits(s) {
   return s.splits = out;
 }
 
+// Wspólny podmiot przeszedł ze zdania głównego do zdania podrzędnego postawionego na początku:
+// „Klient płaci, gdy odbiera towar.” i „Gdy klient odbiera towar, płaci.”. Reszta słów zostaje bez zmian.
+function movedSubject(a, b) {
+  if (a.front || !b.front) return false;
+  const n = a.main.length - b.main.length, lead = opener.test(b.sub.split(" ")[0]) ? 1 : 2;
+  if (n < 1 || n > 2) return false;
+  const subject = a.main.slice(0, n).map(w => w.text), sub = a.sub.split(" ");
+  return subject.every(subjectWord) && b.main.every((w, i) => w.text === a.main[i + n].text) &&
+    b.sub === [...sub.slice(0, lead), ...subject, ...sub.slice(lead)].join(" ");
+}
+
 // Zdania drugiej wersji, które różnią się od zdania pierwszej wersji tylko miejscem zdania podrzędnego.
 function turns(rows, joined) {
   if (turnCache.get(rows[0])?.other === rows[1]) return turnCache.get(rows[0]).list;
@@ -250,8 +265,9 @@ function turns(rows, joined) {
     if (kept.has(p) || !p.words.some(w => w.text === ",")) continue;
     for (const a of splits(p)) {
       const q = second.find(q => !used.has(q) && q.end === p.end && Math.abs(q.words.length - p.words.length) < 2 &&
-        splits(q).some(b => b.front !== a.front && b.sub === a.sub && b.key === a.key &&
-          (b.main.every((w, i) => w.text === a.main[i].text) || (!b.main.some(w => bracket.test(w.text)) && sameSense(a.main, b.main))) && (q.turn = b)));
+        splits(q).some(b => b.front !== a.front && ((b.sub === a.sub && b.key === a.key &&
+          (b.main.every((w, i) => w.text === a.main[i].text) || (!b.main.some(w => bracket.test(w.text)) && sameSense(a.main, b.main)))) ||
+          movedSubject(a, b) || movedSubject(b, a)) && (q.turn = b)));
       if (!q) continue;
       used.add(q);
       list.push({ from: q.words[0], cut: q.turn.cut, to: q.words.at(-1) });

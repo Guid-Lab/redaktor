@@ -1097,9 +1097,15 @@ kiedy przyjdzie”), określenia czasu („Pamiętam dzień, kiedy otwarto biuro
 i pytania. Zamiana „kiedy” na „czy” w pytaniu zależnym nie daje alarmu:
 porównaj takie zdania ręcznie. „Aby” i „żeby” skrypt pomija, bo mogą zaczynać
 cel.
-Gdy podmiot przeszedł do zdania podrzędnego („Pracownik nie dostanie premii,
-jeśli nie wykona planu” → „Jeśli pracownik nie wykona planu, nie dostanie
-premii”), alarm zostaje i trzeba sprawdzić zdanie ręcznie.
+Wspólny podmiot może przejść ze zdania głównego do zdania podrzędnego
+postawionego na początku: „Pracownik nie dostanie premii, jeśli nie wykona
+planu” → „Jeśli pracownik nie wykona planu, nie dostanie premii”. Przechodzą
+najwyżej dwa słowa z początku zdania głównego i muszą stanąć zaraz po
+spójniku, a reszta obu zdań zostaje bez zmian. Przysłówek, partykuła ani
+przyimek nie są podmiotem: „Zawsze płacisz, gdy kupujesz bilet” → „Gdy zawsze
+kupujesz bilet, płacisz” daje alarm. Inny podmiot, inne „nie” albo inne słowo
+w warunku też dają alarm. Gdy warunek ma liczbę z przecinkiem („gdy ma
+średnią 5,0”), przeniesiony podmiot nadal daje `TRESC-WARUNKU`.
 
 ### Przestawione zdania i punkty listy
 

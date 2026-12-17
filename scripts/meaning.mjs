@@ -6,6 +6,7 @@ import { countWord, governed, oneWord } from "./numerals.mjs";
 import { pointChanged, readPoints } from "./points.mjs";
 import { plainLimits } from "./limits.mjs";
 import { sameLead } from "./leads.mjs";
+import { subjectWord } from "./order.mjs";
 // Poszlaki dla krótkich zdań. Paruj po kontekście, bez zgadywania kolejności
 // powtarzających się etykiet. Treść cytatów i kodu jest już zamaskowana.
 const modal =
@@ -176,6 +177,7 @@ export function readLogic(raw, location, list, plain = plainLimits) {
     const shared = [...consequence.matchAll(/ +(i|oraz|lub|albo|bądź|a) +/gu)].length;
     add("ZAKRES-WARUNKU", logic(condition[1]), shared + ":" + (/^, *a /u.test(condition[0]) ? "część" : "całość"));
     add("TRESC-WARUNKU", consequence, logic(condition[1]));
+    list.at(-1).front = !condition.index;
     parts = [condition[1], ...consequence.split(" # ")];
   }
   // Spójnik liczy się i w warunku, i w skutku: „wyślemy towar i fakturę, jeśli…” wobec „towar lub fakturę, jeśli…”.
@@ -620,6 +622,20 @@ function compareFunctions(first, second, left, right, changes, morph, sources, d
 const face = (x) => JSON.stringify({ ...x, location: undefined, tail: undefined });
 const copies = (rows) => rows.every((x) => face(x) === face(rows[0]));
 
+// Podmiot przeniesiony ze zdania głównego do warunku postawionego na początku: „Klient płaci, gdy odbiera towar.”
+// i „Gdy klient odbiera towar, płaci.”. Jedno lub dwa słowa muszą otwierać zdanie główne w jednej wersji
+// i warunek w drugiej, a reszta obu zdań zostaje bez zmian.
+function movedSubject(x, y) {
+  return [[x, y], [y, x]].some(([p, q]) => {
+    if (!q.front || p.front || /#/u.test(p.context + q.context)) return false;
+    const main = p.context.split(" "), n = main.length - q.context.split(" ").length;
+    if (n < 1 || n > 2) return false;
+    const subject = main.slice(0, n);
+    return subject.every(subjectWord) &&
+      main.slice(n).join(" ") === q.context && q.value === subject.join(" ") + " " + p.value;
+  });
+}
+
 export function compareMeaning(before, after, changes, startsBefore, startsAfter, sources, deadlineKeys, documents, morph) {
   comparePaperwork(before, after, sources, changes);
   compareImpersonal(sources, changes, documents);
@@ -659,6 +675,7 @@ export function compareMeaning(before, after, changes, startsBefore, startsAfter
           / (?:i|lub|albo|bądź) /u.test(x.value)
         )
           continue;
+        if (id === "TRESC-WARUNKU" && movedSubject(x, y)) continue;
         changes.push({ id, before: x.location, after: y.location });
       }
     }

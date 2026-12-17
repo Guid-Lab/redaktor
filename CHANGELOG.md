@@ -2,6 +2,17 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.109] - 2026-12-17
+
+### Fixed
+- Wspólny podmiot przeniesiony ze zdania głównego do warunku postawionego na początku nie daje już fałszywego `TRESC-WARUNKU` ani `KOLEJNOSC`: „Klient płaci, gdy odbiera towar” i „Gdy klient odbiera towar, płaci”, „Pracownik nie dostanie premii, jeśli nie wykona planu” i „Jeśli pracownik nie wykona planu, nie dostanie premii”. Dotyczy „jeśli”, „jeżeli”, „gdy”, „kiedy”, „o ile” i innych spójników z `scripts/order.mjs`. Na 28 nowych parach niezgodności było 10, została 1.
+
+### Changed
+- Przechodzą najwyżej dwa słowa z początku zdania głównego. Muszą stanąć zaraz po spójniku, a reszta obu zdań musi zostać bez zmian. Przysłówki, partykuły, przyimki i spójniki nie są podmiotem, więc „Zawsze płacisz, gdy kupujesz bilet” → „Gdy zawsze kupujesz bilet, płacisz” daje alarm. Wspólny test słowa jest w `scripts/order.mjs` i służy obu sygnałom.
+
+### Known limitations
+- Gdy warunek ma liczbę z przecinkiem („Uczeń dostaje nagrodę, gdy ma średnią 5,0” → „Gdy uczeń ma średnią 5,0, dostaje nagrodę”), zostaje `TRESC-WARUNKU`.
+
 ## [1.17.108] - 2026-12-17
 
 ### Fixed

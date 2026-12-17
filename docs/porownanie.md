@@ -1015,6 +1015,9 @@ i liczby muszą stać przy tych samych słowach. To samo dotyczy „kiedy”, gd
 stawia warunek: „Zadzwoń, kiedy dojedziesz.” → „Kiedy dojedziesz, zadzwoń.”.
 Po „nie wiem”, „zapytaj” albo „dzień” słowo „kiedy” zaczyna pytanie lub
 określenie czasu i nie jest warunkiem. Zdania z „aby” i „żeby” porównaj ręcznie.
+Wspólny podmiot może przejść do warunku na początku zdania: „Klient płaci,
+gdy odbiera towar.” → „Gdy klient odbiera towar, płaci.”. Inny podmiot albo
+przeniesione „zawsze”, „tylko” czy „nie” dają alarm.
 
 ### Przestawione zdania
 
