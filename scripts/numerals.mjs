@@ -1,5 +1,6 @@
 // Liczby zapisane słownie. Zmiana „dwóch” na „trzech” albo „połowy” na „jedną trzecią”
 // zmienia fakt tak samo jak zmiana cyfry. Zamiana słowa na cyfrę o tej samej wartości go nie zmienia.
+import { spokenHour } from "./clock.mjs";
 import { romanPlaces } from "./dates.mjs";
 
 const value = new Map();
@@ -259,7 +260,7 @@ function readAt(text, i) {
 
 const two = n => String(n).padStart(2, "0");
 // Po godzinie słownie stoi zwykle pora dnia, spójnik albo koniec zdania. „O drugiej stronie” to nie godzina.
-const afterHour = new Set("rano wieczorem po przed w nad czasu i a oraz lub albo do zaś".split(" "));
+const afterHour = new Set("rano wieczorem nocą po przed w nad czasu i a oraz lub albo do zaś".split(" "));
 const hourLead = /^(?:o|do|od|po|przed|na|około)$/u;
 // Godzina słownie: „o ósmej”, „o godzinie ósmej trzydzieści”, „o czwartej po południu”.
 function hourOf(hit, i, text) {
@@ -267,14 +268,15 @@ function hourOf(hit, i, text) {
   if (hit.roman || hit.ord > 24 || !/^(?:ej|ą|a)$/u.test(hit.form)) return null;
   const prev = words[i - 1] === "." && words[i - 2] === "godz" ? "godz" : words[i - 1] ?? "";
   const named = /^godz(?:in(?:a|y|ie|ę|ą))?$/u.test(prev);
-  if (!named && !(prev === "o" && hit.form === "ej")) return null;
+  const sure = named || (prev === "o" && hit.form === "ej");
+  if (!sure && !hourLead.test(prev)) return null;
   const minutes = cardinal(words, hit.next);
   const tries = minutes && Number.isInteger(minutes[0]) && minutes[0] < 60 ? [minutes, [0, hit.next]] : [[0, hit.next]];
   for (const [m, k] of tries) {
-    const after = words[k];
+    const after = words[k], clock = spokenHour(hit.ord, words.slice(k, k + 4).join(" "), words.slice(Math.max(0, i - 6), words[i - 2] === "." ? i - 2 : i - 1).join(" ").replace(/ (?:o|od|do|po|przed|na|około)$/u, ""));
+    if (!sure && clock === null) continue;
     if (!named && after !== undefined && /^[\p{L}\d]/u.test(after) && !afterHour.has(after)) continue;
-    const late = hit.ord < 12 && (after === "wieczorem" || (after === "po" && /^południu$/u.test(words[k + 1] ?? "")));
-    return { id: "GODZINA", key: two(hit.ord + (late ? 12 : 0)) + ":" + two(m), marked: false, at: starts[i], size: starts[k - 1] + words[k - 1].length - starts[i], next: k };
+    return { id: "GODZINA", key: two(clock ?? hit.ord) + ":" + two(m), marked: false, at: starts[i], size: starts[k - 1] + words[k - 1].length - starts[i], next: k };
   }
   return null;
 }

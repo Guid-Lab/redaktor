@@ -552,10 +552,9 @@ Ograniczenia liczebników porządkowych: zwrot stały z numerem od trzech
 wzwyż, np. „piąte koło u wozu”, dostaje alarm `LICZBA`, gdy zniknie
 w redakcji. Numer jednostki redakcyjnej słownie i cyframi, np. „z punktem
 trzecim regulaminu” i „z punktem 3 regulaminu”, dostaje alarm `ODWOLANIE`.
-Para „do godziny szesnastej” i „do 16:00” dostaje alarm `GRANICA`,
-a „o ósmej wieczorem” i „o 8 wieczorem” alarmy `GODZINA` i `LICZBA`, choć
-zmienił się tylko zapis. Roku słownie w pełnej dacie skrypt nie łączy
-z datą: „piątego maja dwa tysiące dwudziestego szóstego roku” i „5 maja
+Godzin „wpół do piątej” i „kwadrans po ósmej” skrypt nie łączy z „16:30”
+i „20:15”, więc takie pary dostają zbędny alarm. Roku słownie w pełnej dacie
+skrypt nie łączy z datą: „piątego maja dwa tysiące dwudziestego szóstego roku” i „5 maja
 2026 roku” dostają alarmy `LICZBA` i `DATA`. Liczby rzymskiej na początku
 wiersza przed kropką, np. „II. Postanowienia”, skrypt nie czyta. Nie czyta
 też liczb rzymskich od XL wzwyż, zapisu „XXX” ani liczby wewnątrz
@@ -697,10 +696,15 @@ marca”) skrypt nie łączy i zgłasza alarm mimo tego samego dnia.
 Porę dnia też zgłasza `TERMIN`: „rano” → „w nocy”, „zmiana dzienna” → „zmiana
 nocna”, „rano i wieczorem” → „rano i w południe”. Kolejność i forma nie mają
 znaczenia, więc „co rano” i „każdego ranka” oraz „do południa” i „przed
-południem” są równe. Skrypt nie porównuje pory przy godzinie: „o 3 w nocy” → „o
-3 po południu” przechodzi bez alarmu, więc sprawdź to samodzielnie. Zbędny alarm
-mogą dać dwa człony zamienione miejscami w całości („rano biega, a wieczorem
+południem” są równe. Zbędny alarm mogą dać dwa człony zamienione miejscami w całości („rano biega, a wieczorem
 czyta” i „wieczorem czyta, a rano biega”).
+
+Pora przy godzinie należy do godziny: „o 8 wieczorem”, „o ósmej wieczorem”
+i „o 20.00” to ten sam termin, a „o 3 w nocy” → „o 3 po południu” daje alarm
+`GODZINA`. „Od północy do 4 rano” i „od 0.00 do 4.00” oraz „do południa” i „do
+12.00” też są równe. Godzinę z samą liczbą, np. „koło 8”, skrypt łączy tylko
+z takim samym zapisem, bo może to być numer. „Od 8 do 10 wieczorem” czyta jako
+20.00–22.00. Jeśli autor miał na myśli 8 rano, poproś o dopisanie pory.
 
 „W” przy czasowniku końca znaczy „do”, a przy czasowniku początku „od”,
 dlatego „Termin mija w piątek.” i „Termin trwa do piątku.” nie dostają
@@ -815,6 +819,7 @@ bywa używane także o kwocie trochę większej. Takie pary porównaj samodzieln
 | TERMIN | dzień tygodnia albo „zwykle w ten dzień” i „w ten jeden dzień” | „w poniedziałki” → „we wtorki”, „w poniedziałki” → „w poniedziałek” |
 | TERMIN | miesiąc albo pora roku bez numeru dnia | „za maj” → „za czerwiec”, „do końca maja” → „do maja” |
 | TERMIN | pora dnia | „rano” → „w nocy”, „rano i wieczorem” → „rano i w południe” |
+| GODZINA | pora dnia przy godzinie | „o 3 w nocy” → „o 3 po południu”, „o 8 wieczorem” → „o 8.00” |
 | PRZECIWIENSTWO | okres | „50 zł miesięcznie” → „50 zł rocznie”, „co rok” → „co miesiąc” |
 | ZAKRES | częstotliwość zniknęła albo zmieniła się | „50 zł miesięcznie” → „50 zł”, „co drugi tydzień” → „co tydzień”, „raz dziennie” → „raz w miesiącu” |
 | RELACJA-CZASU | częstotliwość stała się czasem trwania albo terminem | „co 8 godzin” → „przez 8 godzin”, „co 3 tygodnie” → „po 3 tygodniach” |

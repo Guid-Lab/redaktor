@@ -1,7 +1,9 @@
 // Ten sam termin w innym zapisie: „do dnia 15 maja” i „najpóźniej 15 maja”, „od 1 maja do 31 maja” i „1–31 maja”,
 // „do godz. 16” i „do 16:00”, „nabór kończy się 15 maja” i „nabór trwa do 15 maja”.
 // Moduł czyta granicę (od, do, w) razem z dniem lub godziną. Zdejmuje sygnały tylko wtedy, gdy zgadza się jedno i drugie.
+import { hourWord, readClocks } from "./clock.mjs";
 import { romanDay, romanMonth } from "./dates.mjs";
+import { wordAmounts } from "./numerals.mjs";
 
 const start = "(?<![\\p{L}\\p{N}_])", edge = "(?![\\p{L}\\p{N}_])";
 const mark = "[*_]{0,3}", gap = mark + " +" + mark;
@@ -59,6 +61,10 @@ const closed = /(?<!\p{L})(?:termin|nab[oó]r|zgłosz|zapis|rekrutacj)/u;
 const lasting = /(?<!\p{L})(?:(?:po)?trwa|działa|czynn|otwart|obowiązuj|obowiązyw|przyjmuj|pracuj|stosuj|stosowa|ważn|dostępn|mo[żg]|masz +czas|jest|są|będ)/u;
 const breaks = /[;:!?()]|,(?!\d)|(?<!(?<!\p{L})(?:r|br|godz|ok|nr|np|ul|św|tj|tzw|m\.in))\.(?=\s|$)| (?:i|a|oraz|lub|albo|ale) /u;
 
+// „Klasy od pierwszej do trzeciej” to numery, a nie godziny.
+const numbered = /(?<!\p{L})(?:klas|stron|grup|lekcj|sal|lig|czę[śs]c|seri|edycj|pozycj|kategori|strof|zwrotk|warstw|stref|lini|kolejk|rund|tur|dekad|alej|brygad|dywizj|kompani|gimnazj)\p{L}*[^.;,]*$/u;
+const spokenRange = /(?<!\p{L})(od +)(\p{L}+ej(?: +\p{L}+(?:ej|ści|naście|dzieścia))?)( +do +)(\p{L}+ej(?: +\p{L}+(?:ej|ści|naście|dzieścia))?)(?!\p{L})/gu;
+const daytime = new RegExp("^" + gap + "(?:rano|wieczorem|nad" + gap + "ranem|po" + gap + "(?:południu|północy)|przed" + gap + "(?:południem|północą)|w" + gap + "(?:nocy|południe))" + edge, "u");
 const reach = 400;
 const dateKey = (y, m, d) => `${y || ""}-${m}-${d}`;
 
@@ -74,7 +80,7 @@ function readText(rows) {
   for (let i = 0; i < rows.length;) {
     const top = i;
     do i++; while (i < rows.length && !fresh.test(rows[i]) && !/^\s*(?:[#|]|$)/u.test(rows[i - 1]));
-    if (rows.slice(top, i).some((row) => hint.test(row.toLowerCase()))) out.push(...readBlock(rows.slice(top, i), top));
+    if (rows.slice(top, i).some((row) => hint.test(row.toLowerCase()) || hourWord.test(row))) out.push(...readBlock(rows.slice(top, i), top));
   }
   return out;
 }
@@ -84,13 +90,18 @@ function readBlock(rows, top) {
   const raw = rows.join("\n"), starts = [0];
   for (const row of rows) starts.push(starts.at(-1) + row.length + 1);
   const line = lower(raw).replace(/\n[ >]*/gu, (x) => " ".repeat(x.length));
-  let row = 0;
+  // Kolumnę liczymy od poprzedniego miejsca w tym samym wierszu, bo bardzo długi wiersz ma tysiące terminów.
+  let row = 0, last = 0, column = 1;
   const place = (at) => {
+    const was = row;
     while (starts[row + 1] <= at) row++;
     while (starts[row] > at) row--;
-    return { row: top + row, column: [...raw.slice(starts[row], at)].length + 1 };
+    if (row !== was || at < last) { last = starts[row]; column = 1; }
+    column += [...raw.slice(last, at)].length;
+    last = at;
+    return { row: top + row, column };
   };
-  const tokens = [];
+  const tokens = [], clocks = new Map(readClocks(line).map((x) => [x.at, x]));
   for (const m of line.matchAll(point)) {
     const g = m.groups, x = { at: m.index, stop: m.index + m[0].length };
     if (g.day) Object.assign(x, { type: "date", y: g.year, m: monthOf.get(g.month), d: Number(g.day) });
@@ -105,8 +116,32 @@ function readBlock(rows, top) {
     } else if (g.name) Object.assign(x, { type: "week", key: "t" + dayOf.get(g.name) + (g.near?.slice(0, 5) ?? "") });
     else if (g.only && !partOfMonth.test(line.slice(Math.max(0, x.at - 20), x.at))) Object.assign(x, { type: "month", key: "m" + monthOf.get(g.only) + (g.onlyYear ?? "") });
     else if (g.bare) Object.assign(x, { type: "bare", n: Number(g.bare) });
+    // „Do 9 wieczorem” to „do 21:00”.
+    const clock = clocks.get(x.at);
+    if (clock && (g.hour || g.bare)) Object.assign(x, { type: "hour", h: clock.h, min: clock.m, stop: Math.max(x.stop, clock.end) });
     if (x.type === "date" && (x.m < 1 || x.m > 12 || x.d < 1 || x.d > 31)) x.type = undefined;
     tokens.push(x);
+  }
+  // „Od ósmej do szesnastej” to „od 8:00 do 16:00”. Pora dnia za godziną należy do niej.
+  if (hourWord.test(line)) {
+    for (const x of wordAmounts(line)) {
+      if (x.id !== "GODZINA") continue;
+      const stop = x.at + x.size, tail = daytime.exec(line.slice(stop, stop + 30));
+      const [h, min] = x.key.split(":");
+      tokens.push({ at: x.at, stop: stop + (tail?.[0].length ?? 0), type: "hour", h: Number(h), min });
+    }
+    // Bez pory dnia i słowa „godzina” to może być numer, np. klasy, więc liczy się tylko przy godzinach w drugiej wersji.
+    for (const m of line.matchAll(spokenRange)) {
+      if (!free.test(line.slice(m.index + m[0].length)) || numbered.test(line.slice(Math.max(0, m.index - 40), m.index))) continue;
+      const pair = [m[2], m[4]].map((words) => wordAmounts("godzina " + words)), at = m.index + m[1].length;
+      if (pair.some((x) => x.length !== 1 || x[0].id !== "GODZINA") || pair[0][0].size !== m[2].length || pair[1][0].size !== m[4].length) continue;
+      for (const [x, from] of [[pair[0][0], at], [pair[1][0], at + m[2].length + m[3].length]]) {
+        if (tokens.some((y) => y.at === from)) continue;
+        const [h, min] = x.key.split(":");
+        tokens.push({ at: from, stop: from + x.size, type: "hour", h: Number(h), min, loose: true, spoken: min === "00" ? [x.value] : [x.value, String(Number(min))] });
+      }
+    }
+    tokens.sort((a, b) => a.at - b.at);
   }
   if (!tokens.length) return [];
   const between = tokens.map((x, i) => i ? line.slice(tokens[i - 1].stop, x.at) : "");
@@ -229,11 +264,16 @@ export function readBoundaries(rows) {
   return { all, both, pairs, used: new Set(pairs.flat()) };
 }
 
+const settledPairs = ({ pairs }) => pairs.filter(([a, b]) => a.text !== b.text || a.range !== b.range && a.type === "week");
+// Godziny słowne z ustalonych granic. Nie wracają potem jako liczby słowne zdania.
+export const settledWords = (boundaries) => [0, 1].map((i) => settledPairs(boundaries)
+  .flatMap((pair) => (pair[i].spoken ?? []).map((word) => ({ word, location: pair[i].location }))));
+
 const signals = new Set(["GRANICA", "DATA", "LICZBA", "GODZINA", "TERMIN"]);
 // Zdejmij z dalszego porównania granice, dni i godziny, które w obu wersjach znaczą to samo, a różnią się zapisem.
 // Pozycje o tym samym kluczu zostają po obu stronach, bo inne reguły sprawdzają, do czego należą.
 export function settleBoundaries(boundaries, sides) {
-  const pairs = boundaries.pairs.filter(([a, b]) => a.text !== b.text || a.range !== b.range && a.type === "week");
+  const pairs = settledPairs(boundaries);
   if (!pairs.length) return sides;
   const settled = [0, 1].map((i) => new Set(pairs.map((pair) => pair[i])));
   const lines = boundaries.both.map((list) => {

@@ -105,5 +105,8 @@
 ["miesiąc rzymski bez dnia","Faktura za III 2026 r.","Faktura za marzec 2026 r.","Faktura za kwiecień 2026 r.","TERMIN"],
 ["miesiąc cyframi","Umowa obowiązuje od 03.2026 r.","Umowa obowiązuje od marca 2026 r.","Umowa obowiązuje do marca 2026 r.","RELACJA-CZASU"],
 ["pora dnia","Lek przyjmuj rano i wieczorem.","Lek przyjmuj wieczorem i rano.","Lek przyjmuj rano i w południe.","TERMIN"],
-["pora dnia codziennie","Co rano mierz ciśnienie.","Każdego ranka mierz ciśnienie.","Każdej nocy mierz ciśnienie.","TERMIN"]
+["pora dnia codziennie","Co rano mierz ciśnienie.","Każdego ranka mierz ciśnienie.","Każdej nocy mierz ciśnienie.","TERMIN"],
+["godzina z porą dnia","Koncert zaczyna się o 8 wieczorem.","Koncert zaczyna się o 20.00.","Koncert zaczyna się o 8 rano.","GODZINA"],
+["godzina nocna","Alarm włączył się o 3 w nocy.","Alarm włączył się o 3.00.","Alarm włączył się o 3 po południu.","GODZINA"],
+["godziny słownie","Biuro działa od ósmej do szesnastej.","Biuro działa w godzinach 8–16.","Biuro działa w godzinach 8–17.","GRANICA"]
 ]

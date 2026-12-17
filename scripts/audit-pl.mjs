@@ -7,6 +7,7 @@ import { duration, durationPattern, adjectiveKey } from "./duration.mjs";
 import { approximations } from "./approx.mjs";
 import { weekdays, opensWithDay } from "./days.mjs";
 import { dayParts, opensWithPart, isDayPart, repeatedNoon } from "./dayparts.mjs";
+import { clockEntries, hourWord, opensWithClock, settleClocks } from "./clock.mjs";
 import { romanDate, romanMonth, openDates, splitDate, startsWithDigitalMonth } from "./dates.mjs";
 import { monthEntries, opensWithMonth, isMonth, sameStart } from "./months.mjs";
 import { compareSources } from "./sources.mjs";
@@ -25,7 +26,7 @@ import { settlePeriods } from "./periods.mjs";
 import { settleForces } from "./force.mjs";
 import { settleAbsences } from "./absence.mjs";
 import { compareRhythms, readRhythms, settleRhythms } from "./rhythm.mjs";
-import { compareRanges, compareSides, readBoundaries, settleBoundaries } from "./boundaries.mjs";
+import { compareRanges, compareSides, readBoundaries, settleBoundaries, settledWords } from "./boundaries.mjs";
 import { maskCode, proseLines, protectQuotes, sentencesOf, startsListItem } from "./prose.mjs";
 import { parcel, possibleRecipientChange, splitTransfer, wrappedTransfer, readEvents, alignEvents, changedFields, describeEvent, alignHints } from "./events.mjs";
 import { movedDay, compareOrdinalScope, compareDeadlines, compareWorkTimes, compareListScopes, readLogic, wrappedCondition, readOpening, readMeaning, readPeriodRelations, compareMeaning, requirementPattern, requirementContent, possibleParaphrase } from "./meaning.mjs";
@@ -529,7 +530,7 @@ function recognizeTimes(line, items, lines, row) {
       && /^ *[–—-] *$/u.test(line.slice(a.at + a.raw.length, b.at));
   }
   function dotted(item) {
-    return item.id === "LICZBA" && /^(?:[01]?\d|2[0-3])\.[0-5]\d$/.test(item.raw);
+    return item.id === "LICZBA" && /^(?:(?:[01]?\d|2[0-3])\.[0-5]\d|24\.00)$/.test(item.raw);
   }
   for (const [i, item] of items.entries()) {
     if (!dotted(item)) continue;
@@ -931,14 +932,25 @@ function extract(text, morph, places, glossary, markdown) {
     const turned = new Set(bounds.map(x => x.skip));
     const days = weekdays(whole, normalized.trimEnd().length, opensWithDay(normalized) ? ending() : ""), sameList = days.filter(x => x.skip);
     near.push(...bounds, ...days.filter(x => !x.skip), ...monthEntries(whole, normalized.trimEnd().length, opensWithMonth(normalized) ? ending() : ""),
-      ...dayParts(whole, normalized.trimEnd().length, opensWithPart(normalized) ? ending() : ""));
+      ...dayParts(whole, normalized.trimEnd().length, opensWithPart(normalized) ? ending() : ""),
+      ...clockEntries(whole, normalized.trimEnd().length, opensWithClock(normalized) ? ending() : ""));
     if (next) for (const m of openDates(whole, normalized)) near.push({ id: "DATA", key: keyOf("DATA", m[0]), at: m.index, size: m[0].length });
     // „10 lub więcej sztuk” to granica i miara „10 sztuk”.
     for (const x of bounds) {
       const m = x.amount && x.amount.matchAll(pattern).next().value;
       if (m?.index === 0 && m.groups.MIARA) near.push({ id: "MIARA", key: readingKey("MIARA", m, x.amount, ""), at: x.at, size: m[0].length + x.shift });
     }
-    const spoken = [...near.filter(x => !x.behind), ...(wordHint.test(normalized) ? wordAmounts(normalized, measuredWords, wordAmount, prior) : []), ...strictMeasures(normalized), ...turns(normalized), ...agos(normalized), ...bare].filter(x => x.at >= consumed && !(wrapped && x.at + x.size > wrapped.at)
+    const amounts = wordHint.test(normalized) ? wordAmounts(normalized, measuredWords, wordAmount, prior) : [];
+    if (hourWord.test(normalized)) {
+      const head = ending(), end = normalized.trimEnd().length;
+      if (head || next) for (const x of wordAmounts(head + whole, measuredWords, wordAmount)) {
+        const at = x.at - head.length;
+        if (x.id !== "GODZINA" || at < 0 || at >= end) continue;
+        const old = amounts.findIndex(y => y.at === at);
+        amounts.splice(old < 0 ? amounts.length : old, old < 0 ? 0 : 1, { ...x, at, size: Math.min(x.size, end - at) });
+      }
+    }
+    const spoken = [...near.filter(x => !x.behind), ...amounts, ...strictMeasures(normalized), ...turns(normalized), ...agos(normalized), ...bare].filter(x => x.at >= consumed && !(wrapped && x.at + x.size > wrapped.at)
       && !values.some(v => v.at < x.at + x.size && v.stop > x.at) && !direct.some(m => m.index < x.at && m.index + m[0].length > x.at));
     for (const x of near) if (x.behind && x.at >= consumed && (x.at + x.size <= (wrapped?.at ?? line.length) || (x.id === "GRANICA" && x.at <= (wrapped?.at ?? line.length)))) add(x.id, x.at, line.slice(x.at, x.at + x.size), x.key);
     for (const x of spoken) add(x.id, x.at, line.slice(x.at, x.at + x.size), x.key, x.value, x.use);
@@ -1365,8 +1377,10 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
   remaining = settleOrder([first.rows, second.rows], remaining, joined);
   const rhythms = readRhythms([first.rows, second.rows]);
   remaining = settleRhythms(rhythms, remaining, [first.numbers, second.numbers]);
+  remaining = settleClocks([first.rows, second.rows], remaining);
   const boundaries = readBoundaries([first.rows, second.rows]);
   remaining = settleBoundaries(boundaries, remaining);
+  for (const [i, words] of settledWords(boundaries).entries()) dropCaptured([first, second][i].numbers, words);
   remaining = settlePeriods([first.rows, second.rows], remaining, changes, rhythms?.spans);
   const forces = [];
   remaining = settleForces([first.rows, second.rows], remaining, forces);

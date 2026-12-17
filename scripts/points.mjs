@@ -1,5 +1,6 @@
 // Przyimek przed nazwą chwili: „do piątku”, „po piątku”, „w piątek”, „przed 15 maja”, „po godzinie 16”.
 // Dzień i godzina zostają te same, a termin się zmienia. Moduł podaje nazwę chwili i związek z nią.
+import { readClocks, spokenHour } from "./clock.mjs";
 import { romanMonth } from "./dates.mjs";
 
 const edge = "(?![\\p{L}\\p{N}_])";
@@ -89,13 +90,14 @@ export function readPoints(lower) {
     const lead = /^(?:po|przed)$/u.test(m[1] ?? "") ? m[1] : "w";
     put(m, lead, Number(m[2]) + " " + m[3], lead === "w" ? now : lead);
   }
+  const clocks = new Map(readClocks(lower).map((x) => [x.at, x.h]));
   for (const m of lower.matchAll(hour)) {
     if (!m[2] && (!m[4] || /^(?:do|od)$/u.test(m[1]))) continue;
     if (Number(m[3]) > 24) continue;
-    put(m, m[1], "godzina " + Number(m[3]) + ":" + (m[4] ?? "00"), m[1] === "o" ? now : m[1]);
+    put(m, m[1], "godzina " + (clocks.get(m.index + m[0].search(/\d/u)) ?? Number(m[3])) + ":" + (m[4] ?? "00"), m[1] === "o" ? now : m[1]);
   }
   for (const m of lower.matchAll(yearly)) put(m, m[1], "rok " + m[2], m[1] === "w" ? now : m[1]);
-  for (const m of lower.matchAll(spoken)) put(m, m[1], "godzina " + ordinals[m[2]] + ":00", m[1] === "o" ? now : m[1]);
+  for (const m of lower.matchAll(spoken)) put(m, m[1], "godzina " + (spokenHour(ordinals[m[2]], lower.slice(m.index + m[0].length, m.index + m[0].length + 40).trimStart(), lower.slice(Math.max(0, m.index - 40), m.index)) ?? ordinals[m[2]]) + ":00", m[1] === "o" ? now : m[1]);
   // „Od poniedziałku do piątku” to jeden zakres. Jego zmianę zgłasza TERMIN, a tutaj liczy się tylko odwrócenie.
   out.sort((a, b) => a.at - b.at);
   for (const [i, x] of out.entries()) {

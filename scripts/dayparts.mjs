@@ -1,5 +1,7 @@
 // Pory dnia: „rano”, „poranna zmiana”, „po południu”, „wieczorem”, „na noc”, „o świcie”.
 // Przyimek przy południu i północy („do południa”, „po południu”) porównuje points.mjs, a tutaj liczy się sama pora.
+import { clockTail, readClocks } from "./clock.mjs";
+
 const start = "(?<![\\p{L}\\p{N}_-])", edge = "(?![\\p{L}\\p{N}_])", gap = "[ *_]+";
 const ends = "(?:[yaeą]|ego|ej|emu|ym|ych|ymi)";
 // Kolejno: klucz, formy. „Do południa” i „przed południem” to ta sama pora. „Rana” bez przyimka to także skaleczenie, a „południe” i „północ” to także strony świata.
@@ -11,7 +13,7 @@ const names = [
   ["popołudnie", "(?:po" + gap + "południu|popołudni(?:e|a|u|em|ami|ach|ow" + ends + "))"],
   ["zmierzch", "(?:zmierzch(?:u|em)?|zmrok(?:u|iem)?)"],
   ["wieczór", "(?:wieczór|wieczor(?:a|u|em|y|ów|ami|ach)|wieczorn" + ends + ")"],
-  ["północ", "(?:(?:o|przed|po|do)" + gap + "północ(?:y|ą))"],
+  ["północ", "(?:(?:o|od|przed|po|do)" + gap + "(?:sam(?:ej|ą)" + gap + ")?północ(?:y|ą))"],
   ["noc", "(?:noc(?:y|ą|e|ami|ach)?|nocn" + ends + ")"],
 ];
 const part = new RegExp(start + "(?:" + names.map(([, form], i) => "(?<p" + i + ">" + form + ")").join("|") + ")" + edge, "giu");
@@ -22,7 +24,15 @@ export const isDayPart = (key) => whole.test(key);
 
 // „O 8 rano”, „o ósmej wieczorem” i „rano o 8.00”: porę podaje już godzina.
 const afterHour = /(?:(?<![\p{L}\p{N}.,])(?:godz(?:\.|in\p{L}*)[ *_]*)?\d{1,2}(?:[.:]\d{2})?|(?<!\p{L})(?:pierwsz|drugi|trzeci|czwart|piąt|szóst|siódm|ósm|dziewiąt|dziesiąt|jedenast|dwunast)(?:ej|ą|a))(?:[ *_]+trzydzieści)?[ *_]+(?:(?:we?|nad)[ *_]+)?$/iu;
-const beforeHour = /^[ *_]*,?[ *_]*(?:o|od|do|po|przed|między|pomiędzy)[ *_]+(?:godz(?:\.|in\p{L}*)[ *_]*)?(?:\d{1,2}(?:[.:]\d{2}(?!\d)|(?![\d:]|[.,]\d| \d| ?(?!(?:we?|na|przy|do|i|oraz|lub|albo|a)(?!\p{L}))\p{L}))|(?:pierwsz|drugi|trzeci|czwart|piąt|szóst|siódm|ósm|dziewiąt|dziesiąt|jedenast|dwunast)ej)/iu;
+const beforeHour = /^[ *_]*,?[ *_]*(?:o|od|do|po|przed|między|pomiędzy)[ *_]+(?<named>godz(?:\.|in\p{L}*)[ *_]*)?(?:\d{1,2}(?:[.:]\d{2}(?!\d)|(?<tail>(?![\d:]|[.,]\d| \d)))|(?:pierwsz|drugi|trzeci|czwart|piąt|szóst|siódm|ósm|dziewiąt|dziesiąt|jedenast|dwunast)ej)/iu;
+// „Od południa do 20.00” i „od rana do 15” to przedział, w którym pora sama jest początkiem.
+const starts = /(?:^|[^\p{L}])(?:od|do|z)[ *_]+(?:sam\p{L}+[ *_]+)?\p{L}+$/iu;
+function hourAfter(text, upTo) {
+  const m = beforeHour.exec(text);
+  return Boolean(m) && !(starts.test(upTo) && !/^[ *_]*,?[ *_]*o[ *_]/iu.test(text)) && (m.groups.tail === undefined || m.groups.named !== undefined || clockTail(text.slice(m[0].length)));
+}
+// Sama mała liczba to raczej ilość: „1 tabletka rano i 2 wieczorem”.
+const amount = /(?<![\p{L}\p{N}.,])[1-4][ *_]+(?:po[ *_]+)?$/u;
 // „Trzy noce” to liczba noclegów, „dobry wieczór” to powitanie, „Wielka Noc” to święto, a „dzień i noc” to cała doba.
 const other = {
   noc: /(?:\d|(?<!\p{L})(?:dwie|dwóch|trzy|trzech|cztery|czterech|pięć|pięciu|sześć|sześciu|siedem|siedmiu|osiem|ośmiu|dziewięć|dziesięć|kilka|kilku|parę|wielu?|ile|liczb[aęy]|koszt\p{L}*|cen[aęy]|wielk\p{L}+|dobr\p{L}+|(?:dzień|dnia|dniem|dni|dniami)[ *_]+(?:i|oraz)(?:[ *_]+w[e]?)?))[ *_]+$/iu,
@@ -37,10 +47,13 @@ const reach = 60;
 
 function read(text) {
   const tokens = [];
+  let clocks;
+  const timed = (at, stop) => (clocks ??= readClocks(text)).some(x => x.from <= at && x.end >= stop);
   for (const m of text.matchAll(part)) {
     const index = names.findIndex((_, i) => m.groups["p" + i] !== undefined), key = names[index][0], at = m.index, stop = at + m[0].length;
-    const before = text.slice(Math.max(0, at - reach), at), after = text.slice(stop, stop + 30), prev = tokens.at(-1);
-    if (afterHour.test(before) || beforeHour.test(after) || other[key]?.test(before) || (key === "noc" && roundTheClock.test(after))) continue;
+    const before = text.slice(Math.max(0, at - reach), at), after = text.slice(stop, stop + 70), prev = tokens.at(-1);
+    const hour = afterHour.test(before) && (key === "noc" || key === "świt" || !amount.test(before) || timed(at, stop));
+    if (hour || hourAfter(after, text.slice(Math.max(0, at - 20), stop)) || other[key]?.test(before) || (key === "noc" && roundTheClock.test(after))) continue;
     const every = single.test(m[0]) && daily.exec(before);
     if (every) every.index += at - before.length;
     tokens.push({ index, every, at, stop, joined: prev && link.test(text.slice(prev.stop, at)) });

@@ -2,6 +2,22 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.83] - 2026-12-17
+
+### Added
+- Alarm `GODZINA` obejmuje porę dnia przy godzinie. `O 3 w nocy` wobec `o 3 po południu` i `wyjazd o 5 rano` wobec `wyjazd o 5 po południu` przechodziły wcześniej bez sygnału.
+- Moduł `scripts/clock.mjs` z testami.
+
+### Fixed
+- `O 8 wieczorem`, `o ósmej wieczorem` i `o 20.00` to ta sama godzina i nie dają już fałszywych alarmów. To samo dotyczy zakresów, np. `od 3 do 5 po południu` wobec `15.00–17.00`.
+- Południe i północ łączą się z godziną: `do południa` wobec `do 12.00` i `od północy do 4 rano` wobec `od 0.00 do 4.00` nie dają alarmu.
+- Godziny słownie bez słowa `godzina`, np. `od ósmej do szesnastej` wobec `w godzinach 8–16`, nie dają już alarmu `GRANICA`. Dotyczy to też pary `do godziny szesnastej` wobec `do 16:00`.
+
+### Known limitations
+- `Wpół do piątej` i `kwadrans po ósmej` wobec `16.30` i `20.15` nadal dają zbędny alarm.
+- `Od 8 do 10 wieczorem` jest czytane jako 20.00–22.00, więc wobec `8.00–22.00` pojawia się alarm.
+- Sama liczba, np. `koło 8`, nie łączy się z `około 20.00` ani `około 8`, bo może być numerem.
+
 ## [1.17.82] - 2026-12-17
 
 ### Added
@@ -15,7 +31,7 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjon
 - `Co rano`, `każdego ranka` i `codziennie rano` znaczą to samo i nie dają już fałszywego alarmu `ZAKRES`. To samo dotyczy wieczoru i nocy.
 
 ### Known limitations
-- Pora przy godzinie nie jest porównywana: `o 3 w nocy` wobec `o 3 po południu` przechodzi bez sygnału, a `o 8 wieczorem` wobec `o 20.00` daje alarm, choć godzina jest ta sama.
+- Pora przy godzinie nie jest porównywana: `o 3 w nocy` wobec `o 3 po południu` przechodzi bez sygnału, a `o 8 wieczorem` wobec `o 20.00` daje alarm, choć godzina jest ta sama. Poprawione w 1.17.83.
 - Dwa człony zamienione miejscami w całości, np. `Rano biega, a wieczorem czyta` wobec `Wieczorem czyta, a rano biega`, dają zbędny alarm `TERMIN`.
 
 ## [1.17.81] - 2026-12-17

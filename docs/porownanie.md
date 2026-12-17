@@ -393,8 +393,13 @@ oraz rano”, „do południa” i „przed południem”, „co rano” i „ka
 Pomija też pory, które nie są terminem: „trzy noce ze śniadaniem”, „dzień
 i noc”, „Wielka Noc”, „dobry wieczór”.
 
-Pory przy godzinie, np. „o 8 rano”, ten sygnał nie obejmuje. Dlatego „o 3 w nocy”
-→ „o 3 po południu” przechodzi bez alarmu i trzeba to sprawdzić samodzielnie.
+Pora przy godzinie należy do godziny. „O 8 wieczorem”, „o ósmej wieczorem” i „o
+20.00” znaczą to samo, tak samo „do południa” i „do 12.00” oraz „od ósmej do
+szesnastej” i „w godzinach 8–16”. Zmiana „o 3 w nocy” → „o 3 po południu” daje
+alarm `GODZINA`.
+
+Audyt nie przelicza „wpół do piątej” ani „kwadrans po ósmej”, więc wobec „16.30”
+i „20.15” zgłosi zbędny alarm. „Od 8 do 10 wieczorem” czyta jako 20.00–22.00.
 
 ### Słowa „tylko” i „dopiero”
 

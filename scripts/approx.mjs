@@ -51,7 +51,7 @@ groups.push(
 const hint = /(?<!\p{L})(?:co +d|dzień|każdy|raczej|najprawd|zapewne|chyba|podobno|ponoć|rzekom|domnieman|prawie|nie(?:o?mal|spełna|cał)|bez +mała|blisko|z +górą|przeszło|mniej +więcej|w +przybliżeniu|ok|ca|circa|jaki(?:eś|chś)|koło|rzędu|nawet|zaledwie|ledw|raptem|dopiero)/iu;
 
 // Kwota, procent, miara, godzina albo data po liczbie.
-const measured = new RegExp("^" + mark + " +" + mark + "(?:\\d{1,2}:\\d\\d|[−+-]?\\d[\\d ]*(?:[.,]\\d+)?" + mark + " *" + mark + "(?:%|‰|[$€]|(?:zł|pln|eur|usd|dolar|proc|promil|tys|mln|mld|mili|godz|min|sek|dni|dzień|tyg|miesi|lat|rok|dob|dób|kwadr|kilo|metr|centy|gram|litr|ton|szt|stop|" + months + ")\\p{L}*|(?:h|s|km|m|cm|mm|kg|dag|g|mg|l|ml|GB|MB|kWh|kW)" + edge + "))", "iu");
+const measured = new RegExp("^" + mark + " +" + mark + "(?:\\d{1,2}:\\d\\d|\\d{1,2}(?:\\.\\d\\d)? +(?:rano|wieczorem|nad +ranem|po +południu|w +nocy)" + edge + "|[−+-]?\\d[\\d ]*(?:[.,]\\d+)?" + mark + " *" + mark + "(?:%|‰|[$€]|(?:zł|pln|eur|usd|dolar|proc|promil|tys|mln|mld|mili|godz|min|sek|dni|dzień|tyg|miesi|lat|rok|dob|dób|kwadr|kilo|metr|centy|gram|litr|ton|szt|stop|" + months + ")\\p{L}*|(?:h|s|km|m|cm|mm|kg|dag|g|mg|l|ml|GB|MB|kWh|kW)" + edge + "))", "iu");
 const digits = new RegExp("^" + mark + " +" + mark + "(?:[−+-]?\\d{2}|[−+-]?\\d{1,3} \\d{3}|\\D)", "u");
 const place = /(?<!\p{L})(?:leż\p{L}+|mieszka\p{L}*|sto(?:i|ją|isz|imy|icie|ję)|znajduj\p{L}+ +się|położon\p{L}+|usytuowan\p{L}+|zlokalizowan\p{L}+|usi[aeą]\p{L}+|siedz\p{L}+|park\p{L}+|bardzo|zbyt|za|tak|dość|dosyć|całkiem|równie) +$/iu;
 const course = /(?<!\p{L})(?:szkole|egzamin|kurs|test|badani|weryfikacj|kontrol|rekrutacj|kwalifikacj|selekcj|audyt|etap|obok|przez|do|reform|zmian)\p{L}*(?!\p{L})/iu;
