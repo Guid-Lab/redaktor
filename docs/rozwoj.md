@@ -50,6 +50,7 @@ redaktor/
 │   ├── names.mjs            osoby, miejscowości, firmy i programy
 │   ├── parties.mjs          strony umowy, role i grupy osób
 │   ├── exchange.mjs         informacje zamienione między zdaniami
+│   ├── literals.mjs         adresy, nazwy plików, numery i cytaty, które mają zostać bez zmian
 │   ├── reorder.mjs          niezależne informacje w innej kolejności, bez zmiany treści
 │   ├── leads.mjs            słowa przed „nie” i przestawiona okoliczność
 │   ├── points.mjs           związek z chwilą: „do piątku”, „w piątek” i „po piątku”

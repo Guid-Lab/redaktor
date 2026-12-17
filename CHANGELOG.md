@@ -2,6 +2,22 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.100] - 2026-12-17
+
+### Added
+- Porównanie dwóch wersji zgłasza jako `ADRES` zmianę domeny bez „www” i nazwy pliku, np. „firma.pl” → „firma.com” i „umowa.pdf” → „umowa.docx”. Wcześniej taka zmiana przechodziła bez uwag.
+- Moduł `scripts/literals.mjs` z testami i opis w dokumentacji.
+
+### Fixed
+- Zamiana prostego cudzysłowu na polski nie daje już alarmu `CYTAT`. Dotyczy też kropki przeniesionej za cudzysłów, apostrofu i twardej spacji. Linter sam zalecał taką poprawkę, a audyt zgłaszał ją jako zmianę cytatu.
+- Inny podział na grupy w numerze telefonu, konta, NIP i ISBN nie daje alarmu. Zmieniona cyfra to jedna uwaga z całym numerem, a nie osobna dla każdej grupy.
+- Wyróżnienie, nawias i kropka przy adresie nie należą już do adresu, np. `**https://firma.pl/a**` i `_biuro@firma.pl_`. Wielkość liter w nazwie serwera też nie daje alarmu.
+- „Zadzwoń pod numer 112 dziś” i „Dziś zadzwoń pod numer 112” nie dają już sygnału `KOLEJNOSC`.
+- „Od 2024 m.in. w Łodzi” nie jest już czytane jako „2024 m”.
+
+### Known limitations
+- Skrypt zna popularne końcówki domen i plików. Dwa adresy zamienione miejscami w wyliczeniu nadal dają alarm.
+
 ## [1.17.99] - 2026-12-17
 
 ### Fixed

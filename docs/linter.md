@@ -88,7 +88,8 @@ Sprawdź wtedy granicę kodu, bo linter analizuje dalsze wiersze jako tekst.
 Przy szukaniu słów i mieszanych alfabetów linter pomija cytaty Markdown (`>`),
 adresy HTTP(S) i e-mail, cele linków Markdown i tekst w parach cudzysłowów.
 W odnośniku `[Wykaz](mapy_(archiwum)/plan)` linter czyta słowo „Wykaz”.
-Zmianę końcówki `/plan` audyt oznaczy jako `ADRES`. Skrypt obsługuje
+Zmianę końcówki `/plan` audyt oznaczy jako `ADRES`, tak samo jak zmianę domeny
+lub nazwy pliku ([opis](porownanie.md#adresy-pliki-numery-i-cytaty)). Skrypt obsługuje
 pojedynczy wiersz z parami nawiasów, znakami poprzedzonymi ukośnikiem
 odwrotnym i tytułem po adresie. Odnośniki wielowierszowe, uszkodzone
 i zapisane przez oddzielną definicję sprawdź ręcznie.

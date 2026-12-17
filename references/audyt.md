@@ -266,8 +266,8 @@ celem odsyłacza. Zgłoś utratę tej funkcji, nawet gdy sam fakt pozostał.
 | OZNACZENIE-DOKUMENTU | „DK/IX/2025” → „DK/XI/2025” | Czy każdy człon numeru się zgadza? |
 | PODPIS | „Dyrektor podpisał aneks” → „Inspektor podpisał aneks” | Kto podpisał dokument? |
 | POTWIERDZENIE-PODPISU | „Prezes potwierdził podpis” → „Sekretarz potwierdził podpis” | Kto potwierdził podpis na tym dokumencie? |
-| CYTAT, KOD | zmiana znaku w identyfikatorze | Czy oryginał pozostał nienaruszony? |
-| ADRES | `mapy_(archiwum)/plan` → `mapy_(archiwum)/spis` | Czy ten sam tekst linku prowadzi do tego samego miejsca? |
+| CYTAT, KOD | zmiana słowa w cytacie lub znaku w identyfikatorze | Czy oryginał pozostał nienaruszony? |
+| ADRES | `mapy_(archiwum)/plan` → `mapy_(archiwum)/spis`, „firma.pl” → „firma.com”, „umowa.pdf” → „umowa.docx” | Czy ten sam tekst linku prowadzi do tego samego miejsca? |
 | ETAP | „wysłano” → „odebrano” | Który etap potwierdza tekst? |
 | ROLE | „Ada przekazała Piotrowi list” → „Piotr przekazał Adzie list”, „Pies goni kota” → „Kot goni psa” | Kto wykonuje czynność, kogo lub czego ona dotyczy? |
 | ZAKRES-TYLKO | „tylko część rady” → „tylko rada” | Czy ograniczenie dotyczy tej samej grupy? |

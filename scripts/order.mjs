@@ -13,6 +13,9 @@ const scopeIds = new Set(["NEGACJA", "ZAKRES", "MODALNOSC"]);
 const exactIds = new Set(["CYTAT", "KOD", "ADRES"]);
 // Okres słownie, np. „przez cały rok”, skrypt czyta tylko na końcu członu, więc porównujemy jego słowa.
 const readByPlace = /^(?:przez|trwa|potrwa|obowiązuje|zajm|zają|zaję)/iu;
+// „Pod numerem 112” i „w sali 5”: liczba należy do słowa przed nią, a nie do następnego.
+const labels = /^(?:numer\p{L}*|nr|tel|telefon\p{L}*|infolini\p{L}+|kont(?:o|a|u|em)|kod(?:u|em)?|nip|regon|pesel|pokoju?|pokojem|sal[aięą]|peron(?:u|ie|em)?|stron[aięą]|rozdzia(?:ł|łu|le|łem)|wersj[aięą]|okienk(?:o|u|a|iem))$/u;
+const labelled = (words, i) => words[i].whole && words[i].item.id === "LICZBA" && labels.test(words[i - 1]?.text ?? "");
 const calendarYear = /^(?:19|20)\d\d$/u;
 
 function columns(line) {
@@ -97,6 +100,7 @@ function places(a, b) {
 const bindsNext = (words, i) => {
   const { text, item, whole } = words[i];
   if (["GRANICA", "NEGACJA", "WARUNEK"].includes(item?.id)) return true;
+  if (labelled(words, i)) return false;
   if (whole) return item.id === "LICZBA" && !(calendarYear.test(item.key) && preposition.test(words[i - 1]?.text ?? ""));
   return preposition.test(text) || leading.test(text) || /^\d/u.test(text);
 };
@@ -126,6 +130,7 @@ function sameSense(a, b) {
   if (at.includes(-1)) return false;
   for (let i = 0; i < a.length; i++) {
     if (bindsNext(a, i) && (i + 1 < a.length ? at[i + 1] !== at[i] + 1 : at[i] !== b.length - 1)) return false;
+    if (labelled(a, i) && at[i - 1] !== at[i] - 1) return false;
     if (trailing.test(a[i].text) && (i ? at[i - 1] !== at[i] - 1 : at[i] !== 0)) return false;
   }
   // „Bez przerwy” przeczy tylko swojemu rzeczownikowi, więc może stać przed „codziennie” i po nim.

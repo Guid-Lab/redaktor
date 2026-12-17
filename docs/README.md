@@ -25,7 +25,7 @@ Sygnały wymienione na stronach dokumentacji i miejsce, w którym są opisane.
 
 | Sygnał | Opis |
 |---|---|
-| `ADRES` | [Linter: Kod, odnośniki i cytaty](linter.md#kod-odnośniki-i-cytaty) |
+| `ADRES` | [Porównanie: Adresy, pliki, numery i cytaty](porownanie.md#adresy-pliki-numery-i-cytaty) |
 | `BIDI` | [Linter: Sygnały](linter.md#sygnały), [Linter: Kod, odnośniki i cytaty](linter.md#kod-odnośniki-i-cytaty) |
 | `BIERNIK-TE` | [Linter: Sygnały](linter.md#sygnały) |
 | `CENA-POZYCJI` | [Porównanie dwóch wersji: Cenniki](porownanie.md#cenniki) |

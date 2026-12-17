@@ -130,17 +130,54 @@ function maskDestinations(line) {
   return result + line.slice(cursor);
 }
 
+// Miejsca znaczników wyróżnienia w wierszu. Nieparzysta liczba przed adresem oznacza otwarte wyróżnienie.
+function markPlaces(row) {
+  const places = new Map();
+  for (const m of row.matchAll(/(?<![\p{L}\p{N}*_])[*_]+|[*_]+(?![\p{L}\p{N}*_])/gu)) {
+    if (m[0].length > 3) continue;
+    if (!places.has(m[0])) places.set(m[0], []);
+    places.get(m[0]).push(m.index);
+  }
+  return (marks, at) => {
+    const list = places.get(marks) ?? [];
+    let low = 0, high = list.length;
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (list[middle] < at) low = middle + 1;
+      else high = middle;
+    }
+    return [low, list.length - low];
+  };
+}
+
+// Adres kończy się przed interpunkcją, niesparowanym nawiasem i znacznikiem wyróżnienia otwartym przed nim.
+function addressEnd(url, opened) {
+  let end = url.length, spare = url.split(")").length - url.split("(").length;
+  for (;;) {
+    const was = end;
+    while (end && ".,!?;:".includes(url[end - 1])) end--;
+    while (spare > 0 && url[end - 1] === ")") [end, spare] = [end - 1, spare - 1];
+    let start = end;
+    while (start && "*_".includes(url[start - 1])) start--;
+    if (opened(url.slice(start, end))) end = start;
+    if (end === was) return end;
+  }
+}
+
 export function proseLines(rows) {
   return rows.map(line => {
     if (/^ {0,3}>/.test(line)) return "";
+    let places;
     return maskDestinations(line)
-      .replace(/(?:https?:\/\/|www\.)[^\s<>"„”»«\uFFFC]+/giu, url => {
-        let end = url.length;
-        while (end && ".,!?;:".includes(url[end - 1])) end--;
-        const bare = url.slice(0, end);
+      .replace(/(?:https?:\/\/|www\.)[^\s<>"„”»«\uFFFC]+/giu, (url, at, row) => {
+        const bare = url.slice(0, addressEnd(url, marks => (places ??= markPlaces(row))(marks, at)[0] % 2));
         return mask(bare) + url.slice(bare.length);
       })
-      .replace(/(?<![\p{L}\p{N}_.+-])[\p{L}\p{N}_.+-]+@[\p{L}\p{N}.-]*[\p{L}\p{N}]/gu, mask);
+      .replace(/(?<![\p{L}\p{N}_.+-])[\p{L}\p{N}_.+-]+@[\p{L}\p{N}.-]*[\p{L}\p{N}]/gu, (address, at, row) => {
+        const [marks] = /^_*/u.exec(address);
+        if (!marks || !((places ??= markPlaces(row))(marks, at + address.length)[1] % 2)) return mask(address);
+        return marks + mask(address.slice(marks.length));
+      });
   });
 }
 

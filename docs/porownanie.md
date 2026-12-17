@@ -853,6 +853,36 @@ grzecznościowe nie są tu nazwami. Nazwy w cytatach i w kodzie mają osobne
 porównania. Tłumaczenie nazwy, np. „Customer Service” na „obsługa klienta”,
 daje sygnał i wymaga decyzji człowieka.
 
+### Adresy, pliki, numery i cytaty
+
+Te fragmenty mają po redakcji zostać takie same. `ADRES` obejmuje strony, e-maile,
+cele odnośników, domeny bez „www” i nazwy plików. Alarm dają zmiany „firma.pl” →
+„firma.com” i „umowa.pdf” → „umowa.docx”. `CYTAT` obejmuje tekst w cudzysłowie
+i blok cytatu, a `LICZBA` numery telefonów, kont, NIP i ISBN.
+
+Sama zmiana zapisu nie daje alarmu:
+
+| Przed | Po |
+|---|---|
+| `"umowa"`, `“umowa”` | „umowa” |
+| `"Idę."` | „Idę”. |
+| 22 123 45 67 | 22 123-45-67 |
+| NIP: 123-456-78-90 | NIP: 1234567890 |
+| `https://Firma.pl/` | `https://firma.pl` |
+| `**www.firma.pl**` | `www.firma.pl` |
+
+Wielkość liter w nazwie serwera i ukośnik zaraz po niej nie zmieniają adresu
+([RFC 3986](https://www.rfc-editor.org/rfc/rfc3986#section-6.2.2.1)). Wielkość liter
+w dalszej części adresu ma znaczenie, więc `/A` → `/a` daje alarm. Alarm daje też
+dodanie „www”, zmiana `http` na `https` oraz dodanie lub usunięcie kierunkowego +48.
+
+Opis odnośnika może powtarzać jego cel. Zmiana `[firma.pl](https://firma.pl)` na
+`[nasza strona](https://firma.pl)` nie daje alarmu, bo cel pozostał ten sam.
+
+Audyt rozpoznaje popularne końcówki domen i plików. Rzadszą domenę bez „www”
+sprawdź ręcznie. Cytaty i adresy porównuje po kolei, dlatego zgłosi dwa adresy
+zamienione miejscami, nawet w wyliczeniu „a@firma.pl lub b@firma.pl”.
+
 ### Strony umowy i grupy osób
 
 Sygnał `STRONA` wskazuje inną stronę umowy, rolę lub grupę osób, gdy reszta

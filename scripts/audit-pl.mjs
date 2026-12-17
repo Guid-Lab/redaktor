@@ -21,6 +21,7 @@ import { monthEntries, opensWithMonth, isMonth, sameStart } from "./months.mjs";
 import { compareNames } from "./names.mjs";
 import { compareParties } from "./parties.mjs";
 import { hideReordered } from "./reorder.mjs";
+import { addressKey, addressParts, bareAddresses, groupedNumbers, quoteKey } from "./literals.mjs";
 import { compareExchange } from "./exchange.mjs";
 import { compareSources } from "./sources.mjs";
 import { compareTopics } from "./topics.mjs";
@@ -59,7 +60,7 @@ const unitForms = {
   min: "min|minut(?:y|ę|a|ach|ami)?",
   s: "s|sekund(?:ę|y|a|ach|ami)?",
   km: "km|kilometr(?:y|ów|a|em|ach|ami)?",
-  m: "m|metr(?:y|ów|a|em|ach|ami)?",
+  m: "m(?!\\.in)|metr(?:y|ów|a|em|ach|ami)?",
   cm: "cm|centymetr(?:y|ów|a|em|ach|ami)?",
   mm: "mm|milimetr(?:y|ów|a|em|ach|ami)?",
   kg: "kg|kilogram(?:y|ów|a|em|ie|ach|ami)?",
@@ -857,7 +858,9 @@ function extract(text, morph, places, glossary, markdown) {
   const items = [], extra = new Map(), events = [], skipped = [], meaning = [];
   const code = maskCode(rows, () => {});
   const prose = proseLines(code);
-  const plain = protectQuotes(prose, true);
+  const unquoted = protectQuotes(prose, true), grouped = unquoted.map(groupedNumbers);
+  const plain = unquoted.map((line, i) => grouped[i].reduce((row, { at, raw }) =>
+    row.slice(0, at) + "\uFFFC".repeat(raw.length) + row.slice(at + raw.length), line));
   const split = markdown ? splitMarks(plain,glossary) : null;
   const loose = markdown ? looseMarks(plain,glossary) : null;
   const words = markdown ? plain.map((line,i) => maskMarks(padStyle(line,glossary),split.get(i))) : plain;
@@ -872,15 +875,21 @@ function extract(text, morph, places, glossary, markdown) {
     }
     function protectedParts(input, masked, id) {
       if (masked === input) return;
-      if (!masked) return add(id, 0, input);
+      const literal = raw => id === "CYTAT" ? quoteKey(raw) : raw;
+      if (!masked) return add(id, 0, input, literal(input));
       for (const m of masked.matchAll(/\uFFFC+/g)) {
         const part = input.slice(m.index, m.index + m[0].length);
-        if (part !== m[0]) add(id, m.index, line.slice(m.index, m.index + m[0].length));
+        if (part === m[0]) continue;
+        const raw = line.slice(m.index, m.index + m[0].length);
+        if (id === "ADRES") for (const x of addressParts(line, m.index, raw)) add(id, x.at, x.raw, addressKey(x.raw));
+        else add(id, m.index, raw, literal(raw));
       }
     }
     protectedParts(line, code[i], "KOD");
     protectedParts(code[i], prose[i], /^ {0,3}>/.test(code[i]) ? "CYTAT" : "ADRES");
-    protectedParts(prose[i], plain[i], "CYTAT");
+    protectedParts(prose[i], unquoted[i], "CYTAT");
+    for (const { at, raw, key } of grouped[i]) add("LICZBA", at, line.slice(at, at + raw.length), key);
+    for (const { at, raw } of bareAddresses(plain[i], line)) add("ADRES", at, raw, addressKey(raw));
     const normalized = plain[i].replace(/[\p{Zs}\t]/gu, " ");
     const next = continuation(plain, i);
     const scan = words[i] === plain[i] ? normalized : words[i].replace(/[\p{Zs}\t]/gu, " ");
