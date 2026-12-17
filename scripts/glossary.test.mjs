@@ -532,7 +532,7 @@ for (const name of ["**Strefa** próbna","Strefa *próbna*","**Strefa** **próbn
     assert.equal(lint(s,"doc","korekta",{glossary:emphasis,markdown:true}).glossary.matches,1);
   });
 }
-for (const s of ["Strefa ***próbna***","Strefa **próbna*","Strefa \\*próbna*",
+for (const s of ["Strefa **próbna*","Strefa \\*próbna*",
   "Strefa `**próbna**`","Strefa „**próbna**”","Strefa *próbna*X","Strefa\n\n**próbna**",
   "Strefa\n- **próbna**","Strefa | **próbna**","Strefa https://example.test/**próbna**"]) {
   test("nie łącz nazwy w Markdown "+JSON.stringify(s),()=>{
@@ -584,7 +584,7 @@ for(const name of ["_Strefa_ próbna","Strefa __próbna__","__Strefa próbna__",
   });
 }
 for(const s of ["_Strefa próbna","Strefa próbna__","_Strefa próbna_2","Strefa_próbna",
-  "__Strefa próbna_","Strefa ___próbna___","Strefa \\_próbna_","X_Strefa próbna_",
+  "__Strefa próbna_","Strefa \\_próbna_","X_Strefa próbna_",
   "Strefa _próbna_plik","_Strefa `próbna`_","„_Strefa próbna_”"]) {
   test("podkreślenie poza zakresem Markdown "+s,()=>{
     assert.equal(mdPair("Strefa próbna",s).glossary.after,0);

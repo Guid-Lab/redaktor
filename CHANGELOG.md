@@ -2,6 +2,17 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.87] - 2026-12-17
+
+### Added
+- Moduł `scripts/emphasis.mjs` z testami. W Markdown audyt porównuje teksty bez znaczników wyróżnienia, a w raporcie nadal pokazuje zapis autora.
+
+### Fixed
+- `Od **5** do **10** zł` wobec `5–10 zł`, `5 stopni **mrozu**` wobec `–5 stopni` i `**wpół** do ósmej` wobec `7.30` nie dają już fałszywych alarmów.
+- Wyróżnienie w wyróżnieniu zapisane tym samym znakiem, np. `**Cena *netto***`, nie zmienia wyniku porównania, także po złamaniu wiersza.
+- Nazwa ze słownika zapisana jako `Strefa ***próbna***` lub `**Strefa *próbna***` jest rozpoznawana.
+- Bardzo długi akapit z wieloma wyróżnieniami bada się szybciej. Testy czasu mają osobny plik `scripts/long-text.test.mjs`, bo na Node 20 wynik zależał od liczby wcześniejszych testów.
+
 ## [1.17.86] - 2026-12-17
 
 ### Added

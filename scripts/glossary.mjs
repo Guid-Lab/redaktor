@@ -16,6 +16,7 @@ function markdownTokens(stars, underscores) {
   const before = String.raw`(?<=(?:^|[\s(\[–—+−±>|'‘’])[*_]{0,3})`;
   const after = String.raw`(?=[*_]{0,3}(?:$|[\s.,;:!?)\]%/…–—\-<\[|'’\uFFFC]))(?![*_]{0,3}\.[\p{L}\p{N}_])`;
   return {
+    mixed: stars && underscores,
     // W odczycie wartości wyróżnienie może też stać w nawiasie, przy myślniku, wielokropku,
     // łączu, przypisie, znaczniku HTML, przed ukośnikiem albo znakiem procentu.
     styled: new RegExp(String.raw`${before}(${any})${content}\1${after}`, "gu"),
@@ -28,6 +29,9 @@ function markdownTokens(stars, underscores) {
   };
 }
 const defaultMarks = markdownTokens(true, true);
+
+// Termin ze znacznikiem na brzegu, na przykład „_id”, wyłącza wyróżnienia tym znacznikiem.
+export const sameEmphasis = glossary => !glossary || glossary.mixed;
 
 // W jednym wierszu może kończyć się jedno wyróżnienie i zaczynać kolejne.
 export function splitMarks(lines, glossary) {
@@ -49,11 +53,18 @@ export function splitMarks(lines, glossary) {
 }
 
 // Niesparowany znacznik tego samego rodzaju obok wyróżnienia zostawia zapis dosłowny, np. **15*.
-function balanced(text, open, close, mark) {
+function balanced(text, open, close, mark, width) {
   let left = 0, right = 0;
   while (text[open - 1 - left] === mark) left++;
   while (text[close + right] === mark) right++;
-  return left === right;
+  if (left === right) return true;
+  // W zapisie „**Cena *netto***” nadmiar znaczników na brzegu należy do wyróżnienia zewnętrznego.
+  const size = left + right, step = right ? -1 : 1;
+  if (left && right || size + width !== 3) return false;
+  let at = right ? open - 1 : close, run = 0;
+  while (at >= 0 && at < text.length && text[at] !== mark) at += step;
+  for (; text[at] === mark; at += step) run++;
+  return run === size && /\S/u.test(text[at - step * (size + 1)]) && !/[\p{L}\p{N}]/u.test(text[at] ?? "");
 }
 
 // Wyróżnienie dowolnej treści przełamane między wierszami jednego akapitu albo punktu listy.
@@ -73,29 +84,30 @@ export function looseMarks(lines, glossary) {
       const joined = block.join("\n");
       let offset = 0, text = joined, offsets;
       for (const line of block) starts.push(offset), offset += line.length + 1;
-      const place = (at, width) => {
+      const place = (at, width, own) => {
         let row = 0, high = starts.length - 1;
         while (row < high) {
           const middle = (row + high + 1) >> 1;
           if (starts[middle] > at) high = middle - 1;
           else row = middle;
         }
-        put(first + row, { index: at - starts[row], width });
+        put(first + row, { index: at - starts[row], width, ...own });
       };
       // Po zdjęciu wewnętrznej pary zostaje zewnętrzna para wyróżnienia złożonego.
       for (let pass = 3; pass; pass--) {
         const ranges = [];
         for (const match of text.matchAll(loose)) {
           const mark = match[1] ?? match[2], width = mark.length, close = match.index + match[0].length;
-          if (balanced(text, match.index, close, mark[0])) ranges.push([match.index, match.index + width], [close - width, close]);
+          if (balanced(text, match.index, close, mark[0], width)) ranges.push([match.index, match.index + width], [close - width, close]);
         }
         if (!ranges.length) break;
         const next = new Uint32Array(text.length);
         let result = "", cursor = 0, out = 0;
-        for (const [start, end] of [...ranges, [text.length, text.length]]) {
+        // Znaczniki stoją parami: otwierający, zamykający.
+        for (const [n, [start, end]] of [...ranges, [text.length, text.length]].entries()) {
           for (let n = cursor; n < start; n++) next[out++] = offsets ? offsets[n] : n;
           result += text.slice(cursor, start);
-          if (end > start) place(offsets ? offsets[start] : start, end - start);
+          if (end > start) place(offsets ? offsets[start] : start, end - start, { pair: [first, pass, n >> 1].join(), opens: n % 2 === 0 });
           cursor = end;
         }
         offsets = next;
@@ -152,9 +164,9 @@ export function unmarkStyle(line, glossary, any = false, loose) {
     const at = n => offsets ? offsets[n] : n;
     for (const match of text.matchAll(pattern)) {
       const open = match.index, close = open + match[0].length, width = match[1].length;
-      if (!balanced(text, open, close, match[1][0])) continue;
+      if (!balanced(text, open, close, match[1][0], width)) continue;
       ranges.push([open, open + width], [close - width, close]);
-      spans.push({ open: at(open), start: at(open + width), end: at(close - width - 1) + 1, close: at(close - 1) + 1 });
+      spans.push({ width, open: at(open), start: at(open + width), end: at(close - width - 1) + 1, close: at(close - 1) + 1 });
     }
     if (!ranges.length) break;
     cut(ranges);

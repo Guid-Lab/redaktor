@@ -1164,8 +1164,8 @@ i między punktami. Po odstępie oczekuje tego samego znaku wypunktowania
 albo kolejnej liczby lub litery z takim samym zakończeniem. Sprawdź ręcznie,
 czy dwa bloki z identycznymi znakami rzeczywiście stanowią jedno wyliczenie.
 Wymaga zgodności treści punktów po oddzieleniu oznaczeń i zastrzeżenia.
-W Markdown skrypt pomija przy tym proste wyróżnienia słów w jednym wierszu
-wstępu, punktu lub wciętego zastrzeżenia. W raporcie pozostawia oryginalny
+W Markdown skrypt pomija przy tym wyróżnienia we wstępie, punkcie
+i wciętym zastrzeżeniu. W raporcie pozostawia oryginalny
 zapis. Obowiązują [ograniczenia znaczników ze słownika](slownik.md).
 Jeśli po pominięciu wyróżnień dwie pozycje mają tę samą nazwę, oceń ich
 zakres ręcznie.
@@ -1204,8 +1204,8 @@ i jednakowe punktory. Odwołanie musi wprost wskazywać pozycję z powyższej
 listy. Może je poprzedzać jedno krótkie zdanie. Treść pozycji i pozostały
 tekst muszą się zgadzać. Przy kilku listach, wyjątkach, odwołaniu do numeru
 punktu lub innym brzmieniu porównaj wskazane fragmenty ręcznie.
-W Markdown proste wyróżnienie słowa lub grupy słów w jednym wierszu
-wprowadzenia, punktu lub odwołania nie zmienia przypisania. W raporcie
+W Markdown wyróżnienie słowa lub grupy słów we wprowadzeniu, punkcie
+lub odwołaniu nie zmienia przypisania. W raporcie
 pozostaje oryginalny zapis, np. „Rabat dotyczy tylko **pierwszej** pozycji
 z powyższej listy”.
 

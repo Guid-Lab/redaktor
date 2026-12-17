@@ -395,7 +395,10 @@ for (const mark of ["*", "**", "_", "__"]) {
     const a = modes("Druk","Archiwum",sourceFn,targetFn).replaceAll("Serwer",wrap("Serwer"));
     const b = modes("Archiwum","Druk",sourceFn,targetFn);
     assert.deepEqual(mdChanges(a,b).map(c=>[c.before.line,c.after.line]),[[2,5],[5,2]]);
-    assert.deepEqual(mdChanges(a,modes("Archiwum","Druk",targetFn,sourceFn)),[]);
+    // Te same tryby w innej kolejności dają ten sam wynik co tekst bez wyróżnień.
+    const swapped = modes("Archiwum","Druk",targetFn,sourceFn), names = list => list.map(c=>c.id);
+    assert.deepEqual(names(mdChanges(a,swapped)),names(mdChanges(modes("Druk","Archiwum",sourceFn,targetFn),swapped)));
+    assert.ok(!names(mdChanges(a,swapped)).includes("ZAKRES-MOZLIWOSCI"));
   });
 }
 test("dosłowne oznaczenia, kod i cytat nie tworzą pary funkcji", () => {

@@ -142,7 +142,7 @@ test("gwiazdka w słowniku wyłącza tylko ten rodzaj wyróżnienia", () => {
   assert.deepEqual(scopeMD(trips,moved,{glossary}),[]);
   assert.equal(scopeMD(trips,moved.replaceAll("**","__"),{glossary}).length,1);
 });
-for (const value of ["**zamek*","***zamek***","zamek_","_zamek_kod","**zamek**.pl","_zamek_ południowy","`zamek`","„zamek”","[zamek](https://example.org)"]) {
+for (const value of ["**zamek*","zamek_","_zamek_kod","**zamek**.pl","_zamek_ południowy","`zamek`","„zamek”","[zamek](https://example.org)"]) {
   test("bez utożsamienia z pozycją zamek przy " + value,()=>{
     assert.deepEqual(scopeMD(trips,moved.replace("**zamek**",value)),[]);
   });

@@ -174,7 +174,7 @@ for(const marker of ["tylko","wyłącznie","jedynie"]) {
   });
 }
 const shifted = render(pair.slice().reverse(),0);
-for(const value of ["**wstęp*","**wstęp**.pl","_wstęp_id","***wstęp***","`wstęp`","„wstęp”","wstęp _oprócz świąt_","wstęp albo parking"]) {
+for(const value of ["**wstęp*","**wstęp**.pl","_wstęp_id","`wstęp`","„wstęp”","wstęp _oprócz świąt_","wstęp albo parking"]) {
   test("nie utożsamiaj treści punktu z " + value,()=>{
     assert.ok(!auditMD(original,shifted.replace("wstęp",value)).changes.some(h=>h.id==="ZAKRES-WYLICZENIA"));
   });

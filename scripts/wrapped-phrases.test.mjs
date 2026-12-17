@@ -394,15 +394,6 @@ test("dosłowny zapis liczby w słowniku wyłącza odczyt wyróżnienia",()=>{
   assert.ok(!ids("Cena _15_ zł.").includes("KWOTA"));
   assert.ok(ids("Cena **15** zł.").includes("KWOTA"));
 });
-test("długi wiersz ze znakami działań i wyróżnień",()=>{
-  for (const part of ["2 * 3 ","**1 ","_1 ","* ","**15** zł ","1 *2 "]) {
-    const text = part.repeat(20000);
-    const start = process.hrtime.bigint();
-    audit(text,text,{markdown:[true,true]});
-    assert.ok(Number(process.hrtime.bigint()-start)/1e9 < 5,JSON.stringify(part));
-  }
-});
-
 const read = (a,b,options={markdown:[true,true]}) => audit(a,b,options).changes.map(c=>[c.id,c.before?.frag ?? "",c.after?.frag ?? ""]);
 for (const mark of ["*","**","_","__"]) {
   const w = s => mark + s + mark;
@@ -460,15 +451,6 @@ test("kod, cytat, słownik i tekst bez Markdownu zostają dosłowne",()=>{
   const glossary = compileGlossary([{term:"_nie_"}]);
   assert.deepEqual(read("Wniosek _nie_ wymaga podpisu.",b,{markdown:[true,true],glossary}).map(x=>x[0]),["TERMIN-CHRONIONY"]);
 });
-test("długi wiersz z wyróżnionymi słowami",()=>{
-  for (const part of ["_nie_ ","_pozwala_ ","_daje_ **możliwość** ","od **15** zł ","_15_ zł _nie_ "]) {
-    const text = part.repeat(40000);
-    const start = process.hrtime.bigint();
-    audit(text,text,{markdown:[true,true]});
-    assert.ok(Number(process.hrtime.bigint()-start)/1e9 < 5,JSON.stringify(part));
-  }
-});
-
 for (const mark of ["*","**","_","__"]) {
   const w = s => mark + s + mark;
   for (const [a,b,...expected] of [
@@ -498,15 +480,6 @@ for (const [text,...expected] of [
 ]) test("znaki w nawiasie bez pewnego wyróżnienia " + JSON.stringify(text),()=>{
   assert.deepEqual(formatted(text,"").map(c=>[c.id,c.before.frag]),expected);
 });
-test("długi wiersz z wyróżnieniami w nawiasach",()=>{
-  for (const part of ["(_nie_) ","(**15** zł) ","(_ ","(* ","_7_% ","(_a b) "]) {
-    const text = part.repeat(40000);
-    const start = process.hrtime.bigint();
-    audit(text,text,{markdown:[true,true]});
-    assert.ok(Number(process.hrtime.bigint()-start)/1e9 < 5,JSON.stringify(part));
-  }
-});
-
 const unmarked = text => text.replace(/[*_]+/gu,"");
 const sameAsPlain = (a,b,expected) => {
   assert.deepEqual(read(a,b),expected);
@@ -613,12 +586,14 @@ test("wyróżnienie innego rodzaju wewnątrz wyróżnienia przełamanego",()=>{
   sameAsPlain("Cena **_wynosi_\n15** zł.","Cena wynosi\n18 zł.",[["KWOTA","15** zł","18 zł"]]);
   sameAsPlain("Cena *wynosi\n__15__* zł.","Cena wynosi\n18 zł.",[["KWOTA","__15__* zł","18 zł"]]);
   sameAsPlain("Termin _mija **16\nkwietnia** 2027_ r.","Termin mija 16\nsierpnia 2027 r.",
-    [["DATA","16\nkwietnia** 2027","16\nsierpnia 2027"]]);
+    [["DATA","**16\nkwietnia** 2027","16\nsierpnia 2027"]]);
   sameAsPlain("**Uwaga: wykonawca *nie*\nodpowiada za szkody.**","Uwaga: wykonawca\nodpowiada za szkody.",[["NEGACJA","nie",""]]);
 });
-test("wyróżnienie tego samego rodzaju wewnątrz przełamanego zostaje do ręcznego porównania",()=>{
-  for (const a of ["Cena **wynosi *netto*\n15** zł.","Cena *wynosi **netto**\n15* zł."])
-    assert.deepEqual(read(a,unmarked(a)),[["LICZBA","15",""],["KWOTA","","15 zł"]]);
+test("wyróżnienie tego samego rodzaju wewnątrz przełamanego",()=>{
+  for (const a of ["Cena **wynosi *netto*\n15** zł.","Cena *wynosi **netto**\n15* zł."]) {
+    assert.deepEqual(read(a,unmarked(a)),[]);
+    assert.deepEqual(read(a,unmarked(a).replace("15","16")).map(c=>c[0]),["KWOTA"]);
+  }
 });
 for (const [text,...expected] of [
   ["Pole snake__case__name kosztuje 15 zł.",["KWOTA","15 zł"]],
@@ -656,14 +631,4 @@ test("słownik i tekst bez Markdownu wyłączają odczyt wyróżnienia złożone
     assert.deepEqual(read(a,b,{markdown:[false,false]}),[]);
   const glossary = compileGlossary([{term:"**_nie_**"}]);
   assert.deepEqual(read("Wniosek **_nie_** wymaga podpisu.",b,{markdown:[true,true],glossary}).map(x=>x[0]),["TERMIN-CHRONIONY"]);
-});
-test("długi tekst z wyróżnieniami złożonymi i przełamanymi",()=>{
-  for (const [part,count] of [["**_nie_** ",20000],["___15___ zł ",20000],["_15_–_20_ ",20000],["[_nie_](x) ",20000],
-      ["***",40000],["_*_*",40000],["_nie\nwymaga_ ",5000],["_a\n",5000],["a_\n",5000],["*a\n*b\n",5000],
-      ["_a\nb c_ _d\n",5000],["**_a\nb_** ",5000],["***a\nb*** ",5000],["**a _b_\nc** ",5000],["*a _b\nc* d_ ",5000],["_ a\n_",5000],["_nie\nw ogóle\nwymaga_ ",5000]]) {
-    const text = part.repeat(count);
-    const start = process.hrtime.bigint();
-    audit(text,text,{markdown:[true,true]});
-    assert.ok(Number(process.hrtime.bigint()-start)/1e9 < 5,JSON.stringify(part));
-  }
 });

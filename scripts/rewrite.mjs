@@ -36,6 +36,7 @@ export function editor(text) {
 }
 
 // Zmiana: { line, from, to, value, first, last }. „First” i „last” to wiersze zapisu złamanego na dwa.
+// Znaczniki wyróżnienia mają też „pair” i „opens”, bo do fragmentu wracają tylko całymi parami.
 // Zwraca tekst po zmianach i ich miejsca w wierszach. Liczba wierszy się nie zmienia.
 export function rewriteRows(text, rows, list) {
   if (!list.length) return { text, places: null };
@@ -44,15 +45,21 @@ export function rewriteRows(text, rows, list) {
     if (!edits.has(edit.line)) edits.set(edit.line, []);
     edits.get(edit.line).push(edit);
   }
-  const places = new Map(), source = [...rows];
+  const places = new Map(), source = [...rows], pairs = new Map();
   for (const [own, list] of edits) {
     const old = rows[own];
     // Długości liczymy przyrostowo, bo w bardzo długim wierszu zmian bywa kilka tysięcy.
     const next = [], spans = [];
     let done = 0, read = 0, fresh = 0;
-    for (const { from, to, value, first = own, last = own } of list) {
+    for (const { from, to, value, first = own, last = own, pair, opens } of list) {
       const gap = old.slice(done, from), words = old.slice(from, to), at = fresh + size(gap), start = read + size(gap);
-      spans.push({ at, end: at + size(value), from: start, to: start + size(words), value, words, first, last });
+      const span = { at, end: at + size(value), from: start, to: start + size(words), value, words, first, last };
+      if (pair) {
+        Object.assign(span, { opens, line: own });
+        if (pairs.has(pair)) [span.mate, pairs.get(pair).mate] = [pairs.get(pair), span];
+        else pairs.set(pair, span);
+      }
+      spans.push(span);
       next.push(gap, value);
       [done, read, fresh] = [to, spans.at(-1).to, spans.at(-1).end];
     }
@@ -72,15 +79,15 @@ function moved(spans, at, closing) {
   return at + shift;
 }
 
-function restoreLocation(value, { spans, source, rows }) {
+function restoreLocation(value, { spans, source, rows }, whole) {
   const parts = value.frag.split("\n"), top = value.line - 1, bottom = top + parts.length - 1;
   let near = false;
   for (let i = top; i <= bottom; i++) near ||= spans.has(i);
   if (!near) return;
   const at = value.column - 1, start = moved(spans.get(top) ?? [], at, false), column = value.column = start + 1;
-  // Koniec fragmentu: w tym samym wierszu liczony od początku, a w dalszym od pierwszego znaku wiersza.
+  // Koniec fragmentu: w tym samym wierszu liczony od początku, a w dalszym od początku wiersza z wcięciem albo bez.
   const last = [...rows[bottom]], tail = [...parts.at(-1)];
-  const from = bottom === top ? at : last.findIndex((c) => c.trim()), end = from + tail.length;
+  const from = bottom === top ? at : tail[0]?.trim() ? last.findIndex((c) => c.trim()) : 0, end = from + tail.length;
   if (from < 0 || last.slice(from, end).join("") !== parts.at(-1)) {
     for (const x of spans.get(top) ?? []) if (x.value) value.frag = value.frag.replace(x.value, () => x.words);
     return;
@@ -92,6 +99,17 @@ function restoreLocation(value, { spans, source, rows }) {
   const piece = (line, x) => spans.get(line).find((y) => y.first === x.first && y.last === x.last);
   if (opening && opening.first < top && opening.from === left) [first, left] = [opening.first, piece(opening.first, opening).from];
   if (closing && closing.last > bottom && closing.to === right) [stop, right] = [closing.last, piece(closing.last, closing).to];
+  // Znacznik na brzegu należy do fragmentu, gdy obejmuje on też drugi znacznik z pary.
+  for (let wider = true; wider;) {
+    const tailMark = (spans.get(stop) ?? []).find((x) => x.mate && !x.opens && x.from === right && (x.mate.line - first || x.mate.from - left) >= 0);
+    if (tailMark) right = tailMark.to;
+    const headMark = (spans.get(first) ?? []).find((x) => x.mate && x.opens && x.to === left && (stop - x.mate.line || right - x.mate.to) >= 0);
+    if (headMark) left = headMark.from;
+    wider = Boolean(tailMark || headMark);
+    // Nazwa ze słownika wraca razem ze znacznikami, które obejmują ją w całości.
+    const outer = whole && !wider && (spans.get(stop) ?? []).find((x) => x.mate && !x.opens && x.from === right && x.mate.line === first && x.mate.to === left);
+    if (outer) [left, right, wider] = [outer.mate.from, outer.to, true];
+  }
   const cut = source.slice(first, stop + 1).map((row) => [...row]);
   cut[cut.length - 1] = cut.at(-1).slice(0, right);
   cut[0] = cut[0].slice(left);
@@ -102,13 +120,13 @@ function restoreLocation(value, { spans, source, rows }) {
 // Wynik ma pokazywać słowa autora: „wpół do ósmej”, a nie „7:30”.
 export function restoreText(result, sides) {
   const seen = new Set();
-  const visit = (value, side) => {
+  const visit = (value, side, whole) => {
     if (!value || typeof value !== "object" || seen.has(value)) return;
     seen.add(value);
     if (typeof value.line === "number" && typeof value.column === "number" && typeof value.frag === "string" && sides[side])
-      restoreLocation(value, sides[side]);
+      restoreLocation(value, sides[side], whole);
     for (const [key, inner] of value instanceof Map ? value : Object.entries(value))
-      visit(inner, /before/iu.test(key) ? 0 : /after|related/iu.test(key) ? 1 : side);
+      visit(inner, /before/iu.test(key) ? 0 : /after|related/iu.test(key) ? 1 : side, whole || typeof value.term === "string");
   };
   visit(result, 0);
   return result;

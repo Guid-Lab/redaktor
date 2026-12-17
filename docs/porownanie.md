@@ -569,18 +569,19 @@ np. `**15** zł` i `_12 maja 2026_`, oraz wyróżnione słowa zmieniające sens,
 również w nawiasie, przy myślniku, wielokropku i apostrofie, w tekście linku,
 przed przypisem, ukośnikiem i znakiem procentu oraz obok znacznika HTML.
 Odczytuje też wyróżnienie złożone, np. `***15*** zł`, `**_nie_**`
-i `___tylko___`, oraz wyróżnienie rozciągnięte na kilka wierszy jednego akapitu
-albo punktu listy, np. `_nie` w jednym wierszu i `wymaga_` w następnym. Wewnątrz
-wyróżnienia rozciągniętego na kilka wierszy odczytuje też wyróżnienie zapisane
-drugim znakiem, np. `_nie_` między gwiazdkami.
+i `___tylko___`, wyróżnienie w wyróżnieniu, np. `**Cena *netto* to 15 zł**`, oraz
+wyróżnienie rozciągnięte na kilka wierszy jednego akapitu albo punktu listy,
+np. `_nie` w jednym wierszu i `wymaga_` w następnym.
+
+Przed porównaniem zdejmuje wszystkie te znaczniki z obu wersji. Dzięki temu
+wyróżnienie w środku przedziału, daty lub zwrotu nie zmienia wyniku:
+`od **5** do **10** zł` to nadal „5–10 zł”, a `5 stopni **mrozu**` to „–5 stopni”.
 
 Zapis sklejony z literą lub cyfrą, np. `**15**zł`, `_15_zł` i `plik_nie_ma`,
 traktuje dosłownie. Tak samo traktuje znaczniki bez pary, np. `**15*`, oraz
 wyróżnienie przerwane pustym wierszem, tabelą, nagłówkiem lub wierszem
-z tabulatorem. Gdy wyróżnienie rozciągnięte na kilka wierszy zawiera wyróżnienie
-zapisane tym samym znakiem, np. `*netto*` między podwójnymi gwiazdkami, audyt
-może zgłosić różnicę przy wartości na jego brzegu. Takie miejsca porównaj
-ręcznie.
+z tabulatorem. Gwiazdka lub podkreślenie na brzegu nazwy ze słownika wyłącza
+odczyt wyróżnień zapisanych tym znakiem.
 
 Zdanie z wyróżnionym słowem audyt porównuje tak jak zdanie bez wyróżnień.
 Wykrywa w nim zmianę wykonawcy, ról, początku terminu, wyjątku, spójnika
