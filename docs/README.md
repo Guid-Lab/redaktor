@@ -65,7 +65,7 @@ Sygnały wymienione na stronach dokumentacji i miejsce, w którym są opisane.
 | `PELNA-SZEROKOSC` | [Linter: Sygnały](linter.md#sygnały) |
 | `PERYFRAZA-analityczna` | [Linter: Peryfrazy](linter.md#peryfrazy) |
 | `POCZATEK-TERMINU` | [Porównanie dwóch wersji: Początek terminu](porownanie.md#początek-terminu), [Role, zasady i terminy: Początek terminu przy wpłatach](zasady-i-terminy.md#początek-terminu-przy-wpłatach) |
-| `PODMIOT` | [Linter: Wykonawca po skróceniu zdania](linter.md#wykonawca-po-skróceniu-zdania), [Kto komu co przekazuje: Zamiana ról i wykonawca](czynnosci.md#zamiana-ról-i-wykonawca) |
+| `PODMIOT` | [Linter: Wykonawca po skróceniu zdania](linter.md#wykonawca-po-skróceniu-zdania), [Kto komu co przekazuje: Zamiana ról i wykonawca](czynnosci.md#zamiana-ról-i-wykonawca), [Porównanie: Tekst przepisany na „ty” albo „my”](porownanie.md#tekst-przepisany-na-ty-albo-my) |
 | `PODPIS` | [Kto komu co przekazuje: Podpis i potwierdzenie podpisu](czynnosci.md#podpis-i-potwierdzenie-podpisu) |
 | `PODSTAWA` | [Porównanie dwóch wersji: Temat i podstawa](porownanie.md#temat-i-podstawa) |
 | `PODWOJNA-SPACJA` | [Linter: Znaki i układ tekstu](linter.md#znaki-i-układ-tekstu) |

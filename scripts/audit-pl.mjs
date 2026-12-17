@@ -20,6 +20,7 @@ import { romanDate, romanMonth, openDates, startsWithDigitalMonth } from "./date
 import { monthEntries, opensWithMonth, isMonth, sameStart } from "./months.mjs";
 import { compareNames } from "./names.mjs";
 import { compareParties } from "./parties.mjs";
+import { compareReader } from "./reader.mjs";
 import { hideReordered } from "./reorder.mjs";
 import { addressKey, addressParts, bareAddresses, groupedNumbers, quoteKey } from "./literals.mjs";
 import { compareExchange } from "./exchange.mjs";
@@ -182,7 +183,7 @@ const periodFollow = "(?:(?:od|oprócz|poza|z +(?:wyjątkiem|wyłączeniem))(?: 
 const periodBoundary = new RegExp("^" + periodFollow, "iu");
 const periodPhrase = new RegExp("^" + period + "$", "iu");
 const quantifier = "każd(?:y|a|e|ego|emu|ej|ą|ym|ych|ymi)|wszyscy|wszystk(?:ie|ich|im|imi|o)|zawsze";
-const ability = "pozwala(?:ją)?|umożliwia(?:ją)?|(?:daje|dają) +możliwość";
+const ability = "pozwala(?:ją)?|umożliwia(?:ją)?|daj[eą] +możliwość";
 // Zakres zapisany słownie, np. „od dwóch do pięciu osób”. Samo „do trzech klientów” nie jest granicą.
 const wordNumber = "(?:" + numberWords + ")(?: +(?:" + numberWords + ")){0,3}";
 // Przed granicą słowa wystarczy sprawdzić pierwsze słowo liczby.
@@ -192,7 +193,7 @@ const rangeEnd = "(?:[−+-]?\\d+|" + wordNumber + ")";
 const remark = "(?!(?<=(?:^|[.!?]) *(?:(?:ponadto|jednocześnie|jednak|dodatkowo|również|tu|tutaj) +)?)(?:należy|trzeba) +(?:także +|też +|również +|jednak +)?(?:podkreślić|zauważyć|zaznaczyć|dodać|wspomnieć|nadmienić|przypomnieć|pamiętać)(?: +(?:także|też|również|jednak))?, +(?:że|iż)(?![\\p{L}]))";
 const rules = {
   DATA: date,
-  TERMIN: "niezwłocznie|bezzwłocznie|natychmiast|bez +zbędnej +zwłoki|w +dniu +dzisiejszym|temu|dziś|dzisiaj|jutro|pojutrze|wczoraj|przedwczoraj|poniedziałek|wtorek|środ[ęa]|czwartek|piątek|sobot[ęa]|niedziel[ęa]",
+  TERMIN: "(?:nie|bez)zwłocznie|natychmiast|od +razu|jak +najszybciej|bez +zbędnej +zwłoki|w +dniu +dzisiejszym|temu|dziś|dzisiaj|jutro|pojutrze|(?:przed)?wczoraj|poniedziałek|wtorek|środ[ęa]|czwartek|piątek|sobot[ęa]|niedziel[ęa]",
   PRZEPIS: legal,
   GODZINA: String.raw`\d{1,2}:\d{2}(?::\d{2})?`,
   KWOTA: String.raw`${number} *(?:(?:${scale}) *)?(?:zł|złot(?:y|e|ych|ego|ymi)|pln|eur|euro|usd|dolar(?:y|ów|a|ami)?|[$€])(?: (?:netto|brutto))?`,
@@ -202,9 +203,9 @@ const rules = {
   LICZBA: String.raw`${number}(?: (?:${scale}))?`,
   GRANICA: "nie +mniej +niż|nie +więcej +niż|nie +później +niż|nie +wcześniej +niż|co +najmniej|przynajmniej|co +najwyżej|najpóźniej|najwcześniej|minimum|maksimum|maksymalnie|minimalnie|około|ok\\.|ponad|powyżej|poniżej|mniej +niż|więcej +niż|(?:mniejsz|większ)[aye] +niż(?= +[−+-]?[0-9])|(?:od|do)(?= +[−+-]?\\d)|(?:najmniej|najwyżej|najwięcej)(?= +(?:[−+-]?\\d|" + wordStart + "))|od(?= +" + rangeEnd + " +do +(?:[−+-]?\\d+(?![\\p{L}\\p{N}_])|" + wordStart + "))|(?<=(?<![\\p{L}\\p{N}_])od +" + rangeEnd + " +)do(?= +" + wordStart + ")",
   WARUNEK: "tylko +wtedy,? +gdy|gdy|kiedy(?= +[^,.;!?]{2,100},)|nawet +jeśli|w +miarę +możliwości|pod +warunkiem(?:,? +że)?|o +ile|jeśli|jeżeli|chyba +że|z +wyjątkiem|w +razie|w +przypadku|wyłącznie|tylko|jedynie|oprócz|z +wyłączeniem",
-  MODALNOSC: requirementPattern + "|" + ability + "|prawdopodobnie|przypuszczalnie|być +może|może|możesz|możecie|możemy|mogę|mogą|można|mógłby|mogłaby|mogliby|powinien|powinna|powinni|powinno|powinny|musi|musisz|musicie|musimy|muszę|muszą|" + remark + "należy|" + remark + "trzeba|wolno|(?:ma|mam|masz|mamy|macie|mają) +(?:obowiązek|prawo|obowiązku|prawa)|jest +zobowiązan[aye]|zobowiązuje +się|dopuszcza +się|wymaga +się|zakazuje +się",
+  MODALNOSC: requirementPattern + "|" + ability + "|prawdopodobnie|przypuszczalnie|być +może|może(?:sz|cie|my)?|mog[ęą]|można|mógłby|mogłaby|mogliby|powin(?:ien(?:e[śm])?|n(?:[aoiy]|a[śm]|iśmy|iście))|mus(?:i(?:sz|cie|my)?|z[ęą])|" + remark + "należy|" + remark + "trzeba|wolno|ma(?:m|sz|my|cie|ją)? +(?:obowiąz(?:ek|ku)|praw[oa])|jest +zobowiązan[aye]|zobowiązuje +się|dopuszcza +się|wymaga +się|zakazuje +się",
   NEGACJA: `nie +(?:${quantifier})|nie|nigdy|bez|(?:za)?brak(?:nie|ło)|brak(?:u|iem|uje|owało)?|żaden|żadna|żadne|nikt|nic`,
-  ZAKRES: "każdego dnia|codziennie|oba|obie|obaj|jeden z nich|jedna z nich|" + quantifier + "|większość|większości|mniejszość|mniejszości|co do zasady|niektórzy|niektóre|czasami|zwykle|zazwyczaj|część|dowolny|dowolna|dowolne",
+  ZAKRES: "każdego dnia|codziennie|oba|obie|obaj|jed(?:en|na) z nich|" + quantifier + "|(?:więk|mniej)szoś(?:ć|ci)|co do zasady|niektórzy|niektóre|czasami|zwykle|zazwyczaj|część|dowoln(?:[yae]|(?:ym|ej)(?= chwili| czasie| momencie))",
 };
 const alternatives = Object.entries(rules).map(([id, pattern]) => '(?<' + id + '>' + pattern + ')');
 // Wzorca dłuższego niż 20 480 znaków V8 nie optymalizuje: Node 20 i 22 wykonują go wtedy kilka razy wolniej.
@@ -483,6 +484,8 @@ function keyOf(id, raw) {
   if (id === "MODALNOSC" && lower === "przypuszczalnie") return "prawdopodobnie";
   if (id === "ZAKRES" && lower === "każdego dnia") return "codziennie";
   if (id === "ZAKRES" && lower === "zazwyczaj") return "zwykle";
+  // „W każdym czasie”, „w każdej chwili” i „w dowolnym momencie” znaczą to samo. Przypadek i rodzaj nie zmieniają zakresu.
+  if (id === "ZAKRES" && /^(?:każd|dowoln(?:ym|ej)$)/.test(lower)) return "każdy";
   if (id === "PRZEPIS") return lower.replace(/[. ]/g, "").replace(/^par/, "§");
   if (id === "MODALNOSC" && lower.startsWith("jest zobowiązan")) return "jest zobowiązany";
   if (id === "GODZINA") return lower.replace(".", ":").replace(/^(\d):/, "0$1:");
@@ -966,6 +969,8 @@ function extract(text, morph, places, glossary, markdown) {
       if (spoken.some(x => m.index >= x.at && m.index < x.at + x.size)) continue;
       if (turned.has(m.index) && m.groups.NEGACJA) continue;
       if (m.groups.TERMIN && sameList.some(x => m.index >= x.at && m.index < x.at + x.size)) continue;
+      // „Od razu po awarii” to kolejność, a „od razu widać” ocena. Żadne z nich nie jest terminem.
+      if (m.groups.TERMIN && /^od +razu$/iu.test(m[0]) && /^ +(?:po|widać|wiadomo)(?!\p{L})/iu.test(normalized.slice(m.index + m[0].length))) continue;
       const id = fieldOf(m), key = readingKey(id,m,normalized,next);
       if (key === undefined) continue;
       add(id, m.index, line.slice(m.index, m.index + m[0].length), key);
@@ -1480,6 +1485,7 @@ function compareTexts(before, after, { events = false, morfeusz = false, glossar
   repeatedNoon(changes, redundant);
   compareNames([first.rows, second.rows], changes, redundant);
   compareParties([first.rows, second.rows], changes, redundant);
+  compareReader([first.rows, second.rows], changes, redundant);
   compareExchange([first.rows, second.rows], changes, redundant);
   hideReordered([first.rows, second.rows], changes, redundant);
   changes.sort((a, b) => {

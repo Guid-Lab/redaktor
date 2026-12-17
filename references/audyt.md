@@ -277,6 +277,7 @@ celem odsyłacza. Zgłoś utratę tej funkcji, nawet gdy sam fakt pozostał.
 | ZAKRES-MOZLIWOSCI | „Panel pozwala wybrać opcję” → „Menu pozwala wybrać opcję” | Gdzie można wybrać opcję? |
 | PODMIOT | „Dostawca musi” → „Klient musi” | Kogo dotyczy obowiązek? |
 | PODMIOT | „Sprawdziliśmy wnioski” → „Sprawdzono wnioski” | Czy po skróceniu nadal wiadomo, kto działał? |
+| PODMIOT | „Najemca płaci. Wynajmujący usuwa usterki” → „Płacisz. Usuwasz usterki” | Czy „ty” oznacza w tekście jedną osobę? |
 | SPOJNIK, WYJATEK | „i” → „lub” w warunku i w jego skutku, „oprócz sobót” → „oprócz niedziel” | Co wystarcza i jakie są wyjątki? |
 | ODWOLANIE | „tabela A” → „tabela B” | Czy treść nadal odpowiada odsyłaczowi? |
 | RELACJA-CZASU | „przed” → „po” | Czy relacja dotyczy tej samej czynności? |
@@ -895,7 +896,8 @@ czego dotyczy polecenie. Skrypt ocenia tu tylko siłę.
 Alarm zostaje przy:
 
 - zmianie siły: „można” → „trzeba”, „nie musisz” → „nie możesz”, „powinien” → „musi”,
-- zmianie osoby: „Podatnik ma obowiązek” → „Musisz”, „Klient może” → „Można”,
+- zmianie osoby: „Podatnik ma obowiązek” → „Musisz” (raz dla każdej roli,
+  kolejne zmiany są w możliwych parafrazach), „Klient może” → „Można”,
 - przejściu z pytania w stwierdzenie i z liczby pojedynczej w mnogą: „Wymagane
   są opinie” → „Opinia jest wymagana”,
 - dopisanym członie: „Należy podać kod” → „Podaj kod i adres”,

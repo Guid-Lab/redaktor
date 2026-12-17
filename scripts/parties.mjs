@@ -22,7 +22,7 @@ const kinds = {
   // artysta, kobieta
   sta: "sta:n sty:gNA ście:dl stę:a stą:i ści:N stów:GA stom:D stami:I stach:L stka:n stki:gNA stkę:a stką:i stce:dl stek:GA stkom:D stkami:I stkach:L",
 };
-const roles = new Map();
+export const roles = new Map();
 const add = (name, forms) => {
   for (const item of forms.trim().split(/\s+/u)) {
     const [form, cases] = item.split(":");
@@ -37,12 +37,12 @@ const family = (kind, names) => {
   }
 };
 family("ca", `wykonawca podwykonawca zleceniodawca zleceniobiorca usługodawca usługobiorca sprzedawca nabywca zbywca najemca dzierżawca pracodawca licencjodawca licencjobiorca pożyczkodawca pożyczkobiorca kredytodawca kredytobiorca
-  leasingodawca leasingobiorca sprawca spadkodawca spadkobierca mocodawca przedsiębiorca dostawca odbiorca nadawca wnioskodawca grantodawca grantobiorca zarządca wykładowca wychowawca kierowca wydawca radca krwiodawca`);
+  leasingodawca leasingobiorca sprawca spadkodawca spadkobierca mocodawca przedsiębiorca dostawca odbiorca nadawca wnioskodawca grantodawca grantobiorca zarządca wykładowca wychowawca kierowca wydawca radca krwiodawca zwycięzca`);
 family("k", `dłużnik pełnomocnik pracownik użytkownik uczestnik przewoźnik płatnik podatnik ratownik kierownik czytelnik urzędnik zawodnik rolnik wspólnik komornik współpracownik=pracownik rzecznik ogrodnik budownik robotnik naukownik`);
-family("t", `klient konsument producent abonent adresat beneficjent emeryt prelegent projektant pacjent student absolwent kandydat policjant adwokat architekt asystent konsultant dyrygent agent emitent`);
+family("t", `klient konsument producent abonent adresat beneficjent emeryt prelegent projektant pacjent student absolwent kandydat policjant adwokat architekt asystent konsultant dyrygent agent emitent kontrahent kursant laureat subskrybent`);
 family("r", `importer dystrybutor prokurator kurier spedytor operator administrator moderator organizator sponsor inwestor dyrektor senior junior autor redaktor senator rektor inspektor trener inżynier lektor reżyser kontroler pasażer premier minister doktor windykator lokator`);
-family("l", `ubezpieczyciel wierzyciel poręczyciel oskarżyciel właściciel nauczyciel lekarz pielęgniarz notariusz wolontariusz dziennikarz rodzic opiekun tłumacz akcjonariusz żołnierz piekarz kucharz burmistrz sekretarz weterynarz rzemieślnik`);
-family("y", `zamawiający kupujący sprzedający zbywający=zbywca wynajmujący wydzierżawiający zlecający=zleceniodawca ubezpieczony ubezpieczający poszkodowany obdarowany pozwany oskarżony biegły dorosły podwładny przełożony radny zatrudniony=pracownik kredytowany=kredytobiorca małoletni=dziecko niepełnoletni=dziecko`);
+family("l", `ubezpieczyciel wierzyciel poręczyciel oskarżyciel właściciel nauczyciel lekarz pielęgniarz notariusz wolontariusz dziennikarz rodzic opiekun tłumacz akcjonariusz żołnierz piekarz kucharz burmistrz sekretarz weterynarz rzemieślnik posiadacz słuchacz gracz obywatel`);
+family("y", `zamawiający kupujący sprzedający zbywający=zbywca wynajmujący wydzierżawiający zlecający=zleceniodawca ubezpieczony ubezpieczający poszkodowany obdarowany pozwany oskarżony biegły dorosły podwładny przełożony radny zatrudniony=pracownik kredytowany=kredytobiorca małoletni=dziecko niepełnoletni=dziecko wypożyczający zgłaszający zwiedzający odwiedzający głosujący`);
 family("sta", "rencista stażysta rowerzysta dentysta programista specjalista turysta ekonomista artysta maszynista");
 add("ubezpieczony", "ubezpieczeni:N"); add("poszkodowany", "poszkodowani:N"); add("obdarowany", "obdarowani:N"); add("pozwany", "pozwani:N"); add("oskarżony", "oskarżeni:N"); add("pracownik", "zatrudnieni:N"); add("dorosły", "dorośli:N"); add("przełożony", "przełożeni:N"); add("radny", "radni:N"); add("podwładny", "podwładni:N");
 add("burmistrz", "burmistrzowie:N"); add("żołnierz", "żołnierzy:GA"); add("właściciel", "właścicieli:GA właścicielka:n"); add("opiekun", "opiekunowie:N opiekunie:l opiekunce:dl opiekunek:GA"); add("tłumacz", "tłumaczka:n"); add("lekarz", "lekarce:dl lekarek:GA lekarka:n lekarki:gNA lekarkę:a lekarką:i");
@@ -61,6 +61,7 @@ add("sąsiad", "sąsiad:n sąsiada:ga sąsiadowi:d sąsiadem:i sąsiedzie:l sąs
 add("farmaceuta", "farmaceuta:n farmaceuty:g farmaceucie:dl farmaceutę:a farmaceutą:i farmaceuci:N farmaceutów:GA farmaceutom:D farmaceutami:I farmaceutka:n farmaceutki:g farmaceutkę:a farmaceutką:i farmaceutce:dl");
 add("uczeń", "uczeń:n ucznia:ga uczniowi:d uczniem:i uczniu:l uczniowie:N uczniów:GA uczniom:D uczniami:I uczniach:L uczennica:n uczennicy:gdl uczennicę:a uczennicą:i uczennice:NA uczennic:GA uczennicom:D uczennicami:I");
 add("dziecko", "dziecko:na dziecka:g dziecku:dl dzieckiem:i dzieci:NGA dzieciom:D dziećmi:I dzieciach:L");
+add("członek", "członek:n członka:ga członkowi:d członkiem:i członku:l członkowie:N członków:GA członkom:D członkami:I członkach:L członkini:n członkinie:NA członkinią:i");
 add("młodzież", "młodzież:na młodzieży:gdl młodzieżą:i"); add("niemowlę", "niemowlę:na niemowlęcia:g niemowlęciu:dl niemowlęciem:i niemowlęta:NA niemowląt:G niemowlętom:D niemowlętami:I");
 add("pieszy", "pieszy:n pieszego:ga pieszemu:d piesi:N pieszych:GAL pieszymi:I");
 add("starosta", "starosta:n starosty:g staroście:dl starostę:a starostą:i starostowie:N starostów:GA"); add("wójt", "wójt:n wójta:ga wójtowi:d wójtem:i wójcie:l wójtowie:N wójtów:GA"); add("wojewoda", "wojewoda:n wojewody:g wojewodzie:dl wojewodę:a wojewodą:i wojewodowie:N"); add("prezydent", "prezydent:n prezydenta:ga prezydentowi:d prezydentem:i prezydencie:l prezydenci:N");
@@ -75,8 +76,11 @@ add("żona", "żona:n żony:gNA żonie:dl żonę:a żoną:i"); add("mąż", "mą
 add("powód", "powód:n powoda:ga powodowi:d powodem:i powodowie:N powodów:GA powodom:D powódka:n powódki:gNA powódce:dl powódkę:a powódką:i");
 const trial = /(?<!\p{L})(?:pozwan|powoda(?!\p{L})|powództw|powódk|sąd(?:u|em|owi)?(?!\p{L}))/iu;
 
-// Bliskie określenia jednej osoby. Zamiana w grupie nie daje sygnału.
-const groups = (text) => text.trim().split("\n").map((x) => new Set(x.trim().split(/\s+/u)));
+// Bliskie określenia jednej osoby. Zamiana w grupie nie daje sygnału. Przy „gracz: zawodnik uczestnik” liczą się tylko pary ze słowem przed dwukropkiem.
+const groups = (text) => text.trim().split("\n").flatMap((x) => {
+  const [first, rest] = x.trim().split(": ");
+  return rest ? rest.split(" ").map((y) => new Set([first, y])) : [new Set(first.split(/\s+/u))];
+});
 const near = groups(`klient kupujący nabywca konsument zamawiający usługobiorca abonent użytkownik odbiorca gość
   sprzedawca sprzedający zbywca dostawca przedsiębiorca
   wykonawca usługodawca zleceniobiorca przedsiębiorca dostawca podwykonawca
@@ -130,12 +134,22 @@ const near = groups(`klient kupujący nabywca konsument zamawiający usługobior
   organizator usługodawca
   prokurator oskarżyciel
   zawodnik uczeń
+  gracz: zawodnik uczestnik użytkownik
+  kursant: uczestnik uczeń student słuchacz
+  słuchacz: odbiorca uczestnik student uczeń
+  subskrybent: abonent odbiorca klient użytkownik czytelnik
+  posiadacz: użytkownik klient
+  zwiedzający: odwiedzający gość klient widz uczestnik
+  odwiedzający: gość użytkownik klient widz uczestnik
+  wypożyczający: klient użytkownik najemca czytelnik
+  zgłaszający: wnioskodawca nadawca autor klient użytkownik
+  kontrahent: klient dostawca odbiorca przedsiębiorca wykonawca zleceniodawca
   autor redaktor dziennikarz`);
 // Te wyrazy znaczą to samo także wtedy, gdy wskazują, kto wykonuje czynność.
 const same = groups("najemca lokator\nkupujący nabywca\nsprzedający sprzedawca zbywca\npracownik zatrudniony\nodbiorca adresat");
-const close = (a, b, sets = near) => a === b || sets.some((x) => x.has(a) && x.has(b));
+export const close = (a, b, sets = near) => a === b || sets.some((x) => x.has(a) && x.has(b));
 
-function collect(doc, legal) {
+export function collect(doc, legal) {
   for (const word of doc.words) {
     const found = word.visible && roles.get(word.low);
     if (found && (found.name !== "powód" || legal)) word.role = found;

@@ -11,6 +11,7 @@ import { sameLead } from "./leads.mjs";
 const modal =
   /^(\p{Lu}\p{Ll}+(?: +\p{Lu}\p{Ll}+)?) +(?:nie +)?(może|musi|ma prawo|ma obowiązek|jest zobowiązan[ay]|powinien|powinna|mogą|muszą|mają prawo|mają obowiązek) +(?:nie +)?(.+)$/u;
 const cond = /(?:^|, *(?:a +)?)(?:jeśli|jeżeli|o ile|gdy|^kiedy(?= [^,]{2,100},)|pod warunkiem,? że) +([^,]+)/iu;
+export const conditionOf = (text) => text.match(cond)?.[1].toLowerCase();
 const attachment =
   /(?<!\p{L})(załącznik(?:ach|iem|ów|a|u|i)?|tabel(?:a|i|ę|ą)|rozdział(?:u|em|ach)?|(?:punkt(?:u|em)?|punkcie)|sekcj[aię]) +(?:nr\.? +)?([A-Z]|\d+[a-zA-Z]?(?:\.\d+)*|[IVXLCDM]+)(?![\p{L}\d])/gu;
 const clean = (s) => s.toLowerCase().replace(/ +/g, " ").trim();
@@ -1024,6 +1025,9 @@ export function possibleParaphrase({ id, before, after }, keys) {
   if (id === "MODALNOSC" && keys.get(before)?.startsWith("wymóg:"))
     return keys.get(before) === keys.get(after);
   if (id === "TRESC-WARUNKU") return logic(a) === logic(b);
+  // „Niezwłocznie” i „natychmiast” to w prawie różne terminy. „Od razu” i „jak najszybciej” zastępują oba.
+  if (id === "TERMIN" && [a, b].some((x) => /^(?:od razu|jak najszybciej)$/u.test(x)))
+    return [a, b].every((x) => /^(?:od razu|jak najszybciej|natychmiast|(?:nie|bez)zwłocznie|bez zbędnej zwłoki)$/u.test(x));
   return ["MODALNOSC", "WARUNEK", "GRANICA", "TERMIN"].includes(id) && classes.has(a) && classes.get(a) === classes.get(b);
 }
 

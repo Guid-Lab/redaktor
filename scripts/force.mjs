@@ -2,6 +2,7 @@
 // „Należy złożyć” i „złóż” albo „zabrania się” i „nie wolno” mówią to samo innymi słowami.
 // Takie pary trafiają do możliwych parafraz, a zmiana siły („można” na „trzeba”) zostaje alarmem.
 import { opposed } from "./opposites.mjs";
+import { roles } from "./parties.mjs";
 import { changed, locate, sentence } from "./tense.mjs";
 
 const g = "[\\p{Zs}\\n]+", from = "(?<![\\p{L}\\p{N}_])", to = "(?![\\p{L}\\p{N}_])";
@@ -16,10 +17,13 @@ const verbs = {
   może: ["może", "3"], mogą: ["mogą", "3p"], możesz: ["możesz", "x"], możecie: ["możecie", "x"], mogę: ["mogę", "1"], możemy: ["możemy", "1p"],
   musi: ["musi", "3"], muszą: ["muszą", "3p"], musisz: ["musisz", "x"], musicie: ["musicie", "x"], muszę: ["muszę", "1"], musimy: ["musimy", "1p"],
   ma: ["ma", "3"], mają: ["mają", "3p"], masz: ["masz", "x"], macie: ["macie", "x"], mam: ["mam", "1"], mamy: ["mamy", "1p"],
+  posiada: ["posiada", "3"], posiadają: ["posiadają", "3p"], posiadasz: ["posiadasz", "x"], posiadacie: ["posiadacie", "x"], posiadam: ["posiadam", "1"], posiadamy: ["posiadamy", "1p"],
   jest: ["jest", "3"], są: ["są", "3p"], jesteś: ["jesteś", "x"], jesteście: ["jesteście", "x"], jestem: ["jestem", "1"], jesteśmy: ["jesteśmy", "1p"],
 };
-const can = "(?:może|mogą|możesz|możecie|mogę|możemy)", must = "(?:musi|muszą|musisz|musicie|muszę|musimy)", have = "(?:ma|mają|masz|macie|mam|mamy)";
+const can = "(?:może|mogą|możesz|możecie|mogę|możemy)", must = "(?:musi|muszą|musisz|musicie|muszę|musimy)", have = "(?:ma|mają|masz|macie|mam|mamy|posiada(?:ją|sz|cie|my?)?)";
 const am = "(?:jest|są|jesteś|jesteście|jestem|jesteśmy)";
+// „Aplikacja pozwala sprawdzić saldo” i „w aplikacji możesz sprawdzić saldo”.
+const enable = `(?:pozwala(?:ją)?|umożliwia(?:ją)?|(?:daje|dają)${g}możliwość)`;
 const polite = `(?:(?:się${g})?(?:pan|pani|państwo)${g})?`;
 
 // Tryb rozkazujący: częste formy bez końcówki oraz końcówki, których prawie nie mają rzeczowniki.
@@ -37,15 +41,19 @@ const rules = [
   // zakaz
   ["Z", "x", `nie${g}(?:wolno|można|dopuszcza${g}się|zezwala${g}się)|zabrania${g}się|zakazuje${g}się|obowiązuje${g}zakaz`],
   ["Z", "x", `nie${g}należy`, "inf"],
-  ["Z", "x", `${be}${g}${adjective(forbidden)}|${adjective(forbidden)}(?:${g}${be})?|${denied("dozwolon|dopuszczaln")}`],
-  ["Z", "verb", `nie${g}${can}(?!${g}nie${to})|nie${g}${have}${g}${polite}prawa`],
+  ["Z", "x", `${be}${g}${adjective(forbidden)}|${adjective(forbidden)}(?:${g}${be})?|${denied("dozwolon|dopuszczaln|możliw")}`],
+  ["Z", "able", `nie${g}(?:pozwala(?:ją)?|umożliwia(?:ją)?|(?:daje|dają)${g}możliwości)`],
+  ["Z", "x3", `nie${g}ma${g}możliwości`],
+  ["Z", "verb", `nie${g}${can}(?!${g}nie${to})|nie${g}${have}${g}${polite}(?:prawa|możliwości|uprawnie(?:ń|nia)(?=${g}do${to}))`],
   // brak obowiązku
   ["B", "x", `nie${g}(?:trzeba|potrzeba|wymaga${g}się)|${denied(needed)}|${state("dobrowoln|nieobowiązkow|opcjonaln")}`],
   ["B", "x3", `nie${g}ma${g}(?:konieczności|potrzeby|wymogu|obowiązku)`],
   ["B", "verb", `nie${g}${must}|nie${g}${have}${g}${polite}obowiązku|nie${g}${am}${g}z?obowiązan[yaei]`],
   // powinność
   ["N", "3", `nie${g}(?:powinien|powinna|powinno)`], ["N", "3p", `nie${g}(?:powinni|powinny)`],
+  ["N", "you", `nie${g}powin(?:ieneś|naś|niście|nyście)`], ["N", "1p", `nie${g}powinn[iy]śmy`], ["N", "1", `nie${g}(?:powinienem|powinnam)`],
   ["S", "3", "powinien|powinna|powinno"], ["S", "3p", "powinni|powinny"],
+  ["S", "you", "powin(?:ieneś|naś|niście|nyście)"], ["S", "1p", "powinn[iy]śmy"], ["S", "1", "powinienem|powinnam"],
   ["S", "3", "winien|winna|winno", "inf"], ["S", "3p", "winni|winny", "inf"],
   // obowiązek
   ["P", "x", "należy", "inf"],
@@ -54,14 +62,15 @@ const rules = [
   ["P", "verb", `${must}|${have}${g}${polite}obowiązek|${am}${g}z?obowiązan[yaei]|z?obowiązan[yaei]${g}${am}`],
   // zgoda
   ["W", "x", `wolno|można|${state(allowed)}|dopuszcza${g}się(?:${g}możliwość)?|zezwala${g}się|(?:istnieje|jest)${g}możliwość`],
-  ["W", "verb", `(?<!być${g})${can}(?!${g}nie${to})|${have}${g}${polite}(?:prawo|możliwość)|${am}${g}uprawnion[yaei]`],
+  ["W", "able", enable],
+  ["W", "verb", `(?<!być${g})${can}(?!${g}nie${to})|${have}${g}${polite}(?:prawo|możliwość|uprawnieni[ea](?=${g}do${to}))|${am}${g}uprawnion[yaei]`],
 ];
 const all = new RegExp(rules.map(([, , source], n) => `(?<r${n}>${from}(?:${source})${to})`).join("|") + `|(?<no>${from}nie${g})?(?<order>${from}${imperative}${to})`, "giu");
 // Warunek z przeczeniem: „w przypadku braku wpłaty”, „w razie niezłożenia” i „jeśli nie wpłacisz”.
 const lack = "nie(?!porozumienia|szczęścia)\\p{L}{3,}(?:nia|cia)";
 const unless = new RegExp(`${from}(?:(?<head>(?:w${g}sytuacji|przy)(?=${g}braku${to})|w${g}(?:przypadku|razie))${g}(?:braku|${lack})|(?<if>jeśli|jeżeli|gdy|o${g}ile)${g}(?:[\\p{L}\\p{N}]+${g}){0,6}?(?<not>nie(?!${g}(?:tylko|wolno|można|trzeba|należy|zawsze|${must}|${can})${to})${g}[\\p{L}]+|brakuje|braknie|zabraknie)|(?<none>brak)(?=${g}(?:[\\p{L}\\p{N}]+${g}){1,5}(?:skutkuje|skutkować|powoduje|spowoduje|oznacza|uniemożliwia|uniemożliwi)${to}))${to}`, "giu");
 const infinitive = /^(?!(?:\p{L}*ość|sieć|pamięć|część|chęć|pięć|dziewięć|dziesięć|sześć|płeć|treść|wieść)$)(?:\p{L}+ć|\p{L}*móc|\p{L}+(?:strzec|biec|wlec|piec))$/iu;
-const hint = new RegExp(`${from}(?:należ|trzeba|mus[iz]|mogą|moż|wolno|prawo|prawa|obowiąz|zobowiąz|wymag|koniecz|niezbędn|potrzeb|zabran|zabron|zakaz|wzbron|niedo|dozwol|dopuszcz|powin|win[in]|warunkiem|brak|w${g}(?:przypadku|razie)${g}nie)`, "iu");
+const hint = new RegExp(`${from}(?:należ|pozwala|umożliwia|daj[eą]|uprawni|trzeba|mus[iz]|mogą|moż|wolno|prawo|prawa|obowiąz|zobowiąz|wymag|koniecz|niezbędn|potrzeb|zabran|zabron|zakaz|wzbron|niedo|dozwol|dopuszcz|powin|win[in]|warunkiem|brak|w${g}(?:przypadku|razie)${g}nie)`, "iu");
 const common = new Set("jest być oraz albo jako przez przed przy pod nad dla jeśli jeżeli gdy razie przypadku się nie tym tego ten jego jej ich które który która pani pan państwo prosimy proszę także również".split(" "));
 const stem = (word) => word.normalize("NFD").replace(/\p{M}/gu, "").replace(/ł/gu, "l").slice(0, word.length > 6 ? 4 : 3);
 
@@ -95,6 +104,21 @@ function person(text, m, head) {
   return /(?<![\p{L}])(?:Pan|Pani|Państwo)(?![\p{L}])(?!\p{Zs}+\p{Lu})/u.test(next) ? "x" : own;
 }
 
+// Rola, której dotyczy czasownik: „Klient może”, „może je złożyć klient” i „pozwala klientowi”.
+function actor(part, at, end, who) {
+  const cases = who === "able" ? /d/iu : who === "3p" ? /N/u : /n/u;
+  let best = null;
+  for (const m of part.matchAll(/\p{L}{3,}/gu)) {
+    const role = roles.get(m[0].toLowerCase());
+    if (!role || role.name === "powód" || !cases.test(role.cases)) continue;
+    if (m.index < at) {
+      // „Klient składa wniosek, który może…” mówi o wniosku.
+      best = who === "able" || /(?<!\p{L})któr/iu.test(part.slice(m.index, at)) ? null : role.name;
+    } else if (m.index >= end) return best ?? (/[,;:]/u.test(part.slice(end, m.index)) ? null : role.name);
+  }
+  return best;
+}
+
 function read(text, belongs) {
   const out = [], starts = [];
   for (const m of text.matchAll(sentence)) {
@@ -116,7 +140,7 @@ function read(text, belongs) {
         // „Złóż wniosek i opłać go” to jedno polecenie, tak jak „należy złożyć i opłacić”.
         if (!m.groups.no && before?.kind === "P" && before.who === "x") continue;
         if (m.groups.no && before?.kind === "Z" && before.who === "x") { before.marks.push(mark); continue; }
-        list.push({ kind: m.groups.no ? "Z" : "P", who: "x", marks: [mark], order: true });
+        list.push({ kind: m.groups.no ? "Z" : "P", who: "x", marks: [mark], order: true, you: true });
         continue;
       }
       const [kind, who, , need] = rules[n];
@@ -124,7 +148,8 @@ function read(text, belongs) {
         if (/należy$/iu.test(m[0]) && !/obowiązk|zada(?:ń|nia)/iu.test(part)) belongs.push([mark[1] - 6, mark[1]]);
         continue;
       }
-      list.push({ kind, who: who === "verb" ? person(part, m, 0) : who, marks: [mark] });
+      const own = who === "verb" ? person(part, m, 0) : who === "you" ? "x" : who;
+      list.push({ kind, who: own, marks: [mark], you: who === "you" || (who === "verb" && own === "x"), role: /^(?:3p?|able)$/u.test(own) ? actor(part, m.index, end, own) : null });
     }
     for (const m of part.matchAll(unless)) {
       const marks = m.groups.if ? [[at + m.index, at + m.index + m.groups.if.length], [at + m.index + m[0].length - m.groups.not.length, at + m.index + m[0].length]]
@@ -147,16 +172,33 @@ function read(text, belongs) {
   return [out, starts.length];
 }
 
-const agree = (a, b) => a === "*" || b === "*" || a === b || (a === "x3" && (b === "x" || b === "3")) || (b === "x3" && (a === "x" || a === "3"));
-const equal = (p, q) => p.list.length === q.list.length && p.list.every((x, n) => x.kind === q.list[n].kind && agree(x.who, q.list[n].who));
+// Dokument przepisany z „klient może” na „możesz” albo „możemy”. Przy każdej roli zgłaszamy pierwszą taką zmianę.
+const turned = (x, y) => Boolean(x.role && (y.you || y.who === "1p"));
+const agree = (x, y) => {
+  const [a, b] = [x.who, y.who];
+  if (a === "able" || b === "able") return a === b || (a === "able" ? reach(x, y) : reach(y, x));
+  return a === "*" || b === "*" || a === b || (a === "x3" && (b === "x" || b === "3")) || (b === "x3" && (a === "x" || a === "3")) || turned(x, y) || turned(y, x);
+};
+// „Program pozwala klientowi zmienić hasło” i „klient może zmienić hasło”. Innej osoby parafraza nie wprowadza.
+const reach = (able, other) => other.who === "x" || other.who === "x3" || (able.role && (able.role === other.role || other.who === "1p"));
+const fits = (a, b) => a.length === b.length && a.every((x, n) => x.kind === b[n].kind && agree(x, b[n]));
+const strict = (list) => list.filter((x) => x.who !== "able");
+// Samo „pozwala” może zniknąć z jednej wersji. Pozostałe wyrazy w zdaniu nadal tworzą pary.
+function match(p, q) {
+  if (fits(p.list, q.list)) return [p.list, q.list];
+  const [a, b] = [strict(p.list), strict(q.list)];
+  return a.length && (a.length < p.list.length || b.length < q.list.length) && fits(a, b) ? [a, b] : null;
+}
 
 function align(left, right, close) {
   if (left.length * right.length > 40000) return [];
   const best = Array.from({ length: left.length + 1 }, () => new Float64Array(right.length + 1));
   const weigh = (p, q) => {
-    if (!equal(p, q)) return 0;
+    const lists = match(p, q);
+    if (!lists) return 0;
     let shared = 0;
     for (const x of p.stems) if (q.stems.has(x)) shared++;
+    if (!shared && lists[0].some((x, n) => turned(x, lists[1][n]) || turned(lists[1][n], x))) return 0;
     return shared || (close && p.place === q.place) ? 1 + shared / (p.stems.size + q.stems.size + 1) : 0;
   };
   const weights = left.map(p => right.map(q => weigh(p, q)));
@@ -178,7 +220,7 @@ export function settleForces(rows, items, hints) {
   const [left, right] = [changed(scans[0][0], scans[1][0]), changed(scans[1][0], scans[0][0])];
   const places = texts.map(locate), ids = new Set(["MODALNOSC", "NEGACJA", "WARUNEK"]);
   const point = (side, at) => { const { line, column } = places[side]({ at, word: "" }); return line * 1e6 + column; };
-  const gone = new Set();
+  const gone = new Set(), known = new Set();
   const within = (side, marks) => {
     const spans = marks.map(([a, b]) => [point(side, a), point(side, b)]);
     return items[side].filter(x => ids.has(x.id) && spans.some(([a, b]) => { const p = x.location.line * 1e6 + x.location.column; return p >= a && p < b; }));
@@ -188,10 +230,16 @@ export function settleForces(rows, items, hints) {
   for (const [p, q] of align(left, right, scans[0][1] === scans[1][1])) {
     // „Należy wyłączyć” i „włącz” mają tę samą siłę, ale przeciwne polecenie.
     if (opposed(p.words, q.words) || p.ask !== q.ask || replaced(p, q) || wider(p, q) || wider(q, p)) continue;
-    for (const [n, x] of p.list.entries()) {
-      const y = q.list[n], own = [within(0, x.marks), within(1, y.marks)];
+    const [list, other] = match(p, q);
+    for (const [n, x] of list.entries()) {
+      const y = other[n], own = [within(0, x.marks), within(1, y.marks)];
       const keys = own.map(list => list.map(z => z.id + z.key).join("|"));
       if (keys[0] === keys[1]) continue;
+      const switched = turned(x, y) ? [x, y] : turned(y, x) ? [y, x] : null;
+      if (switched) {
+        const key = switched[0].role + (switched[1].you ? " ty" : " my");
+        if (!known.has(key)) { known.add(key); continue; }
+      }
       const count = [number(texts[0], x.marks), number(texts[1], y.marks)];
       if (x.kind === "P" && count[0] && count[1] && count[0] !== count[1]) continue;
       const needs = own.map(list => list.find(z => z.requirement)?.requirement);

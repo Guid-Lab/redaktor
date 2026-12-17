@@ -10,6 +10,11 @@ const title = (a, b) => a.replaceAll("\n", " / ") + " → " + b.replaceAll("\n",
 // Inna strona umowy, rola albo grupa osób. Jedna zamiana to jeden sygnał.
 for (const [a, b] of [
   ["Rodzic odbiera dziecko.", "Nauczyciel odbiera dziecko."],
+  ["Samochód odbiera posiadacz.", "Samochód odbiera właściciel."],
+  ["Głosują obywatele Polski.", "Głosują mieszkańcy Polski."],
+  ["Składkę płacą członkowie klubu.", "Składkę płacą organizatorzy klubu."],
+  ["Nagrodę odbiera laureat.", "Nagrodę odbiera organizator."],
+  ["Za rower odpowiada wypożyczający.", "Za rower odpowiada właściciel."],
   ["Termin wyznacza sąd.", "Termin wyznacza powód."],
   ["Dane przetwarza administrator.", "Dane przetwarza użytkownik."],
   ["Za szkody odpowiada przewoźnik.", "Za szkody odpowiada nadawca."],
@@ -178,6 +183,10 @@ for (const [a, b] of [
   ["Każdy uczestnik dostaje notes.", "Uczestnicy dostają notesy."],
   ["Urlop zatwierdza przełożony.", "Urlop zatwierdza kierownik."],
   ["Pani doktor przyjmuje w poniedziałki.", "Lekarka przyjmuje w poniedziałki."],
+  ["Subskrybent otrzymuje newsletter.", "Odbiorca otrzymuje newsletter."],
+  ["Gracz rzuca kostką.", "Zawodnik rzuca kostką."],
+  ["Zgłaszający podaje numer.", "Wnioskodawca podaje numer."],
+  ["Osoby zwiedzające płacą w kasie.", "Zwiedzający płacą w kasie."],
 ]) {
   test(`Bez sygnału STRONA: ${title(a, b)}`, () => assert.deepEqual(parties(a, b), []));
 }

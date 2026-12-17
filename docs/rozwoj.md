@@ -49,6 +49,7 @@ redaktor/
 │   ├── topics.mjs           temat i podstawa: „w sprawie opłat”, „zgodnie z umową”
 │   ├── names.mjs            osoby, miejscowości, firmy i programy
 │   ├── parties.mjs          strony umowy, role i grupy osób
+│   ├── reader.mjs           role zapisane jako „ty” albo „my”: „najemca płaci” i „płacisz”
 │   ├── exchange.mjs         informacje zamienione między zdaniami
 │   ├── literals.mjs         adresy, nazwy plików, numery i cytaty, które mają zostać bez zmian
 │   ├── reorder.mjs          niezależne informacje w innej kolejności, bez zmiany treści

@@ -2,6 +2,23 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.101] - 2026-12-17
+
+### Added
+- Porównanie dwóch wersji zgłasza `PODMIOT`, gdy po przepisaniu na „ty” dwie różne role stały się jedną osobą, np. „Najemca płaci czynsz. Wynajmujący usuwa usterki.” → „Płacisz czynsz. Usuwasz usterki.”. Wcześniej taka zmiana przechodziła bez uwag.
+- Sygnał `STRONA` zna kolejne role, np. członka, posiadacza, obywatela, kontrahenta, laureata, wypożyczającego i zwiedzającego.
+- Porównanie czyta formy „powinieneś”, „powinniśmy” i „powinniście” oraz terminy „od razu” i „jak najszybciej”.
+- Moduł `scripts/reader.mjs` z testami i opis w dokumentacji.
+
+### Fixed
+- Tekst przepisany z „klient może” na „możesz” daje jeden alarm `MODALNOSC` dla każdej roli. Wcześniej alarm pojawiał się przy każdym zdaniu. Kolejne zmiany są na liście możliwych parafraz.
+- „Aplikacja pozwala”, „system umożliwia” i „posiada uprawnienia” to ta sama zgoda co „można” i „możesz”, więc taka zamiana nie daje alarmu.
+- „W każdym czasie”, „w każdej chwili” i „w dowolnym momencie” nie dają już alarmu `ZAKRES`.
+- Warunek, w którym zmieniła się tylko osoba, nie daje alarmu `TRESC-WARUNKU`, np. „jeśli klient zapłacił kartą” → „jeśli zapłaciłeś kartą”.
+
+### Known limitations
+- Skrypt nie wykryje dwóch ról zapisanych jako „ty”, jeśli czasownik zastąpiono synonimem. „Posiadacz” i „właściciel” oraz „obywatel” i „mieszkaniec” celowo dają alarm.
+
 ## [1.17.100] - 2026-12-17
 
 ### Added

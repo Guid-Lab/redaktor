@@ -107,8 +107,8 @@ Jeśli zdanie zachowało siłę wypowiedzi, para trafia do możliwych parafraz:
 | Siła | Zapisy |
 |---|---|
 | obowiązek | należy złożyć, trzeba złożyć, złóż, masz obowiązek złożyć, wymagane jest złożenie |
-| zgoda | można, możesz, masz prawo, dopuszcza się, istnieje możliwość |
-| zakaz | nie wolno, zabrania się, nie pal, palenie jest zabronione |
+| zgoda | można, możesz, masz prawo, posiadasz uprawnienia, dopuszcza się, istnieje możliwość, aplikacja pozwala, system umożliwia |
+| zakaz | nie wolno, zabrania się, nie pal, palenie jest zabronione, regulamin nie pozwala |
 | brak obowiązku | nie trzeba, nie musisz, nie ma obowiązku, jest dobrowolne |
 | warunek z przeczeniem | w przypadku braku wpłaty, w razie niedokonania wpłaty, jeśli nie wpłacisz |
 
@@ -120,8 +120,33 @@ jedna wersja jest pytaniem, gdy w poleceniu przybyła druga rzecz („podaj kod�
 wypełnić formularz” → „podpisz formularz” daje `MODALNOSC`. Skrypt zna częste
 pary bliskoznaczne, np. „uregulować” i „zapłać”. Nie zgłasza zamiany samego
 czasownika, jeśli reszta polecenia brzmi tak samo („należy wypełnić” →
-„należy podpisać”), więc czynności porównaj samodzielnie. „Podatnik musi” i „musisz” mówią o różnych osobach, więc sprawdź, czy
-tekst nadal trafia do właściwego adresata.
+„należy podpisać”), więc czynności porównaj samodzielnie.
+
+„Od razu” i „jak najszybciej” to możliwe parafrazy słów „niezwłocznie”
+i „natychmiast”. Zamiana „niezwłocznie” → „natychmiast” zostaje alarmem, bo
+w przepisach i umowach te słowa mogą oznaczać różne terminy.
+
+### Tekst przepisany na „ty” albo „my”
+
+„Podatnik musi” i „musisz” mogą mówić o różnych osobach. Przy każdej roli
+audyt zgłasza tylko pierwszą taką zmianę jako `MODALNOSC`. Kolejne zmiany tej
+samej roli pokazuje jako możliwe parafrazy. Sprawdź raz, czy tekst trafia do
+właściwego adresata.
+
+Zwykłe czynności nie dają sygnału: „Klient składa wniosek” → „Składasz
+wniosek”. Dotyczy to też warunku: „jeśli klient zapłacił kartą” → „jeśli
+zapłaciłeś kartą”.
+
+`PODMIOT` pojawia się, gdy dwie różne role zlały się w jednego odbiorcę:
+
+| Przed | Po | Wynik |
+|---|---|---|
+| Najemca płaci czynsz. Wynajmujący usuwa usterki. | Płacisz czynsz. Usuwasz usterki. | `PODMIOT`: nie wiadomo, kto usuwa usterki |
+| Najemca płaci czynsz. Wynajmujący usuwa usterki. | Płacisz czynsz. Usuwamy usterki. | brak sygnału: „ty” to najemca, „my” to wynajmujący |
+| Kupujący płaci za przesyłkę. Klient odbiera towar. | Płacisz za przesyłkę. Odbierasz towar. | brak sygnału: to bliskie określenia |
+
+Skrypt rozpoznaje role z listy używanej przez sygnał `STRONA`. Nie wykryje
+zlania ról, jeśli czasownik zastąpiono synonimem.
 
 ### Brak i przeczenie
 
