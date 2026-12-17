@@ -1,0 +1,337 @@
+// Zmiana czasu zdania: „sąd przyjął skargę” mówi, co się stało, a „sąd przyjmie skargę” tylko to zapowiada.
+// Moduł porównuje formy tego samego czasownika w odpowiadających sobie zdaniach. Formy teraźniejsze i przyszłe
+// tworzy z formy przeszłej, więc nie potrzebuje słownika i nie myli czasownika z rzeczownikiem („praca”, „umowa”).
+
+const boundary = "(?![\\p{L}\\p{N}])";
+const hint = new RegExp("(?:ł(?:[aoy]|[ae][mś]|y?śmy|y?ście)?|li(?:śmy|ście)?|[aęoyiru][nt][oyaei]|[nt]ych)" + boundary, "iu");
+const split = (text) => text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+
+// Formy osobowe czasu teraźniejszego i przyszłego dla jednego tematu.
+const e = (x, hard = x) => ["ę", "ą"].map(y => hard + y).concat(["esz", "e", "emy", "ecie"].map(y => x + y));
+const a = (x) => ["am", "asz", "a", "amy", "acie", "ają"].map(y => x + y);
+const y = (x) => ["ę", "ysz", "y", "ymy", "ycie", "ą"].map(z => x + z);
+const soft = [["ść", "szcz"], ["śc", "szcz"], ["źdz", "żdż"], ["ś", "sz"], ["s", "sz"], ["z", "ż"], ["ż", "ż"], ["l", "l"], ["j", "j"]];
+// „Zgłosi” i „zgłoszą”, „wprowadzi” i „wprowadzą”, „naprawi” i „naprawią”.
+function hard(x) {
+  if (/(?:dz|c|sz|cz|ż|l|j)$/u.test(x) && !/(?:źdz|śc)$/u.test(x)) return x;
+  for (const [from, to] of soft) if (x.endsWith(from)) return x.slice(0, -from.length) + to;
+  return x + "i";
+}
+const i = (x) => ["ę", "ą"].map(z => hard(x) + z).concat(["isz", "i", "imy", "icie"].map(z => x + z));
+// „Zgłosi” i „zgłasza”, „zwróci” i „zwraca”, „umówi” i „umawia”: w ostatniej sylabie „o” przechodzi w „a”.
+const wide = (x) => x.replace(/[oó]([^aeiouyąęó]+i?)$/u, "a$1");
+const both = (x, f) => [...f(x), ...f(wide(x))];
+const alternate = [["sł", "śl"], ["st", "szcz"], ["s", "sz"], ["z", "ż"], ["k", "cz"], ["g", "ż"], ["r", "rz"], ["ch", "sz"], ["t", "cz"], ["b", "bi"], ["p", "pi"], ["m", "mi"], ["w", "wi"]];
+const irregular = [
+  [/^(.*)mia$/u, (p) => ["mam", "masz", "ma", "mamy", "macie", "mają"].map(x => p + x)],
+  [/^(.*)wiedzia$/u, (p) => ["wiem", "wiesz", "wie", "wiemy", "wiecie", "wiedzą"].map(x => p + x)],
+  [/^(za)?chcia$/u, (p) => e((p ?? "") + "chc")],
+  [/^(.*)da$/u, (p) => [p + "dadzą", ...e(p + "daj")]],
+  [/^(.*)sta$/u, (p) => [p + "staną", p + "stanę", ...e(p + "stani"), ...e(p + "staj"), p + "stoi", p + "stoją", p + "stoję"]],
+  [/^(.*?)(?:(?<=ze|de|be)|e)?bra$/u, (p) => [...e(p + "bierz", p + "bior"), ...a(p + "bier")]],
+  [/^(.*)sła$/u, (p) => a(p + "syła")],
+  [/^(.*)jecha$/u, (p) => [...e(p + "jedzi", p + "jad"), p + "jeździ", p + "jeżdżą", p + "jeżdża", p + "jeżdżają"]],
+  [/^(.*)złoży$/u, (p) => a(p + "skład")],
+  [/^(.*)łoży$/u, (p) => a(p + "kład")],
+  [/^(.*)tworzy$/u, (p) => a(p + "twier")],
+  [/^(.*)wzię$/u, (p) => [...e(p + "weźmi", p + "wezm"), ...e("bierz", "bior")]],
+  [/^(.*?)(od|pod|ob|z|roz)?ję$/u, (p, q) => q ? [...e(p + q + "ejmi", p + q + "ejm"), ...e(p + q + "ejmuj")] : [...e(p + "jmi", p + "jm"), ...e(p + "jmuj")]],
+  [/^(.*)czę$/u, (p) => [...e(p + "czni", p + "czn"), ...a(p + "czyn")]],
+  [/^(.*)mknę$/u, (p) => a(p + "myk")],
+  [/^(.*)czerpnę$/u, (p) => a(p + "czerp")],
+  [/^(.*)(?:szed|sz)$/u, (p) => {
+    const q = p === "po" ? "pó" : /[^aeiouyąęó]$/u.test(p) ? p + "e" : p;
+    return [...(q ? e(q + "jdzi", q + "jd") : e("idzi", "id")), ...i(p + "chodz")];
+  }],
+  [/^(.*)zna?laz$|^(.*)znale[zź]$/u, (p, q) => [...e((p ?? q) + "znajdzi", (p ?? q) + "znajd"), ...e((p ?? q) + "znajduj")]],
+  [/^(.*)(?:nios|nies|nieś)$/u, (p) => [...e(p + "niesi", p + "nios"), ...i(p + "nos")]],
+  [/^(.*)(?:wioz|wiez|wieź)$/u, (p) => [...e(p + "wiezi", p + "wioz"), ...i(p + "woz")]],
+  [/^(.*)(?:wiod|wied)$/u, (p) => e(p + "wiedzi", p + "wiod")],
+  [/^(.*)rós$|^(.*)ros$/u, (p, q) => [...e((p ?? q) + "rośni", (p ?? q) + "rosn"), ...a((p ?? q) + "rast")]],
+  [/^(.*)mog$/u, (p) => [...e(p + "moż", p + "mog"), ...a(p + "mag")]],
+  [/^(.*)jad$|^(.*)jed$/u, (p, q) => [(p ?? q) + "je", (p ?? q) + "jem", (p ?? q) + "jemy", (p ?? q) + "jedzą", ...a((p ?? q) + "jad")]],
+  [/^(.*)kład$/u, (p) => e(p + "kładzi", p + "kład")],
+  [/^(.*)by$/u, (p) => p ? e(p + "będzi", p + "będ") : []],
+  [/^(.*)rwa$/u, (p) => e(p + "rwi", p + "rw")],
+  [/^(.*)pięe?$/u, (p) => e(p + "pni", p + "pn")],
+  [/^(.*)(?:cią|cię)$/u, (p) => e(p + "tni", p + "tn")],
+  [/^prowadzi$/u, () => i("prowadz")],
+  [/^(.*)spa$/u, (p) => i(p + "śp")],
+];
+const prefix = /^wz(?=ros)|^(?:za|na|po|wy|u|o|s|ś|z|przy|prze|od|roz)(?=\p{L}{4})/u;
+const known = new Map();
+
+// „Przyjęła”, „przyjęli”, „przyjęto” i „przyjęty” mają wspólny temat „przyję”.
+const closed = (x) => x.replace(/ą$/u, "ę").replace(/ó(?=[^aeiouyąęó]$)/u, "o").replace(/i?e$/u, (m) => m === "ie" ? "ia" : "a").replace(/nieś$|nies$/u, "nios");
+const nouns = /^(?:dział|zakład|udział|przedział|podział|rozdział|oddział|wydział|materiał|artykuł|protokół|kapitał|kanał|stół|dół|tył|styl|skład|szczegół|zespół|kościół|szpital|tytuł|przemysł|pomysł|zmysł|umysł|poseł|węzeł|orzeł|ogół|metal|styl|wał|cał|mał|biał|był(?=ych|ym)|szkoła|skała|chwała|siła|pszczoła|reguła|formuła|tabliczka|jeśli|jeżeli|czyli|niżeli|aniżeli|to|ta|te|ten|lato|złoto|błoto|konto|auto|miasto|często|prosto|ciasto|święto|państwo|około|dużo|rano|wino|okno|pismo|prawo|ono|grono|gniazdo|kolano|siano|wiano|jasno|trudno|późno|łatwo|ponadto|przeto|oto|dlatego|zamiast|strona|cena|ilość|data|opłata|wpłata|wypłata|kwota|lata|rata|wada|zasada|minuta|godzina|rodzina|firma|zmiana|wymiana|sprawa|ściana|kolumna|umowa)$/u;
+
+function roots(word) {
+  if (nouns.test(word)) return null;
+  let m = word.match(/^(\p{L}{1,}?)(?:ł(?:[ae][mś]|[aoy])?|łyśmy|łyście)$/u) ?? word.match(/^(\p{L}{1,}?)li(?:śmy|ście)?$/u);
+  if (m && /[aąeęiouyórsśzźdgk]$/u.test(m[1])) {
+    const s = m[1].endsWith("e") && !/li/u.test(word.slice(m[1].length)) ? m[1] : closed(m[1]);
+    return { kind: "finite", list: [s] };
+  }
+  m = word.match(/^(\p{L}{2,}?)([nt])(y|a|e|o|i|ego|ej|ych|ym|ą|ymi)$/u);
+  if (!m) return null;
+  const [, x, sign, end] = m, list = [];
+  if (sign === "t") {
+    if (/ę$/u.test(x)) list.push(x);
+    else if (/(?:ar|y|i|u)$/u.test(x)) list.push(x);
+  } else if (/[ao]$|ie$/u.test(x)) {
+    if (/a$/u.test(x)) list.push(x);
+    else {
+      // „Złożono” i „złożył”, „zgłoszono” i „zgłosił”, „wypłacono” i „wypłacił”, „wniesiono” i „wniósł”.
+      const t = x.replace(/(?:o|ie)$/u, "");
+      list.push(t.replace(/i$/u, "") + "i", t + "y");
+      for (const [from, to] of [["szcz", "ści"], ["szcz", "st"], ["żdż", "ździ"], ["sz", "si"], ["ż", "zi"]]) if (t.endsWith(to === "st" ? "szcz" : from)) list.push(t.slice(0, -from.length) + to);
+      if (/si$/u.test(t)) list.push(t.slice(0, -1).replace(/nies$/u, "nios"));
+      if (/zi$/u.test(t)) list.push(t.slice(0, -1).replace(/wiez$/u, "wioz"));
+    }
+  }
+  return list.length ? { kind: end === "o" ? "impersonal" : "participle", list } : null;
+}
+
+function later(s) {
+  const out = [];
+  for (const [form, make] of irregular) {
+    const m = s.match(form);
+    if (m) out.push(...make(...m.slice(1)));
+  }
+  const x = s.slice(0, -1), last = s.at(-1);
+  if (last === "a") {
+    out.push(...a(x), ...e(s + "j"), ...e(x + "uj"), ...e(x + "ej"));
+    if (/(?:ow|yw|iw)$/u.test(x)) out.push(...e(x.slice(0, -2) + "uj"));
+    for (const [from, to] of alternate) if (x.endsWith(from)) out.push(...e(x.slice(0, -from.length) + to));
+    if (/(?:sz|ż|cz|rz)$/u.test(x)) out.push(...y(x));
+    if (/i$/u.test(x)) out.push(...i(x.slice(0, -1)), ...["em", "esz", "e", "emy", "ecie", "eją"].map(z => x + z), ...e(x + "ej"));
+    if (/l$/u.test(x)) out.push(...i(x));
+  } else if (last === "i") {
+    const h = hard(x);
+    out.push(...i(x), ...both(h, a), ...e(x + "uj"), ...e(h + "uj"), ...e(s + "j"));
+    if (/n$/u.test(x)) out.push(...both(x + "i", a));
+  } else if (last === "y") {
+    out.push(...y(x), ...both(x, a), ...e(s + "j"), ...e(x + "uj"), ...a(s + "w"));
+    if (x.endsWith("rz")) out.push(...e(x.slice(0, -1) + "uj"));
+    if (x.endsWith("ż")) out.push(...e(x.slice(0, -1) + "guj"));
+  } else if (last === "ę") {
+    out.push(...e(x + "i", x));
+    if (x.endsWith("n")) out.push(...a(x.slice(0, -1)), ...a(x.slice(0, -1) + "j"), ...e(x.slice(0, -1) + "j"), ...a(x.slice(0, -1) + "w"), ...a(x.slice(0, -1).replace(/u$/u, "uw")));
+  } else if (last === "u") out.push(...e(s + "j"));
+  else if (/ar$/u.test(s)) {
+    const p = s.slice(0, -2);
+    out.push(...e(p + "rz", p + "r"), ...a(p + "ier"), ...y(p + "orz"));
+  } else {
+    const n = s.replace(/s$/u, "ś").replace(/z$/u, "ź");
+    out.push(...e(n + "ni", s + "n"), ...a(s), ...e(s));
+  }
+  return out;
+}
+function past(word) {
+  let entry = known.get(word);
+  if (entry !== undefined) return entry;
+  entry = roots(word);
+  if (entry) {
+    const bare = entry.list.map(x => x.replace(prefix, "")).filter((x, n) => x !== entry.list[n]);
+    entry.forms = new Set([...entry.list, ...bare].flatMap(later));
+    if (entry.list.some(x => report.test(x))) entry.forms = new Set([...entry.forms].filter(x => promise.test(x)));
+    entry.forms.delete(word);
+  }
+  if (known.size > 20000) known.clear();
+  known.set(word, entry);
+  return entry;
+}
+
+// Czasowniki relacji: „autor twierdził” i „autor twierdzi” podają tę samą treść, ale „autor przedstawi” to zapowiedź.
+const report = /^(?:s?twierdzi|poda|podawa|wskaza|wskazywa|wykaza|wykazywa|pokaza|pokazywa|opisa|opisywa|pisa|napisa|uważa|mówi|powiedzia|podkreśli|podkreśla|zauważy|zauważa|wyjaśni|wyjaśnia|wynika|wynikną|sugerowa|zalec[ia]|dowodzi|dowi[eo]d|omówi|omawia|przedstawi|przedstawia|prezentowa|zaprezentowa|cytowa|potwierdzi|potwierdza|zwraca|przypomnia|przypomina|doda|dodawa|oznacza|zna|rozumia|prosi|poprosi|dziękowa|podziękowa|zachęca)$/u;
+const promise = /^(?:(?:napisz|opisz|pokaż|wskaż|wykaż|zaprezentuj|podziękuj)(?:ę|ą|esz|e|emy|ecie)|(?:stwierdzi|podkreśli|zauważy|wyjaśni|omówi|przedstawi|potwierdzi|poprosi|przypomni)(?:sz|my|cie)?|stwierdzą|podkreślą|zauważą|wyjaśnią|omówią|przedstawią|potwierdzą|poproszą|przypomną|(?:po|do)da(?:m|sz|my|cie|dzą)?|powie(?:m|sz|my|cie|dzą)?)$/u;
+// Po tych słowach forma na „-ł” nie opisuje przeszłości albo zdanie mówi o każdym takim przypadku.
+const unreal = /^(?:by|aby|żeby|iżby|ażeby|oby|gdyby|jakby|bym|byś|byśmy|byście|(?:aby|żeby|gdyby|oby|jakby)(?:m|ś|śmy|ście)|niech|powinien|powinna|powinno|powinni|powinny|lepiej)$/u;
+const generic = /^(?:jeśli|jeżeli|jak|gdy|gdyby|kiedy|kto|kogo|komu|ktokolwiek|zanim|dopóki|aż|póki|ilekroć|skoro|odkąd)$/u;
+const persons = /^(?:os[oó]b|każd|wszys|ci$|ten$|tych$|tym$|t[aeąę]$|kandydat|uczestni|pracowni|klien|podatni|ucz[eń]|student)/u;
+const ahead = /^będ(?:ę|zie|ą|ziesz|ziemy|ziecie)$/u;
+const passed = /^(?:był(?:[aoy]|[ae][mś]|yśmy|yście)?|byli(?:śmy|ście)?|został(?:[aoy]|[ae][mś]|yśmy|yście)?|zostali(?:śmy|ście)?|bywał[aoy]?)$/u;
+const coming = /^(?:zostan(?:ie|ą|ę|iesz|iemy|iecie)|będ(?:ę|zie|ą|ziesz|ziemy|ziecie))$/u;
+const was = /^(?:był(?:[aoy]|[ae][mś]|yśmy|yście)?|byli(?:śmy|ście)?)$/u;
+const is = /^(?:jest(?:em|eś|eśmy|eście)?|są|będ(?:ę|zie|ą|ziesz|ziemy|ziecie))$/u;
+const loose = new Set("w we z ze na do od o u po przed pod nad przy dla się i a oraz lub albo ale nie że to ten ta te tego tej tym jest są był była było były będzie będą został została zostało zostały zostali zostanie zostaną przez jego jej ich".split(" "));
+const key = (word) => word.replace(/ó/gu, "o").replace(/(?:ami|ach|ich|ych|ymi|imi|iem|ego|emu|owi|ów|om|em|ie|ej|ią|ię|ia|iu|[aąeęioóuy])$/u, "").slice(0, 5) || word;
+
+const sentence = /[^.!?\n]+(?:[.!?](?!\p{Zs}|\n|$)[^.!?\n]*|\n(?!\n)[^.!?\n]*)*[.!?]*/gu;
+function read(text) {
+  const out = [];
+  for (const m of text.matchAll(sentence)) {
+    const words = [...m[0].toLowerCase().matchAll(/[\p{L}\p{N}]+|[,;:]/gu)].map(x => ({ word: x[0], bare: x[0].replace(prefix, ""), at: m.index + x.index }));
+    if (words.length < 2 || words.length > 120) continue;
+    out.push({ words, text: words.map(x => x.word).join(" ") });
+  }
+  return out;
+}
+// Zdania bez zmian odpadają od razu, powtórzone liczą się osobno.
+function changed(left, right) {
+  const count = new Map();
+  for (const x of right) count.set(x.text, (count.get(x.text) ?? 0) + 1);
+  return left.filter(x => {
+    const n = count.get(x.text) ?? 0;
+    if (n) count.set(x.text, n - 1);
+    return !n;
+  });
+}
+function analyse(row, place) {
+  row.place = place;
+  row.done = []; row.next = []; row.copula = { was: null, is: null };
+  const { words } = row;
+  let open = 0, mode = "";
+  for (let n = 0; n < words.length; n++) {
+    const { word } = words[n];
+    if (/^[,;:]$/u.test(word)) { open = n + 1; mode = ""; continue; }
+    if (unreal.test(word)) mode = "unreal";
+    else if (generic.test(word) || (/^któr/u.test(word) && words.slice(Math.max(0, n - 5), n).some(x => persons.test(x.word)))) mode ||= "generic";
+    const clause = () => {
+      const list = [];
+      for (let k = open; k < words.length && !/^[,;:]$/u.test(words[k].word); k++) list.push(words[k].word);
+      return list;
+    };
+    if (was.test(word) && !mode) row.copula.was ??= words[n];
+    if (is.test(word) && !mode) row.copula.is ??= words[n];
+    if (passed.test(word) || coming.test(word)) continue;
+    // „Będziemy wysyłać” i „będziemy wysyłali” to ten sam czas.
+    if (/[aeiyuąó]ć$/u.test(word) && clause().some(x => ahead.test(x))) {
+      row.next.push({ ...words[n], entry: { list: [closed(word.slice(0, -1))] } });
+      continue;
+    }
+    const entry = past(word);
+    if (!entry || mode === "unreal" || mode === "generic") {
+      if (entry) row.next.push({ ...words[n], entry, skip: true });
+      continue;
+    }
+    if (entry.kind === "participle") {
+      const list = clause(), near = list.filter(x => passed.test(x) || coming.test(x));
+      // „Jest naprawiona” to wynik, a „jest naprawiana” to czynność w toku: rozróżnia je temat czasownika.
+      if (!near.length) {
+        const state = list.some(x => /^(?:jest|są)$/u.test(x));
+        const own = state ? { ...entry, list: entry.list.flatMap(x => [x, x.replace(/[yio]wa$/u, "uje")]) } : entry;
+        row.next.push({ ...words[n], entry: own, skip: true, state });
+        continue;
+      }
+      (near.some(x => passed.test(x)) ? row.done : row.next).push({ ...words[n], entry });
+    } else if (entry.kind === "finite" && clause().some(x => ahead.test(x))) row.next.push({ ...words[n], entry });
+    else row.done.push({ ...words[n], entry });
+  }
+  row.keys = new Set(words.filter(x => /^[\p{L}\p{N}]/u.test(x.word) && !loose.has(x.word) && !was.test(x.word) && !is.test(x.word)).map(x => key(x.word)));
+  row.set = new Map(words.map(x => [x.word, x]));
+  return row;
+}
+const akin = (p, q) => p.list.some(x => q.list.includes(x));
+
+function shared(p, q, skip) {
+  let common = 0, left = 0, right = 0;
+  for (const x of p.keys) if (!skip.has(x)) { left++; if (q.keys.has(x)) common++; }
+  for (const x of q.keys) if (!skip.has(x)) right++;
+  return { common, rate: common / Math.max(1, Math.min(left, right)), left, right };
+}
+
+// Miejsce formy teraźniejszej lub przyszłej tego samego czasownika w zdaniu.
+function found(row, entry) {
+  for (const x of row.next) if (x.skip ? x.state && x.entry.list.some(y => entry.forms.has(y)) : akin(x.entry, entry)) return x;
+  for (const x of row.words) if (entry.forms.has(x.word) || entry.forms.has(x.bare)) return x;
+  return null;
+}
+
+function scan(rows, others, report) {
+  // Indeks po słowach i tematach: każde zdanie ogląda tylko te, które mają ten sam czasownik.
+  const byWord = new Map(), byRoot = new Map();
+  const add = (map, k, v) => { if (!map.has(k)) map.set(k, []); if (map.get(k).at(-1) !== v) map.get(k).push(v); };
+  for (const q of others) {
+    for (const x of q.words) { add(byWord, x.word, q); if (x.bare !== x.word) add(byWord, x.bare, q); }
+    for (const x of [...q.done, ...q.next]) for (const r of x.entry.list) add(byRoot, r, q);
+  }
+  // Listy rosną według miejsca w tekście, więc sąsiadów wskazuje wyszukiwanie binarne.
+  const closest = (list, p) => {
+    if (list.length <= 24) return list;
+    let low = 0, high = list.length;
+    while (low < high) {
+      const mid = (low + high) >> 1;
+      if (list[mid].place < p.place) low = mid + 1; else high = mid;
+    }
+    const start = Math.min(Math.max(0, low - 12), list.length - 24);
+    return list.slice(start, start + 24);
+  };
+  for (const p of rows) for (const item of p.done) {
+    if (found(p, item.entry)) continue;
+    const pool = new Set();
+    for (const r of item.entry.list) for (const q of closest(byRoot.get(r) ?? [], p)) pool.add(q);
+    for (const w of item.entry.forms) for (const map of [byWord, byRoot]) if (map.has(w)) for (const q of closest(map.get(w), p)) pool.add(q);
+    let best = null;
+    for (const q of pool) {
+      const there = found(q, item.entry), same = q.done.some(x => akin(x.entry, item.entry)) || q.next.some(x => x.skip && akin(x.entry, item.entry));
+      const skip = new Set([key(item.word), ...(there ? [key(there.word)] : [])]);
+      const { common, rate } = shared(p, q, skip);
+      const score = rate + common / 100 - Math.abs(p.place - q.place) / 1e6 + (same ? 1e-3 : 0);
+      if (!best || score > best.score) best = { q, there, same, common, rate, score };
+    }
+    if (!best?.there || best.same || !best.common || best.rate < 0.5) continue;
+    report(p, item, best.q, best.there);
+  }
+}
+
+function locate(text) {
+  const starts = [0];
+  for (let n = text.indexOf("\n"); n >= 0; n = text.indexOf("\n", n + 1)) starts.push(n + 1);
+  // Kolumna liczy się od poprzedniego miejsca w tym samym wierszu, więc długi akapit nie spowalnia odczytu.
+  let last = { line: -1, at: 0, column: 0 };
+  return ({ at, word }) => {
+    let low = 0, high = starts.length - 1;
+    while (low < high) {
+      const mid = (low + high + 1) >> 1;
+      if (starts[mid] <= at) low = mid; else high = mid - 1;
+    }
+    if (last.line !== low || last.at > at) last = { line: low, at: starts[low], column: 0 };
+    last = { line: low, at, column: last.column + [...text.slice(last.at, at)].length };
+    return { line: low + 1, column: last.column + 1, frag: text.slice(at, at + word.length) };
+  };
+}
+
+export function compareTenses(rows, changes) {
+  const texts = rows.map(lines => lines.join("\n"));
+  if (texts[0] === texts[1] || !texts.some(x => hint.test(x))) return;
+  const all = texts.map(read);
+  const left = changed(all[0], all[1]), right = changed(all[1], all[0]);
+  if (!left.length || !right.length) return;
+  left.forEach(analyse); right.forEach(analyse);
+  const places = texts.map(locate), taken = [new Set(), new Set()];
+  // Przekazanie rzeczy („Adam przekazał Ewie list”) opisuje już odczyt zdarzeń.
+  const events = changes.filter(c => c.id === "CZAS" && c.before?.frag && c.after?.frag);
+  const within = (x, e) => e.line === x.line ? e.column <= x.column && x.column < e.column + [...e.frag].length : e.line < x.line && x.line <= e.line + e.frag.split("\n").length - 1;
+  const push = (p, x, q, y, turned) => {
+    const [first, second] = turned ? [[q, y], [p, x]] : [[p, x], [q, y]];
+    // Jedno zdanie daje jeden alarm, nawet gdy czas zmieniły dwa czasowniki.
+    if (taken[0].has(first[0]) || taken[1].has(second[0])) return;
+    taken[0].add(first[0]); taken[1].add(second[0]);
+    const before = places[0](first[1]), after = places[1](second[1]);
+    if (events.some(c => within(before, c.before) || within(after, c.after))) return;
+    changes.push({ id: "CZAS", before, after });
+  };
+  scan(left, right, (p, x, q, y) => push(p, x, q, y, false));
+  scan(right, left, (p, x, q, y) => push(p, x, q, y, true));
+  // „Sklep był otwarty” i „sklep jest otwarty”: zmienia się samo „być”.
+  const frames = (list, side) => {
+    const map = new Map();
+    for (const row of list) {
+      const at = row.copula[side];
+      if (!at || row.copula[side === "was" ? "is" : "was"]) continue;
+      const k = [...row.keys].sort().join(" ");
+      if (!map.has(k)) map.set(k, []);
+      map.get(k).push([row, at]);
+    }
+    return map;
+  };
+  for (const [from, to, turned] of [[left, right, false], [right, left, true]]) {
+    const target = frames(to, "is");
+    for (const [k, list] of frames(from, "was")) {
+      const other = k && target.get(k);
+      if (!other) continue;
+      for (let n = 0; n < Math.min(list.length, other.length); n++) push(list[n][0], list[n][1], other[n][0], other[n][1], turned);
+    }
+  }
+}

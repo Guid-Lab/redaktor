@@ -771,6 +771,7 @@ bywa używane także o kwocie trochę większej. Takie pary porównaj samodzieln
 | ZAKRES | częstotliwość zniknęła albo zmienił się jej krok | „50 zł miesięcznie” → „50 zł”, „co drugi tydzień” → „co tydzień” |
 | MODALNOSC | domysł stał się faktem albo fakt domysłem | „podobno odszedł” → „odszedł” |
 | ZRODLO | zniknął, pojawił się albo zmienił autor opinii lub relacji | „według producenta lek jest bezpieczny” → „lek jest bezpieczny”, „zdaniem sprzedawcy” → „zdaniem kupującego” |
+| CZAS | czynność wykonana stała się zapowiedzią lub trwa, albo odwrotnie | „przyjął” → „przyjmie”, „był otwarty” → „jest otwarty” |
 
 Bez alarmu przechodzą zapisy o tym samym znaczeniu: „w poniedziałki” i „w każdy
 poniedziałek”, „w soboty i niedziele” i „w weekendy”, „co miesiąc”, „każdego
@@ -783,8 +784,24 @@ gadułą”). „Chyba że” to wyjątek, a nie domysł.
 
 Ograniczenia. Skrypt nie przelicza częstotliwości zapisanej liczbą: „co 12
 miesięcy” wobec „co rok” i „co drugi dzień” wobec „co dwa dni” daje alarm
-`MIARA`, a „raz dziennie” wobec „codziennie” alarm `ZAKRES`. Nie zgłasza też
-zmiany czasu („przyjął” → „przyjmie”). Sprawdź ją samodzielnie.
+`MIARA`, a „raz dziennie” wobec „codziennie” alarm `ZAKRES`.
+
+Przy `CZAS` sprawdź, czy czynność już wykonano, trwa, czy dopiero nastąpi. Nie
+zmieniaj zapowiedzi w informację o wykonaniu bez potwierdzenia w tekście. Skrypt
+porównuje formy tego samego czasownika w odpowiadających sobie zdaniach, także
+w stronie biernej i w formach na „-no” i „-to”. Jedno zdanie daje jeden alarm,
+nawet gdy czas zmieniły dwa czasowniki, więc przeczytaj je do końca.
+
+Bez alarmu `CZAS` przechodzą:
+
+- czasowniki relacji: „autor twierdził” i „autor twierdzi”,
+- stan jako wynik czynności: „umowę podpisano” i „umowa jest podpisana”,
+- treść po „aby”, „żeby”, „gdyby”, „jeśli”, „gdy” i „kto”. Zmianę warunku
+  zgłasza `TRESC-WARUNKU`.
+
+Skrypt nie odróżnia czasu teraźniejszego od przyszłego („wysyłamy” → „wyślemy”).
+Nie widzi też zmiany czasu, gdy redakcja wymieniła czasownik („kupił” →
+„nabędzie”) albo przebudowała większość zdania. Te miejsca sprawdź samodzielnie.
 
 Przy `ZRODLO` sprawdź, kto mówi i jak pewnie. „Według”, „zdaniem”, „w ocenie”,
 „twierdzi, że” i „jak podaje” możesz zamieniać, jeśli zostaje ta sama osoba.

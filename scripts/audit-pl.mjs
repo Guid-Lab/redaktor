@@ -7,6 +7,7 @@ import { duration, durationPattern, adjectiveKey } from "./duration.mjs";
 import { approximations } from "./approx.mjs";
 import { weekdays, opensWithDay } from "./days.mjs";
 import { compareSources } from "./sources.mjs";
+import { compareTenses } from "./tense.mjs";
 import { limits, plainLimits } from "./limits.mjs";
 import { compareRelations } from "./relations.mjs";
 import { readOpposites, compareOpposites, repeatedOpposites } from "./opposites.mjs";
@@ -1336,6 +1337,7 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
   compareMeaning(...meanings, changes, first.openings, second.openings, [before, after], deadlineKeys, sources, morph);
   compareOpposites(first.opposites, second.opposites, changes);
   compareSources([first.rows, second.rows], changes);
+  compareTenses([first.rows, second.rows], changes);
   compareSigners(first,second,changes);
   if (!records) compareDocumentSeries(first,second,changes);
   const equivalents=compareCircumstances(first.circumstances,second.circumstances,changes);

@@ -70,5 +70,9 @@
 ["źródło opinii","Według producenta lek jest bezpieczny.","Zdaniem producenta lek jest bezpieczny.","Lek jest bezpieczny.","ZRODLO"],
 ["źródło relacji","Świadek twierdzi, że drzwi były otwarte.","Zdaniem świadka drzwi były otwarte.","Drzwi były otwarte.","ZRODLO"],
 ["autor opinii","Zdaniem sprzedawcy wada powstała później.","Według sprzedawcy wada powstała później.","Zdaniem kupującego wada powstała później.","ZRODLO"],
-["relacja a dowód","Wykonawca twierdzi, że usunął usterkę.","Według wykonawcy usterkę usunięto.","Wykonawca udowodnił, że usunął usterkę.","ZRODLO"]
+["relacja a dowód","Wykonawca twierdzi, że usunął usterkę.","Według wykonawcy usterkę usunięto.","Wykonawca udowodnił, że usunął usterkę.","ZRODLO"],
+["czas czynności","Sąd przyjął skargę.","Skargę przyjęto.","Sąd przyjmie skargę.","CZAS"],
+["czas stanu","Sklep był otwarty w niedzielę.","W niedzielę sklep był otwarty.","Sklep jest otwarty w niedzielę.","CZAS"],
+["czas w stronie biernej","Most wyremontowano w maju.","Most został wyremontowany w maju.","Most zostanie wyremontowany w maju.","CZAS"],
+["wynik a czynność w toku","Windę naprawiono.","Winda została naprawiona.","Winda jest naprawiana.","CZAS"]
 ]

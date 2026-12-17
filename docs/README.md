@@ -29,6 +29,7 @@ Sygnały wymienione na stronach dokumentacji i miejsce, w którym są opisane.
 | `BIDI` | [Linter: Sygnały](linter.md#sygnały), [Linter: Kod, odnośniki i cytaty](linter.md#kod-odnośniki-i-cytaty) |
 | `BIERNIK-TE` | [Linter: Sygnały](linter.md#sygnały) |
 | `CENA-POZYCJI` | [Porównanie dwóch wersji: Cenniki](porownanie.md#cenniki) |
+| `CZAS` | [Porównanie dwóch wersji: Czas zdania](porownanie.md#czas-zdania) |
 | `DATA` | [Porównanie dwóch wersji: Daty, kwoty i miary słownie](porownanie.md#daty-kwoty-i-miary-słownie) |
 | `DECYZJA` | [Porównanie dwóch wersji: Decyzje i zgody](porownanie.md#decyzje-i-zgody) |
 | `ETAP` | [Porównanie dwóch wersji: Etap i sposób przekazania](porownanie.md#etap-i-sposób-przekazania) |

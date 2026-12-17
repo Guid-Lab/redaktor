@@ -316,7 +316,19 @@ zdaniem”, „świadek twierdzi, że”, „jak podaje gazeta” i „wydaje si
 - „Sortuj według daty” i „montuj według instrukcji” to podstawa czynności, a nie
   czyjaś opinia.
 
-Zmiany czasu („przyjął” → „przyjmie”) audyt nie zgłasza. Sprawdź ją samodzielnie.
+### Czas zdania
+
+„Sąd przyjął skargę” mówi, co się stało, a „Sąd przyjmie skargę” tylko to
+zapowiada. Gdy ten sam czasownik przejdzie z czasu przeszłego na teraźniejszy lub
+przyszły albo odwrotnie, audyt daje sygnał `CZAS`.
+
+- „Sklep był otwarty” → „Sklep jest otwarty” daje alarm.
+- „Windę naprawiono” → „Winda jest naprawiana” daje alarm, bo praca jeszcze trwa.
+  „Winda jest naprawiona” opisuje wynik, więc alarmu nie ma.
+- „Autor twierdził, że” → „Autor twierdzi, że” przechodzi bez alarmu, bo relacja
+  podaje tę samą treść.
+- „Wysyłamy” → „wyślemy” audyt pomija. Nie rozpozna też zmiany czasu, gdy razem
+  z nią zmieni się czasownik: „kupił” → „nabędzie”. Te zmiany sprawdź samodzielnie.
 
 ### Daty, kwoty i miary słownie
 

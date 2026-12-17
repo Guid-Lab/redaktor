@@ -2,6 +2,15 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.74] - 2026-12-17
+
+### Added
+- Alarm `CZAS` obejmuje teraz każde zdanie, a nie tylko przekazanie rzeczy. Pojawia się, gdy czynność wykonana staje się zapowiedzią albo trwa dalej: `Sąd przyjął skargę` wobec `Sąd przyjmie skargę`, `Sklep był otwarty` wobec `Sklep jest otwarty`, `Windę naprawiono` wobec `Winda jest naprawiana`.
+- Moduł `scripts/tense.mjs` z testami.
+
+### Known limitations
+- Audyt nie zgłasza zmiany czasu teraźniejszego na przyszły (`wysyłamy` wobec `wyślemy`) ani zmiany czasu połączonej z wymianą czasownika (`kupił` wobec `nabędzie`). Opis jest w `references/audyt.md`.
+
 ## [1.17.73] - 2026-12-17
 
 ### Added
