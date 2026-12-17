@@ -1,5 +1,5 @@
 // Słowa przybliżenia i ograniczenia przed liczbą, np. „prawie 500 zł”, „niespełna 3 lata”, „dopiero po 5 dniach”,
-// oraz słowa domysłu, np. „chyba” i „podobno”.
+// oraz słowa domysłu, np. „chyba”, „możliwe, że” i „podobno”.
 // „Około”, „ponad” i „co najmniej” czyta główny wzorzec w audit-pl.mjs. Te słowa mają też inne znaczenia
 // („blisko szkoły”, „koło ratunkowe”, „przeszło szkolenie”), więc liczą się tylko w opisanych tu miejscach.
 import { numberWords } from "./numerals.mjs";
@@ -45,10 +45,11 @@ groups.push(
   ["MODALNOSC", "prawdopodobnie", loose("chyba(?!,? +(?:że|iż|żeby))")],
   ["ZAKRES", "codziennie", loose("(?<!na +)co +(?:dzień|dnia)|dzień +w +dzień|(?:w +)?każdy +dzień")],
   ["MODALNOSC", "prawdopodobnie", loose("(?<!(?<!\\p{L})(?:a|i|czy|lub|albo|ale|lecz) +)raczej(?![^.!?;]* niż)")],
+  ["MODALNOSC", "być może", loose("(?<!(?<!\\p{L})nie +(?:jest +)?)(?:(?:jest +)?możliwe|niewykluczone),? +(?:że|iż)")],
   ["MODALNOSC", "podobno", loose("podobno|ponoć|rzekomo")],
   ["MODALNOSC", "rzekomy", loose("(?:rzekom|domnieman)(?:[yaeąi]|ego|ej|emu|ym|ych|ymi)")],
 );
-const hint = /(?<!\p{L})(?:co +d|dzień|każdy|raczej|najprawd|zapewne|chyba|podobno|ponoć|rzekom|domnieman|prawie|nie(?:o?mal|spełna|cał)|bez +mała|blisko|z +górą|przeszło|mniej +więcej|w +przybliżeniu|ok|ca|circa|jaki(?:eś|chś)|koło|rzędu|nawet|zaledwie|ledw|raptem|dopiero)/iu;
+const hint = /(?<!\p{L})(?:co +d|dzień|każdy|raczej|możliwe|niewykl|najprawd|zapewne|chyba|podobno|ponoć|rzekom|domnieman|prawie|nie(?:o?mal|spełna|cał)|bez +mała|blisko|z +górą|przeszło|mniej +więcej|w +przybliżeniu|ok|ca|circa|jaki(?:eś|chś)|koło|rzędu|nawet|zaledwie|ledw|raptem|dopiero)/iu;
 
 // Kwota, procent, miara, godzina albo data po liczbie.
 const measured = new RegExp("^" + mark + " +" + mark + "(?:\\d{1,2}:\\d\\d|\\d{1,2}(?:\\.\\d\\d)? +(?:rano|wieczorem|nad +ranem|po +południu|w +nocy)" + edge + "|[−+-]?\\d[\\d ]*(?:[.,]\\d+)?" + mark + " *" + mark + "(?:%|‰|[$€]|(?:zł|pln|eur|usd|dolar|proc|promil|tys|mln|mld|mili|godz|min|sek|dni|dzień|tyg|miesi|lat|rok|dob|dób|kwadr|kilo|metr|centy|gram|litr|ton|szt|stop|" + months + ")\\p{L}*|(?:h|s|km|m|cm|mm|kg|dag|g|mg|l|ml|GB|MB|kWh|kW)" + edge + "))", "iu");

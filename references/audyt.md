@@ -279,7 +279,8 @@ celem odsyłacza. Zgłoś utratę tej funkcji, nawet gdy sam fakt pozostał.
 | PODMIOT | „Sprawdziliśmy wnioski” → „Sprawdzono wnioski” | Czy po skróceniu nadal wiadomo, kto działał? |
 | SPOJNIK, WYJATEK | „i” → „lub” w warunku i w jego skutku, „oprócz sobót” → „oprócz niedziel” | Co wystarcza i jakie są wyjątki? |
 | ODWOLANIE | „tabela A” → „tabela B” | Czy treść nadal odpowiada odsyłaczowi? |
-| RELACJA-CZASU, ZAKRES-NEGACJI | „przed” → „po”, przesunięcie „nie” | Czy dotyczą tej samej czynności? |
+| RELACJA-CZASU | „przed” → „po” | Czy relacja dotyczy tej samej czynności? |
+| ZAKRES-NEGACJI | „W piątek sklep nie pracuje” → „W piątek biuro nie pracuje” | Czy „nie” dotyczy tej samej osoby, rzeczy i okoliczności? |
 | PRZECIWIENSTWO | „wynik dodatni” → „wynik ujemny”, „z Krakowa do Warszawy” → „z Warszawy do Krakowa” | Czy obie wersje mówią to samo o stronie, kierunku i zmianie? |
 | KOLEJNOSC | „nie może” → „może nie” | Do którego słowa odnosi się negacja? Samo przestawienie słów w zdaniu skrypt pomija, zobacz „Szyk w jednym członie zdania”. |
 

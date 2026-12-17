@@ -211,6 +211,33 @@ W zdaniu „Komisja, na prośbę prezesa, podpisała umowę” zamiana komisji
 na radę zmienia podpisującego. Zamiana prezesa na dyrektora zmienia osobę,
 która o to poprosiła. Audyt rozróżnia te zmiany w krótkich zdaniach.
 
+### Uproszczone zwroty
+
+Audyt czyta tak samo zwroty, które skill zaleca skrócić, więc samo uproszczenie
+nie daje sygnału:
+
+| Zapis w oryginale | Prostszy zapis |
+|---|---|
+| „w dniu dzisiejszym”, „na chwilę obecną” | „dziś”, „teraz” |
+| „w miesiącu maju” | „w maju” |
+| „w przypadku, gdy” | „gdy”, „jeśli” |
+| „w temacie opłat”, „jeśli chodzi o opłaty” | „w sprawie opłat”, „co do opłat” |
+| „za wyjątkiem niedziel” | „z wyjątkiem niedziel” |
+| „nie ma możliwości zwrotu” | „nie można zwrócić” |
+| „każdorazowo” | „za każdym razem”, „zawsze” |
+
+W zdaniu z „nie” okoliczność może zmienić miejsce: „W piątek sklep nie
+pracuje” i „Sklep nie pracuje w piątek” znaczą to samo. Sygnał
+`ZAKRES-NEGACJI` pojawia się, gdy przeczenie dotyczy innej osoby, rzeczy lub
+okoliczności, np. „W piątek sklep nie pracuje” → „W piątek biuro nie pracuje”
+i „Klient bez umowy nie płaci” → „Klient nie płaci bez umowy”.
+
+Usunięte „możliwe, że” lub „niewykluczone, że” zamienia domysł w fakt i daje
+sygnał `MODALNOSC`.
+
+Zmianę tematu w podobnych zdaniach, np. „W sprawie opłat zadzwoń do biura” →
+„W sprawie kar zadzwoń do biura”, sprawdź ręcznie.
+
 ### Kwoty, daty i jednostki
 
 Program porównuje także kwoty, procenty, daty, jednostki, numery przepisów,

@@ -45,6 +45,8 @@ redaktor/
 │   ├── swaps.mjs            zamiana ról: „pies goni kota” wobec „kot goni psa”
 │   ├── force.mjs            siła wypowiedzi: „należy złożyć” i „złóż”, „zabrania się” i „nie wolno”
 │   ├── absence.mjs          ten sam brak: „z powodu braku środków” i „bo nie było środków”
+│   ├── phrases.mjs          uproszczone zwroty: „na chwilę obecną” i „teraz”
+│   ├── leads.mjs            słowa przed „nie” i przestawiona okoliczność
 │   ├── points.mjs           związek z chwilą: „do piątku”, „w piątek” i „po piątku”
 │   ├── boundaries.mjs       ten sam termin w innym zapisie: „do dnia 15 maja” i „najpóźniej 15 maja”
 │   ├── limits.mjs           granice po liczbie, w czasowniku i w znaku

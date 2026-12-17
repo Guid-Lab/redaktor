@@ -38,6 +38,8 @@ const pronouns = { mnie: "ja", mną: "ja", nas: "my", niego: "", niej: "", nich:
 const owners = [[/^m(?:oim|ojej|ojego|ym|ej)$/u, "ja"], [/^nasz(?:ym|ej|ego)$/u, "my"], [/^(?:twoim|twojej|twym|twej)$/u, "ty"], [/^wasz(?:ym|ej)$/u, "wy"], [/^(?:jego|jej|ich|swoim|swojej|własn\p{L}+)$/u, ""]];
 // Dokument albo program nie ma opinii: „regulamin podaje, że” opisuje jego treść.
 const documents = /^(?:regulamin|ustaw|umow|przepis|kodeks|norm|instrukcj|rozporządzeni|konstytucj|paragraf|artykuł|punkt|system|program|aplikacj|urządzen|komunikat|ekran|licznik|serwer|formularz)/u;
+// „Według umowy klient płaci”: „umowy” to rzeczownik, a nie określenie następnego wyrazu.
+const basis = /^(?:umow|ustaw|norm|ofert|kart|list[ayę]$|taryf|polis|map|uchwał|dyrektyw|specyfikacj|klauzul|procedur)/u;
 const loose = new Set(("ten ta to ci te tego tej tych tą temu tym nasz nasza nasi nasze naszego naszej naszych wasz wasza wasi waszego waszej waszych mój moja mojego mojej jego jej ich swój swojego " +
   "sam sama sami samego samej pan pani panu państwo pana państwa on ona ono oni one który która które którzy kto kto? ktoś również także też już jednak natomiast zaś więc dlatego ponadto dodatkowo " +
   "i a oraz ale lecz że iż bo gdy kiedy jeśli jeżeli jak nie się nawet tylko zresztą stale ciągle wciąż nadal stanowczo wyraźnie teraz dziś wczoraj wtedy potem następnie najpierw " +
@@ -80,7 +82,8 @@ function holder(words, following) {
   if (!words.length) return null;
   let take = 1;
   // „Kowalskiej” to nazwisko, a nie określenie następnego wyrazu.
-  while (take < Math.min(3, words.length) && (!proper(words[take - 1]) || proper(words[take])) && descriptive.test(words[take - 1]) && !people.test(words[take - 1].toLowerCase())) take++;
+  while (take < Math.min(3, words.length) && (!proper(words[take - 1]) || proper(words[take])) && descriptive.test(words[take - 1]) &&
+    !people.test(words[take - 1].toLowerCase()) && !basis.test(words[take - 1].toLowerCase())) take++;
   const names = words.slice(0, take);
   for (const x of words.slice(take)) if (proper(x)) names.push(x); else if (following) break;
   return names;

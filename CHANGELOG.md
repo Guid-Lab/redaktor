@@ -2,6 +2,20 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.93] - 2026-12-17
+
+### Fixed
+- Uproszczenia, które zaleca skill, nie dają już sygnałów audytu, np. „w dniu dzisiejszym” → „dziś”, „na chwilę obecną” → „teraz”, „w przypadku, gdy” → „gdy”, „w temacie” → „w sprawie” i „nie ma możliwości zwrotu” → „nie można zwrócić”.
+- `ZAKRES-NEGACJI` nie reaguje na przestawioną okoliczność, np. „W piątek sklep nie pracuje” i „Sklep nie pracuje w piątek”. Nadal zgłasza zmianę osoby, rzeczy i okoliczności.
+- `MODALNOSC` wykrywa usunięte „możliwe, że” i „niewykluczone, że”, które zamienia domysł w fakt. Wcześniej taka zmiana przechodziła bez sygnału.
+- „Według umowy klient płaci” i „Zgodnie z umową klient płaci” nie dają już sygnału `ZRODLO`.
+
+### Added
+- Moduły `scripts/phrases.mjs` i `scripts/leads.mjs` z testami.
+
+### Known limitations
+- Zmiana tematu, np. „W sprawie opłat zadzwoń” wobec „W sprawie kar zadzwoń”, i usunięcie „pewnie” wymagają ręcznej kontroli.
+
 ## [1.17.92] - 2026-12-17
 
 ### Fixed

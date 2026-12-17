@@ -5,6 +5,7 @@ import { duration } from "./duration.mjs";
 import { countWord, governed, oneWord } from "./numerals.mjs";
 import { pointChanged, readPoints } from "./points.mjs";
 import { plainLimits } from "./limits.mjs";
+import { sameLead } from "./leads.mjs";
 // Poszlaki dla krótkich zdań. Paruj po kontekście, bez zgadywania kolejności
 // powtarzających się etykiet. Treść cytatów i kodu jest już zamaskowana.
 const modal =
@@ -393,8 +394,10 @@ export function readMeaning(raw, location, entry, list, original = raw, next = "
     !/^nie (?:mniej|więcej|później|wcześniej) niż(?: |$)/u.test(lower.slice(neg[1].length)) &&
     !/^(?:żad\p{L}+|nikt|nigdy|nic|bez) /u.test(neg[1]) &&
     !/^(?:może|musi|wolno|należy|tylko|zawsze|wszyscy)$/u.test(neg[2])
-  )
+  ) {
     add("ZAKRES-NEGACJI", neg[2], neg[1].trim());
+    list.at(-1).tail = lower.slice(neg[0].length);
+  }
 }
 
 function index(values, key) {
@@ -604,7 +607,7 @@ function compareFunctions(first, second, left, right, changes, morph, sources, d
   }
 }
 
-const face = (x) => JSON.stringify({ ...x, location: undefined });
+const face = (x) => JSON.stringify({ ...x, location: undefined, tail: undefined });
 const copies = (rows) => rows.every((x) => face(x) === face(rows[0]));
 
 export function compareMeaning(before, after, changes, startsBefore, startsAfter, sources, deadlineKeys, documents, morph) {
@@ -634,6 +637,7 @@ export function compareMeaning(before, after, changes, startsBefore, startsAfter
           if ((x.passive || y.passive) &&
               !(standalone(x, sources[0]) && standalone(y, sources[1]))) continue;
         }
+        if (id === "ZAKRES-NEGACJI" && sameLead({ lead: x.value, tail: x.tail }, { lead: y.value, tail: y.tail }, x.context, anchorStem)) continue;
         if (id === "WYJATEK" && (movedDay(x.location.frag, y.location.frag) || movedDay(y.location.frag, x.location.frag))) continue;
         if (id === "RELACJA-CZASU" && x.context.startsWith("chwila ")) {
           if (!pointChanged(x.context.slice(7), x.value, y.value)) continue;
