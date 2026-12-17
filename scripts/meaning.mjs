@@ -668,6 +668,10 @@ export function compareMeaning(before, after, changes, startsBefore, startsAfter
         // „Podpisz umowę” → „Podpisz aneks”: zmienione słowo wskazuje lista słów, a inną stronę `STRONA`.
         // „Możesz podpisać umowę” → „Możesz podpisać aneks”: to samo słowo pozwolenia, zmianę wskazuje lista słów.
         if (id === "TRESC-WYMOGU" && ((x.order && y.order) || (x.permit && x.permit === y.permit))) continue;
+        // Inną czynność porównujemy tylko przy tym samym bezokoliczniku i innym słowie wymogu.
+        // „Trzeba wypełnić wniosek” → „trzeba wypełnić skargę”: zmianę wskazuje lista słów.
+        if (id === "TRESC-WYMOGU" && (x.loose || y.loose) &&
+          (x.loose === y.loose || x.value.split(" ")[0] !== y.value.split(" ")[0])) continue;
         if (id === "ZAKRES-NEGACJI" && sameLead({ lead: x.value, tail: x.tail }, { lead: y.value, tail: y.tail }, x.context, anchorStem)) continue;
         if (id === "WYJATEK" && (movedDay(x.location.frag, y.location.frag) || movedDay(y.location.frag, x.location.frag))) continue;
         if (id === "RELACJA-CZASU" && x.context.startsWith("chwila ")) {
@@ -745,8 +749,13 @@ const objects = new Map([
   ["pisma", "pismo"], ["umowy", "umowę"], ["decyzji", "decyzję"], ["raportu", "raport"],
 ]);
 
+// Inna czynność („wypełnić”, „wyłączyć”) też ma bezokolicznik. Porównujemy ją tylko z tym samym bezokolicznikiem.
+const looseInfinitive = word => !infinitives.has(word) && /^\p{Ll}{2,}ć$/u.test(word);
+const isAction = word => infinitives.has(word) || looseInfinitive(word);
+export const looseRequirement = content => looseInfinitive(content.split(" ")[0]);
+
 // Treść w postaci „bezokolicznik + przedmiot” da się porównać między „trzeba”, „należy” i „wymagane jest”.
-export const commonRequirement = content => infinitives.has(content.split(" ")[0]);
+export const commonRequirement = content => isAction(content.split(" ")[0]);
 
 export function requirementContent(text, marker) {
   if (text.length > 150 || !requirementMarker.test(marker)) return;
@@ -759,8 +768,8 @@ export function requirementContent(text, marker) {
   const parts = rest.split(" ");
   if (marker === "trzeba" || marker === "należy") {
     if (parts.length < 2) return;
-    if (infinitives.has(parts.at(-1))) parts.unshift(parts.pop());
-    if (!infinitives.has(parts[0]) || parts.slice(1).some(w => infinitives.has(w))) return;
+    if (isAction(parts.at(-1))) parts.unshift(parts.pop());
+    if (!isAction(parts[0]) || parts.slice(1).some(w => isAction(w))) return;
     return parts.join(" ");
   }
   const [action, ...tail] = parts;
@@ -783,10 +792,10 @@ export function obligationContent(text, marker) {
   const kind = m && classes.get(m[1]);
   if (!kind || kind !== classes.get(marker.toLowerCase().replace(/\s+/gu, " "))) return;
   const holder = words.slice(0, m.index).toLowerCase(), parts = words.slice(m.index + m[0].length + 1).split(" ");
-  if (holder.split(" ").length > 2 || parts.length < 2 || holder.split(" ").some(w => infinitives.has(w)) ||
+  if (holder.split(" ").length > 2 || parts.length < 2 || holder.split(" ").some(w => isAction(w)) ||
     /(?:^| )(?:nie|i|lub|albo|oraz|jeśli|gdy|tylko)(?: |$)/u.test(holder + " " + parts.join(" "))) return;
-  if (infinitives.has(parts.at(-1))) parts.unshift(parts.pop());
-  if (!infinitives.has(parts[0]) || parts.slice(1).some(w => infinitives.has(w))) return;
+  if (isAction(parts.at(-1))) parts.unshift(parts.pop());
+  if (!isAction(parts[0]) || parts.slice(1).some(w => isAction(w))) return;
   const content = parts.join(" ");
   const shared = !holder && ["musisz", "musicie"].includes(kind);
   return { content, context: shared ? "wymóg" : `wymóg:${kind}:${holder}` };
@@ -811,10 +820,10 @@ export function permissionContent(text, marker) {
   const holder = words.slice(0, m.index).toLowerCase(), parts = words.slice(m.index + m[0].length + 1).split(" ");
   const kind = permissions.get(key);
   // Dłuższa reszta, np. „w każdym momencie”, częściej zmienia się bez zmiany treści.
-  if ((!kind && holder) || holder.split(" ").length > 2 || parts.length < 2 || parts.length > 4 || holder.split(" ").some(w => infinitives.has(w)) ||
+  if ((!kind && holder) || holder.split(" ").length > 2 || parts.length < 2 || parts.length > 4 || holder.split(" ").some(w => isAction(w)) ||
     /(?:^| )(?:nie|i|lub|albo|oraz|jeśli|gdy|tylko)(?: |$)/u.test(holder + " " + parts.join(" "))) return;
-  if (infinitives.has(parts.at(-1))) parts.unshift(parts.pop());
-  if (!infinitives.has(parts[0]) || parts.slice(1).some(w => infinitives.has(w))) return;
+  if (isAction(parts.at(-1))) parts.unshift(parts.pop());
+  if (!isAction(parts[0]) || parts.slice(1).some(w => isAction(w))) return;
   return { content: parts.join(" "), context: kind ? `pozwolenie:${kind}:${holder}` : "pozwolenie", permit: key };
 }
 

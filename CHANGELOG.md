@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.119] - 2026-12-17
+
+### Fixed
+- `TRESC-WYMOGU` porównuje też czynności spoza ośmiu znanych, gdy bezokolicznik zostaje, a zmienia się słowo wymogu: „Trzeba wypełnić wniosek” → „Należy wypełnić skargę”, „Klient musi wypełnić wniosek” → „Klient ma obowiązek wypełnić skargę”, „Możesz wyłączyć telefon” → „Można wyłączyć komputer” i „Należy wyłączyć telefon podczas seansu” → „Trzeba wyłączyć telefon po seansie” dają alarm (wcześniej tylko możliwa parafraza `MODALNOSC`, bez śladu zmiany treści). „Trzeba wypełnić wniosek” → „Należy wypełnić wniosek” i „Należy uzupełnić wniosek” zostają parafrazą. Przy tym samym słowie wymogu zmienione słowo nadal wskazuje lista słów. Polecenie z inną czynnością i zmiana czasownika przy innej treści zostają poza tą kontrolą.
+
 ## [1.17.118] - 2026-12-17
 
 ### Fixed

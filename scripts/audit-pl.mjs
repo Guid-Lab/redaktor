@@ -49,7 +49,7 @@ import { compareRhythms, readRhythms, settleRhythms } from "./rhythm.mjs";
 import { compareRanges, compareSides, readBoundaries, settleBoundaries, settledWords } from "./boundaries.mjs";
 import { maskCode, proseLines, protectQuotes, sentencesOf, startsListItem } from "./prose.mjs";
 import { parcel, possibleRecipientChange, splitTransfer, wrappedTransfer, readEvents, alignEvents, changedFields, describeEvent, alignHints } from "./events.mjs";
-import { movedDay, compareOrdinalScope, compareDeadlines, compareWorkTimes, compareListScopes, readLogic, wrappedCondition, readOpening, readMeaning, readPeriodRelations, compareMeaning, requirementPattern, requirementContent, obligationContent, permissionContent, orderContent, commonRequirement, possibleParaphrase, whenLead } from "./meaning.mjs";
+import { movedDay, compareOrdinalScope, compareDeadlines, compareWorkTimes, compareListScopes, readLogic, wrappedCondition, readOpening, readMeaning, readPeriodRelations, compareMeaning, requirementPattern, requirementContent, obligationContent, permissionContent, orderContent, commonRequirement, looseRequirement, possibleParaphrase, whenLead } from "./meaning.mjs";
 import { register, introduced, changedRules } from "./register.mjs";
 import { circumstance, compareCircumstances } from "./syntax.mjs";
 import { compareDocumentSeries, compareSignatureRecords, compareSigners, lookup, trackReferences, compareReferences, decisionActor, wrappedSignature } from "./people.mjs";
@@ -657,12 +657,14 @@ function readRequirement(item, lines, i, next, meaning) {
   // „Klient musi podpisać umowę” nie dostaje klucza wymogu: siłę obowiązku nadal porównuje MODALNOSC.
   const duty = content ? null : obligationContent(sentence, key) ?? permissionContent(sentence, key);
   if (!content && !duty) return;
-  if (content) item.requirement = "wymóg:" + content;
+  // Inna czynność nie dostaje klucza wymogu: zmianę słowa wymogu nadal rozstrzyga MODALNOSC jak dotąd.
+  if (content && !looseRequirement(content)) item.requirement = "wymóg:" + content;
   const place = { line: start + 1, column: mark.length + 1, frag: sentence };
   if (start !== stop) place.endLine = stop + 1;
   const context = duty ? duty.context : commonRequirement(content) ? "wymóg" : key;
   const found = { id: "TRESC-WYMOGU", context, value: content ?? duty.content, location: place };
   if (duty?.permit) found.permit = duty.permit;
+  if (looseRequirement(found.value)) found.loose = key.toLowerCase().replace(/\s+/gu, " ");
   meaning.push(found);
 }
 

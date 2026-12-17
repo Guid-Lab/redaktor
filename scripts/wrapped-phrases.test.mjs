@@ -397,6 +397,32 @@ test("pozwolenie do wymogu", () => {
   assert.deepEqual(audit("Można podpisać umowę.", "Trzeba podpisać aneks.").changes.map(c=>c.id), ["MODALNOSC"]);
   assert.deepEqual(audit("Klient może podpisać umowę.", "Klient musi podpisać aneks.").changes.map(c=>c.id), ["MODALNOSC"]);
 });
+// Czynność spoza ośmiu operacji: przy tym samym bezokoliczniku i innym słowie wymogu treść też się porównuje.
+for (const [a,b] of [
+  ["Trzeba wypełnić wniosek.", "Należy wypełnić skargę."],
+  ["Musisz wypełnić wniosek.", "Należy wypełnić skargę."],
+  ["Klient musi wypełnić wniosek.", "Klient ma obowiązek wypełnić skargę."],
+  ["Możesz wyłączyć telefon.", "Można wyłączyć komputer."],
+  ["Należy wyłączyć telefon podczas seansu.", "Trzeba wyłączyć telefon po seansie."],
+]) test("treść innej czynności " + a + " → " + b, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.ok(audit(x,y).changes.some(c=>c.id==="TRESC-WYMOGU"));
+});
+for (const [a,b] of [
+  ["Trzeba wypełnić wniosek.", "Należy wypełnić wniosek."],
+  ["Musisz wyłączyć telefon.", "Trzeba wyłączyć telefon."],
+  ["Trzeba wypełnić wniosek.", "Należy uzupełnić wniosek."],
+]) test("bez alarmu treści innej czynności " + a + " → " + b, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.ok(!audit(x,y).changes.some(c=>c.id==="TRESC-WYMOGU"));
+});
+// To samo słowo wymogu: zmienione słowo wskazuje lista słów. Inny czasownik zostaje parafrazą słowa wymogu.
+test("inna czynność przy tym samym słowie wymogu", () => {
+  for (const [a,b] of [["Trzeba wypełnić wniosek.", "Trzeba wypełnić skargę."], ["Klient musi wypełnić wniosek.", "Klient musi wypełnić skargę."]]) {
+    const r = audit(a,b);
+    assert.deepEqual(r.changes, []);
+    assert.deepEqual((r.words??[]).map(w=>[w.before.frag,w.after.frag]), [["wniosek","skargę"]]);
+  }
+  assert.deepEqual(audit("Trzeba wypełnić wniosek.", "Należy uzupełnić wniosek.").changes, []);
+});
 test("polecenie do polecenia w punkcie listy", () => {
   const r = audit("- Podpisz umowę.", "- Podpisz aneks.");
   assert.deepEqual(r.changes, []);

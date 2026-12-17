@@ -135,8 +135,12 @@ porównujemy tak samo, osobno od wymogu: „Możesz podpisać umowę” → „M
 podpisać aneks” i „Klient może podpisać umowę” → „Klient ma prawo podpisać
 aneks” dają `TRESC-WYMOGU`, a „Możesz podpisać umowę” → „Wolno podpisać
 umowę” jest parafrazą. Przy tym samym słowie pozwolenia zmianę wskazuje
-lista słów. Warunki,
-kilka zdań w jednym wierszu i złożone obowiązki porównaj ręcznie.
+lista słów. Inną czynność („wypełnić”, „wyłączyć”) porównujemy tylko przy
+tym samym bezokoliczniku i innym słowie wymogu: „Trzeba wypełnić wniosek” →
+„Należy wypełnić skargę” daje `TRESC-WYMOGU`, a „Trzeba wypełnić wniosek” →
+„Należy uzupełnić wniosek” zostaje parafrazą. Polecenie z inną czynnością
+(„Wyłącz telefon”) i zmianę czasownika przy innej treści porównaj ręcznie.
+Warunki, kilka zdań w jednym wierszu i złożone obowiązki też porównaj ręcznie.
 
 ### Ta sama siła innymi słowami
 
