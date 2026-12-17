@@ -269,7 +269,7 @@ celem odsyłacza. Zgłoś utratę tej funkcji, nawet gdy sam fakt pozostał.
 | CYTAT, KOD | zmiana znaku w identyfikatorze | Czy oryginał pozostał nienaruszony? |
 | ADRES | `mapy_(archiwum)/plan` → `mapy_(archiwum)/spis` | Czy ten sam tekst linku prowadzi do tego samego miejsca? |
 | ETAP | „wysłano” → „odebrano” | Który etap potwierdza tekst? |
-| ROLE | „Ada przekazała Piotrowi list” → „Piotr przekazał Adzie list” | Kto komu przekazuje list? |
+| ROLE | „Ada przekazała Piotrowi list” → „Piotr przekazał Adzie list”, „Pies goni kota” → „Kot goni psa” | Kto wykonuje czynność, kogo lub czego ona dotyczy? |
 | ZAKRES-TYLKO | „tylko część rady” → „tylko rada” | Czy ograniczenie dotyczy tej samej grupy? |
 | POCZATEK-TERMINU | „od podpisania” → „od doręczenia” | Od kiedy biegnie termin? |
 | ZAKRES-WARUNKU | warunek przy dwóch czynnościach → przy jednej | Które czynności zależą od warunku? |
@@ -314,8 +314,8 @@ kupujący”. Sprawdź wtedy, kto komu płaci w obu wersjach. Gdy to samo zdanie
 dostaje inny alarm, np. `DECYZJA`, `NEGACJA` albo `RELACJA-CZASU`, raport
 podaje tylko tamten. Skrypt sprawdza zdania do 1500 znaków. Dłuższy ciąg bez
 kropki porównaj ręcznie. Poza listą pozostają m.in. „uznanie” i „obciążenie”
-rachunku oraz zamiana ról ze zmianą przypadków, np. „Bank pożyczył firmie” →
-„Firma pożyczyła bankowi”. Takie zdania porównaj ręcznie.
+rachunku. Zamianę ról ze zmianą przypadków, np. „Bank pożyczył firmie” →
+„Firma pożyczyła bankowi”, zgłasza `ROLE`.
 
 Ten sam sygnał wskazuje cztery inne zmiany, przy których pozostałe słowa zostają:
 
@@ -811,6 +811,25 @@ Bez alarmu `CZAS` przechodzą:
 Skrypt nie odróżnia czasu teraźniejszego od przyszłego („wysyłamy” → „wyślemy”).
 Nie widzi też zmiany czasu, gdy redakcja wymieniła czasownik („kupił” →
 „nabędzie”) albo przebudowała większość zdania. Te miejsca sprawdź samodzielnie.
+
+Przy `ROLE` ustal w obu wersjach, kto wykonuje czynność, kogo lub czego ona
+dotyczy i co stoi przy każdym przyimku. Skrypt porównuje zdania złożone z tych
+samych słów i odczytuje role z końcówek: „Firma zleciła audyt bankowi” → „Bank
+zlecił audyt firmie”, „Przelicz euro na złote” → „Przelicz złote na euro”,
+„Najem jest tańszy od kredytu” → „Kredyt jest tańszy od najmu”.
+
+Bez alarmu `ROLE` przechodzą:
+
+- inny szyk: „Wniosek rozpatruje dyrektor” i „Dyrektor rozpatruje wniosek”,
+- strona bierna: „Rada uchwaliła budżet” i „Budżet został uchwalony przez radę”,
+- relacje z równymi stronami: „umowa Jana z bankiem” i „umowa banku z Janem”,
+- wyliczenia: „w poniedziałki i środy” i „w środy i poniedziałki”,
+- zmiana liczby: „faktura zawiera błąd” i „faktury zawierają błędy”.
+
+Gdy obie nazwy brzmią tak samo w mianowniku i bierniku, o roli decyduje tylko
+kolejność: „Samochód wyprzedził autobus”, „Moduł A wywołuje moduł B”. Skrypt
+nie zgłasza tu zamiany, bo w zdaniu „Wniosek rozpatruje dyrektor” ten sam ruch
+niczego nie zmienia. Nie zgłasza też zamiany, gdy zmieniono inne słowa.
 
 Przy `ZRODLO` sprawdź, kto mówi i jak pewnie. „Według”, „zdaniem”, „w ocenie”,
 „twierdzi, że” i „jak podaje” możesz zamieniać, jeśli zostaje ta sama osoba.

@@ -141,7 +141,7 @@ test("zmiana ról w raporcie ma lokalizacje i zachowuje spacje autora", () => {
     id: "ROLE", before: { line: 1, column: 3, frag: "Ewa\u00a0przekazała Markowi" },
     after: { line: 2, column: 1, frag: "Marek przekazał Ewie" },
   }]);
-  assert.match(reportAudit(r), /nadawcę z odbiorcą/);
+  assert.match(reportAudit(r), /zamieniono role/);
 });
 
 test("ograniczenie grupy i przedmiotu w obu kierunkach", () => {

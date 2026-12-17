@@ -157,7 +157,7 @@ const is = /^(?:jest(?:em|eś|eśmy|eście)?|są|będ(?:ę|zie|ą|ziesz|ziemy|zi
 const loose = new Set("w we z ze na do od o u po przed pod nad przy dla się i a oraz lub albo ale nie że to ten ta te tego tej tym jest są był była było były będzie będą został została zostało zostały zostali zostanie zostaną przez jego jej ich".split(" "));
 const key = (word) => word.replace(/ó/gu, "o").replace(/(?:ami|ach|ich|ych|ymi|imi|iem|ego|emu|owi|ów|om|em|ie|ej|ią|ię|ia|iu|[aąeęioóuy])$/u, "").slice(0, 5) || word;
 
-const sentence = /[^.!?\n]+(?:[.!?](?!\p{Zs}|\n|$)[^.!?\n]*|\n(?!\n)[^.!?\n]*)*[.!?]*/gu;
+export const sentence = /[^.!?\n]+(?:[.!?](?!\p{Zs}|\n|$)[^.!?\n]*|\n(?!\n)[^.!?\n]*)*[.!?]*/gu;
 function read(text) {
   const out = [];
   for (const m of text.matchAll(sentence)) {
@@ -168,7 +168,7 @@ function read(text) {
   return out;
 }
 // Zdania bez zmian odpadają od razu, powtórzone liczą się osobno.
-function changed(left, right) {
+export function changed(left, right) {
   const count = new Map();
   for (const x of right) count.set(x.text, (count.get(x.text) ?? 0) + 1);
   return left.filter(x => {
@@ -275,7 +275,7 @@ function scan(rows, others, report) {
   }
 }
 
-function locate(text) {
+export function locate(text) {
   const starts = [0];
   for (let n = text.indexOf("\n"); n >= 0; n = text.indexOf("\n", n + 1)) starts.push(n + 1);
   // Kolumna liczy się od poprzedniego miejsca w tym samym wierszu, więc długi akapit nie spowalnia odczytu.

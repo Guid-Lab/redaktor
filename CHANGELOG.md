@@ -2,6 +2,19 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.76] - 2026-12-17
+
+### Added
+- Alarm `ROLE` obejmuje teraz każdą czynność, a nie tylko przekazanie rzeczy. Pojawia się, gdy zdanie ma te same słowa, ale odwrócone role: `Pies goni kota` wobec `Kot goni psa`, `Anna pożyczyła Janowi` wobec `Jan pożyczył Annie`, `Sól dodaj do wody` wobec `Wodę dodaj do soli`, `Zamiast dzwonić, napisz` wobec `Zamiast pisać, zadzwoń`.
+- Alarm `PRZECIWIENSTWO` rozróżnia podanie leku `miejscowo` i `ogólnoustrojowo`.
+- Moduł `scripts/swaps.mjs` z testami.
+
+### Changed
+- Pytanie przy `ROLE` dotyczy wszystkich ról w zdaniu, a nie tylko nadawcy i odbiorcy.
+
+### Known limitations
+- Audyt nie zgłasza zamiany, gdy o roli decyduje sama kolejność słów (`Samochód wyprzedził autobus`), ani zamiany połączonej z wymianą innych słów. Opis jest w `references/audyt.md`.
+
 ## [1.17.75] - 2026-12-17
 
 ### Added

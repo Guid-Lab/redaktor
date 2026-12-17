@@ -12,7 +12,7 @@ const families = [
   ["podanie", [
     ["dożylnie", /^dożyln/u], ["domięśniowo", /^domięśniow/u], ["podskórnie", /^podskórn/u],
     ["doustnie", /^doustn/u], ["wziewnie", /^wziewn/u], ["donosowo", /^donosow/u], ["podjęzykowo", /^podjęzykow/u],
-    ["doodbytniczo", /^doodbytnicz/u], ["dotętniczo", /^dotętnicz/u], ["śródskórnie", /^śródskórn/u],
+    ["doodbytniczo", /^doodbytnicz/u], ["dotętniczo", /^dotętnicz/u], ["śródskórnie", /^śródskórn/u], ["miejscowo", /^miejscowo$/u], ["ogólnoustrojowo", /^ogólnoustrojow/u],
   ]],
   ["sposób", [
     ["osobiście", /^(?:osobiście|stacjonarnie)$/u],

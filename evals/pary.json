@@ -78,5 +78,9 @@
 ["co drugi i co dwa","Podlewaj kwiaty co drugi dzień.","Podlewaj kwiaty co dwa dni.","Podlewaj kwiaty co trzy dni.","MIARA"],
 ["liczba razy w okresie","Ćwicz raz dziennie.","Ćwicz raz na dobę.","Ćwicz raz w miesiącu.","ZAKRES"],
 ["odstęp a czas trwania","Mierz ciśnienie co 8 godzin.","Ciśnienie mierz co osiem godzin.","Mierz ciśnienie przez 8 godzin.","RELACJA-CZASU"],
-["wynik a czynność w toku","Windę naprawiono.","Winda została naprawiona.","Winda jest naprawiana.","CZAS"]
+["wynik a czynność w toku","Windę naprawiono.","Winda została naprawiona.","Winda jest naprawiana.","CZAS"],
+["wykonawca i przedmiot","Pies goni kota.","Kota goni pies.","Kot goni psa.","ROLE"],
+["słowa przy przyimkach","Sól dodaj do wody.","Do wody dodaj sól.","Wodę dodaj do soli.","ROLE"],
+["strony kredytu","Bank odmówił klientowi.","Klientowi odmówił bank.","Klient odmówił bankowi.","ROLE"],
+["zamiast","Zamiast dzwonić, napisz.","Napisz, zamiast dzwonić.","Zamiast pisać, zadzwoń.","ROLE"]
 ]

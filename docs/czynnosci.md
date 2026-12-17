@@ -58,8 +58,28 @@ samo odwrócenie imion nie wystarcza do zgłoszenia `ROLE`. Odczytaj wtedy
 niedopasowane fragmenty. Audyt porównuje tylko wybrane pary form nazwisk,
 np. „Wolski” i „Wolskiemu”. Nie ocenia poprawności odmiany.
 
-W zdaniu „Wydano wnioskodawcy decyzję” zna adresata, a pole `from` pozostawia
-puste. Dopisanie wykonawcy może dać sygnał `NADAWCA`. Przy podpisaniu lub
+`ROLE` obejmuje też inne czynności, gdy zdanie zachowało te same słowa, a role
+się odwróciły:
+
+- wykonawca i przedmiot: „Pies goni kota” → „Kot goni psa”,
+- osoba i odbiorca: „Anna pożyczyła Janowi” → „Jan pożyczył Annie”,
+- słowa przy przyimkach: „Sól dodaj do wody” → „Wodę dodaj do soli”,
+- nazwy: „Firma Alfa kupiła firmę Beta” → „Firma Beta kupiła firmę Alfa”,
+- „ja” i „ty”: „Zapłacisz mi” → „Zapłacę ci”,
+- „zamiast”: „Zamiast dzwonić, napisz” → „Zamiast pisać, zadzwoń”.
+
+O roli decydują końcówki, dlatego sam szyk i strona bierna przechodzą bez
+alarmu: „Kota goni pies”, „Kot jest goniony przez psa”. Alarmu nie ma też
+w relacjach, w których obie strony są równe, np. „Anna spotkała Jana”
+i „Jan spotkał Annę”.
+
+Sprawdź samodzielnie zdania, w których obie nazwy mają tę samą formę jako
+wykonawca i jako przedmiot. W parze „Samochód wyprzedził autobus” → „Autobus
+wyprzedził samochód” o roli mówi tylko kolejność, a skrypt jej nie zgłasza.
+Nie zgłasza też zamiany połączonej z wymianą słów.
+
+W zdaniu „Wydano wnioskodawcy decyzję” audyt zna adresata, a pole `from`
+pozostawia puste. Dopisanie wykonawcy może dać sygnał `NADAWCA`. Przy podpisaniu lub
 zatwierdzeniu dokumentu sprawdź też `PODMIOT` i przeczytaj wtrącenia.
 Przykładowo „Po uzyskaniu zgody prezesa podpisano umowę” pozostawia
 podpisującego bez nazwy. Audyt ostrzega, gdy redakcja przypisuje podpis

@@ -8,6 +8,7 @@ import { approximations } from "./approx.mjs";
 import { weekdays, opensWithDay } from "./days.mjs";
 import { compareSources } from "./sources.mjs";
 import { compareTenses } from "./tense.mjs";
+import { compareSwaps } from "./swaps.mjs";
 import { limits, plainLimits } from "./limits.mjs";
 import { compareRelations } from "./relations.mjs";
 import { readOpposites, compareOpposites, repeatedOpposites } from "./opposites.mjs";
@@ -1347,6 +1348,7 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
   const equivalents=compareCircumstances(first.circumstances,second.circumstances,changes);
   const {uncertain,hints:referenceHints,redundant}=compareReferences(first.references,second.references,changes);
   const stages = compareRelations(first.lines,second.lines,morph,changes,uncertain);
+  compareSwaps([first.rows, second.rows], changes);
   // Samo przesunięcie wyjątku przed lub za tę samą miarę nie zmienia dnia.
   if (changes.some(c => c.id === "KOLEJNOSC" || c.id === "WYJATEK") && [first, second].every(doc =>
       doc.items.length === 2 && doc.items.some(x => x.id === "WARUNEK") &&
@@ -1478,7 +1480,7 @@ const prompts = {
   ETAP: "Co stwierdza każda wersja? Wysłanie nie potwierdza odbioru. Odbiór nie przesądza o sposobie wysłania. Zwrot nie dowodzi własności.",
   CZAS: "Czy czynność już wykonano, trwa, czy dopiero ma nastąpić?",
   "KONTEKST-ZDARZENIA": "Sprawdź, czy zmieniła się okoliczność lub treść wtrącenia i do kogo się odnosi.",
-  ROLE: "Czy zamieniono nadawcę z odbiorcą?",
+  ROLE: "Czy zamieniono role: kto co robi, komu i z czym?",
   "ZAKRES-TYLKO": "Sprawdź osobno, kogo wyklucza „tylko” lub „wyłącznie” i czego jest „część”. Sama wyłączność grupy nie oznacza udziału wszystkich jej członków.",
   "CENA-POZYCJI": "Czy kwota nadal dotyczy tej samej pozycji?",
   ZLECENIE: "Czy źródło potwierdza wykonanie pracy, czy tylko jej zlecenie?",
