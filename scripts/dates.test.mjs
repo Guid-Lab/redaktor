@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { audit } from "./audit-pl.mjs";
+import { audit, patternSize } from "./audit-pl.mjs";
 import { monthNumbers, openDates, romanMonth, romanPlaces, splitDate, startsWithDigitalMonth } from "./dates.mjs";
 
 const ids = (a, b, markdown) => [...new Set(audit(a, b, markdown && { markdown: [true, true] }).changes.map(x => x.id))].sort().join(",");
@@ -248,3 +248,6 @@ test("data przecięta końcem wiersza", () => {
   assert.equal(startsWithDigitalMonth("03.2026 r."), true);
   assert.equal(startsWithDigitalMonth("03.2026-15"), false);
 });
+
+// V8 nie optymalizuje wyrażeń dłuższych niż 20 480 znaków, a wtedy audyt długich wierszy na Node 20 i 22 trwa trzy razy dłużej.
+test("wspólny wzorzec audytu mieści się w granicy optymalizacji V8", () => assert.ok(patternSize <= 20480, String(patternSize)));

@@ -139,11 +139,12 @@ for(const [i,pair] of ["piętnaście piętnastu","szesnaście szesnastu","siedem
 const tens = ["dwadzieścia dwudziestu","trzydzieści trzydziestu","czterdzieści czterdziestu","pięćdziesiąt pięćdziesięciu","sześćdziesiąt sześćdziesięciu","siedemdziesiąt siedemdziesięciu","osiemdziesiąt osiemdziesięciu","dziewięćdziesiąt dziewięćdziesięciu"];
 for(const [i,pair] of tens.entries())
   for(const word of pair.split(" "))numerals.set(word,20+i*10);
-const compound = "(?:"+tens.join(" ").split(" ").join("|")+") +(?:"+[...numerals].filter(([,n])=>n<10).map(([k])=>k).join("|")+")";
+const round = tens.join(" ").split(" ");
+const numeral = "(?:"+round.join("|")+")(?: +(?:"+[...numerals].filter(([,n])=>n<10).map(([k])=>k).join("|")+"))?";
 numerals.set("pół",0.5);
 numerals.set("półtora",1.5);
 numerals.set("półtorej",1.5);
-const dayWords = `(?:${compound}|${[...numerals.keys()].join("|")}) +(?:dnia?(?: +(?:robocz(?:ych|e|y)|kalendarzow(?:ych|e|y)))?|dzień(?: +(?:roboczy|kalendarzowy))?|tygodni[ae]?|tydzień|godzin[ęya]?|minut[ęya]?|sekund[ęya]?|kwadrans(?:a|e|ów)?|dob(?:ę|y)|dób|miesiąc(?:a|e)?|miesięcy|rok(?:u)?|lat(?:a)?)`;
+const dayWords = `(?:${numeral}|${[...numerals.keys()].filter(x => !round.includes(x)).join("|")}) +(?:dnia?(?: +(?:robocz(?:ych|e|y)|kalendarzow(?:ych|e|y)))?|dzień(?: +(?:roboczy|kalendarzowy))?|tygodni[ae]?|tydzień|godzin[ęya]?|minut[ęya]?|sekund[ęya]?|kwadrans(?:a|e|ów)?|dob(?:ę|y)|dób|miesiąc(?:a|e)?|miesięcy|rok(?:u)?|lat(?:a)?)`;
 const severalPeriods = "(?:[2-9]|[1-9][0-9]{1,5}|" + dayNumbers.slice(1).join("|") + ")";
 const masculinePeriod = "(?:(?:1|jeden) +)?(?:cały|pełny) +";
 const femininePeriod = "(?:(?:1|jedną) +)?(?:całą|pełną) +";
@@ -190,9 +191,10 @@ const rules = {
   ZAKRES: "każdego dnia|codziennie|oba|obie|obaj|jeden z nich|jedna z nich|" + quantifier + "|większość|większości|mniejszość|mniejszości|co do zasady|niektórzy|niektóre|czasami|zwykle|zazwyczaj|część|dowolny|dowolna|dowolne",
 };
 const alternatives = Object.entries(rules).map(([id, pattern]) => '(?<' + id + '>' + pattern + ')');
-// Wzorzec jest blisko granicy rozmiaru, po której Node 20 i 22 wykonują go około dziesięć razy wolniej.
-// Dużego podwzorca, np. liczebników słownych, nie wstawiaj do niego drugi raz.
+// Wzorca dłuższego niż 20 480 znaków V8 nie optymalizuje: Node 20 i 22 wykonują go wtedy kilka razy wolniej.
+// Długości pilnuje test. Dużego podwzorca, np. liczebników słownych, nie wstawiaj do niego drugi raz.
 const pattern = new RegExp('(?<![\\p{L}\\p{N}_])(?:' + alternatives.join('|') + ')(?![\\p{L}\\p{N}_])', 'giu');
+export const patternSize = pattern.source.length;
 // Liczebnik przed jednostką czasu należy do sygnału MIARA.
 // Liczba słowna przed walutą albo procentem dostaje ten sam klucz co zapis cyfrowy: „sto złotych” i „100 zł”.
 const wordUnits = ["KWOTA", "PROCENT"].map(id => [id, new RegExp("^(?:" + rules[id] + ")(?![\\p{L}\\p{N}_])", "iu")]);

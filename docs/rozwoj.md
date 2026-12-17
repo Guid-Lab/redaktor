@@ -87,6 +87,8 @@ wiersz zawiera oryginał, wynik i oczekiwane identyfikatory różnic. W `style`
 zawiera tekst, gatunek i oczekiwane uwagi o spójności lub powtórzeniach.
 Testy sprawdzają linter, porównanie, oba interfejsy wiersza poleceń i kompletność danych. Ocenę odpowiedzi modelu oraz aktywacji skilla wykonuje się osobno.
 
+Wspólny wzorzec w `scripts/audit-pl.mjs` może mieć najwyżej 20 480 znaków. Dłuższego wyrażenia V8 nie optymalizuje, więc na Node 20 i 22 porównanie trwa trzy razy dłużej. Długości pilnuje test w `scripts/dates.test.mjs`.
+
 ## Paczka
 
 `scripts/package.sh` tworzy `dist/redaktor-<wersja>.skill` i `.zip` oraz plik z sumami SHA-256.

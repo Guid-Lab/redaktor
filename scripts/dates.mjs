@@ -8,8 +8,9 @@ const digit = "(?:i{1,3}|i[vx]|vi{0,3}|xi{0,2})", year = "(?:1\\d|20)\\d\\d";
 // Pojedyncze „i” bywa spójnikiem, dlatego przed rokiem bez „r.” nie jest miesiącem.
 const full = digit + "[ .](?:(?<!\\d i.)|(?=" + year + " *r))" + year + "(?!\\d)";
 const link = "(?: *[–—-] *| do |,? i |,? oraz |,? lub |, )";
-// „Od 15 III do 3 IV 2026 r.”: rok stoi raz, przy ostatnim dniu.
-export const romanDate = "\\d{1,2}[ .](?:" + full + "|" + digit + "(?=(?:" + link + "\\d{1,2} " + digit + ")*" + link + "\\d{1,2} " + full + "))";
+// „Od 15 III do 3 IV 2026 r.”: rok stoi raz, przy ostatnim dniu. Wzorzec wchodzi do wspólnego wzorca audytu, więc ma być krótki.
+const tail = "[ .](?:(?<!\\d i.)|(?=" + year + " *r))" + year + "(?!\\d)";
+export const romanDate = "\\d{1,2}[ .]" + digit + "(?:" + tail + "|(?=(?:" + link + "\\d{1,2} " + digit + ")+" + tail + "))";
 export const romanDay = "(?<romanDay>\\d{1,2})[ .](?:(?<romanMonth>" + digit + ")[ .](?:(?<!\\d i.)|(?=" + year + " *r))(?<romanYear>" + year + ")(?!\\d)(?: *(?:r\\.|roku(?![\\p{L}\\p{N}_])))?"
   + "|(?<romanOnly>" + digit + ")(?=(?:" + link + "\\d{1,2} " + digit + ")*" + link + "\\d{1,2} " + full + "))";
 
