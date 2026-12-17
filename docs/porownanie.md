@@ -119,7 +119,10 @@ decyzji” opisuje wykonanie. Audyt sygnalizuje tę różnicę jako `MODALNOSC`.
 czynności i dokumentu. Zamiana kopii decyzji na kopię raportu daje
 `TRESC-WYMOGU` przy „trzeba” i „należy”, także gdy słowo obowiązku się
 zmienia: „Trzeba podpisać umowę” → „Należy podpisać aneks”. Szyk nie ma
-znaczenia: „Należy umowę podpisać” to ten sam wymóg. Ta kontrola obejmuje
+znaczenia: „Należy umowę podpisać” to ten sam wymóg. Obowiązek osoby lub roli
+też ma porównywaną treść: „Klient musi podpisać umowę” → „Klient ma obowiązek
+podpisać aneks” i „Musisz podpisać umowę” → „Trzeba podpisać aneks” dają
+`TRESC-WYMOGU`. Inny podmiot zgłasza `PODMIOT`. Ta kontrola obejmuje
 wybrane krótkie zdania zakończone kropką lub wykrzyknikiem w jednym lub dwóch
 wierszach prozy i kilka znanych czynności (złożyć, podpisać, dołączyć,
 opłacić, podać, wycofać, usunąć, przekazać). Warunki, listy, kilka zdań

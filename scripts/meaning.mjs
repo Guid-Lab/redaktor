@@ -766,6 +766,27 @@ export function requirementContent(text, marker) {
   return rest;
 }
 
+// „Klient musi podpisać umowę” i „klient ma obowiązek podpisać aneks”: ten sam podmiot, inny przedmiot obowiązku.
+// Podmiot wchodzi do kontekstu, więc „umowę musi podpisać klient” nie łączy się z „klient musi podpisać umowę”.
+// „Musisz” i „musicie” mówią to samo co „trzeba”, więc ich treść porównujemy z „trzeba” i „należy”.
+const obligationMarker = /(?:^| )(mus(?:i|isz|icie|imy|zę|zą)|ma(?:m|sz|my|cie|ją)? obowiązek|jest zobowiązan[aye])(?= )/u;
+export function obligationContent(text, marker) {
+  if (text.length > 150) return;
+  const sentence = clean(text.replace(/[\p{Zs}\n]/gu, " "));
+  if (!/^\p{L}+(?: \p{L}+){1,9}[.!]$/u.test(sentence)) return;
+  const words = sentence.slice(0, -1), m = words.toLowerCase().match(obligationMarker);
+  const kind = m && classes.get(m[1]);
+  if (!kind || kind !== classes.get(marker.toLowerCase().replace(/\s+/gu, " "))) return;
+  const holder = words.slice(0, m.index).toLowerCase(), parts = words.slice(m.index + m[0].length + 1).split(" ");
+  if (holder.split(" ").length > 2 || parts.length < 2 || holder.split(" ").some(w => infinitives.has(w)) ||
+    /(?:^| )(?:nie|i|lub|albo|oraz|jeśli|gdy|tylko)(?: |$)/u.test(holder + " " + parts.join(" "))) return;
+  if (infinitives.has(parts.at(-1))) parts.unshift(parts.pop());
+  if (!infinitives.has(parts[0]) || parts.slice(1).some(w => infinitives.has(w))) return;
+  const content = parts.join(" ");
+  const shared = !holder && ["musisz", "musicie"].includes(kind);
+  return { content, context: shared ? "wymóg" : `wymóg:${kind}:${holder}` };
+}
+
 const orderObjects = new Map([
   ...objects,
   ["projektu", "projekt"], ["regulaminu", "regulamin"], ["materiałów", "materiały"],

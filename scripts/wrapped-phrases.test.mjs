@@ -256,6 +256,33 @@ for (const [a,b] of [
   assert.ok(!audit(a,b).changes.some(c=>c.id==="TRESC-WYMOGU"));
 });
 
+// Ten sam obowiązek osoby lub roli z innym przedmiotem albo czynnością.
+for (const [a,b] of [
+  ["Klient musi podpisać umowę.", "Klient musi podpisać aneks."],
+  ["Musisz podpisać umowę.", "Musisz podpisać aneks."],
+  ["Klient ma obowiązek podpisać umowę.", "Klient musi podpisać aneks."],
+  ["Musisz podpisać umowę.", "Trzeba podpisać aneks."],
+  ["Masz obowiązek podpisać umowę.", "Należy podpisać aneks."],
+  ["Klientka jest zobowiązana podpisać umowę.", "Klientka musi podpisać aneks."],
+  ["Musimy złożyć wniosek.", "Musimy wycofać wniosek."],
+  ["Najemcy muszą opłacić składkę.", "Najemcy muszą opłacić czynsz."],
+]) test("treść obowiązku " + a + " → " + b, () => {
+  for (const [x,y] of [[a,b],[b,a]]) {
+    const r = audit(x,y);
+    assert.deepEqual(r.changes.map(c=>c.id),["TRESC-WYMOGU"]);
+  }
+});
+for (const [a,b] of [
+  ["Klient musi podpisać umowę.", "Klient musi umowę podpisać."],
+  ["Klient musi podpisać umowę.", "Klient ma obowiązek podpisać umowę."],
+  ["Musisz podpisać umowę.", "Trzeba podpisać umowę."],
+  ["Klientka jest zobowiązana podpisać umowę.", "Klientka musi podpisać umowę."],
+  ["Umowę musi podpisać klient.", "Klient musi podpisać umowę."],
+  ["Klient musi podpisać umowę.", "Klient musi podpisać umowę i aneks."],
+]) test("bez alarmu treści obowiązku " + a + " → " + b, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.ok(!audit(x,y).changes.some(c=>c.id==="TRESC-WYMOGU"));
+});
+
 for (const lead of ["o", "o godz.", "o godzinie", "od godziny", "O"]) {
   test("godzina po miękkim złamaniu " + lead, () => {
     const start = "Spotkanie " + lead;

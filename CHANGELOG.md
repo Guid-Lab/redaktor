@@ -2,6 +2,12 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.115] - 2026-12-17
+
+### Fixed
+- `TRESC-WYMOGU` działa też przy obowiązku osoby lub roli: „Klient musi podpisać umowę” → „Klient musi podpisać aneks”, „Klient ma obowiązek podpisać umowę” → „Klient musi podpisać aneks”, „Klientka jest zobowiązana podpisać umowę” → „Klientka musi podpisać aneks” i „Musimy złożyć wniosek” → „Musimy wycofać wniosek” dają alarm (wcześniej brak alarmu). Podmiot należy do porównania, więc „Umowę musi podpisać klient” → „Klient musi podpisać umowę” nie daje tego alarmu.
+- „Musisz” i „masz obowiązek” porównują treść z „trzeba” i „należy”: „Musisz podpisać umowę” → „Trzeba podpisać aneks” i „Masz obowiązek podpisać umowę” → „Należy podpisać aneks” dają `TRESC-WYMOGU` (wcześniej tylko możliwa parafraza `MODALNOSC`). „Musisz podpisać umowę” → „Trzeba podpisać umowę” zostaje parafrazą. Na 20 nowych parach niezgodności było 12, nie została żadna.
+
 ## [1.17.114] - 2026-12-17
 
 ### Fixed
