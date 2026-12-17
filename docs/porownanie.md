@@ -1007,6 +1007,13 @@ Fałszywy alarm zdarza się, gdy razem z szykiem zmieniono słowo albo zamienion
 miejscami człony wokół przecinka lub spójnika. Ręcznie sprawdź, czy
 nazwy własne zostały przy tych samych liczbach. Pełne zasady są w `references/audyt.md`, punkt „Szyk w jednym członie zdania”.
 
+Zdanie podrzędne przeniesione na drugą stronę zdania głównego też nie daje
+alarmu: „Nie płacisz, jeśli masz kartę.” → „Jeśli masz kartę, nie płacisz.”.
+Zdanie z „jeśli”, „gdy”, „dopóki”, „o ile”, „chyba że” i podobnymi spójnikami
+musi mieć te same słowa w tym samym szyku, a w zdaniu głównym „nie”, przyimki
+i liczby muszą stać przy tych samych słowach. Zdania z „kiedy”, „aby” i „żeby”
+porównaj ręcznie.
+
 ### Przestawione zdania
 
 Niezależne informacje mogą zmienić kolejność bez alarmu o kwotach, liczbach

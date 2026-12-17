@@ -1085,6 +1085,18 @@ zapłacił 100 zł.”, też dostają alarm. Skrypt nie zgłasza nazw i imion za
 miejscami przy niezmienionych liczbach, np. w rozkładzie „Autobus o 8:00
 jedzie do Lublina o 9:00 do Krakowa”. Takie zdania porównaj ręcznie.
 
+Zdanie podrzędne przeniesione przed zdanie główne albo za nie nie daje
+alarmu, np. „Nie płacisz, jeśli masz kartę.” → „Jeśli masz kartę, nie
+płacisz.” i „Nie wydamy towaru, dopóki nie zapłacisz 100 zł.” → „Dopóki nie
+zapłacisz 100 zł, nie wydamy towaru.”. Zdanie podrzędne z „jeśli”, „jeżeli”,
+„gdy”, „dopóki”, „zanim”, „ponieważ”, „skoro”, „choć”, „gdyby”, „o ile”,
+„chyba że” lub „mimo że” musi mieć w obu wersjach te same słowa w tym samym
+szyku. W zdaniu głównym może zmienić się szyk według reguły powyżej.
+„Kiedy”, „aby” i „żeby” skrypt pomija, bo mogą zaczynać pytanie albo cel.
+Gdy podmiot przeszedł do zdania podrzędnego („Pracownik nie dostanie premii,
+jeśli nie wykona planu” → „Jeśli pracownik nie wykona planu, nie dostanie
+premii”), alarm zostaje i trzeba sprawdzić zdanie ręcznie.
+
 ### Przestawione zdania i punkty listy
 
 Skrypt nie zgłasza kwot, liczb ani terminów, gdy niezależne informacje zmieniły

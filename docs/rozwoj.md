@@ -62,7 +62,7 @@ redaktor/
 │   ├── points.mjs           związek z chwilą: „do piątku”, „w piątek” i „po piątku”
 │   ├── boundaries.mjs       ten sam termin w innym zapisie: „do dnia 15 maja” i „najpóźniej 15 maja”
 │   ├── limits.mjs           granice po liczbie, w czasowniku i w znaku
-│   ├── order.mjs            szyk słów w jednym członie zdania
+│   ├── order.mjs            szyk słów w jednym członie zdania i przestawione zdanie podrzędne: „nie płacisz, jeśli” i „jeśli…, nie płacisz”
 │   ├── opposites.mjs        słowa o przeciwnym znaczeniu
 │   ├── evidence.mjs         obszary zmian w długim tekście
 │   ├── glossary.mjs         ochrona terminologii użytkownika

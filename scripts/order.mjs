@@ -56,6 +56,7 @@ function clauses(rows, items, joined) {
           close();
           continue;
         }
+        current.from ??= [i, previous + m.index];
         current.words.push({ text: word, item });
       }
       previous = end;
@@ -69,6 +70,7 @@ function clauses(rows, items, joined) {
       read(start);
       current.items.push(item);
       if (exactIds.has(item.id) || /\d/u.test(frag) || (/\d/u.test(item.key) && !readByPlace.test(frag))) {
+        current.from ??= [i, start];
         current.words.push({ text: item.id + ":" + item.key, item, whole: true });
         previous = start + frag.length;
       } else read(start + frag.length, item);
@@ -153,12 +155,159 @@ function sameSense(a, b) {
   return true;
 }
 
+// Zdanie podrzędne przeniesione przed zdanie główne albo za nie, np. „Nie płacisz, jeśli masz kartę.”
+// i „Jeśli masz kartę, nie płacisz.”. Zdanie podrzędne musi mieć te same słowa w tym samym szyku.
+// Zdanie główne może mieć inny szyk, gdy nie ma przecinka, a każde „nie”, każdy przyimek i każda liczba
+// stoją przy tym samym słowie. „Kiedy”, „aby” i „żeby” pomijamy: „Powiedz, kiedy wracasz” to pytanie,
+// a „Nie przyszedłem, żeby się kłócić” przeczy celowi.
+const opener = /^(?:jeśli|jeżeli|gdy|dopóki|zanim|ponieważ|skoro|chociaż|choć|gdyby|jeśliby|jeżeliby)$/u;
+const openers = [["o", "ile"], ["chyba", "że"], ["mimo", "że"]];
+const opens = (w, i) => Boolean(w[i]) && (opener.test(w[i].text) || openers.some(([a, b]) => w[i].text === a && w[i + 1]?.text === b));
+const fence = /^[;:[\]–—]$/u;
+const bracket = /^[(),]$/u;
+const relative = /^któr\p{L}+$/u;
+const sentenceCache = new WeakMap(), turnCache = new WeakMap();
+
+function sentences(rows, joined) {
+  if (sentenceCache.has(rows)) return sentenceCache.get(rows);
+  const list = [];
+  let now = [];
+  const close = end => {
+    if (now.length > 3) list.push({ words: now, end, full: now.map(w => w.text).join(" ") + end });
+    now = [];
+  };
+  for (const [i, line] of rows.entries()) {
+    if (i && !joined(i - 1)) close("");
+    if (/[|\t]/u.test(line)) {
+      close("");
+      continue;
+    }
+    for (const m of line.matchAll(/[\p{L}\p{M}\d]+|[^\s\p{L}\p{M}\d]/gu)) {
+      let text = m[0].toLowerCase();
+      const inNumber = /\d/u.test(line[m.index - 1] ?? "") && /\d/u.test(line[m.index + 1] ?? "");
+      // Dwukropek i średnik też zamykają zdanie: „Uwaga: nie płacisz, jeśli masz kartę.”.
+      if ((/^[.!?…]$/u.test(text) && !(text === "." && /^\p{Zs}*[\p{Ll}\d,;:)]/u.test(line.slice(m.index + 1)))) || (/^[:;]$/u.test(text) && !inNumber)) {
+        close(text);
+        continue;
+      }
+      if (!now.length && /^[-*+>#_\d.)]+$/u.test(text)) continue;
+      // Przecinek w liczbie nie dzieli zdania.
+      if (/^[,:]$/u.test(text) && inNumber) text = "0" + text + "0";
+      now.push({ text: text === "jeżeli" ? "jeśli" : text, line: i, at: m.index });
+    }
+  }
+  close("");
+  sentenceCache.set(rows, list);
+  return list;
+}
+
+// Zdanie główne bez drugiego spójnika podrzędnego. Przecinki tylko wokół wtrąconego „który…” albo w nawiasie.
+function mainPart(words) {
+  if (!words.length || words.some((w, i) => fence.test(w.text) || opens(words, i))) return false;
+  let depth = 0;
+  const commas = words.flatMap((w, i) => {
+    if (w.text === "(") depth++;
+    if (w.text === ")") depth--;
+    return w.text === "," && depth < 1 ? [i] : [];
+  });
+  return !depth && commas.length % 2 === 0 && commas.every((c, n) => n % 2 || relative.test(words[c + 1]?.text ?? "") || relative.test(words[c + 2]?.text ?? ""));
+}
+
+// Podziały zdania na część główną i podrzędną: z podrzędną na początku i z podrzędną na końcu.
+function splits(s) {
+  if (s.splits) return s.splits;
+  const w = s.words, out = [];
+  const commas = w.flatMap((x, i) => x.text === "," ? [i] : []);
+  const add = (front, cut, sub, main) => {
+    if (sub.length < 2 || sub.some(x => fence.test(x.text) || bracket.test(x.text)) || !mainPart(main)) return;
+    out.push({ front, cut: w[cut], sub: sub.map(x => x.text).join(" "), main, key: main.map(x => x.text).sort().join(" ") });
+  };
+  if (commas.length && opens(w, 0)) {
+    const c = commas[0];
+    add(true, c, w.slice(0, c), w.slice(c + 1));
+    if (/^(?:to|wtedy)$/u.test(w[c + 1]?.text ?? "")) add(true, c, w.slice(0, c), w.slice(c + 2));
+  }
+  if (commas.length && opens(w, commas.at(-1) + 1)) {
+    const c = commas.at(-1);
+    add(false, c, w.slice(c + 1), w.slice(0, c));
+  }
+  return s.splits = out;
+}
+
+// Zdania drugiej wersji, które różnią się od zdania pierwszej wersji tylko miejscem zdania podrzędnego.
+function turns(rows, joined) {
+  if (turnCache.get(rows[0])?.other === rows[1]) return turnCache.get(rows[0]).list;
+  const [first, second] = [0, 1].map(n => sentences(rows[n], joined[n]));
+  const list = [];
+  // Zdania obecne w obu wersjach bez zmian odliczamy po jednym egzemplarzu, żeby powtórzone zdanie mogło się przestawić.
+  const used = new Set(), kept = new Set();
+  for (const [n, p] of first.entries()) {
+    const same = q => !used.has(q) && q.full === p.full;
+    const q = same(second[n] ?? {}) ? second[n] : second.find(same);
+    if (q) used.add(q), kept.add(p);
+  }
+  for (const p of first) {
+    if (kept.has(p) || !p.words.some(w => w.text === ",")) continue;
+    for (const a of splits(p)) {
+      const q = second.find(q => !used.has(q) && q.end === p.end && Math.abs(q.words.length - p.words.length) < 2 &&
+        splits(q).some(b => b.front !== a.front && b.sub === a.sub && b.key === a.key &&
+          (b.main.every((w, i) => w.text === a.main[i].text) || (!b.main.some(w => bracket.test(w.text)) && sameSense(a.main, b.main))) && (q.turn = b)));
+      if (!q) continue;
+      used.add(q);
+      list.push({ from: q.words[0], cut: q.turn.cut, to: q.words.at(-1) });
+      break;
+    }
+  }
+  turnCache.set(rows[0], { other: rows[1], list });
+  return list;
+}
+
+// 1: przed przecinkiem, który dzieli przestawione zdanie, 2: za nim, 0: poza zdaniem.
+function side(t, line, at) {
+  const after = (x, y) => line > x.line || (line === x.line && at >= x.at + y);
+  if (!after(t.from, 0) || after(t.to, 1)) return 0;
+  return after(t.cut, 0) ? 2 : 1;
+}
+
+function turnItems(list, found, rows) {
+  const out = [...list];
+  const at = new Map();
+  for (const t of found) {
+    const slots = [], one = [], two = [];
+    for (const [n, item] of list.entries()) {
+      const line = item.location.line - 1;
+      if (line < t.from.line || line > t.to.line) continue;
+      if (!at.has(line)) at.set(line, columns(rows[line]));
+      const where = side(t, line, at.get(line)[item.location.column - 1]);
+      if (!where) continue;
+      slots.push(n);
+      (where === 1 ? one : two).push(item);
+    }
+    if (one.length && two.length) [...two, ...one].forEach((item, i) => out[slots[i]] = item);
+  }
+  return out;
+}
+
+function turnClauses(list, found) {
+  for (const t of found) {
+    const [one, two] = [1, 2].map(n => list.filter(c => side(t, ...c.from) === n));
+    for (const c of one) c.index += two.length;
+    for (const c of two) c.index -= one.length;
+  }
+}
+
 // Zwraca wartości drugiej wersji w kolejności z pierwszej w tych członach, w których zmienił się tylko szyk.
-// Gdy któryś człon stoi w innym miejscu względem pozostałych, niczego nie zmienia.
+// Gdy któryś człon stoi w innym miejscu względem pozostałych, niczego nie zmienia. Wyjątkiem jest
+// zdanie podrzędne przeniesione na drugą stronę zdania głównego: jego wartości wracają na miejsce z pierwszej wersji.
 export function settleOrder(rows, items, joined) {
   const [x, y] = items;
   if (x.length === y.length && x.every((item, i) => item.id === y[i].id && item.key === y[i].key)) return items;
   const [first, second] = [0, 1].map(n => clauses(rows[n], items[n], joined[n]));
+  const found = turns(rows, joined);
+  if (found.length) {
+    items = [x, turnItems(y, found, rows[1])];
+    turnClauses(second, found);
+  }
   const unique = list => {
     const map = new Map();
     for (const x of list) map.set(x.key, map.has(x.key) ? null : x);

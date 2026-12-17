@@ -2,6 +2,21 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.107] - 2026-12-17
+
+### Fixed
+- Zdanie podrzędne przeniesione przed zdanie główne albo za nie nie daje już fałszywego `KOLEJNOSC`, gdy sens został ten sam: „Nie płacisz, jeśli masz kartę” i „Jeśli masz kartę, nie płacisz”, „Nie pobieramy opłat, gdy konto jest nieaktywne” i „Gdy konto jest nieaktywne, opłat nie pobieramy”, „Nie wydamy towaru, dopóki nie zapłacisz 100 zł” i „Dopóki nie zapłacisz 100 zł, nie wydamy towaru”. Na 83 nowych parach fałszywych alarmów było 40, zostały 3.
+- Dotyczy zdań z „jeśli”, „jeżeli”, „gdy”, „dopóki”, „zanim”, „ponieważ”, „skoro”, „chociaż”, „choć”, „gdyby”, „o ile”, „chyba że” i „mimo że”, także z „to” lub „wtedy” po przecinku, po dwukropku, na liście, w Markdown i po złamaniu wiersza.
+
+### Changed
+- `scripts/order.mjs` rozpoznaje zdanie, które różni się od zdania pierwszej wersji tylko miejscem zdania podrzędnego. Zdanie podrzędne musi mieć te same słowa w tym samym szyku. W zdaniu głównym może zmienić się szyk, gdy każde „nie”, przyimek i liczba stoją przy tym samym słowie. Wartości przestawionego zdania wracają wtedy na miejsce z pierwszej wersji, a dalsze porównanie kolejności działa jak dotąd.
+- Zamienione kwoty, przeczenie przy innym słowie i inny warunek nadal dają alarm: „Jeśli masz kartę, zapłać 10 zł” zamiast „Zapłać 5 zł, jeśli masz kartę”, „Jeśli nie masz karty, płacisz”, „Nie masz karty, jeśli płacisz”.
+
+### Known limitations
+- „Kiedy”, „aby” i „żeby” są pominięte, bo „Powiedz, kiedy wracasz” to pytanie, a „Nie przyszedłem, żeby się kłócić” przeczy celowi. „Nie otwieraj obudowy, kiedy urządzenie jest podłączone” → „Kiedy urządzenie jest podłączone, nie otwieraj obudowy” nadal daje `WARUNEK`.
+- Gdy podmiot przeszedł ze zdania głównego do podrzędnego („Pracownik nie dostanie premii, jeśli nie wykona planu” → „Jeśli pracownik nie wykona planu, nie dostanie premii”), alarm zostaje.
+- Przecinek w cytacie lub nawiasie zdania podrzędnego, tabele oraz zdanie przestawione razem z innym zdaniem nadal mogą dawać alarm.
+
 ## [1.17.106] - 2026-12-17
 
 ### Added

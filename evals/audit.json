@@ -97,6 +97,7 @@
     ["Trzeba złożyć wniosek.", "Złóż wniosek.", []],
     ["Zespół pracuje zdalnie.", "Zespół może pracować zdalnie.", ["MODALNOSC"]],
     ["Nie może wejść.", "Może nie wejść.", ["KOLEJNOSC"]],
+    ["Nie płacisz, jeśli masz kartę.", "Jeśli masz kartę, nie płacisz.", []],
     ["Nie przyjmujemy zwrotów.", "Przyjmujemy zwroty.", ["NEGACJA"]],
     ["Klient nie zgłosił, że towar jest uszkodzony.", "Klient zgłosił, że towar nie jest uszkodzony.", ["ZAKRES-NEGACJI"]],
     ["Nie wiemy, czy dostawa dotrze w piątek.", "Wiemy, że dostawa nie dotrze w piątek.", ["ZAKRES-NEGACJI"]],
