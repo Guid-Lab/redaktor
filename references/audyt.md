@@ -323,9 +323,15 @@ Ten sam sygnał wskazuje cztery inne zmiany, przy których pozostałe słowa zos
   „zamiast masła użyj oleju” → „zamiast oleju użyj masła”, „zamień stary filtr
   na nowy” → „zamień nowy filtr na stary”,
 - kolejność czynności przy „potem” i „następnie”,
-- „przed”, „po” i „podczas” przy tym samym rzeczowniku,
+- „przed”, „po”, „podczas”, „między” i „przy” obok tego samego zdarzenia, np.
+  „przy odbiorze” → „przed odbiorem”. „W dniu”, „w chwili”, „z chwilą”, „na
+  etapie” i „na spotkaniu” liczą się jak „podczas”,
 - podmianę w zamkniętej rodzinie: droga podania leku, sposób kontaktu, forma
   zapłaty, kopia i oryginał, okres („miesięcznie” → „rocznie”).
+
+„Przy”, „przed” i „pod” obok nazwy miejsca, np. „przy bramie” → „przed bramą”,
+nie dają alarmu. „Przed wejściem” i „przy wejściu” też nie, bo mogą wskazywać
+miejsce. Porównaj je samodzielnie.
 
 „A jest tańszy niż B” i „B jest droższy niż A” znaczą to samo, więc alarmu nie
 ma. „A kosztuje mniej niż B” skrypt czyta jako granicę i daje alarm `GRANICA`.

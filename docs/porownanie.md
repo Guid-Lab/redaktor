@@ -618,6 +618,18 @@ odmianie, np. „przed terminem” → „po terminie” i „przed świętami�
 świętach”. Osobno liczy też „podczas” i „w trakcie”: „przed jedzeniem” →
 „podczas jedzenia”.
 
+Przy nazwie zdarzenia „przy odbiorze”, „w dniu odbioru”, „w chwili odbioru”
+i „podczas odbioru” znaczą to samo, więc możesz je zamieniać bez alarmu. Alarm
+daje zmiana chwili:
+
+- „Opłatę pobieramy przy odbiorze” → „Opłatę pobieramy przed odbiorem”,
+- „Decyzję ogłosimy na spotkaniu” → „Decyzję ogłosimy po spotkaniu”,
+- „Przed wizytą zadzwoń, a po wizycie napisz” → „Po wizycie zadzwoń, a przed
+  wizytą napisz”.
+
+Zmiana miejsca, np. „przy restauracji” → „przed restauracją”, nie daje alarmu.
+Sprawdź ją samodzielnie.
+
 Audyt wykrywa również zamianę stron porównania i kolejności czynności, gdy
 wszystkie słowa zostają:
 

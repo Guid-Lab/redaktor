@@ -2,6 +2,18 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.92] - 2026-12-17
+
+### Fixed
+- `PRZECIWIENSTWO` wykrywa zmianę chwili względem zdarzenia, np. „Opłatę pobieramy przy odbiorze” wobec „Opłatę pobieramy przed odbiorem”, „Decyzję ogłosimy na spotkaniu” wobec „Decyzję ogłosimy po spotkaniu” i „Zaliczkę wpłać w dniu podpisania umowy” wobec „Zaliczkę wpłać po podpisaniu umowy”. Wcześniej większość takich zmian przechodziła bez sygnału.
+- Sygnał obejmuje też zamianę „przed” i „po” między dwiema czynnościami: „Przed wizytą zadzwoń, a po wizycie napisz” wobec „Po wizycie zadzwoń, a przed wizytą napisz”.
+
+### Added
+- Moduł `scripts/moments.mjs` z testami. „Przy odbiorze”, „w dniu odbioru”, „w chwili odbioru” i „podczas odbioru” czyta jako tę samą chwilę, więc takie uproszczenie nie daje sygnału.
+
+### Known limitations
+- Zmiana miejsca, np. „przy bramie” wobec „przed bramą”, oraz „przy wejściu” wobec „przed wejściem” wymaga ręcznej kontroli.
+
 ## [1.17.91] - 2026-12-17
 
 ### Fixed

@@ -1,5 +1,6 @@
 // Podmiana słowa na przeciwne przy zachowanej reszcie zdania odwraca sens,
 // choć liczby, daty i nazwy pozostają bez zmian.
+import { joinMoments, momentAt, movedMoment } from "./moments.mjs";
 import { anchorStem } from "./meaning.mjs";
 import { variant, joinVariants, sides, swapped } from "./variants.mjs";
 
@@ -64,8 +65,8 @@ const groups = [
   { name: "doba", a: /^(?:dzień$|dzienn(?:[yaeą]|ego|ej|ym|ych|ymi|ie)$)/u, b: /^(?:noc[yą]?$|nocn(?:[yaeą]|ego|ej|ym|ych|ymi|ie)$)/u },
   { name: "etap", a: /^(?:począt|wstępn|pierwsz|rozpocz|zacz(?:yn|n|ą|ę))/u, b: /^(?:koniec$|końc|ostateczn|ostatni(?!o)|(?:za|s|u)?kończ)/u },
   { name: "czas", a: /^(?:przyszł|następn|kolejn)/u, b: /^(?:przeszł|ubiegł|minion|zeszł|poprzedn)/u },
-  { name: "ruch", a: /^(?:(?:przy|do|we?)(?:jazd|jecha|jeżdż|lot|lec|latuj|pływ|płyn|w[oó]z|wie[źz]|woż|chodz|szed|szł|jś[ćc]|jd)|napływ)/u,
-    b: /^(?:ode?|wy)(?:jazd|jecha|jeżdż|lot|lec|latuj|pływ|płyn|w[oó]z|wie[źz]|woż|chodz|szed|szł|jś[ćc]|jd)/u },
+  { name: "ruch", a: /^(?:(?:przy|do|we?)(?:jazd|jeźdz|jecha|jeżdż|lot|lec|latuj|pływ|płyn|w[oó]z|wie[źz]|woż|chodz|szed|szł|jś[ćc]|jd)|napływ)/u,
+    b: /^(?:ode?|wy)(?:jazd|jeźdz|jecha|jeżdż|lot|lec|latuj|pływ|płyn|w[oó]z|wie[źz]|woż|chodz|szed|szł|jś[ćc]|jd)/u },
   { name: "łączenie", a: /^(?:pod|przy|do|za|po)łącz(?!n)/u, b: /^(?:od|roz)łącz(?!n)/u },
   { name: "blokada", a: /^(?:za)?blok(?:uj|ow|ad)/u, b: /^odblok/u },
   { name: "szyfr", a: /^(?:za)?(?:szyfr|kod(?:uj|ow))/u, b: /^(?:od|roz|de)(?:szyfr|kod)/u },
@@ -192,7 +193,7 @@ const latest = /(?<![\p{L}\d])nie +(później|wcześniej) +niż(?![\p{L}\d])/giu
 export function readOpposites(raw, location, list) {
   // Długie zdanie urzędowe też ma jeden sens. Granica chroni tylko przed tekstem bez kropek.
   if (raw.length > 1500) return;
-  const joined = joinVariants(raw).replace(entry, "mocstart $1").replace(force, (all, start) => start ? "mocstart" : "mockoniec").replace(/(?<![\p{L}\d])(?:(z) +(góry|dołu|powodu)|(na) +(skutek)|(w) +(ciągu|terminie)|(przed) +(upływem)|(po) +(upływie))(?![\p{L}\d])/giu,
+  const joined = joinVariants(joinMoments(raw)).replace(entry, "mocstart $1").replace(force, (all, start) => start ? "mocstart" : "mockoniec").replace(/(?<![\p{L}\d])(?:(z) +(góry|dołu|powodu)|(na) +(skutek)|(w) +(ciągu|terminie)|(przed) +(upływem)|(po) +(upływie))(?![\p{L}\d])/giu,
     (...m) => m.slice(1, 11).join("")).replace(bound, "$1").replace(latest, "naj$1");
   const lower = joined.toLowerCase();
   // Znak wyróżnienia przy słowie może być dosłowny, więc „_nie_” nie liczy się jako przeczenie.
@@ -205,7 +206,7 @@ export function readOpposites(raw, location, list) {
 
 // „alt” wybiera drugi odczyt słów, które go mają. Wynik mówi, czy zdanie ma takie słowo.
 function build(words, tokens, joined, location, list, alt) {
-  const frame = [], poles = [], line = [], places = [];
+  const frame = [], poles = [], line = [], places = [], seats = [], moments = [];
   let dual = false;
   const put = (mark, read, group = "") => {
     frame.push(mark);
@@ -231,7 +232,20 @@ function build(words, tokens, joined, location, list, alt) {
         word = word.slice(negated.length);
       }
     }
-    if (!negated && above[word]) places.push(above[word]);
+    const moment = !negated && momentAt(words, i);
+    // „Przed wizytą i po wizycie” to para równorzędna, więc jej kolejność nic nie zmienia.
+    const paired = i > 2 && joints.has(words[i - 1]) && (above[words[i - 3]] || momentAt(words, i - 3)) && key(words[i - 2]) === key(words[i + 1] ?? "");
+    const seat = (list, side, name) => {
+      if (paired && list.length) list.at(-1)[1] = [...list.at(-1)[1] + side].sort().join("");
+      else list.push([name, side]);
+    };
+    if (moment) seat(moments, moment[1], moment[0]);
+    if (!negated && above[word]) {
+      places.push(above[word]);
+      seat(seats, above[word], "");
+    }
+    // „Między posiłkami” wskazuje chwilę, a „między 5 a 10” granice liczby.
+    if (moment?.[1] === "g") continue;
     if (!negated && skipped.has(word)) continue;
     const entry = read(word), other = alt && entry.other;
     if (entry.other) dual = true;
@@ -279,12 +293,15 @@ function build(words, tokens, joined, location, list, alt) {
     order,
     shape: full.map((x) => x.length).sort().join(" "),
     routes: routes(joined),
+    // „Przed wizytą zadzwoń, a po wizycie napisz”: przy tym samym szyku liczy się też kolejność przyimków.
+    seats: seats.join(""),
     places: places.sort().join(""),
+    moments,
     sides: sides(words, key, (x) => joints.has(x) || skipped.has(x) || x === "nie"),
     digits: /\d/u.test(joined),
     location,
   };
-  row.whole = [row.value, row.places, row.frame, row.order, row.sides.map((x) => x.mark + ":" + x.first[0]).join(","), row.routes.map((x) => x[0].join(" ") + ">" + x[1].join(" ")).join(";")].join("|");
+  row.whole = [row.value, row.seats, row.moments.join(), row.frame, row.order, row.sides.map((x) => x.mark + ":" + x.first[0]).join(","), row.routes.map((x) => x[0].join(" ") + ">" + x[1].join(" ")).join(";")].join("|");
   list.push(row);
   return dual;
 }
@@ -337,6 +354,8 @@ export function compareOpposites(before, after, changes) {
     for (let i = 0; i < rows.length; i++) {
       if (mirrored(rows[i], rest[i])) continue;
       if (rows[i].value !== rest[i].value || reversed(rows[i], rest[i]) || swapped(rows[i].sides, rest[i].sides) ||
+          movedMoment(rows[i].moments, rest[i].moments, rows[i].frame === rest[i].frame) ||
+          (rows[i].frame === rest[i].frame && rows[i].seats.length === rest[i].seats.length && rows[i].seats !== rest[i].seats) ||
           (rows[i].places !== rest[i].places && rows[i].places.length === rest[i].places.length)) {
         // Oba odczyty tego samego zdania wskazują jedną zmianę.
         if (seen.has(rows[i].location)) continue;
