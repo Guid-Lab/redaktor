@@ -1104,8 +1104,8 @@ najwyżej dwa słowa z początku zdania głównego i muszą stanąć zaraz po
 spójniku, a reszta obu zdań zostaje bez zmian. Przysłówek, partykuła ani
 przyimek nie są podmiotem: „Zawsze płacisz, gdy kupujesz bilet” → „Gdy zawsze
 kupujesz bilet, płacisz” daje alarm. Inny podmiot, inne „nie” albo inne słowo
-w warunku też dają alarm. Gdy warunek ma liczbę z przecinkiem („gdy ma
-średnią 5,0”), przeniesiony podmiot nadal daje `TRESC-WARUNKU`.
+w warunku też dają alarm. Przecinek między cyframi („gdy ma średnią 5,0”)
+nie kończy warunku.
 
 ### Przestawione zdania i punkty listy
 

@@ -2,6 +2,14 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.110] - 2026-12-17
+
+### Fixed
+- Liczba z przecinkiem dziesiętnym nie ucina już treści warunku: „gdy ma średnią 5,0” to cały warunek, a nie „gdy ma średnią 5” i reszta „0”. Przestawienie takiego zdania nie daje fałszywego `TRESC-WARUNKU`: „Uczeń dostaje nagrodę, gdy ma średnią 5,0” → „Gdy uczeń ma średnią 5,0, dostaje nagrodę”, „Kierowca nie może prowadzić, jeśli ma 0,2 promila” → „Jeśli kierowca ma 0,2 promila, nie może prowadzić”. Warunek złamany między wierszami też łączy się przy takiej liczbie. Na 15 nowych parach niezgodności były 2, nie została żadna.
+
+### Changed
+- Test przeniesionego podmiotu ma nową nazwę `scripts/condition-move.test.mjs` i obejmuje też liczby z przecinkiem.
+
 ## [1.17.109] - 2026-12-17
 
 ### Fixed

@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { audit } from "./audit-pl.mjs";
 import { subjectWord } from "./order.mjs";
+import { conditionOf, wrappedCondition } from "./meaning.mjs";
 
 const ids = (a, b) => audit(a, b).changes.map(c => c.id);
 const both = (a, b, expected) => {
@@ -40,4 +41,23 @@ test("inny podmiot, przeczenie albo treść warunku zostają alarmem", () => {
 test("przysłówek, partykuła i przyimek nie są podmiotem", () => {
   for (const word of ["klient", "pan", "kowalski", "zarząd"]) assert.ok(subjectWord(word), word);
   for (const word of ["nie", "zawsze", "tylko", "wtedy", "w", "jeśli", "się", "5"]) assert.ok(!subjectWord(word), word);
+});
+
+test("liczba z przecinkiem dziesiętnym nie ucina warunku", () => {
+  assert.equal(conditionOf("uczeń dostaje nagrodę, gdy ma średnią 5,0."), "ma średnią 5,0.");
+  assert.equal(conditionOf("płać 2,5 zł, gdy masz 3 zł, a potem 1"), "masz 3 zł");
+  assert.equal(wrappedCondition("Uczeń dostaje nagrodę, gdy ma", "średnią 5,0.")?.text, "uczeń dostaje nagrodę, gdy ma średnią 5,0");
+  for (const [a, b] of [
+    ["Uczeń dostaje nagrodę, gdy ma średnią 5,0.", "Gdy uczeń ma średnią 5,0, dostaje nagrodę."],
+    ["Kierowca nie może prowadzić, jeśli ma 0,2 promila.", "Jeśli kierowca ma 0,2 promila, nie może prowadzić."],
+    ["Dopłacamy 0,50 zł, gdy paczka waży 2,5 kg.", "Gdy paczka waży 2,5 kg, dopłacamy 0,50 zł."],
+  ]) both(a, b, []);
+  for (const [a, b] of [
+    ["Wstrzymaj pracę, gdy stężenie przekroczy 0,5 mg.", "Wstrzymaj pracę, gdy stężenie przekroczy 0,8 mg."],
+    ["Wstrzymaj pracę, gdy stężenie przekroczy 0,5 mg.", "Wstrzymaj pracę, gdy stężenie nie przekroczy 0,5 mg."],
+    ["Kierowca nie może prowadzić, jeśli ma 0,2 promila.", "Kierowca może prowadzić, jeśli ma 0,2 promila."],
+  ]) {
+    assert.notDeepEqual(ids(a, b), [], a + " → " + b);
+    assert.notDeepEqual(ids(b, a), [], b + " → " + a);
+  }
 });

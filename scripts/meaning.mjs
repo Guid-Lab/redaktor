@@ -20,7 +20,7 @@ const namedTime = "dzie[ńn]|dni(?:a|u|em)?|chwil\\p{L}*|moment\\p{L}*|czas\\p{L
 export const whenLead = String.raw`(?<![\p{L}\p{N}_])(?:(?:${knowWhen})(?: +[\p{L}\d]+){0,2}|(?:${tellWhen})(?: +(?:mi|nam|mu|jej|im|go|ją|ich|się|to|ci|wam))?|${namedTime})`;
 // „Zadzwoń, kiedy dojedziesz” stawia ten sam warunek co „Zadzwoń, gdy dojedziesz”, więc „kiedy” na końcu zdania
 // też niesie treść warunku. Pytanie („Powiedz, kiedy wracasz?”) zostaje poza warunkiem.
-const cond = new RegExp(String.raw`(?:^|, *(?:a +)?)(?:jeśli|jeżeli|o ile|gdy|^kiedy(?= [^,]{2,100},)|(?<!${whenLead} *, *(?:a +)?)(?<=, *(?:a +)?)kiedy(?! +indziej)(?= [^,?]{2,100}[.!;…]?$)|pod warunkiem,? że) +([^,]+)`, "iu");
+const cond = new RegExp(String.raw`(?:^|, *(?:a +)?)(?:jeśli|jeżeli|o ile|gdy|^kiedy(?= [^,]{2,100},)|(?<!${whenLead} *, *(?:a +)?)(?<=, *(?:a +)?)kiedy(?! +indziej)(?= [^,?]{2,100}[.!;…]?$)|pod warunkiem,? że) +((?:[^,]|(?<=\d),(?=\d))+)`, "iu");
 export const conditionOf = (text) => text.match(cond)?.[1].toLowerCase();
 const attachment =
   /(?<!\p{L})(załącznik(?:ach|iem|ów|a|u|i)?|tabel(?:a|i|ę|ą)|rozdział(?:u|em|ach)?|(?:punkt(?:u|em)?|punkcie)|sekcj[aię]) +(?:nr\.? +)?([A-Z]|\d+[a-zA-Z]?(?:\.\d+)*|[IVXLCDM]+)(?![\p{L}\d])/gu;
@@ -157,7 +157,7 @@ export function wrappedCondition(raw, next) {
   if (!tail) return;
   const text = clean((raw + " " + tail).replace(/\p{Zs}/gu, " ")).replace(/[.!]$/u, "");
   if (text.length > 240 || !cond.test(text)) return;
-  const sides = text.replace(/pod warunkiem, że/gu, "pod warunkiem że").split(",");
+  const sides = text.replace(/pod warunkiem, że/gu, "pod warunkiem że").split(/(?<!\d),|,(?!\d)/u);
   if (sides.length === 2 && sides.every(part => part.trim())) return { text, tail };
 }
 
