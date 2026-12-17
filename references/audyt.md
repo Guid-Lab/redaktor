@@ -905,7 +905,8 @@ zabrania, czy zwalnia z obowiązku. Skrypt przenosi do możliwych parafraz parę
 w której ta siła została: „Należy złożyć wniosek” i „Złóż wniosek”, „Zabrania
 się palenia” i „Nie wolno palić”, „Istnieje możliwość złożenia wniosku online”
 i „Wniosek można złożyć online”, „Nie musisz przychodzić” i „Możesz nie
-przychodzić”, „W przypadku braku wpłaty” i „Jeśli nie wpłacisz”. W parafrazach sprawdź resztę zdania: adresata, termin, zakres i to,
+przychodzić”, „Nie jest konieczne, aby klient podpisał umowę” i „Klient nie musi
+podpisywać umowy”, „W przypadku braku wpłaty” i „Jeśli nie wpłacisz”. W parafrazach sprawdź resztę zdania: adresata, termin, zakres i to,
 czego dotyczy polecenie. Skrypt ocenia tu tylko siłę.
 
 Alarm zostaje przy:

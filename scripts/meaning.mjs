@@ -656,7 +656,9 @@ export function compareMeaning(before, after, changes, startsBefore, startsAfter
         const changedDocument = differentDocuments(x.document, y.document, x.complete && y.complete);
         const changedRecipient = x.recipient !== y.recipient && x.complete && y.complete &&
           paymentBasis.test(x.document) && paymentBasis.test(y.document);
-        if (x.value === y.value && !changedDocument && !changedRecipient) continue;
+        // „Klient musi podpisać” daje słowo z tekstu, a „klient podpisał” nazwę roli: wielka litera nie zmienia osoby.
+        const sameValue = x.value === y.value || (x.id === "PODMIOT" && typeof x.value === "string" && typeof y.value === "string" && x.value.toLowerCase() === y.value.toLowerCase());
+        if (sameValue && !changedDocument && !changedRecipient) continue;
         const id = x.id;
         if (id === "ZLECENIE") {
           if (x.confirmed || y.confirmed) continue;

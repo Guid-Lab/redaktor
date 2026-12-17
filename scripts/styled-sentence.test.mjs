@@ -71,7 +71,6 @@ test("raport pokazuje fragment zdania z wyróżnieniem tak jak w dokumencie", ()
 
 test("zdanie wyróżnione w całości ma fragment bez znaczników zewnętrznych", () => {
   assert.deepEqual(changes("**Klient _musi_ podpisać umowę do _12 maja_ 2026 r.**", "Klient podpisuje umowę do 13 maja 2026 r."), [
-    { id: "PODMIOT", before: place(1, 3, "Klient _musi_ podpisać umowę do _12 maja_ 2026 r."), after: place(1, 1, "Klient podpisuje umowę do 13 maja 2026 r.") },
     { id: "MODALNOSC", before: place(1, 11, "musi"), after: null },
     { id: "DATA", before: place(1, 35, "_12 maja_ 2026"), after: place(1, 27, "13 maja 2026") },
   ]);

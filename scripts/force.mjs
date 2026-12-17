@@ -77,6 +77,8 @@ const all = new RegExp(rules.map(([, , source], n) => `(?<r${n}>${from}(?:${sour
 // Warunek z przeczeniem: „w przypadku braku wpłaty”, „w razie niezłożenia” i „jeśli nie wpłacisz”.
 const lack = "nie(?!porozumienia|szczęścia)\\p{L}{3,}(?:nia|cia)";
 const unless = new RegExp(`${from}(?:(?<head>(?:w${g}sytuacji|przy)(?=${g}braku${to})|w${g}(?:przypadku|razie))${g}(?:braku|${lack})|(?<if>jeśli|jeżeli|gdy|o${g}ile)${g}(?:[\\p{L}\\p{N}]+${g}){0,6}?(?<not>nie(?!${g}(?:tylko|wolno|można|trzeba|należy|zawsze|${must}|${can})${to})${g}[\\p{L}]+|brakuje|braknie|zabraknie)|(?<none>brak)(?=${g}(?:[\\p{L}\\p{N}]+${g}){1,5}(?:skutkuje|skutkować|powoduje|spowoduje|oznacza|uniemożliwia|uniemożliwi)${to}))${to}`, "giu");
+// „Trzeba, żeby klient zapłacił” i „nie jest konieczne, aby klient podpisał”: czynność wykonuje rola ze zdania z „aby”.
+const purpose = new RegExp(`^,?${g}(?:aby|żeby|by)${g}(\\p{L}{3,})${g}(?:się${g})?\\p{L}+(?:(ł|ła|ło)|(li|ły))${to}`, "u");
 const infinitive = /^(?!(?:\p{L}*ość|sieć|pamięć|część|chęć|pięć|dziewięć|dziesięć|sześć|płeć|treść|wieść)$)(?:\p{L}+ć|\p{L}*móc|\p{L}+(?:strzec|biec|wlec|piec))$/iu;
 const hint = new RegExp(`${from}(?:należ|pozwala|umożliwia|daj[eą]|uprawni|trzeba|mus[iz]|mogą|moż|wolno|prawo|prawa|obowiąz|zobowiąz|wymag|koniecz|niezbędn|potrzeb|zabran|zabron|zakaz|wzbron|niedo|dozwol|dopuszcz|powin|win[in]|warunkiem|brak|w${g}(?:przypadku|razie)${g}nie)`, "iu");
 const common = new Set("jest być oraz albo jako przez przed przy pod nad dla jeśli jeżeli gdy razie przypadku się nie tym tego ten jego jej ich które który która pani pan państwo prosimy proszę także również".split(" "));
@@ -156,8 +158,10 @@ function read(text, belongs) {
         if (/należy$/iu.test(m[0]) && !/obowiązk|zada(?:ń|nia)/iu.test(part)) belongs.push([mark[1] - 6, mark[1]]);
         continue;
       }
-      const own = who === "verb" ? person(part, m, 0) : who === "you" ? "x" : who;
-      list.push({ kind, who: own, marks: [mark], you: who === "you" || (who === "verb" && own === "x"), role: /^(?:3p?|able)$/u.test(own) ? actor(part, m.index, end, own) : null });
+      let own = who === "verb" ? person(part, m, 0) : who === "you" ? "x" : who, role = /^(?:3p?|able)$/u.test(own) ? actor(part, m.index, end, own) : null;
+      const doer = who === "x" && part.slice(end).match(purpose), named = doer && roles.get(doer[1].toLowerCase());
+      if (named && (doer[2] ? /n/u : /N/u).test(named.cases)) [own, role] = [doer[2] ? "3" : "3p", named.name];
+      list.push({ kind, who: own, marks: [mark], you: who === "you" || (who === "verb" && own === "x"), role });
     }
     for (const m of part.matchAll(unless)) {
       const marks = m.groups.if ? [[at + m.index, at + m.index + m.groups.if.length], [at + m.index + m[0].length - m.groups.not.length, at + m.index + m[0].length]]

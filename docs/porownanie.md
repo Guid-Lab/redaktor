@@ -128,10 +128,10 @@ Jeśli zdanie zachowało siłę wypowiedzi, para trafia do możliwych parafraz:
 
 | Siła | Zapisy |
 |---|---|
-| obowiązek | należy złożyć, trzeba złożyć, złóż, masz obowiązek złożyć, wymagane jest złożenie |
+| obowiązek | należy złożyć, trzeba złożyć, złóż, masz obowiązek złożyć, wymagane jest złożenie, trzeba, żeby klient złożył |
 | zgoda | można, możesz, masz prawo, posiadasz uprawnienia, dopuszcza się, istnieje możliwość, aplikacja pozwala, system umożliwia |
 | zakaz | nie wolno, zabrania się, nie pal, palenie jest zabronione, regulamin nie pozwala |
-| brak obowiązku | nie trzeba, nie musisz, możesz nie składać, można tego nie robić, nie ma obowiązku, jest dobrowolne |
+| brak obowiązku | nie trzeba, nie musisz, możesz nie składać, można tego nie robić, nie ma obowiązku, jest dobrowolne, nie jest konieczne, aby klient złożył |
 | warunek z przeczeniem | w przypadku braku wpłaty, w razie niedokonania wpłaty, jeśli nie wpłacisz |
 
 Alarm zostaje, gdy zapis przechodzi do innego wiersza tabeli: „można” → „trzeba”,

@@ -2,6 +2,12 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.113] - 2026-12-17
+
+### Fixed
+- „Trzeba, żeby klient zapłacił” i „Nie jest konieczne, aby klient podpisał” przypisują obowiązek roli ze zdania z „aby”, więc para z „Klient musi zapłacić” albo „Klient nie musi podpisywać” trafia do możliwych parafraz zamiast fałszywego `MODALNOSC` i `PODMIOT`. Rola musi pasować liczbą do czasownika („klienci podpisali”). Alarm zostaje przy innej roli („Pracownik musi zapłacić”), innej sile („Klient nie może podpisać”) i przy samym fakcie („Klient podpisał umowę” → „Klient musi podpisać umowę”).
+- `PODMIOT` nie porównuje wielkości liter: „klient” z nazwy roli i „Klient” z początku zdania to ta sama osoba. „Klient musi podpisać umowę” → „Klient podpisuje umowę” daje już tylko `MODALNOSC` (od 1.17.50 dawało też fałszywe `PODMIOT`), a „Pracownik podpisuje umowę” nadal daje `PODMIOT`. Na 27 nowych parach niezgodności było 13, nie została żadna. Znika też ostatnia niezgodność z 1.17.111.
+
 ## [1.17.112] - 2026-12-17
 
 ### Fixed

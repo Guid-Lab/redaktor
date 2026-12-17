@@ -97,6 +97,11 @@ const same = [
   ["Pracownik nie musi podpisywać listy.", "Pracownik może nie podpisywać listy."],
   ["Nie muszę tego robić.", "Mogę tego nie robić."],
   ["Nie trzeba składać wniosku.", "Można nie składać wniosku."],
+  // Czynność ze zdania z „aby” wykonuje nazwana w nim rola.
+  ["Trzeba, żeby klient zapłacił czynsz.", "Klient musi zapłacić czynsz."],
+  ["Nie jest konieczne, aby klient podpisał umowę.", "Klient nie musi podpisywać umowy."],
+  ["Wymagane jest, żeby klient podpisał umowę.", "Klient musi podpisać umowę."],
+  ["Trzeba, żeby klienci podpisali umowę.", "Klienci muszą podpisać umowę."],
 ];
 
 // Inna siła, inny warunek albo inna treść polecenia.
@@ -183,7 +188,17 @@ const other = [
   ["Można nie tylko płacić kartą.", "Nie trzeba płacić kartą."],
   ["Nie trzeba składać wniosku.", "Nie można składać wniosku."],
   ["Klient nie musi podawać numeru.", "Pracownik może nie podawać numeru."],
+  ["Trzeba, żeby klient zapłacił czynsz.", "Pracownik musi zapłacić czynsz."],
+  ["Nie jest konieczne, aby klient podpisał umowę.", "Klient musi podpisać umowę."],
+  ["Trzeba, żeby klient podpisał umowę.", "Klient nie może podpisać umowy."],
+  ["Trzeba, żeby klienci podpisali umowę.", "Pracownicy muszą podpisać umowę."],
+  ["Klient podpisał umowę.", "Klient musi podpisać umowę."],
 ];
+
+test("ta sama rola z wielkiej i z małej litery to nie zmiana osoby", () => {
+  assert.deepEqual(changes("Klient musi podpisać umowę.", "Klient podpisuje umowę.").map(c => c.id), ["MODALNOSC"]);
+  assert.deepEqual(changes("Klient musi podpisać umowę.", "Pracownik podpisuje umowę.").map(c => c.id), ["PODMIOT", "MODALNOSC"]);
+});
 
 for (const [a, b] of same) test("ten sam sens: " + a + " / " + b, () => {
   assert.deepEqual(changes(a, b), []);
