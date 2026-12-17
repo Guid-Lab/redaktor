@@ -691,8 +691,9 @@ test("DOCX, wspólny podtytuł w różnych filiach i zmiana poziomu konspektu",{
   assert.deepEqual(compare(b+a,0).changes,[]);
   const wrong = compare(part("Gdyni",3)+part("Toruniu",8),2);
   assert.deepEqual(wrong.changes.map(c=>[c.id,c.before.line,c.after.line]),[["MIARA",5,11],["MIARA",11,5]]);
-  for (const props of [outline(0),outline(2),""])
-    assert.ok(compare(part("Gdyni",8,props)+a,2).changes.some(c=>c.id==="MIARA"));
+  // Podtytuł na poziomie filii odrywa termin od Gdyni. Głębszy poziom i zwykły akapit zostawiają go na miejscu.
+  assert.ok(compare(part("Gdyni",8,outline(0))+a,2).changes.some(c=>c.id==="MIARA"));
+  for (const props of [outline(2),""]) assert.deepEqual(compare(part("Gdyni",8,props)+a,0).changes,[]);
 });
 
 test("DOCX, zamiana podstawy terminu w dwóch sekcjach o tym samym czasie",{skip},ctx=>{

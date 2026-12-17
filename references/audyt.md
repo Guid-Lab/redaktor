@@ -983,8 +983,8 @@ osoba.”. Skrypt uznaje zmianę za sam szyk, gdy spełnione są trzy warunki:
 Alarm zostaje więc przy „Nie możesz zwrócić towaru przez 30 dni.” → „Możesz
 zwrócić towar nie przez 30 dni.”, „Tylko przez 30 dni możesz zwrócić towar.”
 → „Przez 30 dni możesz zwrócić tylko towar.”, „Zwrot 500 zł po wpłacie 1000
-zł.” → „Zwrot 1000 zł po wpłacie 500 zł.” i przy zamienionych akapitach lub
-punktach listy. Cytaty, kod i adresy muszą zachować swoją kolejność.
+zł.” → „Zwrot 1000 zł po wpłacie 500 zł.” i przy akapitach lub punktach listy
+zamienionych w jednej sekcji. Cytaty, kod i adresy muszą zachować swoją kolejność.
 
 Ograniczenia. Gdy razem z szykiem zmieniło się choć jedno słowo w członie,
 np. „zwrócić” → „oddać”, alarm `KOLEJNOSC` może się pojawić mimo tego samego
@@ -993,6 +993,28 @@ zapłacił 100 zł, a Ewa wpłaciła 200 zł.” → „Ewa wpłaciła 200 zł, 
 zapłacił 100 zł.”, też dostają alarm. Skrypt nie zgłasza nazw i imion zamienionych
 miejscami przy niezmienionych liczbach, np. w rozkładzie „Autobus o 8:00
 jedzie do Lublina o 9:00 do Krakowa”. Takie zdania porównaj ręcznie.
+
+### Przestawione sekcje
+
+Gdy oba dokumenty mają nagłówki (Markdown albo style nagłówków w DOCX), skrypt
+łączy sekcje po nazwach i porównuje je parami w kolejności oryginału. Sama
+zmiana kolejności nie daje sygnałów. Raport i pole `sections` podają wiersze
+przestawionych nagłówków przed i po redakcji. To informacja bez kodu 2 i 3.
+
+Przeczytaj wtedy oba dokumenty jeszcze raz i sprawdź:
+
+- czy kolejność ma znaczenie, np. w instrukcji krok po kroku,
+- czy „powyżej”, „poniżej”, „poprzedni”, „następny” i „jak wspomniano” nadal
+  wskazują właściwe miejsce,
+- czy skrót i termin są objaśnione przy pierwszym użyciu,
+- czy odwołania do numerów rozdziałów zgadzają się z nową numeracją.
+
+Para sekcji wymaga tej samej nazwy w tym samym rozdziale nadrzędnym. Wielkość
+liter, wyróżnienie i numer nagłówka nie mają znaczenia. Jedna sekcja bez pary
+po każdej stronie uchodzi za sekcję ze zmienioną nazwą. Przy nazwach
+powtórzonych, podsekcji przeniesionej do innego rozdziału, nagłówku podkreślonym
+pod kilkoma wierszami i tekście bez nagłówków porównanie zostaje w kolejności
+dokumentu, więc przeniesiona treść może dać zbędne alarmy.
 
 ### Szyk i granice wierszy
 

@@ -394,7 +394,10 @@ for (const mark of ["*", "**", "_", "__"]) {
   test("zamiana funkcji w wyróżnionym opisie dwóch trybów " + mark, () => {
     const a = modes("Druk","Archiwum",sourceFn,targetFn).replaceAll("Serwer",wrap("Serwer"));
     const b = modes("Archiwum","Druk",sourceFn,targetFn);
-    assert.deepEqual(mdChanges(a,b).map(c=>[c.before.line,c.after.line]),[[2,5],[5,2]]);
+    const found = mdChanges(a,b), same = mdChanges(a,modes("Druk","Archiwum",targetFn,sourceFn));
+    assert.deepEqual(found.filter(c=>c.id==="ZAKRES-MOZLIWOSCI").map(c=>[c.before.line,c.after.line]),[[2,5],[5,2]]);
+    // Przestawione tryby dają te same sygnały co tryby na swoich miejscach.
+    assert.deepEqual(found.map(c=>c.id),same.map(c=>c.id));
     // Te same tryby w innej kolejności dają ten sam wynik co tekst bez wyróżnień.
     const swapped = modes("Archiwum","Druk",targetFn,sourceFn), names = list => list.map(c=>c.id);
     assert.deepEqual(names(mdChanges(a,swapped)),names(mdChanges(modes("Druk","Archiwum",sourceFn,targetFn),swapped)));

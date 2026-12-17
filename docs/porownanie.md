@@ -705,10 +705,27 @@ ma w obu wersjach te same słowa i wartości, przyimki, granice, „nie” i „
 stoją przy tych samych słowach, a żadna wartość nie zajęła miejsca innej.
 
 Alarm dostają „nie może” → „może nie”, „Zwrot 500 zł po wpłacie 1000 zł.” →
-„Zwrot 1000 zł po wpłacie 500 zł.” oraz zamienione akapity i punkty listy.
+„Zwrot 1000 zł po wpłacie 500 zł.” oraz akapity i punkty listy zamienione w jednej sekcji.
 Fałszywy alarm zdarza się, gdy razem z szykiem zmieniono słowo albo zamieniono
 miejscami człony wokół przecinka lub spójnika. Ręcznie sprawdź, czy
 nazwy własne zostały przy tych samych liczbach. Pełne zasady są w `references/audyt.md`, punkt „Szyk w jednym członie zdania”.
+
+### Przestawione sekcje
+
+W Markdown i DOCX z nagłówkami audyt łączy sekcje po nazwach i porównuje treść
+tej samej sekcji, nawet gdy stoi ona w innym miejscu dokumentu. Sama zmiana
+kolejności nie daje sygnału, a raport podaje wiersze przestawionych nagłówków,
+np. `Wiersze nagłówków przed → po: 10 → 4`. W JSON to pole `sections`.
+
+- Numer w nagłówku nie jest częścią nazwy, więc `## 2. Ceny` i `## 1. Ceny` to
+  ta sama sekcja. Nowe numery zobaczysz jako `LICZBA` lub `PRZEPIS`.
+- Zamienione same nagłówki nad niezmienioną treścią dają alarm, np. ceny dwóch
+  pakietów pod nie swoimi nazwami.
+- Porównanie zostaje w kolejności dokumentu, gdy nazwy się powtarzają,
+  podsekcja trafiła do innego rozdziału albo tekst nie ma nagłówków.
+
+Po przestawieniu sam sprawdź kolejność kroków i słowa „powyżej”, „poniżej”,
+„poprzedni” i „następny”. `--strict` nie zmienia przez to kodu wyjścia.
 
 ### Zdania powtórzone
 

@@ -125,8 +125,9 @@ export function restoreText(result, sides) {
     seen.add(value);
     if (typeof value.line === "number" && typeof value.column === "number" && typeof value.frag === "string" && sides[side])
       restoreLocation(value, sides[side], whole);
+    const own = value.side === "after" ? 1 : value.side === "before" ? 0 : side;
     for (const [key, inner] of value instanceof Map ? value : Object.entries(value))
-      visit(inner, /before/iu.test(key) ? 0 : /after|related/iu.test(key) ? 1 : side, whole || typeof value.term === "string");
+      visit(inner, /before/iu.test(key) ? 0 : /after|related/iu.test(key) ? 1 : own, whole || typeof value.term === "string");
   };
   visit(result, 0);
   return result;

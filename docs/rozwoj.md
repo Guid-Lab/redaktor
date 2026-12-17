@@ -35,6 +35,7 @@ redaktor/
 │   ├── signs.mjs            znak liczby: „–5”, „minus pięć”, „5 stopni mrozu”, „±5”
 │   ├── ranges.mjs           przedział liczb: „od 8 do 16 lat”, „8–16 lat”, „12, 13 i 14”
 │   ├── emphasis.mjs         porównanie bez znaczników `**` i `_`, raport z zapisem autora
+│   ├── sections.mjs         sekcje przestawione razem z nagłówkami, Markdown i DOCX
 │   ├── rewrite.mjs          zamiana zapisu przed porównaniem i powrót do słów autora
 │   ├── variants.mjs         okresy, sposoby, strony porównania i kolejność czynności
 │   ├── periods.mjs          częstotliwość: „co miesiąc”, „raz na dobę”, „rocznie”

@@ -12,6 +12,7 @@ import { digitalHours } from "./quarters.mjs";
 import { restoreText } from "./rewrite.mjs";
 import { plainSigns } from "./signs.mjs";
 import { plainEmphasis } from "./emphasis.mjs";
+import { restoreLines, sameSections } from "./sections.mjs";
 import { addRanges, plainRanges } from "./ranges.mjs";
 import { romanDate, romanMonth, openDates, splitDate, startsWithDigitalMonth } from "./dates.mjs";
 import { monthEntries, opensWithMonth, isMonth, sameStart } from "./months.mjs";
@@ -1300,7 +1301,12 @@ function sentenceOrder(a, b) {
 
 // „Wpół do ósmej” porównujemy jako „7:30”, a „minus pięć” jako „-5”. Wynik wskazuje zapis autora.
 export function audit(before, after, options = {}) {
-  const { markdown = [], glossary } = options;
+  const { markdown = [], glossary, sources = [] } = options, styled = sources.map(x => x?.lines);
+  const sections = [0, 1].every(n => markdown[n] || styled[n]) ? sameSections(before, after, styled) : null;
+  if (sections) {
+    after = sections.text;
+    if (styled[1]) options = { ...options, sources: [sources[0], { ...sources[1], lines: sections.places }] };
+  }
   const styles = [before, after].map((text, n) => markdown[n] ? plainEmphasis(text, glossary) : { text, places: null });
   [before, after] = styles.map(x => x.text);
   const signs = [plainSigns(before, after), plainSigns(after, before)], hours = signs.map(x => digitalHours(x.text));
@@ -1312,6 +1318,10 @@ export function audit(before, after, options = {}) {
   restore(hours);
   restore(signs);
   restore(styles);
+  if (sections) {
+    restoreLines(result, sections.lines);
+    result.sections = sections.moved;
+  }
   return result;
 }
 
@@ -1579,7 +1589,7 @@ const prompts = {
   PRZECIWIENSTWO: "Słowo zastąpiono przeciwnym albo odwrócono kierunek. Czy obie wersje mówią to samo o stronie, decyzji, kierunku i zmianie?",
 };
 
-export function reportAudit({ evidence: blocks, revisions, parts, glossary, stages = [], changes, checked, unresolved, paraphrases = [], coverage, sources, tables, sentencePositions, uncertain = [], morphology: info }) {
+export function reportAudit({ evidence: blocks, revisions, parts, glossary, stages = [], changes, checked, unresolved, paraphrases = [], coverage, sources, tables, sentencePositions, sections, uncertain = [], morphology: info }) {
   const describe = x => x ? x.line + ":" + x.column + " „" + visible(displayFragment(x)) + "”" : "brak";
   function changeText(c) {
     if (c.explicitRecipient) {
@@ -1607,6 +1617,8 @@ export function reportAudit({ evidence: blocks, revisions, parts, glossary, stag
     ...(sentencePositions ? ["Pozycje zdań oryginału w wyniku według zestawów słów (" +
       (sentencePositions.every((n,i) => n === i+1) ? "ta sama kolejność" : "inna kolejność") +
       "). " + sentencePositions.join(", ") + ". Sprawdź role i zakres przeczenia."] : []),
+    ...(sections ? ["Przestawione sekcje porównano według nagłówków. Wiersze nagłówków przed → po: " +
+      sections.map(x => x.before + " → " + x.after).join(", ") + ". Sprawdź kolejność kroków i słowa „powyżej”, „poniżej”, „poprzedni” i „następny”."] : []),
     ...(tables?["Porównane tabele: "+tables.matched+".",...tables.review.map(x=>"Sprawdź ręcznie tabelę ("+(x.side==="before"?"przed":"po")+") "+describe(x.location))]:[]),
     ...(info ? ["Morfeusz " + info.version + " (" + info.dictionary + "). Czynności rozpoznane z jego pomocą przed i po: " + info.before + " / " + info.after + "."] : []),
     ...(unresolved ? ["Sprawdź ręcznie niedopasowane czynności. Przed: " + unresolved.before + ", po: " + unresolved.after + "."] : []),

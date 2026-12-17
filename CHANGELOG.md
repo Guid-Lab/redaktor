@@ -2,6 +2,19 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.88] - 2026-12-17
+
+### Added
+- Audyt porównuje treść tej samej sekcji, także gdy w redakcji zmieniła się kolejność sekcji. Działa w Markdown i w DOCX ze stylami nagłówków. Raport i pole `sections` wskazują przestawione nagłówki.
+- Moduł `scripts/sections.mjs` z testami.
+
+### Fixed
+- Przestawienie sekcji razem z nagłówkami nie daje już fałszywych alarmów, np. `MODALNOSC`, `KWOTA` i `KOLEJNOSC`.
+- Zamienione same nagłówki nad niezmienioną treścią, np. ceny dwóch pakietów pod nie swoimi nazwami, dają alarm. Wcześniej taka zmiana w prozie przechodziła bez sygnału.
+
+### Known limitations
+- Sekcje o powtórzonych nazwach, podsekcje przeniesione do innego rozdziału i akapity przestawione w tekście bez nagłówków nadal porównuje się w kolejności dokumentu.
+
 ## [1.17.87] - 2026-12-17
 
 ### Added
