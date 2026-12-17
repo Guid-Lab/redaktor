@@ -191,6 +191,9 @@ for (const [a,b] of [
   ["Wymagana jest zgoda rodziców.", "Zgoda rodziców jest wymagana."],
   ["Wymagane są opinie.", "Opinie są obowiązkowe."],
   ["Wymagane jest podpisanie protokołu.", "Trzeba podpisać protokół."],
+  ["Należy podpisać protokół.", "Trzeba podpisać protokół."],
+  ["Wymaga się złożenia wniosku.", "Należy złożyć wniosek."],
+  ["Należy podpisać umowę.", "Trzeba umowę podpisać."],
 ]) test("możliwa parafraza tego samego wymogu " + a, () => {
   for (const [x,y] of [[a,b],[b,a]]) {
     const r = audit(x,y);
@@ -212,11 +215,16 @@ for (const [a,b] of [
   ["Wymagane jest złożenie wniosku.", "Można złożyć wniosek."],
   ["Trzeba dołączyć kopię decyzji.", "Trzeba dołączyć kopię protokołu."],
   ["Wymagane jest złożenie wniosku.", "Wymagane jest wycofanie wniosku."],
+  ["Należy dołączyć kopię decyzji.", "Należy dołączyć kopię raportu."],
+  ["Trzeba podpisać umowę.", "Należy podpisać aneks."],
+  ["Wymagane jest złożenie wniosku.", "Należy wycofać wniosek."],
+  ["Należy złożyć wniosek.", "Można złożyć wniosek."],
 ]) test("inna treść lub siła wymogu " + b, () => {
   for (const [x,y] of [[a,b],[b,a]]) {
     const r = audit(x,y);
     assert.ok(r.changes.some(c=>["MODALNOSC","TRESC-WYMOGU"].includes(c.id)));
-    assert.ok(!r.paraphrases.some(c=>c.id==="MODALNOSC"));
+    // Ta sama siła wymogu może być parafrazą tylko wtedy, gdy zmianę treści zgłasza TRESC-WYMOGU.
+    if (r.paraphrases.some(c=>c.id==="MODALNOSC")) assert.ok(r.changes.some(c=>c.id==="TRESC-WYMOGU"));
   }
 });
 
@@ -627,4 +635,13 @@ test("słownik i tekst bez Markdownu wyłączają odczyt wyróżnienia złożone
     assert.deepEqual(read(a,b,{markdown:[false,false]}),[]);
   const glossary = compileGlossary([{term:"**_nie_**"}]);
   assert.deepEqual(read("Wniosek **_nie_** wymaga podpisu.",b,{markdown:[true,true],glossary}).map(x=>x[0]),["TERMIN-CHRONIONY"]);
+});
+
+for (const [a, b, ids] of [
+  ["Należy podpisać umowę.", "Należy podpisać aneks.", ["TRESC-WYMOGU"]],
+  ["Należy podpisać umowę.", "Należy umowę podpisać.", []],
+  ["Należy złożyć wniosek.", "Należy złożyć wniosek.", []],
+  ["Trzeba złożyć wniosek.", "Należy wycofać wniosek.", ["TRESC-WYMOGU"]],
+]) test("treść wymogu z „należy”: " + a + " / " + b, () => {
+  for (const [x, y] of [[a, b], [b, a]]) assert.deepEqual(audit(x, y).changes.map(c => c.id), ids);
 });

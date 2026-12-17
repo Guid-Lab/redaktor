@@ -261,7 +261,7 @@ celem odsyłacza. Zgłoś utratę tej funkcji, nawet gdy sam fakt pozostał.
 | MODALNOSC, NEGACJA | „nie musi” → „musi” | Czy obowiązek jest ten sam? |
 | ZLECENIE | „Zlecono sprawdzenie instalacji” → „Sprawdzono instalację” | Czy źródło potwierdza wynik? |
 | WYKONANIE | „Pomiar miał potwierdzić odchylenie” → „Pomiar potwierdził odchylenie” | Czy źródło potwierdza wynik? |
-| TRESC-WYMOGU | „Trzeba dołączyć kopię decyzji” → „Trzeba dołączyć kopię raportu” | Czy trzeba zrobić to samo z tym samym dokumentem? |
+| TRESC-WYMOGU | „Trzeba dołączyć kopię decyzji” → „Należy dołączyć kopię raportu” | Czy trzeba zrobić to samo z tym samym dokumentem? |
 | GRANICA, WARUNEK, ZAKRES | „do 5 osób” → „5 osób” | Czy liczba jest limitem? |
 | KWOTA, ROZLICZENIE, PROCENT | „10%” → „10‰” | Czy stawka i podstawa się zgadzają? |
 | DATA, TERMIN, GODZINA, MIARA | „5 dni roboczych” → „5 dni” | Jak liczony jest czas? |

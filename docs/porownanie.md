@@ -116,10 +116,14 @@ czynności sprawdź ręcznie.
 „Wymagane jest dołączenie kopii decyzji” wyraża obowiązek. „Dołączono kopię
 decyzji” opisuje wykonanie. Audyt sygnalizuje tę różnicę jako `MODALNOSC`.
 „Trzeba dołączyć kopię decyzji” może trafić do parafraz po sprawdzeniu
-czynności i dokumentu. Przy niezmienionym słowie „trzeba” zamiana kopii
-decyzji na kopię raportu daje `TRESC-WYMOGU`. Ta kontrola obejmuje wybrane
-krótkie zdania zakończone kropką lub wykrzyknikiem w jednym lub dwóch
-wierszach prozy. Warunki, listy i złożone obowiązki porównaj ręcznie.
+czynności i dokumentu. Zamiana kopii decyzji na kopię raportu daje
+`TRESC-WYMOGU` przy „trzeba” i „należy”, także gdy słowo obowiązku się
+zmienia: „Trzeba podpisać umowę” → „Należy podpisać aneks”. Szyk nie ma
+znaczenia: „Należy umowę podpisać” to ten sam wymóg. Ta kontrola obejmuje
+wybrane krótkie zdania zakończone kropką lub wykrzyknikiem w jednym lub dwóch
+wierszach prozy i kilka znanych czynności (złożyć, podpisać, dołączyć,
+opłacić, podać, wycofać, usunąć, przekazać). Warunki, listy, kilka zdań
+w jednym wierszu i złożone obowiązki porównaj ręcznie.
 
 ### Ta sama siła innymi słowami
 

@@ -49,7 +49,7 @@ import { compareRhythms, readRhythms, settleRhythms } from "./rhythm.mjs";
 import { compareRanges, compareSides, readBoundaries, settleBoundaries, settledWords } from "./boundaries.mjs";
 import { maskCode, proseLines, protectQuotes, sentencesOf, startsListItem } from "./prose.mjs";
 import { parcel, possibleRecipientChange, splitTransfer, wrappedTransfer, readEvents, alignEvents, changedFields, describeEvent, alignHints } from "./events.mjs";
-import { movedDay, compareOrdinalScope, compareDeadlines, compareWorkTimes, compareListScopes, readLogic, wrappedCondition, readOpening, readMeaning, readPeriodRelations, compareMeaning, requirementPattern, requirementContent, possibleParaphrase, whenLead } from "./meaning.mjs";
+import { movedDay, compareOrdinalScope, compareDeadlines, compareWorkTimes, compareListScopes, readLogic, wrappedCondition, readOpening, readMeaning, readPeriodRelations, compareMeaning, requirementPattern, requirementContent, commonRequirement, possibleParaphrase, whenLead } from "./meaning.mjs";
 import { register, introduced, changedRules } from "./register.mjs";
 import { circumstance, compareCircumstances } from "./syntax.mjs";
 import { compareDocumentSeries, compareSignatureRecords, compareSigners, lookup, trackReferences, compareReferences, decisionActor, wrappedSignature } from "./people.mjs";
@@ -654,7 +654,7 @@ function readRequirement(item, lines, i, next, meaning) {
   item.requirement = "wymóg:" + content;
   const place = { line: start + 1, column: 1, frag: sentence };
   if (start !== stop) place.endLine = stop + 1;
-  meaning.push({ id: "TRESC-WYMOGU", context: key, value: content, location: place });
+  meaning.push({ id: "TRESC-WYMOGU", context: commonRequirement(content) ? "wymóg" : key, value: content, location: place });
 }
 
 const fieldOf = m => Object.keys(m.groups).find(k => m.groups[k] !== undefined);

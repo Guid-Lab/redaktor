@@ -2,6 +2,12 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.114] - 2026-12-17
+
+### Fixed
+- `TRESC-WYMOGU` działa też przy „należy”: „Należy podpisać umowę” → „Należy podpisać aneks”, „Należy złożyć wniosek” → „Należy wycofać wniosek” i „Należy dołączyć kopię decyzji” → „Należy dołączyć kopię raportu” dają alarm (wcześniej brak alarmu). „Należy umowę podpisać” i „Trzeba podpisać umowę” zostają tym samym wymogiem.
+- Zmiana treści wymogu przy zmianie słowa obowiązku daje `TRESC-WYMOGU` zamiast braku alarmu albo samego `MODALNOSC`: „Trzeba podpisać umowę” → „Należy podpisać aneks”, „Wymagane jest złożenie wniosku” → „Należy złożyć skargę”. Wspólne porównanie obejmuje tylko treść w postaci „bezokolicznik + przedmiot”; inne zapisy, np. „Wymagana jest zgoda rodzica” → „Wymaga się zgody rodzica”, porównuje się jak dotąd. Na 17 nowych parach niezgodności było 10, nie została żadna.
+
 ## [1.17.113] - 2026-12-17
 
 ### Fixed

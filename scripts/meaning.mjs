@@ -727,7 +727,7 @@ export function compareMeaning(before, after, changes, startsBefore, startsAfter
 export const requirementPattern = ["wymagan", "obowiązkow"].flatMap(stem => [
   `jest +${stem}[aye]`, `${stem}[aye] +jest`, `są +${stem}e`, `${stem}e +są`,
 ]).join("|");
-const requirementMarker = new RegExp(`^(?:trzeba|wymaga się|${requirementPattern})$`, "u");
+const requirementMarker = new RegExp(`^(?:trzeba|należy|wymaga się|${requirementPattern})$`, "u");
 const operations = new Map([
   ["dołączenie", "dołączyć"], ["złożenie", "złożyć"], ["podpisanie", "podpisać"],
   ["opłacenie", "opłacić"], ["podanie", "podać"], ["wycofanie", "wycofać"],
@@ -740,6 +740,9 @@ const objects = new Map([
   ["pisma", "pismo"], ["umowy", "umowę"], ["decyzji", "decyzję"], ["raportu", "raport"],
 ]);
 
+// Treść w postaci „bezokolicznik + przedmiot” da się porównać między „trzeba”, „należy” i „wymagane jest”.
+export const commonRequirement = content => infinitives.has(content.split(" ")[0]);
+
 export function requirementContent(text, marker) {
   if (text.length > 150 || !requirementMarker.test(marker)) return;
   const sentence = clean(text.replace(/[\p{Zs}\n]/gu, " "));
@@ -749,7 +752,7 @@ export function requirementContent(text, marker) {
     : words.endsWith(" " + marker) ? words.slice(0, -marker.length - 1) : "";
   if (!rest || /(?:^| )(?:nie|i|lub|albo|oraz|jeśli|gdy|tylko)(?: |$)/u.test(rest)) return;
   const parts = rest.split(" ");
-  if (marker === "trzeba") {
+  if (marker === "trzeba" || marker === "należy") {
     if (parts.length < 2) return;
     if (infinitives.has(parts.at(-1))) parts.unshift(parts.pop());
     if (!infinitives.has(parts[0]) || parts.slice(1).some(w => infinitives.has(w))) return;
@@ -1050,8 +1053,10 @@ export function possibleParaphrase({ id, before, after }, keys) {
     const old = duration(keys.get(before));
     return !!old && old === duration(keys.get(after));
   }
+  // „Trzeba podpisać umowę” i „Należy podpisać aneks” mają ten sam wymóg. Zmianę treści zgłasza TRESC-WYMOGU.
   if (id === "MODALNOSC" && keys.get(before)?.startsWith("wymóg:"))
-    return keys.get(before) === keys.get(after);
+    return keys.get(before) === keys.get(after) ||
+      [before, after].every(x => keys.get(x)?.startsWith("wymóg:") && commonRequirement(keys.get(x).slice(6)));
   if (id === "TRESC-WARUNKU") return logic(a) === logic(b);
   // „Niezwłocznie” i „natychmiast” to w prawie różne terminy. „Od razu” i „jak najszybciej” zastępują oba.
   if (id === "TERMIN" && [a, b].some((x) => /^(?:od razu|jak najszybciej)$/u.test(x)))
