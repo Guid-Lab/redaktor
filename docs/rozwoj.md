@@ -32,6 +32,8 @@ redaktor/
 │   ├── dayparts.mjs         pory dnia: „rano”, „po południu”, „w nocy”
 │   ├── clock.mjs            godzina z porą dnia: „o 8 wieczorem” i „o 20.00”
 │   ├── quarters.mjs         godzina liczona od pełnej: „wpół do ósmej”, „kwadrans po ósmej”
+│   ├── signs.mjs            znak liczby: „–5”, „minus pięć”, „5 stopni mrozu”, „±5”
+│   ├── rewrite.mjs          zamiana zapisu przed porównaniem i powrót do słów autora
 │   ├── variants.mjs         okresy, sposoby, strony porównania i kolejność czynności
 │   ├── periods.mjs          częstotliwość: „co miesiąc”, „raz na dobę”, „rocznie”
 │   ├── rhythm.mjs           częstotliwość z liczbą: „co 12 miesięcy” i „co rok”

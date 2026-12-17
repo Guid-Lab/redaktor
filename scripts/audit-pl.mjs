@@ -8,7 +8,9 @@ import { approximations } from "./approx.mjs";
 import { weekdays, opensWithDay } from "./days.mjs";
 import { dayParts, opensWithPart, isDayPart, repeatedNoon } from "./dayparts.mjs";
 import { clockEntries, hourWord, opensWithClock, settleClocks } from "./clock.mjs";
-import { digitalHours, restoreHours } from "./quarters.mjs";
+import { digitalHours } from "./quarters.mjs";
+import { restoreText } from "./rewrite.mjs";
+import { plainSigns } from "./signs.mjs";
 import { romanDate, romanMonth, openDates, splitDate, startsWithDigitalMonth } from "./dates.mjs";
 import { monthEntries, opensWithMonth, isMonth, sameStart } from "./months.mjs";
 import { compareSources } from "./sources.mjs";
@@ -39,7 +41,7 @@ import { visible } from "./unicode.mjs";
 const months = "stycznia lutego marca kwietnia maja czerwca lipca sierpnia września października listopada grudnia".split(" ");
 const date = String.raw`\d{4}-\d{2}-\d{2}|\d{1,2}[./]\d{1,2}[./]\d{4}|\d{1,2} (?:${months.join("|")})(?: \d{4})?|${romanDate}`;
 const legal = String.raw`(?:art\.?|§|ust\.?|pkt\.?|par\.) *\d+[a-z]?|lit(?:\. *| +)[a-z]`;
-const number = String.raw`[+−-]?(?:\d{1,3}(?: \d{3})+|\d+)(?:[.,]\d+)?`;
+const number = String.raw`[+±−-]?(?:\d{1,3}(?: \d{3})+|\d+)(?:[.,]\d+)?`;
 // Pełne formy przed skrótem: inaczej „tys” zabiera początek słowa „tysięcy”, a reszta trafia do jednostki.
 const scale = String.raw`tysiąc(?:a|e|em|ach|ami)?|tysięc(?:y|e|ach|ami)|tys\.?|mln|milion(?:a|y|ów|ach|ami)?|mld|miliard(?:a|y|ów|ach|ami)?`;
 const unitForms = {
@@ -436,7 +438,7 @@ function dateKey(value) {
   return [year ?? "", month.padStart(2, "0"), day.padStart(2, "0")].join("-");
 }
 
-const quantity = new RegExp(String.raw`^([+−-]?)(\d+)(?:[.,](\d+))?(${scale})?(.*)$`, "u");
+const quantity = new RegExp(String.raw`^([+±−-]?)(\d+)(?:[.,](\d+))?(${scale})?(.*)$`, "u");
 
 function quantityKey(value) {
   const compact = value.replace(/ /g, "");
@@ -489,7 +491,7 @@ function keyOf(id, raw) {
     if (wholePeriod.test(stem + ending + " " + unit)) return stem + ending + ":" + count + ":" + unit;
     return keyOf(id, count + " " + unit) + "~" + stem;
   }
-  if (id === "MIARA" && !/^[+−0-9-]/.test(lower)) {
+  if (id === "MIARA" && !/^[+±−0-9-]/.test(lower)) {
     if (periodPhrase.test(lower)) return periodKey(lower);
     // „całe trzy dni” czytamy jak „3 całe dni”.
     const led = betweenLeadWords.exec(lower);
@@ -1294,11 +1296,12 @@ function sentenceOrder(a, b) {
   return first.map(x => second.indexOf(x) + 1);
 }
 
-// „Wpół do ósmej” porównujemy jako „7:30”, a wynik wskazuje zapis autora.
+// „Wpół do ósmej” porównujemy jako „7:30”, a „minus pięć” jako „-5”. Wynik wskazuje zapis autora.
 export function audit(before, after, options = {}) {
-  const sides = [before, after].map(digitalHours);
-  const result = compareTexts(sides[0].text, sides[1].text, options);
-  return sides.some(x => x.places) ? restoreHours(result, sides.map(x => x.places)) : result;
+  const signs = [plainSigns(before, after), plainSigns(after, before)], hours = signs.map(x => digitalHours(x.text));
+  const result = compareTexts(hours[0].text, hours[1].text, options);
+  for (const sides of [hours, signs]) if (sides.some(x => x.places)) restoreText(result, sides.map(x => x.places));
+  return result;
 }
 
 function compareTexts(before, after, { events = false, morfeusz = false, glossary, sources = [], markdown = [] } = {}) {

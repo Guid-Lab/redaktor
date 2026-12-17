@@ -554,7 +554,10 @@ w redakcji. Numer jednostki redakcyjnej słownie i cyframi, np. „z punktem
 trzecim regulaminu” i „z punktem 3 regulaminu”, dostaje alarm `ODWOLANIE`.
 Godziny „wpół do ósmej”, „kwadrans po ósmej” i „za pięć ósma” skrypt czyta jako
 7:30, 8:15 i 7:55, ale nie przelicza „pół godziny po ósmej” ani „trzy kwadranse
-na ósmą”. Roku słownie w pełnej dacie skrypt nie łączy z datą: „piątego maja
+na ósmą”. Znak minus, słowo „minus”, „5 stopni mrozu” i „5 stopni poniżej zera”
+skrypt czyta tak samo, więc utrata minusa daje alarm. Wyjątkiem jest liczba
+nieokreślona: „kilka stopni mrozu” → „kilka stopni” przejdzie bez sygnału.
+Roku słownie w pełnej dacie skrypt nie łączy z datą: „piątego maja
 dwa tysiące dwudziestego szóstego roku” i „5 maja 2026 roku” dostają alarmy
 `LICZBA` i `DATA`. Liczby rzymskiej na początku
 wiersza przed kropką, np. „II. Postanowienia”, skrypt nie czyta. Nie czyta

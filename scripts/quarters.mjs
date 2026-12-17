@@ -1,6 +1,7 @@
 // Godzina liczona od pełnej: „wpół do ósmej” to 7:30, „kwadrans po ósmej” 8:15, a „za pięć ósma” 7:55.
 // Moduł zamienia taki zapis na cyfry przed porównaniem, a po nim przywraca w wyniku słowa i kolumny autora.
 import { maskCode, proseLines, protectQuotes } from "./prose.mjs";
+import { rewriteRows } from "./rewrite.mjs";
 import { clockTail, dayPartAfter, dayPartBefore } from "./clock.mjs";
 
 // Odstęp może zawierać jedno przejście do następnego wiersza tego samego akapitu.
@@ -77,14 +78,13 @@ function valueOf(m, text) {
   return clock(hourNumber(hour), g.past ? minuteNumber(said) : -minuteNumber(said));
 }
 
-const size = (text) => [...text].length;
 // Zwraca tekst z godzinami cyframi i miejsca zmian w wierszach. Liczba wierszy się nie zmienia.
 export function digitalHours(text) {
   if (!quick.test(text)) return { text, places: null };
   const rows = text.split(/\r?\n/), plain = protectQuotes(proseLines(maskCode(rows, () => {})), true).join("\n");
   const starts = [0];
   for (const row of plain.split("\n")) starts.push(starts.at(-1) + row.length + 1);
-  const edits = new Map();
+  const edits = [];
   let line = 0;
   for (const m of plain.matchAll(shape)) {
     const value = valueOf(m, plain);
@@ -109,78 +109,9 @@ export function digitalHours(text) {
       let length = part.length;
       // Drugi wiersz nie może zaczynać się odstępem po usuniętym słowie.
       if (i && target === 0) length += /^[ \u00a0]*/u.exec(plain.slice(at + length, at + length + 20))[0].length;
-      if (!edits.has(own)) edits.set(own, []);
-      edits.get(own).push({ from, to: from + length, value: i === target ? clockText : "", first: line, last: line + parts.length - 1 });
+      edits.push({ line: own, from, to: from + length, value: i === target ? clockText : "", first: line, last: line + parts.length - 1 });
       at += part.length + 1;
     }
   }
-  if (!edits.size) return { text, places: null };
-  const places = new Map(), source = [...rows];
-  for (const [own, list] of edits) {
-    const old = rows[own];
-    let next = "", done = 0;
-    const spans = [];
-    for (const { from, to, value, first, last } of list) {
-      next += old.slice(done, from);
-      spans.push({ at: size(next), end: size(next) + size(value), from: size(old.slice(0, from)), to: size(old.slice(0, to)), value, words: old.slice(from, to), first, last });
-      next += value;
-      done = to;
-    }
-    next += old.slice(done);
-    places.set(own, spans);
-    rows[own] = next;
-  }
-  return { text: rows.join("\n"), places: { spans: places, source, rows } };
-}
-
-function moved(spans, at, closing) {
-  let shift = 0;
-  for (const x of spans) {
-    if (at < x.at || (at === x.at && (closing || x.end > x.at))) return at === x.at && !closing ? x.from : at + shift;
-    if (at < x.end || (closing && at === x.end)) return closing ? x.to : x.from;
-    shift = x.to - x.end;
-  }
-  return at + shift;
-}
-
-function restoreLocation(value, { spans, source, rows }) {
-  const parts = value.frag.split("\n"), top = value.line - 1, bottom = top + parts.length - 1;
-  let near = false;
-  for (let i = top; i <= bottom; i++) near ||= spans.has(i);
-  if (!near) return;
-  const at = value.column - 1, start = moved(spans.get(top) ?? [], at, false), column = value.column = start + 1;
-  // Koniec fragmentu: w tym samym wierszu liczony od początku, a w dalszym od pierwszego znaku wiersza.
-  const last = [...rows[bottom]], tail = [...parts.at(-1)];
-  const from = bottom === top ? at : last.findIndex((c) => c.trim()), end = from + tail.length;
-  if (from < 0 || last.slice(from, end).join("") !== parts.at(-1)) {
-    for (const x of spans.get(top) ?? []) if (x.value) value.frag = value.frag.replace(x.value, () => x.words);
-    return;
-  }
-  // Godzina złamana na dwa wiersze wraca w całości.
-  const inside = (line, a, b) => (spans.get(line) ?? []).find((x) => x.value && x.at < b && x.end > a && x.last > x.first);
-  const opening = inside(top, at, bottom === top ? end : Infinity), closing = inside(bottom, bottom === top ? at : 0, end);
-  let first = top, left = column - 1, stop = bottom, right = moved(spans.get(bottom) ?? [], end, true);
-  const piece = (line, x) => spans.get(line).find((y) => y.first === x.first && y.last === x.last);
-  if (opening && opening.first < top && opening.from === left) [first, left] = [opening.first, piece(opening.first, opening).from];
-  if (closing && closing.last > bottom && closing.to === right) [stop, right] = [closing.last, piece(closing.last, closing).to];
-  const cut = source.slice(first, stop + 1).map((row) => [...row]);
-  cut[cut.length - 1] = cut.at(-1).slice(0, right);
-  cut[0] = cut[0].slice(left);
-  Object.assign(value, { line: first + 1, column: left + 1, frag: cut.map((row) => row.join("")).join("\n").trimEnd() });
-  if (stop > first) value.endLine = stop + 1;
-}
-
-// Wynik ma pokazywać słowa autora: „wpół do ósmej”, a nie „7:30”.
-export function restoreHours(result, sides) {
-  const seen = new Set();
-  const visit = (value, side) => {
-    if (!value || typeof value !== "object" || seen.has(value)) return;
-    seen.add(value);
-    if (typeof value.line === "number" && typeof value.column === "number" && typeof value.frag === "string" && sides[side])
-      restoreLocation(value, sides[side]);
-    for (const [key, inner] of value instanceof Map ? value : Object.entries(value))
-      visit(inner, /before/iu.test(key) ? 0 : /after|related/iu.test(key) ? 1 : side);
-  };
-  visit(result, 0);
-  return result;
+  return rewriteRows(text, rows, edits);
 }

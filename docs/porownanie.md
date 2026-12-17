@@ -519,6 +519,21 @@ daje alarm. Audyt zna również miary kuchenne i dawki: łyżkę, łyżeczkę, s
 kroplę, tabletkę i kapsułkę. Słowa „wiele” nie czyta jako liczby, więc parę
 „wiele godzin” i „wiele dni” porównaj ręcznie.
 
+### Minus, plus i tolerancja
+
+Audyt czyta minus zapisany łącznikiem, półpauzą, znakiem minus i słowem, więc
+„-5°C”, „–5°C” i „minus pięć stopni” znaczą to samo. Tak samo czyta „5 stopni
+mrozu” i „5 stopni poniżej zera”. Utrata minusa daje alarm: „–200 zł” → „200 zł”
+sygnał `KWOTA`, a „minus 5 stopni” → „5 stopni” sygnał `MIARA`.
+
+Zapisy „±5 mm”, „+/-5 mm” i „plus minus 5 mm” to ta sama tolerancja. Plus przed
+temperaturą nic nie zmienia, ale przed procentem i kwotą oznacza wzrost, dlatego
+„+5%” → „5%” daje alarm.
+
+Łącznik tuż przed liczbą to dla audytu zawsze minus, więc parę „Kawa -8 zł”
+i „Kawa – 8 zł” zgłosi jako `KWOTA`. Pary „kilka stopni mrozu” → „kilka stopni”
+nie zgłosi, dlatego porównaj ją ręcznie.
+
 ### Wyróżnienia w Markdown
 
 W Markdown audyt rozpoznaje też proste wyróżnienia po liczbie zapisanej cyframi,

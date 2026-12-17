@@ -110,5 +110,8 @@
 ["godzina nocna","Alarm włączył się o 3 w nocy.","Alarm włączył się o 3.00.","Alarm włączył się o 3 po południu.","GODZINA"],
 ["godziny słownie","Biuro działa od ósmej do szesnastej.","Biuro działa w godzinach 8–16.","Biuro działa w godzinach 8–17.","GRANICA"],
 ["godzina liczona od pełnej","Pociąg odjeżdża kwadrans po ósmej.","Pociąg odjeżdża o 8.15.","Pociąg odjeżdża za kwadrans ósma.","GODZINA"],
-["wpół do z porą dnia","Wniosek złóż do wpół do piątej po południu.","Wniosek złóż do 16.30.","Wniosek złóż do 17.30.","GODZINA"]
+["wpół do z porą dnia","Wniosek złóż do wpół do piątej po południu.","Wniosek złóż do 16.30.","Wniosek złóż do 17.30.","GODZINA"],
+["minus słownie i znakiem","Saldo wynosi –200 zł.","Saldo wynosi minus 200 zł.","Saldo wynosi 200 zł.","KWOTA"],
+["stopnie mrozu","Rano było 5 stopni mrozu.","Rano było –5 stopni.","Rano było 5 stopni.","MIARA"],
+["tolerancja","Tolerancja wynosi ±5 mm.","Tolerancja wynosi plus minus 5 mm.","Tolerancja wynosi 5 mm.","MIARA"]
 ]

@@ -2,6 +2,22 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.85] - 2026-12-17
+
+### Added
+- Audyt widzi minus w każdym zapisie: `-5`, `–5`, `−5` i `minus pięć`. Zmiany `–200 zł` na `200 zł` i `minus 5 stopni` na `5 stopni` przechodziły wcześniej bez sygnału.
+- `5 stopni mrozu` i `5 stopni poniżej zera` to dla audytu `–5 stopni`, także w przedziale `od 5 do 10 stopni mrozu`.
+- `±5 mm`, `+/-5 mm` i `plus minus 5 mm` to ta sama tolerancja, a zmiana na `5 mm` daje alarm `MIARA`.
+- Moduł `scripts/signs.mjs` z testami i wspólny `scripts/rewrite.mjs`, z którego korzysta też `quarters.mjs`.
+
+### Fixed
+- Inny zapis minusa i `+5°C` wobec `5°C` nie dają już fałszywych alarmów.
+
+### Known limitations
+- `Od –20°C do 40°C` wobec `od –20 do 40°C` oraz `5–10 stopni mrozu` wobec `od 5 do 10 stopni mrozu` nadal dają zbędne alarmy.
+- `Kilka stopni mrozu` wobec `kilka stopni` przechodzi bez sygnału.
+- Łącznik przed liczbą zawsze oznacza minus, więc `Kawa -8 zł` wobec `Kawa – 8 zł` daje alarm `KWOTA`.
+
 ## [1.17.84] - 2026-12-17
 
 ### Added
