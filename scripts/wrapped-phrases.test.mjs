@@ -313,7 +313,6 @@ for (const [a,b] of [
   ["Podpisz umowę.", "Umowę podpisz."],
   ["Podpisz umowę.", "Musisz podpisać umowę."],
   ["Podpisz umowę.\nPodaj adres.", "Podaj adres.\nPodpisz umowę."],
-  ["Złóż wniosek.", "Złóż wniosek i opłać go."],
 ]) test("bez alarmu treści polecenia " + a + " → " + b, () => {
   for (const [x,y] of [[a,b],[b,a]]) assert.ok(!audit(x,y).changes.some(c=>c.id==="TRESC-WYMOGU"));
 });
@@ -455,6 +454,35 @@ for (const [a,b] of [
   ["Usuń konto lub dane.", "Usuń dane lub konto."],
 ]) test("bez alarmu zakresu wyboru w treści wymogu " + a + " → " + b, () => {
   for (const [x,y] of [[a,b],[b,a]]) assert.ok(!audit(x,y).changes.some(c=>c.id==="TRESC-WYMOGU"));
+});
+// „Złożyć wniosek i podać adres”: kilka znanych czynności. Dodana lub usunięta czynność zmienia wymóg, kolejność nie.
+for (const [a,b] of [
+  ["Trzeba złożyć wniosek i podać adres.", "Trzeba złożyć wniosek."],
+  ["Należy podpisać umowę oraz opłacić fakturę.", "Należy podpisać umowę."],
+  ["Złóż wniosek i podaj adres.", "Złóż wniosek."],
+  ["Klient musi złożyć wniosek i podać adres.", "Klient musi złożyć wniosek."],
+  ["Musisz podpisać umowę i dołączyć zdjęcie.", "Musisz dołączyć zdjęcie."],
+  ["Trzeba złożyć wniosek lub podać adres.", "Trzeba złożyć wniosek."],
+  ["Trzeba złożyć wniosek i podać adres.", "Trzeba złożyć wniosek i podać kod."],
+  ["Złóż wniosek.", "Złóż wniosek i opłać go."],
+]) test("kilka czynności w treści wymogu " + a + " → " + b, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.ok(audit(x,y).changes.some(c=>c.id==="TRESC-WYMOGU"));
+});
+for (const [a,b] of [
+  ["Trzeba złożyć wniosek i podać adres.", "Należy podać adres i złożyć wniosek."],
+  ["Złóż wniosek i podaj adres.", "Podaj adres i złóż wniosek."],
+  ["Złóż wniosek i podaj adres.", "Trzeba złożyć wniosek i podać adres."],
+  ["Klient musi złożyć wniosek i podać adres.", "Klient ma obowiązek złożyć wniosek i podać adres."],
+  ["Musisz podpisać umowę i dołączyć zdjęcie.", "Trzeba podpisać umowę i dołączyć zdjęcie."],
+  ["Trzeba złożyć wniosek lub podać adres.", "Trzeba podać adres lub złożyć wniosek."],
+  ["Usuń konto i wycofaj zgodę.", "Należy usunąć konto i wycofać zgodę."],
+]) test("bez alarmu kilku czynności w treści wymogu " + a + " → " + b, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.ok(!audit(x,y).changes.some(c=>c.id==="TRESC-WYMOGU"));
+});
+// Czynność spoza znanych albo przedmiot bez czynności między czynnościami: takiej treści nie dzielimy.
+test("bez alarmu nieznanej czynności w liście czynności", () => {
+  for (const [x,y] of [["Trzeba wypełnić wniosek i podać adres.", "Trzeba wypełnić wniosek."], ["Trzeba złożyć wniosek i skargę oraz podać adres.", "Trzeba złożyć wniosek."]])
+    for (const [a,b] of [[x,y],[y,x]]) assert.ok(!audit(a,b).changes.some(c=>c.id==="TRESC-WYMOGU"));
 });
 // Sam spójnik („i” → „lub”) pokazuje SPOJNIK, bez drugiego alarmu. „I” razem z „lub” w jednej liście nie jest porównywane.
 test("spójnik w treści wymogu bez drugiego alarmu", () => {

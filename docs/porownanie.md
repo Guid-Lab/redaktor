@@ -147,8 +147,13 @@ nie daje. Wybór przez „lub”, „albo” lub „bądź” czytany jest tak s
 „Trzeba podpisać umowę lub aneks” → „Trzeba podpisać umowę” daje
 `TRESC-WYMOGU`, a „umowę lub aneks” → „aneks albo umowę” nie daje. Zmianę
 samego spójnika („umowę i aneks” → „umowę lub aneks”) pokazuje `SPOJNIK`.
-Warunki, kilka zdań w jednym wierszu, kilka czynności („złożyć wniosek
-i podpisać umowę”) i „i” razem z „lub” w jednej liście porównaj ręcznie.
+Kilka znanych czynności w jednym wymogu czytamy jako listę czynności:
+„Trzeba złożyć wniosek i podać adres” → „Trzeba złożyć wniosek” daje
+`TRESC-WYMOGU`, a „Złóż wniosek i podaj adres” → „Trzeba podać adres
+i złożyć wniosek” nie daje. Warunki, kilka zdań w jednym wierszu, listę
+z czynnością spoza znanych albo z samym przedmiotem między czynnościami
+(„złożyć wniosek i skargę oraz podać adres”) i „i” razem z „lub” w jednej
+liście porównaj ręcznie.
 
 ### Ta sama siła innymi słowami
 

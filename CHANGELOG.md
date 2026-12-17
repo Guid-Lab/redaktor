@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.122] - 2026-12-18
+
+### Fixed
+- `TRESC-WYMOGU` widzi dodaną lub usuniętą czynność, gdy wymóg wymienia kilka znanych czynności: „Trzeba złożyć wniosek i podać adres” → „Trzeba złożyć wniosek”, „Złóż wniosek i podaj adres” → „Złóż wniosek”, „Podpisz umowę” → „Podpisz umowę i opłać fakturę” i „Musisz podpisać umowę i dołączyć zdjęcie” → „Musisz dołączyć zdjęcie” dają alarm (wcześniej brak alarmu i pusta lista słów). Kolejność czynności i zmiana słowa wymogu nie zmieniają treści, więc „Złóż wniosek i podaj adres” → „Trzeba podać adres i złożyć wniosek” zostaje bez alarmu. Wcześniejszy test uznawał „Złóż wniosek” → „Złóż wniosek i opłać go” za brak zmiany; dodana czynność zmienia wymóg, więc ta para daje teraz alarm. Lista z czynnością spoza ośmiu znanych albo z samym przedmiotem między czynnościami nadal nie jest porównywana. Na 20 nowych parach niezgodności było 9, nie została żadna.
+
 ## [1.17.121] - 2026-12-18
 
 ### Fixed

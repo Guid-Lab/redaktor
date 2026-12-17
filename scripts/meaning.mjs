@@ -767,8 +767,17 @@ const listed = parts => {
   if (new Set(links).size > 1) return;
   const items = rest.split(/ (?:i|oraz|lub|albo|bądź) /u);
   if (items.some(x => !x || /^(?:i|oraz|lub|albo|bądź)(?: |$)|(?:^| )(?:i|oraz|lub|albo|bądź)$/u.test(x))) return;
+  // „Złożyć wniosek i podać adres”: kilka czynności, każda z własnym przedmiotem. Tylko znane czynności,
+  // bo „złożyć wniosek i skargę oraz podać adres” albo inny czasownik łatwo źle podzielić.
+  if (items.some(x => infinitives.has(x.split(" ")[0]))) {
+    const actions = [parts[0] + " " + items[0], ...items.slice(1)];
+    if (actions.some(x => !infinitives.has(x.split(" ")[0]) || !x.includes(" "))) return;
+    return actions.sort().join(links[0]);
+  }
   return parts[0] + " " + items.sort().join(links[0] ?? " i ");
 };
+// Czynność w środku treści musi stać zaraz po spójniku: „złożyć wniosek i podać adres”.
+const strayAction = parts => parts.slice(1).some((w, i) => isAction(w) && !(infinitives.has(w) && /^(?:i|oraz|lub|albo|bądź)$/u.test(parts[i])));
 // Liczba przedmiotów: „podpisać umowę” → „podpisać umowę i aneks” zmienia zakres, a lista słów tego nie pokaże.
 export const itemCount = content => content.split(/ (?:i|lub) /u).length;
 // „Podpisać aneks i umowę” → „podpisać aneks lub umowę”: te same przedmioty, inny spójnik.
@@ -786,7 +795,7 @@ export function requirementContent(text, marker) {
   if (marker === "trzeba" || marker === "należy") {
     if (parts.length < 2) return;
     if (isAction(parts.at(-1))) parts.unshift(parts.pop());
-    if (!isAction(parts[0]) || parts.slice(1).some(w => isAction(w))) return;
+    if (!isAction(parts[0]) || strayAction(parts)) return;
     return listed(parts);
   }
   if (/(?:^| )(?:i|oraz|lub|albo|bądź)(?: |$)/u.test(rest)) return;
@@ -814,7 +823,7 @@ export function obligationContent(text, marker) {
     /(?:^| )(?:nie|i|lub|albo|oraz|jeśli|gdy|tylko)(?: |$)/u.test(holder) ||
     /(?:^| )(?:nie|jeśli|gdy|tylko)(?: |$)/u.test(parts.join(" "))) return;
   if (isAction(parts.at(-1))) parts.unshift(parts.pop());
-  if (!isAction(parts[0]) || parts.slice(1).some(w => isAction(w))) return;
+  if (!isAction(parts[0]) || strayAction(parts)) return;
   const content = listed(parts);
   if (!content) return;
   const shared = !holder && ["musisz", "musicie"].includes(kind);
@@ -844,7 +853,7 @@ export function permissionContent(text, marker) {
     /(?:^| )(?:nie|i|lub|albo|oraz|jeśli|gdy|tylko)(?: |$)/u.test(holder) ||
     /(?:^| )(?:nie|jeśli|gdy|tylko)(?: |$)/u.test(parts.join(" "))) return;
   if (isAction(parts.at(-1))) parts.unshift(parts.pop());
-  if (!isAction(parts[0]) || parts.slice(1).some(w => isAction(w))) return;
+  if (!isAction(parts[0]) || strayAction(parts)) return;
   const content = listed(parts);
   if (!content) return;
   return { content, context: kind ? `pozwolenie:${kind}:${holder}` : "pozwolenie", permit: key };
@@ -865,10 +874,12 @@ export function orderContent(text) {
   // „Umowę podpisz”: wielka litera należała do początku zdania, nie do przedmiotu.
   if (!verb(parts[0]) && verb(parts.at(-1)))
     parts.unshift(parts.pop()), parts[1] = parts[1].replace(/^\p{Lu}(?!\p{Lu})/u, c => c.toLowerCase());
-  const rest = parts.slice(1);
-  if (!verb(parts[0]) || rest.some(w => verb(w) || infinitives.has(w.toLowerCase())) ||
+  // „Złóż wniosek i podaj adres”: polecenie po spójniku też zamieniamy na bezokolicznik.
+  const action = [verb(parts[0]), ...parts.slice(1).map((w, i) => /^(?:i|oraz|lub|albo|bądź)$/u.test(parts[i]) && verb(w) || w)];
+  const rest = action.slice(1);
+  if (!action[0] || rest.some((w, i) => verb(w) || infinitives.has(w.toLowerCase()) && !/^(?:i|oraz|lub|albo|bądź)$/u.test(action[i])) ||
     /(?:^| )(?:nie|jeśli|gdy|tylko)(?: |$)/iu.test(rest.join(" "))) return;
-  return listed([verb(parts[0]), ...rest]);
+  return listed(action);
 }
 
 const orderObjects = new Map([
