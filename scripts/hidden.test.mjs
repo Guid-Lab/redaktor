@@ -41,6 +41,25 @@ const same = [
   ["Nieodpłatna pomoc prawna jest dostępna w środy.", "W środy korzystasz z pomocy prawnej bez opłat."],
   ["Za nieoddane książki naliczamy karę.", "Jeśli nie oddasz książek, naliczymy karę."],
   ["W przypadku niezłożenia wniosku w terminie tracisz prawo do zniżki.", "Jeśli nie złożysz wniosku w terminie, stracisz prawo do zniżki."],
+  // „Bez” z rzeczownikiem czynności, pary aspektowe, drugie przeczenie w zdaniu i krótkie przymiotniki.
+  ["Bez wychodzenia z domu nie załatwisz tej sprawy.", "Jeśli nie wyjdziesz z domu, nie załatwisz tej sprawy."],
+  ["Bez wychodzenia z domu załatwisz tę sprawę.", "Nie wychodząc z domu, załatwisz tę sprawę."],
+  ["Bez podawania hasła nie zalogujesz się do konta.", "Jeśli nie podasz hasła, nie zalogujesz się do konta."],
+  ["Bez okazywania dowodu nie odbierzesz przesyłki.", "Jeśli nie okażesz dowodu, nie odbierzesz przesyłki."],
+  ["Technik odszedł bez wyłączenia maszyny.", "Technik odszedł i nie wyłączył maszyny."],
+  ["W razie niepodania numeru zamówienia nie przyjmiemy zwrotu.", "Jeśli nie podasz numeru zamówienia, nie przyjmiemy zwrotu."],
+  ["W razie nieokazywania dowodu nie wydamy przesyłki.", "Jeśli nie okażesz dowodu, nie wydamy przesyłki."],
+  ["Bez podania hasła nie zalogujesz się.", "Jeśli nie podasz hasła, nie zalogujesz się."],
+  ["Bez podania hasła nie zalogujesz się.", "Jeżeli nie podasz hasła, nie zalogujesz się."],
+  ["Bez podania hasła nie zalogujesz się.", "Gdy nie podasz hasła, nie zalogujesz się."],
+  ["Bez podania hasła nie zalogujesz się.", "O ile nie podasz hasła, nie zalogujesz się."],
+  ["Bez podania hasła nie zalogujesz się.", "Nie zalogujesz się, jeśli nie podasz hasła."],
+  ["Koszt jest nieduży.", "Koszt nie jest duży."],
+  ["Zysk był niemały.", "Zysk nie był mały."],
+  ["Ten zapach jest niemiły.", "Ten zapach nie jest miły."],
+  ["Mieszkanie jest nieduże.", "Mieszkanie nie jest duże."],
+  ["Droga jest niedługa.", "Droga nie jest długa."],
+  ["Ten sprzęt jest nietani.", "Ten sprzęt nie jest tani."],
 ];
 // Przeczenie zniknęło razem ze słowem, które je niosło.
 const other = [
@@ -79,6 +98,20 @@ const other = [
   ["Nieodebranie przesyłki oznacza rezygnację z zamówienia.", "Odebranie przesyłki oznacza rezygnację z zamówienia."],
   ["Za nieoddane książki naliczamy karę.", "Jeśli oddasz książki, naliczymy karę."],
   ["W przypadku niezłożenia wniosku w terminie tracisz prawo do zniżki.", "Jeśli złożysz wniosek w terminie, stracisz prawo do zniżki."],
+  // Przeczenie przy innej czynności, zgubiony warunek i „niezły”, który nie znaczy „zły”.
+  ["W razie niepodania numeru zamówienia przyjmiemy zwrot.", "Jeśli nie podasz numeru zamówienia, nie przyjmiemy zwrotu."],
+  ["W razie niepodania numeru zamówienia nie przyjmiemy zwrotu.", "Jeśli podasz numer zamówienia, nie przyjmiemy zwrotu."],
+  ["W razie niepodania numeru zamówienia nie przyjmiemy zwrotu.", "Jeśli nie podasz numeru zamówienia, przyjmiemy zwrot."],
+  ["Bez podania hasła zalogujesz się.", "Jeśli nie podasz hasła, nie zalogujesz się."],
+  ["Wyszedł bez podania przyczyny.", "Wyszedł, jeśli nie podał przyczyny."],
+  ["Bez podpisania umowy nie zaczniemy prac.", "Nie podpiszesz umowy, jeśli nie zaczniemy prac."],
+  ["Pogoda jest niezła.", "Pogoda jest zła."],
+  ["Wynik jest niezły.", "Wynik jest zły."],
+  ["Koszt jest nieduży.", "Koszt jest duży."],
+  ["Zysk był niemały.", "Zysk był mały."],
+  ["Bez wychodzenia z domu nie załatwisz tej sprawy.", "Nie wychodząc z domu, załatwisz tę sprawę."],
+  ["Bez wyłączenia maszyny nie zaczynaj naprawy.", "Bez włączenia maszyny nie zaczynaj naprawy."],
+  ["Technik odszedł bez wyłączenia maszyny.", "Technik odszedł i wyłączył maszynę."],
 ];
 
 for (const [a, b] of same) test("ten sam sens: " + a + " / " + b, () => {

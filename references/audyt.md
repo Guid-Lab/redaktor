@@ -927,7 +927,14 @@ i „nie był podpisany”, zostają alarmem.
 Przeczenie w słowie liczy się tak samo: „nieopłacenie faktury”, „nieopłacona
 faktura” i „bezpłatny wstęp”. „W przypadku nieopłacenia faktury” i „Jeśli nie
 opłacisz faktury” trafiają do parafraz, a „Jeśli opłacisz fakturę” daje
-`NEGACJA`. Rzeczownik rozwinięty w zdanie też trafia do parafraz, gdy czynność
+`NEGACJA`. „Bez” z rzeczownikiem czynności też jest przeczeniem: „bez
+wyłączenia maszyny” i „nie wyłączył maszyny”, „bez wychodzenia z domu” i „nie
+wyjdziesz z domu”. „Bez podania hasła nie zalogujesz się” i „Jeśli nie podasz
+hasła, nie zalogujesz się” stawiają ten sam warunek. W zdaniu z dwoma
+przeczeniami sprawdź każde osobno: „W razie niepodania numeru przyjmiemy zwrot”
+→ „Jeśli nie podasz numeru, nie przyjmiemy zwrotu” odwraca decyzję i daje
+`NEGACJA`. „Nieduży” i „nie jest duży” znaczą to samo, a „niezły” nie znaczy
+„zły”. Rzeczownik rozwinięty w zdanie też trafia do parafraz, gdy czynność
 została: „Po otrzymaniu wpłaty” i „Gdy otrzymamy wpłatę”, „Warunkiem zwrotu jest
 zachowanie paragonu” i „jeśli zachowasz paragon”, „Do zadań komisji należy ocena
 wniosków” i „Komisja ocenia wnioski”. Zgubiony warunek („Otrzymasz zwrot
@@ -962,7 +969,9 @@ Przy `ZRODLO` sprawdź, kto mówi i jak pewnie. „Według”, „zdaniem”, �
 „Moim zdaniem” i „uważam, że” znaczą to samo. „Udowodnił, że” i „potwierdził, że”
 przedstawiają treść jako sprawdzony fakt, więc nie zastępują „twierdzi, że”.
 Badania i raporty podają ustalenia: „według badań” i „badania wykazały” przechodzą
-bez alarmu, a „raport NIK” → „raport GUS” daje alarm, bo zmienił się autor. „Według” przy podstawie czynności („według daty”, „według instrukcji”,
+bez alarmu, a „raport NIK” → „raport GUS” daje alarm, bo zmienił się autor.
+Usunięte źródło ustalenia też daje alarm: „Badanie wykazało spadek sprzedaży” →
+„Sprzedaż spadła”, „Z raportu wynika wzrost kosztów” → „Koszty wzrosły”. „Według” przy podstawie czynności („według daty”, „według instrukcji”,
 „według stanu na”) nie wskazuje autora.
 
 Przy `TEMAT` i `PODSTAWA` porównaj rzeczownik, a nie przyimek. „W sprawie”,

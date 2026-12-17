@@ -2,7 +2,9 @@
 // „W razie nieopłacenia” i „jeśli nie opłacisz” mówią to samo, a „jeśli opłacisz” zmienia warunek na przeciwny.
 import { changed, key, kin, later, locate, loose, nounDeed, roots, sentence } from "./tense.mjs";
 
-const hint = /(?<!\p{L})(?:nie\p{L}{4}|bezpłatn|bezzwrotn)/iu;
+const hint = /(?<!\p{L})(?:nie\p{L}{3}|bezpłatn|bezzwrotn)/iu;
+// „Bez wyłączenia maszyny” też przeczy czynności, choć słowo „nie” w tekście nie pada.
+const bare = /(?<!\p{L})bez\p{Zs}+\p{L}{3,}(?:[ae]ni|ci)(?:a|u|em)(?!\p{L})/iu;
 // Te słowa zaczynają się od „nie”, ale niczego nie przeczą.
 const plain = /^nie(?:któr|dziel|pok[oó]|miec|szczęś|bezpiecz|bawem|stety|podległ|porozum|uchronn|kiedy|rzadk|mowl|przyjaci|dźwie|nawi|równ)/u;
 const free = [[/^(?:bez|nieod)płatn/u, ["płaci", "zapłaci", "opłaci"], /^(?:opłat|koszt)\p{L}{0,3}$/u], [/^bezzwrotn/u, ["zwróci", "zwraca", "odda"], /^zwrot(?:u|ów|om)?$|^zwrocie$/u]];
@@ -17,13 +19,27 @@ const futures = (list) => {
   return forms.get(id);
 };
 
+// Para dokonana i niedokonana tej samej czynności: „podawanie” i „podasz”, „okazywanie” i „okażesz”,
+// „wychodzenie” i „wyjdziesz”.
+const pair = (list) => [...new Set(list.flatMap(x => {
+  const m = x.match(/^(\p{L}*(?:da|zna|sta))(wa)?$/u);
+  if (m) return [x, m[2] ? m[1] : x + "wa"];
+  if (/\p{L}{3}[yi]wa$/u.test(x)) return [x, x.slice(0, -3) + "a"];
+  if (/chodz[iy]$/u.test(x)) return [x, x.replace(/chodz[iy]$/u, "szed")];
+  return [x];
+}))];
+// Krótkie przymiotniki: „nieduży”, „niemały”, „niemiły”, „niezły” i „nietani”.
+const small = /^(?:(duż|mał|mił|zł)(?:[yaeoą]|ego|ej|emu|ych|ym|ymi)|(tan)(?:i|ia|ie|io|ią|iego|iej|iemu|ich|im|imi)|duzi|mali|mili|źli)$/u;
+const brief = (word) => { const m = word.match(small); return m ? m[1] ?? m[2] ?? { duzi: "duż", mali: "mał", mili: "mił", źli: "zł" }[word] : null; };
 // Słowo z ukrytym przeczeniem: tematy czynności albo temat przymiotnika i rzeczownika na „-ość”.
 function hidden(word) {
   for (const [form, list, noun] of free) if (form.test(word)) return { list, noun, verb: true };
+  const tiny = word.startsWith("nie") ? brief(word.slice(3)) : null;
+  if (tiny) return { list: [], tiny };
   if (!/^nie\p{L}{4}/u.test(word) || plain.test(word)) return null;
   const rest = word.slice(3), own = roots(rest), list = own?.kind === "participle" ? own.list : nounDeed(rest);
-  if (list) return { list, verb: true, stem: key(rest) };
-  return rest.length > 4 && /(?:n|w|ł|k|t|m|ż|sz|cz|r|l)(?:[yaei]|ego|ej|emu|ych|ym|ymi|ą|ie|iej|o)$|oś(?:ć|ci|cią|ciom|ciami|ciach)$/u.test(rest) && !own ? { list: [], stem: key(rest.replace(/oś(?:ć|ci|cią|ciom|ciami|ciach)$/u, "y")) } : null;
+  if (list) return { list: pair(list), verb: true, stem: key(rest) };
+  return rest.length > 4 && /(?:n|w|ł|k|t|m|ż|sz|cz|r|l|g|d|b|p|ch)(?:[yaei]|ego|ej|emu|ych|ym|ymi|ą|ie|iej|o)$|oś(?:ć|ci|cią|ciom|ciami|ciach)$/u.test(rest) && !own ? { list: [], stem: key(rest.replace(/oś(?:ć|ci|cią|ciom|ciami|ciach)$/u, "y")) } : null;
 }
 const infinitive = /[aeiyuąó]ć$/u;
 const will = /^będ(?:ę|zie|ą|ziesz|ziemy|ziecie)$/u;
@@ -39,7 +55,8 @@ function names(h, word) {
   if (found === undefined) {
     const all = futures(h.list);
     if (infinitive.test(word)) found = h.list.includes(word.slice(0, -1)) || kin(word, all);
-    else found = Boolean((roots(word)?.list ?? nounDeed(word))?.some(x => h.list.includes(x))) || all.has(word) || kin(word, all);
+    // „Nie wychodząc z domu”: imiesłów ma temat formy „wychodzą”.
+    else found = Boolean((roots(word)?.list ?? nounDeed(word))?.some(x => h.list.includes(x))) || all.has(word) || kin(word, all) || (/ąc$/u.test(word) && all.has(word.slice(0, -1)));
     if (h.known.size > 20000) h.known.clear();
     h.known.set(word, found);
   }
@@ -54,6 +71,7 @@ function same(h, words, k, frame) {
     return names(h, word) && (!infinitive.test(word) ||
       words.slice(Math.max(0, k - 3), k).some(x => will.test(x.word) || denial.test(x.word) || (frame?.has(x.word) && !loose.has(x.word))));
   }
+  if (h.tiny) return brief(word) === h.tiny;
   // „Niezależnie od pogody” i „bez względu na pogodę”.
   if (h.stem === "zależ" && word === "względu") return true;
   return word.length > 4 && key(word) === h.stem;
@@ -144,16 +162,16 @@ function pairs(rows) {
   return found;
 }
 function match(texts) {
-  if (texts[0] === texts[1] || !texts.some(x => hint.test(x))) return null;
+  if (texts[0] === texts[1] || !texts.some(x => hint.test(x) || bare.test(x))) return null;
   const all = texts.map(read), list = [];
   const jobs = plan([changed(all[0], all[1]), changed(all[1], all[0])], p => p.words.some((x, n) => p.words[n - 1]?.word === "bez" || hint.test(x.word)));
   if (!jobs) return null;
   for (const { side, p, list: others } of jobs) for (const [n, x] of p.words.entries()) {
     // „Pozostanie bez rozpoznania” i „nie rozpoznamy”: tu przeczenie stoi osobno po obu stronach.
-    const bare = p.words[n - 1]?.word === "bez" ? nounDeed(x.word) : null;
-    const h = bare ? { list: bare, verb: true, own: p.words[n - 1] } : hidden(x.word);
+    const deed = p.words[n - 1]?.word === "bez" ? nounDeed(x.word) : null;
+    const h = deed ? { list: pair(deed), verb: true, own: p.words[n - 1] } : hidden(x.word);
     // „Opłacone i nieopłacone faktury” wymienia oba stany, a „nie jest nieobecny” przeczy dwa razy.
-    if (!h || (!bare && denied(p, n)) || p.words.some((y, k) => k !== n && same(h, p.words, k))) continue;
+    if (!h || (!deed && denied(p, n)) || p.words.some((y, k) => k !== n && same(h, p.words, k))) continue;
     const frame = new Set(p.words.slice(Math.max(0, n - 3), n).map(y => y.word));
     // „Zastrzega sobie prawo do nieprzyznania nagrody” i „może przyznać nagrodę”.
     if (frame.has("prawo")) for (const y of ["może", "mogą", "możemy"]) frame.add(y);
@@ -176,27 +194,29 @@ export function settleHidden(rows, items, hints) {
   const found = pairs(rows);
   if (!found?.list.length) return items;
   const places = found.texts.map(locate), gone = new Set();
-  const pick = (side, words) => {
-    for (const z of words) {
-      const at = places[side]({ at: z.at, word: z.word });
-      const item = items[side].find(y => y.id === "NEGACJA" && !gone.has(y) && y.location.line === at.line && y.location.column === at.column);
-      if (item) return item;
-    }
-    return null;
+  const pick = (side, z, id = "NEGACJA") => {
+    const at = places[side]({ at: z.at, word: z.word });
+    return items[side].find(y => y.id === id && !gone.has(y) && y.location.line === at.line && y.location.column === at.column) ?? null;
   };
-  // Najpierw przeczenia przy tej samej czynności, a dopiero potem inne z tego zdania: porównanie mogło zostawić „nie”
-  // przy innym słowie niż to, które odpowiada „niedostarczeniu”.
-  const done = new Set();
-  for (const exact of [true, false]) for (const one of found.list) {
-    const { side, q, x, h, no } = one;
-    if (!no || done.has(one) || (h.own && !exact)) continue;
-    const other = 1 - side, item = pick(other, exact ? [no] : q.words.filter(z => denial.test(z.word))), mine = h.own ? pick(side, [h.own]) : null;
+  // Liczy się tylko przeczenie przy tej samej czynności. Inne „nie” z tego zdania ma własną parę:
+  // „w razie niepodania numeru przyjmiemy zwrot” i „jeśli nie podasz numeru, nie przyjmiemy zwrotu” to zmiana sensu.
+  for (const { side, p, q, x, h, no } of found.list) {
+    if (!no) continue;
+    const item = pick(1 - side, no), mine = h.own ? pick(side, h.own) : null;
     if (!item || (h.own && !mine)) continue;
-    done.add(one);
     if (mine) gone.add(mine);
     gone.add(item);
     const here = mine ? mine.location : places[side]({ at: x.at, word: found.texts[side].slice(x.at, x.at + x.word.length) });
     hints.push({ id: "NEGACJA", before: side ? item.location : here, after: side ? here : item.location });
+    // „Bez podania hasła nie zalogujesz się” i „jeśli nie podasz hasła, nie zalogujesz się”: gdy reszta zdania też
+    // jest zaprzeczona, „bez” stawia ten sam warunek co „jeśli nie”.
+    if (!mine || p.no < 2 || q.no < 2) continue;
+    const n = q.words.indexOf(no), from = q.words.slice(0, n).findLastIndex(z => /^[,;:]$/u.test(z.word)) + 1;
+    const opens = q.words.slice(from, n).find((z, k) => /^(?:jeśli|jeżeli|gdy)$/u.test(z.word) || (z.word === "ile" && q.words[from + k - 1]?.word === "o"));
+    const rule = opens && (pick(1 - side, opens, "WARUNEK") ?? (opens.word === "ile" ? pick(1 - side, q.words[q.words.indexOf(opens) - 1], "WARUNEK") : null));
+    if (!rule) continue;
+    gone.add(rule);
+    hints.push({ id: "WARUNEK", before: side ? rule.location : here, after: side ? here : rule.location });
   }
   return gone.size ? items.map(side => side.filter(x => !gone.has(x))) : items;
 }

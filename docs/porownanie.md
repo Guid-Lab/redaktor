@@ -231,7 +231,26 @@ faktury” → „Jeśli opłacisz fakturę”, „Niezłożenie wniosku powoduj
 zasiłku” → „Jeśli złożysz wniosek, stracisz zasiłek”, „Wstęp jest bezpłatny” →
 „Za wstęp płacisz”, „Prosimy o niepalenie” → „Prosimy palić”. Przeczenie
 w przymiotniku opisane całym zdaniem, np. „niewielki ból” i „ból, który nie był
-duży”, może dać zbędny alarm.
+duży”, może dać zbędny alarm. Krótkie przymiotniki zapisane osobno alarmu nie
+dają: „Koszt jest nieduży” i „Koszt nie jest duży”, tak samo „niemały”,
+„niemiły”, „niedługi” i „nietani”. „Niezły” nie znaczy „zły”, więc „Pogoda jest
+niezła” → „Pogoda jest zła” daje `NEGACJA`.
+
+„Bez” z rzeczownikiem czynności audyt czyta jak przeczenie tej czynności:
+„Technik odszedł bez wyłączenia maszyny” i „Technik odszedł i nie wyłączył
+maszyny” znaczą to samo. Liczy się też para dokonana i niedokonana: „bez
+wychodzenia z domu” i „nie wyjdziesz z domu”, „bez podawania hasła” i „nie
+podasz hasła”. Gdy reszta zdania też jest zaprzeczona, „bez” stawia warunek:
+„Bez podania hasła nie zalogujesz się” i „Jeśli nie podasz hasła, nie
+zalogujesz się” przechodzą bez alarmu, tak samo z „jeżeli”, „gdy” i „o ile”.
+„Bez podania hasła zalogujesz się” → „Jeśli nie podasz hasła, nie zalogujesz
+się” daje alarm. Przy rzeczowniku, który nie nazywa czynności („bez zgody
+rodzica” i „jeśli rodzic nie wyrazi zgody”), alarm zostaje.
+
+W zdaniu z dwoma przeczeniami audyt łączy w parę tylko przeczenie przy tej
+samej czynności. „W razie niepodania numeru zamówienia przyjmiemy zwrot” →
+„Jeśli nie podasz numeru zamówienia, nie przyjmiemy zwrotu” daje `NEGACJA`,
+bo drugie „nie” odwraca decyzję.
 
 ### Etap i sposób przekazania
 
@@ -620,8 +639,16 @@ zdaniem”, „świadek twierdzi, że”, „jak podaje gazeta” i „wydaje si
 - „Sortuj według daty” i „montuj według instrukcji” to podstawa czynności, a nie
   czyjaś opinia.
 - „Badanie wykazało spadek sprzedaży” i „Badanie wykazało, że sprzedaż spadła”
-  podają to samo źródło, więc alarmu nie ma. Gdy takie źródło zniknie („Sprzedaż
-  spadła”), skrypt tego nie zgłosi. Sprawdź to samodzielnie.
+  podają to samo źródło, więc alarmu nie ma.
+- „Badanie wykazało spadek sprzedaży” → „Sprzedaż spadła” daje alarm, bo zniknęło
+  źródło ustalenia. Tak samo „Z raportu wynika wzrost kosztów” → „Koszty wzrosły”
+  i „Kontrola wykazała braki w dokumentacji” → „W dokumentacji są braki”.
+- „Analiza wykazała błędy w umowie” i „W analizie znaleźliśmy błędy w umowie”
+  zachowują źródło, więc alarmu nie ma.
+
+Źródło ustalenia audyt rozpoznaje po zamkniętej liście słów (badanie, raport,
+analiza, kontrola, audyt, pomiar, test i podobne) oraz czasowników (wykazać,
+wskazywać, pokazać, ujawnić, wynikać). Inne zapisy sprawdź samodzielnie.
 
 ### Czas zdania
 

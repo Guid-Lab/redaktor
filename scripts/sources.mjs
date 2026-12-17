@@ -62,9 +62,18 @@ const patterns = [
   ["impersonal", new RegExp(start + "(?:wydaje|mówi|uważa|przypuszcza|podejrzewa|twierdzi|szacuje)" + gap + "się" + that, "giu")],
   ["subject", new RegExp(before + "(" + said + "|" + proven + "|informuj[eą](?=" + gap + "|,)|wskazuj[eą]|pokazuj[eą]|pokaza(?:ł[aoy]|li))" + that, "giu")],
 ];
+// Ustalenie nazwane rzeczownikiem: „badanie wykazało spadek sprzedaży”, „z raportu wynika wzrost kosztów”.
+const shown = "wskazuj[eą]|wskaza(?:ł[aoy]?|li)|pokazuj[eą]|pokaza(?:ł[aoy]?|li)|ujawni(?:a|ają|ł[aoy]?|li)";
+patterns.push(
+  ["result", new RegExp(start + "ze?" + gap + noun + "wynika(?:ł[aoy]?|ją)?" + gap + "(?=[\\p{L}\\d])", "giu")],
+  ["nominal", new RegExp(before + "(" + proven + "|" + shown + ")" + gap + "(na" + gap + ")?(?=[\\p{L}\\d])", "giu")],
+);
+// Kontrola i pomiar też coś ustalają, ale „według kontroli” nie podaje autora opinii.
+const findings = /^(?:kontrol|audyt|pomiar|test(?:y|ów|u)?$|wynik|przegląd|inspekcj|oględzin|obserwacj|eksperyment|symulacj)/u;
+const authors = /^(?:autor(?:zy|ka|ki)?|badacze|naukowcy|eksperci|analitycy|specjaliści|ekonomiści)$/u;
 const fact = new RegExp("^(?:" + proven + ")$", "iu");
 const shows = /^(?:informuj|wskazuj|pokaz)/iu;
-const hint = new RegExp("według|podług|wedle|zdani|opini|oceni|przekonani|mniemani|odczuciu|wynika|wydaje|wrażenie|(?:że|iż|jakoby|jak)(?!\\p{L})|" + start + "(?:" + said + ")" + edge, "iu");
+const hint = new RegExp("według|podług|wedle|zdani|opini|oceni|przekonani|mniemani|odczuciu|wynika|wydaje|wrażenie|(?:że|iż|jakoby|jak)(?!\\p{L})|" + start + "(?:" + said + "|" + proven + "|wskaz(?:uj[eą]|a(?:ł[aoy]?|li))|pokaz(?:uj[eą]|a(?:ł[aoy]?|li))|ujawni(?:a|ają|ł[aoy]?|li))" + edge, "iu");
 const notOpinion = /^(?:przed|pod|z|ze|za|nad|między|jednym|każdym|pełnym|tym|tamtym|ostatnim|pierwszym|drugim|następnym|poprzednim|krótkim|kolejnym)$/iu;
 
 // Podstawa wyrazu bez końcówki i bez wymiany głosek: „lekarza” i „lekarz”, „świadka” i „świadek”, „sądu” i „sąd”.
@@ -105,7 +114,7 @@ function read(text) {
   const list = [], taken = [];
   if (!hint.test(text)) return list;
   for (const [kind, rx] of patterns) for (const m of text.matchAll(rx)) {
-    let names = null, key = "", sure = false, proof = false, owned = [], at = m.index, size = m[0].length;
+    let names = null, key = "", sure = false, proof = false, owned = [], at = m.index, size = m[0].length, nominal = false, around = [];
     if (kind === "own") key = /my(?!\p{L})|^jesteśmy/iu.test(m[1]) ? "my" : "ja";
     else if (kind === "owner") {
       const owner = owners.find(([r]) => r.test((m[2] ?? "").toLowerCase()));
@@ -115,7 +124,7 @@ function read(text) {
       if (key === "ty" && m[1] && /^\p{Zs}*\p{L}/u.test(text.slice(at + size))) continue;
     } else if (kind === "impersonal") key = "?";
     else if (kind === "unnamed") key = "";
-    else if (kind === "holder" || kind === "found") {
+    else if (kind === "holder" || kind === "found" || kind === "result") {
       const words = split(m[1]), lead = text.slice(Math.max(0, at - 30), at), prior = lead.match(/(\p{L}+)\p{Zs}*$/u)?.[1];
       if (/^zdaniem/iu.test(m[0]) && prior && notOpinion.test(prior)) continue;
       // „Zdaniem „Gazety”” podaje autora, a „zastąp zdaniem „Plan może się zmienić”” cytuje zdanie.
@@ -129,11 +138,17 @@ function read(text) {
         sure = names.some(x => reports.test(x.toLowerCase()));
         if (sure) owned = holders(words, names);
       }
+      if (kind === "result") {
+        if (!sure || names.some(x => documents.test(x.toLowerCase()))) continue;
+        nominal = true;
+      }
       // Zakres zgłoszenia kończy się na nazwie źródła.
       // „Firma dodaje wykonawcę” ma dopełnienie, a nie autora wypowiedzi.
       if (!/^(?:według|wedle|zdaniem|we?|jak|ze?)(?!\p{L})/iu.test(m[0]) && /[ęą]$/u.test(names?.[0] ?? "")) continue;
       const last = names?.at(-1);
-      if (last) size = m[0].indexOf(last, m[0].length - m[1].length) + last.length;
+      // W „z raportu wynika, że” nazwa stoi w środku dopasowania, a nie na końcu.
+      const stop = last ? m[0].indexOf(last, kind === "holder" ? m[0].length - m[1].length : m[0].indexOf(m[1])) : -1;
+      if (stop >= 0) size = stop + last.length;
     } else {
       const words = split(m[1]), verb = m[2];
       if (/^się$/iu.test(split(m[0].slice(m[0].indexOf(verb) + verb.length))[0] ?? "") && !/^(?:skarż|obawia)/iu.test(verb)) continue;
@@ -141,8 +156,17 @@ function read(text) {
       if (own.length && relational.has(own[0].toLowerCase())) own = own.slice(2).filter(x => !relational.has(x.toLowerCase())).slice(-2);
       names = holder(own, false);
       sure = Boolean(names?.some(x => reports.test(x.toLowerCase())));
+      if (kind === "nominal") {
+        // „Wyniki badań wykazały spadek”: źródłem jest badanie, a nie pierwszy wyraz.
+        const basis = own.find(x => (!proper(x) || x === own[0]) && (reports.test(x.toLowerCase()) || findings.test(x.toLowerCase())));
+        if (!sure && basis) { names = [basis, ...own.slice(own.indexOf(basis) + 1).filter(proper)]; sure = true; }
+        // „Autorzy wskazują na wzrost cen” podaje ich ustalenie, „świadek wskazał sprawcę” już nie.
+        if (!sure && !(m[3] && /^wskaz/iu.test(verb) && names?.some(x => people.test(x.toLowerCase()) || authors.test(x.toLowerCase())))) continue;
+        nominal = true;
+        around = own.filter(x => x.length > 3).map(stem);
+      }
       if (sure) owned = holders(own, names);
-      if (shows.test(verb) && !sure) continue;
+      if (shows.test(verb) && !sure && !nominal) continue;
       if (names?.some(x => documents.test(x.toLowerCase()))) continue;
       proof = fact.test(verb);
       if (proof && !sure) {
@@ -155,7 +179,7 @@ function read(text) {
     }
     if (taken.some(x => at < x.stop && x.at < at + size)) continue;
     taken.push({ at, stop: at + size });
-    list.push({ at, size, key, sure, proof, owned, names: names?.map(stem) ?? [] });
+    list.push({ at, size, key, sure, proof, owned, nominal, around, names: names?.map(stem) ?? [] });
   }
   return list.sort((a, b) => a.at - b.at);
 }
@@ -212,7 +236,11 @@ export function compareSources(rows, changes) {
   const based = sentences.map(x => [...new Set(x.filter(y => grounds.test(y)).flatMap(split).map(stem))]);
   // „Badanie wykazało spadek” i „badanie wykazało, że sprzedaż spadła”.
   const stated = sentences.map(x => x.filter(y => firm.test(y)).map(y => split(y).map(stem)));
+  const every = texts.map(x => [...new Set(split(x).map(stem))]);
   const left = free.map((list, i) => list.filter(x => {
+    // „Analiza wykazała błędy” i „w analizie znaleźliśmy błędy”: źródło zostało w tekście.
+    // Tak samo „opinia biegłego potwierdziła” i „biegły potwierdził”.
+    if (x.nominal && (mentioned(x, every[1 - i]) || x.around.some(y => every[1 - i].some(z => alike(y, z))))) return false;
     if (x.sure && x.key !== "!" && mentioned(x, based[1 - i])) return false;
     if (x.proof && stated[1 - i].some(y => mentioned(x, y))) return false;
     // „Świadek twierdzi” i „świadek udowodnił”: ta sama osoba, ale inna pewność.

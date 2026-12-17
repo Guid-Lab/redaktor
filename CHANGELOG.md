@@ -2,6 +2,23 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.104] - 2026-12-17
+
+### Added
+- Sygnał `ZRODLO` zgłasza usunięte źródło ustalenia zapisane rzeczownikiem, np. „Badanie wykazało spadek sprzedaży” → „Sprzedaż spadła”, „Z raportu wynika wzrost kosztów” → „Koszty wzrosły” i „Kontrola wykazała braki w dokumentacji” → „W dokumentacji są braki”. Gdy źródło zostało w innym zapisie („W analizie znaleźliśmy błędy”), alarmu nie ma.
+- Sygnał `NEGACJA` czyta „bez” z rzeczownikiem czynności jak przeczenie tej czynności, np. „Technik odszedł bez wyłączenia maszyny” i „Technik odszedł i nie wyłączył maszyny”. Zna też pary dokonane i niedokonane: „bez wychodzenia z domu” i „nie wyjdziesz z domu”, „bez podawania hasła” i „nie podasz hasła”.
+- „Pogoda jest niezła” → „Pogoda jest zła” daje teraz `NEGACJA`.
+
+### Fixed
+- „Bez podania hasła nie zalogujesz się” i „Jeśli nie podasz hasła, nie zalogujesz się” stawiają ten sam warunek, więc nie dają alarmu `WARUNEK`. Dotyczy to też „jeżeli”, „gdy” i „o ile”.
+- W zdaniu z dwoma przeczeniami skrypt łączy w parę tylko przeczenie przy tej samej czynności. „W razie niepodania numeru zamówienia przyjmiemy zwrot” → „Jeśli nie podasz numeru zamówienia, nie przyjmiemy zwrotu” daje teraz `NEGACJA`, a para z „nie przyjmiemy zwrotu” w obu wersjach nie daje już zbędnego alarmu.
+- Krótkie przymiotniki z „nie” zapisane osobno nie dają już alarmu: „Koszt jest nieduży” i „Koszt nie jest duży”, tak samo „niemały”, „niemiły”, „niedługi” i „nietani”.
+
+### Known limitations
+- „Bez” z rzeczownikiem, który nie nazywa czynności, np. „bez zgody rodzica” i „jeśli rodzic nie wyrazi zgody”, nadal daje alarmy `NEGACJA` i `WARUNEK`.
+- „To nieprawda” i „To nie jest prawda” dają zbędny alarm `NEGACJA`.
+- Źródło ustalenia skrypt rozpoznaje po zamkniętej liście słów (badanie, raport, analiza, kontrola, audyt, pomiar, test i podobne) oraz czasowników (wykazać, wskazywać, pokazać, ujawnić, wynikać).
+
 ## [1.17.103] - 2026-12-17
 
 ### Added

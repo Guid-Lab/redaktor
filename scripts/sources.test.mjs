@@ -115,3 +115,92 @@ test("autor raportu albo badań", () => {
     ["Według wytycznych ministerstwa zajęcia trwają 45 minut.", "Zgodnie z wytycznymi ministerstwa zajęcia trwają 45 minut."],
   ]) for (const [x, y] of [[a, b], [b, a]]) assert.deepEqual(sources(x, y), [], x + " → " + y);
 });
+
+// Ustalenie nazwane rzeczownikiem: po usunięciu źródła zostaje sam fakt.
+for (const [a, b, shown] of [
+  ["Badanie wykazało spadek sprzedaży.", "Sprzedaż spadła.", "Badanie wykazało"],
+  ["Raport wykazał spadek sprzedaży o 5%.", "Sprzedaż spadła o 5%.", "Raport wykazał"],
+  ["Z badania wynika spadek sprzedaży.", "Sprzedaż spadła.", "Z badania"],
+  ["Z raportu NIK wynika wzrost kosztów.", "Koszty wzrosły.", "Z raportu NIK"],
+  ["Z analizy wynikała potrzeba zmian.", "Zmiany były potrzebne.", "Z analizy"],
+  ["Dane GUS pokazują wzrost bezrobocia.", "Bezrobocie wzrosło.", "Dane GUS pokazują"],
+  ["Wyniki badań pokazują spadek zachorowań.", "Zachorowań jest mniej.", "Wyniki badań pokazują"],
+  ["Analiza potwierdziła wyciek danych.", "Dane wyciekły.", "Analiza potwierdziła"],
+  ["Kontrola NIK wykazała nieprawidłowości w przetargu.", "W przetargu były nieprawidłowości.", "Kontrola NIK wykazała"],
+  ["Audyt ujawnił luki w zabezpieczeniach.", "W zabezpieczeniach są luki.", "Audyt ujawnił"],
+  ["Pomiary potwierdziły przekroczenie normy hałasu.", "Norma hałasu jest przekroczona.", "Pomiary potwierdziły"],
+  ["Test wykazał błąd w module płatności.", "W module płatności jest błąd.", "Test wykazał"],
+  ["Sondaż wskazuje na spadek poparcia dla rządu.", "Poparcie dla rządu spada.", "Sondaż wskazuje"],
+  ["Autorzy wskazują na wzrost cen.", "Ceny wzrosły.", "Autorzy wskazują"],
+  ["Eksperci wskazują na ryzyko recesji.", "Grozi nam recesja.", "Eksperci wskazują"],
+  ["Analiza wykazała błędy. Poprawiliśmy je.", "Znaleźliśmy błędy i je poprawiliśmy.", "Analiza wykazała"],
+]) test("usunięte źródło ustalenia: " + a, () => {
+  for (const markdown of [true, false]) {
+    assert.deepEqual(sources(a, b, markdown).map(c => [c.before?.frag, c.after]), [[shown, null]]);
+    assert.deepEqual(sources(b, a, markdown).map(c => [c.before, c.after?.frag]), [[null, shown]]);
+    assert.deepEqual(sources(a, a, markdown), []);
+  }
+});
+
+test("ustalenie przypisane innemu źródłu", () => {
+  const found = sources("Raport wykazał spadek sprzedaży.", "Według prezesa sprzedaż spadła.");
+  assert.deepEqual(found.map(c => [c.before?.frag, c.after?.frag]), [["Raport wykazał", "Według prezesa"]]);
+});
+
+test("zgłoszenie źródła kończy się na jego nazwie", () => {
+  for (const [a, shown] of [
+    ["Z badania wynika, że sprzedaż spadła.", "Z badania"],
+    ["Z raportu NIK wynika, że koszty wzrosły.", "Z raportu NIK"],
+  ]) assert.deepEqual(sources(a, "Tak jest.").map(c => c.before?.frag), [shown]);
+});
+
+// To samo ustalenie w innym zapisie: źródło zostało w zdaniu.
+for (const [a, b] of [
+  ["Badanie wykazało spadek sprzedaży.", "Badanie wykazało, że sprzedaż spadła."],
+  ["Badania wykazały spadek sprzedaży.", "Według badań sprzedaż spadła."],
+  ["Z raportu wynika wzrost kosztów.", "Raport wskazuje wzrost kosztów."],
+  ["Raport wskazuje na wzrost kosztów.", "Z raportu wynika, że koszty wzrosły."],
+  ["Raport wykazał spadek sprzedaży.", "Jak wykazał raport, sprzedaż spadła."],
+  ["Dane pokazują wzrost bezrobocia.", "Z danych wynika, że bezrobocie rośnie."],
+  ["Analiza wykazała błędy w kodzie.", "W analizie znaleźliśmy błędy w kodzie."],
+  ["Kontrola wykazała braki.", "Podczas kontroli stwierdzono braki."],
+  ["Audyt wykazał luki w zabezpieczeniach.", "Audytorzy znaleźli luki w zabezpieczeniach."],
+  ["Opinia biegłego potwierdziła wersję świadka.", "Biegły potwierdził wersję świadka."],
+  ["Badanie wykazało skuteczność leku.", "Lek jest skuteczny, co wykazało badanie."],
+  ["Wyniki testów pokazują stabilność systemu.", "Testy pokazały, że system jest stabilny."],
+  ["Pomiar wykazał przekroczenie normy.", "Pomiary wykazały przekroczenie normy."],
+  ["Badanie wykazało spadek sprzedaży. Badanie trwało rok.", "Badanie trwało rok i wykazało spadek sprzedaży."],
+]) test("to samo źródło ustalenia: " + a + " → " + b, () => {
+  for (const markdown of [true, false]) for (const [x, y] of [[a, b], [b, a]]) assert.deepEqual(sources(x, y, markdown), [], x + " → " + y);
+});
+
+// Czasownik „wskazuje”, „pokazuje” albo „wykazał” nie zawsze podaje ustalenie.
+for (const [a, b] of [
+  ["Regulamin wskazuje termin zwrotu.", "Termin zwrotu jest w regulaminie."],
+  ["Artykuł 5 wskazuje termin zapłaty.", "Termin zapłaty podaje artykuł 5."],
+  ["Kierownik wskazał termin spotkania.", "Kierownik podał termin spotkania."],
+  ["Świadek wskazał sprawcę.", "Sprawcę wskazał świadek."],
+  ["Lekarz stwierdził złamanie ręki.", "Lekarz rozpoznał złamanie ręki."],
+  ["Z umowy wynika obowiązek zapłaty.", "Umowa nakłada obowiązek zapłaty."],
+  ["Z informacji wynika termin dostawy.", "Informacje podają termin dostawy."],
+  ["Mapa pokazuje trasę przejazdu.", "Trasa przejazdu jest na mapie."],
+  ["Ekran pokazuje stan konta.", "Stan konta widać na ekranie."],
+  ["Strzałka wskazuje na wyjście.", "Wyjście pokazuje strzałka."],
+  ["System wykazał błąd logowania.", "Wystąpił błąd logowania."],
+  ["Raport pokazał się w piątek.", "Raport wyszedł w piątek."],
+  ["Kierownik pokazał dane klientowi.", "Kierownik pokazał klientowi dane."],
+  ["Protokół potwierdza odbiór towaru.", "Odbiór towaru potwierdza protokół."],
+  ["Wykonawca wykazał doświadczenie w budowie dróg.", "Wykonawca udokumentował doświadczenie w budowie dróg."],
+  ["Raport zawiera dane o sprzedaży.", "Dane o sprzedaży są w raporcie."],
+  ["Sprawdź wyniki. Pokazują postęp prac.", "Sprawdź wyniki, bo pokazują postęp prac."],
+]) test("to nie jest źródło ustalenia: " + a, () => {
+  for (const markdown of [true, false]) for (const [x, y] of [[a, b], [b, a]]) assert.deepEqual(sources(x, y, markdown), [], x + " → " + y);
+});
+
+test("długi tekst z ustaleniami nie spowalnia odczytu", () => {
+  const rows = suffix => Array.from({ length: 1000 }, (_, i) => "Badanie numer " + i + " wykazało spadek sprzedaży" + suffix + ".");
+  const changes = [], before = clock();
+  compareSources([rows(""), rows(" w sklepach")], changes);
+  assert.ok(clock() - before < 3000);
+  assert.deepEqual(changes, []);
+});
