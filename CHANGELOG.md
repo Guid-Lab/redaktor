@@ -2,6 +2,16 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.99] - 2026-12-17
+
+### Fixed
+- Porównanie dwóch wersji nie zgłasza już kwot, liczb i terminów, gdy niezależne informacje tylko zmieniły kolejność, np. „Bilet kosztuje 20 zł. Parking kosztuje 10 zł.” po zamianie zdań. Dotyczy też akapitów, punktów listy i członów po przecinku.
+- Alarm nadal pojawia się przy zamienionych czynnościach, krokach numerowanych, zdaniach bez podmiotu i zdaniach, które odsyłają do innych.
+- Porównanie długich tekstów przyspieszyło. W 1.17.98 tekst z wieloma określeniami częstotliwości mógł zająć ponad 4 razy więcej czasu niż w 1.17.97.
+
+### Added
+- Moduł `scripts/reorder.mjs` z testami i opis w dokumentacji.
+
 ## [1.17.98] - 2026-12-17
 
 ### Added

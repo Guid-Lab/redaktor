@@ -20,6 +20,7 @@ import { romanDate, romanMonth, openDates, startsWithDigitalMonth } from "./date
 import { monthEntries, opensWithMonth, isMonth, sameStart } from "./months.mjs";
 import { compareNames } from "./names.mjs";
 import { compareParties } from "./parties.mjs";
+import { hideReordered } from "./reorder.mjs";
 import { compareExchange } from "./exchange.mjs";
 import { compareSources } from "./sources.mjs";
 import { compareTopics } from "./topics.mjs";
@@ -1471,6 +1472,7 @@ function compareTexts(before, after, { events = false, morfeusz = false, glossar
   compareNames([first.rows, second.rows], changes, redundant);
   compareParties([first.rows, second.rows], changes, redundant);
   compareExchange([first.rows, second.rows], changes, redundant);
+  hideReordered([first.rows, second.rows], changes, redundant);
   changes.sort((a, b) => {
     const x = a.before ?? a.after, y = b.before ?? b.after;
     return x.line - y.line || x.column - y.column;

@@ -11,7 +11,18 @@ const number = (text, word) => /^(?:\p{L}|\d{1,3})$/u.test(word.text) && /(?:^|\
   /^(?:\)|\.(?=\s))/u.test(text.slice(word.at + word.size, word.at + word.size + 2));
 const mark = (word, i) => /^\p{Lu}$/u.test(word.text) && i > 0;
 const useful = (word, i) => word.visible && (!small.has(word.low) || mark(word, i)) && (word.low.length > 2 || /\d/u.test(word.low) || mark(word, i));
-const same = (x, y) => x.low === y.low || (!/\d/u.test(x.low + y.low) && x.low.length > 2 && y.low.length > 2 && sameName(x.text, y.text));
+// Te same pary wyrazów wracają w kolejnych zdaniach, więc wynik porównania form zapamiętujemy.
+const forms = new Map();
+function sameForm(a, b) {
+  const pair = a + " " + b;
+  let found = forms.get(pair);
+  if (found === undefined) {
+    if (forms.size > 50000) forms.clear();
+    forms.set(pair, found = sameName(a, b));
+  }
+  return found;
+}
+const same = (x, y) => x.low === y.low || (x.low.length > 2 && y.low.length > 2 && !/\d/u.test(x.low) && !/\d/u.test(y.low) && sameForm(x.text, y.text));
 const key = (word) => /\d/u.test(word.low) || word.low.length < 4 ? word.low : word.low.slice(0, 3);
 
 // Przecinek w wyliczeniu „w Krakowie, Łodzi i Gdańsku” i „a” w „między ceną a kosztem” nie dzielą zdania.

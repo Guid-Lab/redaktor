@@ -58,7 +58,7 @@ for (const [a, b] of [
   ["Wyślij list w 5 dni. Zapłać 100 zł.", "Zapłać 100 zł w 5 dni. Wyślij list."],
   ["Naprawa trwa 5 dni, a zwrot 3 dni.", "Naprawa trwa 3 dni, a zwrot 5 dni."],
   ["- 5 dni urlopu\n- 500 zł premii", "- 500 zł premii\n- 5 dni urlopu"],
-  ["Naprawa trwa 5 dni.\n\nOpłata wynosi 20 zł.", "Opłata wynosi 20 zł.\n\nNaprawa trwa 5 dni."],
+  ["Napraw zawór w 5 dni.\n\nWpłać 20 zł.", "Wpłać 20 zł.\n\nNapraw zawór w 5 dni."],
 ]) test("inne powiązanie: " + a, () => {
   for (const [x, y] of both(a, b)) assert.notDeepEqual(ids(x, y), []);
 });

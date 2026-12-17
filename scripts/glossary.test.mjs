@@ -279,7 +279,7 @@ test("przeniesienie kompletnych pozycji, a nie zmiana kwot", () => {
   const y = "Karta\nSerwisowa kosztuje 8 zł.\n\nPanel Pro kosztuje\n14 zł.";
   for (const [a,b] of [[x,y],[y,x],[x,y.replaceAll("\n"," ").replace("  ","\n")]]) {
     assert.deepEqual(changes(a,b),[]);
-    assert.deepEqual(audit(a,b).changes.map(c=>c.id),["KWOTA","KWOTA"]);
+    assert.deepEqual(audit(a,b).changes,[]);
   }
   for (const [a,b] of [
     [x,y.replace("14","15")],

@@ -534,7 +534,7 @@ roku działalności” → „w pierwszym miesiącu działalności”.
 
 Numer okresu i zwykła liczba, które zamieniły się miejscami, to zmiana
 szyku, a nie dwóch liczb: „W 2024 roku, w 3 kwartale” wobec „W 3 kwartale
-2024 r.” przechodzi bez alarmu, a zamienione akapity dostają `KOLEJNOSC`.
+2024 r.” przechodzi bez alarmu.
 Numery okresu i zwykłe liczby skrypt porównuje osobno. Gdy numery okresu
 są zgodne, zgłasza tylko różnice zwykłych liczb, i odwrotnie.
 
@@ -1018,8 +1018,8 @@ osoba.”. Skrypt uznaje zmianę za sam szyk, gdy spełnione są trzy warunki:
 Alarm zostaje więc przy „Nie możesz zwrócić towaru przez 30 dni.” → „Możesz
 zwrócić towar nie przez 30 dni.”, „Tylko przez 30 dni możesz zwrócić towar.”
 → „Przez 30 dni możesz zwrócić tylko towar.”, „Zwrot 500 zł po wpłacie 1000
-zł.” → „Zwrot 1000 zł po wpłacie 500 zł.” i przy akapitach lub punktach listy
-zamienionych w jednej sekcji. Cytaty, kod i adresy muszą zachować swoją kolejność.
+zł.” → „Zwrot 1000 zł po wpłacie 500 zł.” i przy zamienionych czynnościach, np.
+„Wpłać 100 zł. Poczekaj 5 dni.”. Cytaty, kod i adresy muszą zachować swoją kolejność.
 
 Ograniczenia. Gdy razem z szykiem zmieniło się choć jedno słowo w członie,
 np. „zwrócić” → „oddać”, alarm `KOLEJNOSC` może się pojawić mimo tego samego
@@ -1028,6 +1028,28 @@ zapłacił 100 zł, a Ewa wpłaciła 200 zł.” → „Ewa wpłaciła 200 zł, 
 zapłacił 100 zł.”, też dostają alarm. Skrypt nie zgłasza nazw i imion zamienionych
 miejscami przy niezmienionych liczbach, np. w rozkładzie „Autobus o 8:00
 jedzie do Lublina o 9:00 do Krakowa”. Takie zdania porównaj ręcznie.
+
+### Przestawione zdania i punkty listy
+
+Skrypt nie zgłasza kwot, liczb ani terminów, gdy niezależne informacje zmieniły
+tylko kolejność, np. „Kurs trwa 6 tygodni. Opłata wynosi 300 zł.” → „Opłata
+wynosi 300 zł. Kurs trwa 6 tygodni.”. Tak samo czyta akapity, punkty listy
+i człony, np. „Bilet normalny kosztuje 20 zł, a bilet ulgowy 10 zł.” → „Bilet
+ulgowy kosztuje 10 zł, a bilet normalny 20 zł.”. Wszystkie warunki muszą być
+spełnione:
+
+- każde przestawione zdanie ma te same słowa i wartości w obu wersjach,
+- zdanie ma podmiot i opisuje stan: co ile trwa, kosztuje, wynosi lub liczy,
+- zdanie nie odsyła do innego i nie wyznacza kolejności, np. słowami „ten”,
+  „jego”, „potem”, „najpierw”,
+- zdanie zostało w tej samej sekcji i pod tą samą zapowiedzią, np. „W Krakowie”,
+- wzór zdania nie powtarza się z innymi liczbami w przestawionym fragmencie.
+
+Alarm zostaje przy czynnościach, poleceniach, krokach numerowanych, pytaniach,
+cytatach i zdaniach bez podmiotu, np. „Firma działa od 10 lat. Zatrudnia 40
+osób.” po zamianie. Gdy w tym samym fragmencie zmieniło się coś jeszcze,
+skrypt pokazuje wszystkie różnice. Przestawienie może też zmienić nacisk albo
+tok wywodu, więc przeczytaj cały akapit.
 
 ### Przestawione sekcje
 

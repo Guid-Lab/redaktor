@@ -783,10 +783,25 @@ ma w obu wersjach te same słowa i wartości, przyimki, granice, „nie” i „
 stoją przy tych samych słowach, a żadna wartość nie zajęła miejsca innej.
 
 Alarm dostają „nie może” → „może nie”, „Zwrot 500 zł po wpłacie 1000 zł.” →
-„Zwrot 1000 zł po wpłacie 500 zł.” oraz akapity i punkty listy zamienione w jednej sekcji.
+„Zwrot 1000 zł po wpłacie 500 zł.”.
 Fałszywy alarm zdarza się, gdy razem z szykiem zmieniono słowo albo zamieniono
 miejscami człony wokół przecinka lub spójnika. Ręcznie sprawdź, czy
 nazwy własne zostały przy tych samych liczbach. Pełne zasady są w `references/audyt.md`, punkt „Szyk w jednym członie zdania”.
+
+### Przestawione zdania
+
+Niezależne informacje mogą zmienić kolejność bez alarmu o kwotach, liczbach
+i terminach, np. „Bilet kosztuje 20 zł. Parking kosztuje 10 zł.” → „Parking
+kosztuje 10 zł. Bilet kosztuje 20 zł.”. Dotyczy to zdań, akapitów, punktów listy
+i członów po przecinku, które zostały w tej samej sekcji i niczego nie zmieniły.
+
+Alarm zostaje, gdy kolejność może mieć znaczenie:
+
+- czynności i polecenia, np. „Wpłać 100 zł. Poczekaj 5 dni.”,
+- zdanie bez podmiotu, np. „Firma działa od 10 lat. Zatrudnia 40 osób.”,
+- „potem”, „następnie”, „ten” i podobne słowa, które wskazują na inne zdanie,
+- kroki numerowane oraz zdania pod różnymi zapowiedziami, np. „W Krakowie…”,
+- zmieniona wartość lub słowo w przestawionym zdaniu.
 
 ### Przestawione sekcje
 
