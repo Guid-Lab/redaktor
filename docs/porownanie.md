@@ -130,7 +130,12 @@ wybrane krótkie zdania zakończone kropką lub wykrzyknikiem w jednym lub dwóc
 wierszach prozy i kilka znanych czynności (złożyć, podpisać, dołączyć,
 opłacić, podać, wycofać, usunąć, przekazać). Punkt listy („- ”, „1. ”,
 „a) ”), także zawinięty na drugi wiersz, czytamy bez znacznika: „- Trzeba
-podpisać umowę” → „- Należy podpisać aneks” daje `TRESC-WYMOGU`. Warunki,
+podpisać umowę” → „- Należy podpisać aneks” daje `TRESC-WYMOGU`. Pozwolenie
+porównujemy tak samo, osobno od wymogu: „Możesz podpisać umowę” → „Można
+podpisać aneks” i „Klient może podpisać umowę” → „Klient ma prawo podpisać
+aneks” dają `TRESC-WYMOGU`, a „Możesz podpisać umowę” → „Wolno podpisać
+umowę” jest parafrazą. Przy tym samym słowie pozwolenia zmianę wskazuje
+lista słów. Warunki,
 kilka zdań w jednym wierszu i złożone obowiązki porównaj ręcznie.
 
 ### Ta sama siła innymi słowami

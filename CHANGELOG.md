@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.118] - 2026-12-17
+
+### Fixed
+- `TRESC-WYMOGU` porównuje też treść pozwolenia: „Możesz podpisać umowę” → „Można podpisać aneks”, „Masz prawo podpisać umowę” → „Możesz podpisać aneks”, „Wolno złożyć wniosek” → „Można złożyć skargę” i „Klient może podpisać umowę” → „Klient ma prawo podpisać aneks” dają alarm (wcześniej tylko możliwa parafraza `MODALNOSC`). „Możesz podpisać umowę” → „Można podpisać umowę” i „Klient może” → „Klient ma prawo” przy tej samej treści zostają parafrazą. Przy tym samym słowie, np. „Można podpisać umowę” → „Można podpisać aneks”, zmienione słowo nadal wskazuje lista słów. Pozwolenie nie łączy się z wymogiem: „Można podpisać umowę” → „Trzeba podpisać aneks” daje samo `MODALNOSC`. Obejmuje te same czynności co przy „trzeba” i krótką treść (czynność i do trzech słów). Na 20 nowych parach niezgodności było 10, została 1 spoza tej poprawki (`PODMIOT` przy szyku).
+
 ## [1.17.117] - 2026-12-17
 
 ### Fixed

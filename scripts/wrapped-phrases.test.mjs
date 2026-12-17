@@ -352,6 +352,51 @@ test("treść wymogu w zawiniętym punkcie listy", () => {
     for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(audit(x,y).changes.map(c=>c.id), ["TRESC-WYMOGU"]);
   assert.ok(!audit("- Podpisz\n  umowę.\n", "- Trzeba podpisać\n  umowę.\n").changes.some(c=>c.id==="TRESC-WYMOGU"));
 });
+// Treść pozwolenia: „możesz”, „można”, „wolno” i „masz prawo” bez podmiotu, „może” i „ma prawo” z podmiotem.
+for (const [a,b] of [
+  ["Możesz podpisać umowę.", "Można podpisać aneks."],
+  ["Wolno złożyć wniosek.", "Można złożyć skargę."],
+  ["Masz prawo podpisać umowę.", "Możesz podpisać aneks."],
+  ["Możecie podać adres.", "Macie prawo podać kod."],
+  ["Klient może podpisać umowę.", "Klient ma prawo podpisać aneks."],
+  ["Klienci mogą złożyć wniosek.", "Klienci mają prawo wycofać wniosek."],
+  ["- Możesz podpisać umowę.", "- Można podpisać aneks."],
+]) test("treść pozwolenia " + a + " → " + b, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(audit(x,y).changes.map(c=>c.id), ["TRESC-WYMOGU"]);
+});
+for (const [a,b] of [
+  ["Możesz podpisać umowę.", "Można podpisać umowę."],
+  ["Wolno złożyć wniosek.", "Można złożyć wniosek."],
+  ["Klient może podpisać umowę.", "Klient ma prawo podpisać umowę."],
+  ["Masz prawo wycofać wniosek.", "Możesz wycofać wniosek."],
+  ["Można podpisać umowę.", "Umowę można podpisać."],
+  ["Możesz podpisać umowę i aneks.", "Można podpisać umowę i aneks."],
+]) test("bez alarmu treści pozwolenia " + a + " → " + b, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.ok(!audit(x,y).changes.some(c=>c.id==="TRESC-WYMOGU"));
+});
+// Inna czynność nie daje parafrazy słowa pozwolenia, więc obok `MODALNOSC` widać też zmianę treści.
+test("treść pozwolenia przy innej czynności", () => {
+  for (const [x,y] of [["Wolno złożyć wniosek.", "Można wycofać wniosek."], ["Można wycofać wniosek.", "Wolno złożyć wniosek."]])
+    assert.deepEqual(audit(x,y).changes.map(c=>c.id).sort(), ["MODALNOSC","TRESC-WYMOGU"]);
+});
+// To samo słowo pozwolenia: zmienione słowo wskazuje lista słów, bez alarmu.
+for (const [a,b,one,two] of [
+  ["Można podpisać umowę.", "Można podpisać aneks.", "umowę", "aneks"],
+  ["Klient może złożyć wniosek.", "Klient może wycofać wniosek.", "złożyć", "wycofać"],
+]) test("pozwolenie do pozwolenia " + a + " → " + b, () => {
+  const r = audit(a,b);
+  assert.deepEqual(r.changes, []);
+  assert.deepEqual((r.words??[]).map(w=>[w.before.frag,w.after.frag]), [[one,two]]);
+});
+test("bez alarmu dłuższej treści pozwolenia", () => {
+  for (const [x,y] of [["Możesz wycofać zgodę w każdym momencie.", "Można wycofać zgodę w dowolnym momencie."], ["Możesz wycofać zgodę w każdym momencie.", "Możesz wycofać zgodę w dowolnym momencie."]])
+    assert.ok(!audit(x,y).changes.some(c=>c.id==="TRESC-WYMOGU"));
+});
+// Pozwolenie i wymóg mają różne konteksty: zmianę siły zgłasza `MODALNOSC`, bez drugiego alarmu.
+test("pozwolenie do wymogu", () => {
+  assert.deepEqual(audit("Można podpisać umowę.", "Trzeba podpisać aneks.").changes.map(c=>c.id), ["MODALNOSC"]);
+  assert.deepEqual(audit("Klient może podpisać umowę.", "Klient musi podpisać aneks.").changes.map(c=>c.id), ["MODALNOSC"]);
+});
 test("polecenie do polecenia w punkcie listy", () => {
   const r = audit("- Podpisz umowę.", "- Podpisz aneks.");
   assert.deepEqual(r.changes, []);

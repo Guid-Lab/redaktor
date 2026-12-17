@@ -666,7 +666,8 @@ export function compareMeaning(before, after, changes, startsBefore, startsAfter
               !(standalone(x, sources[0]) && standalone(y, sources[1]))) continue;
         }
         // „Podpisz umowę” → „Podpisz aneks”: zmienione słowo wskazuje lista słów, a inną stronę `STRONA`.
-        if (id === "TRESC-WYMOGU" && x.order && y.order) continue;
+        // „Możesz podpisać umowę” → „Możesz podpisać aneks”: to samo słowo pozwolenia, zmianę wskazuje lista słów.
+        if (id === "TRESC-WYMOGU" && ((x.order && y.order) || (x.permit && x.permit === y.permit))) continue;
         if (id === "ZAKRES-NEGACJI" && sameLead({ lead: x.value, tail: x.tail }, { lead: y.value, tail: y.tail }, x.context, anchorStem)) continue;
         if (id === "WYJATEK" && (movedDay(x.location.frag, y.location.frag) || movedDay(y.location.frag, x.location.frag))) continue;
         if (id === "RELACJA-CZASU" && x.context.startsWith("chwila ")) {
@@ -789,6 +790,32 @@ export function obligationContent(text, marker) {
   const content = parts.join(" ");
   const shared = !holder && ["musisz", "musicie"].includes(kind);
   return { content, context: shared ? "wymóg" : `wymóg:${kind}:${holder}` };
+}
+
+// „Możesz podpisać umowę” i „można podpisać aneks”: to samo pozwolenie, inny przedmiot. Formy bez podmiotu
+// („można”, „wolno”, „możesz”, „masz prawo”) mają wspólny kontekst. „Klient może” i „klient ma prawo” mają kontekst
+// z podmiotem, jak „klient musi”. Pozwolenie nie łączy się z wymogiem: zmianę siły pokazuje MODALNOSC.
+const permissions = new Map([
+  ...["można", "wolno", "możesz", "możecie", "masz prawo", "macie prawo"].map(w => [w, ""]),
+  ["może", "może"], ["ma prawo", "może"], ["mogą", "mogą"], ["mają prawo", "mogą"],
+]);
+const permissionMarker = /(?:^| )(można|wolno|może(?:sz|cie)?|mogą|ma(?:sz|cie|ją)? prawo)(?= )/u;
+export function permissionContent(text, marker) {
+  if (text.length > 150) return;
+  const key = marker.toLowerCase().replace(/\s+/gu, " ");
+  if (!permissions.has(key)) return;
+  const sentence = clean(text.replace(/[\p{Zs}\n]/gu, " "));
+  if (!/^\p{L}+(?: \p{L}+){1,9}[.!]$/u.test(sentence)) return;
+  const words = sentence.slice(0, -1), m = words.toLowerCase().match(permissionMarker);
+  if (!m || m[1] !== key) return;
+  const holder = words.slice(0, m.index).toLowerCase(), parts = words.slice(m.index + m[0].length + 1).split(" ");
+  const kind = permissions.get(key);
+  // Dłuższa reszta, np. „w każdym momencie”, częściej zmienia się bez zmiany treści.
+  if ((!kind && holder) || holder.split(" ").length > 2 || parts.length < 2 || parts.length > 4 || holder.split(" ").some(w => infinitives.has(w)) ||
+    /(?:^| )(?:nie|i|lub|albo|oraz|jeśli|gdy|tylko)(?: |$)/u.test(holder + " " + parts.join(" "))) return;
+  if (infinitives.has(parts.at(-1))) parts.unshift(parts.pop());
+  if (!infinitives.has(parts[0]) || parts.slice(1).some(w => infinitives.has(w))) return;
+  return { content: parts.join(" "), context: kind ? `pozwolenie:${kind}:${holder}` : "pozwolenie", permit: key };
 }
 
 // „Podpisz umowę” mówi to samo co „trzeba podpisać umowę”, więc treść polecenia porównujemy z „trzeba” i „należy”.
