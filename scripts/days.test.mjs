@@ -80,8 +80,8 @@ for (const [text, expected] of [
   test(`odczyt dni: ${text}`, () => assert.deepEqual(keys(text), expected));
 
 test("długi tekst z nazwami dni nie spowalnia odczytu", () => {
-  const text = "w poniedziałki i środy, a także od czwartku do soboty ".repeat(2000);
+  const text = "w poniedziałki i środy, a także od czwartku do soboty ".repeat(4000);
   const before = performance.now();
   weekdays(text);
-  assert.ok(performance.now() - before < 3000);
+  assert.ok(performance.now() - before < 1500);
 });

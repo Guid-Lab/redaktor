@@ -6,6 +6,7 @@ import { unmarkStyle, padStyle, splitMarks, looseMarks, maskMarks, readGlossary,
 import { duration, durationPattern, adjectiveKey } from "./duration.mjs";
 import { approximations } from "./approx.mjs";
 import { weekdays, opensWithDay } from "./days.mjs";
+import { compareSources } from "./sources.mjs";
 import { limits, plainLimits } from "./limits.mjs";
 import { compareRelations } from "./relations.mjs";
 import { readOpposites, compareOpposites, repeatedOpposites } from "./opposites.mjs";
@@ -163,6 +164,8 @@ const wordNumber = "(?:" + numberWords + ")(?: +(?:" + numberWords + ")){0,3}";
 // Przed granicą słowa wystarczy sprawdzić pierwsze słowo liczby.
 const wordStart = "(?:" + numberWords + ")(?![\\p{L}\\p{N}_])";
 const rangeEnd = "(?:[−+-]?\\d+|" + wordNumber + ")";
+// „Należy podkreślić, że” na początku zdania to wtręt piszącego, nie obowiązek czytelnika.
+const remark = "(?!(?<=(?:^|[.!?]) *(?:(?:ponadto|jednocześnie|jednak|dodatkowo|również|tu|tutaj) +)?)(?:należy|trzeba) +(?:także +|też +|również +|jednak +)?(?:podkreślić|zauważyć|zaznaczyć|dodać|wspomnieć|nadmienić|przypomnieć|pamiętać)(?: +(?:także|też|również|jednak))?, +(?:że|iż)(?![\\p{L}]))";
 const rules = {
   DATA: date,
   TERMIN: monthName + "|niezwłocznie|bezzwłocznie|natychmiast|bez +zbędnej +zwłoki|w +dniu +dzisiejszym|temu|dziś|dzisiaj|jutro|pojutrze|wczoraj|przedwczoraj|poniedziałek|wtorek|środ[ęa]|czwartek|piątek|sobot[ęa]|niedziel[ęa]",
@@ -175,7 +178,7 @@ const rules = {
   LICZBA: String.raw`${number}(?: (?:${scale}))?`,
   GRANICA: "nie +mniej +niż|nie +więcej +niż|nie +później +niż|nie +wcześniej +niż|co +najmniej|przynajmniej|co +najwyżej|najpóźniej|najwcześniej|minimum|maksimum|maksymalnie|minimalnie|około|ok\\.|ponad|powyżej|poniżej|mniej +niż|więcej +niż|(?:mniejsz|większ)[aye] +niż(?= +[−+-]?[0-9])|(?:od|do)(?= +[−+-]?\\d)|(?:najmniej|najwyżej|najwięcej)(?= +(?:[−+-]?\\d|" + wordStart + "))|od(?= +" + rangeEnd + " +do +(?:[−+-]?\\d+(?![\\p{L}\\p{N}_])|" + wordStart + "))|(?<=(?<![\\p{L}\\p{N}_])od +" + rangeEnd + " +)do(?= +" + wordStart + ")",
   WARUNEK: "tylko +wtedy,? +gdy|gdy|kiedy(?= +[^,.;!?]{2,100},)|nawet +jeśli|w +miarę +możliwości|pod +warunkiem(?:,? +że)?|o +ile|jeśli|jeżeli|chyba +że|z +wyjątkiem|w +razie|w +przypadku|wyłącznie|tylko|jedynie|oprócz|z +wyłączeniem",
-  MODALNOSC: requirementPattern + "|" + ability + "|prawdopodobnie|przypuszczalnie|być +może|może|możesz|możecie|możemy|mogę|mogą|można|mógłby|mogłaby|mogliby|powinien|powinna|powinni|powinno|powinny|musi|musisz|musicie|musimy|muszę|muszą|należy|trzeba|wolno|(?:ma|mam|masz|mamy|macie|mają) +(?:obowiązek|prawo|obowiązku|prawa)|jest +zobowiązan[aye]|zobowiązuje +się|dopuszcza +się|wymaga +się|zakazuje +się",
+  MODALNOSC: requirementPattern + "|" + ability + "|prawdopodobnie|przypuszczalnie|być +może|może|możesz|możecie|możemy|mogę|mogą|można|mógłby|mogłaby|mogliby|powinien|powinna|powinni|powinno|powinny|musi|musisz|musicie|musimy|muszę|muszą|" + remark + "należy|" + remark + "trzeba|wolno|(?:ma|mam|masz|mamy|macie|mają) +(?:obowiązek|prawo|obowiązku|prawa)|jest +zobowiązan[aye]|zobowiązuje +się|dopuszcza +się|wymaga +się|zakazuje +się",
   NEGACJA: `nie +(?:${quantifier})|nie|nigdy|bez|brak|żaden|żadna|żadne|nikt|nic`,
   ZAKRES: "każdego dnia|codziennie|oba|obie|obaj|jeden z nich|jedna z nich|" + quantifier + "|większość|większości|mniejszość|mniejszości|co do zasady|niektórzy|niektóre|czasami|zwykle|zazwyczaj|część|dowolny|dowolna|dowolne",
 };
@@ -1332,6 +1335,7 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
   }
   compareMeaning(...meanings, changes, first.openings, second.openings, [before, after], deadlineKeys, sources, morph);
   compareOpposites(first.opposites, second.opposites, changes);
+  compareSources([first.rows, second.rows], changes);
   compareSigners(first,second,changes);
   if (!records) compareDocumentSeries(first,second,changes);
   const equivalents=compareCircumstances(first.circumstances,second.circumstances,changes);
@@ -1419,6 +1423,7 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
 }
 
 const prompts = {
+  ZRODLO:"Kto to twierdzi? Sprawdź, czy opinia albo relacja nie stała się faktem i czy wskazano tę samą osobę.",
   "TERMIN-WARTOSC":"Sprawdź, do którego terminu należy podana wartość.",
   "TERMIN-CHRONIONY":"Sprawdź liczbę wystąpień terminu i jego dozwolonych form. Wskazane miejsca są przykładowe.",
   "ZAPIS-SLOWNIKA":"Sprawdź nowy zapis w słowniku użytkownika. Uwzględnij odmianę i kontekst.",

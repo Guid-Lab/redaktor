@@ -31,7 +31,8 @@ const singularBefore = /(?<!\p{L})(?:od|do|dnia|koło|około|sprzed|podczas|zami
 const link = /^(?:,|,? +(?:i|oraz|lub|albo|a|ani|bądź))(?: +(?:także|też|również))?( +we?)? +$/iu;
 // „Oprócz sobót” i „z wyjątkiem niedziel” czyta porównanie wyjątków, ale nie w nawiasie.
 const except = /(?<![\p{L}(])(?:o?prócz|poza|wyjąwszy|wyjątkiem|wyłączeniem)(?: +\p{L}+(?:ch|mi|ej|ego))?[ *_]+$/iu;
-const aside = /\([^()]*$/u;
+// Wyrazy przed nazwą dnia czytamy z krótkiego odcinka, więc czas rośnie razem z długością tekstu.
+const reach = 100;
 const short = { pn: 0, pon: 0, wt: 1, "śr": 2, cz: 3, czw: 3, pt: 4, so: 5, sb: 5, sob: 5, nd: 6, ndz: 6, niedz: 6 };
 const shortName = "(" + Object.keys(short).join("|") + ")";
 const shortRange = new RegExp(start + shortName + "\\.? ?[-–—] ?" + shortName + "(?:\\." + "|" + edge + ")", "giu");
@@ -45,7 +46,7 @@ function read(text) {
     let day, many;
     if (both[name]) {
       day = readers.findIndex(x => x.many === name);
-      many = joined ? prev.many : !singularBefore.test(text.slice(0, at));
+      many = joined ? prev.many : !singularBefore.test(text.slice(Math.max(0, at - reach), at));
     } else {
       day = readers.findIndex(x => x.singular.test(name) || x.plural.test(name) || x.adjective.test(name));
       if (day < 0) continue;
@@ -55,7 +56,7 @@ function read(text) {
         : every || Boolean(joined && prev.every && accusative.test(name)));
     }
     tokens.push({ day, many, at, stop, joined, every: every || Boolean(joined && prev?.every),
-      range: prev && (/^ *[-–—] *$/u.test(gap) || (/^ +do +$/iu.test(gap) && /(?<!\p{L})od +$/iu.test(text.slice(0, prev.at)))) });
+      range: prev && (/^ *[-–—] *$/u.test(gap) || (/^ +do +$/iu.test(gap) && /(?<!\p{L})od +$/iu.test(text.slice(Math.max(0, prev.at - reach), prev.at)))) });
   }
   return tokens;
 }
@@ -76,7 +77,7 @@ export function weekdays(text, end = text.length, before = "") {
       last.and &&= /^,? +(?:i|oraz) /iu.test(token.joined[0]);
       last.stop = token.stop;
     } else {
-      list.push({ days: [token], at: token.at, stop: token.stop, loose: true, and: true, skip: except.test(full.slice(0, token.at)) && !aside.test(full.slice(0, token.at)) });
+      list.push({ days: [token], at: token.at, stop: token.stop, loose: true, and: true, skip: except.test(full.slice(Math.max(0, token.at - reach), token.at)) && !(full.lastIndexOf("(", token.at - 1) > full.lastIndexOf(")", token.at - 1)) });
       continue;
     }
     last.parts = [...(last.parts ?? []), token];

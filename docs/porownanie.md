@@ -300,8 +300,23 @@ daje alarm, choć sens jest ten sam.
 autor nie ma pewności. Gdy znikną albo zostaną dopisane, audyt daje sygnał
 `MODALNOSC`: „Firma rzekomo zalega z płatnością” → „Firma zalega z płatnością”.
 „Prawdopodobnie” i „przypuszczalnie” oraz „podobno” i „ponoć” znaczą to samo.
-Usuniętego źródła opinii („według producenta”, „świadek twierdzi, że”) audyt nie
-zgłasza. Sprawdź je samodzielnie.
+
+### Źródło opinii
+
+„Według producenta lek jest bezpieczny” to zdanie producenta, a „Lek jest
+bezpieczny” to fakt. Gdy źródło zniknie, pojawi się albo zmieni, audyt daje sygnał
+`ZRODLO`. Czyta zapisy takie jak „według producenta”, „zdaniem biegłego”, „moim
+zdaniem”, „świadek twierdzi, że”, „jak podaje gazeta” i „wydaje się, że”.
+
+- „Według sprzedawcy” → „według kupującego” daje alarm, bo mówi kto inny.
+- „Świadek twierdzi, że” → „świadek udowodnił, że” daje alarm, bo relacja staje się
+  dowodem.
+- „Według producenta”, „zdaniem producenta” i „producent twierdzi, że” znaczą to
+  samo, więc alarmu nie ma.
+- „Sortuj według daty” i „montuj według instrukcji” to podstawa czynności, a nie
+  czyjaś opinia.
+
+Zmiany czasu („przyjął” → „przyjmie”) audyt nie zgłasza. Sprawdź ją samodzielnie.
 
 ### Daty, kwoty i miary słownie
 

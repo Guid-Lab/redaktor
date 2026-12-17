@@ -88,3 +88,4 @@ Sygnały wymienione na stronach dokumentacji i miejsce, w którym są opisane.
 | `ZAKRES-WYLICZENIA` | [Porównanie dwóch wersji: Zakres wyliczenia](porownanie.md#zakres-wyliczenia) |
 | `ZLECENIE` | [Porównanie dwóch wersji: Wykonanie, termin etapu i zlecenie](porownanie.md#wykonanie-termin-etapu-i-zlecenie) |
 | `ZMIANA-ZASADY` | [Role, zasady i terminy: Odwrócenie zasady](zasady-i-terminy.md#odwrócenie-zasady) |
+| `ZRODLO` | [Porównanie dwóch wersji: Źródło opinii](porownanie.md#źródło-opinii) |

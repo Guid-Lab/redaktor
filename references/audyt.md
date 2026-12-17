@@ -770,6 +770,7 @@ bywa używane także o kwocie trochę większej. Takie pary porównaj samodzieln
 | PRZECIWIENSTWO | okres | „50 zł miesięcznie” → „50 zł rocznie”, „co rok” → „co miesiąc” |
 | ZAKRES | częstotliwość zniknęła albo zmienił się jej krok | „50 zł miesięcznie” → „50 zł”, „co drugi tydzień” → „co tydzień” |
 | MODALNOSC | domysł stał się faktem albo fakt domysłem | „podobno odszedł” → „odszedł” |
+| ZRODLO | zniknął, pojawił się albo zmienił autor opinii lub relacji | „według producenta lek jest bezpieczny” → „lek jest bezpieczny”, „zdaniem sprzedawcy” → „zdaniem kupującego” |
 
 Bez alarmu przechodzą zapisy o tym samym znaczeniu: „w poniedziałki” i „w każdy
 poniedziałek”, „w soboty i niedziele” i „w weekendy”, „co miesiąc”, „każdego
@@ -783,8 +784,19 @@ gadułą”). „Chyba że” to wyjątek, a nie domysł.
 Ograniczenia. Skrypt nie przelicza częstotliwości zapisanej liczbą: „co 12
 miesięcy” wobec „co rok” i „co drugi dzień” wobec „co dwa dni” daje alarm
 `MIARA`, a „raz dziennie” wobec „codziennie” alarm `ZAKRES`. Nie zgłasza też
-usuniętego źródła opinii („według producenta”, „świadek twierdzi, że”) ani
-zmiany czasu („przyjął” → „przyjmie”). Sprawdź je samodzielnie.
+zmiany czasu („przyjął” → „przyjmie”). Sprawdź ją samodzielnie.
+
+Przy `ZRODLO` sprawdź, kto mówi i jak pewnie. „Według”, „zdaniem”, „w ocenie”,
+„twierdzi, że” i „jak podaje” możesz zamieniać, jeśli zostaje ta sama osoba.
+„Moim zdaniem” i „uważam, że” znaczą to samo. „Udowodnił, że” i „potwierdził, że”
+przedstawiają treść jako sprawdzony fakt, więc nie zastępują „twierdzi, że”.
+Badania i raporty podają ustalenia: „według badań” i „badania wykazały” przechodzą
+bez alarmu. „Według” przy podstawie czynności („według daty”, „według instrukcji”,
+„według stanu na”) nie wskazuje autora.
+
+Skrypt rozpoznaje osoby, instytucje i nazwy własne z zamkniętej listy podstaw
+wyrazów. Rzadkiej nazwy funkcji po „według” może nie rozpoznać. Nie sprawdza
+też, czy przytoczona treść jest zgodna z dokumentem źródłowym.
 
 ### Granice po liczbie, w czasowniku i w znaku
 

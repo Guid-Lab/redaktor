@@ -2,6 +2,20 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.73] - 2026-12-17
+
+### Added
+- Nowy alarm `ZRODLO`: zniknął, pojawił się albo zmienił autor opinii lub relacji. `Według producenta lek jest bezpieczny` wobec `Lek jest bezpieczny`, `Świadek twierdzi, że drzwi były otwarte` wobec `Drzwi były otwarte`, `Zdaniem sprzedawcy` wobec `Zdaniem kupującego`.
+- Ten sam alarm pojawia się, gdy relacja staje się dowodem (`świadek twierdzi, że` wobec `świadek udowodnił, że`) i gdy dwie osoby zamienią się opiniami.
+- Moduł `scripts/sources.mjs` z testami.
+
+### Fixed
+- Wtrącenie `Należy podkreślić, że` na początku zdania nie liczy się już jako obowiązek, więc jego usunięcie nie daje alarmu `MODALNOSC`.
+- Odczyt dni tygodnia nie zwalnia już na bardzo długim akapicie. Tekst z 4000 powtórzeń nazw dni czyta się w ułamku sekundy zamiast w 11 sekund.
+
+### Known limitations
+- Audyt nie zgłasza zmiany czasu (`przyjął` wobec `przyjmie`). Rzadkiej nazwy funkcji po `według` może nie rozpoznać. Opis jest w `references/audyt.md`.
+
 ## [1.17.72] - 2026-12-17
 
 ### Added
