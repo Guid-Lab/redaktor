@@ -694,6 +694,14 @@ r.”, „15 marca 2026 r.” i „15.03.2026 r.” to ta sama data, a „za III
 „tom II 2026 r.” i „faktura 03/2026” to numery. Daty bez roku („15 III” i „15
 marca”) skrypt nie łączy i zgłasza alarm mimo tego samego dnia.
 
+Porę dnia też zgłasza `TERMIN`: „rano” → „w nocy”, „zmiana dzienna” → „zmiana
+nocna”, „rano i wieczorem” → „rano i w południe”. Kolejność i forma nie mają
+znaczenia, więc „co rano” i „każdego ranka” oraz „do południa” i „przed
+południem” są równe. Skrypt nie porównuje pory przy godzinie: „o 3 w nocy” → „o
+3 po południu” przechodzi bez alarmu, więc sprawdź to samodzielnie. Zbędny alarm
+mogą dać dwa człony zamienione miejscami w całości („rano biega, a wieczorem
+czyta” i „wieczorem czyta, a rano biega”).
+
 „W” przy czasowniku końca znaczy „do”, a przy czasowniku początku „od”,
 dlatego „Termin mija w piątek.” i „Termin trwa do piątku.” nie dostają
 alarmu. Przerwa „do poniedziałku” to ten sam termin co otwarcie „od
@@ -806,6 +814,7 @@ bywa używane także o kwocie trochę większej. Takie pary porównaj samodzieln
 |---|---|---|
 | TERMIN | dzień tygodnia albo „zwykle w ten dzień” i „w ten jeden dzień” | „w poniedziałki” → „we wtorki”, „w poniedziałki” → „w poniedziałek” |
 | TERMIN | miesiąc albo pora roku bez numeru dnia | „za maj” → „za czerwiec”, „do końca maja” → „do maja” |
+| TERMIN | pora dnia | „rano” → „w nocy”, „rano i wieczorem” → „rano i w południe” |
 | PRZECIWIENSTWO | okres | „50 zł miesięcznie” → „50 zł rocznie”, „co rok” → „co miesiąc” |
 | ZAKRES | częstotliwość zniknęła albo zmieniła się | „50 zł miesięcznie” → „50 zł”, „co drugi tydzień” → „co tydzień”, „raz dziennie” → „raz w miesiącu” |
 | RELACJA-CZASU | częstotliwość stała się czasem trwania albo terminem | „co 8 godzin” → „przez 8 godzin”, „co 3 tygodnie” → „po 3 tygodniach” |

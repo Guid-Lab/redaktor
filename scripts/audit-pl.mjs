@@ -6,6 +6,7 @@ import { unmarkStyle, padStyle, splitMarks, looseMarks, maskMarks, readGlossary,
 import { duration, durationPattern, adjectiveKey } from "./duration.mjs";
 import { approximations } from "./approx.mjs";
 import { weekdays, opensWithDay } from "./days.mjs";
+import { dayParts, opensWithPart, isDayPart, repeatedNoon } from "./dayparts.mjs";
 import { romanDate, romanMonth, openDates, splitDate, startsWithDigitalMonth } from "./dates.mjs";
 import { monthEntries, opensWithMonth, isMonth, sameStart } from "./months.mjs";
 import { compareSources } from "./sources.mjs";
@@ -929,7 +930,8 @@ function extract(text, morph, places, glossary, markdown) {
     const near = approximations(whole, normalized.trimEnd().length), bounds = limits(whole, normalized.trimEnd().length);
     const turned = new Set(bounds.map(x => x.skip));
     const days = weekdays(whole, normalized.trimEnd().length, opensWithDay(normalized) ? ending() : ""), sameList = days.filter(x => x.skip);
-    near.push(...bounds, ...days.filter(x => !x.skip), ...monthEntries(whole, normalized.trimEnd().length, opensWithMonth(normalized) ? ending() : ""));
+    near.push(...bounds, ...days.filter(x => !x.skip), ...monthEntries(whole, normalized.trimEnd().length, opensWithMonth(normalized) ? ending() : ""),
+      ...dayParts(whole, normalized.trimEnd().length, opensWithPart(normalized) ? ending() : ""));
     if (next) for (const m of openDates(whole, normalized)) near.push({ id: "DATA", key: keyOf("DATA", m[0]), at: m.index, size: m[0].length });
     // „10 lub więcej sztuk” to granica i miara „10 sztuk”.
     for (const x of bounds) {
@@ -1250,7 +1252,7 @@ function compareItems(left, right, changes, keys, stable, pairedConditions) {
       || (x.id === "LICZBA" && /^nr\d+ (?:dzień|tydzień)(?: |$)/u.test(x.key)) ? "KALENDARZ" : x.id;
     // „Kilka dni” to luźne określenie: jego miejsce w zdaniu nie daje wskazówki o szyku.
     // „Przed 5 dniami” i „5 dni temu” mają słowo „temu” po różnych stronach miary, więc ono też nie daje takiej wskazówki.
-    const [a, b] = [left, right].map(side => side.filter(x => !/^kilk\p{L}+(?:\*\d+)?×/u.test(x.key) && !(x.id === "TERMIN" && (x.key === "temu" || isMonth(x.key)))));
+    const [a, b] = [left, right].map(side => side.filter(x => !/^kilk\p{L}+(?:\*\d+)?×/u.test(x.key) && !(x.id === "TERMIN" && (x.key === "temu" || isMonth(x.key) || isDayPart(x.key)))));
     const moved = a.findIndex((x, i) => role(x) !== role(b[i]));
     if (moved >= 0) changes.push({ id: "KOLEJNOSC", before: a[moved].location, after: b[moved].location });
   }
@@ -1439,6 +1441,7 @@ export function audit(before, after, { events = false, morfeusz = false, glossar
   const added= introduced(first.registry,second.registry);
   for(const item of added) changes.push({id:item.id,before:null,after:item.location,related:item.first});
   repeatedOpposites(changes, redundant);
+  repeatedNoon(changes, redundant);
   changes.sort((a, b) => {
     const x = a.before ?? a.after, y = b.before ?? b.after;
     return x.line - y.line || x.column - y.column;

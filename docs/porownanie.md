@@ -382,6 +382,20 @@ numerami. Miesiąc cyframi audyt czyta wyłącznie po przyimku, bo „faktura
 03/2026” i „wersja 3.2026” to numery. Daty bez roku, np. „15 III” i „15 marca”,
 nie łączy, więc taka zamiana daje sygnał, choć dzień jest ten sam.
 
+### Pory dnia
+
+Zmianę pory dnia audyt zgłasza jako `TERMIN`: „lek przyjmuj rano” → „lek
+przyjmuj w nocy”, „zmiana dzienna” → „zmiana nocna”, „rano i wieczorem” → „rano
+i w południe”. Tak samo zgłasza porę usuniętą albo dopisaną.
+
+Inna forma i inna kolejność nie dają alarmu: „rano i wieczorem” i „wieczorem
+oraz rano”, „do południa” i „przed południem”, „co rano” i „każdego ranka”.
+Pomija też pory, które nie są terminem: „trzy noce ze śniadaniem”, „dzień
+i noc”, „Wielka Noc”, „dobry wieczór”.
+
+Pory przy godzinie, np. „o 8 rano”, ten sygnał nie obejmuje. Dlatego „o 3 w nocy”
+→ „o 3 po południu” przechodzi bez alarmu i trzeba to sprawdzić samodzielnie.
+
 ### Słowa „tylko” i „dopiero”
 
 Sygnał `ZAKRES-TYLKO` pokazuje, że „tylko”, „wyłącznie”, „jedynie” albo

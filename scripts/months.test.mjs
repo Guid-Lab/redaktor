@@ -135,7 +135,7 @@ const changed = [
   ["Wniosek złóż do końca I kwartału.", "Wniosek złóż do końca II kwartału.", "LICZBA"],
   ["Sezon trwa od wiosny do jesieni.", "Sezon trwa od lata do jesieni.", "TERMIN"],
   ["Zapłać w pierwszej połowie maja.", "Zapłać w drugiej połowie maja.", "LICZBA"],
-  ["Wyślij raport rano.", "Wyślij raport wieczorem.", "PRZECIWIENSTWO"],
+  ["Wyślij raport rano.", "Wyślij raport wieczorem.", "TERMIN"],
   ["Raport za maj 2026 r. jest gotowy.", "Raport za maj 2027 r. jest gotowy.", "LICZBA"],
   ["Raport za maj jest gotowy.", "Raport jest gotowy.", "TERMIN"],
   ["Zapłać do końca marca.", "Zapłać do końca kwietnia.", "TERMIN"],

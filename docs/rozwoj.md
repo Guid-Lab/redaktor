@@ -29,6 +29,7 @@ redaktor/
 │   ├── days.mjs             nazwy dni tygodnia we wszystkich formach
 │   ├── months.mjs           miesiące i pory roku bez numeru dnia: „od maja”, „majowy raport”, „latem”
 │   ├── dates.mjs            miesiąc zapisany liczbą: „15 III 2026 r.”, „za 03.2026 r.”
+│   ├── dayparts.mjs         pory dnia: „rano”, „po południu”, „w nocy”
 │   ├── variants.mjs         okresy, sposoby, strony porównania i kolejność czynności
 │   ├── periods.mjs          częstotliwość: „co miesiąc”, „raz na dobę”, „rocznie”
 │   ├── rhythm.mjs           częstotliwość z liczbą: „co 12 miesięcy” i „co rok”

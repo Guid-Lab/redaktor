@@ -78,7 +78,7 @@ Sygnały wymienione na stronach dokumentacji i miejsce, w którym są opisane.
 | `SPOSOB-PRZEKAZANIA` | [Porównanie dwóch wersji: Etap i sposób przekazania](porownanie.md#etap-i-sposób-przekazania) |
 | `STRONY-ZGODY` | [Porównanie dwóch wersji: Decyzje i zgody](porownanie.md#decyzje-i-zgody) |
 | `SWIADEK` | [Role, zasady i terminy: Role w krótkich zdaniach](zasady-i-terminy.md#role-w-krótkich-zdaniach) |
-| `TERMIN` | [Porównanie dwóch wersji: Miary czasu w odmianie i związek czasu](porownanie.md#miary-czasu-w-odmianie-i-związek-czasu), [Porównanie dwóch wersji: Dni tygodnia i częstotliwość](porownanie.md#dni-tygodnia-i-częstotliwość), [Porównanie dwóch wersji: Miesiące i pory roku](porownanie.md#miesiące-i-pory-roku) |
+| `TERMIN` | [Porównanie dwóch wersji: Miary czasu w odmianie i związek czasu](porownanie.md#miary-czasu-w-odmianie-i-związek-czasu), [Porównanie dwóch wersji: Dni tygodnia i częstotliwość](porownanie.md#dni-tygodnia-i-częstotliwość), [Porównanie dwóch wersji: Miesiące i pory roku](porownanie.md#miesiące-i-pory-roku), [Porównanie dwóch wersji: Pory dnia](porownanie.md#pory-dnia) |
 | `TERMIN-ETAPU` | [Porównanie dwóch wersji: Wykonanie, termin etapu i zlecenie](porownanie.md#wykonanie-termin-etapu-i-zlecenie) |
 | `TRESC-WYMOGU` | [Porównanie dwóch wersji: Możliwość i obowiązek](porownanie.md#możliwość-i-obowiązek) |
 | `UZYSKANIE` | [Kto komu co przekazuje: Uzyskanie zgody](czynnosci.md#uzyskanie-zgody) |

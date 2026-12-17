@@ -2,6 +2,22 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.82] - 2026-12-17
+
+### Added
+- Alarm `TERMIN` obejmuje porę dnia. `Lek przyjmuj rano` wobec `Lek przyjmuj w nocy` i `Mierz ciśnienie rano i wieczorem` wobec `Mierz ciśnienie rano i w południe` przechodziły wcześniej bez sygnału.
+- Moduł `scripts/dayparts.mjs` z testami.
+
+### Changed
+- `rano` wobec `wieczorem` oraz `zmiana dzienna` wobec `zmiana nocna` dostają `TERMIN` zamiast `PRZECIWIENSTWO`, tak jak każda inna zmiana pory.
+
+### Fixed
+- `Co rano`, `każdego ranka` i `codziennie rano` znaczą to samo i nie dają już fałszywego alarmu `ZAKRES`. To samo dotyczy wieczoru i nocy.
+
+### Known limitations
+- Pora przy godzinie nie jest porównywana: `o 3 w nocy` wobec `o 3 po południu` przechodzi bez sygnału, a `o 8 wieczorem` wobec `o 20.00` daje alarm, choć godzina jest ta sama.
+- Dwa człony zamienione miejscami w całości, np. `Rano biega, a wieczorem czyta` wobec `Wieczorem czyta, a rano biega`, dają zbędny alarm `TERMIN`.
+
 ## [1.17.81] - 2026-12-17
 
 ### Added
@@ -32,7 +48,7 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjon
 
 ### Known limitations
 - Pojedynczy miesiąc zapisany liczbą rzymską, np. `za III 2026 r.` wobec `za marzec 2026 r.`, daje alarm, choć termin jest ten sam. Zakres `I–III 2026 r.` audyt czyta poprawnie. Poprawione w 1.17.81.
-- Pora dnia zmieniona z `rano` na `w nocy` albo `w południe` przechodzi bez sygnału, tak jak w poprzednich wersjach.
+- Pora dnia zmieniona z `rano` na `w nocy` albo `w południe` przechodzi bez sygnału, tak jak w poprzednich wersjach. Poprawione w 1.17.82.
 
 ## [1.17.79] - 2026-12-17
 

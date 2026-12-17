@@ -103,5 +103,7 @@
 ["dwa ograniczenia","Tylko w domu kupisz książkę, a tylko w biurze gazetę.","Książkę kupisz tylko w domu, a gazetę tylko w biurze.","W domu kupisz tylko książkę, a w biurze tylko gazetę.","ZAKRES-TYLKO"],
 ["data z miesiącem rzymskim","Umowę podpisano 15 III 2026 r.","Umowę podpisano 15 marca 2026 r.","Umowę podpisano 15 IV 2026 r.","DATA"],
 ["miesiąc rzymski bez dnia","Faktura za III 2026 r.","Faktura za marzec 2026 r.","Faktura za kwiecień 2026 r.","TERMIN"],
-["miesiąc cyframi","Umowa obowiązuje od 03.2026 r.","Umowa obowiązuje od marca 2026 r.","Umowa obowiązuje do marca 2026 r.","RELACJA-CZASU"]
+["miesiąc cyframi","Umowa obowiązuje od 03.2026 r.","Umowa obowiązuje od marca 2026 r.","Umowa obowiązuje do marca 2026 r.","RELACJA-CZASU"],
+["pora dnia","Lek przyjmuj rano i wieczorem.","Lek przyjmuj wieczorem i rano.","Lek przyjmuj rano i w południe.","TERMIN"],
+["pora dnia codziennie","Co rano mierz ciśnienie.","Każdego ranka mierz ciśnienie.","Każdej nocy mierz ciśnienie.","TERMIN"]
 ]
