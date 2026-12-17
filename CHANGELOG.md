@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.120] - 2026-12-18
+
+### Fixed
+- `TRESC-WYMOGU` widzi dodany lub usunięty przedmiot wymogu: „Trzeba podpisać umowę” → „Trzeba podpisać umowę i aneks”, „Podaj adres” → „Podaj adres i numer telefonu”, „Klient musi opłacić fakturę” → „Klient musi opłacić fakturę i odsetki” i „Możesz wycofać zgodę” → „Możesz wycofać zgodę i wniosek” dają alarm (wcześniej brak alarmu i pusta lista słów). Kilka przedmiotów połączonych przez „i” lub „oraz” to jedna treść bez względu na kolejność, więc „Trzeba podpisać umowę i aneks” → „Należy podpisać aneks oraz umowę” zostaje parafrazą. Kilka czynności w jednym zdaniu oraz „lub” i „albo” nadal porównuje się ręcznie. Na 20 nowych parach niezgodności było 9, nie została żadna.
+
 ## [1.17.119] - 2026-12-17
 
 ### Fixed

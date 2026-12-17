@@ -140,7 +140,11 @@ tym samym bezokoliczniku i innym słowie wymogu: „Trzeba wypełnić wniosek”
 „Należy wypełnić skargę” daje `TRESC-WYMOGU`, a „Trzeba wypełnić wniosek” →
 „Należy uzupełnić wniosek” zostaje parafrazą. Polecenie z inną czynnością
 („Wyłącz telefon”) i zmianę czasownika przy innej treści porównaj ręcznie.
-Warunki, kilka zdań w jednym wierszu i złożone obowiązki też porównaj ręcznie.
+Kilka przedmiotów jednej czynności połączonych przez „i” lub „oraz” to jedna
+treść, bez względu na kolejność: „Trzeba podpisać umowę” → „Trzeba podpisać
+umowę i aneks” daje `TRESC-WYMOGU`, a „umowę i aneks” → „aneks oraz umowę”
+nie daje. Warunki, kilka zdań w jednym wierszu, kilka czynności („złożyć
+wniosek i podpisać umowę”) i „lub” lub „albo” w treści porównaj ręcznie.
 
 ### Ta sama siła innymi słowami
 

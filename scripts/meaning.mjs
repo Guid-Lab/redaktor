@@ -667,11 +667,12 @@ export function compareMeaning(before, after, changes, startsBefore, startsAfter
         }
         // „Podpisz umowę” → „Podpisz aneks”: zmienione słowo wskazuje lista słów, a inną stronę `STRONA`.
         // „Możesz podpisać umowę” → „Możesz podpisać aneks”: to samo słowo pozwolenia, zmianę wskazuje lista słów.
-        if (id === "TRESC-WYMOGU" && ((x.order && y.order) || (x.permit && x.permit === y.permit))) continue;
+        const sameCount = itemCount(String(x.value)) === itemCount(String(y.value));
+        if (id === "TRESC-WYMOGU" && sameCount && ((x.order && y.order) || (x.permit && x.permit === y.permit))) continue;
         // Inną czynność porównujemy tylko przy tym samym bezokoliczniku i innym słowie wymogu.
         // „Trzeba wypełnić wniosek” → „trzeba wypełnić skargę”: zmianę wskazuje lista słów.
         if (id === "TRESC-WYMOGU" && (x.loose || y.loose) &&
-          (x.loose === y.loose || x.value.split(" ")[0] !== y.value.split(" ")[0])) continue;
+          ((x.loose === y.loose && sameCount) || x.value.split(" ")[0] !== y.value.split(" ")[0])) continue;
         if (id === "ZAKRES-NEGACJI" && sameLead({ lead: x.value, tail: x.tail }, { lead: y.value, tail: y.tail }, x.context, anchorStem)) continue;
         if (id === "WYJATEK" && (movedDay(x.location.frag, y.location.frag) || movedDay(y.location.frag, x.location.frag))) continue;
         if (id === "RELACJA-CZASU" && x.context.startsWith("chwila ")) {
@@ -756,6 +757,14 @@ export const looseRequirement = content => looseInfinitive(content.split(" ")[0]
 
 // Treść w postaci „bezokolicznik + przedmiot” da się porównać między „trzeba”, „należy” i „wymagane jest”.
 export const commonRequirement = content => isAction(content.split(" ")[0]);
+// „Podpisać umowę i aneks”: kilka przedmiotów jednej czynności. „Oraz” znaczy to samo co „i”, a kolejność nie zmienia wymogu.
+const listed = parts => {
+  const items = parts.slice(1).join(" ").split(/ (?:i|oraz) /u);
+  if (items.some(x => !x || /^(?:i|oraz)(?: |$)|(?:^| )(?:i|oraz)$/u.test(x))) return;
+  return parts[0] + " " + items.sort().join(" i ");
+};
+// Liczba przedmiotów: „podpisać umowę” → „podpisać umowę i aneks” zmienia zakres, a lista słów tego nie pokaże.
+export const itemCount = content => content.split(" i ").length;
 
 export function requirementContent(text, marker) {
   if (text.length > 150 || !requirementMarker.test(marker)) return;
@@ -764,14 +773,15 @@ export function requirementContent(text, marker) {
   const words = sentence.slice(0, -1);
   const rest = words.startsWith(marker + " ") ? words.slice(marker.length + 1)
     : words.endsWith(" " + marker) ? words.slice(0, -marker.length - 1) : "";
-  if (!rest || /(?:^| )(?:nie|i|lub|albo|oraz|jeśli|gdy|tylko)(?: |$)/u.test(rest)) return;
+  if (!rest || /(?:^| )(?:nie|lub|albo|jeśli|gdy|tylko)(?: |$)/u.test(rest)) return;
   const parts = rest.split(" ");
   if (marker === "trzeba" || marker === "należy") {
     if (parts.length < 2) return;
     if (isAction(parts.at(-1))) parts.unshift(parts.pop());
     if (!isAction(parts[0]) || parts.slice(1).some(w => isAction(w))) return;
-    return parts.join(" ");
+    return listed(parts);
   }
+  if (/(?:^| )(?:i|oraz)(?: |$)/u.test(rest)) return;
   const [action, ...tail] = parts;
   const object = tail.join(" ");
   const infinitive = operations.get(marker === "wymaga się" ? action.replace(/a$/u, "e") : action);
@@ -793,10 +803,12 @@ export function obligationContent(text, marker) {
   if (!kind || kind !== classes.get(marker.toLowerCase().replace(/\s+/gu, " "))) return;
   const holder = words.slice(0, m.index).toLowerCase(), parts = words.slice(m.index + m[0].length + 1).split(" ");
   if (holder.split(" ").length > 2 || parts.length < 2 || holder.split(" ").some(w => isAction(w)) ||
-    /(?:^| )(?:nie|i|lub|albo|oraz|jeśli|gdy|tylko)(?: |$)/u.test(holder + " " + parts.join(" "))) return;
+    /(?:^| )(?:nie|i|lub|albo|oraz|jeśli|gdy|tylko)(?: |$)/u.test(holder) ||
+    /(?:^| )(?:nie|lub|albo|jeśli|gdy|tylko)(?: |$)/u.test(parts.join(" "))) return;
   if (isAction(parts.at(-1))) parts.unshift(parts.pop());
   if (!isAction(parts[0]) || parts.slice(1).some(w => isAction(w))) return;
-  const content = parts.join(" ");
+  const content = listed(parts);
+  if (!content) return;
   const shared = !holder && ["musisz", "musicie"].includes(kind);
   return { content, context: shared ? "wymóg" : `wymóg:${kind}:${holder}` };
 }
@@ -821,10 +833,13 @@ export function permissionContent(text, marker) {
   const kind = permissions.get(key);
   // Dłuższa reszta, np. „w każdym momencie”, częściej zmienia się bez zmiany treści.
   if ((!kind && holder) || holder.split(" ").length > 2 || parts.length < 2 || parts.length > 4 || holder.split(" ").some(w => isAction(w)) ||
-    /(?:^| )(?:nie|i|lub|albo|oraz|jeśli|gdy|tylko)(?: |$)/u.test(holder + " " + parts.join(" "))) return;
+    /(?:^| )(?:nie|i|lub|albo|oraz|jeśli|gdy|tylko)(?: |$)/u.test(holder) ||
+    /(?:^| )(?:nie|lub|albo|jeśli|gdy|tylko)(?: |$)/u.test(parts.join(" "))) return;
   if (isAction(parts.at(-1))) parts.unshift(parts.pop());
   if (!isAction(parts[0]) || parts.slice(1).some(w => isAction(w))) return;
-  return { content: parts.join(" "), context: kind ? `pozwolenie:${kind}:${holder}` : "pozwolenie", permit: key };
+  const content = listed(parts);
+  if (!content) return;
+  return { content, context: kind ? `pozwolenie:${kind}:${holder}` : "pozwolenie", permit: key };
 }
 
 // „Podpisz umowę” mówi to samo co „trzeba podpisać umowę”, więc treść polecenia porównujemy z „trzeba” i „należy”.
@@ -844,8 +859,8 @@ export function orderContent(text) {
     parts.unshift(parts.pop()), parts[1] = parts[1].replace(/^\p{Lu}(?!\p{Lu})/u, c => c.toLowerCase());
   const rest = parts.slice(1);
   if (!verb(parts[0]) || rest.some(w => verb(w) || infinitives.has(w.toLowerCase())) ||
-    /(?:^| )(?:nie|i|lub|albo|oraz|jeśli|gdy|tylko)(?: |$)/iu.test(rest.join(" "))) return;
-  return [verb(parts[0]), ...rest].join(" ");
+    /(?:^| )(?:nie|lub|albo|jeśli|gdy|tylko)(?: |$)/iu.test(rest.join(" "))) return;
+  return listed([verb(parts[0]), ...rest]);
 }
 
 const orderObjects = new Map([

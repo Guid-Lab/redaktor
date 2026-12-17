@@ -278,7 +278,6 @@ for (const [a,b] of [
   ["Musisz podpisać umowę.", "Trzeba podpisać umowę."],
   ["Klientka jest zobowiązana podpisać umowę.", "Klientka musi podpisać umowę."],
   ["Umowę musi podpisać klient.", "Klient musi podpisać umowę."],
-  ["Klient musi podpisać umowę.", "Klient musi podpisać umowę i aneks."],
 ]) test("bez alarmu treści obowiązku " + a + " → " + b, () => {
   for (const [x,y] of [[a,b],[b,a]]) assert.ok(!audit(x,y).changes.some(c=>c.id==="TRESC-WYMOGU"));
 });
@@ -412,6 +411,26 @@ for (const [a,b] of [
   ["Musisz wyłączyć telefon.", "Trzeba wyłączyć telefon."],
   ["Trzeba wypełnić wniosek.", "Należy uzupełnić wniosek."],
 ]) test("bez alarmu treści innej czynności " + a + " → " + b, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.ok(!audit(x,y).changes.some(c=>c.id==="TRESC-WYMOGU"));
+});
+// Dodany lub usunięty przedmiot („umowę” → „umowę i aneks”) zmienia zakres wymogu. Lista słów go nie pokaże, więc alarm daje `TRESC-WYMOGU`.
+for (const [a,b] of [
+  ["Trzeba podpisać umowę.", "Trzeba podpisać umowę i aneks."],
+  ["Podpisz umowę.", "Podpisz umowę i aneks."],
+  ["Klient musi podpisać umowę.", "Klient musi podpisać umowę i aneks."],
+  ["Możesz podpisać umowę.", "Możesz podpisać umowę i aneks."],
+  ["Trzeba wypełnić wniosek.", "Trzeba wypełnić wniosek oraz ankietę."],
+  ["Trzeba podpisać umowę.", "Należy podpisać umowę i aneks."],
+  ["Trzeba podpisać umowę i aneks.", "Trzeba podpisać umowę i protokół."],
+]) test("zakres treści wymogu " + a + " → " + b, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.ok(audit(x,y).changes.some(c=>c.id==="TRESC-WYMOGU"));
+});
+for (const [a,b] of [
+  ["Trzeba podpisać umowę i aneks.", "Należy podpisać aneks oraz umowę."],
+  ["Podpisz umowę i aneks.", "Trzeba podpisać umowę i aneks."],
+  ["Klient musi podpisać umowę i aneks.", "Klient ma obowiązek podpisać umowę oraz aneks."],
+  ["Możesz podpisać umowę i aneks.", "Można podpisać umowę i aneks."],
+]) test("bez alarmu zakresu treści wymogu " + a + " → " + b, () => {
   for (const [x,y] of [[a,b],[b,a]]) assert.ok(!audit(x,y).changes.some(c=>c.id==="TRESC-WYMOGU"));
 });
 // To samo słowo wymogu: zmienione słowo wskazuje lista słów. Inny czasownik zostaje parafrazą słowa wymogu.
