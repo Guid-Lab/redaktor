@@ -2,6 +2,26 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.105] - 2026-12-17
+
+### Fixed
+- Zaimek przeczący obok „nie” nie daje już zbędnego alarmu `NEGACJA`, gdy drugie zdanie mówi to samo inaczej: „Nikt nie zgłosił uwag” i „Uwag nie zgłoszono”, „Żaden wniosek nie został odrzucony” i „Nie odrzuciliśmy żadnego wniosku”, „Żadna oferta nie wpłynęła” i „Nie wpłynęła ani jedna oferta”, „Nic nie zmieniamy” i „Niczego nie zmieniamy”, „Nigdy nie prosimy o hasło” i „W żadnym przypadku nie prosimy o hasło”. „Nikt nie może wejść” i „Nie można wejść” nie dają też alarmu `MODALNOSC`.
+- Dwa przeczenia zapisane jako twierdzenie trafiają do możliwych parafraz zamiast alarmów `NEGACJA` i `MODALNOSC`: „Nie jest wykluczone, że termin się przesunie” i „Termin może się przesunąć”, „Nie można nie zgodzić się z autorem” i „Trzeba zgodzić się z autorem”, „Nie ma przeszkód, aby rozpocząć prace” i „Prace można rozpocząć”, „Regulamin nie zabrania wprowadzania psów” i „Wolno wprowadzać psy”, „Nie brakuje chętnych” i „Chętnych jest wielu”, „Decyzja nie jest nieodwołalna” i „Decyzja jest odwołalna”, „Wynik nie pozostaje bez wpływu na ocenę” i „Wynik ma wpływ na ocenę”.
+- Trzy utarte zwroty z przeczeniem też trafiają do możliwych parafraz: „Nie zapomnij zabrać dowodu” i „Pamiętaj, aby zabrać dowód”, „Nie ulega wątpliwości, że termin minął” i „Termin na pewno minął” albo „Bez wątpienia termin minął”, „Nie obyło się bez opóźnień” i „Były opóźnienia”. Alarm zostaje, gdy pewność słabnie („Termin chyba minął”) albo sens się odwraca („Obyło się bez opóźnień”, „Zapomnij o podpisie”).
+- „Nie podlega” z nazwą czynności i „nie można” z tą czynnością znaczą to samo: „Bilet nie podlega wymianie” i „Biletu nie można wymienić”, „Zaliczka nie podlega zwrotowi” i „Zaliczki nie można zwrócić”.
+- „Nie tylko kierownik, ale także zastępca podpisuje protokół” i „Protokół podpisują kierownik i zastępca” nie dają alarmów `NEGACJA` i `WARUNEK`, gdy obie osoby zostały, a „tylko” nie wróciło.
+- „Nie wszyscy pracownicy otrzymali premię” i „Część pracowników nie otrzymała premii” nie dają alarmów `NEGACJA` i `ZAKRES`. Tak samo „nie każdy” i „niektóre”.
+
+### Changed
+- Nowy moduł `scripts/litotes.mjs` uzgadnia te pary po przeczeniach ukrytych w słowie. Gdy przeczenie naprawdę zniknęło albo doszło, alarm zostaje: „Nikt nie zgłosił uwag” → „Uwagi zgłoszono”, „Nie jest wykluczone, że termin się przesunie” → „Termin się przesunie”, „Nie wszyscy otrzymali premię” → „Wszyscy otrzymali premię” albo „Pracownicy nie otrzymali premii”, „Nie tylko kierownik, ale także zastępca” → „tylko kierownik”.
+- W `evals/audit.json` para „Nikt nie zgłaszał uwag” → „Nie zgłaszano uwag” przeszła do par bez alarmu. Alarm `NEGACJA` sprawdza teraz para „Nikt nie zgłaszał uwag” → „Kierownik nie zgłaszał uwag”.
+
+### Known limitations
+- „Urząd nie odmówił wydania zgody” → „Urząd wydał zgodę” nadal daje `NEGACJA`. To celowe: brak odmowy nie oznacza jeszcze zgody.
+- „Nigdy nie prosimy o hasło” → „Nie prosimy o hasło” oraz „Nikt z zarządu nie podpisał umowy” → „Umowy nie podpisano” dają alarm, bo zmienia się siła albo zakres zdania.
+- Pary są rozpoznawane po zamkniętej liście konstrukcji. Inne zapisy nadal dają alarm `NEGACJA`, choć sens jest ten sam: „Trudno się nie zgodzić z autorem” i „Trzeba zgodzić się z autorem”, „Nie da się ukryć, że koszty wzrosły” i „Koszty wyraźnie wzrosły”, „Nie jest tajemnicą, że koszty wzrosły” i „Wiadomo, że koszty wzrosły”, „Nie ukrywamy, że projekt jest trudny” i „Przyznajemy, że projekt jest trudny”, „Nie bez powodu wybraliśmy ten termin” i „Mieliśmy powód, aby wybrać ten termin”. Samo „To nie jest niemożliwe” i „To jest możliwe” też daje alarm, bo zdania nie mają innego wspólnego słowa.
+- Przeczenie przeniesione na inne słowo przy tej samej liczbie przeczeń nie daje alarmu: „Nie ulega wątpliwości, że termin minął” → „Termin nie minął”, „Nie zapomnij o podpisie” → „Nie pamiętaj o podpisie”. Tak było też przed tą wersją.
+
 ## [1.17.104] - 2026-12-17
 
 ### Added

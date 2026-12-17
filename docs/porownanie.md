@@ -252,6 +252,37 @@ samej czynności. „W razie niepodania numeru zamówienia przyjmiemy zwrot” �
 „Jeśli nie podasz numeru zamówienia, nie przyjmiemy zwrotu” daje `NEGACJA`,
 bo drugie „nie” odwraca decyzję.
 
+Zaimek przeczący tylko wzmacnia „nie”, więc pary „Nikt nie zgłosił uwag”
+i „Uwag nie zgłoszono”, „Żaden wniosek nie został odrzucony” i „Nie
+odrzuciliśmy żadnego wniosku”, „Nic nie zmieniamy” i „Niczego nie zmieniamy”,
+„Nigdy nie prosimy o hasło” i „W żadnym przypadku nie prosimy o hasło”
+przechodzą bez alarmu. Dwa przeczenia zapisane jako twierdzenie trafiają do
+możliwych parafraz:
+
+| Zapis z przeczeniem | Zapis prosty |
+|---|---|
+| Nie jest wykluczone, że termin się przesunie | Termin może się przesunąć |
+| Nie można nie zgodzić się z autorem | Trzeba zgodzić się z autorem |
+| Nie ma przeszkód, aby rozpocząć prace | Prace można rozpocząć |
+| Regulamin nie zabrania wprowadzania psów | Wolno wprowadzać psy |
+| Nie brakuje chętnych | Chętnych jest wielu |
+| Decyzja nie jest nieodwołalna | Decyzja jest odwołalna |
+| Wynik nie pozostaje bez wpływu na ocenę | Wynik ma wpływ na ocenę |
+| Bilet nie podlega wymianie | Biletu nie można wymienić |
+| Nie zapomnij zabrać dowodu | Pamiętaj, aby zabrać dowód |
+| Nie ulega wątpliwości, że termin minął | Termin na pewno minął |
+| Nie obyło się bez opóźnień | Były opóźnienia |
+| Nie tylko kierownik, ale także zastępca podpisuje protokół | Protokół podpisują kierownik i zastępca |
+| Nie wszyscy pracownicy otrzymali premię | Część pracowników nie otrzymała premii |
+
+Alarm zostaje, gdy przeczenie naprawdę zniknęło albo zmienił się zakres:
+„Nikt nie zgłosił uwag” → „Uwagi zgłoszono”, „Nie jest wykluczone, że termin
+się przesunie” → „Termin się przesunie”, „Nie wszyscy otrzymali premię” →
+„Wszyscy otrzymali premię”, „Nie tylko kierownik, ale także zastępca” → „tylko
+kierownik”. „Urząd nie odmówił wydania zgody” → „Urząd wydał zgodę” też daje
+`NEGACJA`, bo brak odmowy nie oznacza jeszcze zgody. Tak samo „Nigdy nie
+prosimy o hasło” → „Nie prosimy o hasło”: zdanie traci siłę.
+
 ### Etap i sposób przekazania
 
 Sygnał `ETAP` pozwala wychwycić np. zmianę „Po nadaniu listu” na

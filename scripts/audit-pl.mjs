@@ -42,6 +42,7 @@ import { settlePeriods } from "./periods.mjs";
 import { settleForces } from "./force.mjs";
 import { settleAbsences } from "./absence.mjs";
 import { compareHidden, settleHidden } from "./hidden.mjs";
+import { settleLitotes } from "./litotes.mjs";
 import { compareClauses, compareOrder, settleClauses } from "./clauses.mjs";
 import { compareRhythms, readRhythms, settleRhythms } from "./rhythm.mjs";
 import { compareRanges, compareSides, readBoundaries, settleBoundaries, settledWords } from "./boundaries.mjs";
@@ -1415,6 +1416,7 @@ function compareTexts(before, after, { events = false, morfeusz = false, glossar
   remaining = settleForces([first.rows, second.rows], remaining, forces);
   remaining = settleAbsences([first.rows, second.rows], remaining, forces);
   remaining = settleHidden([first.rows, second.rows], remaining, forces);
+  remaining = settleLitotes([first.rows, second.rows], remaining, forces);
   remaining = settleClauses([first.rows, second.rows], remaining, forces);
   compareNumerals(first.numbers, second.numbers, remaining, changes, [first.rows, second.rows]);
   if (glossary && compareOffers([first.cards,second.cards],remaining,changes))

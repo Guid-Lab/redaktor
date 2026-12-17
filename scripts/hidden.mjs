@@ -21,7 +21,7 @@ const futures = (list) => {
 
 // Para dokonana i niedokonana tej samej czynności: „podawanie” i „podasz”, „okazywanie” i „okażesz”,
 // „wychodzenie” i „wyjdziesz”.
-const pair = (list) => [...new Set(list.flatMap(x => {
+export const pair = (list) => [...new Set(list.flatMap(x => {
   const m = x.match(/^(\p{L}*(?:da|zna|sta))(wa)?$/u);
   if (m) return [x, m[2] ? m[1] : x + "wa"];
   if (/\p{L}{3}[yi]wa$/u.test(x)) return [x, x.slice(0, -3) + "a"];
@@ -32,7 +32,7 @@ const pair = (list) => [...new Set(list.flatMap(x => {
 const small = /^(?:(duż|mał|mił|zł)(?:[yaeoą]|ego|ej|emu|ych|ym|ymi)|(tan)(?:i|ia|ie|io|ią|iego|iej|iemu|ich|im|imi)|duzi|mali|mili|źli)$/u;
 const brief = (word) => { const m = word.match(small); return m ? m[1] ?? m[2] ?? { duzi: "duż", mali: "mał", mili: "mił", źli: "zł" }[word] : null; };
 // Słowo z ukrytym przeczeniem: tematy czynności albo temat przymiotnika i rzeczownika na „-ość”.
-function hidden(word) {
+export function hidden(word) {
   for (const [form, list, noun] of free) if (form.test(word)) return { list, noun, verb: true };
   const tiny = word.startsWith("nie") ? brief(word.slice(3)) : null;
   if (tiny) return { list: [], tiny };
@@ -45,7 +45,7 @@ const infinitive = /[aeiyuąó]ć$/u;
 const will = /^będ(?:ę|zie|ą|ziesz|ziemy|ziecie)$/u;
 // Czy samo słowo nazywa tę czynność. Wynik zależy tylko od słowa, więc długi tekst liczy go raz.
 const tables = new Map();
-function names(h, word) {
+export function names(h, word) {
   if (!h.known) {
     const id = h.list.join(" ");
     if (!tables.has(id)) { if (tables.size > 5000) tables.clear(); tables.set(id, new Map()); }
@@ -62,7 +62,7 @@ function names(h, word) {
   }
   return found;
 }
-function same(h, words, k, frame) {
+export function same(h, words, k, frame) {
   const { word } = words[k];
   if (h.noun?.test(word)) return true;
   if (h.verb) {
@@ -79,7 +79,7 @@ function same(h, words, k, frame) {
 
 // Spójniki i czasowniki skutku zmieniają się razem z konstrukcją, więc nie świadczą o treści zdania.
 export const link = /^(?:jeśli|jeżeli|gdy|kiedy|jak|ile|przypadku|razie|warunkiem|s?powoduj\p{L}+|skutkuj\p{L}+|oznacza|grozi|będ\p{L}+|ją|je|go|mu|ci|cię|ciebie|obowiązków|zadań|należy|musi|muszą)$/u;
-function read(text) {
+export function read(text) {
   const out = [];
   for (const m of text.matchAll(sentence)) {
     if (m[0].length > 1500) continue;
@@ -93,7 +93,7 @@ function read(text) {
   return out;
 }
 // Najbliższe „nie” przed słowem w tej samej części zdania albo zaraz po nim: „faktura opłacona nie jest”.
-function denied(row, n) {
+export function denied(row, n) {
   for (let k = n - 1; k >= Math.max(0, n - 4) && !/^[,;:]$/u.test(row.words[k].word); k--) if (denial.test(row.words[k].word)) return row.words[k];
   return row.words[n + 1]?.word === "nie" ? row.words[n + 1] : null;
 }

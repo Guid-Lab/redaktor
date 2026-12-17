@@ -934,7 +934,21 @@ hasła, nie zalogujesz się” stawiają ten sam warunek. W zdaniu z dwoma
 przeczeniami sprawdź każde osobno: „W razie niepodania numeru przyjmiemy zwrot”
 → „Jeśli nie podasz numeru, nie przyjmiemy zwrotu” odwraca decyzję i daje
 `NEGACJA`. „Nieduży” i „nie jest duży” znaczą to samo, a „niezły” nie znaczy
-„zły”. Rzeczownik rozwinięty w zdanie też trafia do parafraz, gdy czynność
+„zły”. Zaimek przeczący tylko wzmacnia „nie”: „Nikt nie zgłosił uwag” i „Uwag
+nie zgłoszono”, „Żaden wniosek nie został odrzucony” i „Nie odrzuciliśmy
+żadnego wniosku” znaczą to samo. Dwa przeczenia zapisane jako twierdzenie
+trafiają do parafraz: „Nie jest wykluczone, że termin się przesunie” i „Termin
+może się przesunąć”, „Nie można nie zgodzić się” i „Trzeba się zgodzić”, „Nie
+ma przeszkód, aby rozpocząć” i „Można rozpocząć”, „Decyzja nie jest
+nieodwołalna” i „Decyzja jest odwołalna”, „Nie wszyscy otrzymali premię”
+i „Część nie otrzymała premii”. Przy takiej parafrazie sprawdź ton: podwójne
+przeczenie bywa ostrożniejsze niż proste twierdzenie i autor mógł wybrać je
+celowo. „Urząd nie odmówił wydania zgody” → „Urząd wydał zgodę” zostaje
+alarmem, bo brak odmowy to jeszcze nie zgoda. Audyt liczy przeczenia w zdaniu
+i nie sprawdza, które słowo zaprzeczają. Gdy „nie” przeszło na inne słowo
+(„Nie ulega wątpliwości, że termin minął” → „Termin nie minął”), alarmu nie
+będzie: przy zdaniach z przeczeniem porównaj sam, co jest zaprzeczone.
+Rzeczownik rozwinięty w zdanie też trafia do parafraz, gdy czynność
 została: „Po otrzymaniu wpłaty” i „Gdy otrzymamy wpłatę”, „Warunkiem zwrotu jest
 zachowanie paragonu” i „jeśli zachowasz paragon”, „Do zadań komisji należy ocena
 wniosków” i „Komisja ocenia wnioski”. Zgubiony warunek („Otrzymasz zwrot
