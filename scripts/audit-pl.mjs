@@ -58,7 +58,7 @@ const unitForms = {
   kg: "kg|kilogram(?:y|ów|a|em|ie|ach|ami)?",
   dag: "dag|dekagram(?:y|ów|a|em|ie|ach|ami)?",
   mg: "mg|miligram(?:y|ów|a|em|ie|ach|ami)?",
-  g: "g|gram(?:y|ów|a|em|ie|ach|ami)?",
+  g: "g|gram(?:(?<!(?<!\\p{L})(?:od?|do|po|przed|godz(?:\\.|in\\p{L}+)) +(?:\\d\\d?[.:]\\d\\d|1\\d?|[05-9]|2[01]) +gram)y|ów|a|em|ie|ach|ami)?",
   t: "ton(?:a|y|ę|ie|ą|ach|ami)?",
   // Miary kuchenne i dawki: „3 łyżki” to nie „3 łyżeczki”, a „2 tabletki” to nie „2 kapsułki”.
   łyżeczka: "łyżeczk(?:a|i|ę|ą|ach|ami)|łyżeczek",
@@ -529,6 +529,10 @@ function keyOf(id, raw) {
   return lower;
 }
 
+// „Zadzwoń do 15.” podaje godzinę, a „zadzwoń do 15 firm” adresatów.
+const phoneUntil = /(?<!\p{L})(?:za|od|po)?dzwo[nń](?!i[łl])\p{L}* +(?:\p{L}+ +){0,2}$/iu;
+const hourEnd = /^(?:1?\d|2[0-4])(?:[.:][0-5]\d)? *(?:$|[;:!?)”]|\.(?!\d)|,(?!\d| *(?:\p{L}+ +){0,2}\d))/u;
+
 // Kwoty i jednostki wyodrębniono już wcześniej. Samo „9.00” jest niejednoznaczne.
 function recognizeTimes(line, items, lines, row) {
   function pair(a, b) {
@@ -978,7 +982,8 @@ function extract(text, morph, places, glossary, markdown) {
       if (m.groups.GRANICA && /^(?:od|do)$/iu.test(m[0]) && spoken.some(x => x.id === "TERMIN" && x.use && x.at === direct[k + 1]?.index)) continue;
       // „Zwrócił się do 3 firm”: przyimek przy czasowniku przed samą liczbą nie jest granicą, tak jak przed liczbą słownie.
       if (m.groups.GRANICA && /^(?:od|do)$/iu.test(m[0]) && direct[k + 1]?.groups.LICZBA !== undefined
-        && !spoken.some(x => x.at <= direct[k + 1].index && direct[k + 1].index < x.at + x.size) && governed(m[0], prior + normalized.slice(0, m.index))) continue;
+        && !spoken.some(x => x.at <= direct[k + 1].index && direct[k + 1].index < x.at + x.size) && governed(m[0], prior + normalized.slice(0, m.index))
+        && !(phoneUntil.test(normalized.slice(0, m.index)) && hourEnd.test(normalized.slice(direct[k + 1].index)))) continue;
       while (valueIndex < values.length && values[valueIndex].stop <= m.index) valueIndex++;
       if (valueIndex < values.length && m.index + m[0].length > values[valueIndex].at) continue;
       if (spoken.some(x => m.index >= x.at && m.index < x.at + x.size)) continue;

@@ -2,6 +2,16 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.90] - 2026-12-17
+
+### Fixed
+- `GRANICA` wykrywa zmianę przyimka przy godzinie z kropką bez słowa „godz.”, np. „Zadzwoń po 8.00” wobec „Zadzwoń do 8.00” i „Wyjdź około 8.00” wobec „Wyjdź po 8.00”. Wcześniej taka zmiana przechodziła bez sygnału. To samo dotyczy „Zadzwoń do 15.” wobec „Zadzwoń po 15.”.
+- Ta sama godzina w planie dnia i w godzinach otwarcia nie daje już fałszywych alarmów: „8.00 rejestracja” i „8:00 rejestracja”, „Czynne 9.00–17.00” i „Czynne 9–17”, „Kolacja: 7 wieczorem” i „Kolacja: 19.00”, „Przyjdź do 15.” i „Przyjdź do godz. 15.”.
+- „O 18.00 gramy mecz” nie jest już czytane jak miara w gramach.
+
+### Known limitations
+- Numery i stosunki, np. „wersja 9.00”, „rozdział 8.10” i „skala 1.50”, audyt odróżnia od godzin po słowie przed liczbą. Przy nazwie spoza listy zmiana kropki na dwukropek może przejść bez sygnału.
+
 ## [1.17.89] - 2026-12-17
 
 ### Fixed
@@ -52,7 +62,7 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjon
 - `2- do 4-osobowych` wobec `2–4-osobowych` nadal daje zbędny alarm.
 - `Lata 2020/2021–2023/2024` wobec `lata 2020/2021 i 2023/2024` przechodzi bez sygnału.
 - `Dopłata od 5 do 10 zł` wobec `dopłata 5–10 zł za osobę` przechodzi bez sygnału.
-- `Biuro działa 9.00–17.00` wobec `biuro działa 9–17` daje alarm, bo przedział bez jednostki może oznaczać strony lub lata.
+- `Biuro działa 9.00–17.00` wobec `biuro działa 9–17` daje alarm, bo przedział bez jednostki może oznaczać strony lub lata. Poprawione w 1.17.90.
 
 ## [1.17.85] - 2026-12-17
 
@@ -82,7 +92,7 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjon
 ### Known limitations
 - `Pół godziny po ósmej` i `trzy kwadranse na ósmą` nie są przeliczane.
 - Godzina rozbita na trzy wiersze, po jednym słowie w każdym, nie jest przeliczana.
-- `O 18.00 gramy mecz` jest czytane jak miara w gramach, więc inny zapis tej godziny daje zbędny alarm `MIARA`.
+- `O 18.00 gramy mecz` jest czytane jak miara w gramach, więc inny zapis tej godziny daje zbędny alarm `MIARA`. Poprawione w 1.17.90.
 
 ## [1.17.83] - 2026-12-17
 

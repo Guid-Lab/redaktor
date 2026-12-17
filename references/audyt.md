@@ -1289,8 +1289,10 @@ Przy innym nagłówku lub braku odwołania przejrzyj cały układ ręcznie.
 - Przy kwocie „2.500 zł” sprawdź znaczenie kropki w źródle. Nie zgaduj,
   czy autor miał na myśli dwa i pół złotego, czy dwa i pół tysiąca złotych.
 - Skrypt rozpoznaje godziny z kropką w przedziałach typu „9.00–17.00”
-  i w wybranych konstrukcjach, np. „o godz. 9.00”. Samo „9.00” bez kontekstu
-  traktuje jak liczbę. Przy skróceniu przedziału do „9–17” sprawdź jednostkę.
+  i w wybranych konstrukcjach, np. „o godz. 9.00”. Samo „9.00” uznaje za godzinę
+  tylko wtedy, gdy druga wersja podaje w tym miejscu tę samą godzinę, a przed
+  liczbą nie stoi nazwa numeru ani po niej jednostka. Przy skróceniu przedziału
+  do „9–17” sprawdź jednostkę.
 - Jednostka i wartość mogą pozostać takie same mimo błędu fleksyjnego.
   Porównanie „2 godziny” z „2 godzin” nie zgłasza zmiany czasu. Poprawność
   językową i zgodność rodzaju z podmiotem oceń osobno.

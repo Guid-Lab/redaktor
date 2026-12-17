@@ -111,7 +111,7 @@ function readBlock(rows, top) {
       const month = g.endMonth ? monthOf.get(g.endMonth) : 12;
       if (lastDay[month - 1]) Object.assign(x, { type: "date", y: g.endYear ?? g.endOfYear ?? g.endOfNamed, m: month, d: lastDay[month - 1], end: true });
     } else if (g.hour) {
-      if (g.colon || /(?<!\p{L})(?:o|od|do|godz\.|godzin\p{L}*)[*_ ]*$|\d *[–—-] *$/u.test(line.slice(Math.max(0, x.at - 20), x.at)) || /^ *[–—-] *\d{1,2}[.:]\d\d/u.test(line.slice(x.stop, x.stop + 8)))
+      if (g.colon || /(?<!\p{L})(?:o|od|do|po|przed|około|ok\.|koło|na|między|pomiędzy|godz\.|godzin\p{L}*)[*_ ]*$|\d *[–—-] *$/u.test(line.slice(Math.max(0, x.at - 20), x.at)) || /^ *[–—-] *\d{1,2}[.:]\d\d/u.test(line.slice(x.stop, x.stop + 8)))
         Object.assign(x, { type: "hour", h: Number(g.hour), min: g.minute });
     } else if (g.name) Object.assign(x, { type: "week", key: "t" + dayOf.get(g.name) + (g.near?.slice(0, 5) ?? "") });
     else if (g.only && !partOfMonth.test(line.slice(Math.max(0, x.at - 20), x.at))) Object.assign(x, { type: "month", key: "m" + monthOf.get(g.only) + (g.onlyYear ?? "") });
@@ -171,7 +171,7 @@ function readBlock(rows, top) {
       const tail = free.test(line.slice(x.stop));
       const pair = near && bareHour(near) && upto.test(between[i + 1]) && free.test(line.slice(near.stop)) && /(?<!\p{L})od[*_ ]+$/u.test(before);
       const second = prev?.loose && prev.dir === "od" && upto.test(between[i]);
-      if (pair || second || (tail && /(?<!\p{L})o[*_ ]+$/u.test(before))) Object.assign(asHour(x), { loose: true });
+      if (pair || second || (tail && /(?<!\p{L})(?:o|od|do)[*_ ]+$/u.test(before))) Object.assign(asHour(x), { loose: true });
     }
     if (!x.type || x.type === "bare") return;
     if (x.type === "hour") x.key = "g" + x.h + ":" + x.min;

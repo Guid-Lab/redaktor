@@ -409,6 +409,13 @@ Odstęp od godziny to nie godzina: „przerwa trwa kwadrans po ósmej” i „co
 „pół godziny po ósmej” ani „trzy kwadranse na ósmą”. „Od 8 do 10 wieczorem” czyta
 jako 20.00–22.00.
 
+Godzina bez słowa „godz.” też się liczy. „Czynne 9.00–17.00” i „Czynne 9–17”,
+„8.00 rejestracja” i „8:00 rejestracja” oraz „Kolacja: 7 wieczorem” i „Kolacja:
+19.00” nie dają alarmu. Zmiana „zadzwoń po 8.00” → „zadzwoń do 8.00” daje
+`GRANICA`. Po słowach takich jak „wersja”, „rozdział”, „punkt”, „skala” i „cena”
+liczba z kropką pozostaje liczbą, więc „rozdział 8.10” → „rozdział 8:10” daje
+alarm. Przy innych nazwach numerów porównaj zapis ręcznie.
+
 ### Słowa „tylko” i „dopiero”
 
 Sygnał `ZAKRES-TYLKO` pokazuje, że „tylko”, „wyłącznie”, „jedynie” albo

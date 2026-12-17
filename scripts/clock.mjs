@@ -121,9 +121,27 @@ function around(rows, item) {
   if (!after.trim() && rows[item.location.line]?.trim()) after = " " + tidy(rows[item.location.line].trimStart().slice(0, 40));
   return { before, after };
 }
+// „Rozdział 8.10”, „wersja 9.00” i „§ 8.10” to numery, a „skala 1.50” i „wynik 3.10” to stosunek albo ocena.
+const numberedName = /(?<!\p{L})(?:wersj|wydani|rozdzia|podrozdzia|punk|pkt|podpunk|ust(?!\p{L}|al)|art(?!\p{L})|artyku|paragraf|tabel|tab(?!\p{L})|rys(?!\p{L})|rysun|wykres|schema|fig(?!\p{L})|sekcj|część|części|stron|str(?!\p{L})|pozycj|poz(?!\p{L})|nr(?!\p{L})|numer|model|norm|klas|grup|kod|ver(?!\p{L})|v(?!\p{L})|aktualizacj|skal|proporcj|stosun|format|ocen|średni|wynik|wygra|przegra|kurs(?= |em|u)|stawk|cen[aąęiy]|koszt|kwot|opłat|wag[aęi]|długoś|szerokoś|wysokoś|średnic|temperatur|wskaźnik|współczynnik|zadani|ćwicze|lekcj|odcin|psalm|księg|rekord|sprint|skok)\p{L}*\.?(?:[ *_:–—-]+(?:\p{L}+\.?[ *_]+)?)?$|§ *$/iu;
+// Dalej nie może stać jednostka ani rzeczownik liczony: „8.00 zł”, „9–17 osób”.
+const unitAfter = /^[ *_]*(?:[%‰°€$£]|(?:zł|gr|km|cm|mm|m|kg|dag|g|l|ml|ha|szt|tys|mln|mld|pkt|proc|euro|punkt\p{L}*|procent\p{L}*|osob\p{L}*|dni|lat|stron\p{L}*|raz\p{L}*)(?!\p{L}))/iu;
+const spanBefore = /(?:^|[^\p{L}\p{N}_.,:/–-])[*_]*(\d{1,2})(?:[.:][0-5]\d)?[*_]* *[–—-] *[*_]*$/u;
+const spanAfter = /^[*_]* *[–—-] *[*_]*(\d{1,2})(?:[.:][0-5]\d)?(?![\p{L}\p{N}_:%§/]|[.,–-]\d)/u;
+// „9–17” to godziny tylko wtedy, gdy druga wersja ma w tym miejscu „9.00–17.00”, a przy liczbach nie stoi nazwa numeru ani jednostka.
+function clockSpan(before, after) {
+  const ahead = spanBefore.exec(before), next = ahead ? null : spanAfter.exec(after);
+  if (!ahead && !next) return false;
+  const rest = next ? after.slice(next[0].length) : after, start = ahead ? before.slice(0, ahead.index + 1) : before;
+  return !unitAfter.test(rest) && !counted.test(rest) && (free.test(rest) || /^ *\(/u.test(rest)) && !numberedName.test(start);
+}
 function clockPlace(rows, item) {
   const { before, after } = around(rows, item) ?? {}, lead = before && clockLead.exec(before);
-  if (!lead) return false;
+  if (!lead) {
+    if (before === undefined || unitAfter.test(after)) return false;
+    // Plan dnia: „8.00 rejestracja” i „Start: 8.00”. Druga wersja podaje tę samą godzinę z dwukropkiem.
+    if (/\.\d\d$/u.test(item.location.frag)) return !numberedName.test(before.replace(spanBefore, " "));
+    return clockSpan(before, after);
+  }
   if (/\.\d\d$/u.test(item.location.frag) || free.test(after)) return true;
   return /^(?:o[ *_]|godz)/iu.test(lead[0]) && !counted.test(after) && verbLike.test(after);
 }
@@ -156,7 +174,7 @@ function single(sides, test) {
 const fullHour = (x) => x.id === "LICZBA" && /^(?:12|0?0|24)(?:\.00)?$/u.test(x.location.frag);
 // „O 8 rano”, „o 8” i „o 8.00” to ta sama godzina, a „o 12 w nocy” i „o północy” ta sama pora.
 export function settleClocks(rows, sides) {
-  if (!sides.some((side) => side.some((x) => x.id === "GODZINA" || fullHour(x)))) return sides;
+  if (!sides.some((side) => side.some((x) => x.id === "GODZINA" || fullHour(x) || x.id === "LICZBA" && /^\d{1,2}\.00$/u.test(x.location.frag)))) return sides;
   const hours = single(sides, (x) => x.id === "GODZINA");
   const plain = single(sides, (x) => x.id === "LICZBA" && /^\d{1,2}(?:\.[0-5]\d)?$/u.test(x.location.frag));
   const noon = single(sides, (x) => x.id === "TERMIN" && (/^(?:południe|północ)$/u.test(x.key) || /^do(?!\p{L}).*południa$/isu.test(x.location.frag)));
@@ -169,6 +187,24 @@ export function settleClocks(rows, sides) {
       return h.padStart(2, "0") + ":" + (m ?? "00") === x.key && clockPlace(rows[1 - i], y);
     }), x);
     if (digit) { renamed.set(digit, { ...digit, id: "GODZINA", key: x.key }); continue; }
+  }
+  // „Kolacja: 7 wieczorem” i „Kolacja: 19.00”. „2 wieczorem” bez godziny po drugiej stronie może być liczbą tabletek.
+  for (const i of [0, 1]) for (const y of plain[1 - i]) {
+    if (renamed.has(y) || !/^\d{1,2}$/u.test(y.location.frag)) continue;
+    const { before, after } = around(rows[1 - i], y) ?? {}, own = after !== undefined && following.exec(after);
+    const h = own ? convert(Number(y.location.frag), kindOf(own.groups)) : null;
+    if (h === null || numberedName.test(before)) continue;
+    const key = String(h).padStart(2, "0") + ":00";
+    const x = nearest([...hours[i].filter((z) => z.key === key && !hours[1 - i].some((w) => w.key === key)),
+      ...plain[i].filter((z) => z.location.frag.replace(/^(?=\d\.)/u, "0") === key.replace(":", ".") && clockPlace(rows[i], z))], y);
+    if (!x) continue;
+    renamed.set(y, { ...y, id: "GODZINA", key });
+    renamed.set(x, { ...x, id: "GODZINA", key });
+    // „2 po południu”: przy godzinie pora należy do niej i nie jest osobnym terminem.
+    const start = y.location.column + y.location.frag.length;
+    const part = sides[1 - i].find((z) => z.id === "TERMIN" && z.use === "pora" && z.location.line === y.location.line
+      && z.location.column > start && z.location.column <= start + 4);
+    if (part) gone.add(part);
   }
   // „Do północy” i „do 24.00”: słowo, godzina i granica przy godzinie mówią to samo.
   for (const i of [0, 1]) for (const x of [...hours[i], ...plain[i].filter((y) => fullHour(y) && clockPlace(rows[i], y))]) {

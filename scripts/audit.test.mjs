@@ -91,7 +91,7 @@ test("przy zmianie szyku skaner nadal rozpoznaje czas trwania oraz miesiąc", ()
 });
 
 test("pełny zapis godzin różni się od zakresu samych liczb", () => {
-  const { changes } = audit("Odbiór 9.00–17.00.", "Odbiór 9–17.");
+  const { changes } = audit("Wyniki 9.00–17.00.", "Wyniki 9–17.");
   assert.deepEqual(changes.filter(c => c.id === "GODZINA").map(c => c.before.frag), ["9.00", "17.00"]);
 });
 
