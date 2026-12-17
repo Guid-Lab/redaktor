@@ -839,6 +839,7 @@ bywa używane także o kwocie trochę większej. Takie pary porównaj samodzieln
 | RELACJA-CZASU | częstotliwość stała się czasem trwania albo terminem | „co 8 godzin” → „przez 8 godzin”, „co 3 tygodnie” → „po 3 tygodniach” |
 | MODALNOSC | domysł stał się faktem albo fakt domysłem | „podobno odszedł” → „odszedł” |
 | ZRODLO | zniknął, pojawił się albo zmienił autor opinii lub relacji | „według producenta lek jest bezpieczny” → „lek jest bezpieczny”, „zdaniem sprzedawcy” → „zdaniem kupującego” |
+| NAZWA | inna osoba, miejscowość, firma, instytucja albo program | „w Krakowie” → „w Gdańsku”, „Jan Kowalski” → „Jan Nowak”, „jako PDF” → „jako DOCX” |
 | TEMAT | zdanie dotyczy innej sprawy | „w sprawie opłat” → „w sprawie kar”, „co do terminu” → „co do ceny” |
 | PODSTAWA | zmienił się, zniknął albo pojawił się dokument lub kryterium | „zgodnie z umową” → „według cennika”, „na podstawie umowy najmu” → „na podstawie umowy dzierżawy”, „zgodnie z umową” → „wbrew umowie” |
 | CZAS | czynność wykonana stała się zapowiedzią lub trwa, albo odwrotnie | „przyjął” → „przyjmie”, „był otwarty” → „jest otwarty” |
@@ -940,8 +941,13 @@ podstawie”. Nazwy dokumentu nie zmieniaj ani nie pomijaj bez zgody autora, bo
 wskazuje, skąd wynika obowiązek. Skrypt nie zgłasza pominiętego tematu ani ogólnej
 podstawy, np. „zgodnie z planem”, więc sprawdź je ręcznie.
 
-Skrypt rozpoznaje osoby, instytucje i nazwy własne z zamkniętej listy podstaw
-wyrazów. Rzadkiej nazwy funkcji po „według” może nie rozpoznać. Nie sprawdza
+Przy `NAZWA` zostaw nazwę z oryginału. Możesz ją odmienić, skrócić do nazwiska
+albo do skrótu objaśnionego w tekście. Nie dopisuj nazwy, której autor nie podał,
+i nie zgaduj, o kogo lub o jakie miejsce chodzi. Tłumaczenie nazwy wymaga
+sprawdzenia, czy polska nazwa jest oficjalna.
+
+Przy `ZRODLO` skrypt rozpoznaje osoby, instytucje i nazwy własne z zamkniętej
+listy podstaw wyrazów. Rzadkiej nazwy funkcji po „według” może nie rozpoznać. Nie sprawdza
 też, czy przytoczona treść jest zgodna z dokumentem źródłowym.
 
 ### Granice po liczbie, w czasowniku i w znaku

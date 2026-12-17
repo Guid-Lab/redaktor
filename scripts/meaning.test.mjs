@@ -131,7 +131,8 @@ test("CLI oddziela ryzyko od niepełnej analizy i parafrazy", (t) => {
   assert.equal(run("Musi wejść.", "Ma obowiązek wejść.", "--strict"), 0);
   assert.equal(run("Jan przekazał Oli plan.", "Plan został przekazany Oli przez Jana.", "--events", "--strict"), 0);
   assert.equal(run("Jan przekazał Oli plan.", "Plan został przekazany Janowi przez Olę.", "--events", "--strict"), 2);
-  assert.equal(run("Ola i Jan przekazali list.", "Ola i Adam przekazali list.", "--json", "--strict"), 3);
+  assert.equal(run("Ola i Jan przekazali list.", "Ola i Jan przekazali im list.", "--json", "--strict"), 3);
+  assert.equal(run("Ola i Jan przekazali list.", "Ola i Adam przekazali list.", "--json", "--strict"), 2);
   assert.equal(run("Ola i Jan przekazali list.", "Ola i Adam przekazali list."), 0);
   assert.equal(run("Ola i Jan przekazali 5 zł.", "Ola i Jan przekazali 7 zł.", "--strict"), 2);
 });

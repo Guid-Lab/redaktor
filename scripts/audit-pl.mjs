@@ -18,6 +18,7 @@ import { continuation, restoreWraps, softBreak, unwrapText } from "./wraps.mjs";
 import { addRanges, plainRanges } from "./ranges.mjs";
 import { romanDate, romanMonth, openDates, startsWithDigitalMonth } from "./dates.mjs";
 import { monthEntries, opensWithMonth, isMonth, sameStart } from "./months.mjs";
+import { compareNames } from "./names.mjs";
 import { compareSources } from "./sources.mjs";
 import { compareTopics } from "./topics.mjs";
 import { compareTenses } from "./tense.mjs";
@@ -1465,6 +1466,7 @@ function compareTexts(before, after, { events = false, morfeusz = false, glossar
   for(const item of added) changes.push({id:item.id,before:null,after:item.location,related:item.first});
   repeatedOpposites(changes, redundant);
   repeatedNoon(changes, redundant);
+  compareNames([first.rows, second.rows], changes, redundant);
   changes.sort((a, b) => {
     const x = a.before ?? a.after, y = b.before ?? b.after;
     return x.line - y.line || x.column - y.column;

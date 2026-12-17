@@ -47,6 +47,7 @@ redaktor/
 │   ├── absence.mjs          ten sam brak: „z powodu braku środków” i „bo nie było środków”
 │   ├── phrases.mjs          uproszczone zwroty: „na chwilę obecną” i „teraz”
 │   ├── topics.mjs           temat i podstawa: „w sprawie opłat”, „zgodnie z umową”
+│   ├── names.mjs            osoby, miejscowości, firmy i programy
 │   ├── leads.mjs            słowa przed „nie” i przestawiona okoliczność
 │   ├── points.mjs           związek z chwilą: „do piątku”, „w piątek” i „po piątku”
 │   ├── boundaries.mjs       ten sam termin w innym zapisie: „do dnia 15 maja” i „najpóźniej 15 maja”

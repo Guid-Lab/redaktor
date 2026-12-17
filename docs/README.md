@@ -51,6 +51,7 @@ Sygnały wymienione na stronach dokumentacji i miejsce, w którym są opisane.
 | `MIESZANE-PISMA` | [Linter: Sygnały](linter.md#sygnały), [Linter: Pozycje i pola JSON](linter.md#pozycje-i-pola-json) |
 | `MODALNOSC` | [Porównanie dwóch wersji: Przykład z oferty](porownanie.md#przykład-z-oferty), [Porównanie dwóch wersji: Możliwość i obowiązek](porownanie.md#możliwość-i-obowiązek), [Porównanie dwóch wersji: Domysł i pewność](porownanie.md#domysł-i-pewność), [Porównanie dwóch wersji: Ta sama siła innymi słowami](porownanie.md#ta-sama-siła-innymi-słowami) |
 | `NADAWCA` | [Kto komu co przekazuje: Frazy imiesłowowe](czynnosci.md#frazy-imiesłowowe), [Kto komu co przekazuje: Zamiana ról i wykonawca](czynnosci.md#zamiana-ról-i-wykonawca) |
+| `NAZWA` | [Porównanie dwóch wersji: Nazwy własne](porownanie.md#nazwy-własne) |
 | `NEGACJA` | [Porównanie dwóch wersji: Brak i przeczenie](porownanie.md#brak-i-przeczenie) |
 | `NFC` | [Linter: Sygnały](linter.md#sygnały) |
 | `NIEDOMKNIETY-CUDZYSLOW` | [Linter: Kod, odnośniki i cytaty](linter.md#kod-odnośniki-i-cytaty) |

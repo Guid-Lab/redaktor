@@ -274,17 +274,17 @@ test("przesunięcie wyjątku zachowuje zakres tylko przy tym samym dniu", () => 
   }
 });
 
-for (const [b, paired] of [
+for (const [b, paired, renamed = []] of [
   ["Ola Lis otrzymała list od Jana Borkowskiego.", true],
-  ["Ola Lis otrzymała list od Jana Dębskiego.", false],
-  ["Ola Maj otrzymała list od Jana Borkowskiego.", false],
+  ["Ola Lis otrzymała list od Jana Dębskiego.", false, ["NAZWA"]],
+  ["Ola Maj otrzymała list od Jana Borkowskiego.", false, ["NAZWA"]],
   ["Ola otrzymała list od Jana Borkowskiego.", false],
   ["Ola Lis otrzymała list od Jana.", false],
 ]) test("etap i pełne nazwy " + b, () => {
   const a = "Jan Borkowski wysłał Oli Lis list.";
   for (const [x,y] of [[a,b],[b,a]]) {
     const r = audit(x,y);
-    assert.deepEqual(r.changes.map(c => c.id), ["ETAP"]);
+    assert.deepEqual(r.changes.map(c => c.id).sort(), ["ETAP", ...renamed]);
     assert.equal(r.stages?.length ?? 0, paired ? 1 : 0);
     assert.equal(reportAudit(r).includes("Kierunek według nazw"), paired);
   }

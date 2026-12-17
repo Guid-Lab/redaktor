@@ -2,6 +2,16 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.96] - 2026-12-17
+
+### Added
+- Sygnał `NAZWA` w porównaniu dwóch wersji: inna osoba, miejscowość, firma, instytucja lub program. Wcześniej zmiana „w Krakowie” na „w Gdańsku” albo „Jan Kowalski” na „Jan Nowak” przechodziła bez uwag.
+- Sygnał obejmuje nazwy dodane, pominięte i zamienione miejscami. Nie zgłasza odmiany, skrótu z pierwszych liter nazwy, przymiotnika od nazwy miejsca ani wielkiej litery z grzeczności.
+- Moduł `scripts/names.mjs` z testami i opis w dokumentacji.
+
+### Known limitations
+- Mniej znana nazwa na początku zdania wymaga ręcznej kontroli, jeśli nie występuje też w środku innego zdania. Przetłumaczona nazwa, np. „Customer Service” → „obsługa klienta”, daje sygnał.
+
 ## [1.17.95] - 2026-12-17
 
 ### Fixed

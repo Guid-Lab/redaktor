@@ -567,7 +567,7 @@ test("„pierwszy” i „drugi” w zwykłych zwrotach, „po trzecie” i „o
   for (const [a, b] of both("Po trzecie, cena jest stała.", "Cena jest też stała.")) assert.deepEqual(ids(a, b), []);
   for (const [a, b] of both("Z jednej strony to drogie, z drugiej strony wygodne.", "To drogie, ale wygodne.")) assert.deepEqual(ids(a, b), []);
   for (const [a, b] of both("Dane nie trafią do osób trzecich.", "Dane nie trafią do innych osób.")) assert.deepEqual(ids(a, b), []);
-  for (const [a, b] of both("Dane wysyłamy do państw trzecich.", "Dane wysyłamy poza Unię.")) assert.deepEqual(ids(a, b), []);
+  for (const [a, b] of both("Dane wysyłamy do państw trzecich.", "Dane wysyłamy poza Unię.")) assert.deepEqual(ids(a, b), ["NAZWA"]);
   for (const [a, b] of both("Zrobił to po raz drugi.", "Zrobił to ponownie.")) assert.deepEqual(ids(a, b), []);
   for (const [a, b] of both("Pomagali jedna drugiej.", "Pomagali sobie nawzajem.")) assert.deepEqual(ids(a, b), []);
   for (const [a, b] of both("Pierwszych sto osób dostanie rabat.", "Sto pierwszych osób dostanie rabat.")) assert.deepEqual(ids(a, b), []);

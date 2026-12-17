@@ -286,7 +286,7 @@ for (const [b,expected] of [
   ["Ola Kłos przekazała Ninie Maj klucz.", ["PRZEDMIOT","ROLE"]],
   ["Ola Kłos podała Ninie Maj list.", ["CZYNNOSC","ROLE"]],
   ["Ola Kłos przekazała Ninie Maj dokumenty.", ["ROLE"]],
-  ["Ola Kłos przekazała Ninie Lis dokumenty.", []],
+  ["Ola Kłos przekazała Ninie Lis dokumenty.", ["NAZWA"]],
 ]) test("zmiana ról i treści " + b, () => {
   const a = "Nina Maj przekazała Oli Kłos list.";
   for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(ids(inspect(x,y)), expected);

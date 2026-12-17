@@ -67,6 +67,6 @@ test("różne zdania o wspólnym kluczu zostają bez pary", () => {
 test("kopie zmienione każda inaczej zostają bez pary", () => {
   const a = "Anna przekazała Piotrowi klucze do biura.";
   const result = audit(a + "\n\n" + a, "Piotr przekazał Annie klucze do biura.\n\nJan przekazał Annie klucze do biura.", {});
-  assert.deepEqual(result.changes, []);
+  assert.deepEqual(result.changes.map(c => c.id), ["NAZWA"]);
   assert.deepEqual(result.unresolved, { before: 2, after: 2 });
 });

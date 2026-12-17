@@ -805,6 +805,39 @@ np. `Wiersze nagłówków przed → po: 10 → 4`. W JSON to pole `sections`.
 Po przestawieniu sam sprawdź kolejność kroków i słowa „powyżej”, „poniżej”,
 „poprzedni” i „następny”. `--strict` nie zmienia przez to kodu wyjścia.
 
+### Nazwy własne
+
+Sygnał `NAZWA` wskazuje inną osobę, miejscowość, firmę, instytucję lub program.
+
+| Przed | Po | Wynik |
+|---|---|---|
+| Umowę zawarto w Krakowie. | Umowę zawarto w Gdańsku. | `NAZWA`: Krakowie → Gdańsku |
+| Umowę podpisał Jan Kowalski. | Umowę podpisał Jan Nowak. | `NAZWA`: Kowalski → Nowak |
+| Plik zapisz jako PDF. | Plik zapisz jako DOCX. | `NAZWA`: PDF → DOCX |
+| Za projekt odpowiada Jan, a za budżet Anna. | Za projekt odpowiada Anna, a za budżet Jan. | `NAZWA`: Jan → Anna |
+| Zadzwoń do Anny Kowalskiej. | Skontaktuj się z Anną Kowalską. | bez uwag |
+| Zakład Ubezpieczeń Społecznych wypłaca zasiłek. | ZUS wypłaca zasiłek. | bez uwag |
+| Ceny w Polsce rosną. | Polskie ceny rosną. | bez uwag |
+
+Skrypt rozpoznaje odmianę, skrót z pierwszych liter nazwy, przymiotnik od nazwy
+miejsca i wybrane pary, np. „RODO” i „GDPR”. „Panel Pro” i „PanelPro” traktuje
+jako tę samą nazwę. Może zostać sama część nazwy, np. „Kowalski” zamiast
+„Jan Kowalski”. Pominięcie nazwy miejsca daje sygnał,
+bo „Urząd Miasta Krakowa” i „urząd miasta” mówią co innego.
+
+Nazwa, która pojawiła się lub zniknęła, ma w raporcie tylko jedną stronę.
+Sprawdź, czy ta informacja pochodzi z oryginału. Kolejne miejsca z tą samą
+nazwą nie dają nowych uwag. Gdy zdanie ma już inny sygnał z tą nazwą, np. `ODBIORCA`,
+skrypt jej nie powtarza.
+
+Wyraz na początku zdania skrypt uznaje za nazwę, jeśli jest to popularne imię,
+duże miasto lub państwo albo gdy ten sam wyraz ma wielką literę także w środku
+innego zdania. Dlatego zmianę „Orlik odpowiedział” na „Sokół odpowiedział”
+sprawdź samodzielnie. Role stron umowy, np. „Zamawiający”, i zwroty
+grzecznościowe nie są tu nazwami. Nazwy w cytatach i w kodzie mają osobne
+porównania. Tłumaczenie nazwy, np. „Customer Service” na „obsługa klienta”,
+daje sygnał i wymaga decyzji człowieka.
+
 ### Zdania powtórzone
 
 Zdanie powtórzone w dokumencie audyt porównuje w każdym wystąpieniu. Gdy obie

@@ -12,7 +12,7 @@
     ["Rada nadała przesyłkę.", "Rada odebrała przesyłkę.", ["ETAP"]],
     ["Wysłano list.", "Otrzymano list.", ["ETAP"]],
     ["Wysłałem wezwanie.", "Odebrałem wezwanie.", ["ETAP"]],
-    ["Kasia wysłała list.", "List nadano.", []],
+    ["Kasia wysłała list.", "List nadano.", ["NAZWA"]],
     ["Odebrano wniosek.", "Otrzymano wniosek.", []],
     ["Tylko część rady znała wyniki.", "Tylko rada znała część wyników.", ["ZAKRES-TYLKO"]],
     ["Wyłącznie część wdrożeń obejmuje testy.", "Wyłącznie testy obejmują część wdrożeń.", ["ZAKRES-TYLKO"]],

@@ -1045,8 +1045,8 @@ test("DOCX, pełne nazwy rozstrzygają o zamianie ról", {skip}, ctx => {
   assert.equal(r.coverage.paired, 1);
   assert.equal(r.changes[0].after.endLine, 2);
   const c = p(t("Sprawdziwszy dane, Ola Lis przekazała Marcie Maj raport."));
-  const uncertain = check(ctx,"",[a,c],[],3);
-  assert.deepEqual(uncertain.changes, []);
+  const uncertain = check(ctx,"",[a,c],[],2);
+  assert.deepEqual(uncertain.changes.map(x => x.id), ["NAZWA"]);
   assert.deepEqual(uncertain.unresolved, {before:1,after:1});
 });
 
@@ -1054,6 +1054,6 @@ test("DOCX, zmiana nazwiska w potwierdzeniu odbioru", {skip}, ctx => {
   const a = p(t("Jan Nowak wysłał Oli Lis list."));
   const b = p(t("Ola ") + t("Kłos otrzymała list od Jana Nowaka."));
   const r = check(ctx,"",[a,b],[],2);
-  assert.deepEqual(r.changes.map(c => c.id), ["ETAP"]);
+  assert.deepEqual(r.changes.map(c => c.id), ["ETAP","NAZWA"]);
   assert.equal(r.stages, undefined);
 });
