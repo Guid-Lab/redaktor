@@ -23,7 +23,7 @@ const mine = "uważam|sądzę|myślę|twierdzę|przypuszczam|podejrzewam|jestem"
 const ours = "uważamy|sądzimy|myślimy|twierdzimy|przypuszczamy|podejrzewamy|jesteśmy" + gap + "(?:zdania|przekonan[ie])";
 
 // „Według instrukcji” i „według alfabetu” podają podstawę czynności, nie autora opinii, więc lista jest zamknięta.
-const people = new RegExp("^(?:klien[tc]|producen[tc]|pacjen[tc]|konsumen[tc]|studen[tc]|konkuren[tc]|prezyden[tc]|oponen[tc]|asysten[tc]|agen[tc]|respond?en[tc]|" +
+export const people = new RegExp("^(?:klien[tc]|producen[tc]|pacjen[tc]|konsumen[tc]|studen[tc]|konkuren[tc]|prezyden[tc]|oponen[tc]|asysten[tc]|agen[tc]|respond?en[tc]|" +
   "auto(?:r[aóo]|rki)|inwesto|audyto|kurato|prokurato|senato|redakto|doktor|profeso|dyrekto|inspekto|operato|administrato|rekto|lekto|minist[er]|inżynie|szef|prezes|członk|" +
   "rzeczni|kierowni|prawni|świadk|urzędni|pracowni|przeciwni|zwolenni|polity[kc]|kryty[kc]|techni[kc]|mechani[kc]|ratowni|uczestni|użytkowni|czytelni|najemc|dłużni|pełnomocni|" +
   "\\p{L}{2,}(?:ciel(?:a|i|e|ka|ki|ek)?|[wdrżl]c[ay]|[wdrżl]ców|[wdrżl]czyni|log(?:a|ów|dzy)?|ist[ay]|istów|iści|yst[ay]|ystów|iatr[ay]?|iatrów)$|" +
@@ -33,14 +33,14 @@ const people = new RegExp("^(?:klien[tc]|producen[tc]|pacjen[tc]|konsumen[tc]|st
   "komitetu|partii|opozycji|spółdzielni|wspólnoty|sąsiad|mieszkań|kole(?:gi|gów|żan)|żony|męża|matki|ojca|syna|córki|brata|siostry|rodzic|dziec|szefostwa|kobiet|mężczyz|ludzi|ofiar|" +
   "przewodnicząc|nadawcy|odbiorcy|strony|stron|zamawiając|wykonawc|kierowc|sprzedając|kupując|wynajmując|naukow|specjalist|analityk|ekonomist|uczonych|kierując)", "u");
 // Raport i badania są źródłem, ale przedstawiają ustalenia: „według badań” i „badania wykazały” znaczą to samo.
-const reports = /^(?:rapor[tc]|badani(?:a|e|u|em)$|badań$|badaniach$|badaniami$|dan(?:e|ych|ymi)$|statystyk|szacunk|szacunek|prognoz|sondaż|ankiet|ekspertyz|opini|zezna|relacj|doniesie|informacj|źród|analiz|protoko?[łó]|notatk|artykuł|autopsj|sekcj|wywiad)/u;
+export const reports = /^(?:rapor[tc]|badani(?:a|e|u|em)$|badań$|badaniach$|badaniami$|dan(?:e|ych|ymi)$|statystyk|szacunk|szacunek|prognoz|sondaż|ankiet|ekspertyz|opini|zezna|relacj|doniesie|informacj|źród|analiz|protoko?[łó]|notatk|artykuł|autopsj|sekcj|wywiad)/u;
 const pronouns = { mnie: "ja", mną: "ja", nas: "my", niego: "", niej: "", nich: "", ciebie: "ty", was: "wy", pana: "ty", pani: "ty", państwa: "wy" };
 const owners = [[/^m(?:oim|ojej|ojego|ym|ej)$/u, "ja"], [/^nasz(?:ym|ej|ego)$/u, "my"], [/^(?:twoim|twojej|twym|twej)$/u, "ty"], [/^wasz(?:ym|ej)$/u, "wy"], [/^(?:jego|jej|ich|swoim|swojej|własn\p{L}+)$/u, ""]];
 // Dokument albo program nie ma opinii: „regulamin podaje, że” opisuje jego treść.
 const documents = /^(?:regulamin|ustaw|umow|przepis|kodeks|norm|instrukcj|rozporządzeni|konstytucj|paragraf|artykuł|punkt|system|program|aplikacj|urządzen|komunikat|ekran|licznik|serwer|formularz)/u;
 // „Według umowy klient płaci”: „umowy” to rzeczownik, a nie określenie następnego wyrazu.
-const basis = /^(?:umow|ustaw|norm|ofert|kart|list[ayę]$|taryf|polis|map|uchwał|dyrektyw|specyfikacj|klauzul|procedur)/u;
-const loose = new Set(("ten ta to ci te tego tej tych tą temu tym nasz nasza nasi nasze naszego naszej naszych wasz wasza wasi waszego waszej waszych mój moja mojego mojej jego jej ich swój swojego " +
+const basis = /^(?:umow|ustaw|norm|ofert|kart|list[ayę]$|taryf|polis|map|uchwał|dyrektyw|specyfikacj|klauzul|procedur|wytyczn|zalece|wskazów)/u;
+export const loose = new Set(("ten ta to ci te tego tej tych tą temu tym nasz nasza nasi nasze naszego naszej naszych wasz wasza wasi waszego waszej waszych mój moja mojego mojej jego jej ich swój swojego " +
   "sam sama sami samego samej pan pani panu państwo pana państwa on ona ono oni one który która które którzy kto kto? ktoś również także też już jednak natomiast zaś więc dlatego ponadto dodatkowo " +
   "i a oraz ale lecz że iż bo gdy kiedy jeśli jeżeli jak nie się nawet tylko zresztą stale ciągle wciąż nadal stanowczo wyraźnie teraz dziś wczoraj wtedy potem następnie najpierw " +
   "wszyscy niektórzy część wielu większość jeden jedna drugi druga inni inny inna").split(" "));
@@ -68,12 +68,12 @@ const hint = new RegExp("według|podług|wedle|zdani|opini|oceni|przekonani|mnie
 const notOpinion = /^(?:przed|pod|z|ze|za|nad|między|jednym|każdym|pełnym|tym|tamtym|ostatnim|pierwszym|drugim|następnym|poprzednim|krótkim|kolejnym)$/iu;
 
 // Podstawa wyrazu bez końcówki i bez wymiany głosek: „lekarza” i „lekarz”, „świadka” i „świadek”, „sądu” i „sąd”.
-function stem(text) {
+export function stem(text) {
   const bare = text.toLowerCase().replace(/(?:ami|ach|owie|owi|iem|em|ów|om|ego|emu|ych|ymi|ym|ej|[aąeęioóuy])$/u, "");
   const base = bare.length > 2 ? bare : anchorStem(text.toLowerCase());
   return base.replace(/ó/gu, "o").replace(/ą/gu, "ę").replace(/ń/gu, "n").replace(/i?e([kcł])$/u, "$1").replace(/[ćc]$/u, "k").replace(/ś/gu, "s").replace(/([^i])i$/u, "$1").slice(0, 6);
 }
-const split = (text) => text.match(/[\p{L}\d][\p{L}\d.-]*/gu)?.map(x => x.replace(/[.-]+$/u, "")) ?? [];
+export const split = (text) => text.match(/[\p{L}\d][\p{L}\d.-]*/gu)?.map(x => x.replace(/[.-]+$/u, "")) ?? [];
 const proper = (text) => /^\p{Lu}/u.test(text);
 
 // Nazwa źródła: pierwszy rzeczownik, poprzedzające go określenie i nazwisko albo nazwa własna.
@@ -89,11 +89,23 @@ function holder(words, following) {
   return names;
 }
 
+// Autor raportu lub badań: „raport NIK”, „badania producenta”. Określenie „najnowsze badania” go nie wskazuje.
+const short = /^\p{Lu}{2,}$/u;
+function holders(words, names) {
+  const at = words.indexOf(names[0]), found = [];
+  for (const x of words.slice(at)) {
+    if (reports.test(x.toLowerCase()) && !proper(x)) continue;
+    if (/^\p{Lu}/u.test(x) ? !reports.test(x.toLowerCase()) : people.test(x.toLowerCase())) { found.push(short.test(x) ? x : stem(x)); if (!proper(x)) break; }
+    else if (found.length || !names.includes(x)) break;
+  }
+  return found;
+}
+
 function read(text) {
   const list = [], taken = [];
   if (!hint.test(text)) return list;
   for (const [kind, rx] of patterns) for (const m of text.matchAll(rx)) {
-    let names = null, key = "", sure = false, at = m.index, size = m[0].length;
+    let names = null, key = "", sure = false, owned = [], at = m.index, size = m[0].length;
     if (kind === "own") key = /my(?!\p{L})|^jesteśmy/iu.test(m[1]) ? "my" : "ja";
     else if (kind === "owner") {
       const owner = owners.find(([r]) => r.test((m[2] ?? "").toLowerCase()));
@@ -115,6 +127,7 @@ function read(text) {
         // „Jak twierdzi zarząd” zawsze podaje autora, „według planu” już nie.
         if (!known && !(/^jak/iu.test(m[0]) && !documents.test(names[0].toLowerCase()))) continue;
         sure = names.some(x => reports.test(x.toLowerCase()));
+        if (sure) owned = holders(words, names);
       }
       // Zakres zgłoszenia kończy się na nazwie źródła.
       // „Firma dodaje wykonawcę” ma dopełnienie, a nie autora wypowiedzi.
@@ -128,6 +141,7 @@ function read(text) {
       if (own.length && relational.has(own[0].toLowerCase())) own = own.slice(2).filter(x => !relational.has(x.toLowerCase())).slice(-2);
       names = holder(own, false);
       sure = Boolean(names?.some(x => reports.test(x.toLowerCase())));
+      if (sure) owned = holders(own, names);
       if (shows.test(verb) && !sure) continue;
       if (names?.some(x => documents.test(x.toLowerCase()))) continue;
       if (fact.test(verb) && !sure) {
@@ -140,33 +154,37 @@ function read(text) {
     }
     if (taken.some(x => at < x.stop && x.at < at + size)) continue;
     taken.push({ at, stop: at + size });
-    list.push({ at, size, key, names: names?.map(stem) ?? [] });
+    list.push({ at, size, key, sure, owned, names: names?.map(stem) ?? [] });
   }
   return list.sort((a, b) => a.at - b.at);
 }
 
-const alike = (a, b) => a.length >= 3 && b.length >= 3 ? a.startsWith(b) || b.startsWith(a) : a === b;
+export const alike = (a, b) => a.length >= 3 && b.length >= 3 ? a.startsWith(b) || b.startsWith(a) : a === b;
 // Puste źródło („twierdzi, że”, „jego zdaniem”) pasuje do każdej nazwanej osoby, ale nie do „moim zdaniem”.
 function same(a, b) {
+  // „Według raportu NIK” i „według raportu GUS” mówią o dwóch raportach. Skrót pasuje do pełnej nazwy.
+  if (a.owned?.length && b.owned?.length && !a.owned.some(x => b.owned.some(y => short.test(x) !== short.test(y) || alike(x, y)))) return false;
   if (a.key || b.key) return a.key === b.key && (a.key !== "!" || !a.names.length || !b.names.length || a.names.some(x => b.names.some(y => alike(x, y))));
   return !a.names.length || !b.names.length || a.names.some(x => b.names.some(y => alike(x, y)));
 }
 const near = /(?<!\p{L})(?:opini|zdani|twierdz|uważa|ocen|relacj|zezna|zarzu[ct]|skarż|skarg|mówi|powiedz|pisa|pisz|poda[jłwn]|zapewni|zgłosi|zgłasza|oświadcz|deklar|szac|podejrz|przypuszcz|przekona|informac|poinform|przyzna|wskaz|uzna|sugeru|donos|doni[eo]|wyjaśn|tłumacz|stanowisk|wątpliw|obaw|podkreśl|cytat|cytuj|zapowi|opis|ogłos|oznajm|jako +(?:błęd|wad)|słow)/iu;
+// „Na podstawie badań stwierdzono wzrost” podaje to samo źródło co „według badań”.
+const grounds = /(?<!\p{L})(?:(?:na\s+podstawie|w\s+świetle|w\s+oparciu\s+o|zgodnie\s+ze?)(?!\p{L}))/iu;
 // „Uważa się, że metoda jest skuteczna” i „metodę uważa się za skuteczną”.
 const general = /(?<!\p{L})(?:(?:wydaje|mówi|uważa|przypuszcza|podejrzewa|twierdzi|szacuje|uznaje)\s+się|się\s+(?:wydaje|mówi|uważa|przypuszcza|podejrzewa|twierdzi|szacuje|uznaje))(?!\p{L})/iu;
 // Inny zapis źródła: „opinia klienta jest taka”, „klient zgłosił błąd”.
 function mentioned(source, stems) {
   return source.names.length > 0 && stems.some(x => source.names.some(y => alike(x, y)));
 }
-const sentence = /[^.!?\n]+(?:[.!?](?!\p{Zs}|\n|$)[^.!?\n]*|\n(?!\n)[^.!?\n]*)*/gu;
-function location(text, { at, size }) {
+export const sentence = /[^.!?\n]+(?:[.!?](?!\p{Zs}|\n|$)[^.!?\n]*|\n(?!\n)[^.!?\n]*)*/gu;
+export function location(text, { at, size }) {
   const from = text.lastIndexOf("\n", at - 1) + 1;
   let line = 1;
   for (let i = text.indexOf("\n"); i >= 0 && i < at; i = text.indexOf("\n", i + 1)) line++;
   return { line, column: [...text.slice(at ? from : 0, at)].length + 1, frag: text.slice(at, at + size).split("\n")[0].trimEnd() };
 }
 // Treść przypisana źródłu: wyrazy aż do następnego źródła lub końca zdania, a gdy ich brak, wyrazy przed nim.
-function content(text, list, i) {
+export function content(text, list, i) {
   const from = list[i].at + list[i].size, rest = text.slice(from, list[i + 1]?.at ?? text.length).split(/[.!?](?=\s|$)|\n\n/u)[0];
   const words = split(rest).filter(x => x.length > 3).map(stem);
   return words.length ? words : split(text.slice(list[i - 1] ? list[i - 1].at + list[i - 1].size : 0, list[i].at)).filter(x => x.length > 3).map(stem);
@@ -189,7 +207,9 @@ export function compareSources(rows, changes) {
   if (!free[0].length && !free[1].length && pairs.length < 2) return;
   const sentences = texts.map(x => x.match(sentence) ?? []);
   const told = sentences.map(x => [...new Set(x.filter(y => near.test(y)).flatMap(split).map(stem))]);
+  const based = sentences.map(x => [...new Set(x.filter(y => grounds.test(y)).flatMap(split).map(stem))]);
   const left = free.map((list, i) => list.filter(x => {
+    if (x.sure && x.key !== "!" && mentioned(x, based[1 - i])) return false;
     // „Świadek twierdzi” i „świadek udowodnił”: ta sama osoba, ale inna pewność.
     if (free[1 - i].some(y => (x.key === "!") !== (y.key === "!") && mentioned(x, y.names))) return true;
     if (x.key === "?" && general.test(texts[1 - i])) return false;

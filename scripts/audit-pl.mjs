@@ -19,6 +19,7 @@ import { addRanges, plainRanges } from "./ranges.mjs";
 import { romanDate, romanMonth, openDates, startsWithDigitalMonth } from "./dates.mjs";
 import { monthEntries, opensWithMonth, isMonth, sameStart } from "./months.mjs";
 import { compareSources } from "./sources.mjs";
+import { compareTopics } from "./topics.mjs";
 import { compareTenses } from "./tense.mjs";
 import { compareSwaps } from "./swaps.mjs";
 import { limits, plainLimits } from "./limits.mjs";
@@ -1407,6 +1408,7 @@ function compareTexts(before, after, { events = false, morfeusz = false, glossar
   compareMeaning(...meanings, changes, first.openings, second.openings, [before, after], deadlineKeys, sources, morph);
   compareOpposites(first.opposites, second.opposites, changes);
   compareSources([first.rows, second.rows], changes);
+  compareTopics([first.rows, second.rows], changes);
   compareTenses([first.rows, second.rows], changes);
   compareRhythms(rhythms, changes, c => possibleParaphrase(c, keys));
   compareRanges(boundaries, changes);
@@ -1501,6 +1503,8 @@ function compareTexts(before, after, { events = false, morfeusz = false, glossar
 
 const prompts = {
   ZRODLO:"Kto to twierdzi? Sprawdź, czy opinia albo relacja nie stała się faktem i czy wskazano tę samą osobę.",
+  TEMAT:"Czy zdanie dotyczy tej samej sprawy? Sprawdź rzeczownik po „w sprawie”, „co do” lub „dotyczący”.",
+  PODSTAWA:"Czy treść opiera się na tym samym dokumencie lub kryterium? Sprawdź, czy podstawy nie dodano, nie pominięto ani nie zaprzeczono.",
   "TERMIN-WARTOSC":"Sprawdź, do którego terminu należy podana wartość.",
   "TERMIN-CHRONIONY":"Sprawdź liczbę wystąpień terminu i jego dozwolonych form. Wskazane miejsca są przykładowe.",
   "ZAPIS-SLOWNIKA":"Sprawdź nowy zapis w słowniku użytkownika. Uwzględnij odmianę i kontekst.",

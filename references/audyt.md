@@ -839,6 +839,8 @@ bywa używane także o kwocie trochę większej. Takie pary porównaj samodzieln
 | RELACJA-CZASU | częstotliwość stała się czasem trwania albo terminem | „co 8 godzin” → „przez 8 godzin”, „co 3 tygodnie” → „po 3 tygodniach” |
 | MODALNOSC | domysł stał się faktem albo fakt domysłem | „podobno odszedł” → „odszedł” |
 | ZRODLO | zniknął, pojawił się albo zmienił autor opinii lub relacji | „według producenta lek jest bezpieczny” → „lek jest bezpieczny”, „zdaniem sprzedawcy” → „zdaniem kupującego” |
+| TEMAT | zdanie dotyczy innej sprawy | „w sprawie opłat” → „w sprawie kar”, „co do terminu” → „co do ceny” |
+| PODSTAWA | zmienił się, zniknął albo pojawił się dokument lub kryterium | „zgodnie z umową” → „według cennika”, „na podstawie umowy najmu” → „na podstawie umowy dzierżawy”, „zgodnie z umową” → „wbrew umowie” |
 | CZAS | czynność wykonana stała się zapowiedzią lub trwa, albo odwrotnie | „przyjął” → „przyjmie”, „był otwarty” → „jest otwarty” |
 
 Bez alarmu przechodzą zapisy o tym samym znaczeniu: „w poniedziałki” i „w każdy
@@ -929,8 +931,14 @@ Przy `ZRODLO` sprawdź, kto mówi i jak pewnie. „Według”, „zdaniem”, �
 „Moim zdaniem” i „uważam, że” znaczą to samo. „Udowodnił, że” i „potwierdził, że”
 przedstawiają treść jako sprawdzony fakt, więc nie zastępują „twierdzi, że”.
 Badania i raporty podają ustalenia: „według badań” i „badania wykazały” przechodzą
-bez alarmu. „Według” przy podstawie czynności („według daty”, „według instrukcji”,
+bez alarmu, a „raport NIK” → „raport GUS” daje alarm, bo zmienił się autor. „Według” przy podstawie czynności („według daty”, „według instrukcji”,
 „według stanu na”) nie wskazuje autora.
+
+Przy `TEMAT` i `PODSTAWA` porównaj rzeczownik, a nie przyimek. „W sprawie”,
+„w kwestii” i „co do” możesz zamieniać, tak jak „zgodnie z”, „według” i „na
+podstawie”. Nazwy dokumentu nie zmieniaj ani nie pomijaj bez zgody autora, bo
+wskazuje, skąd wynika obowiązek. Skrypt nie zgłasza pominiętego tematu ani ogólnej
+podstawy, np. „zgodnie z planem”, więc sprawdź je ręcznie.
 
 Skrypt rozpoznaje osoby, instytucje i nazwy własne z zamkniętej listy podstaw
 wyrazów. Rzadkiej nazwy funkcji po „według” może nie rozpoznać. Nie sprawdza

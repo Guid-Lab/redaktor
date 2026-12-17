@@ -235,8 +235,31 @@ i „Klient bez umowy nie płaci” → „Klient nie płaci bez umowy”.
 Usunięte „możliwe, że” lub „niewykluczone, że” zamienia domysł w fakt i daje
 sygnał `MODALNOSC`.
 
-Zmianę tematu w podobnych zdaniach, np. „W sprawie opłat zadzwoń do biura” →
-„W sprawie kar zadzwoń do biura”, sprawdź ręcznie.
+### Temat i podstawa
+
+„W sprawie opłat zadzwoń do biura” i „W sprawie kar zadzwoń do biura” mówią
+o dwóch różnych sprawach. „Zgodnie z umową klient płaci z góry” i „Według
+cennika klient płaci z góry” powołują się na dwa różne dokumenty. Audyt porównuje
+rzeczownik po takim zwrocie i daje sygnał:
+
+| Sygnał | Zwroty | Zmiana, którą zgłasza |
+|---|---|---|
+| `TEMAT` | „w sprawie”, „w kwestii”, „co do”, „jeśli chodzi o”, „na temat”, „dotyczący” | inny temat |
+| `PODSTAWA` | „zgodnie z”, „według”, „na podstawie”, „w myśl”, „na mocy”, „wbrew” | inny dokument lub inne kryterium, dodany albo usunięty dokument, „zgodnie z” → „wbrew” |
+
+- „Na podstawie umowy najmu” → „na podstawie umowy dzierżawy” i „ustawa
+  o VAT” → „ustawa o CIT” dają `PODSTAWA`, bo to inna umowa i inna ustawa.
+- „Zgodnie z umową” → „według umowy” i „w kwestii opłat” → „co do opłat” nie dają
+  sygnału. Tak samo działa przeniesienie zwrotu na koniec zdania.
+- „Zgodnie z umową klient płaci” → „Umowa stanowi, że klient płaci” przechodzi bez
+  sygnału, bo nazwa dokumentu została w zdaniu.
+- Pominięty temat oraz pominięte „zgodnie z planem” i „zgodnie z obowiązującymi
+  przepisami” też przechodzą. Sprawdź, czy czytelnik ich nie potrzebuje.
+
+Skrót i pełną nazwę, np. „k.p.a.” i „Kodeks postępowania administracyjnego”,
+audyt uznaje za zgodne, ale nie sprawdza, czy skrót oznacza ten kodeks. Rodzaj
+dokumentu rozpoznaje po końcówkach i zna tylko część synonimów, dlatego zamianę
+na rzadsze słowo sprawdź w obu tekstach.
 
 ### Kwoty, daty i jednostki
 
@@ -492,6 +515,7 @@ zdaniem”, „świadek twierdzi, że”, „jak podaje gazeta” i „wydaje si
   dowodem.
 - „Według producenta”, „zdaniem producenta” i „producent twierdzi, że” znaczą to
   samo, więc alarmu nie ma.
+- „Według raportu NIK” → „według raportu GUS” daje alarm, bo raport ma innego autora.
 - „Sortuj według daty” i „montuj według instrukcji” to podstawa czynności, a nie
   czyjaś opinia.
 

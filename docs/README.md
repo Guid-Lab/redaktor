@@ -63,6 +63,7 @@ Sygnały wymienione na stronach dokumentacji i miejsce, w którym są opisane.
 | `POCZATEK-TERMINU` | [Porównanie dwóch wersji: Początek terminu](porownanie.md#początek-terminu), [Role, zasady i terminy: Początek terminu przy wpłatach](zasady-i-terminy.md#początek-terminu-przy-wpłatach) |
 | `PODMIOT` | [Linter: Wykonawca po skróceniu zdania](linter.md#wykonawca-po-skróceniu-zdania), [Kto komu co przekazuje: Zamiana ról i wykonawca](czynnosci.md#zamiana-ról-i-wykonawca) |
 | `PODPIS` | [Kto komu co przekazuje: Podpis i potwierdzenie podpisu](czynnosci.md#podpis-i-potwierdzenie-podpisu) |
+| `PODSTAWA` | [Porównanie dwóch wersji: Temat i podstawa](porownanie.md#temat-i-podstawa) |
 | `POTWIERDZENIE-PODPISU` | [Kto komu co przekazuje: Podpis i potwierdzenie podpisu](czynnosci.md#podpis-i-potwierdzenie-podpisu) |
 | `PROCENT` | [Porównanie dwóch wersji: Daty, kwoty i miary słownie](porownanie.md#daty-kwoty-i-miary-słownie), [Porównanie dwóch wersji: Minus, plus i tolerancja](porownanie.md#minus-plus-i-tolerancja) |
 | `PRZECINEK-KTORY` | [Linter: Sygnały](linter.md#sygnały) |
@@ -78,6 +79,7 @@ Sygnały wymienione na stronach dokumentacji i miejsce, w którym są opisane.
 | `SPOSOB-PRZEKAZANIA` | [Porównanie dwóch wersji: Etap i sposób przekazania](porownanie.md#etap-i-sposób-przekazania) |
 | `STRONY-ZGODY` | [Porównanie dwóch wersji: Decyzje i zgody](porownanie.md#decyzje-i-zgody) |
 | `SWIADEK` | [Role, zasady i terminy: Role w krótkich zdaniach](zasady-i-terminy.md#role-w-krótkich-zdaniach) |
+| `TEMAT` | [Porównanie dwóch wersji: Temat i podstawa](porownanie.md#temat-i-podstawa) |
 | `TERMIN` | [Porównanie dwóch wersji: Miary czasu w odmianie i związek czasu](porownanie.md#miary-czasu-w-odmianie-i-związek-czasu), [Porównanie dwóch wersji: Dni tygodnia i częstotliwość](porownanie.md#dni-tygodnia-i-częstotliwość), [Porównanie dwóch wersji: Miesiące i pory roku](porownanie.md#miesiące-i-pory-roku), [Porównanie dwóch wersji: Pory dnia](porownanie.md#pory-dnia) |
 | `TERMIN-ETAPU` | [Porównanie dwóch wersji: Wykonanie, termin etapu i zlecenie](porownanie.md#wykonanie-termin-etapu-i-zlecenie) |
 | `TRESC-WYMOGU` | [Porównanie dwóch wersji: Możliwość i obowiązek](porownanie.md#możliwość-i-obowiązek) |

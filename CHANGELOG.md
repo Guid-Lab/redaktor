@@ -2,6 +2,20 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.94] - 2026-12-17
+
+### Added
+- Sygnał `TEMAT`: zmiana sprawy, której dotyczy zdanie, np. „W sprawie opłat zadzwoń do biura” wobec „W sprawie kar zadzwoń do biura”. Wcześniej taka zmiana przechodziła bez sygnału.
+- Sygnał `PODSTAWA`: zmieniony, usunięty lub dodany dokument albo inne kryterium, np. „Zgodnie z umową klient płaci z góry” wobec „Według cennika klient płaci z góry”, „umowa najmu” wobec „umowa dzierżawy”, „zgodnie z umową” wobec „wbrew umowie”.
+- Moduł `scripts/topics.mjs` z testami. Zamiana przyimka („w kwestii” i „w sprawie”, „zgodnie z” i „według”) oraz przestawienie zwrotu nie dają sygnału.
+
+### Fixed
+- `ZRODLO` wykrywa zmianę autora raportu lub badań, np. „według raportu NIK” wobec „według raportu GUS”.
+- „Według badań nastąpił wzrost” i „Na podstawie badań stwierdzono wzrost” oraz „według wytycznych ministerstwa” i „zgodnie z wytycznymi ministerstwa” nie dają już sygnału `ZRODLO`.
+
+### Known limitations
+- Pominięty temat i pominięta ogólna podstawa, np. „zgodnie z planem”, wymagają ręcznej kontroli. Skrypt nie sprawdza, czy skrót odpowiada pełnej nazwie dokumentu.
+
 ## [1.17.93] - 2026-12-17
 
 ### Fixed

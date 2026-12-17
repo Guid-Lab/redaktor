@@ -98,3 +98,17 @@ test("długi tekst ze źródłami opinii nie spowalnia odczytu", () => {
   assert.ok(performance.now() - before < 3000);
   assert.deepEqual(changes, []);
 });
+
+test("autor raportu albo badań", () => {
+  for (const [a, b] of [
+    ["Według raportu NIK ceny wzrosły.", "Według raportu GUS ceny wzrosły."],
+    ["Według badań producenta lek działa.", "Według badań ministerstwa lek działa."],
+    ["Jak wynika z raportu NIK, ceny wzrosły.", "Jak wynika z raportu GUS, ceny wzrosły."],
+  ]) for (const [x, y] of [[a, b], [b, a]]) assert.equal(sources(x, y).length, 1, x + " → " + y);
+  for (const [a, b] of [
+    ["Według raportu Najwyższej Izby Kontroli ceny wzrosły.", "Według raportu NIK ceny wzrosły."],
+    ["Według raportu NIK ceny wzrosły.", "Raport NIK wykazał, że ceny wzrosły."],
+    ["Według raportu ceny wzrosły.", "Na podstawie raportu stwierdzono wzrost cen."],
+    ["Według wytycznych ministerstwa zajęcia trwają 45 minut.", "Zgodnie z wytycznymi ministerstwa zajęcia trwają 45 minut."],
+  ]) for (const [x, y] of [[a, b], [b, a]]) assert.deepEqual(sources(x, y), [], x + " → " + y);
+});
