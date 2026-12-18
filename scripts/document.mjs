@@ -6,12 +6,23 @@ const families = [
   ["offline", /^(off[-‑‐]?line)$/u],
   ["webinar", /^(webinar|webinarium)(?:u|em|y|ów|ami|ach)?$/u],
 ];
+// Rzeczowniki odczasownikowe: pierwszy w dowolnym przypadku, kolejne w dopełniaczu.
+const verbal = "(?:[ae]ni|[ęyuoi]ci|[jź]ści|arci|erci)";
+const chainFirst = new RegExp(`^\\p{L}\\p{Ll}{2,}${verbal}(?:e|a|u|em|ach|ami|om)$`, "u");
+const chainNext = new RegExp(`^\\p{Ll}{3,}${verbal}a$`, "u");
 const stop = new Set("bardzo będzie będziecie dzięki jeszcze jednak można należy naszej naszego podczas ponieważ przez przed przede również swoich swojej siebie tego także zawsze został została zostało zostały".split(" "));
 
 export function documentHits(lines, genre, emit, protectedAt = () => false) {
   const variants = new Map();
   const echo = !["legal", "science"].includes(genre);
-  let current, paragraph, carry;
+  let current, paragraph, carry, chain = [], open = false;
+  // Co najmniej trzy rzeczowniki odczasownikowe z rzędu, także przez miękkie złamanie wiersza.
+  function endChain() {
+    if (chain.length >= 3 && echo) {
+      emit(chain[0].row, chain[0].at, "CIAG-ODCZASOWNIKOWY", chain.map(w => w.raw).join(" "), { words: chain.length });
+    }
+    chain = [];
+  }
   function endParagraph() {
     if (!current) return;
     if (paragraph && echo) {
@@ -33,12 +44,16 @@ export function documentHits(lines, genre, emit, protectedAt = () => false) {
     carry = undefined;
     const list = startsListItem(line) || /^\s*(?:#{1,6}\s|\|)/u.test(line);
     if (!line.trim() || list) {
+      endChain();
+      open = false;
       endParagraph();
       if (!list) continue;
       paragraph = null;
     }
     // Tylko miękkie złamanie wiersza w tym samym akapicie prozy.
     const prose = !list && !/[|\t]| {3}/u.test(line);
+    if (!open || !prose) endChain();
+    open = false;
     let previous;
     if (!list && !current) current = { start: [], words: new Map() };
     for (const { index: at, 0: raw } of line.matchAll(/\p{L}[\p{L}\p{M}]*(?:[-‑‐]\p{L}[\p{L}\p{M}]*)*/gu)) {
@@ -59,6 +74,13 @@ export function documentHits(lines, genre, emit, protectedAt = () => false) {
         seen.set(variant, item);
         break;
       }
+      const spelling = raw.normalize("NFC");
+      const linked = chain.length && (previous ? /^[ \u00A0]{1,2}$/u.test(line.slice(previous.end, at)) : /^ *$/u.test(line.slice(0, at)));
+      const free = !protectedAt(row, at, raw.length);
+      if (!(linked && free && chainNext.test(spelling))) {
+        endChain();
+        if (free && chainFirst.test(spelling)) chain.push(item);
+      } else chain.push(item);
       const adjacent = previous ?? (prose ? last : undefined);
       if (adjacent?.key === key && !["tuż", "raz", "tak", "no", "to", "co", "nie"].includes(key)) {
         if (previous && /^\s+$/u.test(line.slice(previous.end, at))) {
@@ -76,11 +98,13 @@ export function documentHits(lines, genre, emit, protectedAt = () => false) {
       if (current.start.length < 3) current.start.push(item);
       if (key.length >= 6 && !stop.has(key) && !current.words.has(key)) current.words.set(key, item);
     }
+    open = prose && chain.at(-1)?.row === row && chain.at(-1).at === previous?.at && /^ ?$/u.test(line.slice(previous.end));
     // Samodzielne etykiety, skróty i układy kolumnowe nie dają kontekstu zdania.
     if (prose && previous && /^ ?$/u.test(line.slice(previous.end))
         && /\p{Ll}/u.test(previous.raw) && /[\p{L}\p{M}]\p{Zs}$/u.test(line.slice(0, previous.at))) {
       carry = { key: previous.key, spelling: previous.raw.normalize("NFC") };
     }
   }
+  endChain();
   endParagraph();
 }

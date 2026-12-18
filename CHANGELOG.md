@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.134] - 2026-12-18
+
+### Added
+- `CIAG-ODCZASOWNIKOWY` (wskazówka `STYL`) wskazuje co najmniej trzy rzeczowniki odczasownikowe z rzędu, np. „od otrzymania potwierdzenia złożenia skargi”. Wcześniej linter nie zgłaszał tu nic, choć [kontekst.md](references/kontekst.md) wymienia taki ciąg jako przeszkodę, a Redakcyjne ABC radzi unikać rzeczowników odczasownikowych. Ciąg przechodzi przez zwykłe złamanie wiersza. Przecinek, liczba, cudzysłów, kod, nazwa ze słownika i nowy punkt listy go przerywają. Pole `words` w JSON podaje liczbę rzeczowników. Korekta nie pokazuje tej wskazówki, a w tekstach prawnych i naukowych jest wyłączona.
+
+Na 2476 plikach materiałów badawczych (gatunek `doc`) wskazówka dała 22 trafienia. Wszystkie to prawdziwe ciągi, 19 z nich w aktach prawnych, gdzie gatunek `legal` ją wyłącza.
+
 ## [1.17.133] - 2026-12-18
 
 ### Fixed

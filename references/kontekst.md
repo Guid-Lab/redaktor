@@ -60,6 +60,8 @@ Gdy możliwe są dwa odczytania, zachowaj układ źródła.
 Wskaż przeszkodę, np. kilka rzeczowników odczasownikowych z rzędu albo
 warunek oddalony od czynności. Zaproponuj zmianę tylko wtedy, gdy tę przeszkodę
 usuwa. Po podziale zdania sprawdź każdą część objętą warunkiem.
+Trzy takie rzeczowniki z rzędu wskazuje linter jako `CIAG-ODCZASOWNIKOWY`.
+Krótszy ciąg i tekst prawny oceniasz sam.
 
 - „Wydanie zaświadczenia wymaga uprzedniego dokonania potwierdzenia tożsamości” → „Przed wydaniem zaświadczenia trzeba potwierdzić tożsamość”.
 - „Jeśli wniosek jest kompletny, zarejestrujemy go i wyślemy potwierdzenie”. Podział przed „wyślemy” może zmienić warunkową zapowiedź w obietnicę bez warunku. Zostaw wspólny warunek przy obu czynnościach.

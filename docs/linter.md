@@ -170,6 +170,23 @@ w [przykładach z poradni i słownika](../references/kalki.md). Cytaty i kod poz
 chronione. Przy dwóch czasownikach sprawdź też ręcznie [formę wspólnego
 dopełnienia](../references/norma.md).
 
+### Ciąg rzeczowników odczasownikowych
+
+`CIAG-ODCZASOWNIKOWY` wskazuje co najmniej trzy rzeczowniki odczasownikowe
+z rzędu, np. „od otrzymania potwierdzenia złożenia skargi”. Pierwszy może
+stać w dowolnym przypadku, kolejne w dopełniaczu („-nia”, „-cia”, „-ści”).
+Ciąg może przechodzić przez zwykłe złamanie wiersza w prozie. Przecinek, liczba,
+cudzysłów, kod, nazwa ze słownika projektu albo nowy punkt listy przerywają ciąg.
+Pole `words` w JSON podaje liczbę rzeczowników.
+
+Taki ciąg utrudnia ustalenie, kto ma działać i w jakiej kolejności. Rozważ
+czasownik lub zdanie podrzędne: „od chwili, gdy otrzymasz potwierdzenie,
+że skarga wpłynęła”. Zalecenie „Unikaj rzeczowników odczasownikowych” podają
+[Redakcyjne ABC i rekomendacje KPRM](../references/zrodla.md). Skan nie zna
+znaczenia słów: „zdjęcia” czy „pojęcia” mogą nazywać rzeczy, a nie czynności.
+To wskazówka stylu, więc korekta jej nie pokazuje. W tekstach prawnych
+i naukowych jest wyłączona.
+
 ## Spójność jednego dokumentu
 
 Uruchom `node scripts/lint-pl.mjs tekst.md --mode audyt`. Tryby `audyt`
