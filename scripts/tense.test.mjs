@@ -171,3 +171,43 @@ for (const [a, b] of [
 test("zamiar zastąpiony wykonaniem daje jeden sygnał", () => {
   assert.deepEqual(run("Ola miała podpisać umowę.", "Ola podpisała umowę.").map(c => c.id), ["WYKONANIE"]);
 });
+
+// „Jest” i „będzie”: stan dziś wobec zapowiedzi.
+for (const [a, b, old, now] of [
+  ["Usługa jest bezpłatna.", "Usługa będzie bezpłatna.", "jest", "będzie"],
+  ["Biuro jest czynne do 16.", "Biuro będzie czynne do 16.", "jest", "będzie"],
+  ["Wniosek jest rozpatrywany.", "Wniosek będzie rozpatrywany.", "jest", "będzie"],
+  ["Są dostępne trzy terminy.", "Będą dostępne trzy terminy.", "Są", "Będą"],
+  ["Jesteś zalogowany.", "Będziesz zalogowany.", "Jesteś", "Będziesz"],
+  ["Nowe zasady są korzystne dla klientów.", "Nowe zasady będą korzystne dla klientów.", "są", "będą"],
+]) test("teraz i potem: " + a + " → " + b, () => {
+  for (const markdown of [true, false]) {
+    assert.deepEqual(tenses(a, b, markdown).map(c => [c.before.frag, c.after.frag]), [[old, now]]);
+    assert.deepEqual(tenses(b, a, markdown).map(c => [c.before.frag, c.after.frag]), [[now, old]]);
+  }
+});
+
+// Termin, kolejny krok albo warunek wyrównują czas.
+for (const [a, b] of [
+  ["Sklep jest otwarty w niedzielę.", "Sklep będzie otwarty w niedzielę."],
+  ["Po zalogowaniu formularz jest widoczny.", "Po zalogowaniu formularz będzie widoczny."],
+  ["Dostęp jest możliwy po zalogowaniu.", "Dostęp będzie możliwy po zalogowaniu."],
+  ["Od stycznia opłata jest wyższa.", "Od stycznia opłata będzie wyższa."],
+  ["Za tydzień biuro jest zamknięte.", "Za tydzień biuro będzie zamknięte."],
+  ["W razie awarii serwis jest dostępny całą dobę.", "W razie awarii serwis będzie dostępny całą dobę."],
+  ["Jutro jest spotkanie zarządu.", "Jutro będzie spotkanie zarządu."],
+  ["W przyszłym roku kurs jest prowadzony online.", "W przyszłym roku kurs będzie prowadzony online."],
+  ["Następnie formularz jest wysyłany do urzędu.", "Następnie formularz będzie wysyłany do urzędu."],
+  ["Jeśli wniosek jest kompletny, urząd go wpisze.", "Jeśli wniosek będzie kompletny, urząd go wpisze."],
+  ["Gdy pole jest puste, system pokaże błąd.", "Gdy pole będzie puste, system pokaże błąd."],
+]) test("ten sam czas: " + a + " → " + b, () => {
+  for (const markdown of [true, false]) {
+    assert.deepEqual(run(a, b, markdown), []);
+    assert.deepEqual(run(b, a, markdown), []);
+  }
+});
+
+test("w warunku zmiana treści nadal daje alarm", () => {
+  const ids = run("Jeśli klient jest stały, dostaje rabat.", "Jeśli klient będzie nowy, dostaje rabat.").map(c => c.id);
+  assert.ok(ids.includes("TRESC-WARUNKU"));
+});

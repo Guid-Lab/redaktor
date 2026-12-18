@@ -2,6 +2,16 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.129] - 2026-12-18
+
+### Added
+- `CZAS` obejmuje zmianę „jest” na „będzie” i odwrotnie. „Usługa jest bezpłatna.” → „Usługa będzie bezpłatna.”, „Są dostępne trzy terminy.” → „Będą dostępne trzy terminy.” i „Wniosek jest rozpatrywany.” → „Wniosek będzie rozpatrywany.” dają alarm w obu kierunkach (wcześniej audyt nie zgłaszał nic). Bez alarmu zostaje zdanie z terminem („w niedzielę”, „jutro”, „od stycznia”, „za tydzień”, „w przyszłym roku”), kolejnym krokiem („po zalogowaniu”, „następnie”) albo warunkiem („w razie awarii”, „jeśli”, „gdy”).
+
+### Fixed
+- „Jeśli wniosek jest kompletny” → „Jeśli wniosek będzie kompletny” nie daje już fałszywego `TRESC-WARUNKU`: w warunku oba czasy znaczą to samo. Zmiana treści warunku nadal daje alarm.
+
+Na 25 nowych parach niezgodności było 14, została 0.
+
 ## [1.17.128] - 2026-12-18
 
 ### Added

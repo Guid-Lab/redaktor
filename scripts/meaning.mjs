@@ -27,6 +27,9 @@ const attachment =
 const clean = (s) => s.toLowerCase().replace(/ +/g, " ").trim();
 const link = /(?<!\p{L})(i|oraz|lub|albo|bądź)(?!\p{L})/giu;
 const logic = (s) => clean(s).replace(link, (v) => (v === "oraz" ? "i" : v));
+// W warunku „jeśli wniosek jest kompletny” i „jeśli wniosek będzie kompletny” znaczą to samo.
+const futures = { będę: "jestem", będziesz: "jesteś", będzie: "jest", będziemy: "jesteśmy", będziecie: "jesteście", będą: "są" };
+const present = (s) => s.replace(/(?<![\p{L}\p{N}])będ(?:ę|ziesz|zie|ziemy|ziecie|ą)(?![\p{L}\p{N}])/gu, (v) => futures[v]);
 const kind = (word) =>
   word.startsWith("zał")
     ? "załącznik"
@@ -176,7 +179,7 @@ export function readLogic(raw, location, list, plain = plainLimits) {
       .filter(Boolean).join(" # ");
     const shared = [...consequence.matchAll(/ +(i|oraz|lub|albo|bądź|a) +/gu)].length;
     add("ZAKRES-WARUNKU", logic(condition[1]), shared + ":" + (/^, *a /u.test(condition[0]) ? "część" : "całość"));
-    add("TRESC-WARUNKU", consequence, logic(condition[1]));
+    add("TRESC-WARUNKU", consequence, present(logic(condition[1])));
     list.at(-1).front = !condition.index;
     parts = [condition[1], ...consequence.split(" # ")];
   }

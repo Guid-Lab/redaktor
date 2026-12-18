@@ -798,6 +798,10 @@ przyszły albo odwrotnie, audyt daje sygnał `CZAS`.
   „Winda jest naprawiona” opisuje wynik, więc alarmu nie ma.
 - „Autor twierdził, że” → „Autor twierdzi, że” przechodzi bez alarmu, bo relacja
   podaje tę samą treść.
+- „Usługa jest bezpłatna” → „Usługa będzie bezpłatna” daje alarm: pierwsze zdanie
+  opisuje stan dziś, drugie go zapowiada. Alarmu nie ma, gdy zdanie podaje termin
+  („w niedzielę”, „od stycznia”, „za tydzień”), kolejny krok („po zalogowaniu”,
+  „następnie”) albo warunek („w razie awarii”, „jeśli”).
 - „Wysyłamy” → „wyślemy” audyt pomija. Nie rozpozna też zmiany czasu, gdy razem
   z nią zmieni się czasownik: „kupił” → „nabędzie”. Te zmiany sprawdź samodzielnie.
 

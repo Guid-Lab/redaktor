@@ -4,6 +4,7 @@
 
 const boundary = "(?![\\p{L}\\p{N}])";
 const hint = new RegExp("(?:ł(?:[aoy]|[ae][mś]|y?śmy|y?ście)?|li(?:śmy|ście)?|[aęoyiru][nt][oyaei]|[nt]ych)" + boundary, "iu");
+const future = new RegExp("(?<![\\p{L}\\p{N}])będ(?:ę|zie|ą|ziesz|ziemy|ziecie)" + boundary, "iu");
 const split = (text) => text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
 
 // Formy osobowe czasu teraźniejszego i przyszłego dla jednego tematu.
@@ -173,6 +174,11 @@ const passed = /^(?:był(?:[aoy]|[ae][mś]|yśmy|yście)?|byli(?:śmy|ście)?|zo
 const coming = /^(?:zostan(?:ie|ą|ę|iesz|iemy|iecie)|będ(?:ę|zie|ą|ziesz|ziemy|ziecie))$/u;
 const was = /^(?:był(?:[aoy]|[ae][mś]|yśmy|yście)?|byli(?:śmy|ście)?)$/u;
 const is = /^(?:jest(?:em|eś|eśmy|eście)?|są|będ(?:ę|zie|ą|ziesz|ziemy|ziecie))$/u;
+const now = /^(?:jest(?:em|eś|eśmy|eście)?|są)$/u;
+// „Sklep jest otwarty w niedzielę” i „sklep będzie otwarty w niedzielę” mówią o tym samym dniu, a „po zalogowaniu
+// formularz jest widoczny” i „formularz będzie widoczny” o tym samym kroku: termin lub warunek wyrównuje czas.
+const anchor = /^(?:jutro|jutrzejsz\p{L}*|pojutrze|wkrótce|niebawem|niedługo|dziś|dzisiaj|dzisiejsz\p{L}*|wieczorem|potem|później|następnie|wtedy|wówczas|odtąd|docelowo|przyszł\p{L}*|następn\p{L}*|kolejn\p{L}*|najbliższ\p{L}*|nadchodząc\p{L}*|przypadku|razie|wypadku|chwilę|moment|poniedziałek|wtorek|środę|czwartek|piątek|sobotę|niedzielę|stycz\p{L}*|lut(?:y|ego|ym)|mar(?:zec|ca|cu)|kwie\p{L}*|maj|maja|maju|czerw(?:iec|ca|cu)|lip(?:iec|ca|cu)|sierp\p{L}*|wrze(?:sień|śnia|śniu)|październik\p{L}*|listopad\p{L}*|grud(?:zień|nia|niu)|(?:19|20)\d\d)$/u;
+const anchored = (words) => /^po$/u.test(words[0]?.word ?? "") || words.some((x, n) => anchor.test(x.word) || (/^(?:po|przed|podczas)$/u.test(x.word) && /[nc]iu$/u.test(words[n + 1]?.word ?? "")) || (x.word === "za" && /^(?:\d+|tydzień|tygodnie?|miesiąc|miesiące|rok|lata|godzinę|godziny|dzień|dni|kwadrans)$/u.test(words[n + 1]?.word ?? "")));
 export const loose = new Set("w we z ze na do od o u po przed pod nad przy dla się i a oraz lub albo ale nie że to ten ta te tego tej tym jest są był była było były będzie będą został została zostało zostały zostali zostanie zostaną przez jego jej ich".split(" "));
 
 // „Planujemy otwarcie sklepu” mówi o zamiarze, a „otworzyliśmy sklep” o tym, co już się stało.
@@ -218,7 +224,8 @@ export function changed(left, right) {
 }
 function analyse(row, place) {
   row.place = place;
-  row.done = []; row.next = []; row.plan = intended(row.words); row.copula = { was: null, is: null };
+  row.done = []; row.next = []; row.plan = intended(row.words); row.copula = { was: null, is: null, now: null, will: null };
+  row.anchored = anchored(row.words);
   const { words } = row;
   let open = 0, mode = "";
   for (let n = 0; n < words.length; n++) {
@@ -233,6 +240,8 @@ function analyse(row, place) {
     };
     if (was.test(word) && !mode) row.copula.was ??= words[n];
     if (is.test(word) && !mode) row.copula.is ??= words[n];
+    if (now.test(word) && !mode) row.copula.now ??= words[n];
+    if (ahead.test(word) && !mode) row.copula.will ??= words[n];
     if (passed.test(word) || coming.test(word)) continue;
     // „Będziemy wysyłać” i „będziemy wysyłali” to ten sam czas.
     if (/[aeiyuąó]ć$/u.test(word) && clause().some(x => ahead.test(x))) {
@@ -351,7 +360,7 @@ export function locate(text) {
 
 export function compareTenses(rows, changes) {
   const texts = rows.map(lines => lines.join("\n"));
-  if (texts[0] === texts[1] || !texts.some(x => hint.test(x))) return;
+  if (texts[0] === texts[1] || !texts.some(x => hint.test(x) || future.test(x))) return;
   const all = texts.map(read);
   const left = changed(all[0], all[1]), right = changed(all[1], all[0]);
   if (!left.length || !right.length) return;
@@ -373,24 +382,28 @@ export function compareTenses(rows, changes) {
   };
   scan(left, right, (p, x, q, y) => push(p, x, q, y, false));
   scan(right, left, (p, x, q, y) => push(p, x, q, y, true));
-  // „Sklep był otwarty” i „sklep jest otwarty”: zmienia się samo „być”.
-  const frames = (list, side) => {
+  // „Sklep był otwarty” i „sklep jest otwarty”: zmienia się samo „być”. Tak samo „usługa jest bezpłatna”
+  // i „usługa będzie bezpłatna”: pierwsze opisuje stan dziś, drugie tylko go zapowiada.
+  const frames = (list, side, other) => {
     const map = new Map();
     for (const row of list) {
       const at = row.copula[side];
-      if (!at || row.copula[side === "was" ? "is" : "was"]) continue;
+      if (!at || row.copula[other]) continue;
+      if (side !== "was" && other !== "was" && (row.copula.was || row.anchored)) continue;
       const k = [...row.keys].sort().join(" ");
       if (!map.has(k)) map.set(k, []);
       map.get(k).push([row, at]);
     }
     return map;
   };
-  for (const [from, to, turned] of [[left, right, false], [right, left, true]]) {
-    const target = frames(to, "is");
-    for (const [k, list] of frames(from, "was")) {
-      const other = k && target.get(k);
-      if (!other) continue;
-      for (let n = 0; n < Math.min(list.length, other.length); n++) push(list[n][0], list[n][1], other[n][0], other[n][1], turned);
+  for (const [first, second] of [["was", "is"], ["now", "will"]]) {
+    for (const [from, to, turned] of [[left, right, false], [right, left, true]]) {
+      const target = frames(to, second, first);
+      for (const [k, list] of frames(from, first, second)) {
+        const other = k && target.get(k);
+        if (!other) continue;
+        for (let n = 0; n < Math.min(list.length, other.length); n++) push(list[n][0], list[n][1], other[n][0], other[n][1], turned);
+      }
     }
   }
 }
