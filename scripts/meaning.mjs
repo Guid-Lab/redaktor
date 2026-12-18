@@ -829,8 +829,8 @@ export function obligationContent(text, marker) {
   const kind = m && classes.get(m[1]);
   if (!kind || kind !== classes.get(marker.toLowerCase().replace(/\s+/gu, " "))) return;
   const holder = words.slice(0, m.index).toLowerCase(), parts = words.slice(m.index + m[0].length + 1).split(" ");
-  if (holder.split(" ").length > 2 || parts.length < 2 || holder.split(" ").some(w => isAction(w)) ||
-    /(?:^| )(?:nie|i|lub|albo|oraz|jeśli|gdy|tylko)(?: |$)/u.test(holder) ||
+  if (holder.split(" ").length > 4 || parts.length < 2 || holder.split(" ").some(w => isAction(w)) ||
+    /(?:^| )(?:nie|i|lub|albo|oraz|jeśli|jeżeli|gdy|kiedy|tylko)(?: |$)/u.test(holder) ||
     /(?:^| )(?:nie|jeśli|gdy|tylko)(?: |$)/u.test(parts.join(" "))) return;
   if (isAction(parts.at(-1))) parts.unshift(parts.pop());
   if (!isAction(parts[0]) || strayAction(parts)) return;
@@ -859,8 +859,8 @@ export function permissionContent(text, marker) {
   const holder = words.slice(0, m.index).toLowerCase(), parts = words.slice(m.index + m[0].length + 1).split(" ");
   const kind = permissions.get(key);
   // Dłuższa reszta, np. „w każdym momencie”, częściej zmienia się bez zmiany treści.
-  if ((!kind && holder) || holder.split(" ").length > 2 || parts.length < 2 || parts.length > 4 || holder.split(" ").some(w => isAction(w)) ||
-    /(?:^| )(?:nie|i|lub|albo|oraz|jeśli|gdy|tylko)(?: |$)/u.test(holder) ||
+  if ((!kind && holder) || holder.split(" ").length > 4 || parts.length < 2 || parts.length > 4 || holder.split(" ").some(w => isAction(w)) ||
+    /(?:^| )(?:nie|i|lub|albo|oraz|jeśli|jeżeli|gdy|kiedy|tylko)(?: |$)/u.test(holder) ||
     /(?:^| )(?:nie|jeśli|gdy|tylko)(?: |$)/u.test(parts.join(" "))) return;
   if (isAction(parts.at(-1))) parts.unshift(parts.pop());
   if (!isAction(parts[0]) || strayAction(parts)) return;

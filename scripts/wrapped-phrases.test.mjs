@@ -281,6 +281,26 @@ for (const [a,b] of [
 ]) test("bez alarmu treści obowiązku " + a + " → " + b, () => {
   for (const [x,y] of [[a,b],[b,a]]) assert.ok(!audit(x,y).changes.some(c=>c.id==="TRESC-WYMOGU"));
 });
+// Podmiot do czterech słów: „każdy klient banku”, „członek zarządu spółki”. Warunek w podmiocie wyłącza porównanie.
+for (const [a,b] of [
+  ["Każdy klient banku musi złożyć wniosek.", "Każdy klient banku ma obowiązek złożyć skargę."],
+  ["Najemca lokalu mieszkalnego musi opłacić czynsz.", "Najemca lokalu mieszkalnego ma obowiązek opłacić fakturę."],
+  ["Każdy klient banku może złożyć wniosek.", "Każdy klient banku ma prawo złożyć skargę."],
+  ["Każdy klient banku musi podpisać umowę.", "Każdy klient banku musi podpisać aneks."],
+  ["Członek zarządu spółki musi podpisać umowę.", "Członek zarządu spółki jest zobowiązany podpisać aneks."],
+]) test("treść obowiązku z dłuższym podmiotem " + a + " → " + b, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.ok(audit(x,y).changes.some(c=>c.id==="TRESC-WYMOGU"));
+});
+for (const [a,b] of [
+  ["Każdy klient banku musi złożyć wniosek.", "Każdy klient banku ma obowiązek złożyć wniosek."],
+  ["Najemca lokalu mieszkalnego musi opłacić czynsz.", "Najemca lokalu mieszkalnego musi czynsz opłacić."],
+  ["Opiekun prawny dziecka może wycofać zgodę.", "Opiekun prawny dziecka ma prawo wycofać zgodę."],
+  ["Kiedy trzeba klient musi podpisać umowę.", "Kiedy trzeba klient musi podpisać aneks."],
+  ["Jeżeli trzeba klient musi podpisać umowę.", "Jeżeli trzeba klient musi podpisać aneks."],
+  ["Każdy członek zarządu tej spółki musi podpisać umowę.", "Każdy członek zarządu tej spółki musi podpisać aneks."],
+]) test("bez alarmu treści obowiązku z dłuższym podmiotem " + a + " → " + b, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.ok(!audit(x,y).changes.some(c=>c.id==="TRESC-WYMOGU"));
+});
 for (const [a,b] of [
   ["Podpisz umowę.", "Trzeba podpisać aneks."],
   ["Dołącz kopię decyzji.", "Należy dołączyć kopię raportu."],

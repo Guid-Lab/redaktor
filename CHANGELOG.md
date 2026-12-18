@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.124] - 2026-12-18
+
+### Fixed
+- `TRESC-WYMOGU` porównuje obowiązek i pozwolenie z dłuższym podmiotem, do czterech słów: „Każdy klient banku musi złożyć wniosek” → „Każdy klient banku ma obowiązek złożyć skargę”, „Najemca lokalu mieszkalnego musi opłacić czynsz” → „Najemca lokalu mieszkalnego ma obowiązek opłacić fakturę” i „Każdy klient banku może złożyć wniosek” → „Każdy klient banku ma prawo złożyć skargę” dają alarm (wcześniej tylko możliwa parafraza `MODALNOSC`, bez śladu zmiany treści). Ta sama treść innym słowem wymogu zostaje parafrazą. Podmiot z „jeżeli” lub „kiedy” nie jest porównywany, tak jak wcześniej z „jeśli” i „gdy”. Na 20 nowych parach niezgodności było 10, nie została żadna.
+
 ## [1.17.123] - 2026-12-18
 
 ### Fixed
