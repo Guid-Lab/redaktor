@@ -745,6 +745,21 @@ zdanie traci znak zapytania albo go zyskuje, audyt daje sygnał `PYTANIE`.
 Audyt porównuje tylko zdania o tych samych słowach. Pytanie przepisane innymi
 słowami („Czy umowa obowiązuje?” → „Umowa jest ważna.”) sprawdź samodzielnie.
 
+### Stan tymczasowy i stały
+
+„Sklep jest tymczasowo zamknięty.” zapowiada, że sklep znowu się otworzy.
+„Sklep jest zamknięty.” tego nie mówi. Gdy zniknie albo dojdzie słowo o tym,
+jak długo trwa stan, audyt daje sygnał `TRWALOSC`.
+
+- „Pracownik został zatrudniony na stałe.” → „Pracownik został zatrudniony.” daje alarm.
+- „Opłata jest pobierana do odwołania.” → „Opłata jest pobierana.” daje alarm.
+- „Tymczasowo” → „trwale” to przeciwieństwo, więc audyt daje `PRZECIWIENSTWO`.
+- „Tymczasowo” → „obecnie”, „na stałe” → „stała umowa” i „prawo do odwołania”
+  (odwołanie od decyzji) przechodzą bez alarmu.
+
+Audyt szuka zdania o tych samych słowach. Gdy zdanie przepisano innymi słowami,
+sprawdź samodzielnie, czy nadal wiadomo, jak długo trwa stan.
+
 ### Źródło opinii
 
 „Według producenta lek jest bezpieczny” to zdanie producenta, a „Lek jest

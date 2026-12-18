@@ -405,6 +405,8 @@ export function readMeaning(raw, location, entry, list, original = raw, next = "
     !entry &&
     !/^nie (?:mniej|więcej|później|wcześniej) niż(?: |$)/u.test(lower.slice(neg[1].length)) &&
     !/^(?:żad\p{L}+|nikt|nigdy|nic|bez) /u.test(neg[1]) &&
+    // „Na razie nie pobieramy” i „obecnie nie pobieramy”: przed „nie” stoi tylko określenie czasu, nie podmiot.
+    !/^(?:na razie|obecnie|aktualnie|teraz|chwilowo|tymczasowo|czasowo|w tej chwili|w chwili obecnej|póki co|jeszcze|wciąż|nadal)$/u.test(neg[1].trim()) &&
     !/^(?:może|musi|wolno|należy|tylko|zawsze|wszyscy)$/u.test(neg[2])
   ) {
     add("ZAKRES-NEGACJI", neg[2], neg[1].trim());

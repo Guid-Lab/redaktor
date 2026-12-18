@@ -47,7 +47,7 @@ const groups = [
   { name: "całość", a: /^(?:całkowi|całoś|cał(?:[yaeą]|ego|ej|ym|ych|ymi)$|zupełn)/u, b: /^(?:częściow|część$|części$|częścią$)/u },
   { name: "jawność", binary: true, a: /^jawn/u, b: /^(?:tajn|poufn)/u },
   { name: "własność", a: /^(?:publiczn|państwow)/u, b: /^prywatn/u },
-  { name: "trwałość", a: /^(?:(?:stał|trwał)(?:[yaeą]|ego|ej|ym|ych|ymi)$|bezterminow)/u, b: /^(?:tymczasow|zmienn|przejściow|doraźn|okresow)/u },
+  { name: "trwałość", a: /^(?:(?:stał|trwał)(?:[yaeą]|ego|ej|ym|ych|ymi)$|trwale$|bezterminow|dożywotni)/u, b: /^(?:tymczasow|zmienn|przejściow|doraźn|okresow|czasowo$|chwilow)/u },
   { name: "wnętrze", a: /^(?:wewnętrzn|wewnątrz)/u, b: /^(?:zewnętrzn|zewnątrz|nazewnątrz)/u },
   { name: "południk", a: /^północ/u, b: /^połudn/u },
   { name: "równoleżnik", a: /^wsch[oó]d(?:$|[uy]|em|zie$|ni|ów|om|ami|ach)/u, b: /^zach[oó]d(?:$|[uy]|em|zie$|ni|ów|om|ami|ach)/u },

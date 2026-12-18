@@ -2,6 +2,17 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.128] - 2026-12-18
+
+### Added
+- Sygnał `TRWALOSC`: zniknęło albo doszło słowo o tym, jak długo trwa stan. „Sklep jest tymczasowo zamknięty.” → „Sklep jest zamknięty.”, „Pracownik został zatrudniony na stałe.” → „Pracownik został zatrudniony.” i „Opłata jest pobierana do odwołania.” → „Opłata jest pobierana.” dają alarm w obu kierunkach (wcześniej audyt nie zgłaszał nic). Słowa: „tymczasowo”, „czasowo”, „chwilowo”, „przejściowy”, „prowizoryczny”, „na razie”, „do odwołania”, „na czas określony”, „na stałe”, „trwale”, „bezterminowo”, „dożywotnio”, „na zawsze”, „na czas nieokreślony”. Bez alarmu zostaje „prawo do odwołania” i „do odwołania się”, zamiana na „obecnie” lub „w tej chwili”, ten sam czas trwania zapisany przymiotnikiem („na stałe” → „stała umowa”) i słowo przeniesione do sąsiedniego zdania.
+
+### Fixed
+- „Tymczasowo” → „trwale” i „chwilowo” → „dożywotnio” dają `PRZECIWIENSTWO` (wcześniej tylko lista zmienionych słów).
+- „Na razie nie pobieramy opłat.” → „Obecnie nie pobieramy opłat.” nie daje już fałszywego `ZAKRES-NEGACJI`: przed „nie” stoi tylko określenie czasu, a nie podmiot.
+
+Na 25 nowych parach niezgodności było 15, została 0.
+
 ## [1.17.127] - 2026-12-18
 
 ### Added
