@@ -66,8 +66,11 @@ const known = new Map();
 const closed = (x) => x.replace(/ą$/u, "ę").replace(/ó(?=[^aeiouyąęó]$)/u, "o").replace(/i?e$/u, (m) => m === "ie" ? "ia" : "a").replace(/nieś$|nies$/u, "nios");
 const nouns = /^(?:dział|zakład|udział|przedział|podział|rozdział|oddział|wydział|materiał|artykuł|protokół|kapitał|kanał|stół|dół|tył|styl|skład|szczegół|zespół|kościół|szpital|tytuł|przemysł|pomysł|zmysł|umysł|poseł|węzeł|orzeł|ogół|metal|styl|wał|cał|mał|biał|był(?=ych|ym)|szkoła|skała|chwała|siła|pszczoła|reguła|formuła|tabliczka|jeśli|jeżeli|czyli|niżeli|aniżeli|to|ta|te|ten|lato|złoto|błoto|konto|auto|miasto|często|prosto|ciasto|święto|państwo|około|dużo|rano|wino|okno|pismo|prawo|ono|grono|gniazdo|kolano|siano|wiano|jasno|trudno|późno|łatwo|ponadto|przeto|oto|dlatego|zamiast|strona|cena|ilość|data|opłata|wpłata|wypłata|kwota|lata|rata|wada|zasada|minuta|godzina|rodzina|firma|zmiana|wymiana|sprawa|ściana|kolumna|umowa)$/u;
 
+// „Wykona”, „przeczyta”, „zapyta” i „pamięta” to formy osobowe, choć kończą się jak imiesłowy „złożona” czy „zajęta”.
+const finiteA = /^(?:wy|do|po|prze|s|za|u)?kona$|^(?:prze|od|w|do|wy|za|po|s|roz)?czyta$|^(?:za|do|wy|od|roz|po|s)?pyta$|^(?:s|po|prze|u|wy|za)?chwyta$|^(?:za|s)?pamięta$|^(?:po|przy)?wita$/u;
+
 export function roots(word) {
-  if (nouns.test(word)) return null;
+  if (nouns.test(word) || finiteA.test(word)) return null;
   let m = word.match(/^(\p{L}{1,}?)(?:ł(?:[ae][mś]|[aoy])?|łyśmy|łyście)$/u) ?? word.match(/^(\p{L}{1,}?)li(?:śmy|ście)?$/u);
   if (m && /[aąeęiouyórsśzźdgk]$/u.test(m[1])) {
     const s = m[1].endsWith("e") && !/li/u.test(word.slice(m[1].length)) ? m[1] : closed(m[1]);

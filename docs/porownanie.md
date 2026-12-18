@@ -815,8 +815,10 @@ przyszły albo odwrotnie, audyt daje sygnał `CZAS`.
 - „Bank udzielił kredytu” → „Bank przyzna kredyt” też daje alarm. Obok czasownika
   zmieniła się tylko forma tego samego dopełnienia („kredytu” → „kredyt”). Gdy
   zmieni się samo dopełnienie („kredytu” → „pożyczkę”) albo inne słowo, sprawdź
-  czas samodzielnie. Bez alarmu zostaje też „przeprowadziła kontrolę” →
-  „wykona kontrolę”, bo forma „wykona” wygląda jak przymiotnik.
+  czas samodzielnie. „Przeprowadziła kontrolę” → „wykona kontrolę” i
+  „odczytał protokół” → „przeczyta protokół” też dają alarm: „wykona”,
+  „przeczyta”, „zapyta” czy „pamięta” to formy osobowe, nie imiesłowy jak
+  „złożona” czy „zajęta”.
 
 Plan, zamiar i cel nie są jeszcze faktem. Sygnał `CZAS` dają też:
 

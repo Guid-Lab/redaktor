@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.133] - 2026-12-18
+
+### Fixed
+- `CZAS` rozpoznaje formy osobowe „wykona”, „dokona”, „pokona”, „przeczyta”, „odczyta”, „zapyta”, „chwyta”, „pamięta” i „powita”. Wcześniej audyt brał je za imiesłowy („złożona”, „zajęta”), więc „Komisja przeprowadziła kontrolę.” → „Komisja wykona kontroli.” i „Sekretarz odczytał protokół.” → „Sekretarz przeczyta protokoły.” przechodziły bez alarmu.
+
+Na 22 nowych parach niezgodności było 7 (6 bez alarmu i 1 błędna para w samej sondzie), nie została żadna. Imiesłowy „złożona”, „zajęta” i „wykonana” oraz rzeczownik „ikona” nadal nie dają alarmu.
+
 ## [1.17.132] - 2026-12-18
 
 ### Added

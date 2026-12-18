@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { audit } from "./audit-pl.mjs";
-import { compareTenses } from "./tense.mjs";
+import { compareTenses, roots } from "./tense.mjs";
 import { clock } from "./cpu-clock.mjs";
 
 const run = (x, y, markdown = true) => audit(x, y, { markdown: [markdown, markdown] }).changes;
@@ -325,6 +325,19 @@ test("inny czasownik w innym czasie z tym samym dopełnieniem w innej formie daj
     assert.deepEqual(tenses(a, b).map(c => [c.before.frag, c.after.frag]), [[x, y]], a);
     assert.deepEqual(tenses(b, a).map(c => [c.before.frag, c.after.frag]), [[y, x]], b);
   }
+});
+
+test("„wykona”, „przeczyta”, „zapyta” i „pamięta” to formy osobowe, nie imiesłowy", () => {
+  for (const [a, b, x, y] of [
+    ["Komisja przeprowadziła kontrolę.", "Komisja wykona kontroli.", "przeprowadziła", "wykona"],
+    ["Sekretarz odczytał protokół.", "Sekretarz przeczyta protokoły.", "odczytał", "przeczyta"],
+    ["Zespół zrealizował zadanie.", "Zespół wykona zadania.", "zrealizował", "wykona"],
+  ]) {
+    assert.deepEqual(tenses(a, b).map(c => [c.before.frag, c.after.frag]), [[x, y]], a);
+    assert.deepEqual(tenses(b, a).map(c => [c.before.frag, c.after.frag]), [[y, x]], b);
+  }
+  for (const w of ["wykona", "dokona", "przeczyta", "zapyta", "pamięta", "powita"]) assert.equal(roots(w), null, w);
+  for (const w of ["złożona", "zajęta", "wykonana"]) assert.ok(roots(w), w);
 });
 
 // Bez alarmu: inne dopełnienie, ten sam czas albo rzeczownik zakończony na „-sła”, „-rła”.
