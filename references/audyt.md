@@ -286,6 +286,7 @@ celem odsyłacza. Zgłoś utratę tej funkcji, nawet gdy sam fakt pozostał.
 | ODWOLANIE | „tabela A” → „tabela B” | Czy treść nadal odpowiada odsyłaczowi? |
 | RELACJA-CZASU | „przed” → „po” | Czy relacja dotyczy tej samej czynności? |
 | ZAKRES-NEGACJI | „W piątek sklep nie pracuje” → „W piątek biuro nie pracuje”, „nie zgłosił, że towar jest uszkodzony” → „zgłosił, że towar nie jest uszkodzony” | Czy „nie” dotyczy tej samej osoby, rzeczy, czynności i okoliczności? |
+| PYTANIE | „Czy umowa jest ważna?” → „Umowa jest ważna.” | Czy tekst pyta, czy potwierdza? |
 | PRZECIWIENSTWO | „wynik dodatni” → „wynik ujemny”, „z Krakowa do Warszawy” → „z Warszawy do Krakowa” | Czy obie wersje mówią to samo o stronie, kierunku i zmianie? |
 | KOLEJNOSC | „nie może” → „może nie” | Do którego słowa odnosi się negacja? Samo przestawienie słów w zdaniu skrypt pomija, zobacz „Szyk w jednym członie zdania”. |
 

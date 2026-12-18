@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.127] - 2026-12-18
+
+### Added
+- Sygnał `PYTANIE`: to samo zdanie raz jest pytaniem, a raz stwierdzeniem. „Czy umowa jest ważna?” → „Umowa jest ważna.”, „Czy klient musi złożyć wniosek?” → „Klient musi złożyć wniosek.” i „Sąd przyjął skargę?” → „Sąd przyjął skargę.” dają alarm w obu kierunkach (wcześniej audyt nie zgłaszał nic). Bez alarmu zostaje pytanie z „jak”, „kto” i podobnymi, pytanie zależne („Nie wiem, czy…”), pytanie z odpowiedzią „Tak” oraz pytanie, obok którego stało już to samo stwierdzenie. Na 20 nowych parach niezgodności było 10, nie została żadna.
+
 ## [1.17.126] - 2026-12-18
 
 ### Fixed

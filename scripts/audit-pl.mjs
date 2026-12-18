@@ -27,6 +27,7 @@ import { compareExchange } from "./exchange.mjs";
 import { changedWords } from "./words.mjs";
 import { compareSources } from "./sources.mjs";
 import { compareTopics } from "./topics.mjs";
+import { compareQuestions } from "./questions.mjs";
 import { compareTenses } from "./tense.mjs";
 import { compareSwaps } from "./swaps.mjs";
 import { limits, plainLimits } from "./limits.mjs";
@@ -1485,6 +1486,7 @@ function compareTexts(before, after, { events = false, morfeusz = false, glossar
   compareSources([first.rows, second.rows], changes);
   compareTopics([first.rows, second.rows], changes);
   compareTenses([first.rows, second.rows], changes);
+  compareQuestions([first.rows, second.rows], changes);
   compareRhythms(rhythms, changes, c => possibleParaphrase(c, keys));
   compareRanges(boundaries, changes);
   compareSides(boundaries, changes);
@@ -1641,6 +1643,7 @@ const prompts = {
   "SPOSOB-PRZEKAZANIA": "Czy sposób przekazania nadal dotyczy tej samej przesyłki? Sprawdź, co potwierdza źródło.",
   ETAP: "Co stwierdza każda wersja? Wysłanie nie potwierdza odbioru. Odbiór nie przesądza o sposobie wysłania. Zwrot nie dowodzi własności.",
   CZAS: "Czy czynność już wykonano, trwa, czy dopiero ma nastąpić?",
+  PYTANIE: "Czy zdanie nadal jest pytaniem? Pytanie niczego nie potwierdza, a zdanie oznajmujące podaje fakt.",
   "KONTEKST-ZDARZENIA": "Sprawdź, czy zmieniła się okoliczność lub treść wtrącenia i do kogo się odnosi.",
   ROLE: "Czy zamieniono role: kto co robi, komu i z czym?",
   "ZAKRES-TYLKO": "Sprawdź osobno, kogo wyklucza „tylko” lub „wyłącznie” i czego jest „część”. Sama wyłączność grupy nie oznacza udziału wszystkich jej członków.",

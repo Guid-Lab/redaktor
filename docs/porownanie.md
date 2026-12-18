@@ -730,6 +730,21 @@ autor nie ma pewności. Gdy znikną albo zostaną dopisane, audyt daje sygnał
 `MODALNOSC`: „Firma rzekomo zalega z płatnością” → „Firma zalega z płatnością”.
 „Prawdopodobnie” i „przypuszczalnie” oraz „podobno” i „ponoć” znaczą to samo.
 
+### Pytanie i stwierdzenie
+
+„Czy umowa jest ważna?” pyta, a „Umowa jest ważna.” to potwierdza. Gdy to samo
+zdanie traci znak zapytania albo go zyskuje, audyt daje sygnał `PYTANIE`.
+
+- „Czy klient musi złożyć wniosek?” → „Klient musi złożyć wniosek.” daje alarm.
+- „Sąd przyjął skargę?” → „Sąd przyjął skargę.” daje alarm, choć zdanie nie ma „czy”.
+- „Czy umowa jest ważna? Tak.” → „Umowa jest ważna.” przechodzi bez alarmu, bo
+  odpowiedź potwierdza pytanie. Tak samo, gdy to stwierdzenie stało już obok pytania.
+- „Jak złożyć wniosek?” → „Jak złożyć wniosek” i „Nie wiem, czy umowa jest ważna.”
+  → „Nie wiem, czy umowa jest ważna?” przechodzą bez alarmu, bo nadal pytają.
+
+Audyt porównuje tylko zdania o tych samych słowach. Pytanie przepisane innymi
+słowami („Czy umowa obowiązuje?” → „Umowa jest ważna.”) sprawdź samodzielnie.
+
 ### Źródło opinii
 
 „Według producenta lek jest bezpieczny” to zdanie producenta, a „Lek jest
