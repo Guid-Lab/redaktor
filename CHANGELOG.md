@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.138] - 2026-12-18
+
+### Fixed
+- Porównanie dwóch wersji znów działa tak szybko jak przed 1.17.137. Sygnał `WNIOSEK` porównywał każde zdanie z wnioskiem z każdym zdaniem drugiej wersji i wydłużył audyt długiego tekstu o około 45%. Przez to w CI taga v1.17.137 test szybkości ról (1200 akapitów) przekroczył limit: 6172 ms przy limicie 6000 ms, a wydanie nie powstało. Teraz zdania bez zmian są pomijane, liczba wniosków w tekście jest liczona raz, a wspólne wyrazy są liczone bez kopiowania listy. Wyniki się nie zmieniają: na 170 parach z materiałów badawczych są te same 4 trafienia. Nowy test sprawdza 3000 wierszy z wnioskiem: 37 ms zamiast około 1,8 s.
+
 ## [1.17.137] - 2026-12-18
 
 ### Added

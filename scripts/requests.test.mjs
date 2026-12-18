@@ -50,3 +50,20 @@ for (const [a, b] of [
     assert.ok(!found.some(c => c.id === "WNIOSEK"), JSON.stringify(found));
   });
 }
+
+test("Długi tekst z wieloma wnioskami porównujemy szybko", async () => {
+  const { compareRequests } = await import("./requests.mjs");
+  const { clock } = await import("./cpu-clock.mjs");
+  // Liczby nie są wyrazami, więc każdy wiersz dostaje własny kod z liter: „baaa”, „caaa”…
+  const code = (i) => [0, 1, 2, 3].map((k) => String.fromCharCode(97 + (Math.floor(i / 26 ** k) % 26))).join("");
+  const row = (i) => `Komisja ${code(i)} na wniosek prezesa podpisała umowę ${code(i)}.`;
+  const lines = Array.from({ length: 3000 }, (_, i) => row(i));
+  const after = lines.map((x, i) => (i === 2000 ? x.replace(" na wniosek prezesa", "") : x));
+  const changes = [];
+  const start = clock();
+  compareRequests([lines, after], changes);
+  const spent = clock() - start;
+  assert.deepEqual(changes.map((c) => c.id), ["WNIOSEK"]);
+  // W 1.17.137 każde zdanie porównywano z każdym: około 1,8 s na 3000 wierszy.
+  assert.ok(spent < 1500, `${Math.round(spent)} ms`);
+});

@@ -27,17 +27,15 @@ function read(text) {
     let bare = body;
     for (const x of found) bare = bare.replace(x.text, " ");
     const end = /[.!?]/u.test(text[m.index + m[0].length] ?? "") ? 1 : 0;
-    return { at: m.index + lead, size: body.length + end, body, found, asked: asked.test(body), words: words(bare) };
+    const list = words(bare), bag = new Map();
+    for (const w of list) bag.set(w, (bag.get(w) ?? 0) + 1);
+    return { at: m.index + lead, size: body.length + end, body, found, asked: asked.test(body), words: list, bag };
   }).filter((x) => x.body);
 }
 
 function share(x, y) {
-  const pool = [...y.words];
   let n = 0;
-  for (const w of x.words) {
-    const i = pool.indexOf(w);
-    if (i >= 0) { n++; pool.splice(i, 1); }
-  }
+  for (const [w, k] of x.bag) n += Math.min(k, y.bag.get(w) ?? 0);
   return n;
 }
 
@@ -50,10 +48,12 @@ export function compareRequests(rows, changes) {
   const texts = rows.map((lines) => lines.join("\n"));
   if (texts[0] === texts[1]) return;
   const both = texts.map(read);
-  const count = (n) => both[n].reduce((s, x) => s + x.found.length, 0);
+  const total = both.map((list) => list.reduce((s, x) => s + x.found.length, 0));
+  // Zdanie bez zmian zostaje w drugiej wersji razem ze swoim wnioskiem.
+  const same = both.map((list) => new Set(list.map((x) => x.body)));
   for (const n of [0, 1]) {
     for (const x of both[n]) {
-      if (!x.found.length || !x.words.length) continue;
+      if (!x.found.length || !x.words.length || same[1 - n].has(x.body)) continue;
       let best, score = 0;
       for (const y of both[1 - n]) {
         const s = share(x, y);
@@ -65,7 +65,7 @@ export function compareRequests(rows, changes) {
       // Wnioskodawca został wykonawcą albo dopisano „przez” niego czynność.
       const actor = x.found.some((f) => f.party && !x.words.includes(f.party) && best.words.includes(f.party));
       // Wniosek zniknął z całego tekstu, a nie tylko przeszedł do innego zdania.
-      if (!actor && count(n) <= count(1 - n)) continue;
+      if (!actor && total[n] <= total[1 - n]) continue;
       const [a, b] = n ? [best, x] : [x, best];
       const before = location(texts[0], a), after = location(texts[1], b);
       if (covered(changes, before)) continue;
