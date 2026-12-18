@@ -767,13 +767,23 @@ const listed = parts => {
   if (new Set(links).size > 1) return;
   const items = rest.split(/ (?:i|oraz|lub|albo|bądź) /u);
   if (items.some(x => !x || /^(?:i|oraz|lub|albo|bądź)(?: |$)|(?:^| )(?:i|oraz|lub|albo|bądź)$/u.test(x))) return;
-  // „Złożyć wniosek i podać adres”: kilka czynności, każda z własnym przedmiotem. Tylko znane czynności,
-  // bo „złożyć wniosek i skargę oraz podać adres” albo inny czasownik łatwo źle podzielić.
-  if (items.some(x => infinitives.has(x.split(" ")[0]))) {
-    const actions = [parts[0] + " " + items[0], ...items.slice(1)];
-    if (actions.some(x => !infinitives.has(x.split(" ")[0]) || !x.includes(" "))) return;
-    return actions.sort().join(links[0]);
+  // „Złożyć wniosek i podać adres”: kilka czynności, każda z własnym przedmiotem. Przy znanej czynności
+  // przedmiot bez czynności należy do poprzedniej: „złożyć wniosek i skargę oraz podać adres” to złożyć
+  // wniosek, złożyć skargę i podać adres, a „podpisać umowę i aneks” to samo co „podpisać umowę i podpisać aneks”.
+  if (infinitives.has(parts[0])) {
+    let current = parts[0];
+    const actions = [];
+    for (const [i, x] of items.entries()) {
+      const head = x.split(" ")[0];
+      if (i > 0 && infinitives.has(head)) {
+        if (!x.includes(" ")) return;
+        current = head;
+        actions.push(x);
+      } else actions.push(current + " " + x);
+    }
+    return actions.sort().join(links[0] ?? " i ");
   }
+  if (items.some(x => infinitives.has(x.split(" ")[0]))) return;
   return parts[0] + " " + items.sort().join(links[0] ?? " i ");
 };
 // Czynność w środku treści musi stać zaraz po spójniku: „złożyć wniosek i podać adres”.

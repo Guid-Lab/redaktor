@@ -479,10 +479,30 @@ for (const [a,b] of [
 ]) test("bez alarmu kilku czynności w treści wymogu " + a + " → " + b, () => {
   for (const [x,y] of [[a,b],[b,a]]) assert.ok(!audit(x,y).changes.some(c=>c.id==="TRESC-WYMOGU"));
 });
-// Czynność spoza znanych albo przedmiot bez czynności między czynnościami: takiej treści nie dzielimy.
+// Czynność spoza znanych w liście czynności: takiej treści nie dzielimy.
 test("bez alarmu nieznanej czynności w liście czynności", () => {
-  for (const [x,y] of [["Trzeba wypełnić wniosek i podać adres.", "Trzeba wypełnić wniosek."], ["Trzeba złożyć wniosek i skargę oraz podać adres.", "Trzeba złożyć wniosek."]])
+  for (const [x,y] of [["Trzeba wypełnić wniosek i podać adres.", "Trzeba wypełnić wniosek."], ["Trzeba złożyć wniosek i wypełnić formularz.", "Trzeba złożyć wniosek."]])
     for (const [a,b] of [[x,y],[y,x]]) assert.ok(!audit(a,b).changes.some(c=>c.id==="TRESC-WYMOGU"));
+});
+// Przedmiot bez czynności należy do poprzedniej czynności: „złożyć wniosek i skargę” to złożyć wniosek i złożyć skargę.
+for (const [a,b] of [
+  ["Trzeba złożyć wniosek i skargę oraz podać adres.", "Trzeba złożyć wniosek oraz podać adres."],
+  ["Trzeba złożyć wniosek i skargę oraz podać adres.", "Trzeba złożyć wniosek."],
+  ["Należy podpisać umowę i aneks oraz opłacić fakturę.", "Należy podpisać umowę oraz opłacić fakturę."],
+  ["Klient musi złożyć wniosek i skargę oraz podać adres.", "Klient musi złożyć wniosek oraz podać adres."],
+  ["Złóż wniosek i skargę oraz podaj adres.", "Złóż wniosek oraz podaj adres."],
+  ["Trzeba złożyć wniosek oraz podać adres i telefon.", "Trzeba złożyć wniosek oraz podać adres."],
+]) test("przedmiot bez czynności w liście czynności " + a + " → " + b, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.ok(audit(x,y).changes.some(c=>c.id==="TRESC-WYMOGU"));
+});
+for (const [a,b] of [
+  ["Trzeba podpisać umowę i aneks.", "Trzeba podpisać umowę i podpisać aneks."],
+  ["Trzeba złożyć wniosek i skargę oraz podać adres.", "Trzeba podać adres oraz złożyć wniosek i skargę."],
+  ["Trzeba złożyć wniosek i skargę oraz podać adres.", "Trzeba złożyć wniosek oraz złożyć skargę i podać adres."],
+  ["Klient musi podpisać umowę i aneks.", "Klient ma obowiązek podpisać umowę i podpisać aneks."],
+  ["Złóż wniosek i skargę oraz podaj adres.", "Trzeba podać adres oraz złożyć skargę i wniosek."],
+]) test("bez alarmu przedmiotu bez czynności " + a + " → " + b, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.ok(!audit(x,y).changes.some(c=>c.id==="TRESC-WYMOGU"));
 });
 // Sam spójnik („i” → „lub”) pokazuje SPOJNIK, bez drugiego alarmu. „I” razem z „lub” w jednej liście nie jest porównywane.
 test("spójnik w treści wymogu bez drugiego alarmu", () => {

@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.123] - 2026-12-18
+
+### Fixed
+- Lista czynności w `TRESC-WYMOGU` ma jedną postać. Przedmiot bez czynności należy do poprzedniej czynności, więc „Trzeba złożyć wniosek i skargę oraz podać adres” → „Trzeba złożyć wniosek oraz podać adres” i „Złóż wniosek i skargę oraz podaj adres” → „Złóż wniosek oraz podaj adres” dają alarm (wcześniej brak alarmu i pusta lista słów). Powtórzony czasownik nie zmienia treści: „Trzeba podpisać umowę i aneks” → „Trzeba podpisać umowę i podpisać aneks” nie daje już fałszywego alarmu z 1.17.122, a „Trzeba złożyć wniosek i skargę oraz podać adres” → „Trzeba podać adres oraz złożyć wniosek i skargę” zostaje bez alarmu. Lista z czynnością spoza ośmiu znanych nadal nie jest porównywana.
+
 ## [1.17.122] - 2026-12-18
 
 ### Fixed
