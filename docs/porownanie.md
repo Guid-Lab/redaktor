@@ -155,9 +155,13 @@ Kilka znanych czynności w jednym wymogu czytamy jako listę czynności:
 i złożyć wniosek” nie daje. Przedmiot bez czynności należy do poprzedniej
 czynności: „złożyć wniosek i skargę oraz podać adres” to złożyć wniosek,
 złożyć skargę i podać adres, a „podpisać umowę i aneks” znaczy to samo co
-„podpisać umowę i podpisać aneks”. Warunki, kilka zdań w jednym wierszu,
-listę z czynnością spoza znanych i „i” razem z „lub” w jednej liście
-porównaj ręcznie.
+„podpisać umowę i podpisać aneks”. Gdy wiersz ma kilka zdań, treść wymogu
+pochodzi ze zdania ze słowem wymogu lub z polecenia: „Witamy. Klient musi
+złożyć wniosek” → „Witamy. Klient ma obowiązek złożyć skargę” daje
+`TRESC-WYMOGU` wskazujące drugie zdanie. Granicą zdania jest kropka,
+wykrzyknik lub pytajnik przed wielką literą, więc skrót przed nazwą własną
+może podzielić zdanie. Warunki, listę z czynnością spoza znanych i „i” razem
+z „lub” w jednej liście porównaj ręcznie.
 
 ### Ta sama siła innymi słowami
 

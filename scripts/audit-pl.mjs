@@ -651,7 +651,15 @@ function readRequirement(item, lines, i, next, meaning) {
   if (lines[stop].length > 150) return;
   // Znacznik punktu listy („- ”, „1. ”, „a) ”) nie należy do treści wymogu.
   const mark = listMark.exec(lines[start])?.[0] ?? "";
-  const first = lines[start].slice(mark.length);
+  let first = lines[start].slice(mark.length), shift = [...mark].length;
+  // Kilka zdań w jednym wierszu („Witamy. Klient musi złożyć wniosek.”): bierzemy zdanie ze słowem wymogu.
+  if (start === stop) {
+    const at = [...line].slice(0, item.location.column - 1).join("").length - mark.length;
+    const ends = [...first.matchAll(/[.!?] +(?=\p{Lu})/gu)].map(m => m.index + m[0].length);
+    const from = ends.filter(e => e <= at).at(-1) ?? 0, to = ends.find(e => e > at) ?? first.length;
+    shift += [...first.slice(0, from)].length;
+    first = first.slice(from, to).trimEnd();
+  }
   const sentence = start === stop ? first : first + "\n" + lines[stop];
   const content = requirementContent(sentence, key);
   // „Klient musi podpisać umowę” nie dostaje klucza wymogu: siłę obowiązku nadal porównuje MODALNOSC.
@@ -659,7 +667,7 @@ function readRequirement(item, lines, i, next, meaning) {
   if (!content && !duty) return;
   // Inna czynność nie dostaje klucza wymogu: zmianę słowa wymogu nadal rozstrzyga MODALNOSC jak dotąd.
   if (content && !looseRequirement(content)) item.requirement = "wymóg:" + content;
-  const place = { line: start + 1, column: mark.length + 1, frag: sentence };
+  const place = { line: start + 1, column: shift + 1, frag: sentence };
   if (start !== stop) place.endLine = stop + 1;
   const context = duty ? duty.context : commonRequirement(content) ? "wymóg" : key;
   const found = { id: "TRESC-WYMOGU", context, value: content ?? duty.content, location: place };
@@ -1076,8 +1084,14 @@ function extract(text, morph, places, glossary, markdown) {
       tokens.push({ item, at, size: raw.length, extra: hint });
     }
     // Polecenie bez słowa obowiązku, np. „Podpisz umowę.”, ma tę samą treść co „trzeba podpisać umowę”.
-    const mark = listMark.exec(plain[i])?.[0] ?? "", order = orderContent(plain[i].slice(mark.length));
-    if (order) meaning.push({ id: "TRESC-WYMOGU", context: "wymóg", value: order, order: true, location: { line: i + 1, column: mark.length + 1, frag: plain[i].slice(mark.length) } });
+    // Każde zdanie wiersza osobno: „Witamy. Podpisz umowę.”
+    const mark = listMark.exec(plain[i])?.[0] ?? "", body = plain[i].slice(mark.length);
+    let from = 0;
+    for (const end of [...[...body.matchAll(/[.!?] +(?=\p{Lu})/gu)].map(m => m.index + m[0].length), body.length]) {
+      const frag = body.slice(from, end).trimEnd(), order = orderContent(frag);
+      if (order) meaning.push({ id: "TRESC-WYMOGU", context: "wymóg", value: order, order: true, location: { line: i + 1, column: [...mark].length + [...body.slice(0, from)].length + 1, frag } });
+      from = end;
+    }
     // Zdania czytamy bez pewnych wyróżnień. Wartości zachowują położenie z oryginału.
     const view = markdown && /[*_]/u.test(normalized) ? unmarkStyle(normalized,glossary,true,loose?.get(i)) : undefined;
     const nextView = markdown && /[*_]/u.test(next) ? unmarkStyle(next,glossary,true,loose?.get(i+1)) : undefined;

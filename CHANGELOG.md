@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.125] - 2026-12-18
+
+### Fixed
+- `TRESC-WYMOGU` czyta wymóg w wierszu z kilkoma zdaniami. Treść pochodzi ze zdania ze słowem wymogu albo z polecenia, nie z całego wiersza: „Witamy. Klient musi złożyć wniosek” → „Witamy. Klient ma obowiązek złożyć skargę”, „Trzeba podpisać umowę. Potem wyślij ją” → „Należy podpisać aneks. Potem wyślij ją” i „Witamy. Podpisz umowę” → „Witamy. Trzeba podpisać aneks” dają alarm (wcześniej tylko możliwa parafraza `MODALNOSC`, bez śladu zmiany treści). Wskazanie zaczyna się od tego zdania. Ta sama treść innym słowem wymogu zostaje parafrazą. Na 20 nowych parach niezgodności było 11, nie została żadna.
+
 ## [1.17.124] - 2026-12-18
 
 ### Fixed

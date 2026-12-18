@@ -301,6 +301,39 @@ for (const [a,b] of [
 ]) test("bez alarmu treści obowiązku z dłuższym podmiotem " + a + " → " + b, () => {
   for (const [x,y] of [[a,b],[b,a]]) assert.ok(!audit(x,y).changes.some(c=>c.id==="TRESC-WYMOGU"));
 });
+// Kilka zdań w jednym wierszu: treść wymogu bierzemy ze zdania ze słowem wymogu.
+for (const [a,b] of [
+  ["Witamy. Klient musi złożyć wniosek.", "Witamy. Klient ma obowiązek złożyć skargę."],
+  ["Przeczytaj regulamin. Trzeba podpisać umowę.", "Przeczytaj regulamin. Należy podpisać aneks."],
+  ["Trzeba podpisać umowę. Potem wyślij ją.", "Należy podpisać aneks. Potem wyślij ją."],
+  ["Trzeba podpisać umowę. Należy złożyć wniosek.", "Należy podpisać umowę. Trzeba złożyć skargę."],
+  ["Możesz podpisać umowę. Dziękujemy.", "Można podpisać aneks. Dziękujemy."],
+  ["Uwaga! Trzeba podpisać umowę.", "Uwaga! Należy podpisać aneks."],
+  ["Czy trzeba? Trzeba podpisać umowę.", "Czy trzeba? Należy podpisać aneks."],
+  ["Witamy. Podpisz umowę.", "Witamy. Trzeba podpisać aneks."],
+  ["Podpisz umowę. Dziękujemy.", "Należy podpisać aneks. Dziękujemy."],
+  ["Dzień dobry. Każdy klient banku musi złożyć wniosek.", "Dzień dobry. Każdy klient banku ma obowiązek złożyć skargę."],
+]) test("treść wymogu w jednym z kilku zdań " + a + " → " + b, () => {
+  for (const [x,y] of [[a,b],[b,a]]) {
+    const c = audit(x,y).changes.find(c=>c.id==="TRESC-WYMOGU");
+    assert.ok(c);
+    for (const side of [c.before, c.after]) {
+      assert.ok(!/[.!?] \p{Lu}/u.test(side.frag), side.frag);
+      assert.equal([...x].slice(side.column - 1).join("").startsWith(side.frag.slice(0, 6)) || [...y].slice(side.column - 1).join("").startsWith(side.frag.slice(0, 6)), true);
+    }
+  }
+});
+for (const [a,b] of [
+  ["Witamy. Klient musi złożyć wniosek.", "Witamy. Klient ma obowiązek złożyć wniosek."],
+  ["Trzeba podpisać umowę. Potem wyślij ją.", "Należy podpisać umowę. Potem wyślij ją."],
+  ["Trzeba podpisać umowę. Należy złożyć wniosek.", "Należy podpisać umowę. Trzeba złożyć wniosek."],
+  ["Możesz podpisać umowę. Dziękujemy.", "Można podpisać umowę. Dziękujemy."],
+  ["Uwaga! Trzeba podpisać umowę.", "Uwaga! Należy podpisać umowę."],
+  ["Witamy. Podpisz umowę.", "Witamy. Trzeba podpisać umowę."],
+  ["Podpisz umowę. Dziękujemy.", "Należy podpisać umowę. Dziękujemy."],
+]) test("bez alarmu treści wymogu w jednym z kilku zdań " + a + " → " + b, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.ok(!audit(x,y).changes.some(c=>c.id==="TRESC-WYMOGU"));
+});
 for (const [a,b] of [
   ["Podpisz umowę.", "Trzeba podpisać aneks."],
   ["Dołącz kopię decyzji.", "Należy dołączyć kopię raportu."],
