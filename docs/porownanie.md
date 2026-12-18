@@ -811,8 +811,12 @@ przyszły albo odwrotnie, audyt daje sygnał `CZAS`.
   o dziś, czy o przyszłość.
 - „Klient kupił mieszkanie” → „Klient nabędzie mieszkanie” daje alarm, choć
   zmienił się też czasownik. Audyt porównuje wtedy osobę obu form i resztę
-  zdania, która musi zostać bez zmian. Gdy zmieni się jeszcze inne słowo
-  („udzielił kredytu” → „przyzna kredyt”), sprawdź czas samodzielnie.
+  zdania, która musi zostać bez zmian.
+- „Bank udzielił kredytu” → „Bank przyzna kredyt” też daje alarm. Obok czasownika
+  zmieniła się tylko forma tego samego dopełnienia („kredytu” → „kredyt”). Gdy
+  zmieni się samo dopełnienie („kredytu” → „pożyczkę”) albo inne słowo, sprawdź
+  czas samodzielnie. Bez alarmu zostaje też „przeprowadziła kontrolę” →
+  „wykona kontrolę”, bo forma „wykona” wygląda jak przymiotnik.
 
 Plan, zamiar i cel nie są jeszcze faktem. Sygnał `CZAS` dają też:
 

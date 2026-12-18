@@ -312,3 +312,32 @@ test("rzeczownik na -ał nie jest formą przeszłą: kwartał → półrocze", (
   for (const [a, b] of [["Kurs trwa kwartał.", "Kurs trwa półrocze."], ["Umowa trwa kwartał.", "Umowa trwa półrocze."]])
     assert.ok(!run(a, b).some(c => c.id === "CZAS"), a);
 });
+
+test("inny czasownik w innym czasie z tym samym dopełnieniem w innej formie daje alarm", () => {
+  for (const [a, b, x, y] of [
+    ["Bank udzielił kredytu.", "Bank przyzna kredyt.", "udzielił", "przyzna"],
+    ["Gmina udzieliła dotacji.", "Gmina przyzna dotację.", "udzieliła", "przyzna"],
+    ["Spółka zawarła umowę.", "Spółka podpisze umowy.", "zawarła", "podpisze"],
+    ["Klient wniósł opłatę.", "Klient uiści opłaty.", "wniósł", "uiści"],
+    ["Firma dokonała zakupu.", "Firma zrealizuje zakup.", "dokonała", "zrealizuje"],
+    ["Dyrektor udzielił zgody.", "Dyrektor wyrazi zgodę.", "udzielił", "wyrazi"],
+  ]) {
+    assert.deepEqual(tenses(a, b).map(c => [c.before.frag, c.after.frag]), [[x, y]], a);
+    assert.deepEqual(tenses(b, a).map(c => [c.before.frag, c.after.frag]), [[y, x]], b);
+  }
+});
+
+// Bez alarmu: inne dopełnienie, ten sam czas albo rzeczownik zakończony na „-sła”, „-rła”.
+for (const [a, b] of [
+  ["Bank udzielił kredytu.", "Bank przyzna pożyczkę."],
+  ["Bank udzielił kredytu.", "Bank przyznał kredyt."],
+  ["Kredyt pomógł firmie.", "Kredyt wsparł firmę."],
+  ["Perła zdobi naszyjnik.", "Perły zdobią naszyjnik."],
+  ["Wiosła leżą w łodzi.", "Wiosło leży w łodzi."],
+  ["Rolnik kupił osła.", "Rolnik kupił konia."],
+  ["Ptak przypominał orła.", "Ptak przypominał sokoła."],
+  ["Klienci, którzy wnieśli opłatę, dostaną fakturę.", "Klienci, którzy uiszczą opłaty, dostaną fakturę."],
+]) test("bez alarmu przy dopełnieniu: " + a + " → " + b, () => {
+  assert.deepEqual(tenses(a, b), []);
+  assert.deepEqual(tenses(b, a), []);
+});

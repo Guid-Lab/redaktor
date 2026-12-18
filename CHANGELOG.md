@@ -2,6 +2,14 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.132] - 2026-12-18
+
+### Added
+- `CZAS` obejmuje zmianę czasu z innym czasownikiem, gdy obok zmieniła się tylko forma tego samego dopełnienia. „Bank udzielił kredytu.” → „Bank przyzna kredyt.”, „Spółka zawarła umowę.” → „Spółka podpisze umowy.” i „Klient wniósł opłatę.” → „Klient uiści opłaty.” dają alarm w obu kierunkach (wcześniej audyt nie zgłaszał nic).
+- Czas przeszły rozpoznaje też formy „-arł”, „-ósł”, „-ógł”, „-ekł” („zawarła”, „wniósł”, „pomógł”). Rzeczowniki „perła”, „wiosło”, „osioł”, „orzeł” nie dają alarmu.
+
+Bez alarmu zostaje zmiana samego dopełnienia („udzielił kredytu” → „przyzna pożyczkę”) i zdanie względne („Klienci, którzy wnieśli opłatę…”). Na 24 nowych parach niezgodności było 12, została 1: „Komisja przeprowadziła kontrolę.” → „Komisja wykona kontroli.”, bo „wykona” wygląda jak przymiotnik.
+
 ## [1.17.131] - 2026-12-18
 
 ### Added

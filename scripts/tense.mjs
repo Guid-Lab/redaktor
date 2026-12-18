@@ -383,21 +383,32 @@ function compound(single, aux, verb) {
 }
 
 // „Kupił” i „nabędzie”: inny czasownik w tym samym miejscu, ale też inny czas. Forma przeszła musi mieć
-// samogłoskę przed „ł” lub „li”, bo „źródło”, „hasło” czy „sygnał” to rzeczowniki, a osoba obu form musi się zgadzać.
-const pastForm = /[aeiyuęąó](?:ł(?:[aoy]|[ae][mś]|yśmy|yście)?|li(?:śmy|ście)?)$/u;
-const pastNouns = /^(?:\p{L}*[oó]ł[oa]?|ciało|działo|sygnał\p{L}*|upał|zapał|potencjał|generał|kryształ|rytuał|ideał\p{L}*|finał|sandał|regał|zawał|szał|personel|personał|minerał|arsenał|kardynał|trybunał|kwartał|kanał|kapitał|materiał|oryginał|(?:od|pod|prze|roz|wy|u)?dział|michał|paweł|\p{L}*tytuł|\p{L}*artykuł|partykuł|moduł|reguł|dzieł|haseł|krzeseł|źródeł|węzeł|orzeł|kieł|mała|cała|biała|stała|trwała|dojrzała|wspaniała|doskonała|śmiała|zuchwała|ospała|przestarzała|nieśmiała)$/u;
+// samogłoskę przed „ł” lub „li” albo znane zakończenie „-arł”, „-ósł”, „-ógł”, „-ekł” („zawarł”, „wniósł”, „pomógł”),
+// bo „źródło”, „hasło” czy „sygnał” to rzeczowniki, a osoba obu form musi się zgadzać.
+const pastForm = /(?:[aeiyuęąó]|[aeo]r|[óo]s|[óo]g|[eo]k)(?:ł(?:[aoy]|[ae][mś]|yśmy|yście)?|li(?:śmy|ście)?)$/u;
+const pastNouns = /^(?:\p{L}*[oó]ł[oa]?|ciało|działo|sygnał\p{L}*|upał|zapał|potencjał|generał|kryształ|rytuał|ideał\p{L}*|finał|sandał|regał|zawał|szał|personel|personał|minerał|arsenał|kardynał|trybunał|kwartał|kanał|kapitał|materiał|oryginał|(?:od|pod|prze|roz|wy|u)?dział|michał|paweł|\p{L}*tytuł|\p{L}*artykuł|partykuł|moduł|reguł|dzieł|haseł|krzeseł|źródeł|węzeł|orzeł|kieł|perł\p{L}*|posła|posły|osł\p{L}*|orł\p{L}*|karł\p{L}*|\p{L}*wiosł\p{L}*|rzemiosł\p{L}*|piekł\p{L}*|mała|cała|biała|stała|trwała|dojrzała|wspaniała|doskonała|śmiała|zuchwała|ospała|przestarzała|nieśmiała)$/u;
 const pastPerson = (w) => /(?:łem|łam)$/u.test(w) ? 1 : /(?:łeś|łaś)$/u.test(w) ? 2 : /(?:liśmy|łyśmy)$/u.test(w) ? 4 : /(?:liście|łyście)$/u.test(w) ? 5 : /(?:li|ły)$/u.test(w) ? 6 : 3;
 // Rzeczowniki odczasownikowe i przymiotniki: „zakończenie”, „możliwości”, „nowa”, „rosnący”.
 const nominal = /(?:ow|sk|ck|ąc)[aąeiy]$|(?<!st)[ae]nie$|ości$|cj[aię]$/u;
 // Czas teraźniejszy czasowników relacji: „autor opisał” i „autor przedstawia” podają tę samą treść.
 const telling = /^(?:twierdz|stwierdza|poda|wskazuj|wykazuj|pokazuj|opisuj|pisz|uważ|mówi|podkreśla|zauważa|wyjaśnia|wynika|sugeruj|zaleca|dowodz|omawia|przedstawia|prezentuj|cytuj|potwierdza|zwraca|przypomina|dodaj|oznacza|zna|rozumie|pros|dziękuj|zachęca)/u;
-function swapped(before, after) {
+function swapped(before, after, strict) {
   if (!pastForm.test(before) || pastNouns.test(before) || passed.test(before) || aims.test(before) || roots(before)?.kind !== "finite") return false;
   if (roots(before).list.some(x => report.test(x))) return false;
   if (!finiteLike(after) || nominal.test(after) || telling.test(after) || /[aeiyuąó]ć$/u.test(after)) return false;
   const p = pastPerson(before);
-  if (p === 3 && /ła$/u.test(before) && /a$/u.test(after)) return false;
+  // „Trwała” i „istotna” to przymiotniki. Przy tym samym dopełnieniu („udzieliła dotacji”, „przyzna dotację”) to już czasowniki.
+  if (strict && p === 3 && /ła$/u.test(before) && /a$/u.test(after)) return false;
   return person(after) === p;
+}
+
+// To samo dopełnienie w innej formie: „kredytu” i „kredyt”, „umowę” i „umowy”. Inny wyraz („kredytu” i „pożyczki”) nie wystarcza.
+function object(a, b) {
+  a = a.toLowerCase(); b = b.toLowerCase();
+  if (a === b) return false;
+  let n = 0;
+  while (n < a.length && a[n] === b[n]) n++;
+  return n >= 4 && n >= Math.min(a.length, b.length) - 2 && Math.abs(a.length - b.length) <= 2;
 }
 
 // Skrót zdania z jedną luką: zdania, w których „będziemy wysyłać” stoi w miejscu jednego słowa, dostają ten sam klucz.
@@ -410,15 +421,18 @@ function holes(list) {
     const hs = words.map(x => hash(x.word)), pre = [0], suf = Array(words.length + 1).fill(0);
     for (let n = 0; n < words.length; n++) pre.push((Math.imul(pre[n], 31) + hs[n]) >>> 0);
     for (let n = words.length - 1; n >= 0; n--) suf[n] = (Math.imul(suf[n + 1], 37) + hs[n]) >>> 0;
-    const add = (n, span) => {
-      const k = `${n}:${words.length - span}:${pre[n]}:${suf[n + span]}`;
+    const add = (n, span, kind) => {
+      const k = `${kind}${n}:${words.length - span}:${pre[n]}:${suf[n + span]}`;
       if (!map.has(k)) map.set(k, []);
-      map.get(k).push({ row, n, span });
+      map.get(k).push({ row, n, span, kind });
     };
     for (let n = 0; n < words.length; n++) {
       if (!/^\p{L}/u.test(words[n].word)) continue;
-      add(n, 1);
-      if (Object.hasOwn(auxPerson, words[n].word) && /^\p{L}/u.test(words[n + 1]?.word ?? "")) add(n, 2);
+      add(n, 1, "");
+      if (!/^\p{L}/u.test(words[n + 1]?.word ?? "")) continue;
+      if (Object.hasOwn(auxPerson, words[n].word)) add(n, 2, "");
+      // „Udzielił kredytu” i „przyzna kredyt”: czasownik razem z dopełnieniem w innym przypadku.
+      else if (pastForm.test(words[n].word) || finiteLike(words[n].word)) add(n, 2, "v");
     }
   }
   return map;
@@ -484,12 +498,13 @@ export function compareTenses(rows, changes) {
     for (const l of list) for (const r of other) {
       // „Wysyłamy” i „wyślemy” może opisywać tę samą stałą czynność, więc jedno słowo wobec jednego słowa
       // daje alarm tylko wtedy, gdy po jednej stronie stoi czas przeszły.
-      if (l.span === 2 && r.span === 2) continue;
+      if (l.span === 2 && r.span === 2 && !l.kind) continue;
       if (taken[0].has(l.row) || taken[1].has(r.row) || governs.test(l.row.words[l.n - 1]?.word ?? "") || !same(l.row, r.row, l.n, l.span, r.n, r.span)) continue;
       const x = l.row.words.slice(l.n, l.n + l.span), y = r.row.words.slice(r.n, r.n + r.span);
       // Forma przeszła musi opisywać zdarzenie, a nie każdą osobę, „która złożyła wniosek”.
       const real = (row, w) => row.done.some(d => d.at === w.at);
-      const hit = l.span === r.span ? (swapped(x[0].word, y[0].word) && real(l.row, x[0])) || (swapped(y[0].word, x[0].word) && real(r.row, y[0]))
+      const hit = l.kind ? object(x[1].word, y[1].word) && ((swapped(x[0].word, y[0].word, false) && real(l.row, x[0])) || (swapped(y[0].word, x[0].word, false) && real(r.row, y[0])))
+        : l.span === r.span ? (swapped(x[0].word, y[0].word, true) && real(l.row, x[0])) || (swapped(y[0].word, x[0].word, true) && real(r.row, y[0]))
         : l.span === 1 ? compound(x[0].word, y[0].word, y[1].word) : compound(y[0].word, x[0].word, x[1].word);
       if (hit) push(l.row, x[0], r.row, y[0], false);
     }
