@@ -122,8 +122,11 @@ zmienia: „Trzeba podpisać umowę” → „Należy podpisać aneks”. Szyk n
 znaczenia: „Należy umowę podpisać” to ten sam wymóg. Obowiązek osoby lub roli
 też ma porównywaną treść: „Klient musi podpisać umowę” → „Klient ma obowiązek
 podpisać aneks” i „Musisz podpisać umowę” → „Trzeba podpisać aneks” dają
-`TRESC-WYMOGU`. Podmiot może mieć do czterech słów („Każdy klient banku
-musi…”); podmiot z warunkiem („jeśli”, „jeżeli”, „gdy”, „kiedy”) porównaj
+`TRESC-WYMOGU`. „Jest zobowiązany do złożenia wniosku” i „ma obowiązek
+złożenia wniosku” czytamy jak „musi złożyć wniosek”, gdy czynność należy
+do znanych, a przedmiot do kilku typowych (wniosek, skarga, umowa, aneks,
+faktura, zgoda i inne); inne formy porównaj ręcznie. Podmiot może mieć do
+czterech słów („Każdy klient banku musi…”); podmiot z warunkiem („jeśli”, „jeżeli”, „gdy”, „kiedy”) porównaj
 ręcznie. Polecenie działa tak samo: „Podpisz umowę” → „Trzeba
 podpisać aneks” daje `TRESC-WYMOGU`, a „Podpisz umowę” → „Trzeba podpisać
 umowę” jest parafrazą. Między dwoma poleceniami, np. „Podpisz umowę” →

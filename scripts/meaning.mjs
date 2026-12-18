@@ -820,6 +820,17 @@ export function requirementContent(text, marker) {
 // „Klient musi podpisać umowę” i „klient ma obowiązek podpisać aneks”: ten sam podmiot, inny przedmiot obowiązku.
 // Podmiot wchodzi do kontekstu, więc „umowę musi podpisać klient” nie łączy się z „klient musi podpisać umowę”.
 // „Musisz” i „musicie” mówią to samo co „trzeba”, więc ich treść porównujemy z „trzeba” i „należy”.
+// Rzeczownik odczasownikowy w dopełniaczu ze znanym przedmiotem: „złożenia wniosku” → „złożyć wniosek”.
+// Inny przedmiot albo lista zwracają null: taką treść porównujemy ręcznie.
+const genitives = new Map([...operations].map(([noun, verb]) => [noun.replace(/e$/u, "a"), verb]));
+const nominalObjects = new Map([...objects, ["skargi", "skargę"], ["faktury", "fakturę"], ["aneksu", "aneks"], ["zgody", "zgodę"]]);
+const nominalAction = parts => {
+  const verb = genitives.get(parts[0]);
+  if (!verb) return null;
+  const object = parts.slice(1).join(" ");
+  const target = nominalObjects.get(object) ?? (/^kopii \p{Ll}+$/u.test(object) && nominalObjects.has(parts[2]) ? "kopię " + parts[2] : null);
+  return target ? [verb, ...target.split(" ")] : null;
+};
 const obligationMarker = /(?:^| )(mus(?:i|isz|icie|imy|zę|zą)|ma(?:m|sz|my|cie|ją)? obowiązek|jest zobowiązan[aye])(?= )/u;
 export function obligationContent(text, marker) {
   if (text.length > 150) return;
@@ -828,10 +839,16 @@ export function obligationContent(text, marker) {
   const words = sentence.slice(0, -1), m = words.toLowerCase().match(obligationMarker);
   const kind = m && classes.get(m[1]);
   if (!kind || kind !== classes.get(marker.toLowerCase().replace(/\s+/gu, " "))) return;
-  const holder = words.slice(0, m.index).toLowerCase(), parts = words.slice(m.index + m[0].length + 1).split(" ");
+  const holder = words.slice(0, m.index).toLowerCase();
+  let parts = words.slice(m.index + m[0].length + 1).split(" ");
   if (holder.split(" ").length > 4 || parts.length < 2 || holder.split(" ").some(w => isAction(w)) ||
     /(?:^| )(?:nie|i|lub|albo|oraz|jeśli|jeżeli|gdy|kiedy|tylko)(?: |$)/u.test(holder) ||
     /(?:^| )(?:nie|jeśli|gdy|tylko)(?: |$)/u.test(parts.join(" "))) return;
+  // „Jest zobowiązany do złożenia wniosku” i „ma obowiązek złożenia wniosku” to „musi złożyć wniosek”.
+  const nominal = /^jest zobowiązan/u.test(m[1]) ? (parts[0] === "do" ? nominalAction(parts.slice(1)) : undefined)
+    : /obowiązek$/u.test(m[1]) && genitives.has(parts[0]) ? nominalAction(parts) : undefined;
+  if (nominal === null) return;
+  if (nominal) parts = nominal;
   if (isAction(parts.at(-1))) parts.unshift(parts.pop());
   if (!isAction(parts[0]) || strayAction(parts)) return;
   const content = listed(parts);

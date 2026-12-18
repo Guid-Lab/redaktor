@@ -2,6 +2,11 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.126] - 2026-12-18
+
+### Fixed
+- `TRESC-WYMOGU` czyta obowiązek zapisany rzeczownikiem czynności: „Klient jest zobowiązany do złożenia wniosku” → „Klient musi złożyć skargę”, „Klient ma obowiązek złożenia wniosku” → „Klient musi złożyć skargę” i „Klient ma obowiązek opłacenia składki” → „Klient jest zobowiązany do opłacenia faktury” dają alarm (wcześniej tylko możliwa parafraza `MODALNOSC`, bez śladu zmiany treści). „Klient jest zobowiązany do złożenia wniosku” → „Klient musi złożyć wniosek” zostaje parafrazą. Porównujemy tylko osiem znanych czynności i kilka typowych przedmiotów; lista przedmiotów i inna czynność („do zapłaty”, „do wyrażenia zgody”) nie są porównywane. Na 20 nowych parach niezgodności było 8, nie została żadna.
+
 ## [1.17.125] - 2026-12-18
 
 ### Fixed

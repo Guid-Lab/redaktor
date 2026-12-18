@@ -334,6 +334,29 @@ for (const [a,b] of [
 ]) test("bez alarmu treści wymogu w jednym z kilku zdań " + a + " → " + b, () => {
   for (const [x,y] of [[a,b],[b,a]]) assert.ok(!audit(x,y).changes.some(c=>c.id==="TRESC-WYMOGU"));
 });
+// „Jest zobowiązany do złożenia wniosku” i „ma obowiązek złożenia wniosku” to „musi złożyć wniosek”.
+for (const [a,b] of [
+  ["Klient jest zobowiązany do złożenia wniosku.", "Klient musi złożyć skargę."],
+  ["Klient ma obowiązek złożenia wniosku.", "Klient musi złożyć skargę."],
+  ["Klient jest zobowiązany do podpisania umowy.", "Klient ma obowiązek podpisać aneks."],
+  ["Klient jest zobowiązany do dołączenia kopii decyzji.", "Klient musi dołączyć kopię raportu."],
+  ["Klientka jest zobowiązana do podania adresu.", "Klientka musi podać kod."],
+  ["Klient ma obowiązek opłacenia składki.", "Klient jest zobowiązany do opłacenia faktury."],
+  ["Wykonawca jest zobowiązany do usunięcia pisma.", "Wykonawca musi usunąć raport."],
+]) test("treść obowiązku z rzeczownikiem czynności " + a + " → " + b, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.ok(audit(x,y).changes.some(c=>c.id==="TRESC-WYMOGU"));
+});
+for (const [a,b] of [
+  ["Klient jest zobowiązany do złożenia wniosku.", "Klient musi złożyć wniosek."],
+  ["Klient ma obowiązek złożenia wniosku.", "Klient musi złożyć wniosek."],
+  ["Klient jest zobowiązany do dołączenia kopii decyzji.", "Klient musi dołączyć kopię decyzji."],
+  ["Klient ma obowiązek opłacenia składki.", "Klient jest zobowiązany opłacić składkę."],
+  ["Klient jest zobowiązany do zapłaty.", "Klient musi zapłacić."],
+  ["Klient jest zobowiązany do złożenia wniosku i skargi.", "Klient musi złożyć wniosek i skargę."],
+  ["Klient jest zobowiązany do wyrażenia zgody.", "Klient musi wyrazić zgodę."],
+]) test("bez alarmu treści obowiązku z rzeczownikiem czynności " + a + " → " + b, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.ok(!audit(x,y).changes.some(c=>c.id==="TRESC-WYMOGU"));
+});
 for (const [a,b] of [
   ["Podpisz umowę.", "Trzeba podpisać aneks."],
   ["Dołącz kopię decyzji.", "Należy dołączyć kopię raportu."],
