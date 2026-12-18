@@ -177,7 +177,8 @@ for(const lead of ["na prośbę","na wezwanie","na polecenie","na zlecenie","na 
       assert.deepEqual(ids(a,b),["PODMIOT"]);
       assert.deepEqual(ids(b,a),["PODMIOT"]);
     }
-    assert.deepEqual(ids(a,"Komisja podpisała protokół."),[]);
+    // Wykonawca bez zmian, ale zniknęło, na czyj wniosek działa: to WNIOSEK, nie PODMIOT.
+    assert.deepEqual(ids(a,"Komisja podpisała protokół."),["WNIOSEK"]);
     assert.deepEqual(ids(a,"Rada podpisała umowę."),["PODMIOT"]);
     assert.deepEqual(ids(a,"Komisja podpisała umowę."),[]);
     assert.deepEqual(ids(a,"Podpisano umowę."),[]);

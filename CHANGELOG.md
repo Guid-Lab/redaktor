@@ -2,6 +2,16 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.137] - 2026-12-18
+
+### Added
+- `WNIOSEK` w porównaniu dwóch wersji wskazuje zdanie, z którego zniknęło „na wniosek X” (także „na prośbę”, „na żądanie”, „na wezwanie”, „na polecenie”, „na zlecenie”, z przymiotnikiem albo bez), albo w którym wnioskodawca stał się wykonawcą. Przykłady: „Komisja, na prośbę prezesa, podpisała umowę.” → „Komisja podpisała umowę.”, „Zgodę wydaje się na wniosek rodzica.” → „Zgodę wydaje rodzic.” oraz przypadek z badań A4: „uzyskanie, na uzasadniony wniosek beneficjenta programu, zgody wojewody” → „uzyskanie przez beneficjenta programu zgody wojewody”. Wcześniej audyt nie zgłaszał tu nic, choć [SKILL.md](SKILL.md) zakazuje dopisywania wykonawcy, a [audyt.md](references/audyt.md) odróżnia tego, kto prosi, od tego, kto działa. Alarm działa w obu kierunkach. Bez alarmu zostaje wniosek przeniesiony do innego zdania, zapis innymi słowami („jeśli uczeń o to wystąpi”, „gdy o to poprosi”) i „odpowiedź na wniosek”. Gdy to samo zdanie ma już `PODMIOT`, `STRONA`, `ZAMIANA`, `WNIOSKODAWCA` albo `ROLE`, drugi sygnał nie powstaje.
+
+### Changed
+- „Komisja, na prośbę koordynatorki projektu, podpisała protokół.” → „Komisja podpisała protokół.” daje teraz `WNIOSEK` (wcześniej brak sygnału).
+
+Na 170 parach źródło–wynik z materiałów badawczych sygnał dał 4 trafienia. Wszystkie to odpowiedzi do A4, w których recenzenci zgłosili dopisany podmiot („przez beneficjenta programu”). Fałszywych alarmów nie było.
+
 ## [1.17.136] - 2026-12-18
 
 ### Added

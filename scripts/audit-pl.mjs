@@ -29,6 +29,7 @@ import { compareSources } from "./sources.mjs";
 import { compareTopics } from "./topics.mjs";
 import { compareQuestions } from "./questions.mjs";
 import { compareLasting } from "./lasting.mjs";
+import { compareRequests } from "./requests.mjs";
 import { compareTenses } from "./tense.mjs";
 import { compareSwaps } from "./swaps.mjs";
 import { limits, plainLimits } from "./limits.mjs";
@@ -1489,6 +1490,7 @@ function compareTexts(before, after, { events = false, morfeusz = false, glossar
   compareTenses([first.rows, second.rows], changes);
   compareQuestions([first.rows, second.rows], changes);
   compareLasting([first.rows, second.rows], changes);
+  compareRequests([first.rows, second.rows], changes);
   compareRhythms(rhythms, changes, c => possibleParaphrase(c, keys));
   compareRanges(boundaries, changes);
   compareSides(boundaries, changes);
@@ -1647,6 +1649,7 @@ const prompts = {
   CZAS: "Czy czynność już wykonano, trwa, czy dopiero ma nastąpić?",
   PYTANIE: "Czy zdanie nadal jest pytaniem? Pytanie niczego nie potwierdza, a zdanie oznajmujące podaje fakt.",
   TRWALOSC: "Czy stan jest tymczasowy, stały, czy tekst nic o tym nie mówi?",
+  WNIOSEK: "Na czyj wniosek lub prośbę następuje czynność? Wnioskodawca nie musi być tym, kto ją wykonuje.",
   "KONTEKST-ZDARZENIA": "Sprawdź, czy zmieniła się okoliczność lub treść wtrącenia i do kogo się odnosi.",
   ROLE: "Czy zamieniono role: kto co robi, komu i z czym?",
   "ZAKRES-TYLKO": "Sprawdź osobno, kogo wyklucza „tylko” lub „wyłącznie” i czego jest „część”. Sama wyłączność grupy nie oznacza udziału wszystkich jej członków.",

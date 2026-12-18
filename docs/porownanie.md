@@ -760,6 +760,31 @@ jak długo trwa stan, audyt daje sygnał `TRWALOSC`.
 Audyt szuka zdania o tych samych słowach. Gdy zdanie przepisano innymi słowami,
 sprawdź samodzielnie, czy nadal wiadomo, jak długo trwa stan.
 
+### Na czyj wniosek
+
+„Komisja, na prośbę prezesa, podpisała umowę.” mówi, kto podpisał i kto o to
+prosił. Gdy wniosek zniknie z tekstu albo wnioskodawca stanie się wykonawcą,
+audyt daje sygnał `WNIOSEK`. Czyta zapisy „na wniosek”, „na prośbę”, „na żądanie”,
+„na wezwanie”, „na polecenie” i „na zlecenie”, także z przymiotnikiem („na
+uzasadniony wniosek”).
+
+- „Komisja, na prośbę prezesa, podpisała umowę.” → „Komisja podpisała umowę.”
+  daje alarm.
+- „uzyskanie, na uzasadniony wniosek beneficjenta, zgody wojewody” → „uzyskanie
+  przez beneficjenta zgody wojewody” daje alarm, nawet gdy wniosek powtórzono
+  w następnym zdaniu. Źródło nie mówi, kto uzyskuje zgodę.
+- „Zgodę wydaje się na wniosek rodzica.” → „Zgodę wydaje rodzic.” daje alarm.
+- Dopisany wniosek („Dyrektor przedłuża termin.” → „Dyrektor przedłuża termin na
+  wniosek ucznia.”) też daje alarm.
+- Wniosek przeniesiony do innego zdania, „jeśli uczeń o to wystąpi”, „gdy uczeń
+  o to poprosi” i „odpowiedź na wniosek” przechodzą bez alarmu.
+- Gdy to samo zdanie ma już sygnał `PODMIOT`, `STRONA`, `ZAMIANA`, `WNIOSKODAWCA`
+  albo `ROLE`, drugi sygnał nie powstaje.
+
+Audyt szuka zdania o tych samych słowach. Nie zgłasza samego zniknięcia
+przymiotnika („na uzasadniony wniosek” → „na wniosek”). Gdy zdanie przepisano
+innymi słowami, sprawdź samodzielnie, kto składa wniosek, a kto działa.
+
 ### Źródło opinii
 
 „Według producenta lek jest bezpieczny” to zdanie producenta, a „Lek jest
