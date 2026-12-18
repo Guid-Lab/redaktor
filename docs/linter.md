@@ -187,6 +187,38 @@ znaczenia słów: „zdjęcia” czy „pojęcia” mogą nazywać rzeczy, a nie
 To wskazówka stylu, więc korekta jej nie pokazuje. W tekstach prawnych
 i naukowych jest wyłączona.
 
+### Długie wtrącenie
+
+`DLUGIE-WTRACENIE` wskazuje wtrącenie w środku zdania, które ma co najmniej
+12 słów. Skan rozpoznaje trzy postacie:
+
+- nawias, np. „Komisja (w skład której wchodzą przedstawiciele zarządu, …)
+  ocenia oferty”;
+- parę myślników, np. „Zespół – po wielu tygodniach analiz … – wybrał system”;
+- zdanie względne tuż po krótkim początku zdania (najwyżej cztery słowa),
+  zamknięte przecinkiem, np. „Wniosek, który … należy złożyć …, rozpatruje
+  dyrektor”.
+
+Przed wtrąceniem musi stać co najmniej jedno słowo, a po nim zdanie musi
+toczyć się dalej od małej litery. Dlatego dopowiedzenie na końcu zdania
+nie jest wskazywane. Skan pomija przypisy w nawiasie (rok z „i in.”,
+„et al.”, średnikiem albo stroną), wyliczenia krótkich pozycji, np.
+„(np. więc, dlatego, toteż, zatem)”, cele odnośników Markdown, dialog
+zaczynający się od myślnika, parę myślników ze średnikiem w środku, listę
+punktowaną oraz cytaty i kod. Zdanie względne, po którym następuje „i”, „a”,
+„oraz”, „lub” i podobne spójniki, nie jest wskazywane. Pole `words` w JSON
+podaje liczbę słów wtrącenia, a pole `kind` jego postać: `nawias`,
+`myślniki` albo `zdanie względne`.
+
+Długie wtrącenie oddala podmiot od orzeczenia, więc czytelnik musi zapamiętać
+początek zdania. Zalecenie „Unikaj wtrąceń” podaje
+[strona Służby Cywilnej o prostym języku](https://www.gov.pl/web/sluzbacywilna/prosty-jezyk).
+Krótki nawias zwykle nie przeszkadza, dlatego skan wskazuje tylko długie
+wtrącenia. Próg 12 słów to decyzja projektu, nie norma. Przenieś wtrącenie
+do osobnego zdania albo na koniec ([składnia, punkt 1](../references/skladnia.md)).
+Zachowaj wszystkie ograniczenia i warunki. To wskazówka stylu, więc korekta
+jej nie pokazuje. W tekstach prawnych i naukowych jest wyłączona.
+
 ## Spójność jednego dokumentu
 
 Uruchom `node scripts/lint-pl.mjs tekst.md --mode audyt`. Tryby `audyt`

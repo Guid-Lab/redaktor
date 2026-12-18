@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.135] - 2026-12-18
+
+### Added
+- `DLUGIE-WTRACENIE` (wskazówka `STYL`) wskazuje wtrącenie od 12 słów w środku zdania: w nawiasie, między myślnikami albo w zdaniu względnym tuż po krótkim początku zdania, np. „Wniosek, który zgodnie z obowiązującymi przepisami należy złożyć w terminie czternastu dni …, rozpatruje dyrektor”. Wcześniej linter nie zgłaszał tu nic, choć [skladnia.md](references/skladnia.md) radzi przenieść długie wtrącenie, a [strona Służby Cywilnej o prostym języku](https://www.gov.pl/web/sluzbacywilna/prosty-jezyk) zaleca unikać wtrąceń. Próg 12 słów to decyzja projektu. Skan pomija przypisy, wyliczenia krótkich pozycji, dialog, listy punktowane, cytaty i kod. Pola `words` i `kind` w JSON podają długość i postać wtrącenia. Korekta nie pokazuje tej wskazówki, a w tekstach prawnych i naukowych jest wyłączona.
+
+Na 2476 plikach materiałów badawczych (gatunek `doc`) wskazówka dała 361 trafień, głównie w literaturze i tekstach angielskich. Wśród 75 różnych trafień w polskiej prozie użytkowej 5 to fałszywe alarmy (wstawka kodu, angielskie zdania i zniekształcony tekst z PDF). Około 20 pochodzi z aktów prawnych, gdzie gatunek `legal` wskazówkę wyłącza.
+
 ## [1.17.134] - 2026-12-18
 
 ### Added

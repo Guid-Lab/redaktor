@@ -34,6 +34,7 @@ Sygnały wymienione na stronach dokumentacji i miejsce, w którym są opisane.
 | `CZAS` | [Porównanie dwóch wersji: Czas zdania](porownanie.md#czas-zdania) |
 | `DATA` | [Porównanie dwóch wersji: Daty, kwoty i miary słownie](porownanie.md#daty-kwoty-i-miary-słownie), [Porównanie dwóch wersji: Miesiąc zapisany liczbą](porownanie.md#miesiąc-zapisany-liczbą) |
 | `DECYZJA` | [Porównanie dwóch wersji: Decyzje i zgody](porownanie.md#decyzje-i-zgody) |
+| `DLUGIE-WTRACENIE` | [Linter: Długie wtrącenie](linter.md#długie-wtrącenie) |
 | `EM-DASH` | [Linter: Znaki i układ tekstu](linter.md#znaki-i-układ-tekstu) |
 | `EN-DASH-jako-mysl` | [Linter: Znaki i układ tekstu](linter.md#znaki-i-układ-tekstu) |
 | `ETAP` | [Porównanie dwóch wersji: Etap i sposób przekazania](porownanie.md#etap-i-sposób-przekazania) |

@@ -11,6 +11,7 @@ import { splitMarks, maskMarks, unmarkStyle, offerCards, readGlossary, displayFr
 import { morphology, agreement } from "./morphology.mjs";
 import { register } from "./register.mjs";
 import { documentHits } from "./document.mjs";
+import { insertions } from "./insertions.mjs";
 import { maskCode, proseRow, proseLines, protectQuotes, sentencesOf } from "./prose.mjs";
 import { controlHits, unicodeHits, visible } from "./unicode.mjs";
 import { spawnSync } from "node:child_process";
@@ -338,17 +339,29 @@ export function lint(text, genre = "doc", mode = "redakcja", { index = false, mo
   });
 
   const prose = lines.join("\n").replace(/\uFFFC/g, " ");
+  const plainProse = plainLines.join("\n");
   const sentences = sentencesOf(prose);
+  const inserted = mode !== "korekta" && !["legal", "science"].includes(genre);
   let words = 0, ktory = 0, row = 0, rowStart = 0;
+  const locate = at => {
+    while (at > rowStart + lines[row].length) rowStart += lines[row++].length + 1;
+    return [row, at - rowStart];
+  };
   for (const { start, end } of sentences) {
     const s = prose.slice(start, end);
     const w = (s.match(/\p{L}[\p{L}\p{M}]*/gu) || []).length;
     words += w;
     ktory += (s.match(KTORY) || []).length;
-    if (w <= g.maxLen) continue;
-    const at = start + s.search(/\S/u);
-    while (at > rowStart + lines[row].length) rowStart += lines[row++].length + 1;
-    push(row, at - rowStart, "ZDANIE-za-dlugie(" + w + "w)", "STYL", s.trim().replace(/\s+/g, " "));
+    if (w > g.maxLen) {
+      const [i, at] = locate(start + s.search(/\S/u));
+      push(i, at, "ZDANIE-za-dlugie(" + w + "w)", "STYL", s.trim().replace(/\s+/g, " "));
+    }
+    if (!inserted) continue;
+    const plain = plainProse.slice(start, end);
+    for (const item of insertions(plain).sort((a, b) => a.at - b.at)) {
+      const [i, at] = locate(start + item.at);
+      push(i, at, "DLUGIE-WTRACENIE", "STYL", plain.slice(item.at, item.end).replace(/\s+/g, " "), { words: item.words, kind: item.kind });
+    }
   }
   hits.sort((a, b) => a.line - b.line || a.column - b.column);
   const bold = (prose.match(/\*\*[^*]+\*\*/g) || []).length;
@@ -393,7 +406,8 @@ export function report(r) {
   if(r.glossary)out.push("Słownik użytkownika. Haseł "+r.glossary.terms+", wystąpień "+r.glossary.matches+".");
   for (const h of r.hits) {
     const detail = h.term ? " (hasło „"+visible(h.term)+"”)" : h.previousLine ? " (wcześniej w wierszu " + h.previousLine + (h.previousForm ? ", „" + visible(h.previousForm) + "”" : "") + ")" :
-      h.scripts ? " (" + h.scripts.join(", ") + ", " + h.codePoint + ")" : "";
+      h.scripts ? " (" + h.scripts.join(", ") + ", " + h.codePoint + ")" :
+      h.kind ? " (" + h.kind + ", słowa: " + h.words + ")" : "";
     out.push(h.line + ":" + h.column + "  [" + h.cls + "] " + h.id + detail + ": „" + visible(displayFragment(h)) + "”");
   }
   out.push("---");
