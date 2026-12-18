@@ -219,6 +219,31 @@ do osobnego zdania albo na koniec ([składnia, punkt 1](../references/skladnia.m
 Zachowaj wszystkie ograniczenia i warunki. To wskazówka stylu, więc korekta
 jej nie pokazuje. W tekstach prawnych i naukowych jest wyłączona.
 
+### Ciąg dopełniaczy
+
+`CIAG-DOPELNIACZY` wskazuje co najmniej cztery rzeczowniki, z których każdy
+po pierwszym może stać w dopełniaczu, np. „w przypadku braku zgody rodzica
+dziecka” albo „organów jednostek pomocniczych jednostek samorządu
+terytorialnego”. Przymiotniki w dopełniaczu nie przerywają ciągu, ale nie są
+liczone. Sygnał działa tylko z opcją `--morfeusz`, bo bez analizy fleksyjnej
+skan nie rozpozna przypadka ([Morfeusz 2](docx-morfeusz.md#morfeusz-2)).
+
+Ciąg przerywają: znak interpunkcyjny, czasownik, przyimek, spójnik, zaimek,
+liczebnik, imiesłów czynny, wyraz pisany wielką literą w środku zdania
+(np. „Urzędu Miasta”), hasło słownika użytkownika, cytat i kod. Słowo, które
+może być przymiotnikiem albo rzeczownikiem („polskiego”, „starego”), jest
+traktowane jak przymiotnik. Gdy ten sam fragment wskazuje już
+`CIAG-ODCZASOWNIKOWY`, skan nie dodaje drugiej wskazówki. Pole `nouns` w JSON
+podaje liczbę rzeczowników.
+
+Długość łańcuchów dopełniaczowych mierzy Jasnopis, a badania prostego języka
+wymieniają je wśród przeszkód w zrozumieniu tekstu
+([źródła](../references/zrodla.md#źródła-o-ograniczonym-zastosowaniu)).
+Próg czterech rzeczowników to decyzja projektu, nie norma. Rozwiń ciąg
+w zdanie z czasownikiem tylko wtedy, gdy związek wyrazów jest pewny
+([składnia, punkt 3](../references/skladnia.md)). To wskazówka stylu, więc
+korekta jej nie pokazuje. W tekstach prawnych i naukowych jest wyłączona.
+
 ## Spójność jednego dokumentu
 
 Uruchom `node scripts/lint-pl.mjs tekst.md --mode audyt`. Tryby `audyt`

@@ -29,6 +29,7 @@ Sygnały wymienione na stronach dokumentacji i miejsce, w którym są opisane.
 | `BIDI` | [Linter: Sygnały](linter.md#sygnały), [Linter: Kod, odnośniki i cytaty](linter.md#kod-odnośniki-i-cytaty) |
 | `BIERNIK-TE` | [Linter: Sygnały](linter.md#sygnały) |
 | `CENA-POZYCJI` | [Porównanie dwóch wersji: Cenniki](porownanie.md#cenniki) |
+| `CIAG-DOPELNIACZY` | [Linter: Ciąg dopełniaczy](linter.md#ciąg-dopełniaczy) |
 | `CIAG-ODCZASOWNIKOWY` | [Linter: Ciąg rzeczowników odczasownikowych](linter.md#ciąg-rzeczowników-odczasownikowych) |
 | `CUDZYSLOW-ang` | [Linter: Znaki i układ tekstu](linter.md#znaki-i-układ-tekstu) |
 | `CZAS` | [Porównanie dwóch wersji: Czas zdania](porownanie.md#czas-zdania) |

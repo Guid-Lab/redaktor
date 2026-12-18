@@ -84,5 +84,7 @@ zaufany interpreter dla obu funkcji. Skrypt nie instaluje pakietów, nie łączy
 się z usługą zewnętrzną i nie zapisuje treści w słowniku. Brak wybranego narzędzia
 powoduje błąd z kodem 1. Usuń opcję `--morfeusz`, aby uruchomić zwykłą analizę.
 Przy imporcie funkcji `audit` i `lint` użyj opcji `{morfeusz: true}`.
+Tylko z tą opcją linter wskazuje
+[ciąg dopełniaczy](linter.md#ciąg-dopełniaczy).
 Testy rozszerzenia w repozytorium uruchamia się poleceniem
 `REDAKTOR_TEST_MORFEUSZ=1 node --test scripts/*.test.mjs`.

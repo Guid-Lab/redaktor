@@ -12,6 +12,7 @@ import { morphology, agreement } from "./morphology.mjs";
 import { register } from "./register.mjs";
 import { documentHits } from "./document.mjs";
 import { insertions } from "./insertions.mjs";
+import { genitiveChains } from "./genitives.mjs";
 import { maskCode, proseRow, proseLines, protectQuotes, sentencesOf } from "./prose.mjs";
 import { controlHits, unicodeHits, visible } from "./unicode.mjs";
 import { spawnSync } from "node:child_process";
@@ -343,6 +344,8 @@ export function lint(text, genre = "doc", mode = "redakcja", { index = false, mo
   const sentences = sentencesOf(prose);
   const inserted = mode !== "korekta" && !["legal", "science"].includes(genre);
   let words = 0, ktory = 0, row = 0, rowStart = 0;
+  const rowStarts = [];
+  for (let r = 0, at = 0; r < lines.length; at += lines[r++].length + 1) rowStarts.push(at);
   const locate = at => {
     while (at > rowStart + lines[row].length) rowStart += lines[row++].length + 1;
     return [row, at - rowStart];
@@ -361,6 +364,14 @@ export function lint(text, genre = "doc", mode = "redakcja", { index = false, mo
     for (const item of insertions(plain).sort((a, b) => a.at - b.at)) {
       const [i, at] = locate(start + item.at);
       push(i, at, "DLUGIE-WTRACENIE", "STYL", plain.slice(item.at, item.end).replace(/\s+/g, " "), { words: item.words, kind: item.kind });
+    }
+    if (!morph) continue;
+    const place = at => { let r = rowStarts.findLastIndex(x => x <= at); return [r, at - rowStarts[r]]; };
+    const guarded = (at, length) => { const [r, c] = place(start + at); return protectedAt(r, c, length); };
+    for (const item of genitiveChains(plain, morph, guarded)) {
+      const [i, at] = place(start + item.at), [j, stop] = place(start + item.end);
+      if (hits.some(h => h.id === "CIAG-ODCZASOWNIKOWY" && h.line - 1 >= i && h.line - 1 <= j && (h.line - 1 > i || h.column - 1 >= at) && (h.line - 1 < j || h.column - 1 < stop))) continue;
+      push(i, at, "CIAG-DOPELNIACZY", "STYL", plain.slice(item.at, item.end).replace(/\s+/g, " "), { nouns: item.nouns });
     }
   }
   hits.sort((a, b) => a.line - b.line || a.column - b.column);

@@ -2,6 +2,16 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.136] - 2026-12-18
+
+### Added
+- `CIAG-DOPELNIACZY` (wskazówka `STYL`, tylko z `--morfeusz`) wskazuje co najmniej cztery rzeczowniki, z których każdy po pierwszym może stać w dopełniaczu, np. „w przypadku braku zgody rodzica dziecka” albo „organów jednostek pomocniczych jednostek samorządu terytorialnego”. Wcześniej linter nie zgłaszał tu nic, choć [skladnia.md](references/skladnia.md) radzi skracać długi ciąg dopełniaczy, a Jasnopis mierzy długość takich łańcuchów ([źródła](references/zrodla.md)). Próg czterech rzeczowników to decyzja projektu. Przymiotniki w dopełniaczu nie przerywają ciągu. Przerywają go interpunkcja, czasownik, przyimek, spójnik, zaimek, liczebnik, imiesłów czynny, wyraz wielką literą w środku zdania, hasło słownika, cytat i kod. Pole `nouns` w JSON podaje liczbę rzeczowników. Gdy fragment wskazuje już `CIAG-ODCZASOWNIKOWY`, druga wskazówka nie powstaje. Korekta jej nie pokazuje, a w tekstach prawnych i naukowych jest wyłączona.
+
+### Changed
+- Most do Morfeusza zwraca też informację, czy forma może być przyimkiem, spójnikiem, zaimkiem, liczebnikiem albo imiesłowem czynnym („do”, „od”, „bez” mają też odczytania rzeczownikowe).
+
+Na 2476 plikach materiałów badawczych (gatunek `doc`, z Morfeuszem) wskazówka dała 1062 trafienia: 314 w aktach prawnych, gdzie gatunek `legal` ją wyłącza, i 54 w literaturze. Wśród 371 różnych fragmentów z pozostałych tekstów około 12 to fałszywe alarmy (zdania angielskie i hiszpańskie oraz zniekształcony tekst z PDF). Pozostałe to rzeczywiste ciągi, głównie w tekstach naukowych i urzędowych.
+
 ## [1.17.135] - 2026-12-18
 
 ### Added

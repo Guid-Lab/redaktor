@@ -34,6 +34,7 @@ export function morphology(texts) {
     throw new Error("Nie udało się wykonać analizy Morfeuszem. Sprawdź środowisko lub podziel dokument.");
   const result = JSON.parse(r.stdout);
   if (result.forms.length !== input.length) throw new Error("Niepełny wynik Morfeusza.");
+  const functional = new Set(input.filter((_, i) => result.functional?.[i]));
   const gerunds = { acc: new Map(), gen: new Map() };
   for (const [i, readings] of result.forms.entries()) {
     for (const [lemma, tag] of readings) {
@@ -59,6 +60,7 @@ export function morphology(texts) {
           archaic,
           numbers: (count ?? "").split("."),
           adjDat: pos === "adj" && third.split(".").includes("dat"),
+          adjCases: pos === "adj" ? third.split(".") : [],
           cases: pos === "subst" ? third.split(".") : [],
           genders: ["subst", "adj"].includes(pos)
             ? fourth.split(".")
@@ -71,6 +73,7 @@ export function morphology(texts) {
   );
   return {
     gerunds: (w, grammaticalCase) => gerunds[grammaticalCase].get(w.normalize("NFC")),
+    functional: (w) => functional.has(w.normalize("NFC")),
     info: { version: result.version, dictionary: result.dictionary, forms: input.length },
     get: (w) => lexicon.get(w.normalize("NFC")) ?? [],
   };
