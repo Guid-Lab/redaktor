@@ -896,9 +896,11 @@ Bez alarmu `CZAS` przechodzą:
 
 Alarm dają „jest rozpatrzony” wobec „zostanie rozpatrzony” oraz „wysyłamy” wobec
 „będziemy wysyłać”. Przy „wysyłamy” → „wyślemy” sprawdź samodzielnie, czy
-czynność trwa dziś, czy dopiero nastąpi. Skrypt nie widzi też zmiany czasu, gdy
-redakcja wymieniła czasownik („kupił” → „nabędzie”) albo przebudowała większość
-zdania. Te miejsca sprawdź samodzielnie.
+czynność trwa dziś, czy dopiero nastąpi. Alarm daje też czas przeszły zamieniony
+na inny czasownik w czasie teraźniejszym lub przyszłym („kupił” → „nabędzie”),
+jeśli reszta zdania się nie zmieniła. Gdy redakcja zmieniła jeszcze inne słowo
+(„udzielił kredytu” → „przyzna kredyt”) albo przebudowała większość zdania,
+sprawdź czas samodzielnie.
 
 Alarm `CZAS` dostaje też plan zamieniony w fakt i fakt zamieniony w plan:
 „Planujemy otwarcie trzech sklepów” → „Otworzyliśmy trzy sklepy”, „Chcemy skrócić

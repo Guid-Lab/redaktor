@@ -382,6 +382,24 @@ function compound(single, aux, verb) {
   return list.some(s => present(s).includes(single));
 }
 
+// „Kupił” i „nabędzie”: inny czasownik w tym samym miejscu, ale też inny czas. Forma przeszła musi mieć
+// samogłoskę przed „ł” lub „li”, bo „źródło”, „hasło” czy „sygnał” to rzeczowniki, a osoba obu form musi się zgadzać.
+const pastForm = /[aeiyuęąó](?:ł(?:[aoy]|[ae][mś]|yśmy|yście)?|li(?:śmy|ście)?)$/u;
+const pastNouns = /^(?:\p{L}*[oó]ł[oa]?|ciało|działo|sygnał\p{L}*|upał|zapał|potencjał|generał|kryształ|rytuał|ideał\p{L}*|finał|sandał|regał|zawał|szał|personel|personał|minerał|arsenał|kardynał|trybunał|kwartał|kanał|kapitał|materiał|oryginał|(?:od|pod|prze|roz|wy|u)?dział|michał|paweł|\p{L}*tytuł|\p{L}*artykuł|partykuł|moduł|reguł|dzieł|haseł|krzeseł|źródeł|węzeł|orzeł|kieł|mała|cała|biała|stała|trwała|dojrzała|wspaniała|doskonała|śmiała|zuchwała|ospała|przestarzała|nieśmiała)$/u;
+const pastPerson = (w) => /(?:łem|łam)$/u.test(w) ? 1 : /(?:łeś|łaś)$/u.test(w) ? 2 : /(?:liśmy|łyśmy)$/u.test(w) ? 4 : /(?:liście|łyście)$/u.test(w) ? 5 : /(?:li|ły)$/u.test(w) ? 6 : 3;
+// Rzeczowniki odczasownikowe i przymiotniki: „zakończenie”, „możliwości”, „nowa”, „rosnący”.
+const nominal = /(?:ow|sk|ck|ąc)[aąeiy]$|(?<!st)[ae]nie$|ości$|cj[aię]$/u;
+// Czas teraźniejszy czasowników relacji: „autor opisał” i „autor przedstawia” podają tę samą treść.
+const telling = /^(?:twierdz|stwierdza|poda|wskazuj|wykazuj|pokazuj|opisuj|pisz|uważ|mówi|podkreśla|zauważa|wyjaśnia|wynika|sugeruj|zaleca|dowodz|omawia|przedstawia|prezentuj|cytuj|potwierdza|zwraca|przypomina|dodaj|oznacza|zna|rozumie|pros|dziękuj|zachęca)/u;
+function swapped(before, after) {
+  if (!pastForm.test(before) || pastNouns.test(before) || passed.test(before) || aims.test(before) || roots(before)?.kind !== "finite") return false;
+  if (roots(before).list.some(x => report.test(x))) return false;
+  if (!finiteLike(after) || nominal.test(after) || telling.test(after) || /[aeiyuąó]ć$/u.test(after)) return false;
+  const p = pastPerson(before);
+  if (p === 3 && /ła$/u.test(before) && /a$/u.test(after)) return false;
+  return person(after) === p;
+}
+
 // Skrót zdania z jedną luką: zdania, w których „będziemy wysyłać” stoi w miejscu jednego słowa, dostają ten sam klucz.
 function holes(list) {
   const map = new Map();
@@ -464,11 +482,15 @@ export function compareTenses(rows, changes) {
     const other = target.get(k);
     if (!other) continue;
     for (const l of list) for (const r of other) {
-      // „Wysyłamy” i „wyślemy” może opisywać tę samą stałą czynność, więc jedno słowo wobec jednego słowa nie daje alarmu.
-      if (l.span === r.span) continue;
+      // „Wysyłamy” i „wyślemy” może opisywać tę samą stałą czynność, więc jedno słowo wobec jednego słowa
+      // daje alarm tylko wtedy, gdy po jednej stronie stoi czas przeszły.
+      if (l.span === 2 && r.span === 2) continue;
       if (taken[0].has(l.row) || taken[1].has(r.row) || governs.test(l.row.words[l.n - 1]?.word ?? "") || !same(l.row, r.row, l.n, l.span, r.n, r.span)) continue;
       const x = l.row.words.slice(l.n, l.n + l.span), y = r.row.words.slice(r.n, r.n + r.span);
-      const hit = l.span === 1 ? compound(x[0].word, y[0].word, y[1].word) : compound(y[0].word, x[0].word, x[1].word);
+      // Forma przeszła musi opisywać zdarzenie, a nie każdą osobę, „która złożyła wniosek”.
+      const real = (row, w) => row.done.some(d => d.at === w.at);
+      const hit = l.span === r.span ? (swapped(x[0].word, y[0].word) && real(l.row, x[0])) || (swapped(y[0].word, x[0].word) && real(r.row, y[0]))
+        : l.span === 1 ? compound(x[0].word, y[0].word, y[1].word) : compound(y[0].word, x[0].word, x[1].word);
       if (hit) push(l.row, x[0], r.row, y[0], false);
     }
   }

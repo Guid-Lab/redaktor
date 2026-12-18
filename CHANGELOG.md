@@ -2,6 +2,14 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.131] - 2026-12-18
+
+### Added
+- `CZAS` obejmuje zmianę czasu razem ze zmianą czasownika. „Klient kupił mieszkanie.” → „Klient nabędzie mieszkanie.” i „Ministerstwo ogłosiło konkurs.” → „Ministerstwo rozpisze konkurs.” dają alarm w obu kierunkach (wcześniej audyt nie zgłaszał nic). Reszta zdania musi zostać bez zmian, a osoba obu form musi się zgadzać.
+- Bez alarmu zostają rzeczowniki i przymiotniki o końcówce czasu przeszłego („źródło” → „pochodzenie”, „trwała zmiana” → „istotna zmiana”, „sygnał” → „komunikat”) oraz czasowniki relacji („autor opisał” → „autor przedstawia”).
+
+Na 20 nowych parach ze zmianą czasu niezgodności było 11, została 1: „Bank udzielił kredytu.” → „Bank przyzna kredyt.”, gdzie zmieniło się też dopełnienie.
+
 ## [1.17.130] - 2026-12-18
 
 ### Added

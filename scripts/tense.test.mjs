@@ -265,3 +265,50 @@ for (const [a, b] of [
   assert.deepEqual(run(a, b), []);
   assert.deepEqual(run(b, a), []);
 });
+
+test("inny czasownik w innym czasie daje alarm", () => {
+  for (const [a, b, x, y] of [
+    ["Klient kupił mieszkanie.", "Klient nabędzie mieszkanie.", "kupił", "nabędzie"],
+    ["Firma zatrudniła dwóch programistów.", "Firma przyjmie dwóch programistów.", "zatrudniła", "przyjmie"],
+    ["Spółka nabyła udziały.", "Spółka kupi udziały.", "nabyła", "kupi"],
+    ["Ministerstwo ogłosiło konkurs.", "Ministerstwo rozpisze konkurs.", "ogłosiło", "rozpisze"],
+    ["Klienci kupili mieszkania.", "Klienci nabędą mieszkania.", "kupili", "nabędą"],
+    ["Wysłaliśmy wnioski.", "Złożymy wnioski.", "Wysłaliśmy", "Złożymy"],
+  ]) {
+    assert.deepEqual(tenses(a, b).map(c => [c.before.frag, c.after.frag]), [[x, y]], a);
+    assert.deepEqual(tenses(b, a).map(c => [c.before.frag, c.after.frag]), [[y, x]], b);
+  }
+});
+
+// Bez alarmu: rzeczowniki i przymiotniki o końcówce czasu przeszłego, czasowniki relacji, ten sam czas.
+for (const [a, b] of [
+  ["Źródło danych jest wiarygodne.", "Pochodzenie danych jest wiarygodne."],
+  ["Sygnał ostrzega kierowcę.", "Komunikat ostrzega kierowcę."],
+  ["Finał odbędzie się w maju.", "Zakończenie odbędzie się w maju."],
+  ["Trwała zmiana wymaga planu.", "Istotna zmiana wymaga planu."],
+  ["Potencjał rynku rośnie.", "Możliwości rynku rośnie."],
+  ["Autor opisał problem.", "Autor przedstawia problem."],
+  ["Koło się kręci.", "Bęben się kręci."],
+  ["Upał doskwiera mieszkańcom.", "Susza doskwiera mieszkańcom."],
+  ["Dojrzała kobieta czyta.", "Młoda kobieta czyta."],
+  ["Klient kupi mieszkanie.", "Klient nabędzie mieszkanie."],
+  ["Klient kupił mieszkanie.", "Klient nabył mieszkanie."],
+  ["Kwartał przyniósł zyski.", "Okres przyniósł zyski."],
+  ["Artykuł opisuje zasady.", "Tekst opisuje zasady."],
+  ["Kanał prowadzi do jeziora.", "Rów prowadzi do jeziora."],
+  ["Materiał leży na stole.", "Towar leży na stole."],
+  ["Ten dział zatrudnia ludzi.", "Ten zespół zatrudnia ludzi."],
+]) test("bez zmiany czasu (inny wyraz): " + a + " → " + b, () => {
+  assert.deepEqual(run(a, b), []);
+  assert.deepEqual(run(b, a), []);
+});
+
+test("zdanie o każdej osobie, „która złożyła”, nie daje alarmu przy innym wyrazie", () => {
+  assert.deepEqual(tenses("Osoby, które złożyły wniosek, otrzymają decyzję.", "Osoby, które złożą wniosek, otrzymają decyzję."), []);
+  assert.deepEqual(tenses("Uczestnik, który nie dostarczył zgody, nie weźmie udziału.", "Uczestnik, który nie dostarczy zgody, nie weźmie udziału."), []);
+});
+
+test("rzeczownik na -ał nie jest formą przeszłą: kwartał → półrocze", () => {
+  for (const [a, b] of [["Kurs trwa kwartał.", "Kurs trwa półrocze."], ["Umowa trwa kwartał.", "Umowa trwa półrocze."]])
+    assert.ok(!run(a, b).some(c => c.id === "CZAS"), a);
+});

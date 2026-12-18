@@ -808,8 +808,11 @@ przyszły albo odwrotnie, audyt daje sygnał `CZAS`.
   alarm, bo zmienia się tylko czas tej samej czynności.
 - „Wysyłamy paczkę” → „Wyślemy paczkę” przechodzi bez alarmu. Oba zdania mogą
   opisywać stałą czynność albo procedurę, więc sprawdź samodzielnie, czy chodzi
-  o dziś, czy o przyszłość. Audyt nie rozpozna też zmiany czasu, gdy razem z nią
-  zmieni się czasownik: „kupił” → „nabędzie”.
+  o dziś, czy o przyszłość.
+- „Klient kupił mieszkanie” → „Klient nabędzie mieszkanie” daje alarm, choć
+  zmienił się też czasownik. Audyt porównuje wtedy osobę obu form i resztę
+  zdania, która musi zostać bez zmian. Gdy zmieni się jeszcze inne słowo
+  („udzielił kredytu” → „przyzna kredyt”), sprawdź czas samodzielnie.
 
 Plan, zamiar i cel nie są jeszcze faktem. Sygnał `CZAS` dają też:
 
