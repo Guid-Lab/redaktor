@@ -211,3 +211,57 @@ test("w warunku zmiana treści nadal daje alarm", () => {
   const ids = run("Jeśli klient jest stały, dostaje rabat.", "Jeśli klient będzie nowy, dostaje rabat.").map(c => c.id);
   assert.ok(ids.includes("TRESC-WARUNKU"));
 });
+
+// „Jest” i „zostanie”: stan dziś wobec zapowiedzi zdarzenia.
+for (const [a, b, old, now] of [
+  ["Wniosek jest rozpatrzony.", "Wniosek zostanie rozpatrzony.", "jest", "zostanie"],
+  ["Umowa jest podpisana.", "Umowa zostanie podpisana.", "jest", "zostanie"],
+  ["Dane są usunięte.", "Dane zostaną usunięte.", "są", "zostaną"],
+]) test("stan i zapowiedź: " + a + " → " + b, () => {
+  for (const markdown of [true, false]) {
+    assert.deepEqual(tenses(a, b, markdown).map(c => [c.before.frag, c.after.frag]), [[old, now]]);
+    assert.deepEqual(tenses(b, a, markdown).map(c => [c.before.frag, c.after.frag]), [[now, old]]);
+  }
+});
+
+// Czas teraźniejszy wobec przyszłego złożonego tego samego czasownika.
+for (const [a, b, old, now] of [
+  ["Wysyłamy faktury co miesiąc.", "Będziemy wysyłać faktury co miesiąc.", "Wysyłamy", "Będziemy"],
+  ["Bank pobiera opłatę.", "Bank będzie pobierać opłatę.", "pobiera", "będzie"],
+  ["Klienci płacą za dostawę.", "Klienci będą płacić za dostawę.", "płacą", "będą"],
+]) test("dziś i potem: " + a + " → " + b, () => {
+  for (const markdown of [true, false]) {
+    assert.deepEqual(tenses(a, b, markdown).map(c => [c.before.frag, c.after.frag]), [[old, now]]);
+    assert.deepEqual(tenses(b, a, markdown).map(c => [c.before.frag, c.after.frag]), [[now, old]]);
+  }
+});
+
+test("„wysłał” i „wysyła” to ten sam czasownik", () => {
+  assert.deepEqual(tenses("Wysłaliśmy paczkę.", "Wysyłamy paczkę.").map(c => [c.before.frag, c.after.frag]), [["Wysłaliśmy", "Wysyłamy"]]);
+  assert.deepEqual(tenses("Przysłał list.", "Przysyła list.").map(c => [c.before.frag, c.after.frag]), [["Przysłał", "Przysyła"]]);
+});
+
+// Bez alarmu: termin, warunek, kolejny krok, dwa czasy przyszłe, stała czynność, formuły grzecznościowe i rzeczowniki.
+for (const [a, b] of [
+  ["Wysyłamy paczkę.", "Wyślemy paczkę."],
+  ["Bank pobiera opłatę.", "Bank pobierze opłatę."],
+  ["Urząd rozpatruje wniosek.", "Urząd rozpatrzy wniosek."],
+  ["Zwracamy pieniądze.", "Zwrócimy pieniądze."],
+  ["Trwa 1,5 dnia.", "Trwa 1,5 dni."],
+  ["Zadzwoń pomiędzy wizytami.", "Zadzwoń między wizytami."],
+  ["Prosimy o kontakt.", "Będziemy prosić o kontakt."],
+  ["Jutro wysyłamy paczkę.", "Jutro wyślemy paczkę."],
+  ["Po zalogowaniu wniosek jest wysłany.", "Po zalogowaniu wniosek zostanie wysłany."],
+  ["Jeśli umowa jest podpisana, zapłacisz.", "Jeśli umowa zostanie podpisana, zapłacisz."],
+  ["Umowa zostanie zawarta jutro.", "Umowa jest zawarta jutro."],
+  ["Zapłacimy za usługę.", "Będziemy płacić za usługę."],
+  ["Wyślemy paczkę.", "Będziemy wysyłać paczkę."],
+  ["Dane zostaną usunięte.", "Dane będą usunięte."],
+  ["Prosimy o kontakt.", "Poprosimy o kontakt."],
+  ["Dziękujemy za cierpliwość.", "Podziękujemy za cierpliwość."],
+  ["Wniosek jest rozpatrywany.", "Wniosek zostaje rozpatrzony."],
+  ["Piszemy w sprawie umowy.", "Piszemy w sprawy umowy."],
+]) test("bez zmiany czasu: " + a + " → " + b, () => {
+  assert.deepEqual(run(a, b), []);
+  assert.deepEqual(run(b, a), []);
+});

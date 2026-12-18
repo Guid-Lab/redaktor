@@ -888,12 +888,17 @@ Bez alarmu `CZAS` przechodzą:
 
 - czasowniki relacji: „autor twierdził” i „autor twierdzi”,
 - stan jako wynik czynności: „umowę podpisano” i „umowa jest podpisana”,
+- czas teraźniejszy wobec przyszłego prostego: „wysyłamy” i „wyślemy”,
+  „klient składa wniosek” i „klient złoży wniosek”. Oba zapisy mogą opisywać stałą
+  procedurę,
 - treść po „aby”, „żeby”, „gdyby”, „jeśli”, „gdy” i „kto”. Zmianę warunku
   zgłasza `TRESC-WARUNKU`.
 
-Skrypt nie odróżnia czasu teraźniejszego od przyszłego („wysyłamy” → „wyślemy”).
-Nie widzi też zmiany czasu, gdy redakcja wymieniła czasownik („kupił” →
-„nabędzie”) albo przebudowała większość zdania. Te miejsca sprawdź samodzielnie.
+Alarm dają „jest rozpatrzony” wobec „zostanie rozpatrzony” oraz „wysyłamy” wobec
+„będziemy wysyłać”. Przy „wysyłamy” → „wyślemy” sprawdź samodzielnie, czy
+czynność trwa dziś, czy dopiero nastąpi. Skrypt nie widzi też zmiany czasu, gdy
+redakcja wymieniła czasownik („kupił” → „nabędzie”) albo przebudowała większość
+zdania. Te miejsca sprawdź samodzielnie.
 
 Alarm `CZAS` dostaje też plan zamieniony w fakt i fakt zamieniony w plan:
 „Planujemy otwarcie trzech sklepów” → „Otworzyliśmy trzy sklepy”, „Chcemy skrócić

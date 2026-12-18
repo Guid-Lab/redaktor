@@ -27,9 +27,10 @@ const attachment =
 const clean = (s) => s.toLowerCase().replace(/ +/g, " ").trim();
 const link = /(?<!\p{L})(i|oraz|lub|albo|bądź)(?!\p{L})/giu;
 const logic = (s) => clean(s).replace(link, (v) => (v === "oraz" ? "i" : v));
-// W warunku „jeśli wniosek jest kompletny” i „jeśli wniosek będzie kompletny” znaczą to samo.
-const futures = { będę: "jestem", będziesz: "jesteś", będzie: "jest", będziemy: "jesteśmy", będziecie: "jesteście", będą: "są" };
-const present = (s) => s.replace(/(?<![\p{L}\p{N}])będ(?:ę|ziesz|zie|ziemy|ziecie|ą)(?![\p{L}\p{N}])/gu, (v) => futures[v]);
+// W warunku „jeśli wniosek jest kompletny” i „jeśli wniosek będzie kompletny” znaczą to samo. Tak samo „jeśli umowa
+// jest podpisana” i „jeśli umowa zostanie podpisana”.
+const futures = { będę: "jestem", będziesz: "jesteś", będzie: "jest", będziemy: "jesteśmy", będziecie: "jesteście", będą: "są", zostanę: "jestem", zostaniesz: "jesteś", zostanie: "jest", zostaniemy: "jesteśmy", zostaniecie: "jesteście", zostaną: "są" };
+const present = (s) => s.replace(/(?<![\p{L}\p{N}])(?:będ(?:ę|ziesz|zie|ziemy|ziecie|ą)|zostan(?:ę|iesz|ie|iemy|iecie|ą))(?![\p{L}\p{N}])/gu, (v) => futures[v]);
 const kind = (word) =>
   word.startsWith("zał")
     ? "załącznik"

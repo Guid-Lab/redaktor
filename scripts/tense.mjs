@@ -4,7 +4,7 @@
 
 const boundary = "(?![\\p{L}\\p{N}])";
 const hint = new RegExp("(?:ł(?:[aoy]|[ae][mś]|y?śmy|y?ście)?|li(?:śmy|ście)?|[aęoyiru][nt][oyaei]|[nt]ych)" + boundary, "iu");
-const future = new RegExp("(?<![\\p{L}\\p{N}])będ(?:ę|zie|ą|ziesz|ziemy|ziecie)" + boundary, "iu");
+const future = new RegExp("(?<![\\p{L}\\p{N}])(?:będ(?:ę|zie|ą|ziesz|ziemy|ziecie)|zostan(?:ie|ą|ę|iesz|iemy|iecie))" + boundary, "iu");
 const split = (text) => text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
 
 // Formy osobowe czasu teraźniejszego i przyszłego dla jednego tematu.
@@ -30,7 +30,7 @@ const irregular = [
   [/^(.*)da$/u, (p) => [p + "dadzą", ...e(p + "daj")]],
   [/^(.*)sta$/u, (p) => [p + "staną", p + "stanę", ...e(p + "stani"), ...e(p + "staj"), p + "stoi", p + "stoją", p + "stoję"]],
   [/^(.*?)(?:(?<=ze|de|be)|e)?bra$/u, (p) => [...e(p + "bierz", p + "bior"), ...a(p + "bier")]],
-  [/^(.*)sła$/u, (p) => a(p + "syła")],
+  [/^(.*)sła$/u, (p) => a(p + "sył")],
   [/^(.*)jecha$/u, (p) => [...e(p + "jedzi", p + "jad"), p + "jeździ", p + "jeżdżą", p + "jeżdża", p + "jeżdżają"]],
   [/^(.*)złoży$/u, (p) => a(p + "skład")],
   [/^(.*)łoży$/u, (p) => a(p + "kład")],
@@ -241,7 +241,8 @@ function analyse(row, place) {
     if (was.test(word) && !mode) row.copula.was ??= words[n];
     if (is.test(word) && !mode) row.copula.is ??= words[n];
     if (now.test(word) && !mode) row.copula.now ??= words[n];
-    if (ahead.test(word) && !mode) row.copula.will ??= words[n];
+    // „Wniosek jest rozpatrzony” to stan dziś, a „wniosek zostanie rozpatrzony” tylko zapowiedź.
+    if (coming.test(word) && !mode) row.copula.will ??= words[n];
     if (passed.test(word) || coming.test(word)) continue;
     // „Będziemy wysyłać” i „będziemy wysyłali” to ten sam czas.
     if (/[aeiyuąó]ć$/u.test(word) && clause().some(x => ahead.test(x))) {
@@ -358,9 +359,60 @@ export function locate(text) {
   };
 }
 
+// Osoba formy osobowej: „wysyłamy” i „będziemy” to obie pierwsza osoba liczby mnogiej.
+const person = (w) => /my$/u.test(w) ? 4 : /cie$/u.test(w) ? 5 : /sz$/u.test(w) ? 2 : /(?:ę|[ae]m)$/u.test(w) ? 1 : /ą$/u.test(w) ? 6 : /[aeiy]$/u.test(w) ? 3 : 0;
+const auxPerson = { będę: 1, będziesz: 2, będzie: 3, będziemy: 4, będziecie: 5, będą: 6 };
+// „Prosimy o kontakt” i „będziemy prosić o kontakt”, „dziękujemy” i „będziemy wdzięczni” to grzecznościowe formuły tej samej prośby.
+const courtesy = /^(?:po)?(?:pros|prosz|dzięk)/u;
+// Po przyimku stoi rzeczownik, a nie czasownik.
+const governs = /^(?:w|we|z|ze|na|do|od|o|u|po|przed|pod|nad|przy|dla|bez|przez|za|między|wobec|według|oprócz|obok|około|ku|dzięki)$/u;
+const finiteLike = (w) => /^\p{L}{3,}$/u.test(w) && !courtesy.test(w) && !nouns.test(w) && !loose.has(w) && !is.test(w) && !passed.test(w) && !coming.test(w) && !roots(w);
+// Czas teraźniejszy czasownika z bezokolicznika: „wysyłać” → „wysyłamy”, „płacić” → „płacimy”.
+function present(stem) {
+  const x = stem.slice(0, -1), last = stem.at(-1);
+  if (last === "a") return [...a(x), ...(/(?:ow|yw|iw)$/u.test(x) ? e(x.slice(0, -2) + "uj") : [])];
+  if (last === "i") return i(x);
+  if (last === "y") return y(x);
+  return [];
+}
+// „Wysyłamy” i „będziemy wysyłać”: czas teraźniejszy wobec przyszłego złożonego.
+function compound(single, aux, verb) {
+  if (!finiteLike(single) || person(single) !== auxPerson[aux]) return false;
+  const list = /[aeiyuąó]ć$/u.test(verb) ? [closed(verb.slice(0, -1))] : roots(verb)?.kind === "finite" ? roots(verb).list : [];
+  return list.some(s => present(s).includes(single));
+}
+
+// Skrót zdania z jedną luką: zdania, w których „będziemy wysyłać” stoi w miejscu jednego słowa, dostają ten sam klucz.
+function holes(list) {
+  const map = new Map();
+  const hash = (s) => { let h = 2166136261; for (let k = 0; k < s.length; k++) h = Math.imul(h ^ s.charCodeAt(k), 16777619); return h >>> 0; };
+  for (const row of list) {
+    const { words } = row;
+    if (row.anchored || words.some(x => unreal.test(x.word) || generic.test(x.word))) continue;
+    const hs = words.map(x => hash(x.word)), pre = [0], suf = Array(words.length + 1).fill(0);
+    for (let n = 0; n < words.length; n++) pre.push((Math.imul(pre[n], 31) + hs[n]) >>> 0);
+    for (let n = words.length - 1; n >= 0; n--) suf[n] = (Math.imul(suf[n + 1], 37) + hs[n]) >>> 0;
+    const add = (n, span) => {
+      const k = `${n}:${words.length - span}:${pre[n]}:${suf[n + span]}`;
+      if (!map.has(k)) map.set(k, []);
+      map.get(k).push({ row, n, span });
+    };
+    for (let n = 0; n < words.length; n++) {
+      if (!/^\p{L}/u.test(words[n].word)) continue;
+      add(n, 1);
+      if (Object.hasOwn(auxPerson, words[n].word) && /^\p{L}/u.test(words[n + 1]?.word ?? "")) add(n, 2);
+    }
+  }
+  return map;
+}
+const same = (p, q, n, span, m, other) => {
+  const x = p.words.map(w => w.word), y = q.words.map(w => w.word);
+  return x.slice(0, n).join(" ") === y.slice(0, m).join(" ") && x.slice(n + span).join(" ") === y.slice(m + other).join(" ");
+};
+
 export function compareTenses(rows, changes) {
   const texts = rows.map(lines => lines.join("\n"));
-  if (texts[0] === texts[1] || !texts.some(x => hint.test(x) || future.test(x))) return;
+  if (texts[0] === texts[1]) return;
   const all = texts.map(read);
   const left = changed(all[0], all[1]), right = changed(all[1], all[0]);
   if (!left.length || !right.length) return;
@@ -404,6 +456,20 @@ export function compareTenses(rows, changes) {
         if (!other) continue;
         for (let n = 0; n < Math.min(list.length, other.length); n++) push(list[n][0], list[n][1], other[n][0], other[n][1], turned);
       }
+    }
+  }
+  // „Wysyłamy faktury” i „będziemy wysyłać faktury”: poza czasownikiem zdania są takie same.
+  const target = holes(right);
+  for (const [k, list] of holes(left)) {
+    const other = target.get(k);
+    if (!other) continue;
+    for (const l of list) for (const r of other) {
+      // „Wysyłamy” i „wyślemy” może opisywać tę samą stałą czynność, więc jedno słowo wobec jednego słowa nie daje alarmu.
+      if (l.span === r.span) continue;
+      if (taken[0].has(l.row) || taken[1].has(r.row) || governs.test(l.row.words[l.n - 1]?.word ?? "") || !same(l.row, r.row, l.n, l.span, r.n, r.span)) continue;
+      const x = l.row.words.slice(l.n, l.n + l.span), y = r.row.words.slice(r.n, r.n + r.span);
+      const hit = l.span === 1 ? compound(x[0].word, y[0].word, y[1].word) : compound(y[0].word, x[0].word, x[1].word);
+      if (hit) push(l.row, x[0], r.row, y[0], false);
     }
   }
 }

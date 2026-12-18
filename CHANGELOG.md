@@ -2,6 +2,18 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.130] - 2026-12-18
+
+### Added
+- `CZAS` obejmuje zmianę „jest” na „zostanie” i odwrotnie. „Wniosek jest rozpatrzony.” → „Wniosek zostanie rozpatrzony.” i „Dane są usunięte.” → „Dane zostaną usunięte.” dają alarm w obu kierunkach (wcześniej audyt nie zgłaszał nic). Bez alarmu zostaje zdanie z terminem, kolejnym krokiem albo warunkiem, tak jak przy „będzie”.
+- `CZAS` obejmuje czas przyszły złożony tego samego czasownika: „Wysyłamy faktury co miesiąc.” → „Będziemy wysyłać faktury co miesiąc.” i „Bank pobiera opłatę.” → „Bank będzie pobierać opłatę.” dają alarm w obu kierunkach. „Wysyłamy paczkę.” → „Wyślemy paczkę.” nadal przechodzi bez alarmu, bo oba zdania mogą opisywać stałą procedurę.
+
+### Fixed
+- „Wysłaliśmy paczkę.” → „Wysyłamy paczkę.” i „Przysłał list.” → „Przysyła list.” dają `CZAS`. Wcześniej audyt nie łączył „wysłał” z „wysyła”.
+- „Jeśli umowa jest podpisana” → „Jeśli umowa zostanie podpisana” nie daje już fałszywego `TRESC-WARUNKU`.
+
+Na 32 nowych parach niezgodności było 13, została 0.
+
 ## [1.17.129] - 2026-12-18
 
 ### Added

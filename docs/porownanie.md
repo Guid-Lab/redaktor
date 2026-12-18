@@ -802,8 +802,14 @@ przyszły albo odwrotnie, audyt daje sygnał `CZAS`.
   opisuje stan dziś, drugie go zapowiada. Alarmu nie ma, gdy zdanie podaje termin
   („w niedzielę”, „od stycznia”, „za tydzień”), kolejny krok („po zalogowaniu”,
   „następnie”) albo warunek („w razie awarii”, „jeśli”).
-- „Wysyłamy” → „wyślemy” audyt pomija. Nie rozpozna też zmiany czasu, gdy razem
-  z nią zmieni się czasownik: „kupił” → „nabędzie”. Te zmiany sprawdź samodzielnie.
+- „Wniosek jest rozpatrzony” → „Wniosek zostanie rozpatrzony” daje alarm: pierwsze
+  zdanie mówi, że sprawę załatwiono, drugie tylko to zapowiada.
+- „Wysyłamy faktury co miesiąc” → „Będziemy wysyłać faktury co miesiąc” daje
+  alarm, bo zmienia się tylko czas tej samej czynności.
+- „Wysyłamy paczkę” → „Wyślemy paczkę” przechodzi bez alarmu. Oba zdania mogą
+  opisywać stałą czynność albo procedurę, więc sprawdź samodzielnie, czy chodzi
+  o dziś, czy o przyszłość. Audyt nie rozpozna też zmiany czasu, gdy razem z nią
+  zmieni się czasownik: „kupił” → „nabędzie”.
 
 Plan, zamiar i cel nie są jeszcze faktem. Sygnał `CZAS` dają też:
 
