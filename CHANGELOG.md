@@ -2,6 +2,16 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.140] - 2026-12-19
+
+### Fixed
+- Porównanie dwóch wersji czyta różnicę czasu jako miarę. „Spóźnił się o godzinę.” → „Spóźnił się o 60 minut.”, „Termin przesunięto o tydzień.” → „Termin przesunięto o 7 dni.”, „Przyszedł o godzinę wcześniej.” → „Przyszedł godzinę wcześniej.” i „W rok później wrócił do kraju.” → „Rok później wrócił do kraju.” nie dają już fałszywego `MIARA`. Okres po „o” audyt czyta tylko do dwóch wyrazów po czasowniku albo przymiotniku zmiany (spóźnić się, opóźnić, przesunąć, wydłużyć, skrócić, cofnąć, starszy, młodszy i podobne) albo przed „wcześniej”, „później”, „dłużej”, „krócej”. „Prosił o godzinę.”, „Chodzi o dzień.” i „o godzinę wcześniej ustaloną” zostają bez odczytu. Szczegóły i granice: [porownanie.md](docs/porownanie.md#czas-trwania).
+
+### Changed
+- „Spóźnił się o godzinę.” → „Spóźnił się o minutę.”, „Pociąg ma opóźnienie o godzinę.” → „o minutę”, „Zegar śpieszy się o minutę.” → „o sekundę” i „Spóźnił się o godzinę.” → „Spóźnił się o chwilę.” dają teraz `MIARA` (wcześniej brak sygnału). „Termin przesunięto o tydzień.” → „o miesiąc”, „Jest starszy o rok od brata.” → „o miesiąc” i „Rok później wyjechał.” → „Miesiąc później wyjechał.” dają `MIARA` zamiast `PRZECIWIENSTWO`.
+
+Na 9394 parach kontrolnych (w tym 24 nowych z różnicą czasu) niezgodnych z oczekiwaniem było 518, teraz 507: 11 par naprawionych, żadna nowa. Fuzz różnicowy na dokumentacji i materiałach badawczych (ponad 45 tys. par) nie pokazał innych zmian.
+
 ## [1.17.139] - 2026-12-19
 
 ### Fixed

@@ -49,7 +49,6 @@ for (const [a, b] of [
   ["Zapisz godzinę i datę.", "Zapisz czas i datę."],
   ["Był dzień.", "Było południe."],
   ["Miał dzień.", "Miał chwilę."],
-  ["Spóźnił się o godzinę.", "Spóźnił się o chwilę."],
   ["Zapłacił 5 zł za godzinę.", "Zapłacił 5 zł za usługę."],
   // Wielka litera w środku zdania to tytuł albo nazwa.
   ["Czytałem Dzień.", "Czytałem Noc."],

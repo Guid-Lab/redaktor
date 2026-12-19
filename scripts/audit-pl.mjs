@@ -190,7 +190,7 @@ const ordinaryPeriod = "(?:przez|trwa|potrwa|obowiązuje|trwał[aoy]?|potrwał[a
 // („na godzinę”, „tę godzinę”, „każdy dzień”, „prawie godzinę”). Rok, miesiąc, tydzień i dzień po „zostać” czytamy
 // tylko w trybie rozkazującym, bo „Został rok.” mówi, ile zostało. Po okresie musi stać koniec zdania albo przecinek,
 // bo „zapisz godzinę i datę” wylicza dane. Wpis stoi poza głównym wzorcem, który jest blisko granicy optymalizacji V8.
-const spanStem = "(?:czek|trw|pracow|pracuj|spa|śpi|śpię|mieszk|siedz|siedzia|leż|leża|przebyw|chorow|choruj|uczy|ucz[oy]ł|" +
+const spanStem = "(?:spóźni|czek|trw|pracow|pracuj|spa|śpi|śpię|mieszk|siedz|siedzia|leż|leża|przebyw|chorow|choruj|uczy|ucz[oy]ł|" +
   "studiow|studiuj|jecha|jedzi|jad|jedz|jech|szł|szed|idzie|idą|idę|idzi|lecia|leci|płyn|bieg|chodzi|jeździ|gotow|gotuj|" +
   "piek|piecz|czyt|rozmawi|odpoczyw|odpocz|ćwicz|gra|walcz|płak|płacz|milcz|szuka|żył|żyj|żyl|służ|obowiązyw|obowiązuj|" +
   "zajm|zajął|zajęł|wytrzym)";
@@ -333,10 +333,31 @@ const barePart = new RegExp("(?<![\\p{L}\\p{N}_])" + barePeriod + "(?= *[.,;!?�
 // Wielka litera w środku zdania („Czytałem Dzień.”) oznacza tytuł albo nazwę, nie okres.
 const bareMeasures = text => bareHintPeriod.test(text)
   ? Array.from(text.matchAll(barePart)).filter(m => !/\p{Lu}/u.test(m[0])).map(measureOf) : [];
+// Różnica czasu: „spóźnił się o godzinę”, „przesunięto termin o tydzień”, „o godzinę wcześniej”, „dzień później”.
+// Okres po „o” czytamy tylko po czasowniku albo przymiotniku zmiany (spóźnić, przesunąć, wydłużyć, starszy…)
+// albo przed stopniem wyższym, bo „prosił o godzinę” i „chodzi o dzień” nie podają różnicy. Bez „o” tylko przed
+// „wcześniej”, „później”, „dłużej” i „krócej”: „Dzień dłuższy niż noc” mówi o porze dnia.
+const shiftStem = "(?:spóźni|spóźnia|opóźni|opóźnia|późni|przesun|przesuw|wydłuż|skróc|skraca|przedłuż|cofn|cofa|przyspiesz|" +
+  "przyśpiesz|spiesz|śpiesz|wyprzedz|przestaw|zwiększ|zmniejsz|starsz|młodsz|dłuższ|krótsz)";
+const shiftVerb = "(?<![\\p{L}])" + shiftStem + "\\p{L}*(?: +\\p{L}+){0,2} +o +";
+const shiftAdverb = "(?:wcześniej|później|dłużej|krócej)";
+// „O godzinę wcześniej ustaloną” określa imiesłów, nie różnicę.
+const shiftTail = "(?![\\p{L}])(?! +\\p{L}+(?:on|an|ęt|yt)(?:[aąeiy]|ego|ej|ych|ym|ymi)(?![\\p{L}]))";
+const shiftAfter = "(?:" + shiftAdverb + "|szybciej|wolniej|(?:wcześniejsz|późniejsz|dłuższ|krótsz|starsz|młodsz)\\p{L}*)" + shiftTail;
+// „W rok później” znaczy to samo co „rok później”.
+const shiftNotAfter = spanNotAfter.replace("|w|we|", "|");
+const shiftForm = "(?:" + bareFeminineForm + "|" + bareMasculineForm + ")";
+const shiftPart = new RegExp("(?<![\\p{L}\\p{N}_])(?:(?<=" + shiftVerb + ")" + shiftForm + "(?= *[.,;!?…]| *$| +(?:od|niż|względem)(?![\\p{L}]))|" +
+  "(?<=(?<![\\p{L}\\p{N}_])o +)" + shiftForm + "(?= +" + shiftAfter + ")|" + shiftNotAfter + shiftForm + "(?= +" + shiftAdverb + shiftTail + "))", "giu");
+const shiftHint = /(?:godzinę|minutę|sekundę|rok|miesiąc|tydzień|dzień)(?![\p{L}])/iu;
+// Wielka litera wolna jest tylko na początku zdania: „Rok później wyjechał.”
+const sentenceStart = /(?:^|[.!?…] +)[\s>#*_-]*$/u;
+const shiftMeasures = text => shiftHint.test(text)
+  ? Array.from(text.matchAll(shiftPart)).filter(m => !/\p{Lu}/u.test(m[0].slice(1)) && (!/^\p{Lu}/u.test(m[0]) || sentenceStart.test(text.slice(0, m.index)))).map(measureOf) : [];
 const strictMeasures = text => [
   ...(text.includes("mA") ? text.matchAll(strictUnit) : []),
   ...(describedHint.test(text) ? text.matchAll(describedUnit) : []),
-].map(measureOf).concat(singleMeasures(text), caseMeasures(text), bareMeasures(text));
+].map(measureOf).concat(singleMeasures(text), caseMeasures(text), bareMeasures(text), shiftMeasures(text));
 // Granica przed samą jednostką czasu: „do roku” i „do tygodnia” znaczą „do jednego roku” i „do jednego tygodnia”.
 // Po jednostce musi stać koniec członu, nawias, myślnik, spójnik albo słowo z zamkniętej listy, bo „do roku szkolnego”, „do roku 2019”
 // i „do godziny rozpoczęcia” nazywają chwilę, a nie okres. „Od roku” podaje początek, „co do minuty” dokładność,

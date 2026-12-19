@@ -1085,6 +1085,21 @@ Okres po czasowniku spoza listy („analizowaliśmy tydzień”), po przybliżen
 („prawie godzinę”), dalej niż dwa wyrazy od czasownika i w środku zdania
 („czekał tydzień na odpowiedź”) audyt czyta jak dotąd; sprawdź go ręcznie.
 
+Różnicę czasu audyt też czyta jako miarę: „spóźnił się o godzinę”, „termin
+przesunięto o tydzień”, „jest starszy o rok”, „o godzinę wcześniej” i „dzień
+później”. Okres po „o” liczy tylko do dwóch wyrazów po czasowniku albo
+przymiotniku zmiany (spóźnić się, opóźnić, przesunąć, wydłużyć, skrócić,
+przedłużyć, cofnąć, przyspieszyć, śpieszyć się, starszy, młodszy, dłuższy,
+krótszy i podobne) albo przed stopniem wyższym („wcześniej”, „później”,
+„dłużej”, „krócej”). „Spóźnił się o godzinę” → „o minutę” daje `MIARA`, a „o
+godzinę” → „o 60 minut” i „termin przesunięto o tydzień” → „o 7 dni” nie dają
+sygnału. Bez „o” okres czyta tylko przed „wcześniej”, „później”, „dłużej” i
+„krócej”, bo „Dzień dłuższy niż noc” mówi o porze dnia. „Prosił o godzinę”,
+„chodzi o dzień” i „o godzinę wcześniej ustaloną” zostają bez odczytu.
+Czasownik zmiany dalej niż dwa wyrazy przed „o” („przesunięto termin
+zakończenia prac o tydzień”) i okres przed innym wyrazem niż koniec zdania,
+przecinek, „od”, „niż” albo „względem” sprawdź ręcznie.
+
 ### Początek terminu
 
 Przy sygnale `POCZATEK-TERMINU` porównaj zdarzenie i dokument. Skrypt rozróżnia
