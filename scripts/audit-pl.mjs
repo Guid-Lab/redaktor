@@ -390,6 +390,10 @@ const yearLimits = text => /lat +\d/iu.test(text) ? Array.from(text.matchAll(yea
   !/^[2-9]0$/u.test(m[2]) && !/od +lat +\d+ *$/iu.test(text.slice(0, m.index)))
   .flatMap(m => [{ id: "GRANICA", key: keyOf("GRANICA", m[1].toLowerCase()), at: m.index, size: 2 },
     { id: "MIARA", key: keyOf("MIARA", m[2] + " lat"), at: m.index + m[0].indexOf("lat"), size: m[0].length - m[0].indexOf("lat") }]) : [];
+const halfMeasures = text => /i +pół +\p{L}/iu.test(text) ? Array.from(text.matchAll(halfMeasure), m => {
+  const n = numerals.get(m[1].toLowerCase()) ?? Number(m[1]);
+  return { id: "MIARA", key: keyOf("MIARA", String(n + 0.5).replace(".", ",") + " " + m[2].toLowerCase()), at: m.index, size: m[0].length };
+}) : [];
 // Szybkie sito: wiersz bez słowa liczby nie ma kwoty, procentu ani miary słownie.
 // „Jeden” stoi tu osobno, bo sam liczbą słownie nie jest: „do jednego kilograma” i „jeden złoty” czyta dopiero jednostka.
 const wordHint = new RegExp("(?<![\\p{L}\\p{N}_])(?:" + wordStart + "|jed(?:en|n(?:ego|ej|ą|a|o|emu|ym))(?![\\p{L}\\p{N}_])|kilk|par[ęu]|paroma|" + ordinalStems + ")", "iu");
@@ -419,7 +423,11 @@ function wordAmount(value, rest, before, hazy, ordinal) {
 // Jednostka po „jeden”, przed którą „od” i „do” są granicą: „do jednego miesiąca” i „od jednego kilograma”.
 const onePeriod = new RegExp("^" + dayWords + "$", "iu");
 const oneUnit = word => Boolean(wordAmount("1", " " + word)) || onePeriod.test("jeden " + word);
-const measuredWords = new RegExp('(?<![\\p{L}\\p{N}_])(?:' + dayWords + '|' + period + '(?= *[.,;!?…]| +' + periodFollow + '| *$))(?![\\p{L}\\p{N}_])', 'giu');
+// „Dwa i pół roku” to „2,5 roku”, a „trzy i pół godziny” to „3,5 godziny”. Bez tego audyt widzi tylko „pół roku”.
+const halfUnit = "(?:roku|lat|miesiąca|miesięcy|tygodnia|tygodni|dnia|dni|doby|dób|godziny|godzin|minuty|minut|sekundy|sekund)";
+const halfCore = "(\\d{1,3}|" + [...numerals.keys()].join("|") + ") +i +pół +(" + halfUnit + ")";
+const halfMeasure = new RegExp("(?<![\\p{L}\\p{N}_])" + halfCore + "(?![\\p{L}\\p{N}_])", "giu");
+const measuredWords = new RegExp('(?<![\\p{L}\\p{N}_])(?:' + halfCore.replace(/\((?!\?)/gu, "(?:") + '|' + dayWords + '|' + period + '(?= *[.,;!?…]| +' + periodFollow + '| *$))(?![\\p{L}\\p{N}_])', 'giu');
 // „Zadzwoń, kiedy dojedziesz.” to ten sam warunek czasu co „Kiedy dojedziesz, zadzwoń”. Wspólny wzorzec liczy
 // „kiedy” tylko przed przecinkiem, a zdanie podrzędne na końcu zdania czyta ten osobny wzorzec. Słowa, po których
 // „kiedy” zaczyna pytanie zależne albo określa rzeczownik („nie wiem, kiedy”, „dzień, kiedy”), opisuje whenLead.
@@ -1004,7 +1012,7 @@ function extract(text, morph, places, glossary, markdown) {
     const whole = next ? normalized.trimEnd() + " " + next.trimStart().replace(/\p{Zs}/gu, " ") : normalized;
     const bare = bareLimits(whole, prior, normalized.trimEnd().length)
       .flatMap(x => [{ id: "GRANICA", key: "do", at: x.at, size: 2 }, { id: "MIARA", key: x.key, at: x.unit, size: x.size }])
-      .concat(yearLimits(normalized));
+      .concat(yearLimits(normalized), halfMeasures(normalized));
     const indent = normalized.length - normalized.trimStart().length;
     if (i > 0 && consumed <= indent && bareHint.test(normalized.slice(indent, indent + 12)) && continuation(plain, i - 1)) {
       const head = /(?<![\p{L}\p{N}_])do *$/iu.exec(plain[i - 1].replace(/[\p{Zs}\t]/gu, " "));

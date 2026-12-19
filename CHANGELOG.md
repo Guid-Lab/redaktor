@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.143] - 2026-12-19
+
+### Fixed
+- Porównanie dwóch wersji czyta liczbę z połową („dwa i pół roku”, „dwóch i pół roku”, „2 i pół roku”, „trzy i pół godziny”) jak ułamek dziesiętny z tą samą jednostką czasu. „Dwa i pół roku” → „2,5 roku” albo „30 miesięcy”, „trzy i pół godziny” → „3,5 godziny” albo „210 minut” i „po dwóch i pół roku” → „po 2,5 latach” nie dają już fałszywych `LICZBA` i `MIARA`. Inna liczba („trzy lata”, „3,5 roku”), utrata połowy („dwa lata”) i inna jednostka („4,5 miesiąca” → „4,5 roku”) dają `MIARA`. Zapis „2½ roku” zostaje bez odczytu. Szczegóły: [porownanie.md](docs/porownanie.md#czas-trwania).
+
+Na 9475 parach kontrolnych (w tym 20 nowych z liczbą z połową) niezgodnych z oczekiwaniem było 508, teraz 505: 3 wcześniejsze pary naprawione, żadna nowa. Fuzz różnicowy na dokumentacji i materiałach badawczych (ponad 46 tys. par) nie pokazał innych zmian.
+
 ## [1.17.142] - 2026-12-19
 
 ### Fixed

@@ -1108,8 +1108,16 @@ pełnych 3 lat” nie dają sygnału. Inna długość („ostatnie 3 lata” →
 lata”) albo inny przymiotnik („ostatnie” → „kolejne”, „pełne” → „całe”) daje
 `MIARA`, podobnie jak usunięcie przymiotnika i zmiana „przez pierwsze 3
 miesiące” na „po pierwszych 3 miesiącach”, bo to czas po okresie, a nie sam
-okres. „Przez ostatni rok” bez liczby i „dwa i pół roku” audyt czyta jak
-dotąd; sprawdź je ręcznie.
+okres. „Przez ostatni rok” bez liczby audyt czyta jak dotąd; sprawdź go
+ręcznie.
+
+Liczbę z połową („dwa i pół roku”, „dwóch i pół roku”, „2 i pół roku”, „trzy
+i pół godziny”) audyt czyta jak ułamek dziesiętny z tą samą jednostką.
+„Dwa i pół roku” → „2,5 roku” albo „30 miesięcy” i „trzy i pół godziny” →
+„3,5 godziny” albo „210 minut” nie dają sygnału. Inna liczba („dwa i pół
+roku” → „trzy lata”, „3,5 roku”), utrata połowy („dwa lata”) i inna jednostka
+(„4,5 miesiąca” → „4,5 roku”) dają `MIARA`. Zapis „2½ roku” audyt czyta
+osobno i dalej zgłasza; sprawdź go ręcznie.
 
 Szyk odwrotny „do lat 3” i „od lat 3”, częsty w przepisach i regulaminach,
 audyt czyta jak „do 3 lat” i „od 3 lat”. „Kara do lat 3” → „Kara do 3 lat”,

@@ -598,8 +598,9 @@ Okresu pisanego wielką literą po liczbie („3 Roku”) i numeru w komórce
 tabeli skrypt nie zrównuje: „3 rok” i „3. rok” w komórce dostają alarm
 `KOMORKA-TABELI`. Liczebnik porządkowy w wyróżnieniu przed okresem, np.
 „do **dziesiątego** dnia miesiąca” wobec „do 10 dnia miesiąca”, dostaje
-alarm `GRANICA`. Zapis „2,5 roku” wobec „dwa i pół roku” dostaje alarmy
-`LICZBA` i `MIARA`, a „1/2 roku” wobec „pół roku” też dostaje alarm.
+alarm `GRANICA`. Zapis „2,5 roku” wobec „dwa i pół roku” i „3,5 godziny”
+wobec „trzy i pół godziny” przechodzą bez zgłoszenia, a „1/2 roku” wobec
+„pół roku” i „2½ roku” wobec „dwa i pół roku” dostają alarm.
 
 Jednostki czasu skrypt czyta jako miarę także w miejscowniku i narzędniku
 liczby mnogiej: „dniach”, „dniami”, „tygodniach”, „tygodniami”,
@@ -754,8 +755,8 @@ przyimku nie jest miarą, więc „po roku” → „po miesiącu” i „po rok
 roku” albo „po upływie roku” i „po 1 tygodniu” wobec „po tygodniu” dostają
 alarm. „W ciągu tygodnia” → „po upływie tygodnia” dostaje alarm
 `PRZECIWIENSTWO`. Zapis „po 1 dniu” wobec „po jednym dniu”
-dostaje alarm `LICZBA`, a „po 2,5 latach” wobec „po dwóch i pół roku” alarmy
-`LICZBA` i `MIARA`.
+dostaje alarm `LICZBA`, a „po 2,5 latach” wobec „po dwóch i pół roku”
+przechodzi bez zgłoszenia.
 Kwartałów i półroczy jako miary skrypt nie czyta w żadnym przypadku: „po
 3 kwartałach” → „po 3 półroczach” i „w ciągu 3 kwartałów” → „w ciągu 3
 półroczy” przechodzą bez zgłoszenia, tak samo jak zmiana związku czasu przy
