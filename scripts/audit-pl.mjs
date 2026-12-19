@@ -273,7 +273,9 @@ const describedHint = new RegExp("(?:" + between + ")(?:e|ych)|(?:" + betweenSof
 // i przed słowem, które nazywa okres liczony numerami, np. „1 dnia miesiąca”, „1 tygodnia stycznia” i „1 roku życia”.
 const monthGenitive = "stycznia|lutego|marca|kwietnia|maja|czerwca|lipca|sierpnia|września|października|listopada|grudnia";
 const singleUnit = "dzień roboczy|dzień kalendarzowy|dzień|dnia|tydzień|tygodnia|miesiąc|miesiąca|rok|roku";
-const singlePart = new RegExp("(?<![\\p{L}\\p{N}_.,/:–-])(?:1|\\d+[.,]\\d+)[*_]{0,3} +[*_]{0,3}(?:" + singleUnit + ")(?![\\p{L}\\p{N}_])"
+// Przymiotnik przed ułamkiem należy do miary jak w „ostatnie 30 miesięcy”: „przez ostatnie 2,5 roku”.
+const singleLead = "(?:(?:(?:" + capital(between) + ")(?:e|ych)|(?:" + capital(betweenSoft) + ")(?:ie|ich)) +(?=\\d+[.,]\\d))?";
+const singlePart = new RegExp("(?<![\\p{L}\\p{N}_.,/:–-])" + singleLead + "(?:1|\\d+[.,]\\d+)[*_]{0,3} +[*_]{0,3}(?:" + singleUnit + ")(?![\\p{L}\\p{N}_])"
   + "(?<!(?<![\\p{L}\\p{N}_])(?:we?|na) +1 +roku)"
   + "(?! +(?:(?:robocz|kalendarzow)(?:y|ego|ym) +)?(?:życia|studiów|nauki|ciąży|miesiąca|kwartału|roku|każdego|danego|następnego|kolejnego|bieżącego|" + monthGenitive + ")(?![\\p{L}\\p{N}_]))", "giu");
 const singleHint = new RegExp("\\d[*_]{0,3} +[*_]{0,3}(?:" + singleUnit + ")", "iu");
@@ -309,7 +311,7 @@ const agos = text => agoHint.test(text) ? Array.from(text.matchAll(agoPart), m =
 function turns(text) {
   const list = [];
   if (!turnHint.test(text)) return list;
-  const measures = new Set(Array.from(text.matchAll(singlePart), m => m.index));
+  const measures = new Set(Array.from(text.matchAll(singlePart), m => m.index + m[0].search(/\d/u)));
   for (const m of text.matchAll(turnDigit)) {
     const [, digits, letters, , unit, kind] = m;
     if (measures.has(m.index)) continue;
@@ -390,9 +392,13 @@ const yearLimits = text => /lat +\d/iu.test(text) ? Array.from(text.matchAll(yea
   !/^[2-9]0$/u.test(m[2]) && !/od +lat +\d+ *$/iu.test(text.slice(0, m.index)))
   .flatMap(m => [{ id: "GRANICA", key: keyOf("GRANICA", m[1].toLowerCase()), at: m.index, size: 2 },
     { id: "MIARA", key: keyOf("MIARA", m[2] + " lat"), at: m.index + m[0].indexOf("lat"), size: m[0].length - m[0].indexOf("lat") }]) : [];
+// „Ostatnie dwa i pół roku” to „ostatnie 2,5 roku” i „ostatnie 30 miesięcy”.
+const halfLead = new RegExp("(?<![\\p{L}\\p{N}_])(" + betweenLead + ") +$", "iu");
 const halfMeasures = text => /i +pół +\p{L}/iu.test(text) ? Array.from(text.matchAll(halfMeasure), m => {
   const n = numerals.get(m[1].toLowerCase()) ?? Number(m[1]);
-  return { id: "MIARA", key: keyOf("MIARA", String(n + 0.5).replace(".", ",") + " " + m[2].toLowerCase()), at: m.index, size: m[0].length };
+  const lead = halfLead.exec(text.slice(Math.max(0, m.index - 40), m.index));
+  const at = lead ? m.index - lead[0].length : m.index;
+  return { id: "MIARA", key: keyOf("MIARA", (lead ? lead[1] + " " : "") + String(n + 0.5).replace(".", ",") + " " + m[2].toLowerCase()), at, size: m.index + m[0].length - at };
 }) : [];
 // „Przez ostatni rok” to „w ciągu ostatniego roku” i „przez ostatnie 12 miesięcy”, a „przez kolejny rok” to inny okres.
 const oneUnits = new Map(Object.entries({ rok: "rok roku", miesiąc: "miesiąc miesiąca", tydzień: "tydzień tygodnia", dzień: "dzień dnia",

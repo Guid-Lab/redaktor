@@ -487,6 +487,9 @@ Po „przez” i „w ciągu” skrypt czyta też okres bez liczby: „przez ost
 to jeden rok z przymiotnikiem „ostatni”, więc „w ciągu ostatniego roku” i
 „przez ostatnie 12 miesięcy” przechodzą bez zgłoszenia, a „przez kolejny rok”
 i „przez ostatni miesiąc” dostają alarm `MIARA`.
+Przymiotnik stoi też przed ułamkiem i liczbą z połową: „przez ostatnie 2,5
+roku”, „przez ostatnie dwa i pół roku” i „przez ostatnie 30 miesięcy” to ta
+sama miara, a „kolejne 2,5 roku” i samo „2,5 roku” dostają alarm `MIARA`.
 W nagłówku „Etap 2 Kolejne lata” liczba jest numerem, bo przymiotnik po
 liczbie zaczyna się wielką literą.
 

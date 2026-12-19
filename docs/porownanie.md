@@ -1128,6 +1128,13 @@ roku” → „trzy lata”, „3,5 roku”), utrata połowy („dwa lata”) i 
 („4,5 miesiąca” → „4,5 roku”) dają `MIARA`. Zapis „2½ roku” audyt czyta
 osobno i dalej zgłasza; sprawdź go ręcznie.
 
+Przymiotnik przed ułamkiem i przed liczbą z połową należy do miary tak samo jak
+przy liczbie całkowitej. „Przez ostatnie 2,5 roku” → „przez ostatnie 30
+miesięcy”, „przez ostatnie dwa i pół roku” → „przez ostatnie 2,5 roku” i
+„przez kolejne trzy i pół godziny” → „przez kolejne 3,5 godziny” nie dają
+sygnału. Inny przymiotnik („ostatnie 2,5 roku” → „kolejne 2,5 roku”) i
+usunięcie przymiotnika („przez dwa i pół roku”) dają `MIARA`.
+
 Szyk odwrotny „do lat 3” i „od lat 3”, częsty w przepisach i regulaminach,
 audyt czyta jak „do 3 lat” i „od 3 lat”. „Kara do lat 3” → „Kara do 3 lat”,
 „do lat 5” → „do pięciu lat” i „dzieci do lat 18” → „dzieci do 18 lat” nie dają

@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.145] - 2026-12-19
+
+### Fixed
+- Porównanie dwóch wersji wiąże przymiotnik przed ułamkiem i przed liczbą z połową z miarą tak samo jak przy liczbie całkowitej. „Przez ostatnie 2,5 roku” → „przez ostatnie 30 miesięcy”, „przez ostatnie dwa i pół roku” → „przez ostatnie 2,5 roku”, „przez kolejne trzy i pół godziny” → „przez kolejne 3,5 godziny” i „w ciągu ostatnich 2,5 roku” → „w ciągu ostatnich 30 miesięcy” nie dają już fałszywego `MIARA`. Zmiana „ostatnie 2,5 roku” na „kolejne 2,5 roku” albo samo „2,5 roku”, wcześniej przepuszczana, daje `MIARA`. Szczegóły: [porownanie.md](docs/porownanie.md#czas-trwania).
+
+Wszystkie 20 nowych par kontrolnych z przymiotnikiem przy ułamku są zgodne (poprzednia wersja myliła się w 17). Na 9495 wcześniejszych parach wynik bez zmian: żadna nowa niezgodność. Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał innych zmian.
+
 ## [1.17.144] - 2026-12-19
 
 ### Fixed
