@@ -478,6 +478,13 @@ Skrypt zna też miary kuchenne i dawki: łyżkę, łyżeczkę, szklankę, kropl�
 tabletkę i kapsułkę. Zmiana „3 łyżki” na „3 łyżeczki” albo „2 tabletki” na
 „2 kapsułki” daje alarm `MIARA`.
 
+Po „1” skrypt czyta jednostkę także w miejscowniku i narzędniku liczby
+pojedynczej: „po 1 kilometrze” i „po 1 km”, „po 1 minucie” i „po 1 min”
+oraz „po 1 tabletce” i „po jednej tabletce” znaczą to samo, a „po 1
+kilometrze” → „po 1 metrze”, „po 1 łyżce” → „po 1 łyżeczce”, „z 1 godziną
+zapasu” → „z 1 minutą zapasu” i „na 1 gigabajcie” → „na 1 megabajcie”
+dostają alarm `MIARA`.
+
 Miarę czyta także wtedy, gdy przy liczbie stoi przymiotnik, np. „5 pełnych
 litrów”, „pięć pełnych litrów”, „30 kolejnych dni”, „kolejne 30 dni”, „całe
 trzy dni” i „3 czubate łyżki”. Lista przymiotników jest zamknięta: pełny,
@@ -544,10 +551,11 @@ to rok kalendarzowy i zostaje zwykłą liczbą: „w 2019 roku”, „w 2019 r.�
 „w roku 2019” i „w 2019” znaczą to samo, a „w 2019 roku” → „w 2020 roku”
 dostaje alarm `LICZBA`.
 
-Liczba „1” przed okresem jest zwykle miarą („1 rok”, „1 dnia”). Numerem
-jest w zapisach „w 1 roku” i „na 1 roku”, w miejscowniku („w 1 dniu”,
-„w 1 tygodniu”) oraz przed słowem, które nazywa okres
-liczony numerami: „życia”, „studiów”, „nauki”, „ciąży”, „miesiąca”,
+Liczba „1” przed okresem jest zwykle miarą („1 rok”, „1 dnia”), także
+w miejscowniku, narzędniku i celowniku („po 1 dniu”, „przed 1 tygodniem”,
+„odpowiada 1 dniowi”). Numerem jest w zapisach „w 1 roku” i „na 1 roku”,
+w miejscowniku po „w” i „na” („w 1 dniu”, „w 1 tygodniu”) oraz przed
+słowem, które nazywa okres liczony numerami: „życia”, „studiów”, „nauki”, „ciąży”, „miesiąca”,
 „kwartału”, „roku”, nazwą miesiąca („1 tygodnia stycznia”) oraz „każdego”,
 „danego”, „następnego”, „kolejnego” i „bieżącego”. Dzięki temu „pierwszego
 dnia miesiąca” i „1 dnia miesiąca” znaczą to samo.
@@ -630,7 +638,10 @@ dnia, np. „po 5 dniach roboczych” → „po 5 dniach kalendarzowych”. Ta s
 miara w innym przypadku albo zapisie nie jest zmianą: „po 5 dniach”, „po
 pięciu dniach” i „po upływie 5 dni”, „po 24 miesiącach” i „po 2 latach”,
 „po 14 dniach” i „po dwóch tygodniach”, „po 1,5 dniach” i „po półtora
-dnia”. Przymiotnik z zamkniętej listy
+dnia”. Tak samo skrypt czyta „1” z jednostką w liczbie pojedynczej:
+„po 1 dniu” → „po 1 tygodniu”, „przed 1 dniem” → „przed 1 tygodniem”
+i „z 1 rokiem opóźnienia” → „z 1 miesiącem opóźnienia” dostają alarm
+`MIARA`, a „po 1 dniu” i „po upływie 1 dnia” znaczą to samo. Przymiotnik z zamkniętej listy
 należy do miary jak przy dopełniaczu: „po 3 pełnych latach”, „w ostatnich
 3 latach” i „w ostatnich trzech latach”. Skrypt czyta też „po kilku
 dniach” → „po kilku tygodniach”.
@@ -772,9 +783,9 @@ przyimku nie jest miarą, więc „po roku” → „po miesiącu” i „po rok
 „w ciągu roku” przechodzą bez zgłoszenia, a „po 12 miesiącach” wobec „po
 roku” albo „po upływie roku” i „po 1 tygodniu” wobec „po tygodniu” dostają
 alarm. „W ciągu tygodnia” → „po upływie tygodnia” dostaje alarm
-`PRZECIWIENSTWO`. Zapis „po 1 dniu” wobec „po jednym dniu”
-dostaje alarm `LICZBA`, a „po 2,5 latach” wobec „po dwóch i pół roku”
-przechodzi bez zgłoszenia.
+`PRZECIWIENSTWO`. Zapisy „po 1 dniu”, „po jednym dniu” i „po upływie
+1 dnia” oraz „po 2,5 latach” i „po dwóch i pół roku” przechodzą bez
+zgłoszenia.
 Kwartałów i półroczy jako miary skrypt nie czyta w żadnym przypadku: „po
 3 kwartałach” → „po 3 półroczach” i „w ciągu 3 kwartałów” → „w ciągu 3
 półroczy” przechodzą bez zgłoszenia, tak samo jak zmiana związku czasu przy

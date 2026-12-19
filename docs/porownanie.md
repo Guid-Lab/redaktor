@@ -565,6 +565,10 @@ mnogiej: „po 5 dniach” → „po 5 tygodniach”, „przed 5 dniami” → �
 tygodniami” i „odpowiada 14 dniom roboczym” → „odpowiada 14 dniom
 kalendarzowym” dają sygnał `MIARA`, a „po 5 dniach”, „po pięciu dniach” i „po
 upływie 5 dni” znaczą to samo, tak jak „odpowiada 3 latom” i „to 3 lata”.
+Tak samo audyt czyta „1” z jednostką w liczbie pojedynczej: „po 1 dniu” → „po 1
+tygodniu” i „przed 1 dniem” → „przed 1 tygodniem” dają sygnał `MIARA`, a „po 1
+dniu”, „po jednym dniu” i „po upływie 1 dnia” znaczą to samo. „W 1 dniu kursu”
+to numer dnia, nie czas trwania.
 
 Przy mierze czasu porównuje też związek: „po 5 dniach” → „w ciągu 5 dni”, „po
 upływie 14 dni” → „w ciągu dwóch tygodni” i „w 3 dni” → „po 3 dniach” dają
@@ -901,6 +905,11 @@ kilogramom” i „3 kg” oraz „20 metrom kwadratowym” i „20 m²” znacz
 Zmiana „3 kilogramom” na „3 gramom” daje alarm `MIARA`. Tak samo audyt czyta
 kwotę: „odpowiada 5 złotym” i „5 zł” oraz „20 dolarom” i „20 dolarów” znaczą to
 samo, a „5 złotym” → „5 dolarom” daje alarm `KWOTA`.
+
+Po „1” audyt czyta jednostkę także w miejscowniku i narzędniku liczby
+pojedynczej: „po 1 kilometrze” i „po 1 km” oraz „po 1 tabletce” i „po jednej
+tabletce” znaczą to samo, a „po 1 kilometrze” → „po 1 metrze”, „po 1 łyżce” →
+„po 1 łyżeczce” i „z 1 godziną zapasu” → „z 1 minutą zapasu” dają alarm `MIARA`.
 
 Audyt czyta też miarę z przymiotnikiem przy liczbie, np. „5 pełnych litrów”,
 „kolejne 30 dni” i „3 czubate łyżki”, oraz miarę po liczebniku nieokreślonym,

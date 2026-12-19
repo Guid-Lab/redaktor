@@ -67,45 +67,45 @@ const number = String.raw`[+±−-]?(?:(?:\d{1,3}(?: \d{3})+|\d+)(?:[.,]\d+|${vu
 // Pełne formy przed skrótem: inaczej „tys” zabiera początek słowa „tysięcy”, a reszta trafia do jednostki.
 const scale = String.raw`tysiąc(?:a|e|em|ach|ami)?|tysięc(?:y|e|ach|ami)|tys\.?|mln|milion(?:a|y|ów|ach|ami)?|mld|miliard(?:a|y|ów|ach|ami)?`;
 const unitForms = {
-  h: "h|godz|godzin(?:y|ę|a|ie|ach|ami)?",
-  min: "min|minut(?:y|ę|a|ach|ami)?",
-  s: "s|sekund(?:ę|y|a|ach|ami)?",
-  km: "km|kilometr(?:y|ów|a|em|ach|ami)?",
-  m: "m(?!\\.in)|metr(?:y|ów|a|em|ach|ami)?",
-  cm: "cm|centymetr(?:y|ów|a|em|ach|ami)?",
-  mm: "mm|milimetr(?:y|ów|a|em|ach|ami)?",
+  h: "h|godz|godzin(?:y|ę|a|ą|ie|ach|ami)?",
+  min: "min|minucie|minut(?:y|ę|a|ą|ach|ami)?",
+  s: "s|sekundzie|sekund(?:ę|y|a|ą|ach|ami)?",
+  km: "km|kilometr(?:y|ów|a|em|ze|ach|ami)?",
+  m: "m(?!\\.in)|metr(?:y|ów|a|em|ze|ach|ami)?",
+  cm: "cm|centymetr(?:y|ów|a|em|ze|ach|ami)?",
+  mm: "mm|milimetr(?:y|ów|a|em|ze|ach|ami)?",
   kg: "kg|kilogram(?:y|ów|a|em|ie|ach|ami)?",
   dag: "dag|dekagram(?:y|ów|a|em|ie|ach|ami)?",
   mg: "mg|miligram(?:y|ów|a|em|ie|ach|ami)?",
   g: "g|gram(?:(?<!(?<!\\p{L})(?:od?|do|po|przed|godz(?:\\.|in\\p{L}+)) +(?:\\d\\d?[.:]\\d\\d|1\\d?|[05-9]|2[01]) +gram)y|ów|a|em|ie|ach|ami)?",
   t: "ton(?:a|y|ę|ie|ą|ach|ami)?",
   // Miary kuchenne i dawki: „3 łyżki” to nie „3 łyżeczki”, a „2 tabletki” to nie „2 kapsułki”.
-  łyżeczka: "łyżeczk(?:a|i|ę|ą|ach|ami)|łyżeczek",
-  łyżka: "łyżk(?:a|i|ę|ą|ach|ami)|łyżek",
-  szklanka: "szklank(?:a|i|ę|ą|ach|ami)|szklanek",
+  łyżeczka: "łyżeczk(?:a|i|ę|ą|ach|ami)|łyżeczek|łyżeczce",
+  łyżka: "łyżk(?:a|i|ę|ą|ach|ami)|łyżek|łyżce",
+  szklanka: "szklank(?:a|i|ę|ą|ach|ami)|szklanek|szklance",
   kropla: "kropl(?:a|e|i|ę|ą|ach|ami)",
-  tabletka: "tabletk(?:a|i|ę|ą|ach|ami)|tabletek",
-  kapsułka: "kapsułk(?:a|i|ę|ą|ach|ami)|kapsułek",
+  tabletka: "tabletk(?:a|i|ę|ą|ach|ami)|tabletek|tabletce",
+  kapsułka: "kapsułk(?:a|i|ę|ą|ach|ami)|kapsułek|kapsułce",
   ml: "ml|mililitr(?:y|ów|a|em|ze|ach|ami)?",
   l: "l|litr(?:y|ów|a|em|ze|ach|ami)?",
-  szt: "szt|sztuk(?:a|i|ę|ą|ach|ami)?",
-  GB: "GB|gigabajt(?:y|ów|a|em|ach|ami)?",
-  MB: "MB|megabajt(?:y|ów|a|em|ach|ami)?",
-  kwh: "kWh|kilowatogodzin(?:a|y|ę|ie|ach|ami)?",
-  mwh: "MWh|megawatogodzin(?:a|y|ę|ie|ach|ami)?",
+  szt: "szt|sztuce|sztuk(?:a|i|ę|ą|ach|ami)?",
+  GB: "GB|gigabajt(?:y|ów|a|em|ach|ami)?|gigabajcie",
+  MB: "MB|megabajt(?:y|ów|a|em|ach|ami)?|megabajcie",
+  kwh: "kWh|kilowatogodzin(?:a|y|ę|ą|ie|ach|ami)?",
+  mwh: "MWh|megawatogodzin(?:a|y|ę|ą|ie|ach|ami)?",
   // Skrót „kw.” przed rokiem znaczy kwartał. Samych liter „W”, „V” i „A” audyt nie czyta jako jednostek.
-  kw: "kW(?!\\. *\\d)|kilowat(?:y|ów|a|em|cie|ach|ami)?",
-  mw: "MW|megawat(?:y|ów|a|em|cie|ach|ami)?",
-  w: "wat(?:y|ów|a|em|cie|ach|ami)?",
-  kv: "kV|kilowolt(?:y|ów|a|em|cie|ach|ami)?",
-  v: "wolt(?:y|ów|a|em|cie|ach|ami)?",
-  mv: "mV|miliwolt(?:y|ów|a|em|cie|ach|ami)?",
+  kw: "kW(?!\\. *\\d)|kilowat(?:y|ów|a|em|ach|ami)?|kilowacie",
+  mw: "MW|megawat(?:y|ów|a|em|ach|ami)?|megawacie",
+  w: "wat(?:y|ów|a|em|ach|ami)?|wacie",
+  kv: "kV|kilowolt(?:y|ów|a|em|ach|ami)?|kilowolcie",
+  v: "wolt(?:y|ów|a|em|ach|ami)?|wolcie",
+  mv: "mV|miliwolt(?:y|ów|a|em|ach|ami)?|miliwolcie",
   ma: "miliamper(?:y|ów|a|em|ze|ach|ami)?",
   a: "amper(?:y|ów|a|em|ze|ach|ami)?",
   ha: "ha|hektar(?:y|ów|a|em|ze|ach|ami)?",
   ar: "ar(?:y|ów|a|em|ze|ach|ami)?",
-  TB: "TB|terabajt(?:y|ów|a|em|ach|ami)?",
-  kB: "kB|kilobajt(?:y|ów|a|em|ach|ami)?",
+  TB: "TB|terabajt(?:y|ów|a|em|ach|ami)?|terabajcie",
+  kB: "kB|kilobajt(?:y|ów|a|em|ach|ami)?|kilobajcie",
   Gb: "gigabit(?:y|ów|a|em|ach|ami)?",
   Mb: "megabit(?:y|ów|a|em|ach|ami)?",
   ghz: "GHz|gigaherc(?:e|ów|a|em|u|ach|ami)?",
@@ -136,7 +136,7 @@ for (const [short, full] of [["km", "kilometr"], ["dm", "decymetr"], ["cm", "cen
   compoundForms[short + "2"] = `${short}²|${short}2|${short} *kw|${noun} *kwadratow(?:y|e|ych|ego|ym|ymi)`;
   compoundForms[short + "3"] = `${short}³|${short}3|${short} *sześc|${noun} *sześcienn(?:y|e|ych|ego|ym|ymi)`;
 }
-unitForms.dm = "dm|decymetr(?:y|ów|a|em|ach|ami)?";
+unitForms.dm = "dm|decymetr(?:y|ów|a|em|ze|ach|ami)?";
 // Celownik liczby mnogiej też jest jednostką: „równe 5 barom” to „5 barów”, a „odpowiada 3 kilogramom” to „3 kg”.
 for (const forms of [unitForms, compoundForms]) for (const key in forms) forms[key] = forms[key].replace(/\|ach\|ami\)/g, "|om|ach|ami)");
 const aliases = Object.entries({ ...compoundForms, ...unitForms }).map(([key, forms]) => [key, new RegExp("^(?:" + forms + ")$", "iu")]);
@@ -161,7 +161,7 @@ const betweenLeadWords = new RegExp(`^(${betweenLead}) (.+)$`, "u");
 const wholePeriod = /^(?:cał|pełn)(?:e|ych) (?:lata?|miesiące|miesięcy|tygodnie?|dni|godziny?|minuty?|sekundy?)$/u;
 const dayNumbers = "jeden dwa trzy cztery pięć sześć siedem osiem dziewięć dziesięć jedenaście dwanaście".split(" ");
 const numerals = new Map(dayNumbers.map((word,i)=>[word,i+1]));
-for (const [i,group] of ["jednej jednego jedną jedna", "dwóch dwu dwie", "trzech","czterech","pięciu","sześciu","siedmiu","ośmiu","dziewięciu","dziesięciu","jedenastu","dwunastu","trzynaście trzynastu","czternaście czternastu"].entries())
+for (const [i,group] of ["jednej jednego jedną jedna jednym", "dwóch dwu dwie", "trzech","czterech","pięciu","sześciu","siedmiu","ośmiu","dziewięciu","dziesięciu","jedenastu","dwunastu","trzynaście trzynastu","czternaście czternastu"].entries())
   for(const word of group.split(" ")) numerals.set(word,i+1);
 for(const [i,pair] of ["piętnaście piętnastu","szesnaście szesnastu","siedemnaście siedemnastu","osiemnaście osiemnastu","dziewiętnaście dziewiętnastu"].entries())
   for(const word of pair.split(" "))numerals.set(word,i+15);
@@ -173,7 +173,7 @@ const numeral = "(?:"+round.join("|")+")(?: +(?:"+[...numerals].filter(([,n])=>n
 numerals.set("pół",0.5);
 numerals.set("półtora",1.5);
 numerals.set("półtorej",1.5);
-const dayWords = `(?:${numeral}|${[...numerals.keys()].filter(x => !round.includes(x)).join("|")}) +(?:dnia?(?: +(?:robocz(?:ych|e|y)|kalendarzow(?:ych|e|y)))?|dzień(?: +(?:roboczy|kalendarzowy))?|tygodni[ae]?|tydzień|godzin[ęya]?|minut[ęya]?|sekund[ęya]?|kwadrans(?:a|e|ów)?|dob(?:ę|y)|dób|miesiąc(?:a|e)?|miesięcy|rok(?:u)?|lat(?:a)?)`;
+const dayWords = `(?:${numeral}|${[...numerals.keys()].filter(x => !round.includes(x)).join("|")}) +(?:dnia?(?: +(?:robocz(?:ych|e|y)|kalendarzow(?:ych|e|y)))?|dzień(?: +(?:roboczy|kalendarzowy))?|tygodni[ae]?|tydzień|godzin[ęya]?|minut[ęya]?|sekund[ęya]?|kwadrans(?:a|e|ów)?|dob(?:ę|y)|dób|miesiąc(?:a|e|u|em)?|miesięcy|rok(?:u|iem)?|lat(?:a)?|dniu|dniem|tygodniu|tygodniem)`;
 const severalPeriods = "(?:[2-9]|[1-9][0-9]{1,5}|" + dayNumbers.slice(1).join("|") + ")";
 const masculinePeriod = "(?:(?:1|jeden) +)?(?:cały|pełny) +";
 const femininePeriod = "(?:(?:1|jedną) +)?(?:całą|pełną) +";
@@ -277,11 +277,16 @@ const describedHint = new RegExp("(?:" + between + ")(?:e|ych)|(?:" + betweenSof
 // dlatego form nie ma wśród jednostek głównego wzorca. Numerem jest też „1” w zapisie „w 1 roku”, „na 1 roku”
 // i przed słowem, które nazywa okres liczony numerami, np. „1 dnia miesiąca”, „1 tygodnia stycznia” i „1 roku życia”.
 const monthGenitive = "stycznia|lutego|marca|kwietnia|maja|czerwca|lipca|sierpnia|września|października|listopada|grudnia";
-const singleUnit = "dzień roboczy|dzień kalendarzowy|dzień|dnia|tydzień|tygodnia|miesiąc|miesiąca|rok|roku";
+// Miejscownik, narzędnik i celownik też są miarą: „po 1 dniu”, „przed 1 tygodniem”, „z 1 rokiem opóźnienia”, „odpowiada 1 dniowi”.
+// Mają klucz dopełniacza, więc „po 1 dniu” i „po upływie 1 dnia” to ta sama miara. „W 1 dniu” i „na 1 roku” zostają numerem.
+const singleForms = { dnia: "dniu|dniem|dniowi", tygodnia: "tygodniu|tygodniem|tygodniowi", "miesiąca": "miesiącu|miesiącem|miesiącowi", roku: "rokiem|rokowi" };
+const singleTail = new RegExp("^([^ ]+) (" + Object.values(singleForms).join("|") + ")$", "u");
+const singleKey = text => text.replace(singleTail, (all, count, unit) => count + " " + Object.keys(singleForms).find(name => singleForms[name].split("|").includes(unit)));
+const singleUnit = "dzień roboczy|dzień kalendarzowy|dzień|dnia|tydzień|tygodnia|miesiąc|miesiąca|rok|roku|" + Object.values(singleForms).join("|");
 // Przymiotnik przed ułamkiem należy do miary jak w „ostatnie 30 miesięcy”: „przez ostatnie 2,5 roku”.
 const singleLead = "(?:(?:(?:" + capital(between) + ")(?:e|ych)|(?:" + capital(betweenSoft) + ")(?:ie|ich)) +(?=\\d+[.,]\\d|\\d*" + vulgar + "))?";
 const singlePart = new RegExp("(?<![\\p{L}\\p{N}_.,/:–-])" + singleLead + "(?:1|\\d+[.,]\\d+|\\d*" + vulgar + ")[*_]{0,3} +[*_]{0,3}(?:" + singleUnit + ")(?![\\p{L}\\p{N}_])"
-  + "(?<!(?<![\\p{L}\\p{N}_])(?:we?|na) +1 +roku)"
+  + "(?<!(?<![\\p{L}\\p{N}_])(?:we?|na) +1 +(?:roku|dniu|tygodniu|miesiącu))"
   + "(?! +(?:(?:robocz|kalendarzow)(?:y|ego|ym) +)?(?:życia|studiów|nauki|ciąży|miesiąca|kwartału|roku|każdego|danego|następnego|kolejnego|bieżącego|" + monthGenitive + ")(?![\\p{L}\\p{N}_]))", "giu");
 const singleHint = new RegExp("(?:\\d|" + vulgar + ")[*_]{0,3} +[*_]{0,3}(?:" + singleUnit + ")", "iu");
 // Numer okresu: „3 roku”, „3. roku”, „III roku” i „trzeciego roku” mają jeden klucz z numerem i nazwą okresu,
@@ -549,7 +554,7 @@ function periodKey(text) {
 
 function keyOf(id, raw) {
   const plain = raw.toLowerCase().replace(/ +/g, " ");
-  const lower = id === "MIARA" ? caseKey(plain) : plain;
+  const lower = id === "MIARA" ? singleKey(caseKey(plain)) : plain;
   if (id === "DATA") return dateKey(lower);
   if (id === "MIARA") { const duration = adjectiveKey(lower); if (duration) return duration; }
   // Bit i bajt różnią się wielkością litery: „100 Mb/s” to nie „100 MB/s”.

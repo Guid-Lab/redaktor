@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.149] - 2026-12-20
+
+### Fixed
+- Porównanie dwóch wersji czyta „1” z jednostką w miejscowniku, narzędniku i celowniku liczby pojedynczej („po 1 dniu”, „przed 1 tygodniem”, „z 1 rokiem opóźnienia”, „odpowiada 1 dniowi”, „po 1 kilometrze”, „po 1 tabletce”, „z 1 godziną zapasu”) jak tę samą miarę w dopełniaczu. Wcześniej „po 1 dniu” → „po upływie 1 dnia” i „po 1 dniu” → „po jednym dniu” dawały fałszywy alarm `LICZBA`, a „po 1 kilometrze” → „po 1 metrze”, „po 1 łyżce” → „po 1 łyżeczce”, „po 1 minucie” → „po 1 sekundzie” i „na 1 gigabajcie” → „na 1 megabajcie” przechodziły bez sygnału. Teraz pierwsze nie dają sygnału, a drugie dają `MIARA`. „W 1 dniu kursu” i „w 1 tygodniu ciąży” dalej są numerem dnia albo tygodnia. Poprawione też formy miejscownika „gigabajcie”, „kilowacie” i „wolcie”. Szczegóły: [porownanie.md](docs/porownanie.md#miary-czasu-w-odmianie-i-związek-czasu).
+
+Wszystkie 24 nowe pary kontrolne są zgodne (poprzednia wersja myliła się w 17). Na 9608 wcześniejszych parach ubyło 5 niezgodności, żadna nowa nie doszła: zostało 498 niezgodnych z oczekiwaniem, w tym „Po 1 tygodniu” → „Po tygodniu”, która dostaje teraz `MIARA` zamiast `LICZBA`. Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał innych zmian.
+
 ## [1.17.148] - 2026-12-20
 
 ### Fixed
