@@ -1049,6 +1049,11 @@ wszystkie słowa zostają:
 
 „Wynajem jest tańszy niż zakup” i „Zakup jest droższy niż wynajem” znaczą to
 samo i nie dają alarmu.
+Tak samo przy wspólnym rzeczowniku: „Pakiet podstawowy jest tańszy niż pakiet
+rozszerzony” → „Pakiet rozszerzony jest droższy niż pakiet podstawowy” nie
+daje sygnału, a „Pakiet rozszerzony jest tańszy niż pakiet podstawowy” daje
+`PRZECIWIENSTWO`. Audyt porównuje wtedy pierwsze słowo, które się różni.
+Strony z jednej litery („A”, „B”) czyta słabiej.
 
 Początek i koniec obowiązywania to też przeciwieństwa: „ustawa wchodzi w życie
 1 stycznia” → „ustawa traci moc 1 stycznia”, „regulamin zaczyna obowiązywać

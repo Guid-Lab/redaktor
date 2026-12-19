@@ -154,3 +154,28 @@ test("zwrot wielowyrazowy czytamy jak jedno słowo rodziny", () => {
   assert.equal(joinVariants("raz w miesiącu"), "co miesiącu");
   assert.equal(joinVariants("w trakcie jazdy"), "podczas jazdy");
 });
+
+// Strony porównania ze wspólnym rzeczownikiem: liczy się pierwsze słowo, które się różni.
+const sideIds = (a, b, markdown) => audit(a, b, { markdown: [markdown, markdown] }).changes.map((c) => c.id);
+for (const markdown of [true, false]) {
+  for (const [a, b] of [
+    ["Pakiet podstawowy jest tańszy niż pakiet rozszerzony.", "Pakiet rozszerzony jest droższy niż pakiet podstawowy."],
+    ["Plan roczny jest tańszy od planu miesięcznego.", "Plan miesięczny jest droższy od planu rocznego."],
+    ["Bilet normalny jest droższy niż bilet ulgowy.", "Bilet ulgowy jest tańszy niż bilet normalny."],
+    ["Samochód osobowy jest lżejszy niż samochód ciężarowy.", "Samochód ciężarowy jest cięższy niż samochód osobowy."],
+  ])
+    test(`wspólny rzeczownik, ten sam sens (${markdown ? "md" : "txt"}): ${a} → ${b}`, () => {
+      assert.deepEqual(sideIds(a, b, markdown), []);
+      assert.deepEqual(sideIds(b, a, markdown), []);
+    });
+  for (const [a, b] of [
+    ["Pakiet podstawowy jest tańszy niż pakiet rozszerzony.", "Pakiet rozszerzony jest tańszy niż pakiet podstawowy."],
+    ["Bilet normalny jest droższy niż bilet ulgowy.", "Bilet ulgowy jest droższy niż bilet normalny."],
+    ["Samochód osobowy jest lżejszy niż samochód ciężarowy.", "Samochód ciężarowy jest lżejszy niż samochód osobowy."],
+    ["Zamiast masła solonego użyj masła klarowanego.", "Zamiast masła klarowanego użyj masła solonego."],
+  ])
+    test(`wspólny rzeczownik, zamiana stron (${markdown ? "md" : "txt"}): ${a} → ${b}`, () => {
+      assert.ok(sideIds(a, b, markdown).includes("PRZECIWIENSTWO"));
+      assert.ok(sideIds(b, a, markdown).includes("PRZECIWIENSTWO"));
+    });
+}

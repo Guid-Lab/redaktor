@@ -94,10 +94,15 @@ export function sides(words, key, passed) {
 }
 
 // Pierwsze słowo po zwrocie stoi teraz po drugiej stronie, a na jego miejsce weszło słowo stamtąd.
+// Przy wspólnym rzeczowniku („niż pakiet rozszerzony” → „niż pakiet podstawowy”) liczy się pierwsze słowo, które się różni,
+// ale tylko wtedy, gdy po drugiej stronie stoi ono zaraz po tym samym rzeczowniku („pakiet podstawowy jest tańszy”).
+const follows = (list, head, word) => list.some((x, n) => x === word && head.every((h, k) => list[n - head.length + k] === h));
+
 export function swapped(a, b) {
   return a.length === b.length && a.some((x, i) => {
-    const y = b[i];
-    return x.mark === y.mark && x.first[0] !== y.first[0] && y.other.includes(x.first[0]) && x.other.includes(y.first[0]) &&
-      !x.first.includes(y.first[0]) && !y.first.includes(x.first[0]);
+    const y = b[i], at = x.first.findIndex((word, n) => word !== y.first[n]);
+    if (x.mark !== y.mark || at < 0 || at >= y.first.length) return false;
+    const head = x.first.slice(0, at), u = x.first[at], v = y.first[at];
+    return follows(y.other, head, u) && follows(x.other, head, v) && !x.first.includes(v) && !y.first.includes(u);
   });
 }

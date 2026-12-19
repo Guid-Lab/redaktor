@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.151] - 2026-12-20
+
+### Fixed
+- Porównanie dwóch wersji czyta strony porównania ze wspólnym rzeczownikiem („pakiet podstawowy” i „pakiet rozszerzony”, „plan roczny” i „plan miesięczny”). Wcześniej „Pakiet podstawowy jest tańszy niż pakiet rozszerzony.” → „Pakiet rozszerzony jest droższy niż pakiet podstawowy.” dawało fałszywy alarm `PRZECIWIENSTWO`, a zamiana samych stron („Pakiet rozszerzony jest tańszy niż pakiet podstawowy.”, „Zamiast masła klarowanego użyj masła solonego.”) przechodziła bez sygnału. Teraz pierwsze nie daje sygnału, a drugie daje `PRZECIWIENSTWO`. Audyt porównuje pierwsze słowo, które się różni, jeśli po drugiej stronie stoi ono zaraz po tym samym rzeczowniku. Strony z jednej litery („A jest tańszy niż B”) i przymiotnik, który po zamianie zmienia przypadek, dalej trzeba sprawdzić samodzielnie. Szczegóły: [porownanie.md](docs/porownanie.md#przeciwieństwa).
+
+Z 15 nowych par kontrolnych 14 jest zgodnych (poprzednia wersja myliła się w 11). Niezgodna zostaje „Lot poranny jest tańszy niż lot wieczorny.” → „Lot wieczorny jest droższy niż lot poranny.”, która dostaje alarm `TERMIN` za porę dnia. Na 9650 wcześniejszych parach wynik się nie zmienił: 498 niezgodnych z oczekiwaniem, te same co wcześniej. Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał innych zmian.
+
 ## [1.17.150] - 2026-12-20
 
 ### Fixed
