@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.147] - 2026-12-19
+
+### Fixed
+- Porównanie dwóch wersji czyta jednostkę w celowniku liczby mnogiej („5 barom”, „3 kilogramom”, „20 metrom kwadratowym”, „15 arom”, „3 łyżkom”) jak tę samą miarę w dopełniaczu. Wcześniej „Ciśnienie jest równe 5 barom” → „wynosi co najmniej 5 barów” i „Masa odpowiada 3 kilogramom” → „Masa to 3 kg” dawały fałszywy alarm, a „3 kilogramom” → „3 gramom” przechodziło bez sygnału. Teraz pierwsze nie dają sygnału, a drugie daje `MIARA`. Przymiotnik przed liczbą („równe 5 barom”) nie wchodzi do miary, bo rządzi przypadkiem. Czas i kwota w celowniku („5 dniom”, „5 złotym”) dalej dostają alarm. Szczegóły: [porownanie.md](docs/porownanie.md#jednostki-złożone-i-miary-z-przymiotnikiem).
+
+Wszystkie 24 nowe pary kontrolne z jednostką w celowniku są zgodne (poprzednia wersja myliła się w 21). Na 9558 wcześniejszych parach niezgodnych z oczekiwaniem było 503, teraz 502: 1 para naprawiona, żadna nowa. Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał innych zmian.
+
 ## [1.17.146] - 2026-12-19
 
 ### Fixed

@@ -137,6 +137,8 @@ for (const [short, full] of [["km", "kilometr"], ["dm", "decymetr"], ["cm", "cen
   compoundForms[short + "3"] = `${short}³|${short}3|${short} *sześc|${noun} *sześcienn(?:y|e|ych|ego|ym|ymi)`;
 }
 unitForms.dm = "dm|decymetr(?:y|ów|a|em|ach|ami)?";
+// Celownik liczby mnogiej też jest jednostką: „równe 5 barom” to „5 barów”, a „odpowiada 3 kilogramom” to „3 kg”.
+for (const forms of [unitForms, compoundForms]) for (const key in forms) forms[key] = forms[key].replace(/\|ach\|ami\)/g, "|om|ach|ami)");
 const aliases = Object.entries({ ...compoundForms, ...unitForms }).map(([key, forms]) => [key, new RegExp("^(?:" + forms + ")$", "iu")]);
 const units = [
   ...Object.values(compoundForms),
@@ -264,9 +266,10 @@ const caseHint = /[\d½¼¾⅐⅑⅒⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞][*_]{0,
 const strictUnit = new RegExp("(?<![\\p{L}\\p{N}_])" + number + " ?mA(?![\\p{L}\\p{N}_])", "gu");
 // Przymiotnik przy liczbie zapisanej cyframi czytamy z zachowaniem wielkości liter: w nagłówku
 // „Etap 2 Kolejne lata” liczba jest numerem. Wielka litera przystoi tylko przymiotnikowi przed liczbą.
+// Przed jednostką w celowniku („równe 5 barom”) przymiotnik rządzi przypadkiem, a nie opisuje miary.
 const capital = stems => stems.split("|").map(x => "[" + x[0] + x[0].toUpperCase() + "]" + x.slice(1)).join("|");
 const describedUnit = new RegExp("(?<![\\p{L}\\p{N}_])(?:" + number + betweenPart + "|(?:(?:" + capital(between) + ")(?:e|ych)|(?:" + capital(betweenSoft) + ")(?:ie|ich)) +" + number + ")"
-  + " *(?:(?:" + scale + ") *)?(?:" + units + ")(?![\\p{L}\\p{N}_])", "gu");
+  + " *(?:(?:" + scale + ") *)?(?:" + units + ")(?<!om)(?![\\p{L}\\p{N}_])", "gu");
 const casePart = new RegExp("(?<![\\p{L}\\p{N}_])(?:(?:(?:" + capital(between) + ")ych|(?:" + capital(betweenSoft) + ")ich) +)?" + number + "(?:[*_]{0,3} +[*_]{0,3}| +" + betweenWord(false) + " +)" + caseUnit, "gu");
 const describedHint = new RegExp("(?:" + between + ")(?:e|ych)|(?:" + betweenSoft + ")(?:ie|ich)", "iu");
 // Jednostka czasu w liczbie pojedynczej jest miarą tylko po „1” i po ułamku: „1 rok”, „1 dnia”, „1,5 roku”, „0,5 tygodnia”.

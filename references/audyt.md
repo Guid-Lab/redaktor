@@ -465,6 +465,13 @@ miejscami. Zgłoszenie wskazuje samą miarę, np. „pięć kilogramów”. Zapi
 sztuk” jest miarą, więc zmiana „7 sztuk” na „8 sztuk” daje alarm `MIARA`,
 a nie `LICZBA`. Zmiana „7 sztuk” na „7 palet” daje dwa alarmy: `MIARA`
 i `LICZBA`. Zapis „pięć sztuk teatralnych” skrypt też czyta jak miarę.
+Jednostki tej listy skrypt czyta też w celowniku liczby mnogiej: „równe 5
+barom” i „co najmniej 5 barów”, „odpowiada 3 kilogramom” i „3 kg”, „20
+metrom kwadratowym” i „20 m²” oraz „3 łyżkom” i „3 łyżki” znaczą to samo,
+a „3 kilogramom” → „3 gramom” dostaje alarm `MIARA`. Przymiotnik przed
+liczbą z jednostką w celowniku („równe”) rządzi przypadkiem i nie należy
+do miary. Czasu i kwoty w celowniku („5 dniom”, „5 złotym”) skrypt nie
+zrównuje z dopełniaczem; takie pary dostają alarm.
 
 Skrypt zna też miary kuchenne i dawki: łyżkę, łyżeczkę, szklankę, kroplę,
 tabletkę i kapsułkę. Zmiana „3 łyżki” na „3 łyżeczki” albo „2 tabletki” na

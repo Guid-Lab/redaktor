@@ -894,6 +894,13 @@ Zmiana „50 m²” na „50 m³” albo „2 kW” na „2 MW” daje alarm `MI
 „W”, „V” i „A” po liczbie audyt nie czyta jako jednostek, więc parę „60 W” i „60
 V” porównaj ręcznie.
 
+Jednostkę audyt czyta też w celowniku liczby mnogiej, np. po „równy”
+i „odpowiada”: „równe 5 barom” i „co najmniej 5 barów”, „odpowiada 3
+kilogramom” i „3 kg” oraz „20 metrom kwadratowym” i „20 m²” znaczą to samo.
+Zmiana „3 kilogramom” na „3 gramom” daje alarm `MIARA`. Czas i kwotę w celowniku,
+np. „odpowiada 5 dniom” i „odpowiada 5 złotym”, audyt dalej zgłasza; porównaj je
+ręcznie.
+
 Audyt czyta też miarę z przymiotnikiem przy liczbie, np. „5 pełnych litrów”,
 „kolejne 30 dni” i „3 czubate łyżki”, oraz miarę po liczebniku nieokreślonym,
 np. „kilka kilogramów” i „kilkanaście dni”. Zmiana „5 pełnych litrów” na „5
