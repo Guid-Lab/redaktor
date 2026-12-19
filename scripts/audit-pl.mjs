@@ -183,6 +183,26 @@ const ordinaryPeriod = "(?:przez|trwa|potrwa|obowiązuje|trwał[aoy]?|potrwał[a
   "(?:" + femininePeriod + ")?(?:godzinę|minutę|sekundę)|" +
   "(?:dwie|" + severalPeriods + ") +" + wholeMany +
   "(?:lata?|miesiące|miesięcy|tygodnie?|dni|godziny?|minuty?|sekundy?))";
+// Okres bez przyimka: „czekaliśmy godzinę” znaczy „czekaliśmy przez godzinę”, a „trwa to tydzień” to „trwa to przez
+// tydzień”. Czytamy go tylko do dwóch wyrazów po czasowniku, który zwykle mówi, jak długo coś trwa (czekać, trwać,
+// pracować, spać, mieszkać, jechać…): „czekają na lekarza godzinę”. Po innym czasowniku godzina i dzień są
+// dopełnieniem: „Podaj godzinę.”, „Wybrał dzień.”. Nie czytamy okresu po przyimku, zaimku, przydawce ani przybliżeniu
+// („na godzinę”, „tę godzinę”, „każdy dzień”, „prawie godzinę”). Rok, miesiąc, tydzień i dzień po „zostać” czytamy
+// tylko w trybie rozkazującym, bo „Został rok.” mówi, ile zostało. Po okresie musi stać koniec zdania albo przecinek,
+// bo „zapisz godzinę i datę” wylicza dane. Wpis stoi poza głównym wzorcem, który jest blisko granicy optymalizacji V8.
+const spanStem = "(?:czek|trw|pracow|pracuj|spa|śpi|śpię|mieszk|siedz|siedzia|leż|leża|przebyw|chorow|choruj|uczy|ucz[oy]ł|" +
+  "studiow|studiuj|jecha|jedzi|jad|jedz|jech|szł|szed|idzie|idą|idę|idzi|lecia|leci|płyn|bieg|chodzi|jeździ|gotow|gotuj|" +
+  "piek|piecz|czyt|rozmawi|odpoczyw|odpocz|ćwicz|gra|walcz|płak|płacz|milcz|szuka|żył|żyj|żyl|służ|obowiązyw|obowiązuj|" +
+  "zajm|zajął|zajęł|wytrzym)";
+const spanVerb = stay => "(?<![\\p{L}])(?:(?:po|od|prze|za)?" + spanStem + "\\p{L}*|" + stay + ")(?: +\\p{L}+){0,2} +";
+const spanNotAfter = "(?<!(?<![\\p{L}\\p{N}_])(?:o|za|na|co|w|we|po|przed|od|do|przez|z|ze|pod|nad|ku|u|dla|jak|niż|tę|tą|ten|" +
+  "tamten|ów|każdy|każdą|jeden|jedną|moją|twoją|swoją|naszą|waszą|zeszły|ubiegły|przyszły|następny|kolejny|ostatni|" +
+  "pierwszy|drugi|więcej|mniej|prawie|niemal|ponad|przeszło|blisko|nieco|około|koło|aż|tylko|zaledwie|najwyżej|" +
+  "najmniej) +)(?<!\\p{L}[^\\P{L}j]ą +)";
+const bareFeminineForm = "(?:(?:całą|pełną) +)?(?:godzinę|minutę|sekundę)";
+const bareMasculineForm = "(?:(?:cały|pełny) +)?(?:rok|miesiąc|tydzień|dzień)";
+const bareFeminine = "(?<=" + spanVerb("(?:po)?zost\\p{L}*") + ")" + spanNotAfter + bareFeminineForm;
+const bareMasculine = "(?<=" + spanVerb("zostań(?:cie)?") + ")" + spanNotAfter + bareMasculineForm;
 const period = "(?:" + ordinaryPeriod + "|" + calendarPeriod + ")";
 // Po okresie może też stać spójnik: „trwał rok i kosztował…”. „Przez miesiąc i tydzień” to okres złożony,
 // którego skrypt nie przelicza.
@@ -190,6 +210,10 @@ const periodFollow = "(?:(?:od|oprócz|poza|z +(?:wyjątkiem|wyłączeniem))(?: 
   "(?:rok|lata?|miesiąc[ae]?|miesięcy|tydzień|tygodni[e]?|dzień|dni|dob[ęay]|godzin[ęay]?|minut[ęay]?|sekund[ęay]?|kwartał(?:y|ów)?|półrocz[ae]|pół)(?![\\p{L}])|\\d)|$))";
 const periodBoundary = new RegExp("^" + periodFollow, "iu");
 const periodPhrase = new RegExp("^" + period + "$", "iu");
+const barePeriod = "(?:" + bareFeminine + "|" + bareMasculine + ")";
+// Wyrażenie wycięte z tekstu nie ma już czasownika przed sobą, więc sprawdzamy samą formę okresu.
+const barePhrase = new RegExp("^(?:" + bareFeminineForm + "|" + bareMasculineForm + ")$", "iu");
+const bareHintPeriod = /(?:godzinę|minutę|sekundę|rok|miesiąc|tydzień|dzień)(?![\p{L}])/iu;
 const quantifier = "każd(?:y|a|e|ego|emu|ej|ą|ym|ych|ymi)|wszyscy|wszystk(?:ie|ich|im|imi|o)|zawsze";
 const ability = "pozwala(?:ją)?|umożliwia(?:ją)?|daj[eą] +możliwość";
 // Zakres zapisany słownie, np. „od dwóch do pięciu osób”. Samo „do trzech klientów” nie jest granicą.
@@ -305,10 +329,14 @@ function turns(text) {
 const measureOf = m => ({ id: "MIARA", key: keyOf("MIARA", m[0].replace(/[*_]/gu, "")), at: m.index, size: m[0].length });
 const singleMeasures = text => singleHint.test(text) ? Array.from(text.matchAll(singlePart), measureOf) : [];
 const caseMeasures = text => caseHint.test(text) ? Array.from(text.matchAll(casePart), measureOf) : [];
+const barePart = new RegExp("(?<![\\p{L}\\p{N}_])" + barePeriod + "(?= *[.,;!?…]| *$)", "giu");
+// Wielka litera w środku zdania („Czytałem Dzień.”) oznacza tytuł albo nazwę, nie okres.
+const bareMeasures = text => bareHintPeriod.test(text)
+  ? Array.from(text.matchAll(barePart)).filter(m => !/\p{Lu}/u.test(m[0])).map(measureOf) : [];
 const strictMeasures = text => [
   ...(text.includes("mA") ? text.matchAll(strictUnit) : []),
   ...(describedHint.test(text) ? text.matchAll(describedUnit) : []),
-].map(measureOf).concat(singleMeasures(text), caseMeasures(text));
+].map(measureOf).concat(singleMeasures(text), caseMeasures(text), bareMeasures(text));
 // Granica przed samą jednostką czasu: „do roku” i „do tygodnia” znaczą „do jednego roku” i „do jednego tygodnia”.
 // Po jednostce musi stać koniec członu, nawias, myślnik, spójnik albo słowo z zamkniętej listy, bo „do roku szkolnego”, „do roku 2019”
 // i „do godziny rozpoczęcia” nazywają chwilę, a nie okres. „Od roku” podaje początek, „co do minuty” dokładność,
@@ -480,7 +508,7 @@ function keyOf(id, raw) {
     return keyOf(id, count + " " + unit) + "~" + stem;
   }
   if (id === "MIARA" && !/^[+±−0-9-]/.test(lower)) {
-    if (periodPhrase.test(lower)) return periodKey(lower);
+    if (periodPhrase.test(lower) || barePhrase.test(lower)) return periodKey(lower);
     // „całe trzy dni” czytamy jak „3 całe dni”.
     const led = betweenLeadWords.exec(lower);
     if (led) {
@@ -704,7 +732,9 @@ function plainValues(raw) {
   for (const { id, at, size, key } of list) {
     if (at < last || key === undefined) continue;
     // „Trwa rok” i „trwa 12 miesięcy”: wzorzec okresu obejmuje czasownik, który należy do treści.
-    const verb = id === "MIARA" && periodPhrase.test(text.slice(at, at + size)) ? text.slice(at, at + size).match(/^\p{L}+/u)[0] + " " : "";
+    // Okres bez przyimka czytamy jak „przez”: „jeśli czekasz godzinę” to „jeśli czekasz przez godzinę”.
+    const part = id === "MIARA" ? text.slice(at, at + size) : "";
+    const verb = periodPhrase.test(part) ? part.match(/^\p{L}+/u)[0] + " " : barePhrase.test(part) ? "przez " : "";
     out += text.slice(last, at) + verb + "‹" + ((id === "MIARA" && duration(key)) || key) + "›";
     last = at + size;
     if (text[last] === "." && /(?:proc|godz|min|sek|tyg|mies|szt)$/iu.test(text.slice(at, last))) last++;

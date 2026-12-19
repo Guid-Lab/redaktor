@@ -1068,6 +1068,23 @@ audyt porównuje także określenia „pełny” i „cały”. Ich dodanie, usu
 lub zamianę sygnalizuje jako `MIARA`. Sprawdź, czy zmienił się sposób liczenia.
 Wynik przeliczenia trafia do możliwych parafraz. Dni robocze pozostają osobno.
 
+Audyt czyta okres bez przyimka jak okres po „przez”: „czekaliśmy godzinę” to
+„czekaliśmy przez godzinę”, „trwa to tydzień” to „trwa to przez tydzień”, a
+„pracował rok” to „pracował przez rok”. Robi to tylko do dwóch wyrazów po
+czasowniku, który zwykle mówi, jak długo coś trwa (czekać, trwać, pracować,
+spać, mieszkać, jechać, uczyć się i podobne), np. „czekają na lekarza godzinę”.
+Po innym czasowniku godzina i dzień są dopełnieniem: „Podaj godzinę.” → „Podaj
+czas.” i „Wybrał dzień.” → „Wybrał termin.” nie dają sygnału. Okresu po
+przyimku, zaimku i przydawce („na tę godzinę”, „każdy dzień”) też nie czyta,
+podobnie jak formy pisanej wielką literą w środku zdania („Czytałem Dzień.”), bo
+to tytuł albo nazwa. Rok, miesiąc, tydzień i dzień po „zostać” czyta tylko w
+trybie rozkazującym („Zostań tydzień.”), bo „Został rok.” mówi, ile zostało. Po
+okresie musi stać koniec zdania albo przecinek, więc „zapisz godzinę i datę”
+zostaje bez odczytu. „Czekaliśmy godzinę” → „Czekaliśmy minutę” daje `MIARA`.
+Okres po czasowniku spoza listy („analizowaliśmy tydzień”), po przybliżeniu
+(„prawie godzinę”), dalej niż dwa wyrazy od czasownika i w środku zdania
+(„czekał tydzień na odpowiedź”) audyt czyta jak dotąd; sprawdź go ręcznie.
+
 ### Początek terminu
 
 Przy sygnale `POCZATEK-TERMINU` porównaj zdarzenie i dokument. Skrypt rozróżnia

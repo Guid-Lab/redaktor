@@ -2,6 +2,16 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.139] - 2026-12-19
+
+### Fixed
+- Porównanie dwóch wersji czyta okres bez przyimka jak okres po „przez”. „Czekaliśmy przez godzinę.” → „Czekaliśmy godzinę.”, „Trwa to przez tydzień.” → „Trwa to tydzień.”, „Pracował przez rok.” → „Pracował rok.”, „Spał godzinę.” → „Spał przez godzinę.” i „Jeśli czekasz godzinę, zadzwoń.” → „Jeśli czekasz przez godzinę, zadzwoń.” nie dają już fałszywego `MIARA` (ostatnia para także `TRESC-WARUNKU`). Audyt robi to tylko do dwóch wyrazów po czasowniku, który zwykle mówi, jak długo coś trwa (czekać, trwać, pracować, spać, mieszkać, jechać i podobne), i nie po przyimku, zaimku, przydawce ani przybliżeniu („na tę godzinę”, „każdy dzień”, „prawie godzinę”). Po innym czasowniku godzina i dzień są dopełnieniem, więc „Podaj godzinę.” → „Podaj czas.” i „Wybrał dzień.” → „Wybrał termin.” zostają bez sygnału. Po okresie musi stać koniec zdania albo przecinek. Forma wielką literą w środku zdania („Czytałem Dzień.”) to tytuł, nie okres. Szczegóły i granice: [porownanie.md](docs/porownanie.md#czas-trwania).
+
+### Changed
+- „Czekaliśmy godzinę.” → „Czekaliśmy minutę.” i „Czekała godzinę, a potem wyszła.” → „Czekała minutę, a potem wyszła.” dają teraz `MIARA` (wcześniej brak sygnału). „Pracował rok.” → „Pracował miesiąc.” daje `MIARA` zamiast `PRZECIWIENSTWO`.
+
+Na 9370 parach kontrolnych niezgodnych z oczekiwaniem było 520, teraz 507: 13 par naprawionych, żadna nowa. Fuzz różnicowy na dokumentacji i materiałach badawczych (ponad 45 tys. par) pokazał jedną inną zmianę: po przestawieniu obcego wyrazu przed okres („Naprawa zajmie tydzień.” → „Naprawa zajmie Alarm tydzień.”) znika `MIARA`, bo okres się nie zmienił.
+
 ## [1.17.138] - 2026-12-18
 
 ### Fixed
