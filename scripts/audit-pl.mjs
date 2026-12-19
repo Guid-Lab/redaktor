@@ -349,8 +349,9 @@ const bareMeasures = text => bareHintPeriod.test(text)
 // Okres po „o” czytamy tylko po czasowniku albo przymiotniku zmiany (spóźnić, przesunąć, wydłużyć, starszy…)
 // albo przed stopniem wyższym, bo „prosił o godzinę” i „chodzi o dzień” nie podają różnicy. Bez „o” tylko przed
 // „wcześniej”, „później”, „dłużej” i „krócej”: „Dzień dłuższy niż noc” mówi o porze dnia.
-const shiftStem = "(?:spóźni|spóźnia|opóźni|opóźnia|późni|przesun|przesuw|wydłuż|skróc|skraca|przedłuż|cofn|cofa|przyspiesz|" +
-  "przyśpiesz|spiesz|śpiesz|wyprzedz|przestaw|zwiększ|zmniejsz|starsz|młodsz|dłuższ|krótsz)";
+// Tryb rozkazujący zmiękcza końcówkę tematu („przesuń”, „skróć”, „spóźń”, „wyprzedź”), więc ma osobne tematy.
+const shiftStem = "(?:spóźni|spóźnia|spóźń|opóźni|opóźnia|późni|przesun|przesuń|przesuw|wydłuż|skróc|skróć|skraca|przedłuż|cofn|cofa|" +
+  "przyspiesz|przyśpiesz|spiesz|śpiesz|wyprzedz|wyprzedź|przestaw|zwiększ|zmniejsz|starsz|młodsz|dłuższ|krótsz)";
 const shiftVerb = "(?<![\\p{L}])" + shiftStem + "\\p{L}*(?: +\\p{L}+){0,2} +o +";
 const shiftAdverb = "(?:wcześniej|później|dłużej|krócej)";
 // „O godzinę wcześniej ustaloną” określa imiesłów, nie różnicę.

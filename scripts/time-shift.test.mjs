@@ -48,3 +48,19 @@ for (const [a, b] of [
 ]) {
   test(`„o” bez różnicy czasu: ${a} → ${b}`, () => assert.ok(!ids(a, b).includes("MIARA")));
 }
+
+// Tryb rozkazujący zmiękcza temat czasownika zmiany: „przesuń”, „skróć”, „spóźń”, „wyprzedź”.
+const imperatives = ["Przesuń spotkanie", "Przesuńmy termin", "Przesuńcie zebranie", "Skróć przerwę",
+  "Skróćmy spotkanie", "Skróćcie przerwę", "Nie spóźń się", "Wyprzedź ich"];
+for (const verb of imperatives) {
+  for (const [a, b] of [["o godzinę", "o 60 minut"], ["o tydzień", "o 7 dni"]].flatMap(([a, b]) => both(a, b))) {
+    const x = `${verb} ${a}.`, y = `${verb} ${b}.`;
+    for (const markdown of modes)
+      test(`rozkaźnik, różnica bez zmiany (${markdown ? "md" : "txt"}): ${x} → ${y}`, () => assert.deepEqual(ids(x, y, markdown), []));
+  }
+  for (const [a, b] of [["o godzinę", "o minutę"], ["o tydzień", "o miesiąc"]].flatMap(([a, b]) => both(a, b))) {
+    const x = `${verb} ${a}.`, y = `${verb} ${b}.`;
+    for (const markdown of modes)
+      test(`rozkaźnik, różnica zmieniona (${markdown ? "md" : "txt"}): ${x} → ${y}`, () => assert.deepEqual(ids(x, y, markdown), ["MIARA"]));
+  }
+}

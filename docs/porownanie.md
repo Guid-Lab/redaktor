@@ -613,9 +613,9 @@ w piątek” → „termin trwa do piątku”, „kurs zaczyna się w środę”
 środy” i „biuro będzie zamknięte do poniedziałku” → „biuro otworzymy w
 poniedziałek”.
 
-Audyt nie wie, że czasownik sam wymaga „do”. „Zadzwoń do 15.” → „zadzwoń po 15.”
-i „przepis stosuje się do 2026 r.” → „przepis stosuje się po 2026 r.” przechodzą
-bez sygnału.
+Audyt nie wie, że czasownik sam wymaga „do”. „Przepis stosuje się do 2026 r.” →
+„przepis stosuje się po 2026 r.” przechodzi bez sygnału, a „Zadzwoń do 15.” →
+„zadzwoń po 15.” daje alarm `GRANICA`, choć „do 15” może znaczyć numer.
 
 ### Ten sam termin w innym zapisie
 
@@ -900,7 +900,7 @@ Zmiana „50 m²” na „50 m³” albo „2 kW” na „2 MW” daje alarm `MI
 V” porównaj ręcznie.
 
 Jednostkę audyt czyta też w celowniku liczby mnogiej, np. po „równy”
-i „odpowiada”: „równe 5 barom” i „co najmniej 5 barów”, „odpowiada 3
+i „odpowiada”: „większe lub równe 5 barom” i „co najmniej 5 barów”, „odpowiada 3
 kilogramom” i „3 kg” oraz „20 metrom kwadratowym” i „20 m²” znaczą to samo.
 Zmiana „3 kilogramom” na „3 gramom” daje alarm `MIARA`. Tak samo audyt czyta
 kwotę: „odpowiada 5 złotym” i „5 zł” oraz „20 dolarom” i „20 dolarów” znaczą to
@@ -946,8 +946,10 @@ przechodzi bez sygnału. Bez sygnału przechodzi też „12 i 13” → „12–
 ### Minus, plus i tolerancja
 
 Audyt czyta minus zapisany łącznikiem, półpauzą, znakiem minus i słowem, więc
-„-5°C”, „–5°C” i „minus pięć stopni” znaczą to samo. Tak samo czyta „5 stopni
-mrozu” i „5 stopni poniżej zera”. Utrata minusa daje alarm: „–200 zł” → „200 zł”
+„-5°C”, „–5°C” i „minus pięć stopni Celsjusza” znaczą to samo, tak samo „–5
+stopni” i „minus pięć stopni”. Tak samo czyta „5 stopni mrozu” i „5 stopni
+poniżej zera”. „5°C” i „5 stopni” bez „Celsjusza” to dla audytu różne miary,
+więc ta para daje `MIARA`. Utrata minusa daje alarm: „–200 zł” → „200 zł”
 sygnał `KWOTA`, a „minus 5 stopni” → „5 stopni” sygnał `MIARA`.
 
 Zapisy „±5 mm”, „+/-5 mm” i „plus minus 5 mm” to ta sama tolerancja. Plus przed
@@ -1110,7 +1112,9 @@ przedłużyć, cofnąć, przyspieszyć, śpieszyć się, starszy, młodszy, dłu
 krótszy i podobne) albo przed stopniem wyższym („wcześniej”, „później”,
 „dłużej”, „krócej”). „Spóźnił się o godzinę” → „o minutę” daje `MIARA`, a „o
 godzinę” → „o 60 minut” i „termin przesunięto o tydzień” → „o 7 dni” nie dają
-sygnału. Bez „o” okres czyta tylko przed „wcześniej”, „później”, „dłużej” i
+sygnału. Czasownik może stać w każdej formie, także w trybie rozkazującym:
+„przesuń spotkanie o godzinę” → „o 60 minut” nie daje sygnału, a „skróć przerwę
+o tydzień” → „o miesiąc” daje `MIARA`. Bez „o” okres czyta tylko przed „wcześniej”, „później”, „dłużej” i
 „krócej”, bo „Dzień dłuższy niż noc” mówi o porze dnia. „Prosił o godzinę”,
 „chodzi o dzień” i „o godzinę wcześniej ustaloną” zostają bez odczytu.
 Czasownik zmiany dalej niż dwa wyrazy przed „o” („przesunięto termin

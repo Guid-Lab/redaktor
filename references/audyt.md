@@ -332,9 +332,9 @@ rachunku. Zamianę ról ze zmianą przypadków, np. „Bank pożyczył firmie”
 
 Ten sam sygnał wskazuje cztery inne zmiany, przy których pozostałe słowa zostają:
 
-- strony porównania i zamiennik: „A jest tańszy niż B” → „B jest tańszy niż A”,
-  „zamiast masła użyj oleju” → „zamiast oleju użyj masła”, „zamień stary filtr
-  na nowy” → „zamień nowy filtr na stary”,
+- strony porównania i zamiennik: „Wynajem jest tańszy niż zakup” → „Zakup jest
+  tańszy niż wynajem”, „zamiast masła użyj oleju” → „zamiast oleju użyj
+  masła”, „zamień stary filtr na nowy” → „zamień nowy filtr na stary”,
 - kolejność czynności przy „potem” i „następnie”,
 - „przed”, „po”, „podczas”, „między” i „przy” obok tego samego zdarzenia, np.
   „przy odbiorze” → „przed odbiorem”. „W dniu”, „w chwili”, „z chwilą”, „na
@@ -346,8 +346,11 @@ Ten sam sygnał wskazuje cztery inne zmiany, przy których pozostałe słowa zos
 nie dają alarmu. „Przed wejściem” i „przy wejściu” też nie, bo mogą wskazywać
 miejsce. Porównaj je samodzielnie.
 
-„A jest tańszy niż B” i „B jest droższy niż A” znaczą to samo, więc alarmu nie
-ma. „A kosztuje mniej niż B” skrypt czyta jako granicę i daje alarm `GRANICA`.
+„Wynajem jest tańszy niż zakup” i „Zakup jest droższy niż wynajem” znaczą to
+samo, więc alarmu nie ma. „Wynajem kosztuje mniej niż zakup” skrypt czyta jako
+granicę i daje alarm `GRANICA`. Strony porównania z jednej litery („A jest
+tańszy niż B”) albo ze wspólnym rzeczownikiem („pakiet podstawowy” i „pakiet
+rozszerzony”) skrypt czyta słabiej. Taką zamianę sprawdź samodzielnie.
 „Miejscowo” nie należy do dróg podania, a zmianę obu czynności przy „zamiast”
 („zamiast dzwonić, napisz” → „zamiast pisać, zadzwoń”) trzeba znaleźć samodzielnie.
 
@@ -465,8 +468,8 @@ miejscami. Zgłoszenie wskazuje samą miarę, np. „pięć kilogramów”. Zapi
 sztuk” jest miarą, więc zmiana „7 sztuk” na „8 sztuk” daje alarm `MIARA`,
 a nie `LICZBA`. Zmiana „7 sztuk” na „7 palet” daje dwa alarmy: `MIARA`
 i `LICZBA`. Zapis „pięć sztuk teatralnych” skrypt też czyta jak miarę.
-Jednostki tej listy skrypt czyta też w celowniku liczby mnogiej: „równe 5
-barom” i „co najmniej 5 barów”, „odpowiada 3 kilogramom” i „3 kg”, „20
+Jednostki tej listy skrypt czyta też w celowniku liczby mnogiej: „większe
+lub równe 5 barom” i „co najmniej 5 barów”, „odpowiada 3 kilogramom” i „3 kg”, „20
 metrom kwadratowym” i „20 m²” oraz „3 łyżkom” i „3 łyżki” znaczą to samo,
 a „3 kilogramom” → „3 gramom” dostaje alarm `MIARA`. Przymiotnik przed
 liczbą z jednostką w celowniku („równe”) rządzi przypadkiem i nie należy
@@ -610,8 +613,8 @@ nadal różne zapisy i dostają alarm `KOMORKA-TABELI`.
 Ograniczenia numeru okresu: „1” przed okresem bez słowa z listy skrypt
 czyta jako miarę, więc „1 dnia urlopu” wobec „pierwszego dnia urlopu”
 dostaje alarm `MIARA`, a „1 rok” wobec „1. rok” w wykazie alarmy `MIARA`
-i `LICZBA`. Słowo po okresie do numeru nie należy: „do 10 dnia miesiąca” → „do 10
-dnia kwartału” przechodzi bez zgłoszenia. Litery „I” na początku zdania
+i `LICZBA`. Zmiana słowa po okresie, np. „do 10 dnia miesiąca” → „do 10
+dnia kwartału”, dostaje alarm `PRZECIWIENSTWO`. Litery „I” na początku zdania
 przed „rok”, „dzień”, „tydzień” i „miesiąc” skrypt nie czyta jako numeru
 („I rok później…”), więc „I rok studiów jest trudny.” wobec „1 rok
 studiów jest trudny.” dostaje alarm `LICZBA`; „I kwartał” i „I półrocze”
@@ -621,7 +624,7 @@ Okresu pisanego wielką literą po liczbie („3 Roku”) i numeru w komórce
 tabeli skrypt nie zrównuje: „3 rok” i „3. rok” w komórce dostają alarm
 `KOMORKA-TABELI`. Liczebnik porządkowy w wyróżnieniu przed okresem, np.
 „do **dziesiątego** dnia miesiąca” wobec „do 10 dnia miesiąca”, dostaje
-alarm `GRANICA`. Zapis „2,5 roku” wobec „dwa i pół roku” i „3,5 godziny”
+alarmy `LICZBA` i `GRANICA`. Zapis „2,5 roku” wobec „dwa i pół roku” i „3,5 godziny”
 wobec „trzy i pół godziny” przechodzą bez zgłoszenia, tak samo „2½ roku”
 wobec „2,5 roku” i „½ szklanki” wobec „pół szklanki”. „1/2 roku” wobec
 „pół roku”, „2 ½ kg” ze spacją i „⅓” wobec „0,33” dostają alarm.
@@ -698,6 +701,15 @@ stawka („300 zł za dzień”). Zamiana „po godzinie 16” na „przed godzi
 16” dostaje alarm jak dotąd. Okresu bez liczby skrypt nie zrównuje
 z okresem z liczbą: „Wróć po tygodniu.” → „Wróć po 7 dniach.” i „po roku”
 → „po 12 miesiącach” dostają alarm `MIARA`, choć sens się nie zmienia.
+
+Różnicę czasu skrypt też czyta jako miarę: „spóźnił się o godzinę”,
+„termin przesunięto o tydzień”, „o godzinę wcześniej” i „dzień później”.
+Okres po „o” liczy do dwóch wyrazów po czasowniku albo przymiotniku
+zmiany w każdej formie, także w trybie rozkazującym („przesuń”, „skróć”,
+„spóźń się”). „Spóźnił się o godzinę” → „o minutę” dostaje alarm `MIARA`,
+a „Przesuń spotkanie o godzinę.” → „Przesuń spotkanie o 60 minut.”
+przechodzi bez zgłoszenia. „Prosił o godzinę” i „chodzi o dzień” nie
+podają różnicy czasu.
 Taką parę oceń samodzielnie.
 
 „Przed 5 dniami”, „przed dwoma tygodniami”, „przed rokiem”, „przed laty”
@@ -768,24 +780,21 @@ z takim samym zapisem, bo może to być numer. „Od 8 do 10 wieczorem” czyta 
 dlatego „Termin mija w piątek.” i „Termin trwa do piątku.” nie dostają
 alarmu. Przerwa „do poniedziałku” to ten sam termin co otwarcie „od
 poniedziałku”. Skrypt nie rozpoznaje „do” wymaganego przez czasownik:
-„Przepis stosuje się do 2026 r.” → „Przepis stosuje się po 2026 r.” i
-„Zadzwoń do 15.” → „Zadzwoń po 15.” przechodzą bez zgłoszenia. Takie pary
-sprawdź samodzielnie.
-Skrót „ok.” między przyimkiem a miarą nie jest czytany. Czasu trwania
-z „przez” skrypt nie zalicza do żadnej grupy, więc „Lek stosuj przez 30
-dni.” → „Lek stosuj po 30 dniach.” przechodzi bez zgłoszenia. Dopisanie albo
+„Przepis stosuje się do 2026 r.” → „Przepis stosuje się po 2026 r.”
+przechodzi bez zgłoszenia, a „Zadzwoń do 15.” → „Zadzwoń po 15.” dostaje
+alarm `GRANICA`, choć „do 15” może tu znaczyć numer. Takie pary sprawdź
+samodzielnie.
+Skrót „ok.” między przyimkiem a miarą nie jest czytany. Dopisanie albo
 usunięcie zwrotu przy samej mierze, np. „Kontrola trwa 3 dni.” → „Kontrola
 trwa po 3 dniach.”, przechodzi bez zgłoszenia. Gdy dokument ma
 dwa różne związki tego samego okresu i redakcja zamieni je miejscami, np.
 „Odpowiemy po 5 dniach, a zwrot w ciągu 5 dni.” → „Odpowiemy w ciągu 5
-dni, a zwrot po 5 dniach.”, zmiana przechodzi bez zgłoszenia. Sam okres po
-przyimku nie jest miarą, więc „po roku” → „po miesiącu” i „po roku” →
-„w ciągu roku” przechodzą bez zgłoszenia, a „po 12 miesiącach” wobec „po
-roku” albo „po upływie roku” i „po 1 tygodniu” wobec „po tygodniu” dostają
-alarm. „W ciągu tygodnia” → „po upływie tygodnia” dostaje alarm
-`PRZECIWIENSTWO`. Zapisy „po 1 dniu”, „po jednym dniu” i „po upływie
-1 dnia” oraz „po 2,5 latach” i „po dwóch i pół roku” przechodzą bez
-zgłoszenia.
+dni, a zwrot po 5 dniach.”, zmiana przechodzi bez zgłoszenia. „Po
+12 miesiącach” wobec „po roku” albo „po upływie roku” i „po 1 tygodniu”
+wobec „po tygodniu” dostają alarm `MIARA`, a „w ciągu tygodnia” → „po
+upływie tygodnia” alarm `RELACJA-CZASU`. Zapisy „po 1 dniu”, „po jednym
+dniu” i „po upływie 1 dnia” oraz „po 2,5 latach” i „po dwóch i pół roku”
+przechodzą bez zgłoszenia.
 Kwartałów i półroczy jako miary skrypt nie czyta w żadnym przypadku: „po
 3 kwartałach” → „po 3 półroczach” i „w ciągu 3 kwartałów” → „w ciągu 3
 półroczy” przechodzą bez zgłoszenia, tak samo jak zmiana związku czasu przy

@@ -2,6 +2,14 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.150] - 2026-12-20
+
+### Fixed
+- Porównanie dwóch wersji czyta różnicę czasu także po czasowniku zmiany w trybie rozkazującym („przesuń”, „przesuńmy”, „skróć”, „skróćcie”, „nie spóźń się”, „wyprzedź”). Wcześniej „Przesuń spotkanie o godzinę.” → „Przesuń spotkanie o 60 minut.” i „Skróć przerwę o tydzień.” → „Skróć przerwę o 7 dni.” dawały fałszywy alarm `MIARA`, a „Przesuń spotkanie o godzinę.” → „o minutę” i „Skróć przerwę o tydzień.” → „o miesiąc” przechodziły bez sygnału. Teraz pierwsze nie dają sygnału, a drugie dają `MIARA`. Szczegóły: [porownanie.md](docs/porownanie.md#czas-trwania).
+- Opis audytu w `references/audyt.md` i [porownanie.md](docs/porownanie.md) zgadza się z działaniem skryptu: „do 10 dnia miesiąca” → „kwartału” dostaje `PRZECIWIENSTWO`, „Zadzwoń do 15.” → „Zadzwoń po 15.” dostaje `GRANICA`, okres bez liczby („po roku” → „po 12 miesiącach”) dostaje `MIARA`, „–5°C” i „minus pięć stopni Celsjusza” znaczą to samo, a przykłady porównania stron używają rzeczowników zamiast liter („Wynajem jest tańszy niż zakup”). Usunięte nieaktualne zdanie o „przez 30 dni” → „po 30 dniach”.
+
+Wszystkie 18 nowych par kontrolnych jest zgodnych (poprzednia wersja myliła się w 5). Na 9632 wcześniejszych parach wynik się nie zmienił: 498 niezgodnych z oczekiwaniem, te same co wcześniej. Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał innych zmian.
+
 ## [1.17.149] - 2026-12-20
 
 ### Fixed
