@@ -1194,13 +1194,24 @@ for (const words of [
 ])
   for (const word of words) classes.set(word, words[0]);
 
+// „Ostatnie 3 lata” i „ostatnich 3 lat”, „pełne 3 lata” i „pełnych 3 lat” to ten sam okres.
+// Przymiotnik zostaje w kluczu: „kolejne 3 lata” to inny okres.
+// „Po pierwszych 3 miesiącach” mówi o czasie po okresie, więc miejscownik i narzędnik liczą się osobno.
+const describedDuration = (key, form) => {
+  const whole = /^(cał|pełn)\p{L}*:(\d+):(\p{L}+)$/u.exec(key ?? "");
+  const [, base, stem = ""] = whole ? [, whole[2] + whole[3], "~" + whole[1]] : /^(.*?)(~\p{L}+)?$/u.exec(key ?? "");
+  if (stem && /(?:ach|ami)$/u.test(form)) return key + "~po";
+  const value = duration(base);
+  return value && value + stem;
+};
+
 export function possibleParaphrase({ id, before, after }, keys) {
   if (!before || !after) return false;
   const form = loc => clean(loc.frag.replace(/[\p{Zs}\t\n]/gu, " "));
   const a = form(before), b = form(after);
   if (id === "MIARA") {
-    const old = duration(keys.get(before));
-    return !!old && old === duration(keys.get(after));
+    const old = describedDuration(keys.get(before), a);
+    return !!old && old === describedDuration(keys.get(after), b);
   }
   // „Trzeba podpisać umowę” i „Należy podpisać aneks” mają ten sam wymóg. Zmianę treści zgłasza TRESC-WYMOGU.
   if (id === "MODALNOSC" && keys.get(before)?.startsWith("wymóg:"))

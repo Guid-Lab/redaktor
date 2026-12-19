@@ -1100,6 +1100,17 @@ Czasownik zmiany dalej niż dwa wyrazy przed „o” („przesunięto termin
 zakończenia prac o tydzień”) i okres przed innym wyrazem niż koniec zdania,
 przecinek, „od”, „niż” albo „względem” sprawdź ręcznie.
 
+Okres z przymiotnikiem przed liczbą („ostatnie 3 lata”, „kolejne dwa
+tygodnie”, „pełne 3 lata”) audyt porównuje po długości i przymiotniku, a nie po
+formie. „Przez ostatnie 3 lata” → „W ciągu ostatnich 3 lat”, „przez ostatnie
+dwa tygodnie” → „w ciągu ostatnich 14 dni” i „przez pełne 3 lata” → „w ciągu
+pełnych 3 lat” nie dają sygnału. Inna długość („ostatnie 3 lata” → „ostatnie 2
+lata”) albo inny przymiotnik („ostatnie” → „kolejne”, „pełne” → „całe”) daje
+`MIARA`, podobnie jak usunięcie przymiotnika i zmiana „przez pierwsze 3
+miesiące” na „po pierwszych 3 miesiącach”, bo to czas po okresie, a nie sam
+okres. „Przez ostatni rok” bez liczby, „do lat 3” i „dwa i pół roku” audyt
+czyta jak dotąd; sprawdź je ręcznie.
+
 ### Początek terminu
 
 Przy sygnale `POCZATEK-TERMINU` porównaj zdarzenie i dokument. Skrypt rozróżnia

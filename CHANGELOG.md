@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.141] - 2026-12-19
+
+### Fixed
+- Porównanie dwóch wersji czyta okres z przymiotnikiem przed liczbą po długości, a nie po formie. „Przez ostatnie 3 lata” → „W ciągu ostatnich 3 lat”, „przez ostatnie dwa tygodnie” → „w ciągu ostatnich dwóch tygodni”, „przez ostatnie 2 tygodnie” → „w ciągu ostatnich 14 dni”, „przez kolejne 3 lata” → „w ciągu kolejnych 3 lat” i „przez pełne 3 lata” → „w ciągu pełnych 3 lat” nie dają już fałszywego `MIARA`. Przymiotnik zostaje w porównaniu: „ostatnie 3 lata” → „kolejne 3 lata”, „pełne 3 lata” → „całe 3 lata” i „ostatnie 3 lata” → „3 lata” nadal dają `MIARA`, podobnie jak „przez pierwsze 3 miesiące” → „po pierwszych 3 miesiącach”, bo to czas po okresie. Szczegóły i granice: [porownanie.md](docs/porownanie.md#czas-trwania).
+
+Na 9435 parach kontrolnych (w tym 41 nowych z okresem z przymiotnikiem, „do lat 3” i „dwa i pół roku”) niezgodnych z oczekiwaniem było 524, teraz 510: 14 par naprawionych, żadna nowa. Pozostałe nowe niezgodności („przez ostatni rok” bez liczby, „do lat 3”, „dwa i pół roku”) czekają na osobne poprawki. Fuzz różnicowy na dokumentacji i materiałach badawczych (ponad 45 tys. par) nie pokazał innych zmian.
+
 ## [1.17.140] - 2026-12-19
 
 ### Fixed
