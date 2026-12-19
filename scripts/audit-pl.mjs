@@ -394,6 +394,13 @@ const halfMeasures = text => /i +pół +\p{L}/iu.test(text) ? Array.from(text.ma
   const n = numerals.get(m[1].toLowerCase()) ?? Number(m[1]);
   return { id: "MIARA", key: keyOf("MIARA", String(n + 0.5).replace(".", ",") + " " + m[2].toLowerCase()), at: m.index, size: m[0].length };
 }) : [];
+// „Przez ostatni rok” to „w ciągu ostatniego roku” i „przez ostatnie 12 miesięcy”, a „przez kolejny rok” to inny okres.
+const oneUnits = new Map(Object.entries({ rok: "rok roku", miesiąc: "miesiąc miesiąca", tydzień: "tydzień tygodnia", dzień: "dzień dnia",
+  dobę: "dobę doby", godzina: "godzinę godziny", minuta: "minutę minuty" }).flatMap(([unit, forms]) => forms.split(" ").map(x => [x, unit])));
+const describedOne = new RegExp("(?<![\\p{L}\\p{N}_])(?:przez|w +ciągu) +((ostatn|kolejn|następn|pierwsz|najbliższ)(?:i|y|iego|ego|ią|ą|iej|ej) +(" +
+  [...oneUnits.keys()].join("|") + "))(?![\\p{L}\\p{N}_])", "giu");
+const onePeriods = text => /(?:przez|ciągu) +\p{L}/iu.test(text) ? Array.from(text.matchAll(describedOne), m =>
+  ({ id: "MIARA", key: keyOf("MIARA", "1 " + oneUnits.get(m[3].toLowerCase())) + "~" + m[2].toLowerCase(), at: m.index + m[0].length - m[1].length, size: m[1].length })) : [];
 // Szybkie sito: wiersz bez słowa liczby nie ma kwoty, procentu ani miary słownie.
 // „Jeden” stoi tu osobno, bo sam liczbą słownie nie jest: „do jednego kilograma” i „jeden złoty” czyta dopiero jednostka.
 const wordHint = new RegExp("(?<![\\p{L}\\p{N}_])(?:" + wordStart + "|jed(?:en|n(?:ego|ej|ą|a|o|emu|ym))(?![\\p{L}\\p{N}_])|kilk|par[ęu]|paroma|" + ordinalStems + ")", "iu");
@@ -1012,7 +1019,7 @@ function extract(text, morph, places, glossary, markdown) {
     const whole = next ? normalized.trimEnd() + " " + next.trimStart().replace(/\p{Zs}/gu, " ") : normalized;
     const bare = bareLimits(whole, prior, normalized.trimEnd().length)
       .flatMap(x => [{ id: "GRANICA", key: "do", at: x.at, size: 2 }, { id: "MIARA", key: x.key, at: x.unit, size: x.size }])
-      .concat(yearLimits(normalized), halfMeasures(normalized));
+      .concat(yearLimits(normalized), halfMeasures(normalized), onePeriods(normalized));
     const indent = normalized.length - normalized.trimStart().length;
     if (i > 0 && consumed <= indent && bareHint.test(normalized.slice(indent, indent + 12)) && continuation(plain, i - 1)) {
       const head = /(?<![\p{L}\p{N}_])do *$/iu.exec(plain[i - 1].replace(/[\p{Zs}\t]/gu, " "));

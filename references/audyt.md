@@ -483,6 +483,10 @@ dodatkowych dni” → „10 dni”. Przy ostatniej zmianie sprawdź, czy dni na
 dochodzą do wcześniejszego okresu. Przy przymiotniku spoza listy, np. „30
 słonecznych dni”, skrypt czyta samą liczbę, więc zmianę jednostki sprawdź
 ręcznie.
+Po „przez” i „w ciągu” skrypt czyta też okres bez liczby: „przez ostatni rok”
+to jeden rok z przymiotnikiem „ostatni”, więc „w ciągu ostatniego roku” i
+„przez ostatnie 12 miesięcy” przechodzą bez zgłoszenia, a „przez kolejny rok”
+i „przez ostatni miesiąc” dostają alarm `MIARA`.
 W nagłówku „Etap 2 Kolejne lata” liczba jest numerem, bo przymiotnik po
 liczbie zaczyna się wielką literą.
 

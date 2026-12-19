@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.144] - 2026-12-19
+
+### Fixed
+- Porównanie dwóch wersji czyta okres bez liczby po „przez” i „w ciągu” („przez ostatni rok”, „w ciągu ostatniej doby”, „przez najbliższy tydzień”) jak jedną jednostkę z przymiotnikiem. „Przez ostatni rok” → „W ciągu ostatniego roku” albo „przez ostatnie 12 miesięcy” i „przez ostatnią dobę” → „przez ostatnie 24 godziny” nie dają już fałszywego `MIARA`. Zmiana „przez ostatni rok” na „przez kolejny rok”, „następny rok” albo „cały rok”, wcześniej przepuszczana, daje `MIARA`, podobnie jak „rok” → „miesiąc” i dopisanie „ostatni”. Szczegóły: [porownanie.md](docs/porownanie.md#czas-trwania).
+
+Na 9475 wcześniejszych parach kontrolnych niezgodnych z oczekiwaniem było 505, teraz 503: 2 pary naprawione, żadna nowa. Wszystkie 20 nowych par z okresem bez liczby są zgodne (poprzednia wersja myliła się w 12). Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał innych zmian.
+
 ## [1.17.143] - 2026-12-19
 
 ### Fixed

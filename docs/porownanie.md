@@ -1108,8 +1108,17 @@ pełnych 3 lat” nie dają sygnału. Inna długość („ostatnie 3 lata” →
 lata”) albo inny przymiotnik („ostatnie” → „kolejne”, „pełne” → „całe”) daje
 `MIARA`, podobnie jak usunięcie przymiotnika i zmiana „przez pierwsze 3
 miesiące” na „po pierwszych 3 miesiącach”, bo to czas po okresie, a nie sam
-okres. „Przez ostatni rok” bez liczby audyt czyta jak dotąd; sprawdź go
-ręcznie.
+okres.
+
+Okres bez liczby po „przez” albo „w ciągu” („przez ostatni rok”, „w ciągu
+ostatniej doby”, „przez najbliższy tydzień”) audyt czyta jak jedną jednostkę z
+przymiotnikiem. „Przez ostatni rok” → „W ciągu ostatniego roku” albo „przez
+ostatnie 12 miesięcy”, „przez ostatnią dobę” → „przez ostatnie 24 godziny” i
+„przez ostatni tydzień” → „przez ostatnie 7 dni” nie dają sygnału. Inny
+przymiotnik („ostatni” → „kolejny”, „następny”, „cały”), inna długość („rok” →
+„miesiąc”, „ostatnie 2 lata”) i dopisanie przymiotnika („przez rok” → „przez
+ostatni rok”) dają `MIARA`. Ten sam okres bez „przez” i „w ciągu” („Ostatni rok
+był trudny”) audyt czyta jak dotąd; sprawdź go ręcznie.
 
 Liczbę z połową („dwa i pół roku”, „dwóch i pół roku”, „2 i pół roku”, „trzy
 i pół godziny”) audyt czyta jak ułamek dziesiętny z tą samą jednostką.
