@@ -61,7 +61,9 @@ import { visible } from "./unicode.mjs";
 const months = "stycznia lutego marca kwietnia maja czerwca lipca sierpnia września października listopada grudnia".split(" ");
 const date = String.raw`\d{4}-\d{2}-\d{2}|\d{1,2}[./]\d{1,2}[./]\d{4}|\d{1,2} (?:${months.join("|")})(?: \d{4})?|${romanDate}`;
 const legal = String.raw`(?:art\.?|§|ust\.?|pkt\.?|par\.) *\d+[a-z]?|lit(?:\. *| +)[a-z]`;
-const number = String.raw`[+±−-]?(?:\d{1,3}(?: \d{3})+|\d+)(?:[.,]\d+)?`;
+// Ułamek zwykły ze znaku Unicode też jest liczbą: „2½ roku” to „2,5 roku”, a „1¾ kg” to „1,75 kg”.
+const vulgar = "[½¼¾⅐⅑⅒⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]";
+const number = String.raw`[+±−-]?(?:(?:\d{1,3}(?: \d{3})+|\d+)(?:[.,]\d+|${vulgar})?|${vulgar})`;
 // Pełne formy przed skrótem: inaczej „tys” zabiera początek słowa „tysięcy”, a reszta trafia do jednostki.
 const scale = String.raw`tysiąc(?:a|e|em|ach|ami)?|tysięc(?:y|e|ach|ami)|tys\.?|mln|milion(?:a|y|ów|ach|ami)?|mld|miliard(?:a|y|ów|ach|ami)?`;
 const unitForms = {
@@ -257,7 +259,7 @@ const caseTail = new RegExp(" " + caseUnit + "$", "u");
 const caseKey = text => text.replace(caseTail, (all, unit, kind) => " " + Object.keys(caseForms).find(name => caseForms[name].split("|").includes(unit)) + (kind ? " " + kind + "ych" : ""));
 // Przymiotnik z zamkniętej listy jak przy dopełniaczu: „po 3 pełnych latach” i „w ostatnich 3 latach”.
 wordUnits.push(["MIARA", new RegExp("^" + number + "(?: +" + betweenWord(false) + ")? +" + caseUnit, "iu")]);
-const caseHint = /\d[*_]{0,3} +(?:\p{L}+ +)?[*_]{0,3}(?:dni|tygodni|miesiąc|lat|dob|kwadrans)(?:ach|ami|y)(?![\p{L}\p{N}_])/iu;
+const caseHint = /[\d½¼¾⅐⅑⅒⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞][*_]{0,3} +(?:\p{L}+ +)?[*_]{0,3}(?:dni|tygodni|miesiąc|lat|dob|kwadrans)(?:ach|ami|y)(?![\p{L}\p{N}_])/iu;
 // Skrót „mA” jest jednostką tylko w tym zapisie wielkości liter, bo „5 ma” to zwykłe zdanie.
 const strictUnit = new RegExp("(?<![\\p{L}\\p{N}_])" + number + " ?mA(?![\\p{L}\\p{N}_])", "gu");
 // Przymiotnik przy liczbie zapisanej cyframi czytamy z zachowaniem wielkości liter: w nagłówku
@@ -274,11 +276,11 @@ const describedHint = new RegExp("(?:" + between + ")(?:e|ych)|(?:" + betweenSof
 const monthGenitive = "stycznia|lutego|marca|kwietnia|maja|czerwca|lipca|sierpnia|września|października|listopada|grudnia";
 const singleUnit = "dzień roboczy|dzień kalendarzowy|dzień|dnia|tydzień|tygodnia|miesiąc|miesiąca|rok|roku";
 // Przymiotnik przed ułamkiem należy do miary jak w „ostatnie 30 miesięcy”: „przez ostatnie 2,5 roku”.
-const singleLead = "(?:(?:(?:" + capital(between) + ")(?:e|ych)|(?:" + capital(betweenSoft) + ")(?:ie|ich)) +(?=\\d+[.,]\\d))?";
-const singlePart = new RegExp("(?<![\\p{L}\\p{N}_.,/:–-])" + singleLead + "(?:1|\\d+[.,]\\d+)[*_]{0,3} +[*_]{0,3}(?:" + singleUnit + ")(?![\\p{L}\\p{N}_])"
+const singleLead = "(?:(?:(?:" + capital(between) + ")(?:e|ych)|(?:" + capital(betweenSoft) + ")(?:ie|ich)) +(?=\\d+[.,]\\d|\\d*" + vulgar + "))?";
+const singlePart = new RegExp("(?<![\\p{L}\\p{N}_.,/:–-])" + singleLead + "(?:1|\\d+[.,]\\d+|\\d*" + vulgar + ")[*_]{0,3} +[*_]{0,3}(?:" + singleUnit + ")(?![\\p{L}\\p{N}_])"
   + "(?<!(?<![\\p{L}\\p{N}_])(?:we?|na) +1 +roku)"
   + "(?! +(?:(?:robocz|kalendarzow)(?:y|ego|ym) +)?(?:życia|studiów|nauki|ciąży|miesiąca|kwartału|roku|każdego|danego|następnego|kolejnego|bieżącego|" + monthGenitive + ")(?![\\p{L}\\p{N}_]))", "giu");
-const singleHint = new RegExp("\\d[*_]{0,3} +[*_]{0,3}(?:" + singleUnit + ")", "iu");
+const singleHint = new RegExp("(?:\\d|" + vulgar + ")[*_]{0,3} +[*_]{0,3}(?:" + singleUnit + ")", "iu");
 // Numer okresu: „3 roku”, „3. roku”, „III roku” i „trzeciego roku” mają jeden klucz z numerem i nazwą okresu,
 // więc zmiana zapisu numeru nie daje zgłoszenia, a zmiana numeru albo okresu („do 3 miesiąca życia”) daje.
 // Liczba od 100 przed „roku” to zwykle rok kalendarzowy i zostaje liczbą: „w 2019 roku”, „w 2019 r.” i „w roku 2019”.
@@ -505,8 +507,11 @@ function dateKey(value) {
 
 const quantity = new RegExp(String.raw`^([+±−-]?)(\d+)(?:[.,](\d+))?(${scale})?(.*)$`, "u");
 
+// Ułamek ½, ¼ i ¾ ma dokładny zapis dziesiętny. Inne („⅓”) zostają w kluczu jako znak.
+const vulgarDecimal = { "½": "5", "¼": "25", "¾": "75" };
 function quantityKey(value) {
-  const compact = value.replace(/ /g, "");
+  const compact = value.replace(/ /g, "").replace(/^([+±−-]?)(\d*)([½¼¾])/u, (all, sign, whole, part) => sign + (whole || "0") + "." + vulgarDecimal[part])
+    .replace(/^([+±−-]?)(?=[⅐⅑⅒⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞])/u, "$10");
   // Kropka przed trzema cyframi może też oddzielać tysiące. Nie utożsamiaj 1.000 z 1.
   if (/\.\d{3}(?!\d)/.test(compact)) return "kropka:" + compact;
   const [, sign, integer, fraction = "", multiplier = "", unit] = compact.match(quantity);
@@ -556,7 +561,7 @@ function keyOf(id, raw) {
     if (wholePeriod.test(stem + ending + " " + unit)) return stem + ending + ":" + count + ":" + unit;
     return keyOf(id, count + " " + unit) + "~" + stem;
   }
-  if (id === "MIARA" && !/^[+±−0-9-]/.test(lower)) {
+  if (id === "MIARA" && !/^[+±−0-9½¼¾⅐⅑⅒⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞-]/u.test(lower)) {
     if (periodPhrase.test(lower) || barePhrase.test(lower)) return periodKey(lower);
     // „całe trzy dni” czytamy jak „3 całe dni”.
     const led = betweenLeadWords.exec(lower);

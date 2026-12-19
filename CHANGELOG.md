@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.146] - 2026-12-19
+
+### Fixed
+- Porównanie dwóch wersji czyta ułamek zwykły ze znaku Unicode („½”, „¼”, „¾”, „⅓” i pozostałe) jak liczbę, także po cyfrze („2½ roku”). Wcześniej audyt go nie czytał: „2½ roku” → „2,5 roku”, „30 miesięcy” albo „dwa i pół roku”, „1½ godziny” → „półtorej godziny”, „½ szklanki” → „pół szklanki”, „2½%” → „2,5%” i „2½ zł” → „2,50 zł” dawały fałszywy alarm, a „2½ roku” → „3½ roku”, „½” → „¼ szklanki” i „½ roku” → „rok” przechodziły bez sygnału. Teraz pierwsze nie dają sygnału, a drugie dają `MIARA`, `LICZBA`, `PROCENT` albo `KWOTA`. Dokładny zapis dziesiętny mają tylko „½”, „¼” i „¾”. Szczegóły i granice: [porownanie.md](docs/porownanie.md#czas-trwania).
+
+Wszystkie 43 nowe pary kontrolne z ułamkiem zwykłym są zgodne (poprzednia wersja myliła się w 35). Na 9515 wcześniejszych parach wynik bez zmian: żadna nowa niezgodność. Wzorzec przymiotników czasu trwania jest krótszy przy tym samym odczycie (sprawdzone na 68 850 słowach), więc główny wzorzec audytu dalej mieści się w granicy optymalizacji V8.
+
 ## [1.17.145] - 2026-12-19
 
 ### Fixed

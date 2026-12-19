@@ -33,7 +33,12 @@ const units = new Map(
     letni: "lat",
   }),
 );
-const count = "(?:" + [...stems.keys()].join("|") + "|[1-9][0-9]{0,5}[-‐‑])";
+// Złożenia dziesiątek z jednościami („trzydziestojedno”) zapisujemy jako dziesiątkę z opcjonalną jednością, a nie listą
+// 72 słów: wzorzec trafia do głównego wzorca audytu, który musi zmieścić się w granicy optymalizacji V8.
+const tensWords = initial.filter(([, n]) => n >= 20).map(([w]) => w);
+const onesWords = initial.filter(([, v]) => v >= 1 && v <= 9 && Number.isInteger(v)).map(([w]) => w);
+const count = "(?:(?:" + tensWords.join("|") + ")(?:" + onesWords.join("|") + ")?|" +
+  initial.filter(([, n]) => n < 20).map(([w]) => w).join("|") + "|[1-9][0-9]{0,5}[-‐‑])";
 const regular = [...units.keys()].filter((w) => w !== "letni").join("|");
 export const durationPattern =
   count + "(?:(?:" + regular + ")(?:ego|emu|ym|ych|ymi|ej|y|a|ą|e)|letni(?:ego|emu|m|ch|mi|ej|a|ą|e)?)";

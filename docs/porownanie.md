@@ -1125,8 +1125,19 @@ i pół godziny”) audyt czyta jak ułamek dziesiętny z tą samą jednostką.
 „Dwa i pół roku” → „2,5 roku” albo „30 miesięcy” i „trzy i pół godziny” →
 „3,5 godziny” albo „210 minut” nie dają sygnału. Inna liczba („dwa i pół
 roku” → „trzy lata”, „3,5 roku”), utrata połowy („dwa lata”) i inna jednostka
-(„4,5 miesiąca” → „4,5 roku”) dają `MIARA`. Zapis „2½ roku” audyt czyta
-osobno i dalej zgłasza; sprawdź go ręcznie.
+(„4,5 miesiąca” → „4,5 roku”) dają `MIARA`.
+
+Ułamek zwykły ze znaku Unicode („½”, „¼”, „¾”, „⅓”, „⅛” i pozostałe) audyt
+czyta jak liczbę, także po cyfrze („2½”). „2½ roku” → „2,5 roku”, „30
+miesięcy” albo „dwa i pół roku”, „1½ godziny” → „półtorej godziny” albo „90
+minut”, „½ szklanki” → „pół szklanki” albo „0,5 szklanki”, „2½%” → „2,5%”,
+„2½ zł” → „2,50 zł” i „1½-pokojowe” → „1,5-pokojowe” nie dają sygnału. Inny
+ułamek („½” → „¼”, „2⅓ roku” → „2½ roku”), inna liczba („2½ roku” → „3½
+roku”) i utrata ułamka („½ roku” → „rok”) dają `MIARA`, `LICZBA`, `PROCENT`
+albo `KWOTA`, wcześniej przepuszczane. Dokładny zapis dziesiętny mają tylko
+„½”, „¼” i „¾”: „⅓ szklanki” wobec „0,33 szklanki” dostaje `MIARA`. Ułamek
+oddzielony spacją („2 ½ kg”) i ułamek pisany ukośnikiem („3/4”) audyt dalej
+zgłasza; sprawdź je ręcznie.
 
 Przymiotnik przed ułamkiem i przed liczbą z połową należy do miary tak samo jak
 przy liczbie całkowitej. „Przez ostatnie 2,5 roku” → „przez ostatnie 30

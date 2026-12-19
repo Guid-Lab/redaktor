@@ -606,8 +606,9 @@ tabeli skrypt nie zrównuje: „3 rok” i „3. rok” w komórce dostają alar
 `KOMORKA-TABELI`. Liczebnik porządkowy w wyróżnieniu przed okresem, np.
 „do **dziesiątego** dnia miesiąca” wobec „do 10 dnia miesiąca”, dostaje
 alarm `GRANICA`. Zapis „2,5 roku” wobec „dwa i pół roku” i „3,5 godziny”
-wobec „trzy i pół godziny” przechodzą bez zgłoszenia, a „1/2 roku” wobec
-„pół roku” i „2½ roku” wobec „dwa i pół roku” dostają alarm.
+wobec „trzy i pół godziny” przechodzą bez zgłoszenia, tak samo „2½ roku”
+wobec „2,5 roku” i „½ szklanki” wobec „pół szklanki”. „1/2 roku” wobec
+„pół roku”, „2 ½ kg” ze spacją i „⅓” wobec „0,33” dostają alarm.
 
 Jednostki czasu skrypt czyta jako miarę także w miejscowniku i narzędniku
 liczby mnogiej: „dniach”, „dniami”, „tygodniach”, „tygodniami”,
