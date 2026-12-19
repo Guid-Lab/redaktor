@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.142] - 2026-12-19
+
+### Fixed
+- Porównanie dwóch wersji czyta szyk odwrotny „do lat 3” i „od lat 3” jak „do 3 lat” i „od 3 lat”. „Kara do lat 3.” → „Kara do 3 lat.”, „do lat 5” → „do pięciu lat”, „Dzieci od lat 3” → „Dzieci od 3 lat” i „Dzieci do lat 18” → „Dzieci do 18 lat” nie dają już fałszywych `GRANICA`, `MIARA` i `LICZBA`. „Do lat 3” → „do lat 5”, „do 3 miesięcy” albo „do roku” daje `MIARA`, a „do lat 3” → „od lat 3” `GRANICA`. Pełne dziesiątki („do lat 90.”, „od lat 30”), zakres („od lat 3 do lat 6”, „do lat 2-3”) i ułamek („do lat 3,5”) zostają bez odczytu. Szczegóły i granice: [porownanie.md](docs/porownanie.md#czas-trwania).
+
+Na 9455 parach kontrolnych (w tym 20 nowych z „do lat N” i „od lat N”) niezgodnych z oczekiwaniem było 518, teraz 508: 10 par naprawionych, żadna nowa. Fuzz różnicowy na dokumentacji i materiałach badawczych (ponad 46 tys. par) nie pokazał innych zmian.
+
 ## [1.17.141] - 2026-12-19
 
 ### Fixed

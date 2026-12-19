@@ -1108,8 +1108,18 @@ pełnych 3 lat” nie dają sygnału. Inna długość („ostatnie 3 lata” →
 lata”) albo inny przymiotnik („ostatnie” → „kolejne”, „pełne” → „całe”) daje
 `MIARA`, podobnie jak usunięcie przymiotnika i zmiana „przez pierwsze 3
 miesiące” na „po pierwszych 3 miesiącach”, bo to czas po okresie, a nie sam
-okres. „Przez ostatni rok” bez liczby, „do lat 3” i „dwa i pół roku” audyt
-czyta jak dotąd; sprawdź je ręcznie.
+okres. „Przez ostatni rok” bez liczby i „dwa i pół roku” audyt czyta jak
+dotąd; sprawdź je ręcznie.
+
+Szyk odwrotny „do lat 3” i „od lat 3”, częsty w przepisach i regulaminach,
+audyt czyta jak „do 3 lat” i „od 3 lat”. „Kara do lat 3” → „Kara do 3 lat”,
+„do lat 5” → „do pięciu lat” i „dzieci do lat 18” → „dzieci do 18 lat” nie dają
+sygnału. Inna liczba lub jednostka („do lat 3” → „do lat 5”, „do 3 miesięcy”,
+„do roku”) daje `MIARA`, a zmiana „do” na „od” `GRANICA`. Pełne dziesiątki
+(„do lat 90.”, „od lat 30”) mogą oznaczać dekadę, więc audyt ich nie czyta,
+podobnie jak zakres („od lat 3 do lat 6”, „od lat 2 do 12”, „do lat 2-3”) i
+ułamek („do lat 3,5”). Te zapisy dalej dają `GRANICA`, `MIARA` i `LICZBA`;
+sprawdź je ręcznie.
 
 ### Początek terminu
 

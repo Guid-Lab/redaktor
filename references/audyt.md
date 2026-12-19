@@ -781,8 +781,9 @@ czasowniku innym niż „trwać”, np. „Kara wynosi rok.”, obok alarmu
 `GRANICA` pojawia się `MIARA`. Dwie granice zamienione miejscami razem
 z podmiotami, np. „naprawa do tygodnia, a wymiana do miesiąca”, dostają
 alarmy `MIARA`, tak jak przy liczbach. Szyk „do lat 3” wobec „do 3 lat”
-i zapis „do roku 2019” albo „od roku 2019” wobec „do 2019 roku” i „od
-2019 roku” dostają alarm `GRANICA`. Skrót jednej litery po liczbie, np.
+nie daje sygnału, ale dekada („do lat 90.”), zakres („od lat 3 do lat 6”)
+i ułamek („do lat 3,5”) dostają alarm `GRANICA`, podobnie jak zapis „do
+roku 2019” albo „od roku 2019” wobec „do 2019 roku” i „od 2019 roku”. Skrót jednej litery po liczbie, np.
 „2 t”, nie jest czytany jako jednostka.
 
 Pozostałe ograniczenia: para „o połowę”

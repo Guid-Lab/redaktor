@@ -383,6 +383,13 @@ function bareLimits(text, lead = "", end = text.length) {
   }
   return list;
 }
+// „Kara do lat 3” i „dzieci od lat 6” to „do 3 lat” i „od 6 lat”. Pełne dziesiątki („do lat 90.”) i „lat 90-tych” to dekady.
+// Zakres „od lat 3 do lat 6” zostaje bez odczytu, bo „od 3 do 6 lat” ma jedną miarę.
+const yearLimit = /(?<![\p{L}\p{N}_])(od|do) +lat +(\d{1,3})(?![\p{N}_]|[,.]\d|[-–]?\p{L}| *[-–] *\d| +do +(?:lat +)?\d)/giu;
+const yearLimits = text => /lat +\d/iu.test(text) ? Array.from(text.matchAll(yearLimit)).filter(m =>
+  !/^[2-9]0$/u.test(m[2]) && !/od +lat +\d+ *$/iu.test(text.slice(0, m.index)))
+  .flatMap(m => [{ id: "GRANICA", key: keyOf("GRANICA", m[1].toLowerCase()), at: m.index, size: 2 },
+    { id: "MIARA", key: keyOf("MIARA", m[2] + " lat"), at: m.index + m[0].indexOf("lat"), size: m[0].length - m[0].indexOf("lat") }]) : [];
 // Szybkie sito: wiersz bez słowa liczby nie ma kwoty, procentu ani miary słownie.
 // „Jeden” stoi tu osobno, bo sam liczbą słownie nie jest: „do jednego kilograma” i „jeden złoty” czyta dopiero jednostka.
 const wordHint = new RegExp("(?<![\\p{L}\\p{N}_])(?:" + wordStart + "|jed(?:en|n(?:ego|ej|ą|a|o|emu|ym))(?![\\p{L}\\p{N}_])|kilk|par[ęu]|paroma|" + ordinalStems + ")", "iu");
@@ -996,7 +1003,8 @@ function extract(text, morph, places, glossary, markdown) {
     // „Do roku” w jednym wierszu albo z „do” na końcu poprzedniego: granica stoi przy „do”, a miara przy jednostce.
     const whole = next ? normalized.trimEnd() + " " + next.trimStart().replace(/\p{Zs}/gu, " ") : normalized;
     const bare = bareLimits(whole, prior, normalized.trimEnd().length)
-      .flatMap(x => [{ id: "GRANICA", key: "do", at: x.at, size: 2 }, { id: "MIARA", key: x.key, at: x.unit, size: x.size }]);
+      .flatMap(x => [{ id: "GRANICA", key: "do", at: x.at, size: 2 }, { id: "MIARA", key: x.key, at: x.unit, size: x.size }])
+      .concat(yearLimits(normalized));
     const indent = normalized.length - normalized.trimStart().length;
     if (i > 0 && consumed <= indent && bareHint.test(normalized.slice(indent, indent + 12)) && continuation(plain, i - 1)) {
       const head = /(?<![\p{L}\p{N}_])do *$/iu.exec(plain[i - 1].replace(/[\p{Zs}\t]/gu, " "));
