@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.148] - 2026-12-20
+
+### Fixed
+- Porównanie dwóch wersji czyta też czas i kwotę w celowniku liczby mnogiej („5 dniom”, „14 dniom roboczym”, „3 latom”, „24 miesiącom”, „5 złotym”, „20 dolarom”) jak tę samą miarę w dopełniaczu. Wcześniej „Okres odpowiada 5 dniom” → „Okres to 5 dni”, „Kara odpowiada 3 latom” → „Kara to 3 lata” i „Kwota odpowiada 5 złotym” → „Kwota to 5 zł” dawały fałszywy alarm, a „14 dniom roboczym” → „14 dniom kalendarzowym”, „5 złotym” → „5 dolarom” i „20 dolarom” → „20 euro” przechodziły bez sygnału. Teraz pierwsze nie dają sygnału, a drugie dają `MIARA` albo `KWOTA`. Szczegóły: [porownanie.md](docs/porownanie.md#miary-czasu-w-odmianie-i-związek-czasu).
+
+Wszystkie 26 nowych par kontrolnych z czasem lub kwotą w celowniku są zgodne (poprzednia wersja myliła się w 14). Na 9582 wcześniejszych parach wynik się nie zmienił: 502 niezgodne z oczekiwaniem, te same co wcześniej, żadna nowa. Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał innych zmian.
+
 ## [1.17.147] - 2026-12-19
 
 ### Fixed

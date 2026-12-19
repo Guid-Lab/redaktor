@@ -232,7 +232,7 @@ const rules = {
   TERMIN: "(?:nie|bez)zwłocznie|natychmiast|od +razu|jak +najszybciej|bez +zbędnej +zwłoki|w +dniu +dzisiejszym|temu|dziś|dzisiaj|jutro|pojutrze|(?:przed)?wczoraj|poniedziałek|wtorek|środ[ęa]|czwartek|piątek|sobot[ęa]|niedziel[ęa]",
   PRZEPIS: legal,
   GODZINA: String.raw`\d{1,2}:\d{2}(?::\d{2})?`,
-  KWOTA: String.raw`${number} *(?:(?:${scale}) *)?(?:zł|złot(?:y|e|ych|ego|ymi)|pln|eur|euro|usd|dolar(?:y|ów|a|ami)?|[$€])(?: (?:netto|brutto))?`,
+  KWOTA: String.raw`${number} *(?:(?:${scale}) *)?(?:zł|złot(?:y|e|ych|ego|ymi|ym)|pln|eur|euro|usd|dolar(?:y|ów|a|ami|om)?|[$€])(?: (?:netto|brutto))?`,
   PROCENT: String.raw`${number} *(?:%|‰|proc|procent(?:y|ów|a|u)?|promil(?:e|i|a)?|punkt(?:y|ów|u|a)? +procentow(?:e|ych|y|ego)|pkt +proc|p\.p)`,
   MIARA: String.raw`${durationPattern}|${number} *(?:(?:${scale}) *)?(?:${units})|(?:${betweenLead} +)?${dayWords}|${period}(?= *[.,;!?…]| +${periodFollow}| *$)|kwadrans|dobę`,
   ROZLICZENIE: "netto|brutto",
@@ -253,15 +253,15 @@ export const patternSize = pattern.source.length;
 const wordUnits = ["KWOTA", "PROCENT"].map(id => [id, new RegExp("^(?:" + rules[id] + ")(?![\\p{L}\\p{N}_])", "iu")]);
 // Liczba słowna przed jednostką miary: „pięć kilogramów” i „5 kg”. Sama litera po liczebniku nie jest jednostką.
 wordUnits.push(["MIARA", new RegExp("^" + number + "(?:" + betweenPart + ")? *(?=\\p{L}{2})(?:" + units + ")(?![\\p{L}\\p{N}_])", "iu")]);
-// Jednostki czasu w miejscowniku i narzędniku liczby mnogiej: „po 5 dniach”, „przed 5 dniami”, „po dwóch latach”.
+// Jednostki czasu w miejscowniku, narzędniku i celowniku liczby mnogiej: „po 5 dniach”, „przed 5 dniami”, „odpowiada 5 dniom”.
 // Stoją poza głównym wzorcem. Klucz jest taki jak w dopełniaczu, więc „po 5 dniach” i „po upływie 5 dni” to ta sama miara.
-const caseForms = { dni: "dniach|dniami", tygodni: "tygodniach|tygodniami", "miesięcy": "miesiącach|miesiącami", lat: "latach|latami|laty", "dób": "dobach|dobami", "kwadransów": "kwadransach|kwadransami" };
-const caseUnit = "(" + Object.values(caseForms).join("|") + ")(?![\\p{L}\\p{N}_])(?: +(robocz|kalendarzow)(?:ych|ymi)(?![\\p{L}\\p{N}_]))?";
+const caseForms = { dni: "dniach|dniami|dniom", tygodni: "tygodniach|tygodniami|tygodniom", "miesięcy": "miesiącach|miesiącami|miesiącom", lat: "latach|latami|laty|latom", "dób": "dobach|dobami|dobom", "kwadransów": "kwadransach|kwadransami|kwadransom" };
+const caseUnit = "(" + Object.values(caseForms).join("|") + ")(?![\\p{L}\\p{N}_])(?: +(robocz|kalendarzow)(?:ych|ymi|ym)(?![\\p{L}\\p{N}_]))?";
 const caseTail = new RegExp(" " + caseUnit + "$", "u");
 const caseKey = text => text.replace(caseTail, (all, unit, kind) => " " + Object.keys(caseForms).find(name => caseForms[name].split("|").includes(unit)) + (kind ? " " + kind + "ych" : ""));
 // Przymiotnik z zamkniętej listy jak przy dopełniaczu: „po 3 pełnych latach” i „w ostatnich 3 latach”.
 wordUnits.push(["MIARA", new RegExp("^" + number + "(?: +" + betweenWord(false) + ")? +" + caseUnit, "iu")]);
-const caseHint = /[\d½¼¾⅐⅑⅒⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞][*_]{0,3} +(?:\p{L}+ +)?[*_]{0,3}(?:dni|tygodni|miesiąc|lat|dob|kwadrans)(?:ach|ami|y)(?![\p{L}\p{N}_])/iu;
+const caseHint = /[\d½¼¾⅐⅑⅒⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞][*_]{0,3} +(?:\p{L}+ +)?[*_]{0,3}(?:dni|tygodni|miesiąc|lat|dob|kwadrans)(?:ach|ami|om|y)(?![\p{L}\p{N}_])/iu;
 // Skrót „mA” jest jednostką tylko w tym zapisie wielkości liter, bo „5 ma” to zwykłe zdanie.
 const strictUnit = new RegExp("(?<![\\p{L}\\p{N}_])" + number + " ?mA(?![\\p{L}\\p{N}_])", "gu");
 // Przymiotnik przy liczbie zapisanej cyframi czytamy z zachowaniem wielkości liter: w nagłówku

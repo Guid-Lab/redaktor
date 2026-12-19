@@ -470,8 +470,9 @@ barom” i „co najmniej 5 barów”, „odpowiada 3 kilogramom” i „3 kg”
 metrom kwadratowym” i „20 m²” oraz „3 łyżkom” i „3 łyżki” znaczą to samo,
 a „3 kilogramom” → „3 gramom” dostaje alarm `MIARA`. Przymiotnik przed
 liczbą z jednostką w celowniku („równe”) rządzi przypadkiem i nie należy
-do miary. Czasu i kwoty w celowniku („5 dniom”, „5 złotym”) skrypt nie
-zrównuje z dopełniaczem; takie pary dostają alarm.
+do miary. Kwotę w celowniku skrypt czyta tak samo: „odpowiada 5 złotym”
+i „5 zł”, „20 dolarom” i „20 dolarów” znaczą to samo, a „5 złotym” → „5
+dolarom” dostaje alarm `KWOTA`.
 
 Skrypt zna też miary kuchenne i dawki: łyżkę, łyżeczkę, szklankę, kroplę,
 tabletkę i kapsułkę. Zmiana „3 łyżki” na „3 łyżeczki” albo „2 tabletki” na
@@ -617,10 +618,12 @@ wobec „trzy i pół godziny” przechodzą bez zgłoszenia, tak samo „2½ ro
 wobec „2,5 roku” i „½ szklanki” wobec „pół szklanki”. „1/2 roku” wobec
 „pół roku”, „2 ½ kg” ze spacją i „⅓” wobec „0,33” dostają alarm.
 
-Jednostki czasu skrypt czyta jako miarę także w miejscowniku i narzędniku
-liczby mnogiej: „dniach”, „dniami”, „tygodniach”, „tygodniami”,
-„miesiącach”, „miesiącami”, „latach”, „latami”, „laty”, „dobach”, „dobami”,
-„kwadransach” i „kwadransami”. Alarm `MIARA` dostają: inna jednostka, np.
+Jednostki czasu skrypt czyta jako miarę także w miejscowniku, narzędniku
+i celowniku liczby mnogiej: „dniach”, „dniami”, „dniom”, „tygodniach”,
+„tygodniami”, „tygodniom”, „miesiącach”, „miesiącami”, „miesiącom”,
+„latach”, „latami”, „laty”, „latom”, „dobach”, „dobami”, „dobom”,
+„kwadransach”, „kwadransami” i „kwadransom”; „odpowiada 3 latom” i „to 3
+lata” znaczą to samo. Alarm `MIARA` dostają: inna jednostka, np.
 „po 5 dniach” → „po 5 tygodniach”, „po dwóch latach” → „po dwóch
 miesiącach” i „przed 5 dniami” → „przed 5 tygodniami”, oraz inny rodzaj
 dnia, np. „po 5 dniach roboczych” → „po 5 dniach kalendarzowych”. Ta sama

@@ -560,10 +560,11 @@ wtedy oba zdania samodzielnie.
 
 ### Miary czasu w odmianie i związek czasu
 
-Jednostkę czasu audyt czyta też w miejscowniku i narzędniku liczby mnogiej: „po
-5 dniach” → „po 5 tygodniach” i „przed 5 dniami” → „przed 5 tygodniami” dają
-sygnał `MIARA`, a „po 5 dniach”, „po pięciu dniach” i „po upływie 5 dni” znaczą
-to samo.
+Jednostkę czasu audyt czyta też w miejscowniku, narzędniku i celowniku liczby
+mnogiej: „po 5 dniach” → „po 5 tygodniach”, „przed 5 dniami” → „przed 5
+tygodniami” i „odpowiada 14 dniom roboczym” → „odpowiada 14 dniom
+kalendarzowym” dają sygnał `MIARA`, a „po 5 dniach”, „po pięciu dniach” i „po
+upływie 5 dni” znaczą to samo, tak jak „odpowiada 3 latom” i „to 3 lata”.
 
 Przy mierze czasu porównuje też związek: „po 5 dniach” → „w ciągu 5 dni”, „po
 upływie 14 dni” → „w ciągu dwóch tygodni” i „w 3 dni” → „po 3 dniach” dają
@@ -897,9 +898,9 @@ V” porównaj ręcznie.
 Jednostkę audyt czyta też w celowniku liczby mnogiej, np. po „równy”
 i „odpowiada”: „równe 5 barom” i „co najmniej 5 barów”, „odpowiada 3
 kilogramom” i „3 kg” oraz „20 metrom kwadratowym” i „20 m²” znaczą to samo.
-Zmiana „3 kilogramom” na „3 gramom” daje alarm `MIARA`. Czas i kwotę w celowniku,
-np. „odpowiada 5 dniom” i „odpowiada 5 złotym”, audyt dalej zgłasza; porównaj je
-ręcznie.
+Zmiana „3 kilogramom” na „3 gramom” daje alarm `MIARA`. Tak samo audyt czyta
+kwotę: „odpowiada 5 złotym” i „5 zł” oraz „20 dolarom” i „20 dolarów” znaczą to
+samo, a „5 złotym” → „5 dolarom” daje alarm `KWOTA`.
 
 Audyt czyta też miarę z przymiotnikiem przy liczbie, np. „5 pełnych litrów”,
 „kolejne 30 dni” i „3 czubate łyżki”, oraz miarę po liczebniku nieokreślonym,
