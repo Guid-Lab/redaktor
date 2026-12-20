@@ -2,7 +2,7 @@ import { continuedStatement, proseRow, sentencesOf } from "./prose.mjs";
 import { frame, extendedGroup, inferredRole, otherReference } from "./syntax.mjs";
 // Formy są wskazówkami do porównania tekstów. Nie stanowią słownika poprawności.
 import { morphPair } from "./morphology.mjs";
-import { roles as partyRoles, loose } from "./parties.mjs";
+import { roles as partyRoles, loose, unitOf, unitName } from "./parties.mjs";
 const people = new Map();
 
 function person(name, gender, forms, role = false) {
@@ -284,8 +284,6 @@ for (const [subject, recipient, accusative = subject] of [
   if (subject !== recipient) decisionRoles.set(recipient, [null, subject]);
 }
 
-// Dopowiedzenie po roli, które nie zmienia rodzaju organu: „Rada gminy”, „Zarząd spółki”, „Komisja rewizyjna”.
-const unitOf = /^(?:gminy|miasta|powiatu|województwa|osiedla|sołectwa|spółki|stowarzyszenia|szkoły|wydziału|instytutu|banku|klubu|nadzorcza|rewizyjna|konkursowa|przetargowa|egzaminacyjna|dyscyplinarna|wyborcza|pedagogiczna)$/u;
 function decisionRole(word, grammaticalCase) {
   if (decisionRoles.has(word)) return decisionRoles.get(word)[grammaticalCase];
   const role = people.get(word)?.find(x => x.who.role && x.case === grammaticalCase);
@@ -334,7 +332,7 @@ function decisionResult(raw, list, location, aside = "") {
     } else words.splice(index,1);
     object = permissions.get(word);
   }
-  let who = "", other = "";
+  let who = "", other = "", unit = "";
   // „Wnioskodawczyni” może też być adresatką udzielonej zgody.
   const applicant = stage === "wniosek" || stage === "uzyskanie";
   // „Komisja odrzuciła wniosek w piątek”: dzień i przysłówek nie zmieniają tego, kto decyduje. Dzień porównuje osobny wpis.
@@ -345,7 +343,7 @@ function decisionResult(raw, list, location, aside = "") {
   for (let i = 0; i < words.length; i++) {
     const word = words[i], subject = decisionRole(word,0), recipient = decisionRole(word,1);
     // „Rada gminy” i „Komisja rewizyjna” decydują jak „rada” i „komisja”; dopowiedzenie nie jest drugą stroną.
-    if (!unnamed && !who && subject && (!recipient || applicant)) { who = subject; if (unitOf.test(words[i+1] ?? "") && ` ${text} `.includes(` ${word} ${words[i+1]} `)) i++; }
+    if (!unnamed && !who && subject && (!recipient || applicant)) { who = subject; if (unitOf.test(words[i+1] ?? "") && ` ${text} `.includes(` ${word} ${words[i+1]} `)) unit = words[++i]; }
     else if (!other && recipient && !subject && form === "zgody") other = recipient;
     else return;
   }
@@ -356,7 +354,7 @@ function decisionResult(raw, list, location, aside = "") {
   // Wykonawcę tej samej decyzji porównuje osobny wpis. Podpis i zatwierdzenie ma własny wpis w signatureInfo.
   // Forma bezosobowa („Skargę przyjęto”) nie wskazuje wykonawcy, więc nie przeczy nazwanemu (evals/pary.json).
   if (who && !other && form === "dokument" && !/^(?:zatwierdz|podpis)/u.test(verb))
-    list.push({ id:"PODMIOT", context:[stage, object, topic].filter(Boolean).join(" "), value:synonyms.get(who) ?? who, location });
+    list.push({ id:"PODMIOT", context:[stage, object, topic].filter(Boolean).join(" "), value:unitName(synonyms.get(who) ?? who, unit), location });
   // „Sąd oddalił skargę” i „Sąd oddalił odwołanie” dotyczą innego pisma. Dopisek „o zgodę” porównuje wpis wniosku.
   // Przy wtrąceniu („na wniosek prezesa”) zostaje pytanie o inicjatora z KONTEKST-ZDARZENIA albo STRONA.
   if (form === "dokument" && !other && !aside)
@@ -371,11 +369,12 @@ const approval = "po (?:uzyskaniu|otrzymaniu) (?:zgody|pozwolenia|zezwolenia)" +
   "(?: " + grantor + ")?";
 const aroundSignature = new RegExp(`^${approval} | ${approval}$`, "iu");
 
+const unitAfter = `(?: ${unitOf.source.slice(1, -1)})?`;
 function signatureClause(text) {
   if (!/(?:podpis|zatwierdz)/iu.test(text) || text.includes("?")) return {};
   const words = text.replace(/ +/gu, " ").replace(/[.!;]+$/u, "");
   const shared = words.match(
-    /^(\p{L}+(?: spółki| szkoły)?) (?:uzyskał[ao]?|otrzymał[ao]?) (?:zgodę|pozwolenie|zezwolenie) (?:i|oraz) ((?:podpisał[ao]?|zatwierdził[ao]?) \p{L}+)$/iu,
+    new RegExp(`^(\\p{L}+${unitAfter}) (?:uzyskał[ao]?|otrzymał[ao]?) (?:zgodę|pozwolenie|zezwolenie) (?:i|oraz) ((?:podpisał[ao]?|zatwierdził[ao]?) \\p{L}+)$`, "iu"),
   );
   if (shared) return { signature: shared[1] + " " + shared[2], withApproval: true };
   const phrase = words.match(aroundSignature)?.[0];
@@ -386,10 +385,10 @@ function signatureClause(text) {
 function signatureInfo(text) {
   const { signature = "", grantor, withApproval } = signatureClause(text);
   const fronted = signature.match(
-    /^(zgodę|aneks|wniosek|projekt|umowę|protokół|decyzję|plan|raport|porozumienie) +(zatwierdz(?:ono|ił[ao]?)|podpis(?:ano|ał[ao]?))(?: +(\p{L}+(?: spółki| szkoły)?))?$/iu,
+    new RegExp(`^(zgodę|aneks|wniosek|projekt|umowę|protokół|decyzję|plan|raport|porozumienie) +(zatwierdz(?:ono|ił[ao]?)|podpis(?:ano|ał[ao]?))(?: +(\\p{L}+${unitAfter}))?$`, "iu"),
   );
   const past = fronted ?? signature.match(
-    /^(?:(\p{L}+(?: spółki| szkoły)?) +)?(zatwierdz(?:ono|ił[ao]?)|podpis(?:ano|ał[ao]?)) +([\p{L} ]+)$/iu,
+    new RegExp(`^(?:(\\p{L}+${unitAfter}) +)?(zatwierdz(?:ono|ił[ao]?)|podpis(?:ano|ał[ao]?)) +([\\p{L} ]+)$`, "iu"),
   );
   if (past) {
     const [, first, verb, last] = past;
@@ -400,7 +399,7 @@ function signatureInfo(text) {
     const role = title && participants(title, true)[0];
     if ((!actor && unnamed) || (!unnamed && role?.who.role && role.cases.includes(0))) {
       const context = (stem + " " + object).toLowerCase();
-      const value = unnamed ? null : [role.who.name, unit?.toLowerCase()].filter(Boolean).join(" ");
+      const value = unnamed ? null : unitName(role.who.name, unit?.toLowerCase());
       return { context, value, grantor, object, withApproval };
     }
   }
@@ -647,7 +646,8 @@ export function decisionActor(text, list, location, next = "", trailing = "") {
     if (!roles.length) roles.push(...participants(clause, true).filter((h) => h.cases.includes(0)));
     if (roles.length !== 1 || !roles[0].who.role) continue;
     const action = matches[0][0].toLowerCase().replace(/^(?:pokrywa|ponosi)$/u, "koszt");
-    list.push({ id: "PODMIOT", context: action, value: roles[0].who.name, location });
+    const unit = clause.slice(roles[0].at + roles[0].raw.length).match(/^ (\p{L}+)/u)?.[1].toLowerCase();
+    list.push({ id: "PODMIOT", context: action, value: unitName(roles[0].who.name, unitOf.test(unit ?? "") ? unit : ""), location });
   }
   if (list.length === initial) ownActor(simple ? main : text, list, location);
 }
@@ -668,7 +668,9 @@ function ownActor(raw, list, location) {
   const text = raw.trim().replace(/\.$/u, "");
   if (text.length > 80 || /[^\p{L} ]/u.test(text)) return;
   const words = text.toLowerCase().split(/ +/u);
-  if (words.length > 3 && roleName(words[0]) && unitOf.test(words[1])) words.splice(1, 1);
+  let unit = "";
+  if (words.length > 3 && roleName(words[0]) && unitOf.test(words[1])) unit = words.splice(1, 1)[0];
+  else if (words.length > 3 && roleName(words.at(-2)) && unitOf.test(words.at(-1))) unit = words.pop();
   if (words.length < 3 || words.length > 6 || words.some((w) => /^(?:i|oraz|lub|albo|ani|czy|się|nie|ten|ta|to|ci|te|go|ją|je|mu|im|jej|ich)$/u.test(w))) return;
   const found = words.map((w, i) => [i, roleName(w)]).filter(([, name]) => name);
   if (found.length !== 1) return;
@@ -681,7 +683,7 @@ function ownActor(raw, list, location) {
   const verbs = rest.filter((w) => /^\p{L}{3,}(?:ł|ła|ło)$/u.test(w) && !/[óu]ł$/u.test(w) && !people.has(w));
   if (verbs.length !== 1 || words[at ? at - 1 : 1] !== verbs[0]) return;
   const action = rest.map((w) => (w === verbs[0] ? w.replace(/(?:ła|ło)$/u, "ł") : w)).toSorted().join(" ");
-  list.push({ id: "PODMIOT", context: "czynność: " + action, value: who, location });
+  list.push({ id: "PODMIOT", context: "czynność: " + action, value: unitName(who, unit), location });
 }
 
 export function roleEvent(text, location, fields, verbs, tense, participles, morph) {

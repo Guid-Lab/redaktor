@@ -147,6 +147,16 @@ const near = groups(`klient kupujący nabywca konsument zamawiający usługobior
   autor redaktor dziennikarz`);
 // Te wyrazy znaczą to samo także wtedy, gdy wskazują, kto wykonuje czynność.
 const same = groups("najemca lokator\nkupujący nabywca\nsprzedający sprzedawca zbywca\npracownik zatrudniony\nodbiorca adresat");
+// Dopowiedzenie po roli, które nie zmienia rodzaju organu: „Rada gminy”, „Zarząd spółki”, „Komisja rewizyjna”.
+export const unitOf = /^(?:gminy|miasta|miejska|powiatu|województwa|osiedla|sołectwa|spółki|firmy|stowarzyszenia|szkoły|wydziału|instytutu|banku|klubu|nadzorcza|rewizyjna|konkursowa|przetargowa|egzaminacyjna|dyscyplinarna|wyborcza|pedagogiczna)$/u;
+// „Rada miasta” i „Rada miejska” to w gminie miejskiej rada gminy, a „Zarząd firmy” to zarząd spółki.
+const units = new Map([["miasta", "gminy"], ["miejska", "gminy"], ["firmy", "spółki"]]);
+export const unitName = (who, unit) => unit ? `${who} ${units.get(unit) ?? unit}` : who;
+// „Rada gminy” i „Rada” to ten sam organ, a „Rada gminy” i „Rada powiatu” już nie.
+export const sameUnit = (a, b) => {
+  const [x, y] = a.length < b.length ? [a, b] : [b, a];
+  return y.startsWith(x + " ") && unitOf.test(y.slice(x.length + 1));
+};
 export const loose = (name) => near.some((x) => x.size > 1 && x.has(name));
 export const close = (a, b, sets = near) => a === b || sets.some((x) => x.has(a) && x.has(b));
 

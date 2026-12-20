@@ -118,8 +118,12 @@ osobno `TERMIN`. Szyk („Wniosek odrzuciła komisja”) i „ten wniosek” nie
 sygnału. Rola z dopowiedzeniem („Rada gminy”, „Zarząd spółki”, „Komisja
 rewizyjna”) liczy się jak sama rola, także w krótkim zdaniu: „Rada gminy
 uchwaliła budżet” → „Wójt uchwalił budżet” daje `PODMIOT`, a „Rada gminy” →
-„Rada” zostaje bez sygnału. Audyt porównuje tylko rolę, więc zmianę samego
-dopowiedzenia („Rada gminy” → „Rada miasta”) sprawdź sam. Forma bezosobowa („Odrzucono wniosek”, „Skargę przyjęto”) nie
+„Rada” zostaje bez sygnału. Inne dopowiedzenie przy tej samej roli to inny
+organ i też daje `PODMIOT`: „Rada gminy” → „Rada powiatu”, „Komisja
+rewizyjna” → „Komisja przetargowa”, „Zarząd spółki” → „Zarząd banku”.
+„Rada miasta”, „Rada miejska” i „Rada gminy” audyt traktuje jak jeden organ,
+bo w gminie miejskiej to ta sama rada; tak samo „Zarząd firmy” i „Zarząd
+spółki”. Jeśli w tekście chodzi o różne organy, sprawdź to sam. Forma bezosobowa („Odrzucono wniosek”, „Skargę przyjęto”) nie
 wskazuje wykonawcy, więc przejście z nazwanego wykonawcy na nią i odwrotnie
 nie daje `PODMIOT`. Sprawdź wtedy sam, czy po redakcji nadal wiadomo, kto
 zdecydował. Przy podpisaniu lub

@@ -2,6 +2,19 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.175] - 2026-12-20
+
+### Fixed
+- Inne dopowiedzenie przy tej samej roli to inny organ: „Rada gminy uchwaliła budżet.” → „Rada powiatu uchwaliła budżet.”, „Komisja rewizyjna odrzuciła wniosek.” → „Komisja przetargowa odrzuciła wniosek.” i „Zarząd spółki podpisał umowę.” → „Zarząd banku podpisał umowę.” dają `PODMIOT`, także gdy rola stoi na końcu zdania („Budżet uchwaliła rada gminy.”). Wcześniej przechodziły bez sygnału.
+- Podpis i zatwierdzenie stosują tę samą regułę co decyzje: „Dyrektor szkoły podpisał świadectwo.” → „Dyrektor podpisał świadectwo.” nie daje już fałszywego `PODMIOT`, tak jak „Rada gminy” → „Rada”.
+
+„Rada miasta”, „Rada miejska” i „Rada gminy” audyt traktuje jak jeden organ, tak samo „Zarząd firmy” i „Zarząd spółki”. Szczegóły: [czynnosci.md](docs/czynnosci.md#zamiana-ról-i-wykonawca).
+
+Z 33 nowych par kontrolnych wszystkie są zgodne (poprzednia wersja myliła się w 12). Na 10354 wcześniejszych parach nie doszła żadna nowa niezgodność; zostało 495 niezgodnych, ta sama lista co w 1.17.174. Jedno starsze oczekiwanie („Zarząd spółki zatwierdził plan.” → „Zarząd zatwierdził plan.” z sygnałem) poprawiono, bo przeczyło regule „Rada gminy” → „Rada” bez sygnału. Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał zmian.
+
+### Changed
+- Testy szybkości mierzą tempo procesora przy każdym odczycie zegara dwoma wzorcami (wyrażenia regularne i krótkie napisy), więc obciążony komputer nie przekracza już limitu 9 s. Szczegóły: [rozwoj.md](docs/rozwoj.md).
+
 ## [1.17.174] - 2026-12-20
 
 ### Fixed

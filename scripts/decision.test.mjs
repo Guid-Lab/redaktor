@@ -330,3 +330,25 @@ for (const [a,b] of [
 ]) test(`ta sama rola z dopowiedzeniem ${a} / ${b}`, () => {
   for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(audit(x,y).changes, []);
 });
+for (const [a,b] of [
+  ["Rada gminy uchwaliła budżet.", "Rada powiatu uchwaliła budżet."],
+  ["Komisja rewizyjna odrzuciła wniosek.", "Komisja przetargowa odrzuciła wniosek."],
+  ["Zarząd spółki przyjął raport.", "Zarząd banku przyjął raport."],
+  ["Rada nadzorcza zatwierdziła sprawozdanie.", "Rada rewizyjna zatwierdziła sprawozdanie."],
+  ["Komisja konkursowa wybrała ofertę.", "Komisja przetargowa wybrała ofertę."],
+  ["Zarząd spółki podpisał umowę.", "Zarząd banku podpisał umowę."],
+  ["Wniosek rozpatruje komisja rewizyjna.", "Wniosek rozpatruje komisja przetargowa."],
+  ["Budżet uchwaliła rada gminy.", "Budżet uchwaliła rada powiatu."],
+]) test(`inny organ tego samego rodzaju ${a} / ${b}`, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(audit(x,y).changes.map(c=>c.id),["PODMIOT"]);
+});
+for (const [a,b] of [
+  ["Rada miasta uchwaliła budżet.", "Rada gminy uchwaliła budżet."],
+  ["Rada miejska uchwaliła budżet.", "Rada miasta uchwaliła budżet."],
+  ["Zarząd firmy przyjął raport.", "Zarząd spółki przyjął raport."],
+  ["Rada nadzorcza zatwierdziła sprawozdanie.", "Rada zatwierdziła sprawozdanie."],
+  ["Dyrektor szkoły podpisał świadectwo.", "Dyrektor podpisał świadectwo."],
+  ["Budżet uchwaliła rada gminy.", "Budżet uchwaliła rada."],
+]) test(`ten sam organ z dopowiedzeniem lub bez ${a} / ${b}`, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(audit(x,y).changes, []);
+});

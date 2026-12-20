@@ -7,7 +7,7 @@ import { pointChanged, readPoints } from "./points.mjs";
 import { plainLimits } from "./limits.mjs";
 import { sameLead } from "./leads.mjs";
 import { subjectWord } from "./order.mjs";
-import { roles } from "./parties.mjs";
+import { roles, sameUnit } from "./parties.mjs";
 // Poszlaki dla krótkich zdań. Paruj po kontekście, bez zgadywania kolejności
 // powtarzających się etykiet. Treść cytatów i kodu jest już zamaskowana.
 const modal =
@@ -790,7 +790,7 @@ export function compareMeaning(before, after, changes, startsBefore, startsAfter
           const a = roles.get(v.toLowerCase()), b = roles.get(w.toLowerCase());
           return Boolean(a && b) && a.name === b.name && /N/u.test(a.cases) !== /N/u.test(b.cases);
         };
-        const sameValue = x.value === y.value || (x.id === "PODMIOT" && typeof x.value === "string" && typeof y.value === "string" && (x.value.toLowerCase() === y.value.toLowerCase() || plural(x.value, y.value) ||
+        const sameValue = x.value === y.value || (x.id === "PODMIOT" && typeof x.value === "string" && typeof y.value === "string" && (x.value.toLowerCase() === y.value.toLowerCase() || plural(x.value, y.value) || sameUnit(x.value, y.value) ||
           (y.implicit !== undefined && named(x.value, sources?.[1], y.location)) || (x.implicit !== undefined && named(y.value, sources?.[0], x.location))));
         if (sameValue && !changedDocument && !changedRecipient) continue;
         const id = x.id;
