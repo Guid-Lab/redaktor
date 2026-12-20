@@ -21,6 +21,8 @@ const token = /\d+(?:[.,:]\d+|[\u00a0\u202f ]\d{3}(?!\d))*|\p{L}[\p{L}\p{M}]*|(?
 const gender = /^(czynn|otwart|zamknięt|bezpłatn|darmow|płatn|ważn|dostępn)[yae]$/u;
 const value = /\d/u;
 const limit = 12;
+// Własne określenie czasu członu: „Rano biega, a wieczorem czyta”, „W maju pada, a w czerwcu świeci słońce”.
+const moment = /^(?:rano|ranem|wieczor(?:em|ami)|wieczór|noc[ąy]|południ[eu]|popołudni(?:e|u|ami)|dziś|dzisiaj|jutro|pojutrze|(?:przed)?wczoraj|poniedział(?:ek|ki)|wtor(?:ek|ki)|środ[ęy]|czwart(?:ek|ki)|piąt(?:ek|ki)|sobot[ęy]|niedziel[ęe]|styczniu|lutym|marcu|kwietniu|maju|czerwcu|lipcu|sierpniu|wrześniu|październiku|listopadzie|grudniu|latem|zimą|wiosną|jesienią)$/u;
 
 const bag = (words) => [...words].sort().join(" ");
 // Wyrazy, których nie ma drugi człon, razem z powtórzeniami.
@@ -66,7 +68,7 @@ function units(text) {
       const line = text.lastIndexOf("\n", from + piece.search(/\S/u) - 1) + 1;
       const heading = /^\s*#{1,6}\s/u.test(text.slice(line, from + piece.length)), intro = /:\s*$/u.test(piece);
       const numbered = /^\s*\(?(?:\d{1,3}|\p{L})[.)]\s/u.test(piece), table = /[|\t]/u.test(piece), open = /[?!„”"«»`<>\[\]]|https?:/u.test(piece);
-      const marks = cuts(piece);
+      const marks = cuts(piece), first = list.length;
       marks.forEach((start, i) => {
         const source = piece.slice(start, marks[i + 1] ?? piece.length);
         const raw = (source.match(token) ?? []).map((x) => x.toLowerCase().replace(gender, "$1")), words = raw.filter((x) => !link.test(x));
@@ -87,6 +89,12 @@ function units(text) {
         });
         section = false;
       });
+      // Każdy człon zdania ma inne, własne określenie czasu, więc kolejność członów nie zmienia,
+      // co dzieje się kiedy. Taki człon nie jest skrócony, nawet gdy nie rozpoznajemy jego czasownika.
+      const clauses = list.slice(first), times = clauses.map((x) => x.words.find((w) => moment.test(w)));
+      if (clauses.length > 1 && times.every(Boolean) && new Set(times).size === times.length
+        && clauses.every((x) => !x.numbers.length && !x.label && !x.blocked && !x.words.some((w) => strict.test(w))))
+        for (const x of clauses) { x.timed = true; x.gapped = false; }
       if (heading || intro) section = true;
     }
   }
@@ -201,7 +209,7 @@ export function hideReordered(rows, changes, redundant) {
       const next = list[spans[n][1] + 1];
       for (const x of group) {
         if (x.blocked || masks[n].get(x.mask) > 1) return false;
-        const ready = x.state || (x.gapped && (twin(x)?.state || list[x.sibling].state));
+        const ready = x.state || x.timed || (x.gapped && (twin(x)?.state || list[x.sibling].state));
         if ((!ready || x.tied) && !same(n, x, before)) return false;
         if (!ready && !x.tied) return false;
         if (!x.frame && !same(n, x, (all, z) => governor(all, z, "frame"))) return false;

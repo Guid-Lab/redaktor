@@ -74,6 +74,35 @@ for (const [a, b] of [
   for (const [x, y] of [[a, b], [b, a]]) assert.notDeepEqual(ids(x, y), []);
 });
 
+// Każdy człon ma własne określenie czasu, więc kolejność członów nie zmienia, co dzieje się kiedy.
+for (const [a, b] of [
+  ["Rano biega, a wieczorem czyta.", "Wieczorem czyta, a rano biega."],
+  ["W maju pada, a w czerwcu świeci słońce.", "W czerwcu świeci słońce, a w maju pada."],
+  ["Dziś pada, a jutro będzie słońce.", "Jutro będzie słońce, a dziś pada."],
+  ["W poniedziałek gramy, a w piątek śpiewamy.", "W piątek śpiewamy, a w poniedziałek gramy."],
+  ["W piątek gramy, a w sobotę i w niedzielę odpoczywamy.", "W sobotę i w niedzielę odpoczywamy, a w piątek gramy."],
+  ["We wtorek mamy zebranie, a w czwartek szkolenie.", "W czwartek szkolenie, a we wtorek mamy zebranie."],
+  ["Wczoraj padało, natomiast dziś świeci słońce.", "Dziś świeci słońce, natomiast wczoraj padało."],
+  ["Rano biega; wieczorem czyta.", "Wieczorem czyta; rano biega."],
+  ["Rano Ania biega, a wieczorem Ola.", "Wieczorem Ola, a rano Ania biega."],
+]) test("człony z własnym czasem w innej kolejności: " + title(a, b), () => {
+  for (const markdown of [true, false]) for (const [x, y] of [[a, b], [b, a]]) assert.deepEqual(ids(x, y, markdown), []);
+});
+
+for (const [a, b] of [
+  ["Rano biega, a wieczorem czyta.", "Wieczorem biega, a rano czyta."],
+  ["Rano Ania biega, a wieczorem Ola.", "Wieczorem Ola biega, a rano Ania."],
+  ["W maju pada, a w czerwcu świeci słońce.", "W czerwcu pada, a w maju świeci słońce."],
+  ["Dziś pada, a jutro będzie słońce. Potem będzie mróz.", "Jutro będzie słońce, a dziś pada. Potem będzie mróz."],
+  ["Rano biega, a wieczorem czyta.", "Wieczorem czyta, a rano biega 5 km."],
+  ["Rano biega, a wieczorem czyta.", "Wieczorem czyta, a rano nie biega."],
+  ["Dziś pada, a jutro będzie słońce.", "Jutro będzie słońce, a wczoraj padało."],
+  ["W poniedziałek gramy, a w piątek śpiewamy.", "W piątek śpiewamy, a w czwartek gramy."],
+  ["Rano biega, a wieczorem czyta.", "Wieczorem czyta, a w nocy biega."],
+]) test("człony z czasem, ale inna treść: " + title(a, b), () => {
+  for (const [x, y] of [[a, b], [b, a]]) assert.notDeepEqual(ids(x, y), []);
+});
+
 test("Zdanie bez podmiotu nadal daje alarm po zmianie miejsca", () => {
   assert.notDeepEqual(ids("Firma powstała w 1998 roku. Zatrudnia 40 osób.", "Zatrudnia 40 osób. Firma powstała w 1998 roku."), []);
 });

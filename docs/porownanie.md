@@ -1270,6 +1270,14 @@ i terminach, np. „Bilet kosztuje 20 zł. Parking kosztuje 10 zł.” → „Pa
 kosztuje 10 zł. Bilet kosztuje 20 zł.”. Dotyczy to zdań, akapitów, punktów listy
 i członów po przecinku, które zostały w tej samej sekcji i niczego nie zmieniły.
 
+Człony jednego zdania mogą też zamienić się miejscami, gdy każdy ma własne,
+inne określenie czasu, np. „Rano biega, a wieczorem czyta.” → „Wieczorem czyta,
+a rano biega.” albo „W maju pada, a w czerwcu świeci słońce.” → „W czerwcu
+świeci słońce, a w maju pada.”. Wtedy kolejność członów nie zmienia, co dzieje
+się kiedy, nawet przy czynnościach. Zamiana samych określeń czasu („Wieczorem
+biega, a rano czyta.”), liczba, „nie”, „tylko” i podobne słowa w członie dalej
+dają sygnał. Ten wyjątek obejmuje tylko człony w jednym zdaniu, nie osobne zdania.
+
 Alarm zostaje, gdy kolejność może mieć znaczenie:
 
 - czynności i polecenia, np. „Wpłać 100 zł. Poczekaj 5 dni.”,

@@ -1181,7 +1181,10 @@ ulgowy kosztuje 10 zł, a bilet normalny 20 zł.”. Wszystkie warunki muszą by
 spełnione:
 
 - każde przestawione zdanie ma te same słowa i wartości w obu wersjach,
-- zdanie ma podmiot i opisuje stan: co ile trwa, kosztuje, wynosi lub liczy,
+- zdanie ma podmiot i opisuje stan: co ile trwa, kosztuje, wynosi lub liczy;
+  wyjątek to człony jednego zdania, z których każdy ma własne, inne określenie
+  czasu, bez liczb i bez słów typu „nie”, „tylko”, np. „Rano biega, a wieczorem
+  czyta.” → „Wieczorem czyta, a rano biega.”,
 - zdanie nie odsyła do innego i nie wyznacza kolejności, np. słowami „ten”,
   „jego”, „potem”, „najpierw”,
 - zdanie zostało w tej samej sekcji i pod tą samą zapowiedzią, np. „W Krakowie”,

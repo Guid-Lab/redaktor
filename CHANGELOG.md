@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.153] - 2026-12-20
+
+### Fixed
+- Porównanie dwóch wersji nie daje alarmu `TERMIN`, gdy człony jednego zdania zamieniły się miejscami, a każdy ma własne, inne określenie czasu: „Rano biega, a wieczorem czyta.” → „Wieczorem czyta, a rano biega.”, „W maju pada, a w czerwcu świeci słońce.” → „W czerwcu świeci słońce, a w maju pada.”, „Dziś pada, a jutro będzie słońce.” → „Jutro będzie słońce, a dziś pada.”. Wcześniej takie pary dostawały dwa sygnały `TERMIN`, bo człony z czynnością („biega”, „pada”) nie mogły zmienić miejsca bez alarmu. Zamiana samych określeń czasu („Wieczorem biega, a rano czyta.”), liczba, „nie” lub „tylko” w członie i zdanie odsyłające do sąsiada („Potem będzie mróz.”) dalej dają sygnał. Osobne zdania („Rano biega. Wieczorem czyta.”) wciąż muszą opisywać stan. Szczegóły: [porownanie.md](docs/porownanie.md#przestawione-zdania).
+
+Wszystkie 16 nowych par kontrolnych jest zgodnych (poprzednia wersja myliła się w 7). Na 9682 wcześniejszych parach ubyły 4 niezgodności, żadna nowa nie doszła: zostało 493 niezgodnych z oczekiwaniem. Zniknęły cztery zamienione człony z pliku kontrolnego pór dnia. Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał innych zmian.
+
 ## [1.17.152] - 2026-12-20
 
 ### Fixed
