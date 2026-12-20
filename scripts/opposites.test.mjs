@@ -379,6 +379,10 @@ for (const [a, b] of [
   ["Sklep jest czynny w święta.", "Sklep jest nieczynny w święta."],
   ["Sklep jest nieczynny w święta.", "Sklep jest otwarty w święta."],
   ["Budynek zburzono.", "Budynek odbudowano."],
+  ["Sąd skazał oskarżonego.", "Sąd uniewinnił oskarżonego."],
+  ["Oskarżony został skazany.", "Oskarżony został uniewinniony."],
+  ["Wyrok skazujący zapadł w maju.", "Wyrok uniewinniający zapadł w maju."],
+  ["Prezydent podpisał ustawę.", "Prezydent zawetował ustawę."],
   ["Pracownik odebrał klucze.", "Pracownik oddał klucze."],
   ["Drzwi są czerwone.", "Drzwi są zielone."],
   ["Lampka świeci na żółto.", "Lampka świeci na zielono."],
@@ -435,3 +439,13 @@ for (const markdown of [true, false]) {
       assert.notDeepEqual(ids(b, a, markdown), []);
     });
 }
+
+// „Skaza” to wada, a nie wyrok; szyk i powtórzenie czynności nie dają sygnału.
+for (const [a, b] of [
+  ["Produkt ma skazę.", "Produkt ma wadę."],
+  ["Sąd skazał oskarżonego.", "Oskarżonego skazał sąd."],
+  ["Prezydent podpisał ustawę.", "Ustawę podpisał prezydent."],
+  ["Prezydent podpisał ustawę i umowę.", "Prezydent podpisał umowę i ustawę."],
+]) test("bez przeciwieństwa wyroku i weta: " + a + " → " + b, () => {
+  for (const [x, y] of both(a, b)) assert.ok(!ids(x, y).includes("PRZECIWIENSTWO"));
+});

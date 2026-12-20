@@ -1131,9 +1131,15 @@ decyzje i stany:
 
 - „Opłata jest zwracana” → „Opłata jest pobierana”,
 - „Sąd umorzył postępowanie” → „Sąd wszczął postępowanie”,
+- „Sąd skazał kierowcę” → „Sąd uniewinnił kierowcę”, także „wyrok skazujący” →
+  „wyrok uniewinniający”,
+- „Prezydent podpisał ustawę” → „Prezydent zawetował ustawę”,
 - „Umowę wypowiedziano” → „Umowę przedłużono”,
 - „Załóż rękawice” → „Zdejmij rękawice”,
 - „Sklep jest czynny” → „Sklep jest zamknięty”.
+
+„Skaza” to wada, a nie wyrok, więc „Na szkle widać skazę” → „Na szkle widać
+rysę” nie daje sygnału `PRZECIWIENSTWO`.
 
 Człony wyliczenia możesz przestawić bez alarmu: „gotówką, kartą lub przelewem”
 i „przelewem, gotówką lub kartą” znaczą to samo.

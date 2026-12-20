@@ -83,6 +83,9 @@ const groups = [
   { name: "moc", a: /^(?:potwierdz|potwierdź|powoł|zwoł|utrzym|podtrzym|zachow(?:a|uj)|wprowadz|wprowadź|ustan[oa]w)/u,
     b: /^(?:anul|odwoł|unieważ|wycof|uchyl|znie[sś]|zni[oó]s|utrat|u?trac[iąę])/u },
   { name: "postępowanie", a: /^wszcz/u, b: /^um[oa]rz/u },
+  // „Skaza” i „skazy” to wada, więc biegun wymaga form czasownika „skazać”.
+  { name: "wyrok", a: /^skaz(?:a[ćłln]|uj|ywa)/u, b: /^uniewinni/u },
+  { name: "weto", a: /^podpi(?:s(?:a[ćłln]|uj|ywa)|sz)/u, b: /^(?:zawet(?:ow|uj)|wet(?:o|a|em|ow(?:a|ał|ała|ało|uje)?)$)/u },
   { name: "nauka", a: /^początkując/u, b: /^zaawansowan/u },
   { name: "opłata", a: /^(?:zwr[oó][tcć]|zwraca)/u, b: /^(?:pobier|pobra|nalicz)/u },
   { name: "umowa", a: /^(?:przedłuż|odn[oa]wi|zawar[tcł]|zawrz)/u, b: /^(?:wypowiedz|wypowiada|rozwiąz(?:a|u)|zerwa)/u },

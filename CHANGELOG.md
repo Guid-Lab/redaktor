@@ -2,6 +2,15 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.185] - 2026-12-20
+
+### Fixed
+- Wyrok i weto są przeciwieństwami: „Sąd skazał kierowcę.” → „Sąd uniewinnił kierowcę.”, „Oskarżona została skazana.” → „…uniewinniona.”, „Zapadł wyrok skazujący.” → „Zapadł wyrok uniewinniający.”, „Prezydent podpisał ustawę.” → „Prezydent zawetował ustawę.” i „Prezydent podpisze ustawę.” → „…zawetuje ustawę.” dają `PRZECIWIENSTWO`. Wcześniej przechodziły bez sygnału. „Skaza” jako wada („Na szkle widać skazę.” → „…rysę.”), zmiana szyku i strona bierna tej samej czynności nadal nie dają sygnału.
+
+Szczegóły: [porownanie.md](docs/porownanie.md#przeciwieństwa).
+
+Z 15 nowych par kontrolnych wszystkie są zgodne (poprzednia wersja myliła się w 8). Sonda na 10648 parach daje tę samą listę 494 niezgodności co 1.17.184. Fuzz różnicowy na dokumentacji i materiałach badawczych (52073 zdania) nie pokazał zmian.
+
 ## [1.17.184] - 2026-12-20
 
 ### Fixed
