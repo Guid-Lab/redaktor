@@ -2,6 +2,16 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.186] - 2026-12-20
+
+### Fixed
+- Więcej decyzji i stanów daje `PRZECIWIENSTWO`: „Sejm uchwalił ustawę.” → „Sejm odrzucił ustawę.”, „Sąd zastosował areszt.” → „Sąd uchylił areszt.”, „Zarzut został potwierdzony.” → „Zarzut został obalony.”, „Firma zyskała klienta.” → „Firma straciła klienta.”, „Sąd zarejestrował spółkę.” → „Sąd wykreślił spółkę.” i „Zarejestruj konto.” → „Usuń konto.”. Wcześniej przechodziły bez sygnału.
+- Trwanie mocy stoi naprzeciw jej utraty: „Przepis zachowuje moc.” → „Przepis traci moc.” i „Decyzja pozostaje w mocy.” → „Decyzja traci moc.” dają `PRZECIWIENSTWO`. „Zachowuje moc” i „pozostaje w mocy”, „uchwalił” i „przyjął” oraz „straciła” i „utraciła” możesz zamieniać bez alarmu.
+
+Szczegóły: [porownanie.md](docs/porownanie.md#przeciwieństwa).
+
+Z 38 nowych par kontrolnych wszystkie są zgodne (poprzednia wersja myliła się w 22). Sonda na 10664 parach daje tę samą listę 494 niezgodności co 1.17.185. Fuzz różnicowy na dokumentacji i materiałach badawczych (52073 zdania) nie pokazał zmian.
+
 ## [1.17.185] - 2026-12-20
 
 ### Fixed

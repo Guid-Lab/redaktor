@@ -10,7 +10,7 @@ const groups = [
     a: /^(?:sprzedawc|sprzedając|zbywc|wynajmując|wydzierżawiając|\p{L}+odawc|zamawiając|wierzyciel|nadawc|dostawc|pow[oó]d(?:$|[auy]|em|owi|zie|ow[aie]|ami|ach|ki|ką|kę|ce|ek)|darczyńc|ubezpieczyciel)/u,
     b: /^(?:kupując|nabywc|najemc|dzierżawc|\p{L}+obiorc|wykonawc|pracowni[kc]|dłużni[kc]|odbiorc|adresa[tc]|pozwan|obdarowan|ubezpieczon)/u },
   { name: "zgoda", binary: true,
-    a: /^(?:zgod[ayęąz]|zgód|zezw[oa]l|pozw[oa]l|dozw[oa]l|dopuszcz|dopuści|zatwierdz|zaakcept|akcept|uwzględni|udziel|przyzna[ćłnj]|aprob|uzna[ćłnjw]|nakaz|przyję|przyją|przyjm)/u,
+    a: /^(?:zgod[ayęąz]|zgód|zezw[oa]l|pozw[oa]l|dozw[oa]l|dopuszcz|dopuści|zatwierdz|zaakcept|akcept|uwzględni|udziel|przyzna[ćłnj]|aprob|uzna[ćłnjw]|nakaz|przyję|przyją|przyjm|uchwal)/u,
     b: /^(?:odm[oó]w|odmawia|odrzuc|oddal|zakaz|sprzeciw|zabr[oa]n|wzbr[oa]n)/u },
   { name: "zmiana",
     a: /^(?:wzr[oó]s|wzrast|rośnie|rosn|rósł|rosł|zwiększ|podwyż|zwyżk|przyrost|przyby[łw]|podnos|podni[eoó][sś]|zawyż)/u,
@@ -19,7 +19,7 @@ const groups = [
   { name: "otwarcie", a: /^(?:otw[oó]rz|otwier|otwar|czynn(?:[yaeią]|ego|ej|ym|ych|ymi)$)/u, b: /^(?:zamkn|zamyka|zamknię|nieczynn)/u },
   { name: "znak", a: /^(?:dodatni|pozytywn|korzystn|plus(?:em|ie)?$)/u, b: /^(?:ujemn|negatywn|niekorzystn|minus(?:em|ie)?$)/u },
   { name: "granica", a: /^(?:minimaln|minimum|najniższ)/u, b: /^(?:maksymaln|maksimum|najwyższ)/u },
-  { name: "wynik", a: /^(?:zysk|wygra|sukces|zwycię)/u, b: /^(?:strat(?:$|[ayęąn]|om|ami|ach)|przegra|porażk|klęsk)/u },
+  { name: "wynik", a: /^(?:zysk|wygra|sukces|zwycię)/u, b: /^(?:strat(?:$|[ayęąn]|om|ami|ach)|strac(?:i|ą|ę|on)|przegra|porażk|klęsk)/u },
   { name: "handel", a: /^(?:kupi|kupuj|kupn|naby[łwćt]|zakup)/u, b: /^(?:sprzeda|zby[łwćt]|zbyci)/u },
   { name: "poziom",
     a: /^(?:wyższ|wyżej|górn(?!i[kc])|powyżej|większ|więcej|wysok(?:[iaąo]|ie|iego|iej|im|ich|imi)$|duż(?:[yaeąo]|ego|ej|ym|ych|ymi)$|gór(?:[ęąay]|ze)$)/u,
@@ -79,9 +79,9 @@ const groups = [
   { name: "aktywacja", a: /^aktyw(?:uj|ow|acj)/u, b: /^dez?aktyw/u },
   { name: "zatrudnienie", a: /^zatrudni/u, b: /^zw[oa]lni/u },
   { name: "magazyn", a: /^(?:przyję|przyją|przyjm)/u, b: /^(?:wyda[ćłnj]|wyda$|wydan|wydaw(?:a|an))/u },
-  { name: "skład", a: /^(?:u?tw[oó]rz|założ|zapis(?:a|z|yw)|doda[ćłnj]|doda$|dodan|dodaw|dolicz|dopis)/u, b: /^(?:usu[ńn]|usunię|usuw|odejm|odję|odlicz|skreśl|wykreśl)/u },
-  { name: "moc", a: /^(?:potwierdz|potwierdź|powoł|zwoł|utrzym|podtrzym|zachow(?:a|uj)|wprowadz|wprowadź|ustan[oa]w)/u,
-    b: /^(?:anul|odwoł|unieważ|wycof|uchyl|znie[sś]|zni[oó]s|utrat|u?trac[iąę])/u },
+  { name: "skład", a: /^(?:u?tw[oó]rz|założ|zarejestr|zapis(?:a|z|yw)|doda[ćłnj]|doda$|dodan|dodaw|dolicz|dopis)/u, b: /^(?:usu[ńn]|usunię|usuw|odejm|odję|odlicz|skreśl|wykreśl)/u },
+  { name: "moc", a: /^(?:potwierdz|potwierdź|powoł|zwoł|utrzym|podtrzym|zachow(?:a|uj)|wprowadz|wprowadź|ustan[oa]w|zastos)/u,
+    b: /^(?:anul|odwoł|unieważ|wycof|uchyl|znie[sś]|zni[oó]s|utrat|u?trac[iąę]|obal[aeio])/u },
   { name: "postępowanie", a: /^wszcz/u, b: /^um[oa]rz/u },
   // „Skaza” i „skazy” to wada, więc biegun wymaga form czasownika „skazać”.
   { name: "wyrok", a: /^skaz(?:a[ćłln]|uj|ywa)/u, b: /^uniewinni/u },
@@ -96,7 +96,7 @@ const groups = [
   { name: "przesyłka", a: /^(?:odda(?:[ćłnj]|$|w)|nada[ćłnjw]|nadan|wysła|wyśl|wysył|przesła|prześl|przesyła)/u, b: /^(?:odebra|odbier|odbi[oó]r(?!c)|otrzym)/u },
   { name: "przyczyna", a: /^(?:ponieważ|gdyż|bo|dlatego|skoro|zpowodu|dzięki|wskutek|naskutek)$/u, b: /^(?:chociaż|choć|mimo|pomimo|wbrew)$/u },
   // „Wchodzi w życie” i „zaczyna obowiązywać” otwierają obowiązywanie, a „traci moc” i „przestaje obowiązywać” je kończą.
-  { name: "obowiązywanie", a: /^mocstart$/u, b: /^(?:mockoniec$|wygas)/u },
+  { name: "obowiązywanie", a: /^moc(?:start|trwa)$/u, b: /^(?:mockoniec$|wygas)/u },
   { name: "upływ", a: /^(?:wciągu|wterminie|przedupływem)$/u, b: /^poupływie$/u },
 ];
 // Spójniki i przyimki nie niosą bieguna. Ich zmiany sprawdzają inne reguły.
@@ -112,7 +112,7 @@ const turning = new RegExp("^(?:pła[tcć]|pły[nw]|jś[cć]|jd|sz(?:ed|ł|l)|ch
 // Niektóre słowa mają dwa odczyty: „przyjąć” ofertę (wobec „odrzucić”) i „przyjąć” towar (wobec „wydać”),
 // „wpływy” wobec „wydatków” i wobec „wypływów”, „wprowadzić” wobec „znieść” i wobec „wyprowadzić”.
 // Drugi odczyt daje osobny wiersz zdania, więc każda para zachowuje własne porównanie.
-const second = { zgoda: "magazyn", bilans: "ruch", moc: "pismo", etap: "nauka", "długość": "umowa", "skład": "ubiór" };
+const second = { zgoda: "magazyn", bilans: "ruch", moc: "pismo", etap: "nauka", "długość": "umowa", "skład": "ubiór", rejestr: "skład" };
 // Słowa w dokumencie się powtarzają, więc odczyt jednego słowa wystarczy zapamiętać.
 const known = new Map();
 function bared(word) {
@@ -194,6 +194,8 @@ const bound = /(?<![\p{L}\d])nie +(?:mniej|więcej) +niż +(?=\d)|(\d(?:[ ,.]?\d
 // Zwroty z kilku słów o początku i końcu obowiązywania czytamy jak jedno słowo.
 const force = /(?<![\p{L}\d])(?:(w(?:chodz|ejd|ejś|esz|szed)\p{L}* +w +życie|w +życie +w(?:chodz|ejd|ejś|esz|szed)\p{L}*|(?:zaczyna|zaczną|zacznie|zacz[ęą])\p{L}* +obowiązywać)|(?:u|s)?tra(?:c|t)\p{L}* +mocy?|przesta(?:j|n|ł)\p{L}* +obowiązywać)(?![\p{L}\d])/giu;
 // „Wejście umowy w życie” rozdziela zwrot nazwą aktu.
+// „Zachowuje moc” i „pozostaje w mocy” mówią, że przepis dalej obowiązuje, więc stoją naprzeciw „traci moc”.
+const lasting = /(?<![\p{L}\d])(?:zachow\p{L}* +mocy?|pozosta\p{L}* +w +mocy)(?![\p{L}\d])/giu;
 const entry = /(?<![\p{L}\d])wejści\p{L}* +((?:\p{L}+ +){0,4}?)w +życie(?![\p{L}\d])/giu;
 
 // „Umowa najemcy z wynajmującym” wiąże obie strony tak samo jak „umowa wynajmującego z najemcą”.
@@ -205,7 +207,7 @@ const latest = /(?<![\p{L}\d])nie +(później|wcześniej) +niż(?![\p{L}\d])/giu
 export function readOpposites(raw, location, list) {
   // Długie zdanie urzędowe też ma jeden sens. Granica chroni tylko przed tekstem bez kropek.
   if (raw.length > 1500) return;
-  const joined = joinVariants(joinMoments(raw)).replace(mutual, "$1i").replace(entry, "mocstart $1").replace(force, (all, start) => start ? "mocstart" : "mockoniec").replace(/(?<![\p{L}\d])(?:(z) +(góry|dołu|powodu)|(na) +(skutek)|(w) +(ciągu|terminie)|(przed) +(upływem)|(po) +(upływie))(?![\p{L}\d])/giu,
+  const joined = joinVariants(joinMoments(raw)).replace(mutual, "$1i").replace(entry, "mocstart $1").replace(lasting, "moctrwa").replace(force, (all, start) => start ? "mocstart" : "mockoniec").replace(/(?<![\p{L}\d])(?:(z) +(góry|dołu|powodu)|(na) +(skutek)|(w) +(ciągu|terminie)|(przed) +(upływem)|(po) +(upływie))(?![\p{L}\d])/giu,
     (...m) => m.slice(1, 11).join("")).replace(bound, "$1").replace(latest, "naj$1");
   const lower = joined.toLowerCase();
   // Znak wyróżnienia przy słowie może być dosłowny, więc „_nie_” nie liczy się jako przeczenie.

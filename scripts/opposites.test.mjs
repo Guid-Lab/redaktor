@@ -383,6 +383,14 @@ for (const [a, b] of [
   ["Oskarżony został skazany.", "Oskarżony został uniewinniony."],
   ["Wyrok skazujący zapadł w maju.", "Wyrok uniewinniający zapadł w maju."],
   ["Prezydent podpisał ustawę.", "Prezydent zawetował ustawę."],
+  ["Sąd zastosował areszt.", "Sąd uchylił areszt."],
+  ["Zarzut został potwierdzony.", "Zarzut został obalony."],
+  ["Sejm uchwalił ustawę.", "Sejm odrzucił ustawę."],
+  ["Spółka zyskała klienta.", "Spółka straciła klienta."],
+  ["Urząd zarejestrował spółkę.", "Urząd wykreślił spółkę."],
+  ["Zarejestruj konto.", "Usuń konto."],
+  ["Ustawa zachowuje moc.", "Ustawa traci moc."],
+  ["Decyzja pozostaje w mocy.", "Decyzja traci moc."],
   ["Pracownik odebrał klucze.", "Pracownik oddał klucze."],
   ["Drzwi są czerwone.", "Drzwi są zielone."],
   ["Lampka świeci na żółto.", "Lampka świeci na zielono."],
@@ -447,5 +455,16 @@ for (const [a, b] of [
   ["Prezydent podpisał ustawę.", "Ustawę podpisał prezydent."],
   ["Prezydent podpisał ustawę i umowę.", "Prezydent podpisał umowę i ustawę."],
 ]) test("bez przeciwieństwa wyroku i weta: " + a + " → " + b, () => {
+  for (const [x, y] of both(a, b)) assert.ok(!ids(x, y).includes("PRZECIWIENSTWO"));
+});
+
+// Synonimy po obu stronach i zmiana szyku nie dają sygnału.
+for (const [a, b] of [
+  ["Sejm uchwalił ustawę.", "Sejm przyjął ustawę."],
+  ["Spółka straciła klienta.", "Spółka utraciła klienta."],
+  ["Urząd zarejestrował spółkę.", "Spółkę zarejestrował urząd."],
+  ["Przepis zachowuje moc.", "Przepis pozostaje w mocy."],
+  ["Spółka zyskała klienta i straciła dostawcę.", "Spółka straciła dostawcę i zyskała klienta."],
+]) test("bez przeciwieństwa mocy i rejestru: " + a + " → " + b, () => {
   for (const [x, y] of both(a, b)) assert.ok(!ids(x, y).includes("PRZECIWIENSTWO"));
 });

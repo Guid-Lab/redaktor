@@ -1134,6 +1134,11 @@ decyzje i stany:
 - „Sąd skazał kierowcę” → „Sąd uniewinnił kierowcę”, także „wyrok skazujący” →
   „wyrok uniewinniający”,
 - „Prezydent podpisał ustawę” → „Prezydent zawetował ustawę”,
+- „Sejm uchwalił ustawę” → „Sejm odrzucił ustawę”,
+- „Sąd zastosował areszt” → „Sąd uchylił areszt”,
+- „Zarzut został potwierdzony” → „Zarzut został obalony”,
+- „Firma zyskała klienta” → „Firma straciła klienta”,
+- „Sąd zarejestrował spółkę” → „Sąd wykreślił spółkę”,
 - „Umowę wypowiedziano” → „Umowę przedłużono”,
 - „Załóż rękawice” → „Zdejmij rękawice”,
 - „Sklep jest czynny” → „Sklep jest zamknięty”.
@@ -1192,7 +1197,10 @@ dłużej” mówi już o zakupie, więc audyt daje alarm.
 Początek i koniec obowiązywania to też przeciwieństwa: „ustawa wchodzi w życie
 1 stycznia” → „ustawa traci moc 1 stycznia”, „regulamin zaczyna obowiązywać
 jutro” → „regulamin przestaje obowiązywać jutro”. „Traci moc”, „wygasa” i
-„przestaje obowiązywać” możesz zamieniać bez alarmu.
+„przestaje obowiązywać” możesz zamieniać bez alarmu. Trwanie stoi naprzeciw
+końca: „przepis zachowuje moc” → „przepis traci moc” i „decyzja pozostaje
+w mocy” → „decyzja traci moc” dają alarm, a „zachowuje moc” → „pozostaje
+w mocy” znaczą to samo.
 
 Ten sam sygnał dostaje podmiana sposobu działania: drogi podania leku
 („dożylnie” → „domięśniowo”), sposobu kontaktu („osobiście” → „online”), formy
