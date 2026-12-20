@@ -1464,7 +1464,12 @@ innego zdania. Dlatego zmianę „Orlik odpowiedział” na „Sokół odpowiedz
 sprawdź samodzielnie. Pospolite słowa podobne do nazw, np. „Rada” (nie „Radom”),
 „Tych” (nie „Tychy”), „Stan” i „Stanowi” (nie „Stanisław” ani „Stany Zjednoczone”)
 czy „Polach” (nie „Polska”), nazwą nie są. „Rada Gminy” zostaje nazwą, bo ma drugi
-człon z wielkiej litery. Role stron umowy, np. „Zamawiający”, i zwroty
+człon z wielkiej litery. „Polska” i „Polską” na początku zdania są nazwą kraju,
+choć brzmią jak przymiotnik: „Polska przyjęła ustawę.” → „Przyjęto ustawę.” daje
+sygnał, tak samo „Polska firma wygrała przetarg.” → „Firma wygrała przetarg.”, bo
+znika informacja o kraju. „Polska firma” → „polska firma”, „krajowa firma” czy
+„firma z Polski” zostaje tą samą nazwą. Inne przymiotniki od nazw miejsc na
+początku zdania, np. „Krakowska firma”, nie są nazwą. Role stron umowy, np. „Zamawiający”, i zwroty
 grzecznościowe nie są tu nazwami. Nazwy w cytatach i w kodzie mają osobne
 porównania. Tłumaczenie nazwy, np. „Customer Service” na „obsługa klienta”,
 daje sygnał i wymaga decyzji człowieka.

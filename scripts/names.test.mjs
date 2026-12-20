@@ -251,3 +251,11 @@ test("pospolite słowa na początku zdania nie są brane za miasto ani imię", (
     assert.ok(names(a, b).length, a);
   assert.ok(!sameName("Stanowi", "Stanisław") && !sameName("Polach", "Polska") && sameName("Stanach", "USA") && sameName("Polacy", "Polska"));
 });
+test("„Polska” na początku zdania to nazwa kraju, a przymiotnik w innym miejscu zostaje tą samą nazwą", () => {
+  for (const [a, b] of [["Polska przyjęła ustawę.", "Przyjęto ustawę."], ["Polską rządzi koalicja.", "Rządzi koalicja."], ["Polska i Czechy podpisały umowę.", "Czechy podpisały umowę."],
+    ["Polska firma wygrała przetarg.", "Firma wygrała przetarg."]])
+    assert.ok(names(a, b).length, a);
+  for (const [a, b] of [["Polska firma wygrała przetarg.", "Przetarg wygrała polska firma."], ["Polska gospodarka rośnie.", "Krajowa gospodarka rośnie."], ["Polska przyjęła ustawę.", "RP przyjęła ustawę."],
+    ["Polską rządzi koalicja.", "Koalicja rządzi Polską."], ["Polska wieś się wyludnia.", "Wieś w Polsce się wyludnia."], ["Krakowska firma wygrała przetarg.", "Firma z Krakowa wygrała przetarg."]])
+    assert.deepEqual(names(a, b), [], a);
+});

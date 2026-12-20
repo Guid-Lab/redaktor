@@ -70,15 +70,17 @@ export function sameName(one, two) {
   if (sameStem(bare(one), bare(two)) || sameStem(simple(one), simple(two))) return true;
   return twins.some((group) => group.test(one.toLowerCase()) && group.test(two.toLowerCase()));
 }
+// „Polska” i „Polską” to nazwa kraju, choć brzmią jak przymiotnik: „Polska firma”, „Krakowska spółka”.
 const lookup = (names) => {
-  const groups = new Map();
+  const groups = new Map(), exact = new Set(names);
   for (const name of names) groups.set(bare(name).slice(0, 2), [...(groups.get(bare(name).slice(0, 2)) ?? []), name]);
   const cache = new Map();
   return (word) => {
     const low = word.toLowerCase();
     if (!cache.has(low)) {
       if (cache.size > 5000) cache.clear();
-      cache.set(low, !plain.test(low) && !/(?:sk|ck|dzk)(?:i\p{L}*|a|ą)$/u.test(low) && (groups.get(bare(low).slice(0, 2)) ?? []).some((name) => {
+      const listed = exact.has(low.replace(/ą$/u, "a"));
+      cache.set(low, !plain.test(low) && (listed || !/(?:sk|ck|dzk)(?:i\p{L}*|a|ą)$/u.test(low)) && (groups.get(bare(low).slice(0, 2)) ?? []).some((name) => {
         const a = bare(low), b = bare(name), rest = a.slice(shared(a, b));
         return a === b || (sameName(low, name) && (endings.has(rest) || turns.some((pair) => pair[1].test(rest))));
       }));

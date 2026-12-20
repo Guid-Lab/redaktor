@@ -2,6 +2,15 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.174] - 2026-12-20
+
+### Fixed
+- „Polska” i „Polską” na początku zdania są nazwą kraju: „Polska przyjęła ustawę.” → „Przyjęto ustawę.”, „Polską rządzi koalicja.” → „Rządzi koalicja.” i „Polska i Czechy podpisały umowę.” → „Czechy podpisały umowę.” dają `NAZWA`. Wcześniej filtr przymiotników („Krakowska firma”) odrzucał też nazwę kraju i usunięcie przechodziło bez sygnału. „Polska firma wygrała przetarg.” → „Firma wygrała przetarg.” też daje `NAZWA`, bo znika informacja o kraju. „Polska firma” → „polska firma”, „krajowa firma”, „firma z Polski” czy „RP” zostaje tą samą nazwą, a inne przymiotniki od nazw miejsc na początku zdania nadal nie są nazwą.
+
+Szczegóły: [porownanie.md](docs/porownanie.md#nazwy-własne).
+
+Z 41 nowych par kontrolnych wszystkie są zgodne (poprzednia wersja myliła się w 8). Na 10313 wcześniejszych parach nie doszła żadna nowa niezgodność; zostało 495 niezgodnych z oczekiwaniem na 10354 parach, ta sama lista co w 1.17.173. Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał zmian.
+
 ## [1.17.173] - 2026-12-20
 
 ### Fixed
