@@ -919,6 +919,10 @@ zdaniem”, „świadek twierdzi, że”, „jak podaje gazeta” i „wydaje si
   i „Kontrola wykazała braki w dokumentacji” → „W dokumentacji są braki”.
 - „Analiza wykazała błędy w umowie” i „W analizie znaleźliśmy błędy w umowie”
   zachowują źródło, więc alarmu nie ma.
+- „Przyznał się do winy” i „Przyznał, że jest winny” mówią to samo tymi samymi
+  słowami mówiącego, więc alarmu nie ma. Tak samo „Obawia się spadku cen” i
+  „Obawia się, że ceny spadną” czy „Zapewnił o wsparciu” i „Zapewnił, że nas
+  wesprze”. „Przyznał, że jest winny” → „Jest winny” nadal daje alarm.
 
 Źródło ustalenia audyt rozpoznaje po zamkniętej liście słów (badanie, raport,
 analiza, kontrola, audyt, pomiar, test i podobne) oraz czasowników (wykazać,
@@ -1145,6 +1149,10 @@ decyzje i stany:
 - „Kod jest poprawny” → „Kod jest błędny”,
 - „Produkcję wstrzymano” → „Produkcję wznowiono”,
 - „Pacjent został przyjęty do szpitala” → „Pacjent został wypisany ze szpitala”,
+- „Ucznia zapisano do szkoły” → „Ucznia wypisano ze szkoły”,
+- „Dostęp przyznano” → „Dostęp odebrano”,
+- „Zezwól na dostęp” → „Zablokuj dostęp”,
+- „Pracownik awansował” → „Pracownik został zdegradowany”,
 - „Umowę wypowiedziano” → „Umowę przedłużono”,
 - „Załóż rękawice” → „Zdejmij rękawice”,
 - „Sklep jest czynny” → „Sklep jest zamknięty”.
@@ -1155,6 +1163,12 @@ rysę” nie daje sygnału `PRZECIWIENSTWO`.
 „Zaliczył” i „zdał”, „wykazała” i „stwierdziła”, „poprawny” i „prawidłowy”
 oraz „wstrzymano” i „zawieszono” znaczą to samo, więc nie dają tego sygnału.
 „Zaliczka” to wpłata, a nie zaliczenie egzaminu.
+
+„Laureat odebrał nagrodę” mówi o odbiorze, a nie o odebraniu prawa, więc
+„Nagrodę przyznano laureatowi” → „Laureat odebrał przyznaną nagrodę” nie daje
+alarmu. Tak samo zamiana „zapisz” na „wpisz” albo „awansował” na „został
+awansowany”. Gdy zdanie podaje wykonawcę, np. „Gmina przyznała dotację” →
+„Gmina odebrała dotację”, sprawdź je samodzielnie.
 
 Przerwa „do czwartku” kończy się wtedy, gdy działanie wraca „w czwartek” albo
 „od czwartku”. Dlatego „Przyjęcia wstrzymano do czwartku” → „Przyjęcia wznowimy

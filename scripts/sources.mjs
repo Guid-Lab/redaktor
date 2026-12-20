@@ -114,7 +114,7 @@ function read(text) {
   const list = [], taken = [];
   if (!hint.test(text)) return list;
   for (const [kind, rx] of patterns) for (const m of text.matchAll(rx)) {
-    let names = null, key = "", sure = false, proof = false, owned = [], at = m.index, size = m[0].length, nominal = false, around = [];
+    let names = null, key = "", sure = false, proof = false, owned = [], at = m.index, size = m[0].length, nominal = false, around = [], act = "";
     if (kind === "own") key = /my(?!\p{L})|^jesteśmy/iu.test(m[1]) ? "my" : "ja";
     else if (kind === "owner") {
       const owner = owners.find(([r]) => r.test((m[2] ?? "").toLowerCase()));
@@ -151,6 +151,7 @@ function read(text) {
       if (stop >= 0) size = stop + last.length;
     } else {
       const words = split(m[1]), verb = m[2];
+      act = stem(verb);
       if (/^się$/iu.test(split(m[0].slice(m[0].indexOf(verb) + verb.length))[0] ?? "") && !/^(?:skarż|obawia)/iu.test(verb)) continue;
       let own = words.filter((x, i) => !loose.has(x.toLowerCase()) || i === words.length);
       if (own.length && relational.has(own[0].toLowerCase())) own = own.slice(2).filter(x => !relational.has(x.toLowerCase())).slice(-2);
@@ -179,7 +180,7 @@ function read(text) {
     }
     if (taken.some(x => at < x.stop && x.at < at + size)) continue;
     taken.push({ at, stop: at + size });
-    list.push({ at, size, key, sure, proof, owned, nominal, around, names: names?.map(stem) ?? [] });
+    list.push({ at, size, key, sure, proof, owned, nominal, around, act, names: names?.map(stem) ?? [] });
   }
   return list.sort((a, b) => a.at - b.at);
 }
@@ -237,6 +238,7 @@ export function compareSources(rows, changes) {
   // „Badanie wykazało spadek” i „badanie wykazało, że sprzedaż spadła”.
   const stated = sentences.map(x => x.filter(y => firm.test(y)).map(y => split(y).map(stem)));
   const every = texts.map(x => [...new Set(split(x).map(stem))]);
+  const spoken = texts.map(x => split(x).map(stem));
   const left = free.map((list, i) => list.filter(x => {
     // „Analiza wykazała błędy” i „w analizie znaleźliśmy błędy”: źródło zostało w tekście.
     // Tak samo „opinia biegłego potwierdziła” i „biegły potwierdził”.
@@ -246,6 +248,8 @@ export function compareSources(rows, changes) {
     // „Świadek twierdzi” i „świadek udowodnił”: ta sama osoba, ale inna pewność.
     if (free[1 - i].some(y => (x.key === "!") !== (y.key === "!") && mentioned(x, y.names))) return true;
     if (x.key === "?" && general.test(texts[1 - i])) return false;
+    // „Przyznał się do winy” i „przyznał, że jest winny”: ten sam mówiący, a czasownik wypowiedzi został w tekście poza innym źródłem.
+    if (x.act && !x.names.length && !x.key && spoken[1 - i].filter(y => y === x.act).length > both[1 - i].filter(y => y.act === x.act).length) return false;
     if (mentioned(x, told[1 - i])) {
       // To samo źródło nadal jest w tekście. Mniej wskazań przy mniejszej liczbie zdań to ich połączenie.
       const kept = both[1 - i].some(y => same(x, y));

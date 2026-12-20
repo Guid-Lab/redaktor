@@ -512,3 +512,31 @@ for (const [a, b] of [
 ]) test("przerwa z tą samą granicą: " + a + " → " + b, () => {
   for (const [x, y] of both(a, b)) assert.deepEqual(ids(x, y), ["PRZECIWIENSTWO"]);
 });
+
+// Przyznanie i odebranie uprawnienia, zapis i wypis, zgoda i blokada, awans w stronie biernej.
+for (const [a, b] of [
+  ["Dostęp przyznano administratorowi.", "Dostęp odebrano administratorowi."],
+  ["Przyznano mu zasiłek.", "Odebrano mu zasiłek."],
+  ["Należy przyznać mu prawo jazdy.", "Należy odebrać mu prawo jazdy."],
+  ["Prawo jazdy zostało przyznane.", "Prawo jazdy zostało odebrane."],
+  ["Ucznia zapisano do szkoły.", "Ucznia wypisano ze szkoły."],
+  ["Ucznia zapisano.", "Ucznia wypisano."],
+  ["Zapisz się do newslettera.", "Wypisz się z newslettera."],
+  ["Zezwól na dostęp.", "Zablokuj dostęp."],
+  ["Pracownik awansował.", "Pracownik został zdegradowany."],
+]) test("przeciwieństwo uprawnienia i zapisu: " + a + " → " + b, () => {
+  for (const [x, y] of both(a, b)) assert.ok(ids(x, y).includes("PRZECIWIENSTWO"));
+});
+
+// „Odebrał nagrodę” to odbiór, „wypisać receptę” to wystawić, „zapisać” bywa „wpisać”.
+for (const [a, b] of [
+  ["Nagrodę przyznano laureatowi.", "Nagrodę odebrał laureat."],
+  ["Nagrodę przyznano laureatowi.", "Laureat odebrał przyznaną nagrodę."],
+  ["Zapisz nazwisko.", "Wpisz nazwisko."],
+  ["Pracownik awansował.", "Pracownik został awansowany."],
+  ["Pozwól mi to zrobić.", "Zezwól mi to zrobić."],
+  ["Odbierz paczkę z paczkomatu.", "Odbierz przesyłkę z paczkomatu."],
+  ["Ucznia zapisano do szkoły.", "Ucznia przyjęto do szkoły."],
+]) test("bez przeciwieństwa uprawnienia i zapisu: " + a + " → " + b, () => {
+  for (const [x, y] of both(a, b)) assert.ok(!ids(x, y).includes("PRZECIWIENSTWO"));
+});

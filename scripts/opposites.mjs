@@ -11,8 +11,9 @@ const groups = [
     a: /^(?:sprzedawc|sprzedając|zbywc|wynajmując|wydzierżawiając|\p{L}+odawc|zamawiając|wierzyciel|nadawc|dostawc|pow[oó]d(?:$|[auy]|em|owi|zie|ow[aie]|ami|ach|ki|ką|kę|ce|ek)|darczyńc|ubezpieczyciel)/u,
     b: /^(?:kupując|nabywc|najemc|dzierżawc|\p{L}+obiorc|wykonawc|pracowni[kc]|dłużni[kc]|odbiorc|adresa[tc]|pozwan|obdarowan|ubezpieczon)/u },
   { name: "zgoda", binary: true,
-    a: /^(?:zgod[ayęąz]|zgód|zezw[oa]l|pozw[oa]l|dozw[oa]l|dopuszcz|dopuści|zatwierdz|zaakcept|akcept|uwzględni|udziel|przyzna[ćłnj]|aprob|uzna[ćłnjw]|nakaz|przyję|przyją|przyjm|uchwal)/u,
-    b: /^(?:odm[oó]w|odmawia|odrzuc|oddal|zakaz|sprzeciw|zabr[oa]n|wzbr[oa]n)/u },
+    a: /^(?:zgod[ayęąz]|zgód|zezw[oaó]l|pozw[oaó]l|dozw[oaó]l|dopuszcz|dopuści|zatwierdz|zaakcept|akcept|uwzględni|udziel|przyzna[ćłnj]|aprob|uzna[ćłnjw]|nakaz|przyję|przyją|przyjm|uchwal)/u,
+    // „Zablokuj dostęp” odmawia go tak jak „zakaż”, a wobec „odblokuj” zostaje blokadą.
+    b: /^(?:odm[oó]w|odmawia|odrzuc|oddal|zakaz|sprzeciw|zabr[oa]n|wzbr[oa]n|(?:za)?blok(?:uj|ow))/u },
   { name: "zmiana",
     a: /^(?:wzr[oó]s|wzrast|rośnie|rosn|rósł|rosł|zwiększ|podwyż|zwyżk|przyrost|przyby[łw]|podnos|podni[eoó][sś]|zawyż)/u,
     b: /^(?:spad|malej|malał|zmalał|zmniejsz|obniż|opuść|opuszcz|opuści|zniżk|ubyt|uby[łw]|zaniż)/u },
@@ -103,6 +104,9 @@ const groups = [
   { name: "stanowisko", a: /^awans/u, b: /^z?degrad/u },
   { name: "poprawność", binary: true, a: /^(?:poprawn|prawidłow)/u, b: /^(?:błędn|niepoprawn|nieprawidłow|wadliw)/u },
   { name: "przerwa", a: /^wzn[oóa]w/u, b: /^(?:zawie[sś]|zawiesz|wstrzym)/u },
+  // „Przyznano zasiłek” i „odebrano zasiłek”. „Laureat odebrał nagrodę” mówi jednak o odbiorze,
+  // więc biegun obejmuje tylko formy bez wykonawcy: „odebrano”, „odebrany”, „odebrać”.
+  { name: "uprawnienie", a: /^przyzna[ćłnj]/u, b: /^(?:odebra(?:no|ć|n[yaeio]\p{L}*)|odbiera(?:no|ć|n[yaeio]\p{L}*))$/u },
   { name: "upływ", a: /^(?:wciągu|wterminie|przedupływem)$/u, b: /^poupływie$/u },
 ];
 // Spójniki i przyimki nie niosą bieguna. Ich zmiany sprawdzają inne reguły.
@@ -118,7 +122,8 @@ const turning = new RegExp("^(?:pła[tcć]|pły[nw]|jś[cć]|jd|sz(?:ed|ł|l)|ch
 // Niektóre słowa mają dwa odczyty: „przyjąć” ofertę (wobec „odrzucić”) i „przyjąć” towar (wobec „wydać”),
 // „wpływy” wobec „wydatków” i wobec „wypływów”, „wprowadzić” wobec „znieść” i wobec „wyprowadzić”.
 // Drugi odczyt daje osobny wiersz zdania, więc każda para zachowuje własne porównanie.
-const second = { zgoda: "magazyn", bilans: "ruch", moc: "pismo", etap: "nauka", "długość": "umowa", "skład": "ubiór", rejestr: "skład" };
+const second = { zgoda: ["magazyn", "blokada", "uprawnienie"], bilans: ["ruch"], moc: ["pismo"], etap: ["nauka"], "długość": ["umowa"],
+  "skład": ["ubiór"], rejestr: ["skład"], "przesyłka": ["uprawnienie"] };
 // Słowa w dokumencie się powtarzają, więc odczyt jednego słowa wystarczy zapamiętać.
 const known = new Map();
 function bared(word) {
@@ -137,7 +142,7 @@ function read(word) {
     const side = group.a.test(word) ? "a" : group.b.test(word) ? "b" : "";
     if (!side) continue;
     if (!entry.pole) entry.pole = [group, side];
-    else if (second[entry.pole[0].name] === group.name) entry.other = { pole: [group, side] };
+    else if (second[entry.pole[0].name].includes(group.name)) entry.other = { pole: [group, side] };
     if (entry.other || !second[entry.pole[0].name]) break;
   }
   // „Dzień” ma przeciwny biegun „noc” i jest też jednym z okresów: „raz dziennie” i „raz w tygodniu”.
@@ -147,11 +152,12 @@ function read(word) {
   // „Wpłata” i „wypłata”, „połączenia przychodzące” i „wychodzące”: ten sam rdzeń, a kierunek do środka albo na zewnątrz.
   // „Oddech” nie jest ruchem na zewnątrz: „weź wdech” i „weź oddech” znaczą to samo.
   // „Wypisać” pacjenta stoi naprzeciw „przyjąć”, a „wypisać” nazwisko naprzeciw „wpisać”, więc zachowuje oba odczyty.
-  const inward = word.match(/^(wy|we|w|przy|ode|od(?!d))(\p{L}{3,})$/u);
+  // „Zapisać” ucznia do szkoły też stoi naprzeciw „wypisać” go ze szkoły.
+  const inward = word.match(/^(wy|we|w|przy|ode|od(?!d))(\p{L}{3,})$/u) ?? word.match(/^(za)(pis\p{L}*)$/u);
   if (inward && turning.test(inward[2])) {
     const turn = ["~" + bared(inward[2]).slice(0, 5), /^(?:wy|od)/u.test(inward[1]) ? "wy" : "w"];
     if (!entry.pole && !value) entry.turn = turn;
-    else if (!entry.other && entry.pole && /^(?:moc|pismo|magazyn)$/u.test(entry.pole[0].name)) entry.other = { turn };
+    else if (!entry.other && entry.pole && /^(?:moc|pismo|magazyn|skład)$/u.test(entry.pole[0].name)) entry.other = { turn };
   }
   if (known.size > 20000) known.clear();
   known.set(word, entry);
@@ -203,6 +209,8 @@ const force = /(?<![\p{L}\d])(?:(w(?:chodz|ejd|ejś|esz|szed)\p{L}* +w +życie|w
 // „Wejście umowy w życie” rozdziela zwrot nazwą aktu.
 // „Zachowuje moc” i „pozostaje w mocy” mówią, że przepis dalej obowiązuje, więc stoją naprzeciw „traci moc”.
 const lasting = /(?<![\p{L}\d])(?:zachow\p{L}* +mocy?|pozosta\p{L}* +w +mocy)(?![\p{L}\d])/giu;
+// „Awansował” i „został awansowany” znaczą to samo, więc posiłkowe „został” przy awansie nie wchodzi do odczytu.
+const rank = /(?<![\p{L}\d])zosta(?:ł[aoy]?|li|nie|ną|ć) +(?=(?:z?degrad|awans)\p{L}*(?![\p{L}\d]))/giu;
 const entry = /(?<![\p{L}\d])wejści\p{L}* +((?:\p{L}+ +){0,4}?)w +życie(?![\p{L}\d])/giu;
 
 // „Umowa najemcy z wynajmującym” wiąże obie strony tak samo jak „umowa wynajmującego z najemcą”.
@@ -214,7 +222,7 @@ const latest = /(?<![\p{L}\d])nie +(później|wcześniej) +niż(?![\p{L}\d])/giu
 export function readOpposites(raw, location, list) {
   // Długie zdanie urzędowe też ma jeden sens. Granica chroni tylko przed tekstem bez kropek.
   if (raw.length > 1500) return;
-  const joined = joinVariants(joinMoments(raw)).replace(mutual, "$1i").replace(entry, "mocstart $1").replace(lasting, "moctrwa").replace(force, (all, start) => start ? "mocstart" : "mockoniec").replace(/(?<![\p{L}\d])(?:(z) +(góry|dołu|powodu)|(na) +(skutek)|(w) +(ciągu|terminie)|(przed) +(upływem)|(po) +(upływie))(?![\p{L}\d])/giu,
+  const joined = joinVariants(joinMoments(raw)).replace(rank, "").replace(mutual, "$1i").replace(entry, "mocstart $1").replace(lasting, "moctrwa").replace(force, (all, start) => start ? "mocstart" : "mockoniec").replace(/(?<![\p{L}\d])(?:(z) +(góry|dołu|powodu)|(na) +(skutek)|(w) +(ciągu|terminie)|(przed) +(upływem)|(po) +(upływie))(?![\p{L}\d])/giu,
     (...m) => m.slice(1, 11).join("")).replace(bound, "$1").replace(latest, "naj$1");
   const lower = joined.toLowerCase();
   // Znak wyróżnienia przy słowie może być dosłowny, więc „_nie_” nie liczy się jako przeczenie.

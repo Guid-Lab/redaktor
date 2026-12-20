@@ -204,3 +204,24 @@ test("długi tekst z ustaleniami nie spowalnia odczytu", () => {
   assert.ok(clock() - before < 3000);
   assert.deepEqual(changes, []);
 });
+
+// Ten sam mówiący w innej składni: czasownik wypowiedzi zostaje w tekście poza innym źródłem.
+for (const [a, b] of [
+  ["Przyznał się do winy.", "Przyznał, że jest winny."],
+  ["Przyznał się do błędu.", "Przyznał, że popełnił błąd."],
+  ["Obawia się spadku cen.", "Obawia się, że ceny spadną."],
+  ["Ostrzegał przed burzą.", "Ostrzegał, że nadchodzi burza."],
+  ["Zapewnił o wsparciu.", "Zapewnił, że nas wesprze."],
+  ["Podkreślił znaczenie umowy.", "Podkreślił, że umowa jest ważna."],
+]) test("ta sama wypowiedź w innej składni: " + a, () => {
+  for (const markdown of [true, false]) for (const [x, y] of [[a, b], [b, a]]) assert.deepEqual(sources(x, y, markdown), [], x + " → " + y);
+});
+
+for (const [a, b] of [
+  ["Przyznał, że jest winny.", "Jest winny."],
+  ["Przyznał, że jest winny. Przyznał też, że kłamał.", "Przyznał, że jest winny. Kłamał."],
+  ["Twierdzi, że jest niewinny. Twierdzi też, że go pobito.", "Twierdzi, że jest niewinny. Pobito go."],
+  ["Jan przyznał się do winy.", "Piotr przyznał, że jest winny."],
+]) test("wypowiedź bez czasownika w drugiej wersji: " + a, () => {
+  for (const markdown of [true, false]) for (const [x, y] of [[a, b], [b, a]]) assert.ok(sources(x, y, markdown).length > 0, x + " → " + y);
+});

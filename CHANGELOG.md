@@ -2,6 +2,17 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.188] - 2026-12-20
+
+### Fixed
+- Więcej uprawnień i zapisów daje `PRZECIWIENSTWO`: „Dostęp przyznano.” → „Dostęp odebrano.”, „Ucznia zapisano do szkoły.” → „Ucznia wypisano ze szkoły.”, „Zezwól na dostęp.” → „Zablokuj dostęp.” i „Pracownik awansował.” → „Pracownik został zdegradowany.”. Wcześniej przechodziły bez sygnału. „Zezwól” z „ó” jest teraz czytane tak samo jak „zezwolić”.
+- „Laureat odebrał przyznaną nagrodę”, „Zapisz nazwisko” → „Wpisz nazwisko” i „Pracownik awansował” → „Pracownik został awansowany” nie dają alarmu. Czynne „odebrał” często znaczy odbiór, więc „Gmina przyznała dotację.” → „Gmina odebrała dotację.” nadal sprawdź samodzielnie.
+- „Przyznał się do winy.” → „Przyznał, że jest winny.” nie daje już `ZRODLO`. Tak samo „Obawia się spadku cen.” → „Obawia się, że ceny spadną.”, „Zapewnił o wsparciu.” → „Zapewnił, że nas wesprze.” i podobne pary: mówiący i jego czasownik zostają w tekście. „Przyznał, że jest winny.” → „Jest winny.” nadal daje alarm.
+
+Szczegóły: [porownanie.md](docs/porownanie.md#przeciwieństwa) i [porownanie.md](docs/porownanie.md#źródło-opinii).
+
+Z 73 nowych par kontrolnych wszystkie są zgodne (poprzednia wersja myliła się w 28). Sonda na 10719 parach daje 493 niezgodności zamiast 506 i nie dodaje żadnej nowej. Fuzz różnicowy na dokumentacji i materiałach badawczych (52664 zdania) zgubił jeden sygnał `ZRODLO` w zdaniu z losowo przestawionym czasownikiem „mówią”, który został w zdaniu.
+
 ## [1.17.187] - 2026-12-20
 
 ### Fixed
