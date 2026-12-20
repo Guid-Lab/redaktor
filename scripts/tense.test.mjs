@@ -354,3 +354,39 @@ for (const [a, b] of [
   assert.deepEqual(tenses(a, b), []);
   assert.deepEqual(tenses(b, a), []);
 });
+
+test("skrót „zł” nie jest formą przeszłą", () => {
+  assert.equal(roots("zł"), null);
+  for (const [a, b] of [
+    ["Składka nie będzie przekraczać 100 zł.", "Składka nie przekroczy 100 zł."],
+    ["Składka będzie wynosić 100 zł.", "Składka wyniesie 100 zł."],
+    ["Koszt będzie przekraczać 50 zł miesięcznie.", "Koszt przekroczy 50 zł miesięcznie."],
+    ["Klient będzie wpłacać 200 zł.", "Klient wpłaci 200 zł."],
+  ]) for (const md of [false, true]) {
+    assert.deepEqual(tenses(a, b, md), [], a);
+    assert.deepEqual(tenses(b, a, md), [], b);
+  }
+  for (const [a, b, x, y] of [
+    ["Opłata wyniosła 100 zł.", "Opłata wyniesie 100 zł.", "wyniosła", "wyniesie"],
+    ["Klient wpłacił 200 zł.", "Klient wpłaci 200 zł.", "wpłacił", "wpłaci"],
+  ]) assert.deepEqual(tenses(a, b).map(c => [c.before.frag, c.after.frag]), [[x, y]], a);
+});
+
+test("forma przeszła wobec bezokolicznika drugiego aspektu po „będzie” daje alarm", () => {
+  for (const [a, b, x, y] of [
+    ["Firma wysłała raport.", "Firma będzie wysyłać raport.", "wysłała", "wysyłać"],
+    ["Bank otworzył oddział.", "Bank będzie otwierać oddział.", "otworzył", "otwierać"],
+    ["Spółka podpisała umowę.", "Spółka będzie podpisywać umowę.", "podpisała", "podpisywać"],
+    ["Gmina kupiła działkę.", "Gmina będzie kupować działkę.", "kupiła", "kupować"],
+    ["Składka wyniosła sto złotych.", "Składka będzie wynosić sto złotych.", "wyniosła", "wynosić"],
+    ["Klient wpłacił 200 zł.", "Klient będzie wpłacać 200 zł.", "wpłacił", "wpłacać"],
+  ]) for (const md of [false, true]) {
+    assert.deepEqual(tenses(a, b, md).map(c => [c.before.frag, c.after.frag]), [[x, y]], a);
+    assert.deepEqual(tenses(b, a, md).map(c => [c.before.frag, c.after.frag]), [[y, x]], b);
+  }
+  // Zmiana samego aspektu w czasie przeszłym to nie zmiana czasu.
+  for (const [a, b] of [["Firma wysłała raport.", "Firma wysyłała raport."], ["Bank otworzył oddział.", "Bank otwierał oddział."]]) {
+    assert.deepEqual(tenses(a, b), [], a);
+    assert.deepEqual(tenses(b, a), [], b);
+  }
+});

@@ -906,7 +906,7 @@ bywa używane także o kwocie trochę większej. Takie pary porównaj samodzieln
 | ZAMIANA | dwa zdania wymieniły się informacjami | „Faktury do księgowości, umowy do sekretariatu” → „Faktury do sekretariatu, umowy do księgowości” |
 | TEMAT | zdanie dotyczy innej sprawy | „w sprawie opłat” → „w sprawie kar”, „co do terminu” → „co do ceny” |
 | PODSTAWA | zmienił się, zniknął albo pojawił się dokument lub kryterium | „zgodnie z umową” → „według cennika”, „na podstawie umowy najmu” → „na podstawie umowy dzierżawy”, „zgodnie z umową” → „wbrew umowie” |
-| CZAS | czynność wykonana stała się zapowiedzią lub trwa, albo odwrotnie | „przyjął” → „przyjmie”, „był otwarty” → „jest otwarty”, „jest bezpłatna” → „będzie bezpłatna” |
+| CZAS | czynność wykonana stała się zapowiedzią lub trwa, albo odwrotnie | „przyjął” → „przyjmie”, „był otwarty” → „jest otwarty”, „jest bezpłatna” → „będzie bezpłatna”, „wysłała” → „będzie wysyłać” |
 
 Bez alarmu przechodzą zapisy o tym samym znaczeniu: „w poniedziałki” i „w każdy
 poniedziałek”, „w soboty i niedziele” i „w weekendy”, „co miesiąc”, „każdego

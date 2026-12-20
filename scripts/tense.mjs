@@ -72,7 +72,8 @@ const finiteA = /^(?:wy|do|po|prze|s|za|u)?kona$|^(?:prze|od|w|do|wy|za|po|s|roz
 export function roots(word) {
   if (nouns.test(word) || finiteA.test(word)) return null;
   let m = word.match(/^(\p{L}{1,}?)(?:ł(?:[ae][mś]|[aoy])?|łyśmy|łyście)$/u) ?? word.match(/^(\p{L}{1,}?)li(?:śmy|ście)?$/u);
-  if (m && /[aąeęiouyórsśzźdgk]$/u.test(m[1])) {
+  // Temat formy przeszłej ma samogłoskę („szedł”, „rósł”), a skrót „zł” w „100 zł” jej nie ma.
+  if (m && /[aąeęiouyórsśzźdgk]$/u.test(m[1]) && /[aąeęioóuy]/u.test(m[1])) {
     const s = m[1].endsWith("e") && !/li/u.test(word.slice(m[1].length)) ? m[1] : closed(m[1]);
     return { kind: "finite", list: [s] };
   }
@@ -249,7 +250,7 @@ function analyse(row, place) {
     if (passed.test(word) || coming.test(word)) continue;
     // „Będziemy wysyłać” i „będziemy wysyłali” to ten sam czas.
     if (/[aeiyuąó]ć$/u.test(word) && clause().some(x => ahead.test(x))) {
-      row.next.push({ ...words[n], entry: { list: [closed(word.slice(0, -1))] } });
+      row.next.push({ ...words[n], entry: { list: [closed(word.slice(0, -1))] }, inf: true });
       continue;
     }
     const entry = past(word);
@@ -303,7 +304,8 @@ function shared(p, q, skip) {
 
 // Miejsce formy teraźniejszej lub przyszłej tego samego czasownika w zdaniu.
 function found(row, entry, plans = true) {
-  for (const x of row.next) if (x.skip ? x.state && x.entry.list.some(y => entry.forms.has(y)) : akin(x.entry, entry)) return x;
+  // „Wysłała raport” i „będzie wysyłać raport”: bezokolicznik drugiego aspektu to ten sam czasownik.
+  for (const x of row.next) if (x.skip ? x.state && x.entry.list.some(y => entry.forms.has(y)) : akin(x.entry, entry) || (x.inf && kin(x.word, entry.forms))) return x;
   for (const x of row.words) if (entry.forms.has(x.word) || entry.forms.has(x.bare)) return x;
   return plans ? row.plan.find(x => akin(x.entry, entry)) ?? null : null;
 }
@@ -315,6 +317,8 @@ function scan(rows, others, report) {
   for (const q of others) {
     for (const x of q.words) { add(byWord, x.word, q); if (x.bare !== x.word) add(byWord, x.bare, q); }
     for (const x of [...q.done, ...q.next, ...q.plan]) for (const r of x.entry.list) add(byRoot, r, q);
+    // Bezokolicznik „podpisywać” znajduje też formy „podpisze”, „podpiszą” drugiego aspektu.
+    for (const x of q.next) if (x.inf) for (const r of later(x.word.slice(0, -1))) if (r.length > 4) add(byRoot, r, q);
   }
   // Listy rosną według miejsca w tekście, więc sąsiadów wskazuje wyszukiwanie binarne.
   const closest = (list, p) => {

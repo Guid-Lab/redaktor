@@ -2,6 +2,14 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.155] - 2026-12-20
+
+### Fixed
+- Porównanie dwóch wersji nie daje fałszywego alarmu `CZAS` przy kwotach w złotych: „Składka nie będzie przekraczać 100 zł.” → „Składka nie przekroczy 100 zł.”, „Składka będzie wynosić 100 zł.” → „Składka wyniesie 100 zł.”, „Klient będzie wpłacać 200 zł.” → „Klient wpłaci 200 zł.”. Wcześniej audyt brał skrót „zł” za formę przeszłą (jak „szedł”) i zgłaszał zmianę czasu na samym „zł”. Forma przeszła musi teraz mieć samogłoskę w temacie.
+- Forma przeszła wobec bezokolicznika drugiego aspektu po „będzie” daje alarm `CZAS` na czasownikach: „Firma wysłała raport.” → „Firma będzie wysyłać raport.”, „Spółka podpisała umowę.” → „Spółka będzie podpisywać umowę.”, „Gmina kupiła działkę.” → „Gmina będzie kupować działkę.”, „Składka wyniosła sto złotych.” → „Składka będzie wynosić sto złotych.”. Wcześniej takie pary przechodziły bez sygnału, a „Składka wyniosła 100 zł.” → „Składka będzie wynosić 100 zł.” dostawała go tylko przypadkiem, na „zł”. Sama zmiana aspektu w czasie przeszłym („wysłała” → „wysyłała”) nadal nie daje alarmu. Szczegóły: [porownanie.md](docs/porownanie.md#czas-zdania).
+
+Wszystkie 22 nowe pary kontrolne są zgodne (poprzednia wersja myliła się w 11). Na 9720 wcześniejszych parach ubyła 1 niezgodność, żadna nowa nie doszła: zostało 490 niezgodnych z oczekiwaniem. Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał innych zmian.
+
 ## [1.17.154] - 2026-12-20
 
 ### Fixed

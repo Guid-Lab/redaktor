@@ -856,6 +856,14 @@ przyszły albo odwrotnie, audyt daje sygnał `CZAS`.
   „odczytał protokół” → „przeczyta protokół” też dają alarm: „wykona”,
   „przeczyta”, „zapyta” czy „pamięta” to formy osobowe, nie imiesłowy jak
   „złożona” czy „zajęta”.
+- „Firma wysłała raport” → „Firma będzie wysyłać raport” daje alarm, choć
+  bezokolicznik ma drugi aspekt. Tak samo „Spółka podpisała umowę” → „Spółka
+  będzie podpisywać umowę” i „Składka wyniosła 100 zł” → „Składka będzie wynosić
+  100 zł”. Sama zmiana aspektu w czasie przeszłym („wysłała” → „wysyłała”) nie
+  daje alarmu.
+- „Składka będzie wynosić 100 zł” → „Składka wyniesie 100 zł” przechodzi bez
+  alarmu: oba zdania mówią o przyszłości. Skrót „zł” nie jest formą przeszłą, choć
+  kończy się na „-ł”.
 
 Plan, zamiar i cel nie są jeszcze faktem. Sygnał `CZAS` dają też:
 
