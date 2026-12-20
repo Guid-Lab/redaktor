@@ -432,6 +432,21 @@ W zdaniu „Komisja, na prośbę prezesa, podpisała umowę” zamiana komisji
 na radę zmienia podpisującego. Zamiana prezesa na dyrektora zmienia osobę,
 która o to poprosiła. Audyt rozróżnia te zmiany w krótkich zdaniach.
 
+Rozstrzygnięcia sądu i organu porównuje tak samo jak przyjęcie i odrzucenie:
+„oddalił”, „uwzględnił”, „uchylił”, „zmienił”, „umorzył”, „zawiesił”
+i „unieważnił”. „Sąd oddalił skargę” → „Sąd odrzucił skargę” daje `DECYZJA`,
+a „Wojewoda uchylił decyzję” → „Wojewoda zmienił decyzję” również. Gdy zostaje
+ten sam wynik, ale dotyczy innego pisma, pojawia się `PRZEDMIOT`: „Sąd oddalił
+skargę” → „Sąd oddalił odwołanie”, „Wojewoda uchylił decyzję” → „Wojewoda
+uchylił uchwałę”. Audyt zna tu skargę, odwołanie, apelację, zażalenie,
+powództwo, decyzję, postanowienie, wyrok, uchwałę, postępowanie, śledztwo,
+przetarg, konkurs oraz dokumenty z poprzedniego akapitu. Inny wykonawca daje
+`PODMIOT` także przy zmianie rodzaju czasownika: „Sąd umorzył postępowanie” →
+„Komisja umorzyła postępowanie”. Forma bezosobowa („Oddalono skargę”), szyk
+(„Skargę oddalił sąd”) i „tę skargę” nie dają sygnału. W zdaniu
+z wtrąceniem („Rada, na wniosek prezesa, zatwierdziła projekt”) audyt nie
+porównuje dokumentu, tylko inicjatora.
+
 ### Uproszczone zwroty
 
 Audyt czyta tak samo zwroty, które skill zaleca skrócić, więc samo uproszczenie

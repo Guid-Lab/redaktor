@@ -92,7 +92,20 @@ słowami. Zdanie z drugą osobą („raport o Ewie”), przeczenie, inna czynno�
 („Anna otrzymała raport”) i sam szyk („Przekazano raport Annie”) przechodzą bez
 tego sygnału. Audyt nie zgłasza zamiany ról we wtrąceniu lub zdaniu
 względnym („Organ, co podkreślił skarżący, nie wezwał go” → „Skarżący, co
-podkreślił organ, …”) ani zamiany wykonawcy przy czasowniku spoza listy.
+podkreślił organ, …”).
+
+Przy czasowniku spoza list audyt porównuje wykonawcę w krótkim zdaniu
+w czasie przeszłym. „Komisja zbadała wniosek” → „Zarząd zbadał wniosek” albo
+„Klient odebrał paczkę” → „Sprzedawca odebrał paczkę” daje `PODMIOT`.
+Zdanie ma 3–6 słów, bez przecinka, przeczenia, „się” i spójnika. Jedna rola
+w mianowniku stoi na początku lub na końcu zdania. Tuż przy niej stoi jedyny
+czasownik zakończony na „-ł”, „-ła” albo „-ło”. Pozostałe słowa muszą zostać
+te same. Drugie słowo z taką końcówką („Komisja zbadała materiał”) wyłącza
+porównanie. Końcówka rodzaju czasownika nie ma znaczenia, a szyk („Wniosek
+zbadała komisja”) nie daje sygnału. Bliskie określenia tej samej strony
+(„Klient” → „Kupujący”, „Lokator” → „Najemca”, „Firma” → „Spółka”) zostają
+bez alarmu. Imiona i nazwiska, zdania z dwiema rolami oraz inna czynność
+(„zbadała” → „odrzuciła”) wymagają własnej oceny albo innego sygnału.
 
 Inny wykonawca tej samej decyzji o dokumencie daje `PODMIOT`: „Komisja
 odrzuciła wniosek” → „Zarząd odrzucił wniosek”, „Komisja rozpatrzyła skargę” →

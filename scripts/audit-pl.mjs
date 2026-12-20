@@ -1795,7 +1795,7 @@ const prompts = {
   ZAIMEK: "Zmienił się zaimek. Kogo lub czego dotyczy w kontekście obu zdań?",
   NADAWCA: "Czy czynność wykonuje ta sama osoba?",
   ODBIORCA: "Czy odbiorca pozostał ten sam?",
-  PRZEDMIOT: "Czy zmieniło się to, co przekazano, czy tylko brzmienie zdania?",
+  PRZEDMIOT: "Czy zmieniło się to, co przekazano lub o czym rozstrzygnięto, czy tylko brzmienie zdania?",
   CZYNNOSC: "Czy oba czasowniki opisują tę samą czynność?",
   "TRESC-WARUNKU": "Czy obie wersje stawiają ten sam warunek?",
   ZDARZENIE: "Czy czynność dodano lub pominięto? Sprawdź też zmianę szyku i zaimki.",

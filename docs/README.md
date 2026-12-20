@@ -77,6 +77,7 @@ Sygnały wymienione na stronach dokumentacji i miejsce, w którym są opisane.
 | `PRZECINEK-KTORY` | [Linter: Sygnały](linter.md#sygnały) |
 | `PRZECINEK-ZE` | [Linter: Sygnały](linter.md#sygnały) |
 | `PRZECIWIENSTWO` | [Porównanie dwóch wersji: Przeciwieństwa](porownanie.md#przeciwieństwa), [Porównanie dwóch wersji: Dni tygodnia i częstotliwość](porownanie.md#dni-tygodnia-i-częstotliwość) |
+| `PRZEDMIOT` | [Kto komu co przekazuje](czynnosci.md), [Porównanie dwóch wersji: Decyzje i zgody](porownanie.md#decyzje-i-zgody) |
 | `PYTANIE` | [Porównanie dwóch wersji: Pytanie i stwierdzenie](porownanie.md#pytanie-i-stwierdzenie) |
 | `SLOWO-PYTAJNE` | [Porównanie dwóch wersji: Słowo pytające](porownanie.md#słowo-pytające) |
 | `TRWALOSC` | [Porównanie dwóch wersji: Stan tymczasowy i stały](porownanie.md#stan-tymczasowy-i-stały) |

@@ -147,6 +147,7 @@ const near = groups(`klient kupujący nabywca konsument zamawiający usługobior
   autor redaktor dziennikarz`);
 // Te wyrazy znaczą to samo także wtedy, gdy wskazują, kto wykonuje czynność.
 const same = groups("najemca lokator\nkupujący nabywca\nsprzedający sprzedawca zbywca\npracownik zatrudniony\nodbiorca adresat");
+export const loose = (name) => near.some((x) => x.size > 1 && x.has(name));
 export const close = (a, b, sets = near) => a === b || sets.some((x) => x.has(a) && x.has(b));
 
 export function collect(doc, legal) {

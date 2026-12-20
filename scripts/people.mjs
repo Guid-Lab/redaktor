@@ -2,6 +2,7 @@ import { continuedStatement, proseRow, sentencesOf } from "./prose.mjs";
 import { frame, extendedGroup, inferredRole, otherReference } from "./syntax.mjs";
 // Formy są wskazówkami do porównania tekstów. Nie stanowią słownika poprawności.
 import { morphPair } from "./morphology.mjs";
+import { roles as partyRoles, loose } from "./parties.mjs";
 const people = new Map();
 
 function person(name, gender, forms, role = false) {
@@ -249,8 +250,16 @@ for (const [stage, form, variants] of [
   ["rozpatrzenie", "dokument", "rozpatrzył rozpatrzyła rozpatrzyło rozpatrzono"],
   ["akceptacja", "dokument", "zaakceptował zaakceptowała zaakceptowało zaakceptowano zatwierdził zatwierdziła zatwierdziło zatwierdzono"],
   ["odrzucenie", "dokument", "odrzucił odrzuciła odrzuciło odrzucono"],
+  ["oddalenie", "dokument", "oddalił oddaliła oddaliło oddalono"],
+  ["uwzględnienie", "dokument", "uwzględnił uwzględniła uwzględniło uwzględniono"],
+  ["uchylenie", "dokument", "uchylił uchyliła uchyliło uchylono"],
+  ["zmiana", "dokument", "zmienił zmieniła zmieniło zmieniono"],
+  ["umorzenie", "dokument", "umorzył umorzyła umorzyło umorzono"],
+  ["zawieszenie", "dokument", "zawiesił zawiesiła zawiesiło zawieszono"],
+  ["unieważnienie", "dokument", "unieważnił unieważniła unieważniło unieważniono"],
 ]) for (const word of variants.split(" ")) outcomes.set(word, { stage, form });
-const documents = new Set("wniosek projekt uchwałę raport plan protokół aneks regulamin ofertę skargę odwołanie".split(" "));
+const documents = new Set(("wniosek projekt uchwałę raport plan protokół aneks regulamin ofertę skargę odwołanie " +
+  "decyzję postanowienie wyrok apelację zażalenie powództwo postępowanie śledztwo przetarg konkurs").split(" "));
 const requestTargets = new Set("zgodę pozwolenie zezwolenie zwrot dopłatę dofinansowanie".split(" "));
 
 const decisionRoles = new Map();
@@ -274,7 +283,7 @@ function decisionRole(word, grammaticalCase) {
 }
 
 // Dopasowanie wymaga tego samego przedmiotu i jawnych ról lub dwóch form bezosobowych.
-function decisionResult(raw, list, location) {
+function decisionResult(raw, list, location, aside = "") {
   if (raw.length > 150 || /[^\p{L} .]/u.test(raw)) return;
   const text = raw.toLowerCase().replace(/\.$/u,"").replace(/ +/gu," ");
   const words = text.split(" ");
@@ -337,6 +346,10 @@ function decisionResult(raw, list, location) {
   // Forma bezosobowa („Skargę przyjęto”) nie wskazuje wykonawcy, więc nie przeczy nazwanemu (evals/pary.json).
   if (who && !other && form === "dokument" && !/^(?:zatwierdz|podpis)/u.test(verb))
     list.push({ id:"PODMIOT", context:[stage, object, topic].filter(Boolean).join(" "), value:who, location });
+  // „Sąd oddalił skargę” i „Sąd oddalił odwołanie” dotyczą innego pisma. Dopisek „o zgodę” porównuje wpis wniosku.
+  // Przy wtrąceniu („na wniosek prezesa”) zostaje pytanie o inicjatora z KONTEKST-ZDARZENIA albo STRONA.
+  if (form === "dokument" && !other && !aside)
+    list.push({ id:"PRZEDMIOT", context:["decyzja", stage, topic, who].join("/"), value:object.split(" ")[0], location });
   if (request) list.push({ id:"DECYZJA", context:[request,topic,who,other].join("/"), value:"wniosek", location });
   if (who && other) list.push({ id:"STRONY-ZGODY", context:[object,topic,stage].join("/"),
     value:[who,other].join("/"), location });
@@ -581,7 +594,7 @@ export function decisionActor(text, list, location, next = "", trailing = "") {
   const { main, gap, start, initiative, aside } = frame(text);
   const simple = initiative && !start && text.length <= 150 && !/[,?!:]/u.test(main);
   const initial = list.length;
-  decisionResult(simple ? main : text, list, location);
+  decisionResult(simple ? main : text, list, location, simple ? aside : "");
   if (simple && (list.length > initial || main.match(decisions)?.length === 1)) {
     const normalize = s => s.toLowerCase().replace(/ +/gu, " ").trim();
     list.push({ id: "KONTEKST-ZDARZENIA", context: normalize(main), value: normalize(aside), location });
@@ -625,6 +638,38 @@ export function decisionActor(text, list, location, next = "", trailing = "") {
     const action = matches[0][0].toLowerCase().replace(/^(?:pokrywa|ponosi)$/u, "koszt");
     list.push({ id: "PODMIOT", context: action, value: roles[0].who.name, location });
   }
+  if (list.length === initial) ownActor(simple ? main : text, list, location);
+}
+
+const roleName = (word) => people.get(word)?.find((x) => x.who.role)?.who.name ?? partyRoles.get(word)?.name;
+// „Kupujący” zna tylko lista stron, a bliskie określenia klienta porównuje compareParties.
+const subjectName = (word) => {
+  const own = decisionRole(word, 0);
+  if (own) return own;
+  const role = partyRoles.get(word);
+  return role && /n/u.test(role.cases) && !loose(role.name) ? role.name : null;
+};
+// „Komisja zbadała wniosek” i „Zarząd zbadał wniosek”: czasownik spoza list, jedna rola w mianowniku na początku albo na końcu zdania.
+// Końcówka rodzaju czasownika nie zmienia czynności, więc „zbadała” i „zbadał” dają ten sam kontekst.
+// „Firma” i „Spółka” to w tekstach użytkowych zwykle ten sam podmiot.
+const synonyms = new Map([["spółka", "firma"]]);
+function ownActor(raw, list, location) {
+  const text = raw.trim().replace(/\.$/u, "");
+  if (text.length > 80 || /[^\p{L} ]/u.test(text)) return;
+  const words = text.toLowerCase().split(/ +/u);
+  if (words.length < 3 || words.length > 6 || words.some((w) => /^(?:i|oraz|lub|albo|ani|czy|się|nie|ten|ta|to|ci|te|go|ją|je|mu|im|jej|ich)$/u.test(w))) return;
+  const found = words.map((w, i) => [i, roleName(w)]).filter(([, name]) => name);
+  if (found.length !== 1) return;
+  const [at] = found[0];
+  if (at !== 0 && at !== words.length - 1) return;
+  const who = synonyms.get(subjectName(words[at])) ?? subjectName(words[at]);
+  if (!who) return;
+  const rest = words.filter((_, i) => i !== at);
+  // Czasownik stoi tuż przy roli. „Protokół” i „artykuł” kończą się na „ł”, ale nie są czasownikami.
+  const verbs = rest.filter((w) => /^\p{L}{3,}(?:ł|ła|ło)$/u.test(w) && !/[óu]ł$/u.test(w) && !people.has(w));
+  if (verbs.length !== 1 || words[at ? at - 1 : 1] !== verbs[0]) return;
+  const action = rest.map((w) => (w === verbs[0] ? w.replace(/(?:ła|ło)$/u, "ł") : w)).toSorted().join(" ");
+  list.push({ id: "PODMIOT", context: "czynność: " + action, value: who, location });
 }
 
 export function roleEvent(text, location, fields, verbs, tense, participles, morph) {

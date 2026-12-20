@@ -232,3 +232,50 @@ test("dzień i wynik decyzji mają własne wpisy", () => {
   assert.deepEqual(audit("Komisja odrzuciła wniosek w piątek.","Komisja odrzuciła wniosek w poniedziałek.").changes.map(c=>c.id),["TERMIN"]);
   assert.deepEqual(audit("Komisja odrzuciła wniosek w piątek.","Komisja przyjęła wniosek w piątek.").changes.map(c=>c.id),["DECYZJA"]);
 });
+
+// Rozstrzygnięcia sądu i organu: wynik, pismo i wykonawca mają osobne wpisy.
+for (const [a,b,id] of [
+  ["Sąd oddalił skargę.", "Sąd odrzucił skargę.", "DECYZJA"],
+  ["Sąd uchylił decyzję.", "Sąd zmienił decyzję.", "DECYZJA"],
+  ["Sąd umorzył postępowanie.", "Sąd zawiesił postępowanie.", "DECYZJA"],
+  ["Sąd oddalił skargę.", "Sąd oddalił odwołanie.", "PRZEDMIOT"],
+  ["Wojewoda uchylił decyzję.", "Wojewoda uchylił uchwałę.", "PRZEDMIOT"],
+  ["Komisja przyjęła raport.", "Komisja przyjęła plan.", "PRZEDMIOT"],
+  ["Sąd oddalił odwołanie.", "Komisja oddaliła odwołanie.", "PODMIOT"],
+  ["Sąd umorzył postępowanie.", "Komisja umorzyła postępowanie.", "PODMIOT"],
+  ["Zarząd unieważnił przetarg.", "Komisja unieważniła przetarg.", "PODMIOT"],
+]) test(`rozstrzygnięcie ${a} / ${b}`, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(audit(x,y).changes.map(c=>c.id),[id]);
+});
+for (const [a,b] of [
+  ["Sąd oddalił skargę.", "Skargę oddalił sąd."],
+  ["Sąd oddalił skargę.", "Oddalono skargę."],
+  ["Sąd uchylił decyzję.", "Sąd uchylił tę decyzję."],
+  ["Sąd umorzył postępowanie.", "Umorzono postępowanie."],
+  ["Prokurator umorzył postępowanie.", "Postępowanie umorzył prokurator."],
+  ["Sąd oddalił skargę w piątek.", "W piątek sąd oddalił skargę."],
+  ["Zarząd unieważnił przetarg.", "Przetarg unieważnił zarząd."],
+]) test(`to samo rozstrzygnięcie ${a} / ${b}`, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(audit(x,y).changes, []);
+});
+
+// Czasownik spoza list: wykonawcę wskazuje jedyna rola w mianowniku.
+for (const [a,b] of [
+  ["Komisja zbadała wniosek.", "Zarząd zbadał wniosek."],
+  ["Komisja oceniła oferty.", "Zarząd ocenił oferty."],
+  ["Rada przyjęła budżet.", "Zarząd przyjął budżet."],
+  ["Klient odebrał paczkę.", "Sprzedawca odebrał paczkę."],
+]) test(`inny wykonawca czynności ${a}`, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(audit(x,y).changes.map(c=>c.id),["PODMIOT"]);
+});
+for (const [a,b] of [
+  ["Komisja zbadała wniosek.", "Wniosek zbadała komisja."],
+  ["Komisja oceniła oferty.", "Oferty oceniła komisja."],
+  ["Komisja wybrała ofertę.", "Wybrała ofertę komisja."],
+  ["Zarząd zbadał wniosek.", "Zarząd przeanalizował wniosek."],
+  ["Klient odebrał paczkę.", "Kupujący odebrał paczkę."],
+  ["Lokator opłacił media.", "Najemca opłacił media."],
+  ["Firma zbadała wniosek.", "Spółka zbadała wniosek."],
+]) test(`ten sam wykonawca czynności ${a} / ${b}`, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(audit(x,y).changes, []);
+});

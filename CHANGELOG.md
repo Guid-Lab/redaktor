@@ -2,6 +2,17 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.171] - 2026-12-20
+
+### Fixed
+- Rozstrzygnięcia sądu i organu („oddalił”, „uwzględnił”, „uchylił”, „zmienił”, „umorzył”, „zawiesił”, „unieważnił”) audyt porównuje jak przyjęcie i odrzucenie wniosku. „Sąd oddalił skargę.” → „Sąd odrzucił skargę.” i „Sąd umorzył postępowanie.” → „Sąd zawiesił postępowanie.” dają `DECYZJA`, a „Sąd oddalił skargę.” → „Sąd oddalił odwołanie.” i „Wojewoda uchylił decyzję.” → „Wojewoda uchylił uchwałę.” dają `PRZEDMIOT`. Wcześniej te zmiany przechodziły bez sygnału. Audyt zna skargę, odwołanie, apelację, zażalenie, powództwo, decyzję, postanowienie, wyrok, uchwałę, postępowanie, śledztwo, przetarg i konkurs.
+- Inny wykonawca rozstrzygnięcia daje `PODMIOT` także po zmianie rodzaju czasownika: „Sąd umorzył postępowanie.” → „Komisja umorzyła postępowanie.”, „Zarząd unieważnił przetarg.” → „Komisja unieważniła przetarg.”.
+- Przy czasowniku spoza list audyt porównuje wykonawcę w krótkim zdaniu w czasie przeszłym: „Komisja zbadała wniosek.” → „Zarząd zbadał wniosek.” i „Klient odebrał paczkę.” → „Sprzedawca odebrał paczkę.” dają `PODMIOT`. Szyk, końcówka rodzaju i bliskie określenia tej samej strony („Klient” → „Kupujący”, „Firma” → „Spółka”) nie dają sygnału.
+
+Forma bezosobowa („Oddalono skargę.”), „tę skargę” i zdanie z wtrąceniem o inicjatorze nie dają `PRZEDMIOT`. Inna czynność przy czasowniku spoza list („zbadała” → „odrzuciła”) zostaje poza audytem. Szczegóły: [porownanie.md](docs/porownanie.md#decyzje-i-zgody), [czynnosci.md](docs/czynnosci.md#zamiana-ról-i-wykonawca).
+
+Z 46 nowych par kontrolnych wszystkie są zgodne (poprzednia wersja myliła się w 10). Na 10169 wcześniejszych parach nie doszła żadna nowa niezgodność; zostało 492 niezgodnych z oczekiwaniem na 10215 parach. Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał zmian.
+
 ## [1.17.170] - 2026-12-20
 
 ### Fixed
