@@ -11,7 +11,7 @@ const groups = [
     a: /^(?:sprzedawc|sprzedając|zbywc|wynajmując|wydzierżawiając|\p{L}+odawc|zamawiając|wierzyciel|nadawc|dostawc|pow[oó]d(?:$|[auy]|em|owi|zie|ow[aie]|ami|ach|ki|ką|kę|ce|ek)|darczyńc|ubezpieczyciel)/u,
     b: /^(?:kupując|nabywc|najemc|dzierżawc|\p{L}+obiorc|wykonawc|pracowni[kc]|dłużni[kc]|odbiorc|adresa[tc]|pozwan|obdarowan|ubezpieczon)/u },
   { name: "zgoda", binary: true,
-    a: /^(?:zgod[ayęąz]|zgód|zezw[oaó]l|pozw[oaó]l|dozw[oaó]l|dopuszcz|dopuści|zatwierdz|zaakcept|akcept|uwzględni|udziel|przyzna[ćłnj]|aprob|uzna[ćłnjw]|nakaz|przyję|przyją|przyjm|uchwal)/u,
+    a: /^(?:zgod[ayęąz]|zgód|zezw[oaó]l|pozw[oaó]l|dozw[oaó]l|dopuszcz|dopuści|zatwierdz|zaakcept|akcept|uwzględni|udziel|przyzna[ćłnj]|aprob|uzna[ćłnjw]|nakaz|przyję|przyją|przyjm|uchwal|wybra[ćłn]|wybier)/u,
     // „Zablokuj dostęp” odmawia go tak jak „zakaż”, a wobec „odblokuj” zostaje blokadą.
     b: /^(?:odm[oó]w|odmawia|odrzuc|oddal|zakaz|sprzeciw|zabr[oa]n|wzbr[oa]n|(?:za)?blok(?:uj|ow))/u },
   { name: "zmiana",
@@ -90,7 +90,9 @@ const groups = [
   { name: "weto", a: /^podpi(?:s(?:a[ćłln]|uj|ywa)|sz)/u, b: /^(?:zawet(?:ow|uj)|wet(?:o|a|em|ow(?:a|ał|ała|ało|uje)?)$)/u },
   { name: "nauka", a: /^początkując/u, b: /^zaawansowan/u },
   { name: "opłata", a: /^(?:zwr[oó][tcć]|zwraca)/u, b: /^(?:pobier|pobra|nalicz)/u },
-  { name: "umowa", a: /^(?:przedłuż|odn[oa]wi|zawar[tcł]|zawrz)/u, b: /^(?:wypowiedz|wypowiada|rozwiąz(?:a|u)|zerwa)/u },
+  // „Podpisać umowę” i „zawierać umowę” ją zawierają. „Wypowiedział” i „wypowie” też ją kończą, a „wypowiedź” jest zdaniem.
+  { name: "umowa", a: /^(?:przedłuż|odn[oa]wi|zawar[tcł]|zawrz|zawier(?:a|ać|ał|aj|an)|podpi(?:s(?:a[ćłln]|uj|ywa)|sz))/u,
+    b: /^(?:wypowi(?:edz|edzia|ada|e$|esz$|emy$|ecie$)|rozwiąz(?:a|u)|zerwa)/u },
   { name: "ubiór", a: /^(?:załóż|założ|zakłada)/u, b: /^zd(?:ejm|ję[tcł]|jął|jąć)/u },
   { name: "budowa", a: /^(?:z|wy|od)?budow(?:a[ćłn]|uj)/u, b: /^(?:z|wy)burz/u },
   { name: "pismo", a: /^wni(?:eść|ós[lł]|os[lł]|esi|os[ąę]$)/u, b: /^(?:wy)?cof(?:n|a[ćłnj])/u },
@@ -107,6 +109,10 @@ const groups = [
   // „Przyznano zasiłek” i „odebrano zasiłek”. „Laureat odebrał nagrodę” mówi jednak o odbiorze,
   // więc biegun obejmuje tylko formy bez wykonawcy: „odebrano”, „odebrany”, „odebrać”.
   { name: "uprawnienie", a: /^przyzna[ćłnj]/u, b: /^(?:odebra(?:no|ć|n[yaeio]\p{L}*)|odbiera(?:no|ć|n[yaeio]\p{L}*))$/u },
+  // „Zamówił towar” i „zwrócił towar”. „Zwrot” opłaty stoi też naprzeciw „pobrania”, więc zostaje drugim odczytem.
+  { name: "zamówienie", a: /^zam(?:ów|awia(?!ją?c))/u, b: /^(?:zwr[oó][tcć]|zwraca)/u },
+  // „Pamiętaj” i „nie zapomnij” znaczą to samo, a „nie pamiętaj” odwraca polecenie.
+  { name: "pamięć", binary: true, a: /^pamięt/u, b: /^zapom(?:n|ina)/u },
   { name: "upływ", a: /^(?:wciągu|wterminie|przedupływem)$/u, b: /^poupływie$/u },
 ];
 // Spójniki i przyimki nie niosą bieguna. Ich zmiany sprawdzają inne reguły.
@@ -123,7 +129,7 @@ const turning = new RegExp("^(?:pła[tcć]|pły[nw]|jś[cć]|jd|sz(?:ed|ł|l)|ch
 // „wpływy” wobec „wydatków” i wobec „wypływów”, „wprowadzić” wobec „znieść” i wobec „wyprowadzić”.
 // Drugi odczyt daje osobny wiersz zdania, więc każda para zachowuje własne porównanie.
 const second = { zgoda: ["magazyn", "blokada", "uprawnienie"], bilans: ["ruch"], moc: ["pismo"], etap: ["nauka"], "długość": ["umowa"],
-  "skład": ["ubiór"], rejestr: ["skład"], "przesyłka": ["uprawnienie"] };
+  "skład": ["ubiór"], rejestr: ["skład"], "przesyłka": ["uprawnienie"], weto: ["umowa"], "opłata": ["zamówienie"] };
 // Słowa w dokumencie się powtarzają, więc odczyt jednego słowa wystarczy zapamiętać.
 const known = new Map();
 function bared(word) {

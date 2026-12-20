@@ -2,6 +2,16 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.189] - 2026-12-20
+
+### Fixed
+- Więcej umów, zamówień, wyborów i poleceń daje `PRZECIWIENSTWO`: „Najemca podpisał umowę.” → „Najemca wypowiedział umowę.”, „Spółka zawiera umowę z bankiem.” → „Spółka rozwiązuje umowę z bankiem.”, „Umowa została wypowiedziana w marcu.” → „Umowa została podpisana w marcu.”, „Klient zamówił towar.” → „Klient zwrócił towar.”, „Komisja wybrała ofertę.” → „Komisja odrzuciła ofertę.” i „Pamiętaj o kluczach.” → „Zapomnij o kluczach.”. Wcześniej przechodziły bez sygnału. „Prezydent podpisał ustawę.” → „Prezydent zawetował ustawę.” i „Opłatę zwracamy.” → „Opłatę pobieramy.” działają jak dotąd.
+- „Zawarł” i „podpisał” umowę, „wybrała” i „przyjęła” ofertę oraz „Nie zapomnij” i „Pamiętaj” możesz zamieniać bez alarmu. „Wypowiedział się o umowie”, „wypowiedź”, „Produkt zawiera mleko” i „zamawiający” nie dają tego sygnału. „Nie pamiętam hasła.” → „Zapomniałem hasła.” nadal daje `NEGACJA`, bo zniknęło przeczenie.
+
+Szczegóły: [porownanie.md](docs/porownanie.md#przeciwieństwa).
+
+Z 58 nowych par kontrolnych wszystkie są zgodne (poprzednia wersja myliła się w 20). Sonda na 10748 parach daje 484 niezgodności zamiast 493 i nie dodaje żadnej nowej. Fuzz różnicowy na dokumentacji i materiałach badawczych (52826 zdań) nie pokazał zmian.
+
 ## [1.17.188] - 2026-12-20
 
 ### Fixed

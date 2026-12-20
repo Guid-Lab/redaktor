@@ -540,3 +540,36 @@ for (const [a, b] of [
 ]) test("bez przeciwieństwa uprawnienia i zapisu: " + a + " → " + b, () => {
   for (const [x, y] of both(a, b)) assert.ok(!ids(x, y).includes("PRZECIWIENSTWO"));
 });
+
+// Zawarcie i wypowiedzenie umowy, zamówienie i zwrot, wybór i odrzucenie, pamiętać i zapomnieć.
+for (const [a, b] of [
+  ["Najemca podpisał umowę.", "Najemca wypowiedział umowę."],
+  ["Wynajmujący wypowie umowę w maju.", "Wynajmujący podpisze umowę w maju."],
+  ["Umowa została wypowiedziana w marcu.", "Umowa została podpisana w marcu."],
+  ["Gmina podpisała porozumienie z powiatem.", "Gmina rozwiązała porozumienie z powiatem."],
+  ["Spółka zawiera umowę z bankiem.", "Spółka rozwiązuje umowę z bankiem."],
+  ["Klient zamówił towar.", "Klient zwrócił towar."],
+  ["Komisja wybrała ofertę firmy A.", "Komisja odrzuciła ofertę firmy A."],
+  ["Pamiętaj o kluczach.", "Zapomnij o kluczach."],
+  ["Zapomniał o terminie.", "Pamiętał o terminie."],
+  ["Prezydent podpisał ustawę.", "Prezydent zawetował ustawę."],
+  ["Opłatę zwracamy.", "Opłatę pobieramy."],
+]) test("przeciwieństwo umowy, zamówienia, wyboru i pamięci: " + a + " → " + b, () => {
+  for (const [x, y] of both(a, b)) assert.ok(ids(x, y).includes("PRZECIWIENSTWO"));
+});
+
+// „Wypowiedź” to zdanie, „zawiera” bywa „ma w składzie”, „zamawiający” to strona umowy.
+for (const [a, b] of [
+  ["Strony zawarły umowę.", "Strony podpisały umowę."],
+  ["Spółka zawiera umowę z bankiem.", "Spółka podpisuje umowę z bankiem."],
+  ["Prezes wypowiedział się o umowie.", "Prezes wypowiedział się na temat umowy."],
+  ["Wypowiedź prezesa była krótka.", "Wystąpienie prezesa było krótkie."],
+  ["Produkt zawiera mleko.", "W składzie produktu jest mleko."],
+  ["Klient zamówił pizzę i ją zwrócił.", "Klient zwrócił pizzę, którą wcześniej zamówił."],
+  ["Zamawiający podpisał umowę.", "Zamawiający zawarł umowę."],
+  ["Komisja wybrała ofertę.", "Komisja przyjęła ofertę."],
+  ["Nie zapomnij o terminie.", "Pamiętaj o terminie."],
+  ["Wybory odbędą się w maju.", "Głosowanie odbędzie się w maju."],
+]) test("bez przeciwieństwa umowy, zamówienia, wyboru i pamięci: " + a + " → " + b, () => {
+  for (const [x, y] of both(a, b)) assert.ok(!ids(x, y).includes("PRZECIWIENSTWO"));
+});

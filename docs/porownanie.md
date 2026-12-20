@@ -1154,6 +1154,10 @@ decyzje i stany:
 - „Zezwól na dostęp” → „Zablokuj dostęp”,
 - „Pracownik awansował” → „Pracownik został zdegradowany”,
 - „Umowę wypowiedziano” → „Umowę przedłużono”,
+- „Najemca podpisał umowę” → „Najemca wypowiedział umowę”,
+- „Klient zamówił towar” → „Klient zwrócił towar”,
+- „Komisja wybrała ofertę” → „Komisja odrzuciła ofertę”,
+- „Pamiętaj o kluczach” → „Zapomnij o kluczach”,
 - „Załóż rękawice” → „Zdejmij rękawice”,
 - „Sklep jest czynny” → „Sklep jest zamknięty”.
 
@@ -1163,6 +1167,12 @@ rysę” nie daje sygnału `PRZECIWIENSTWO`.
 „Zaliczył” i „zdał”, „wykazała” i „stwierdziła”, „poprawny” i „prawidłowy”
 oraz „wstrzymano” i „zawieszono” znaczą to samo, więc nie dają tego sygnału.
 „Zaliczka” to wpłata, a nie zaliczenie egzaminu.
+
+„Zawarł” i „podpisał” umowę, „wybrała” i „przyjęła” ofertę oraz „nie zapomnij”
+i „pamiętaj” też znaczą to samo. „Wypowiedział się o umowie” to opinia,
+„wypowiedź” to zdanie, „Produkt zawiera mleko” mówi o składzie, a
+„zamawiający” to strona umowy, więc żadne z nich nie daje alarmu. „Nie
+pamiętam hasła” → „Zapomniałem hasła” daje `NEGACJA`, bo zniknęło przeczenie.
 
 „Laureat odebrał nagrodę” mówi o odbiorze, a nie o odebraniu prawa, więc
 „Nagrodę przyznano laureatowi” → „Laureat odebrał przyznaną nagrodę” nie daje
