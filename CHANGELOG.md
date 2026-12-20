@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.162] - 2026-12-20
+
+### Fixed
+- Porównanie dwóch wersji czyta potoczne „jak” w znaczeniu „kiedy” jako warunek: „Zadzwoń, jak dojedziesz.” → „Zadzwoń, kiedy dojedziesz.” i „Jak przyjdzie zima, wyjeżdżamy.” → „Kiedy przyjdzie zima, wyjeżdżamy.” nie dają już fałszywego `WARUNEK`. Usunięty warunek („Zadzwoń, jak dojedziesz.” → „Zadzwoń.”) daje `WARUNEK`, a zmieniony („jak dojedziesz” → „jak wyjedziesz”) `TRESC-WARUNKU`. Liczy się tylko „jak” przed czasownikiem w czasie przyszłym („będziesz”, „dojedziesz”, „wróci”, „przeczytam”). „Jak ustaliliśmy”, „jak stanowi umowa”, „tak, jak należy”, „zobacz, jak wyjdzie” i „jak umowy i faktury” zostają poza warunkiem. Szczegóły: [porownanie.md](docs/porownanie.md#szyk-w-zdaniu).
+
+Wszystkie 46 nowych par kontrolnych jest zgodnych (poprzednia wersja myliła się w 19). Na 9843 wcześniejszych parach ubyły 2 niezgodności, żadna nowa nie doszła. Zostało 486 niezgodnych z oczekiwaniem. Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał zmian.
+
 ## [1.17.161] - 2026-12-20
 
 ### Added

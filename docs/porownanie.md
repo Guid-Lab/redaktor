@@ -1318,6 +1318,17 @@ stawia warunek: „Zadzwoń, kiedy dojedziesz.” → „Kiedy dojedziesz, zadzw
 Po „nie wiem”, „nie mam pojęcia”, „zapytaj” albo „dzień” słowo „kiedy” zaczyna pytanie lub
 określenie czasu i nie jest warunkiem. Zmianę „kiedy” na „czy” w takim pytaniu
 pokazuje [`SLOWO-PYTAJNE`](#słowo-pytające). Zdania z „aby” i „żeby” porównaj ręcznie.
+
+Potoczne „jak” w znaczeniu „kiedy” też stawia warunek: „Zadzwoń, jak
+dojedziesz.” → „Zadzwoń, kiedy dojedziesz.” albo „Jak skończysz raport, wyślij
+go.” → „Kiedy skończysz raport, wyślij go.” nie dają alarmu. Usunięty lub
+zmieniony warunek daje `WARUNEK` albo `TRESC-WARUNKU`, tak jak przy „kiedy”.
+Redaktor czyta tak „jak” tylko przed czasownikiem w czasie przyszłym: przed
+„będzie”, „będziesz” i podobnymi formami albo przed czasownikiem z przedrostkiem
+(„dojedziesz”, „wróci”, „przeczytam”). „Jak stanowi umowa”, „jak podaje GUS”,
+„jak należy”, „tak, jak” i „zobacz, jak wyjdzie” mówią o sposobie albo pytają.
+Takie „jak” przed czasownikiem bez przedrostka („jak kupię”, „jak dam znać”)
+albo w formie typu „wyśle” redaktor może pominąć. Sprawdź je ręcznie.
 Wspólny podmiot może przejść do warunku na początku zdania: „Klient płaci,
 gdy odbiera towar.” → „Gdy klient odbiera towar, płaci.”. Inny podmiot albo
 przeniesione „zawsze”, „tylko” czy „nie” dają alarm.

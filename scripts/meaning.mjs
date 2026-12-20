@@ -21,9 +21,20 @@ const knowWhen = "wie(?:m|sz|my|cie|dzą|dzieć|dział\\p{L}*)?|wiadomo|(?:za|s)
 const tellWhen = "określ\\p{L}*|poda\\p{L}*|powie\\p{L}*|powiedz\\p{L}*|mówi\\p{L}*|(?:po)?inform\\p{L}*|przypom\\p{L}*|wyjaśn\\p{L}*|wskaz\\p{L}*";
 const namedTime = "dzie[ńn]|dni(?:a|u|em)?|chwil\\p{L}*|moment\\p{L}*|czas\\p{L}*|okres\\p{L}*|rok\\p{L}*|lat\\p{L}*|dob\\p{L}*|godzin\\p{L}*|sytuacj\\p{L}*|wiecz[oó]r\\p{L}*|ran\\p{L}*|noc\\p{L}*|por[aęy]|epoc\\p{L}*|tydzień|tygodni\\p{L}*|miesiąc\\p{L}*|sezon\\p{L}*|etap\\p{L}*";
 export const whenLead = String.raw`(?<![\p{L}\p{N}_])(?:(?:${knowWhen})(?: +[\p{L}\d]+){0,2}|(?:${tellWhen})(?: +(?:mi|nam|mu|jej|im|go|ją|ich|się|to|ci|wam))?|${namedTime})`;
+// Potoczne „jak” w znaczeniu „kiedy”: „Zadzwoń, jak dojedziesz”, „Jak przyjdzie zima, wyjeżdżamy”. Liczy się tylko
+// przed czasownikiem w czasie przyszłym, czyli formą „będzie” albo czasownikiem z przedrostkiem („dojedziesz”, „skończy”).
+// Czas przeszły i tryb przypuszczający („jak ustaliliśmy”, „jak zrobili”, „jak zrobiłby”) zostają poza warunkiem.
+// „Jak stanowi umowa”, „jak należy”, „pomaga, jak potrafi” i „tak, jak” mówią o sposobie, a „zobacz, jak wyjdzie” pyta.
+// Końcówki, które w rzeczownikach i przymiotnikach zdarzają się rzadko: „-esz”, „-imy”, „-icie”, „-dzie”, „-czy”.
+// „Usunięcie”, „zakończenie”, „umowy”, „wysoki” i „opinię” nie są czasownikami, więc „jak umowy” nie stawia warunku.
+const futureEnding = String.raw`esz|isz|ysz|asz|emy|imy|ymy|amy|ecie|icie|acie|(?<=[cr]z)ycie|am|dę|dzie|mie|sie|zie|(?<=[^aeiouyąęó\P{L}])nie|ą|czy|rzy|ży|(?<!ś)ci|bi|wi|pi|(?<![aeiouyąę])li|[oe]ni|bię|wię|pię|nię|cę|szę|ślę|czę`;
+const futureVerb = String.raw`(?:będ(?:ę|zie|ziesz|ziemy|ziecie|ą)|(?!stanowi|należy|potraf|umie|wid|przystoi)(?!\p{L}*(?:[aeiouyąę]li|szli|śmy|ście|ły|by)(?!\p{L}))(?:do|przy|prze|wy|za|po|na|u|s|z|ze|roz|od|o|ob|w|we|nad|pod|przed)\p{L}{2,}?(?:${futureEnding})|(?:do|prze|wy|za|po|zo|o|w|ze|u)?stan(?:ę|ie|iesz|iemy|iecie|ą)|okaż(?:e|ą))`;
+const showHow = String.raw`zobacz\p{L}*|patrz\p{L}*|popatrz\p{L}*|opis\p{L}*|pokaż\p{L}*|pokaz\p{L}*|wytłumacz\p{L}*|myśl\p{L}*|wyobra\p{L}*|obserw\p{L}*|tak|taki\p{L}*|tyle|podobnie|samo|sam|sama|same`;
+export const howLead = String.raw`(?:${whenLead}|(?<![\p{L}\p{N}_])(?:${showHow}))`;
+export const asWhenAhead = String.raw` +(?:(?:tylko|już) +)?(?:(?:ją|go|je|to|mu|jej|im|ich|mi|ci|nam|wam|się|on|ona|ono|oni|one|ty|ja|my|wy) +){0,2}${futureVerb}(?![\p{L}\p{N}_])`;
 // „Zadzwoń, kiedy dojedziesz” stawia ten sam warunek co „Zadzwoń, gdy dojedziesz”, więc „kiedy” na końcu zdania
 // też niesie treść warunku. Pytanie („Powiedz, kiedy wracasz?”) zostaje poza warunkiem.
-const cond = new RegExp(String.raw`(?:^|, *(?:a +)?)(?:jeśli|jeżeli|o ile|gdy|^kiedy(?= [^,]{2,100},)|(?<!${whenLead} *, *(?:a +)?)(?<=, *(?:a +)?)kiedy(?! +indziej)(?= [^,?]{2,100}[.!;…]?$)|pod warunkiem,? że) +((?:[^,]|(?<=\d),(?=\d))+)`, "iu");
+const cond = new RegExp(String.raw`(?:^|, *(?:a +)?)(?:jeśli|jeżeli|o ile|gdy|^kiedy(?= [^,]{2,100},)|(?<!${whenLead} *, *(?:a +)?)(?<=, *(?:a +)?)kiedy(?! +indziej)(?= [^,?]{2,100}[.!;…]?$)|^jak(?=${asWhenAhead}[^,]{0,100},)|(?<!${howLead} *, *(?:a +)?)(?<=, *(?:a +)?)jak(?=${asWhenAhead}[^,?]{0,100}[.!;…]?$)|pod warunkiem,? że) +((?:[^,]|(?<=\d),(?=\d))+)`, "iu");
 export const conditionOf = (text) => text.match(cond)?.[1].toLowerCase();
 const attachment =
   /(?<!\p{L})(załącznik(?:ach|iem|ów|a|u|i)?|tabel(?:a|i|ę|ą)|rozdział(?:u|em|ach)?|(?:punkt(?:u|em)?|punkcie)|sekcj[aię]) +(?:nr\.? +)?([A-Z]|\d+[a-zA-Z]?(?:\.\d+)*|[IVXLCDM]+)(?![\p{L}\d])/gu;
@@ -1204,7 +1215,7 @@ export function compareWorkTimes(sources, remaining, changes) {
 
 const classes = new Map();
 for (const words of [
-  ["jeśli", "jeżeli", "gdy", "kiedy", "w razie", "w przypadku", "o ile", "pod warunkiem że", "pod warunkiem, że"],
+  ["jeśli", "jeżeli", "gdy", "kiedy", "jak", "w razie", "w przypadku", "o ile", "pod warunkiem że", "pod warunkiem, że"],
   ["tylko", "wyłącznie", "jedynie", "zaledwie", "ledwie", "ledwo", "raptem"],
   ["musi", "ma obowiązek", "ma obowiązku", "jest zobowiązany", "jest zobowiązana", "jest zobowiązane"],
   ["muszą", "mają obowiązek"],

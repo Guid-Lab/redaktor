@@ -68,3 +68,51 @@ test("usunięty albo zmieniony warunek z „kiedy” zostaje alarmem", () => {
   }
   assert.ok(ids("Zadzwoń, kiedy dojedziesz.", "Zadzwoń, kiedy wyjedziesz.").includes("TRESC-WARUNKU"));
 });
+
+test("potoczne „jak” przed czasownikiem w czasie przyszłym to „kiedy”", () => {
+  for (const [a, b] of [
+    ["Zadzwoń, jak dojedziesz.", "Zadzwoń, kiedy dojedziesz."],
+    ["Zadzwoń, jak dojedziesz.", "Zadzwoń, gdy dojedziesz."],
+    ["Wiele osób, kiedy przyjdzie zima, choruje.", "Wiele osób, jak przyjdzie zima, choruje."],
+    ["Jak skończysz raport, wyślij go do działu.", "Kiedy skończysz raport, wyślij go do działu."],
+    ["Jak tylko wrócisz, oddzwoń.", "Kiedy tylko wrócisz, oddzwoń."],
+    ["Oddam książkę, jak ją przeczytam.", "Oddam książkę, gdy ją przeczytam."],
+    ["Daj znać, jak przeczytasz umowę.", "Daj znać, kiedy przeczytasz umowę."],
+    ["Jak się okaże, że brakuje dokumentów, napiszemy.", "Jeśli się okaże, że brakuje dokumentów, napiszemy."],
+    ["Zadzwoń, jak dojedziesz.", "Jak dojedziesz, zadzwoń."],
+  ]) both(a, b, []);
+  assert.equal(conditionOf("zadzwoń, jak dojedziesz."), "dojedziesz.");
+});
+
+test("usunięty albo zmieniony warunek z potocznym „jak” zostaje alarmem", () => {
+  for (const [a, b] of [
+    ["Zadzwoń, jak dojedziesz.", "Zadzwoń."],
+    ["Zadzwoń, jak dojedziesz.", "Zadzwoń, zanim dojedziesz."],
+    ["Jak skończysz raport, wyślij go do działu.", "Wyślij raport do działu."],
+    ["Zadzwoń, jak dojedziesz.", "Zadzwoń po przyjeździe, jeśli zdążysz."],
+    ["Daj znać, jak przeczytasz umowę.", "Daj znać, jak przeczytasz aneks."],
+  ]) {
+    assert.notDeepEqual(ids(a, b), [], a + " → " + b);
+    assert.notDeepEqual(ids(b, a), [], b + " → " + a);
+  }
+});
+
+test("„jak” o sposobie, porównaniu albo w pytaniu nie jest warunkiem", () => {
+  for (const [a, b] of [
+    ["Zrób to, jak potrafisz.", "Zrób to tak, jak potrafisz."],
+    ["Opłata, jak stanowi umowa, wynosi 100 zł.", "Opłata wynosi 100 zł, jak stanowi umowa."],
+    ["Zrób to, jak należy.", "Zrób to tak, jak należy."],
+    ["Zobacz, jak wyjdzie.", "Zobacz, jak to wyjdzie."],
+    ["Jak podaje GUS, ceny wzrosły.", "Ceny wzrosły, jak podaje GUS."],
+    ["Nie mam pojęcia, jak dojadę.", "Nie mam pojęcia, jak tam dojadę."],
+    ["Zarówno klienci, jak i pracownicy przyjdą.", "Przyjdą zarówno klienci, jak i pracownicy."],
+    ["Zgodnie z naszymi ustaleniami przesyłam umowę.", "Jak ustaliliśmy, przesyłam umowę."],
+    ["Dokumenty, jak umowy i faktury, trzeba podpisać.", "Dokumenty, takie jak umowy i faktury, trzeba podpisać."],
+    ["Zmiana, podobnie jak usunięcie danych, wymaga zgody.", "Zmiana wymaga zgody, podobnie jak usunięcie danych."],
+    ["Ważne jest, jak szybki będzie proces.", "Ważne jest, jak szybko pójdzie proces."],
+  ]) both(a, b, []);
+  assert.equal(conditionOf("jak dojedziesz do biura?"), undefined);
+  assert.equal(conditionOf("zrób to tak, jak zrobisz tamto."), undefined);
+  assert.equal(conditionOf("zmiana, jak usunięcie danych, wymaga zgody."), undefined);
+  assert.equal(conditionOf("dokumenty, jak umowy i faktury."), undefined);
+});
