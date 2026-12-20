@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.156] - 2026-12-20
+
+### Fixed
+- Porównanie dwóch wersji nie daje fałszywego alarmu `MODALNOSC`, gdy ta sama rola zmienia tylko liczbę przy tym samym słowie siły: „Klienci banku mogą zmienić limit.” → „Klient banku może zmienić limit.”, „Najemcy powinni opłacić czynsz.” → „Najemca powinien opłacić czynsz.”, także w drugą stronę. Wcześniej audyt uznawał trzecią osobę liczby mnogiej i pojedynczej za różne podmioty siły i pytał, czy możliwość stała się pewnością. Inne słowo siły („mogą” → „musi”), przeczenie i inna rola nadal dają alarm, a `PODMIOT` zostaje tam, gdzie był. Szczegóły: [porownanie.md](docs/porownanie.md#możliwość-i-obowiązek).
+
+Z 13 nowych par kontrolnych 8 jest zgodnych (poprzednia wersja: 5). Pozostałe to `PODMIOT` przy zmianie liczby, którego ta wersja nie zmienia, i „Klienci mogą zmienić limit.” → „Mogą zmienić limit.”, które nadal nie daje sygnału. Na 9742 wcześniejszych parach ubyły 2 niezgodności, żadna nowa nie doszła: zostało 488 niezgodnych z oczekiwaniem. Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał innych zmian.
+
 ## [1.17.155] - 2026-12-20
 
 ### Fixed

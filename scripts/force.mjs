@@ -186,10 +186,12 @@ function read(text, belongs) {
 
 // Dokument przepisany z „klient może” na „możesz” albo „możemy”. Przy każdej roli zgłaszamy pierwszą taką zmianę.
 const turned = (x, y) => Boolean(x.role && (y.you || y.who === "1p"));
+// „Klienci mogą” i „klient może” mówią o tej samej roli, tylko w innej liczbie.
+const plural = (x, y) => x.who === "3p" && y.who === "3" && Boolean(x.role) && x.role === y.role;
 const agree = (x, y) => {
   const [a, b] = [x.who, y.who];
   if (a === "able" || b === "able") return a === b || (a === "able" ? reach(x, y) : reach(y, x));
-  return a === "*" || b === "*" || a === b || (a === "x3" && (b === "x" || b === "3")) || (b === "x3" && (a === "x" || a === "3")) || turned(x, y) || turned(y, x);
+  return a === "*" || b === "*" || a === b || (a === "x3" && (b === "x" || b === "3")) || (b === "x3" && (a === "x" || a === "3")) || turned(x, y) || turned(y, x) || plural(x, y) || plural(y, x);
 };
 // „Program pozwala klientowi zmienić hasło” i „klient może zmienić hasło”. Innej osoby parafraza nie wprowadza.
 const reach = (able, other) => other.who === "x" || other.who === "x3" || (able.role && (able.role === other.role || other.who === "1p"));

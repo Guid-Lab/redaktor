@@ -166,6 +166,14 @@ wykrzyknik lub pytajnik przed wielką literą, więc skrót przed nazwą własn�
 może podzielić zdanie. Warunki, listę z czynnością spoza znanych i „i” razem
 z „lub” w jednej liście porównaj ręcznie.
 
+Ta sama rola w innej liczbie nie zmienia siły wypowiedzi: „Klienci banku mogą
+zmienić limit” → „Klient banku może zmienić limit” i „Najemcy powinni opłacić
+czynsz” → „Najemca powinien opłacić czynsz” nie dają `MODALNOSC`. Inne słowo
+siły („mogą” → „musi”), przeczenie albo inna rola („Klienci mogą” →
+„Pracownik może”) nadal dają alarm. `PODMIOT` przy zmianie liczby zostaje
+tam, gdzie zgłaszał go wcześniej, np. „Użytkownicy mogą usunąć konto” →
+„Użytkownik może usunąć konto”.
+
 ### Ta sama siła innymi słowami
 
 Przejście z języka urzędowego na prosty zwykle wymienia słowa, a nie obowiązek.

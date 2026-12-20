@@ -272,3 +272,23 @@ test("inna czynność przy tej samej sile zostaje alarmem", () => {
     ["Należy wypełnić formularz.", "Podpisz formularz."],
   ]) for (const [x, y] of [[a, b], [b, a]]) assert.ok(changes(x, y).some(c => ["MODALNOSC", "NEGACJA"].includes(c.id)), x + " / " + y);
 });
+test("ta sama rola w innej liczbie nie zmienia siły", () => {
+  for (const markdown of [false, true]) {
+    const ids = (x, y) => audit(x, y, markdown && { markdown: [true, true] }).changes.map(c => c.id);
+    for (const [a, b] of [
+      ["Klienci banku mogą zmienić limit.", "Klient banku może zmienić limit."],
+      ["Najemcy powinni opłacić czynsz.", "Najemca powinien opłacić czynsz."],
+    ]) for (const [x, y] of [[a, b], [b, a]]) assert.deepEqual(ids(x, y), [], x + " / " + y);
+    for (const [a, b] of [
+      ["Użytkownicy mogą usunąć konto.", "Użytkownik może usunąć konto."],
+      ["Klienci muszą zapłacić.", "Klient musi zapłacić."],
+      ["Klienci nie mogą wejść.", "Klient nie może wejść."],
+    ]) assert.ok(!ids(a, b).includes("MODALNOSC"), a);
+    for (const [a, b] of [
+      ["Klienci mogą zmienić limit.", "Klient musi zmienić limit."],
+      ["Klienci mogą zmienić limit.", "Pracownik może zmienić limit."],
+      ["Klienci mogą zmienić limit.", "Klient nie może zmienić limitu."],
+      ["Klienci muszą zapłacić.", "Klient może zapłacić."],
+    ]) assert.ok(ids(a, b).some(id => ["MODALNOSC", "NEGACJA"].includes(id)), a + " / " + b);
+  }
+});
