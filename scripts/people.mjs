@@ -293,21 +293,27 @@ function decisionRole(word, grammaticalCase) {
 const monthIn = "styczniu|lutym|marcu|kwietniu|maju|czerwcu|lipcu|sierpniu|wrześniu|październiku|listopadzie|grudniu";
 const dayOrMonth = new RegExp(`^(?:poniedziałek|wtorek|środę|czwartek|piątek|sobotę|niedzielę|${monthIn})$`, "u");
 const yearAt = new RegExp(`(?:^| )[Ww] (?:(?:${monthIn}) )?\\d{4} (?:r\\.|roku)(?= |$)`, "gu");
-// „Komisja odrzuciła wniosek w piątek”, „W marcu rada przyjęła plan”: dzień, miesiąc i przysłówek nie zmieniają tego, kto decyduje. Termin porównuje osobny wpis.
+const monthOf = "stycznia|lutego|marca|kwietnia|maja|czerwca|lipca|sierpnia|września|października|listopada|grudnia";
+const dateAt = new RegExp(`(?:^| )(?:(?:[Dd]nia|[Ww] dniu) )?\\d{1,2} (?:${monthOf})(?: \\d{4} (?:r\\.|roku))?(?= |\\.?$)`, "gu");
+// „Komisja odrzuciła wniosek w piątek”, „W marcu rada przyjęła plan”, „Po dyskusji rada przyjęła plan”, „Większością głosów rada przyjęła uchwałę”, „Następnie rada przyjęła plan”: dzień, miesiąc, przebieg obrad i przysłówek nie zmieniają tego, kto decyduje. Termin porównuje osobny wpis.
 function dropTime(words) {
   for (let i = words.length - 1; i >= 0; i--) {
-    if (/^(?:dziś|dzisiaj|wczoraj|jutro|rano|wieczorem|ponownie|ostatecznie|jednogłośnie)$/u.test(words[i])) words.splice(i,1);
+    if (/^(?:dziś|dzisiaj|wczoraj|jutro|rano|wieczorem|ponownie|ostatecznie|jednogłośnie|następnie|potem|później|wcześniej|najpierw|wreszcie|niezwłocznie)$/u.test(words[i])) words.splice(i,1);
     else if (dayOrMonth.test(words[i]) && /^we?$/u.test(words[i-1] ?? "")) words.splice(--i,2);
+    else if (/^(?:dyskusji|analizie|głosowaniu|naradzie|przerwie|konsultacjach|namyśle|kontroli|sprawdzeniu|weryfikacji)$/u.test(words[i]) && words[i-1] === "po") words.splice(--i,2);
+    else if ((words[i] === "głosów" && words[i-1] === "większością") || (words[i] === "głosowaniu" && words[i-1] === "w")) words.splice(--i,2);
+    else if ((words[i] === "dnia" && words[i-1] === "tego") || (words[i] === "końcu" && words[i-1] === "w")) words.splice(--i,2);
+    else if (/^(?:dyskusji|sprzeciwu|głosowania|zastrzeżeń|uwag)$/u.test(words[i]) && words[i-1] === "bez") words.splice(--i,2);
   }
   return words;
 }
 
-// „W 2025 r. rada przyjęła plan”, „W marcu 2025 r. wójt…”, „Wójt przyjął plan w 2025 roku”: rok nie zmienia tego, kto decyduje. Inny rok zgłasza `LICZBA`.
-const dropYear = (raw) => raw.replace(yearAt, "").trim();
+// „W 2025 r. rada przyjęła plan”, „W marcu 2025 r. wójt…”, „Wójt przyjął plan w 2025 roku”, „5 marca rada…”: data nie zmienia tego, kto decyduje. Inny rok zgłasza `LICZBA`, inny dzień `DATA`.
+const dropDate = (raw) => raw.replace(yearAt, "").replace(dateAt, "").trim();
 
 // Dopasowanie wymaga tego samego przedmiotu i jawnych ról lub dwóch form bezosobowych.
 function decisionResult(raw, list, location, aside = "") {
-  raw = dropYear(raw);
+  raw = dropDate(raw);
   if (raw.length > 150 || /[^\p{L} .]/u.test(raw)) return;
   const text = raw.toLowerCase().replace(/\.$/u,"").replace(/ +/gu," ");
   const words = text.split(" ");
@@ -677,7 +683,7 @@ const subjectName = (word) => {
 // „Firma” i „Spółka” to w tekstach użytkowych zwykle ten sam podmiot.
 const synonyms = new Map([["spółka", "firma"]]);
 function ownActor(raw, list, location) {
-  const text = dropYear(raw).replace(/\.$/u, "");
+  const text = dropDate(raw).replace(/\.$/u, "");
   if (text.length > 80 || /[^\p{L} ]/u.test(text)) return;
   const words = dropTime(text.toLowerCase().split(/ +/u));
   let unit = "";

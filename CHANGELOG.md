@@ -2,6 +2,16 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.177] - 2026-12-20
+
+### Fixed
+- Zwroty z protokołów na początku zdania nie zasłaniają już wykonawcy: „Po dyskusji rada przyjęła plan.” → „Po dyskusji wójt przyjął plan.”, „Większością głosów rada przyjęła uchwałę.” → „Większością głosów zarząd przyjął uchwałę.”, „Po analizie komisja odrzuciła wniosek.” → „Po analizie zarząd odrzucił wniosek.” i „W głosowaniu rada przyjęła uchwałę.” → „W głosowaniu wójt przyjął uchwałę.” dają `PODMIOT`. Wcześniej przechodziły bez sygnału. Przeniesienie zwrotu („Rada przyjęła plan po dyskusji.”) nadal nie daje sygnału.
+- Pełna data i słowa porządkujące zdarzenia też nie zasłaniają już wykonawcy: „5 marca rada przyjęła plan.” → „5 marca wójt przyjął plan.”, „Dnia 5 marca 2025 r. rada przyjęła plan.” → „Dnia 5 marca 2025 r. wójt przyjął plan.”, „Rada przyjęła plan 5 marca.” → „Wójt przyjął plan 5 marca.”, „Następnie rada przyjęła plan.” → „Następnie wójt przyjął plan.”, „Tego dnia komisja odrzuciła wniosek.” → „Tego dnia zarząd odrzucił wniosek.” i „Bez dyskusji rada przyjęła plan.” → „Bez dyskusji wójt przyjął plan.” dają `PODMIOT`. Wcześniej cyfry dnia wyłączały porównanie, a słowo na początku zdania je zasłaniało. Inny dzień nadal zgłasza `DATA`, a „Następnie rada odrzuciła plan.” daje `DECYZJA` jak zdanie bez „następnie”.
+
+Szczegóły: [czynnosci.md](docs/czynnosci.md#zamiana-ról-i-wykonawca).
+
+Z 77 nowych par kontrolnych wszystkie są zgodne (poprzednia wersja myliła się w 39). Na 10435 wcześniejszych parach nie doszła żadna nowa niezgodność; zostało 495 niezgodnych, ta sama lista co w 1.17.176. Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał zmian.
+
 ## [1.17.176] - 2026-12-20
 
 ### Fixed

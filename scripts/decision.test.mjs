@@ -386,3 +386,40 @@ for (const [a,b] of [
 ]) test(`rok przy tym samym wykonawcy ${a} / ${b}`, () => {
   for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(audit(x,y).changes, []);
 });
+for (const [a,b] of [
+  ["Po dyskusji rada przyjęła plan.", "Po dyskusji wójt przyjął plan."],
+  ["Większością głosów rada przyjęła uchwałę.", "Większością głosów zarząd przyjął uchwałę."],
+  ["Po analizie komisja odrzuciła wniosek.", "Po analizie zarząd odrzucił wniosek."],
+  ["W głosowaniu rada przyjęła uchwałę.", "W głosowaniu wójt przyjął uchwałę."],
+  ["Po przerwie komisja zbadała wniosek.", "Po przerwie zarząd zbadał wniosek."],
+]) test(`przebieg obrad nie zasłania wykonawcy ${a} / ${b}`, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(audit(x,y).changes.map(c=>c.id),["PODMIOT"]);
+});
+for (const [a,b] of [
+  ["Po dyskusji rada przyjęła plan.", "Rada przyjęła plan po dyskusji."],
+  ["Większością głosów rada przyjęła uchwałę.", "Rada przyjęła uchwałę większością głosów."],
+  ["Po analizie komisja odrzuciła wniosek.", "Po analizie wniosek odrzuciła komisja."],
+  ["Po dyskusji przyjęto plan.", "Po dyskusji rada przyjęła plan."],
+]) test(`przebieg obrad przy tym samym wykonawcy ${a} / ${b}`, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(audit(x,y).changes, []);
+});
+for (const [a,b] of [
+  ["Następnie rada przyjęła plan.", "Następnie wójt przyjął plan."],
+  ["Tego dnia komisja odrzuciła wniosek.", "Tego dnia zarząd odrzucił wniosek."],
+  ["5 marca rada przyjęła plan.", "5 marca wójt przyjął plan."],
+  ["Dnia 5 marca 2025 r. rada przyjęła plan.", "Dnia 5 marca 2025 r. wójt przyjął plan."],
+  ["Rada przyjęła plan 5 marca.", "Wójt przyjął plan 5 marca."],
+  ["Bez dyskusji rada przyjęła plan.", "Bez dyskusji wójt przyjął plan."],
+]) test(`data i kolejność zdarzeń nie zasłaniają wykonawcy ${a} / ${b}`, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(audit(x,y).changes.map(c=>c.id),["PODMIOT"]);
+});
+for (const [a,b] of [
+  ["5 marca rada przyjęła plan.", "Rada przyjęła plan 5 marca."],
+  ["Następnie rada przyjęła plan.", "Rada następnie przyjęła plan."],
+  ["Bez dyskusji rada przyjęła plan.", "Rada przyjęła plan bez dyskusji."],
+]) test(`data i kolejność zdarzeń przy tym samym wykonawcy ${a} / ${b}`, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(audit(x,y).changes, []);
+});
+test("inny dzień przy dacie daje DATA, nie PODMIOT", () => {
+  assert.deepEqual(audit("5 marca rada przyjęła plan.", "6 marca rada przyjęła plan.").changes.map(c=>c.id), ["DATA"]);
+});

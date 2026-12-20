@@ -116,7 +116,12 @@ wniosek”. Dzień („w piątek”), miesiąc („W marcu rada przyjęła plan�
 „W marcu wójt przyjął plan”) i przysłówki „wczoraj”, „rano”, „wieczorem”,
 „ponownie”, „jednogłośnie” nie przeszkadzają w porównaniu, a zmieniony dzień
 lub miesiąc zgłasza osobno `TERMIN`. Tak samo rok zapisany cyframi („W 2025 r.”,
-„w 2024 roku”, „W marcu 2025 r.”), a inny rok zgłasza `LICZBA`. Szyk („Wniosek odrzuciła komisja”) i „ten wniosek” nie dają
+„w 2024 roku”, „W marcu 2025 r.”), a inny rok zgłasza `LICZBA`. Nie przeszkadzają
+też zwroty z protokołów: „po dyskusji”, „po analizie”, „po głosowaniu”, „po przerwie”,
+„w głosowaniu”, „większością głosów” („Po dyskusji rada przyjęła plan” →
+„Po dyskusji wójt przyjął plan” daje `PODMIOT`). Tak samo pełna data („5 marca”, „Dnia 5 marca 2025 r.”,
+„W dniu 5 marca”; inny dzień zgłasza `DATA`) i słowa porządkujące zdarzenia: „następnie”,
+„potem”, „wcześniej”, „tego dnia”, „w końcu”, „bez dyskusji”, „bez sprzeciwu”. Szyk („Wniosek odrzuciła komisja”) i „ten wniosek” nie dają
 sygnału. Rola z dopowiedzeniem („Rada gminy”, „Zarząd spółki”, „Komisja
 rewizyjna”) liczy się jak sama rola, także w krótkim zdaniu: „Rada gminy
 uchwaliła budżet” → „Wójt uchwalił budżet” daje `PODMIOT`, a „Rada gminy” →
