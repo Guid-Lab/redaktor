@@ -128,7 +128,10 @@ w roli wykonawcy („Komisja na wniosek prezesa zmieniła termin” → „Preze
 `WNIOSEK`. To samo dotyczy podstawy prawnej („Na podstawie art. 18 ust. 2 ustawy”, „Na tej
 podstawie”; inny przepis zgłasza `PRZEPIS`), zwrotów „w imieniu gminy”, „w związku z tym”,
 „w tej sprawie” i „w trybie pilnym”. Zniknięcie lub zmiana „w imieniu gminy” zgłasza
-`REPREZENTACJA` ([W czyim imieniu](porownanie.md#w-czyim-imieniu)). Szyk („Wniosek odrzuciła komisja”) i „ten wniosek” nie
+`REPREZENTACJA` ([W czyim imieniu](porownanie.md#w-czyim-imieniu)). Przy zatwierdzeniu
+audyt zna też wójta i organy, które nie mają listy form osobowych (klub, stowarzyszenie,
+muzeum, centrum): „Na wniosek rady wójt zatwierdził plan” → „Na wniosek rady starosta
+zatwierdził plan” daje `PODMIOT`, a nie ogólne `STRONA`. Szyk („Wniosek odrzuciła komisja”) i „ten wniosek” nie
 dają sygnału. Rola z dopowiedzeniem („Rada gminy”, „Zarząd spółki”, „Komisja
 rewizyjna”) liczy się jak sama rola, także w krótkim zdaniu: „Rada gminy
 uchwaliła budżet” → „Wójt uchwalił budżet” daje `PODMIOT`, a „Rada gminy” →

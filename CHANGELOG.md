@@ -2,6 +2,15 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.181] - 2026-12-20
+
+### Fixed
+- Zmiana wójta przy zatwierdzeniu daje `PODMIOT` zamiast ogólnego `STRONA`: „Wójt zatwierdził plan.” → „Starosta zatwierdził plan.”, „Na wniosek rady wójt zatwierdził plan.” → „Na wniosek rady starosta zatwierdził plan.”, „Wójt na wniosek rady zatwierdził plan.” → „Starosta na wniosek rady zatwierdził plan.” i „W imieniu gminy wójt zatwierdził plan.” → „W imieniu gminy starosta zatwierdził plan.”. Tak samo inne organy z listy decyzji bez form osobowych: „Klub zatwierdził regulamin.” → „Stowarzyszenie zatwierdziło regulamin.” i „Na wniosek komisji muzeum zatwierdziło regulamin.” → „…centrum zatwierdziło regulamin.” dają `PODMIOT`; wcześniej przechodziły bez sygnału. Szyk („Plan zatwierdził wójt.”) i przeniesienie wnioskodawcy na koniec zdania nadal nie dają sygnału.
+
+Szczegóły: [czynnosci.md](docs/czynnosci.md#zamiana-ról-i-wykonawca).
+
+Z 33 nowych par kontrolnych wszystkie są zgodne (poprzednia wersja myliła się w 16). W sondzie na 10591 parach nie doszła żadna nowa niezgodność; zostało 495 niezgodnych, ta sama lista co w 1.17.180. Fuzz różnicowy na dokumentacji i materiałach badawczych (51863 zdania) nie pokazał zmian.
+
 ## [1.17.180] - 2026-12-20
 
 ### Added

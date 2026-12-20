@@ -463,3 +463,21 @@ for (const [a,b] of [
 test("inny przepis w podstawie prawnej daje PRZEPIS, nie PODMIOT", () => {
   assert.deepEqual(audit("Na podstawie art. 18 ustawy rada przyjęła uchwałę.", "Na podstawie art. 19 ustawy rada przyjęła uchwałę.").changes.map(c=>c.id), ["PRZEPIS"]);
 });
+for (const [a,b] of [
+  ["Wójt zatwierdził plan.", "Starosta zatwierdził plan."],
+  ["Na wniosek rady wójt zatwierdził plan.", "Na wniosek rady starosta zatwierdził plan."],
+  ["Wójt na wniosek rady zatwierdził plan.", "Starosta na wniosek rady zatwierdził plan."],
+  ["W imieniu gminy wójt zatwierdził plan.", "W imieniu gminy starosta zatwierdził plan."],
+  ["Na wniosek rady wójt zatwierdza plan.", "Na wniosek rady starosta zatwierdza plan."],
+  ["Klub zatwierdził regulamin.", "Stowarzyszenie zatwierdziło regulamin."],
+  ["Na wniosek komisji muzeum zatwierdziło regulamin.", "Na wniosek komisji centrum zatwierdziło regulamin."],
+]) test(`wójt i organy z listy decyzji przy zatwierdzeniu ${a} / ${b}`, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(audit(x,y).changes.map(c=>c.id),["PODMIOT"]);
+});
+for (const [a,b] of [
+  ["Na wniosek rady wójt zatwierdził plan.", "Wójt zatwierdził plan na wniosek rady."],
+  ["Wójt zatwierdził plan.", "Plan zatwierdził wójt."],
+  ["Wójt zatwierdził plan muzeum.", "Plan muzeum zatwierdził wójt."],
+]) test(`zatwierdzenie przez tego samego wójta ${a} / ${b}`, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(audit(x,y).changes, []);
+});

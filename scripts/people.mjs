@@ -284,6 +284,12 @@ for (const [subject, recipient, accusative = subject] of [
   if (subject !== recipient) decisionRoles.set(recipient, [null, subject]);
 }
 
+// „Na wniosek rady wójt zatwierdził plan”: wójta zna tylko lista organów decyzji.
+const organs = (text) => [...text.matchAll(tokens)].flatMap((m) => {
+  const name = decisionRoles.get(m[0].toLowerCase())?.[0];
+  return name ? [{ raw: m[0], at: m.index, who: { name, role: true }, cases: [0] }] : [];
+});
+
 function decisionRole(word, grammaticalCase) {
   if (decisionRoles.has(word)) return decisionRoles.get(word)[grammaticalCase];
   const role = people.get(word)?.find(x => x.who.role && x.case === grammaticalCase);
@@ -426,10 +432,12 @@ function signatureInfo(text) {
     const stem = verb.toLowerCase().startsWith("podpis") ? "podpis" : "zatwierdz";
     const unnamed = /no$/iu.test(verb);
     const [title, unit] = actor?.split(" ") ?? [];
+    // „Wójt zatwierdził plan”: wójta zna tylko lista organów decyzji.
     const role = title && participants(title, true)[0];
-    if ((!actor && unnamed) || (!unnamed && role?.who.role && role.cases.includes(0))) {
+    const own = title && !role && decisionRole(title.toLowerCase(), 0);
+    if ((!actor && unnamed) || (!unnamed && ((role?.who.role && role.cases.includes(0)) || own))) {
       const context = (stem + " " + object).toLowerCase();
-      const value = unnamed ? null : unitName(role.who.name, unit?.toLowerCase());
+      const value = unnamed ? null : unitName(own || role.who.name, unit?.toLowerCase());
       return { context, value, grantor, object, withApproval };
     }
   }
@@ -674,6 +682,7 @@ export function decisionActor(text, list, location, next = "", trailing = "") {
     if (matches.length !== 1) continue;
     const roles = participants(clause).filter((h) => h.cases.includes(0));
     if (!roles.length) roles.push(...participants(clause, true).filter((h) => h.cases.includes(0)));
+    if (!roles.length) roles.push(...organs(clause));
     if (roles.length !== 1 || !roles[0].who.role) continue;
     const action = matches[0][0].toLowerCase().replace(/^(?:pokrywa|ponosi)$/u, "koszt");
     const unit = clause.slice(roles[0].at + roles[0].raw.length).match(/^ (\p{L}+)/u)?.[1].toLowerCase();
