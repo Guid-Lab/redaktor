@@ -101,6 +101,20 @@ for (const phrase of ["po zapoznaniu się z aktami","po przeczytaniu opinii","po
     assert.ok(ids(a,b.replace("wnioskodawcy","prezesowi")).includes("ODBIORCA"));
   });
 }
+for (const [a,b,changed] of [
+  ["Oprócz faktur przechowuj umowy przez 5 lat.","Przechowuj umowy przez 5 lat, oprócz faktur.","Przechowuj umowy przez 3 lata, oprócz faktur."],
+  ["Z wyłączeniem weekendów biuro działa od 8 do 16.","Biuro działa od 8 do 16, z wyłączeniem weekendów.","Biuro działa od 8 do 17, z wyłączeniem weekendów."],
+  ["Z wyjątkiem przecenionych zwrot obejmuje buty.","Zwrot obejmuje buty, z wyjątkiem przecenionych.","Zwrot obejmuje buty, z wyjątkiem kurtek."],
+  ["Poza sezonem schronisko jest czynne do 18.","Schronisko jest czynne do 18 poza sezonem.","Schronisko nie jest czynne do 18 poza sezonem."],
+]) test("wyjątek przeniesiony na koniec zdania: " + a, () => {
+  assert.deepEqual(ids(a,b),[]);
+  assert.deepEqual(ids(b,a),[]);
+  assert.notDeepEqual(ids(a,changed),[]);
+});
+test("wyjątek przeniesiony za drugie zdanie składowe nadal zgłaszany", () => {
+  const a = "Z wyjątkiem sobót biuro działa od 8 do 16 i sklep jest czynny do 18.";
+  assert.notDeepEqual(ids(a,"Biuro działa od 8 do 16 i sklep jest czynny do 18, z wyjątkiem sobót."),[]);
+});
 test("zmiana zakresu i kolejności mimo powtórzenia dnia", () => {
   const a = "Oprócz sobót pracownia działa przez cały tydzień.";
   assert.ok(ids(a,"Pracownia działa przez cały tydzień oprócz sobót po południu.").includes("WYJATEK"));

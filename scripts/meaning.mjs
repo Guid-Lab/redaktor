@@ -476,6 +476,19 @@ export function movedDay(a, b) {
   return match && last === match[2] + " " + match[1];
 }
 
+// „Z wyjątkiem przecenionych zwrot obejmuje buty” i „Zwrot obejmuje buty, z wyjątkiem
+// przecenionych”: te same słowa, wyjątek przeniesiony z początku na koniec zdania.
+export function movedException(a, b) {
+  const words = (x) => x.toLowerCase().match(/[\p{L}\d]+/gu) ?? [];
+  const first = words(a), last = words(b);
+  if (first.length !== last.length || first.length > 40) return false;
+  const lead = first[0] === "z" ? 2 : 1;
+  if (!/^(?:oprócz|poza|wyjątkiem|wyłączeniem)$/u.test(first[lead - 1]) || (lead === 2 && !/^wy/u.test(first[1]))) return false;
+  for (let k = lead + 1; k < first.length; k++)
+    if (last.every((w, i) => w === first[(i + k) % first.length])) return true;
+  return false;
+}
+
 // Porównuj wyłącznie samodzielny komunikat. Inne zdanie może już podawać wykonawcę.
 const editorialForms = new Map();
 for (const [noun,stem,impersonal] of [
@@ -738,7 +751,7 @@ export function compareMeaning(before, after, changes, startsBefore, startsAfter
         if (id === "TRESC-WYMOGU" && (x.loose || y.loose) &&
           ((x.loose === y.loose && sameCount) || x.value.split(" ")[0] !== y.value.split(" ")[0])) continue;
         if (id === "ZAKRES-NEGACJI" && sameLead({ lead: x.value, tail: x.tail }, { lead: y.value, tail: y.tail }, x.context, anchorStem)) continue;
-        if (id === "WYJATEK" && (movedDay(x.location.frag, y.location.frag) || movedDay(y.location.frag, x.location.frag))) continue;
+        if (id === "WYJATEK" && [movedDay, movedException].some((f) => f(x.location.frag, y.location.frag) || f(y.location.frag, x.location.frag))) continue;
         if (id === "RELACJA-CZASU" && x.context.startsWith("chwila ")) {
           if (!pointChanged(x.context.slice(7), x.value, y.value)) continue;
         } else if (id === "RELACJA-CZASU" && !["po/przed", "przed/po", "po/przez", "przez/po", "od/do", "do/od"].includes(x.value + "/" + y.value))

@@ -1346,6 +1346,14 @@ przedrostka w czasie przyszłym sprawdź ręcznie.
 Wspólny podmiot może przejść do warunku na początku zdania: „Klient płaci,
 gdy odbiera towar.” → „Gdy klient odbiera towar, płaci.”. Inny podmiot albo
 przeniesione „zawsze”, „tylko” czy „nie” dają alarm.
+Wyjątek z „oprócz”, „poza”, „z wyjątkiem” albo „z wyłączeniem” może przejść
+z początku zdania na koniec i odwrotnie: „Z wyłączeniem weekendów biuro działa
+od 8 do 16.” → „Biuro działa od 8 do 16, z wyłączeniem weekendów.” nie daje
+alarmu. Dotyczy to pojedynczego zdania bez drugiego członu po „i”, „oraz” czy
+„a”, w którym poza przeniesieniem nie zmieniło się żadne słowo. Zmieniona
+godzina albo inny wyjątek nadal dają alarm. Gdy przeniesiono tylko część
+wyjątku („Butów zwrot obejmuje kurtki, z wyjątkiem przecenionych.”) albo
+wstawiono go do środka wyliczenia, sprawdź zdanie ręcznie.
 
 ### Przestawione zdania
 

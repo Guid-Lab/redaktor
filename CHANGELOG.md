@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.167] - 2026-12-20
+
+### Fixed
+- Wyjątek z „oprócz”, „poza”, „z wyjątkiem” lub „z wyłączeniem” przeniesiony z początku zdania na koniec albo odwrotnie nie daje już fałszywego `WYJATEK` ani `KOLEJNOSC`: „Z wyjątkiem elektroniki ubezpieczenie obejmuje bagaż.” → „Ubezpieczenie obejmuje bagaż, z wyjątkiem elektroniki.”, „Oprócz faktur przechowuj umowy przez 5 lat.” → „Przechowuj umowy przez 5 lat, oprócz faktur.”. Wcześniej wartość wyjątku na początku zdania obejmowała resztę zdania. Reguła wymaga tych samych słów w tym samym szyku poza przeniesieniem. Zmieniona liczba, inny wyjątek, dodane „nie” i zdanie z drugim członem po „i” nadal dają alarm. Przeniesienie części wyjątku i wyjątek wstawiony do środka wyliczenia zostają poza audytem. Szczegóły: [porownanie.md](docs/porownanie.md#szyk-w-zdaniu).
+
+Z 22 nowych par kontrolnych 16 jest zgodnych (poprzednia wersja myliła się w 13); 6 pozostałych to opisane granice audytu. Na wszystkich 10087 parach ubyło 7 niezgodności i nie doszła żadna nowa; zostało 495 niezgodnych z oczekiwaniem.
+
 ## [1.17.166] - 2026-12-20
 
 ### Fixed

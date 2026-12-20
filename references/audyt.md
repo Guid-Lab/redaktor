@@ -1171,6 +1171,17 @@ przyimek nie są podmiotem: „Zawsze płacisz, gdy kupujesz bilet” → „Gdy
 kupujesz bilet, płacisz” daje alarm. Inny podmiot, inne „nie” albo inne słowo
 w warunku też dają alarm. Przecinek między cyframi („gdy ma średnią 5,0”)
 nie kończy warunku.
+Wyjątek z „oprócz”, „poza”, „z wyjątkiem” lub „z wyłączeniem” może przejść
+z początku pojedynczego zdania na jego koniec i odwrotnie: „Z wyjątkiem
+elektroniki ubezpieczenie obejmuje bagaż.” → „Ubezpieczenie obejmuje bagaż,
+z wyjątkiem elektroniki.” nie daje `WYJATEK` ani `KOLEJNOSC`. Obie wersje muszą
+mieć te same słowa w tym samym szyku poza samym przeniesieniem. Gdy zdanie ma
+drugi człon po „i”, „oraz”, „a” lub podobnym spójniku, wyjątek może objąć
+inny człon, więc alarm zostaje. Skrypt nie odróżnia przeniesienia całego wyjątku
+od przeniesienia jego części: „Z wyjątkiem przecenionych butów zwrot obejmuje
+kurtki.” → „Butów zwrot obejmuje kurtki, z wyjątkiem przecenionych.” przechodzi
+bez alarmu. Wyjątek przeniesiony do środka wyliczenia („buty, z wyjątkiem
+przecenionych, i kurtki”) porównaj ręcznie.
 
 ### Przestawione zdania i punkty listy
 

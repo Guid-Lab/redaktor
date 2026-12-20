@@ -52,7 +52,7 @@ import { compareRhythms, readRhythms, settleRhythms } from "./rhythm.mjs";
 import { compareRanges, compareSides, readBoundaries, settleBoundaries, settledWords } from "./boundaries.mjs";
 import { maskCode, proseLines, protectQuotes, sentencesOf, startsListItem } from "./prose.mjs";
 import { parcel, possibleRecipientChange, recipientAsActor, splitTransfer, wrappedTransfer, readEvents, alignEvents, changedFields, describeEvent, alignHints } from "./events.mjs";
-import { movedDay, compareOrdinalScope, compareDeadlines, compareWorkTimes, compareListScopes, readLogic, wrappedCondition, readOpening, readMeaning, readPeriodRelations, compareMeaning, requirementPattern, requirementContent, obligationContent, permissionContent, orderContent, commonRequirement, looseRequirement, possibleParaphrase, whenLead, howLead, asWhenAhead, pastWhenFirst, pastWhenLast } from "./meaning.mjs";
+import { movedDay, movedException, compareOrdinalScope, compareDeadlines, compareWorkTimes, compareListScopes, readLogic, wrappedCondition, readOpening, readMeaning, readPeriodRelations, compareMeaning, requirementPattern, requirementContent, obligationContent, permissionContent, orderContent, commonRequirement, looseRequirement, possibleParaphrase, whenLead, howLead, asWhenAhead, pastWhenFirst, pastWhenLast } from "./meaning.mjs";
 import { register, introduced, changedRules } from "./register.mjs";
 import { circumstance, compareCircumstances } from "./syntax.mjs";
 import { compareDocumentSeries, compareSignatureRecords, compareSigners, lookup, trackReferences, compareReferences, decisionActor, wrappedSignature } from "./people.mjs";
@@ -1627,6 +1627,14 @@ function compareTexts(before, after, { events = false, morfeusz = false, glossar
       (doc.rows.length === 1 || continuation(doc.rows,0)))) {
     const [a,b] = [first,second].map(doc => doc.rows.join(" ").replace(/\p{Zs}/gu, " "));
     if (![a,b].some(s => /(?:[.!?].*\p{L}| (?:i|albo|lub|ale|oraz) )/iu.test(s)) && (movedDay(a,b) || movedDay(b,a)))
+      for (const c of changes)
+        if (c.id === "KOLEJNOSC" || c.id === "WYJATEK") redundant.add(c);
+  }
+  // Ten sam wyjątek przeniesiony z początku na koniec jednego zdania.
+  if (changes.some(c => c.id === "KOLEJNOSC" || c.id === "WYJATEK") && [first, second].every(doc =>
+      doc.rows.length === 1 || (doc.rows.length === 2 && continuation(doc.rows,0)))) {
+    const [a,b] = [first,second].map(doc => doc.rows.join(" ").replace(/\p{Zs}/gu, " "));
+    if (![a,b].some(s => /(?:[.!?;:].*\p{L}| (?:i|albo|lub|ale|oraz|a|lecz|natomiast) )/iu.test(s)) && (movedException(a,b) || movedException(b,a)))
       for (const c of changes)
         if (c.id === "KOLEJNOSC" || c.id === "WYJATEK") redundant.add(c);
   }
