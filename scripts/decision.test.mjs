@@ -201,3 +201,34 @@ for (const s of [
   assert.deepEqual(check(x,s),[]);
   assert.deepEqual(check(s,x),[]);
 });
+
+// Ta sama decyzja, inny wykonawca: rola nie może zniknąć w kontekście wpisu DECYZJA.
+for (const [a,b] of [
+  ["Komisja odrzuciła wniosek.", "Zarząd odrzucił wniosek."],
+  ["Komisja odrzuciła wniosek w piątek.", "Zarząd odrzucił wniosek w piątek."],
+  ["Komisja odrzuciła wniosek wczoraj.", "Zarząd odrzucił wniosek wczoraj."],
+  ["Komisja przyjęła raport.", "Zarząd przyjął raport."],
+  ["Komisja rozpatrzyła skargę.", "Sąd rozpatrzył skargę."],
+  ["Klient złożył wniosek.", "Pełnomocnik złożył wniosek."],
+]) test("inny wykonawca tej samej decyzji " + a, () => {
+  for (const [x,y] of [[a,b],[b,a]]) {
+    const r = audit(x,y);
+    assert.deepEqual(r.changes.map(c=>[c.id,c.before.frag,c.after.frag]),[["PODMIOT",x,y]]);
+  }
+});
+for (const [a,b] of [
+  ["Komisja odrzuciła wniosek.", "Wniosek odrzuciła komisja."],
+  ["Komisja odrzuciła wniosek.", "Komisja odrzuciła ten wniosek."],
+  ["Komisja odrzuciła wniosek.", "Odrzucono wniosek."],
+  ["Sąd przyjął skargę.", "Skargę przyjęto."],
+  ["Komisja odrzuciła wniosek w piątek.", "W piątek komisja odrzuciła wniosek."],
+  ["Komisja jednogłośnie odrzuciła wniosek.", "Komisja odrzuciła wniosek jednogłośnie."],
+  ["Komisja ponownie rozpatrzyła skargę.", "Skargę ponownie rozpatrzyła komisja."],
+  ["Komisja odrzuciła wniosek. Zarząd odrzucił wniosek.", "Zarząd odrzucił wniosek. Komisja odrzuciła wniosek."],
+]) test("ten sam wykonawca decyzji " + a + " / " + b, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(audit(x,y).changes, []);
+});
+test("dzień i wynik decyzji mają własne wpisy", () => {
+  assert.deepEqual(audit("Komisja odrzuciła wniosek w piątek.","Komisja odrzuciła wniosek w poniedziałek.").changes.map(c=>c.id),["TERMIN"]);
+  assert.deepEqual(audit("Komisja odrzuciła wniosek w piątek.","Komisja przyjęła wniosek w piątek.").changes.map(c=>c.id),["DECYZJA"]);
+});

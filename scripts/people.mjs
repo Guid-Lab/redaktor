@@ -58,6 +58,9 @@ for (const row of [
   "zarząd|zarządowi|zarząd",
   "zespół|zespołowi|zespół",
   "urząd|urzędowi|urząd",
+  "sąd|sądowi|sąd",
+  "wojewoda|wojewodzie|wojewodę",
+  "starosta|staroście|starostę",
   "bank|bankowi|bank",
   "firma|firmie|firmę",
   "spółka|spółce|spółkę",
@@ -80,7 +83,7 @@ for (const row of [
   "matka|matce|matkę",
 ]) {
   const [name, ...forms] = row.split("|");
-  person(name, name.endsWith("a") && name !== "geodeta" ? "f" : "m", forms, true);
+  person(name, name.endsWith("a") && !["geodeta", "wojewoda", "starosta"].includes(name) ? "f" : "m", forms, true);
 }
 for (const name of "Jan Marek Adam Karol Jakub Tomek Szymon Piotr Paweł Tomasz Robert Filip Michał Maciej Kamil Artur Marcin Wojtek Stefan Roman Leon Damian Aleksander Kuba".split(
   " ",
@@ -315,6 +318,11 @@ function decisionResult(raw, list, location) {
   let who = "", other = "";
   // „Wnioskodawczyni” może też być adresatką udzielonej zgody.
   const applicant = stage === "wniosek" || stage === "uzyskanie";
+  // „Komisja odrzuciła wniosek w piątek”: dzień i przysłówek nie zmieniają tego, kto decyduje. Dzień porównuje osobny wpis.
+  for (let i = words.length - 1; i >= 0; i--) {
+    if (/^(?:dziś|dzisiaj|wczoraj|jutro|ponownie|ostatecznie|jednogłośnie)$/u.test(words[i])) words.splice(i,1);
+    else if (/^(?:poniedziałek|wtorek|środę|czwartek|piątek|sobotę|niedzielę)$/u.test(words[i]) && /^we?$/u.test(words[i-1] ?? "")) words.splice(--i,2);
+  }
   for (const word of words) {
     const subject = decisionRole(word,0), recipient = decisionRole(word,1);
     if (!unnamed && !who && subject && (!recipient || applicant)) who = subject;
@@ -324,6 +332,11 @@ function decisionResult(raw, list, location) {
   if (!unnamed && !who) return;
   const context = [object, topic, who, other].join("/");
   list.push({ id:"DECYZJA", context, value:stage, location });
+  // Rola stoi w kontekście DECYZJA, więc „Komisja odrzuciła wniosek” i „Zarząd odrzucił wniosek” nie tworzą pary.
+  // Wykonawcę tej samej decyzji porównuje osobny wpis. Podpis i zatwierdzenie ma własny wpis w signatureInfo.
+  // Forma bezosobowa („Skargę przyjęto”) nie wskazuje wykonawcy, więc nie przeczy nazwanemu (evals/pary.json).
+  if (who && !other && form === "dokument" && !/^(?:zatwierdz|podpis)/u.test(verb))
+    list.push({ id:"PODMIOT", context:[stage, object, topic].filter(Boolean).join(" "), value:who, location });
   if (request) list.push({ id:"DECYZJA", context:[request,topic,who,other].join("/"), value:"wniosek", location });
   if (who && other) list.push({ id:"STRONY-ZGODY", context:[object,topic,stage].join("/"),
     value:[who,other].join("/"), location });

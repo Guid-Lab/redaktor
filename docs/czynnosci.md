@@ -92,8 +92,18 @@ słowami. Zdanie z drugą osobą („raport o Ewie”), przeczenie, inna czynno�
 („Anna otrzymała raport”) i sam szyk („Przekazano raport Annie”) przechodzą bez
 tego sygnału. Audyt nie zgłasza zamiany ról we wtrąceniu lub zdaniu
 względnym („Organ, co podkreślił skarżący, nie wezwał go” → „Skarżący, co
-podkreślił organ, …”) ani zamiany wykonawcy przy czasowniku spoza listy
-(„Komisja odrzuciła wniosek” → „Zarząd odrzucił wniosek”). Przy podpisaniu lub
+podkreślił organ, …”) ani zamiany wykonawcy przy czasowniku spoza listy.
+
+Inny wykonawca tej samej decyzji o dokumencie daje `PODMIOT`: „Komisja
+odrzuciła wniosek” → „Zarząd odrzucił wniosek”, „Komisja rozpatrzyła skargę” →
+„Sąd rozpatrzył skargę”, „Klient złożył wniosek” → „Pełnomocnik złożył
+wniosek”. Dzień („w piątek”) i przysłówki „wczoraj”, „ponownie”,
+„jednogłośnie” nie przeszkadzają w porównaniu, a zmieniony dzień zgłasza
+osobno `TERMIN`. Szyk („Wniosek odrzuciła komisja”) i „ten wniosek” nie dają
+sygnału. Forma bezosobowa („Odrzucono wniosek”, „Skargę przyjęto”) nie
+wskazuje wykonawcy, więc przejście z nazwanego wykonawcy na nią i odwrotnie
+nie daje `PODMIOT`. Sprawdź wtedy sam, czy po redakcji nadal wiadomo, kto
+zdecydował. Przy podpisaniu lub
 zatwierdzeniu dokumentu sprawdź też `PODMIOT` i przeczytaj wtrącenia.
 Przykładowo „Po uzyskaniu zgody prezesa podpisano umowę” pozostawia
 podpisującego bez nazwy. Audyt ostrzega, gdy redakcja przypisuje podpis

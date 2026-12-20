@@ -2,6 +2,15 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.170] - 2026-12-20
+
+### Fixed
+- Inny wykonawca tej samej decyzji o dokumencie daje teraz `PODMIOT`: „Komisja odrzuciła wniosek.” → „Zarząd odrzucił wniosek.”, „Komisja przyjęła raport.” → „Zarząd przyjął raport.”, „Komisja rozpatrzyła skargę.” → „Sąd rozpatrzył skargę.”. Wcześniej rola stała tylko w kontekście wpisu `DECYZJA`, więc oba zdania nie tworzyły pary i zmiana przechodziła bez sygnału. Dzień („w piątek”) i przysłówki „wczoraj”, „ponownie”, „jednogłośnie” nie przeszkadzają w porównaniu; zmieniony dzień nadal daje `TERMIN`, a inny wynik `DECYZJA`. Audyt zna też role „sąd”, „wojewoda” i „starosta”.
+
+Forma bezosobowa („Odrzucono wniosek.”, „Skargę przyjęto.”) nie wskazuje wykonawcy, więc przejście na nią nie daje `PODMIOT`, tak jak dotąd. Szczegóły: [czynnosci.md](docs/czynnosci.md#zamiana-ról-i-wykonawca).
+
+Z 36 nowych par kontrolnych wszystkie są zgodne (poprzednia wersja myliła się w 5). Na 10133 wcześniejszych parach nie doszła żadna nowa niezgodność; zostało 492 niezgodnych z oczekiwaniem na 10169 parach. Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał zmian.
+
 ## [1.17.169] - 2026-12-20
 
 ### Fixed

@@ -281,6 +281,7 @@ celem odsyłacza. Zgłoś utratę tej funkcji, nawet gdy sam fakt pozostał.
 | ZAKRES-MOZLIWOSCI | „Panel pozwala wybrać opcję” → „Menu pozwala wybrać opcję” | Gdzie można wybrać opcję? |
 | PODMIOT | „Dostawca musi” → „Klient musi” | Kogo dotyczy obowiązek? |
 | PODMIOT | „Sprawdziliśmy wnioski” → „Sprawdzono wnioski” | Czy po skróceniu nadal wiadomo, kto działał? |
+| PODMIOT | „Komisja odrzuciła wniosek” → „Zarząd odrzucił wniosek” | Kto podjął decyzję o dokumencie? |
 | PODMIOT | „Najemca płaci. Wynajmujący usuwa usterki” → „Płacisz. Usuwasz usterki” | Czy „ty” oznacza w tekście jedną osobę? |
 | SPOJNIK, WYJATEK | „i” → „lub” w warunku i w jego skutku, „oprócz sobót” → „oprócz niedziel” | Co wystarcza i jakie są wyjątki? |
 | ODWOLANIE | „tabela A” → „tabela B” | Czy treść nadal odpowiada odsyłaczowi? |
