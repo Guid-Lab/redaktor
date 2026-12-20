@@ -93,6 +93,11 @@ którą rozstrzyga zdanie.
 
 - „Nie ma pilota” bez kontekstu może dotyczyć osoby albo urządzenia. Nie dopisuj „do telewizora”.
 - „Wymień baterie w pilocie do telewizora” jest jednoznaczne. Zachowaj „w pilocie”.
+- „Wskazywaliśmy szczególnie niebezpieczne fragmenty drogi” można odczytać jako
+  „szczególnie wskazywaliśmy” albo „fragmenty szczególnie niebezpieczne”. Pytanie
+  zależne rozstrzyga zasięg i mówi, na czym polegało wskazanie: „Wskazywaliśmy,
+  które fragmenty drogi są szczególnie niebezpieczne – między innymi…”. Nie
+  zamieniaj pytania zależnego autora („które”, „czy”, „jak”) na grupę z przymiotnikiem.
 
 [Kieraś i Woliński, Morfeusz 2, części 2 i 4](https://doi.org/10.31286/jp.97.1.7)
 opisują możliwe podziały i interpretacje form. Sama lista analiz nie ustala normy.

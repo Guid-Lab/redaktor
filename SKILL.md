@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.157"
+  version: "1.17.158"
   language: pl
 ---
 
@@ -38,8 +38,9 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
   1. Fakty, liczby, nazwy i modalność („około”, „orientacyjnie”, „jeśli”) tylko z zarysu;
      nie wzmacniaj („około 180 tys.” nie staje się „nawet 180 tys.”).
   2. Głos i rola autora: osoba gramatyczna z zarysu, kto pisze i w jakiej roli, podpis.
-  3. Budowa wg anty-ai.md pkt 7b: długość akapitów z wagi wątków, śródtytuł tylko nad
-     wyodrębnionym wątkiem. Nie narzucaj liczby akapitów ani długości sekcji.
+  3. Budowa wg anty-ai.md pkt 7b: długość akapitów z wagi wątków, śródtytuł tam, gdzie
+     zaczyna się nowy wątek. Nie narzucaj liczby akapitów ani długości sekcji. W tekście
+     prasowym lead odpowiada na 5W z zarysu ([rejestr.md](references/rejestr.md#teksty-informacyjne-i-prasowe)).
   4. Zostaw niepodane czynności i wykonawców poza tekstem. Propozycje nowych twierdzeń
      umieść wyłącznie na liście „Dopowiedzenia do akceptacji”. Nie dodawaj dat ani okoliczności.
      Przed rozwinięciem równoważnika ustal, czy to opis stanu, czy wymaganie.

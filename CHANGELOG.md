@@ -2,6 +2,12 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.158] - 2026-12-20
+
+### Changed
+- Teksty informacyjne i prasowe mają osobny opis w [rejestr.md](references/rejestr.md#teksty-informacyjne-i-prasowe). Lead odpowiada możliwie na 5W (kto, co, kiedy, gdzie, dlaczego, a gdy materiał to podaje, także jak). Brakującej odpowiedzi skill nie wymyśla, tylko pyta autora. Śródtytuł stoi tam, gdzie tekst wprowadza nowy wątek, a nie co stałą liczbę akapitów. Tryb „Pisanie z zarysu” i punkt 7b w `anty-ai.md` odsyłają do tych zasad. Uwagi mają werdykt [STYL], bo to zasady warsztatu, a nie norma.
+- [kontekst.md](references/kontekst.md#4-forma-i-znaczenie-w-zdaniu) opisuje zasięg przysłówka w „Wskazywaliśmy szczególnie niebezpieczne fragmenty drogi” i każe zostawić pytanie zależne autora: „Wskazywaliśmy, które fragmenty drogi są szczególnie niebezpieczne – między innymi…”.
+
 ## [1.17.157] - 2026-12-20
 
 ### Fixed

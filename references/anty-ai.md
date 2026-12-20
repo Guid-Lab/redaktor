@@ -114,8 +114,10 @@ chciałbyś…”, „Daj znać”. Zachowaj zastrzeżenia dotyczące aktualnoś
 ## 7b. Budowa tekstu
 
 Nie wyrównuj ani nie różnicuj akapitów na siłę. W instrukcji, formularzu
-lub FAQ powtarzalny układ pomaga w nawigacji. W artykule sprawdź, czy
-śródtytuł zapowiada konkretną treść. Długość akapitu nie rozstrzyga o jakości.
+lub FAQ powtarzalny układ pomaga w nawigacji. W artykule śródtytuł otwiera
+nowy wątek i zapowiada jego konkretną treść. Nie dziel tekstu śródtytułami
+co stałą liczbę akapitów. Długość akapitu nie rozstrzyga o jakości.
+Lead i śródtytuły w tekście prasowym: [rejestr.md](rejestr.md#teksty-informacyjne-i-prasowe).
 
 ## 8. Powtarzalne sformułowania
 

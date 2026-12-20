@@ -17,6 +17,8 @@ Prawniczy/naukowy = `legal`/`science`; UI/microcopy = `ui`; reszta = `doc`.
   tylko wtedy, gdy materiał wskazuje nadawcę jako wykonawcę i pasuje to do jego głosu. CUT: formuły otwierające typu „Mam nadzieję, że…”.
 - **B2B / oferta**: „Państwo” lub bezosobowo; „Ty” tylko jeśli taki głos marki. KEEP:
   konkret produktu, CTA. CUT: superlatywy, sztuczna pilność, reguła trójki.
+- **Artykuł / informacja prasowa / komunikat**: lead z odpowiedziami 5W, śródtytuł na
+  początku nowego wątku. Patrz [teksty informacyjne](#teksty-informacyjne-i-prasowe).
 - **Blog / marketing**: bezpośrednie „ty”, pytania; emoji wyjątkowo. Korzyść musi
   wynikać z cechy (nie zmyślaj); oceny zastępuj dowodem (liczba/warunek/przykład).
 - **Naukowy**: KEEP hedging, strona bierna w metodach, terminologia. CUT: wata wstępów,
@@ -45,6 +47,24 @@ Przed skróceniem sprawdź [wykonawcę i zakres warunku](kontekst.md), pkt 1–2
 - Skracaj bez narzuconego procentu. Zachowaj przeczenie, gdy wyraża zakaz.
 - Stosuj [zasady prostego języka dla Gov.pl](https://www.gov.pl/web/redakcyjne-abc/najwazniejsze-zasady-prostego-jezyka)
   w ich kontekście. Forma „ty” w interfejsie nie przesądza o tonie pisma.
+
+## Teksty informacyjne i prasowe
+
+To zasady warsztatu dziennikarskiego, nie norma językowa. Uwagi o leadzie
+i śródtytułach mają werdykt [STYL].
+
+- **Lead** (pierwszy akapit) odpowiada możliwie na 5W: kto, co, kiedy, gdzie,
+  dlaczego, a gdy materiał to podaje, także jak. Najważniejsza informacja
+  stoi na początku. Odpowiedzi bierz tylko z materiału. Brakującej odpowiedzi
+  nie wymyślaj: wypisz ją poza tekstem jako pytanie do autora. W redakcji
+  przenieś do leadu fakt, który już jest w tekście, zamiast dopisywać nowy.
+- **Śródtytuł** wstaw tam, gdzie tekst wprowadza nowy wątek: inny temat,
+  inne miejsce lub czas, inną stronę sporu albo przejście od faktów do reakcji.
+  Nie wstawiaj go co stałą liczbę akapitów ani nad jednym akapitem, który
+  kontynuuje poprzedni wątek. Śródtytuł nazywa treść sekcji, np. „Mieszkańcy
+  chcą chodnika”, a nie „Kontekst” czy „Podsumowanie”.
+- W redakcji, gdy polecenie nie pozwala zmieniać układu, wskaż miejsce nowego
+  wątku i zaproponuj śródtytuł w uwagach.
 
 ## Oferty i opisy produktu
 
