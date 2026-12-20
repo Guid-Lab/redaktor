@@ -295,3 +295,17 @@ for (const [b,expected] of [
 test("dwa imiona w różnych przypadkach po przeniesieniu odbiorcy", () => {
   assert.deepEqual(ids(inspect("Oli Anna podała list.", "Annie Ola podała list.")), ["ROLE"]);
 });
+
+for (const [before, after, expected] of [
+  ["Przekazano Annie raport.", "Anna przekazała raport.", ["ROLE"]],
+  ["Anna przekazała raport.", "Przekazano Annie raport.", ["ROLE"]],
+  ["Wnioskodawcy doręczono decyzję.", "Wnioskodawca doręczył decyzję.", ["ROLE"]],
+  ["Decyzję doręczono wnioskodawcy.", "Decyzję doręczył wnioskodawca.", ["ROLE"]],
+  ["Raport przekazano Annie.", "Raport przekazała Anna.", ["ROLE"]],
+  ["Przekazano Annie raport.", "Przekazano raport Annie.", []],
+  ["Przekazano Annie raport.", "Anna otrzymała raport.", []],
+  ["Wydano wnioskodawcy decyzję.", "Decyzję wydano wnioskodawcy.", []],
+  ["Przekazano Annie raport. Anna przekazała raport dalej.", "Przekazano Annie raport. Anna przekazała raport dalej.", []],
+]) test("adresat staje się wykonawcą: " + before + " → " + after, () => {
+  assert.deepEqual(ids(inspect(before, after)), expected);
+});

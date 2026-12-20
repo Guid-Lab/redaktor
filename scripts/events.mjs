@@ -15,6 +15,7 @@ for (const forms of [
   "zapłacić zapłacił zapłaciła płaci zapłaci",
   "wypłacić wypłacił wypłaciła wypłaca wypłaci",
   "dostarczyć dostarczył dostarczyła dostarcza dostarczy",
+  "doręczyć doręczył doręczyła doręcza doręczy",
   "wydać wydał wydała wydaje wyda",
   "podać podał podała podaje poda",
   "przynieść przyniósł przyniosła przynosi przyniesie",
@@ -38,6 +39,7 @@ const participles = new Map([
   ["oddan", "oddać"],
   ["wypłacon", "wypłacić"],
   ["dostarczon", "dostarczyć"],
+  ["doręczon", "doręczyć"],
   ["wydan", "wydać"],
   ["podan", "podać"],
   ["przedstawion", "przedstawić"],
@@ -531,6 +533,57 @@ export function possibleRecipientChange({ left, right }) {
   const first = plain.object[0].toUpperCase() + plain.object.slice(1);
   if (moved.from !== first + " " + plain.from) return;
   return { id: "ODBIORCA", before: a.location, after: b.location, possibleFronting: true };
+}
+
+// „Przekazano Annie raport” i „Anna przekazała raport”: adresat czynności bez
+// wykonawcy staje się jej wykonawcą. Wymagamy tej samej czynności i reszty słów.
+const beforeName = /^(?:o|w|we|na|po|przy|z|ze|od|do|dla|u|za|przez)$/u;
+function sentences(lines) {
+  const list = [];
+  for (const [i, line] of lines.entries()) {
+    if (line.length > 2000) continue;
+    for (const { start, end } of sentencesOf(line)) {
+      const text = line.slice(start, end).trim();
+      if (!text || text.length > 160) continue;
+      const at = line.indexOf(text, start);
+      const words = [...text.matchAll(/\p{L}+/gu)].map((m) => m[0]);
+      list.push({ text, words, lower: words.map((w) => w.toLowerCase()),
+        location: { line: i + 1, column: [...line.slice(0, at)].length + 1, frag: text } });
+    }
+  }
+  return list;
+}
+function impersonalRecipient({ words, lower }) {
+  if (words.length > 8 || lower.includes("nie")) return;
+  const acts = lower.flatMap((w, k) => (/(?:no|to)$/u.test(w) && implicit.has(w) ? [k] : []));
+  const people = words.flatMap((w, k) => (basicPerson(w) ? [k] : []));
+  if (acts.length !== 1 || people.length !== 1) return;
+  const [verb] = acts, [at] = people, who = basicPerson(words[at]);
+  if (!who.cases.has("dat") || who.cases.has("nom") || beforeName.test(lower[at - 1] ?? "")) return;
+  const rest = lower.filter((_, k) => k !== verb && k !== at);
+  if (rest.length) return { name: who.name, action: verbs.get(lower[verb]), rest };
+}
+function personalActor({ words, lower }, { name, action, rest }) {
+  if (words.length > 10 || !rest.every((w) => lower.includes(w))) return false;
+  const same = words.map((w) => (basicPerson(w)?.name === name ? basicPerson(w).cases : null));
+  if (same.some((c) => c?.has("dat"))) return false;
+  return same.some((c, k) => c?.has("nom") && [lower[k + 1], lower[k + 1] === "nie" ? lower[k + 2] : "", lower[k - 1]]
+    .some((v) => v && verbs.get(v) === action && !implicit.has(v)));
+}
+export function recipientAsActor(left, right) {
+  const found = [];
+  const a = sentences(left), b = sentences(right);
+  for (const [from, to, flip] of [[a, b, false], [b, a, true]]) {
+    const texts = new Set(to.map((x) => x.text));
+    for (const x of from) {
+      const role = !texts.has(x.text) && impersonalRecipient(x);
+      if (!role) continue;
+      const own = new Set(from.map((y) => y.text));
+      const hits = to.filter((y) => !own.has(y.text) && personalActor(y, role));
+      if (hits.length === 1) found.push(flip ? [hits[0].location, x.location] : [x.location, hits[0].location]);
+    }
+  }
+  return found;
 }
 
 export function changedFields(a, b) {

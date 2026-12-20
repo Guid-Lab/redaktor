@@ -83,7 +83,17 @@ Wrona” → „Pani Wrona pożyczyła pani Nowak” daje `ROLE`.
 Nie zgłasza też zamiany połączonej z wymianą słów.
 
 W zdaniu „Wydano wnioskodawcy decyzję” audyt zna adresata, a pole `from`
-pozostawia puste. Dopisanie wykonawcy może dać sygnał `NADAWCA`. Przy podpisaniu lub
+pozostawia puste. Dopisanie wykonawcy może dać sygnał `NADAWCA`.
+Gdy adresat staje się wykonawcą tej samej czynności, audyt zgłasza `ROLE`:
+„Przekazano Annie raport” → „Anna przekazała raport”, „Decyzję doręczono
+wnioskodawcy” → „Decyzję doręczył wnioskodawca” i odwrotnie. Wymaga krótkiego
+zdania z jedną osobą w celowniku, tą samą czynnością i tymi samymi pozostałymi
+słowami. Zdanie z drugą osobą („raport o Ewie”), przeczenie, inna czynność
+(„Anna otrzymała raport”) i sam szyk („Przekazano raport Annie”) przechodzą bez
+tego sygnału. Audyt nie zgłasza zamiany ról we wtrąceniu lub zdaniu
+względnym („Organ, co podkreślił skarżący, nie wezwał go” → „Skarżący, co
+podkreślił organ, …”) ani zamiany wykonawcy przy czasowniku spoza listy
+(„Komisja odrzuciła wniosek” → „Zarząd odrzucił wniosek”). Przy podpisaniu lub
 zatwierdzeniu dokumentu sprawdź też `PODMIOT` i przeczytaj wtrącenia.
 Przykładowo „Po uzyskaniu zgody prezesa podpisano umowę” pozostawia
 podpisującego bez nazwy. Audyt ostrzega, gdy redakcja przypisuje podpis

@@ -2,6 +2,14 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.166] - 2026-12-20
+
+### Fixed
+- Audyt zgłasza `ROLE`, gdy adresat czynności bez wykonawcy staje się jej wykonawcą: „Przekazano Annie raport.” → „Anna przekazała raport.”, „Decyzję doręczono wnioskodawcy.” → „Decyzję doręczył wnioskodawca.”, „Zapłacono Adamowi zaliczkę.” → „Adam zapłacił zaliczkę.” i odwrotnie. Wcześniej taka zmiana przechodziła bez sygnału. Reguła wymaga krótkiego zdania z jedną osobą w celowniku, tej samej czynności i tych samych pozostałych słów. Sam szyk („Przekazano raport Annie”), inna czynność („Anna otrzymała raport”) i zdanie z drugą osobą przechodzą bez `ROLE`. Lista czynności obejmuje teraz „doręczyć”. Zamiana ról we wtrąceniu lub zdaniu względnym i zamiana wykonawcy przy czasowniku spoza listy zostają poza audytem. Szczegóły: [czynnosci.md](docs/czynnosci.md#zamiana-ról-i-wykonawca).
+- Limit czasu w testach długich tekstów wynosi 15 s zamiast 5 s, więc wolniejsza maszyna nie daje fałszywego błędu.
+
+Z 55 nowych par kontrolnych 52 jest zgodnych (poprzednia wersja myliła się w 11); 3 pozostałe to opisane granice audytu. Na 10010 wcześniejszych parach nie doszła żadna nowa niezgodność; zostało 486 niezgodnych z oczekiwaniem. Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał zmian.
+
 ## [1.17.165] - 2026-12-20
 
 ### Fixed

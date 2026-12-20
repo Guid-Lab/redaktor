@@ -51,7 +51,7 @@ import { compareClauses, compareOrder, settleClauses } from "./clauses.mjs";
 import { compareRhythms, readRhythms, settleRhythms } from "./rhythm.mjs";
 import { compareRanges, compareSides, readBoundaries, settleBoundaries, settledWords } from "./boundaries.mjs";
 import { maskCode, proseLines, protectQuotes, sentencesOf, startsListItem } from "./prose.mjs";
-import { parcel, possibleRecipientChange, splitTransfer, wrappedTransfer, readEvents, alignEvents, changedFields, describeEvent, alignHints } from "./events.mjs";
+import { parcel, possibleRecipientChange, recipientAsActor, splitTransfer, wrappedTransfer, readEvents, alignEvents, changedFields, describeEvent, alignHints } from "./events.mjs";
 import { movedDay, compareOrdinalScope, compareDeadlines, compareWorkTimes, compareListScopes, readLogic, wrappedCondition, readOpening, readMeaning, readPeriodRelations, compareMeaning, requirementPattern, requirementContent, obligationContent, permissionContent, orderContent, commonRequirement, looseRequirement, possibleParaphrase, whenLead, howLead, asWhenAhead, pastWhenFirst, pastWhenLast } from "./meaning.mjs";
 import { register, introduced, changedRules } from "./register.mjs";
 import { circumstance, compareCircumstances } from "./syntax.mjs";
@@ -1525,6 +1525,9 @@ function compareTexts(before, after, { events = false, morfeusz = false, glossar
   }
   const possibleRecipient = possibleRecipientChange(match);
   if (possibleRecipient) changes.push(possibleRecipient);
+  for (const [left, right] of recipientAsActor(first.lines, second.lines))
+    if (!changes.some((c) => c.id === "ROLE" && c.before?.line === left.line && c.after?.line === right.line))
+      changes.push({ id: "ROLE", before: left, after: right });
   const onlyOneSide = !match.left.length || !match.right.length;
   if (match.pairs.length && onlyOneSide) {
     for (const e of match.left) changes.push({ id: "ZDARZENIE", before: e.location, after: null });

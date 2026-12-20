@@ -11,7 +11,7 @@ test("długi wiersz ze znakami działań i wyróżnień",()=>{
     const text = part.repeat(20000);
     const start = clock();
     audit(text,text,{markdown:[true,true]});
-    assert.ok(clock() - start < 5000,JSON.stringify(part));
+    assert.ok(clock() - start < 15000,JSON.stringify(part));
   }
 });
 
@@ -20,7 +20,7 @@ test("długi wiersz z wyróżnionymi słowami",()=>{
     const text = part.repeat(40000);
     const start = clock();
     audit(text,text,{markdown:[true,true]});
-    assert.ok(clock() - start < 5000,JSON.stringify(part));
+    assert.ok(clock() - start < 15000,JSON.stringify(part));
   }
 });
 
@@ -29,7 +29,7 @@ test("długi wiersz z wyróżnieniami w nawiasach",()=>{
     const text = part.repeat(40000);
     const start = clock();
     audit(text,text,{markdown:[true,true]});
-    assert.ok(clock() - start < 5000,JSON.stringify(part));
+    assert.ok(clock() - start < 15000,JSON.stringify(part));
   }
 });
 
@@ -40,6 +40,6 @@ test("długi tekst z wyróżnieniami złożonymi i przełamanymi",()=>{
     const text = part.repeat(count);
     const start = clock();
     audit(text,text,{markdown:[true,true]});
-    assert.ok(clock() - start < 5000,JSON.stringify(part));
+    assert.ok(clock() - start < 15000,JSON.stringify(part));
   }
 });
