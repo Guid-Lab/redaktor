@@ -229,7 +229,7 @@ const rangeEnd = "(?:[−+-]?\\d+|" + wordNumber + ")";
 const remark = "(?!(?<=(?:^|[.!?]) *(?:(?:ponadto|jednocześnie|jednak|dodatkowo|również|tu|tutaj) +)?)(?:należy|trzeba) +(?:także +|też +|również +|jednak +)?(?:podkreślić|zauważyć|zaznaczyć|dodać|wspomnieć|nadmienić|przypomnieć|pamiętać)(?: +(?:także|też|również|jednak))?, +(?:że|iż)(?![\\p{L}]))";
 const rules = {
   DATA: date,
-  TERMIN: "(?:nie|bez)zwłocznie|natychmiast|od +razu|jak +najszybciej|bez +zbędnej +zwłoki|w +dniu +dzisiejszym|temu|dziś|dzisiaj|jutro|pojutrze|(?:przed)?wczoraj|poniedziałek|wtorek|środ[ęa]|czwartek|piątek|sobot[ęa]|niedziel[ęa]",
+  TERMIN: "(?:nie|bez)zwłocznie|natychmiast|od +razu|jak +najszybciej|bez +zbędnej +zwłoki|w +dniu +dzisiejszym|temu|dziś|dzisiaj|jutro|pojutrze|(?:przed)?wczoraj|(?:dzisiejsz|(?:po)?jutrzejsz|(?:przed)?wczorajsz)\\p{L}*(?= +(?:noc|wiecz|ran[ek]|porank|poranek|popołud|przedpołud))|poniedziałek|wtorek|środ[ęa]|czwartek|piątek|sobot[ęa]|niedziel[ęa]",
   PRZEPIS: legal,
   GODZINA: String.raw`\d{1,2}:\d{2}(?::\d{2})?`,
   KWOTA: String.raw`${number} *(?:(?:${scale}) *)?(?:zł|złot(?:y|e|ych|ego|ymi|ym)|pln|eur|euro|usd|dolar(?:y|ów|a|ami|om)?|[$€])(?: (?:netto|brutto))?`,
@@ -586,6 +586,9 @@ function keyOf(id, raw) {
     return quantityKey(String(value+extra) + unit.join(""));
   }
   if (id === "NEGACJA" && /^(?:za)?brak/.test(lower)) return "brak";
+  // „Dzisiejszej nocy” to „dziś w nocy”, a „jutrzejszego ranka” to „jutro rano”: porę porównują pory dnia.
+  if (id === "TERMIN" && /^(?:dzisiejsz|(?:po)?jutrzejsz|(?:przed)?wczorajsz)/u.test(lower))
+    return lower.startsWith("dzisiejsz") ? "dziś" : lower.startsWith("pojutrz") ? "pojutrze" : lower.startsWith("jutrz") ? "jutro" : lower.replace(/sz\p{L}*$/u, "");
   if (id === "TERMIN") return ["dzisiaj", "w dniu dzisiejszym"].includes(lower) ? "dziś" : lower;
   if (id === "MODALNOSC" && lower === "przypuszczalnie") return "prawdopodobnie";
   if (id === "ZAKRES" && lower === "każdego dnia") return "codziennie";

@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.154] - 2026-12-20
+
+### Fixed
+- Porównanie dwóch wersji nie daje alarmu `TERMIN`, gdy przysłówek dnia z porą dnia zastąpiono przymiotnikiem: „Dziś w nocy padało.” → „Dzisiejszej nocy padało.”, „Jutro rano wyjeżdżamy.” → „Jutrzejszego ranka wyjeżdżamy.”, „Wczoraj wieczorem był koncert.” → „Wczorajszego wieczoru był koncert.”. Wcześniej audyt widział tylko „dziś” po jednej stronie. Przymiotniki „dzisiejszy”, „jutrzejszy”, „pojutrzejszy”, „wczorajszy” i „przedwczorajszy” liczą się teraz jako termin, gdy stoją przed porą dnia, więc zmiana dnia lub pory dalej daje alarm: „dziś w nocy” → „wczorajszej nocy”, „dziś rano” → „dzisiejszego wieczoru”, „dzisiejszy wieczór” → „jutrzejszy wieczór”. Bez pory dnia przymiotnik nie jest terminem („dzisiejsza gazeta”), a „w dzisiejszych czasach” → „obecnie” nadal nie daje alarmu. Szczegóły: [porownanie.md](docs/porownanie.md#pory-dnia).
+
+Wszystkie 22 nowe pary kontrolne są zgodne (poprzednia wersja myliła się w 13). Na 9698 wcześniejszych parach ubyły 2 niezgodności, żadna nowa nie doszła: zostało 491 niezgodnych z oczekiwaniem. Zniknęły dwie fałszywe zmiany terminu z pliku kontrolnego pór dnia. Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał innych zmian.
+
 ## [1.17.153] - 2026-12-20
 
 ### Fixed

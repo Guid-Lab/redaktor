@@ -675,6 +675,13 @@ oraz rano”, „do południa” i „przed południem”, „co rano” i „ka
 Pomija też pory, które nie są terminem: „trzy noce ze śniadaniem”, „dzień
 i noc”, „Wielka Noc”, „dobry wieczór”.
 
+Przymiotnik od dnia przed porą dnia znaczy to samo co przysłówek: „dzisiejszej
+nocy” to „dziś w nocy”, „jutrzejszego ranka” to „jutro rano”, a „wczorajszego
+wieczoru” to „wczoraj wieczorem”. Zmiana dnia albo pory nadal daje alarm, np.
+„dziś w nocy” → „wczorajszej nocy” i „dziś rano” → „dzisiejszego wieczoru”. Bez
+pory dnia audyt nie czyta takiego przymiotnika jako terminu, więc parę
+„dzisiejsza gazeta” → „wczorajsza gazeta” porównaj samodzielnie.
+
 Pora przy godzinie należy do godziny. „O 8 wieczorem”, „o ósmej wieczorem” i „o
 20.00” znaczą to samo, tak samo „do południa” i „do 12.00” oraz „od ósmej do
 szesnastej” i „w godzinach 8–16”. Zmiana „o 3 w nocy” → „o 3 po południu” daje

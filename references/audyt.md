@@ -894,7 +894,7 @@ bywa używane także o kwocie trochę większej. Takie pary porównaj samodzieln
 |---|---|---|
 | TERMIN | dzień tygodnia albo „zwykle w ten dzień” i „w ten jeden dzień” | „w poniedziałki” → „we wtorki”, „w poniedziałki” → „w poniedziałek” |
 | TERMIN | miesiąc albo pora roku bez numeru dnia | „za maj” → „za czerwiec”, „do końca maja” → „do maja” |
-| TERMIN | pora dnia | „rano” → „w nocy”, „rano i wieczorem” → „rano i w południe” |
+| TERMIN | pora dnia albo dzień przy porze | „rano” → „w nocy”, „rano i wieczorem” → „rano i w południe”, „dziś w nocy” → „wczorajszej nocy”; „dziś w nocy” → „dzisiejszej nocy” nie daje alarmu |
 | GODZINA | pora dnia przy godzinie | „o 3 w nocy” → „o 3 po południu”, „o 8 wieczorem” → „o 8.00” |
 | PRZECIWIENSTWO | okres | „50 zł miesięcznie” → „50 zł rocznie”, „co rok” → „co miesiąc” |
 | ZAKRES | częstotliwość zniknęła albo zmieniła się | „50 zł miesięcznie” → „50 zł”, „co drugi tydzień” → „co tydzień”, „raz dziennie” → „raz w miesiącu” |

@@ -210,6 +210,42 @@ for (const [text, expected] of [
   ["Przed południem i po południu.", "przedpołudnie+popołudnie"],
 ]) test("odczyt pory dnia: " + text, () => assert.equal(keys(text), expected));
 
+// „Dzisiejszej nocy” to „dziś w nocy”: przymiotnik od dnia razem z porą dnia podaje ten sam termin.
+for (const [a, b] of [
+  ["Dziś w nocy padało.", "Dzisiejszej nocy padało."],
+  ["Dziś wieczorem zadzwonię.", "Dzisiejszego wieczoru zadzwonię."],
+  ["Dziś rano zadzwonił kurier.", "Dzisiejszym rankiem zadzwonił kurier."],
+  ["Dziś po południu spotkanie.", "Dzisiejszego popołudnia spotkanie."],
+  ["Dziś przed południem wyślę raport.", "Dzisiejszego przedpołudnia wyślę raport."],
+  ["Jutro rano wyjeżdżamy.", "Jutrzejszego ranka wyjeżdżamy."],
+  ["Pojutrze w nocy będzie przymrozek.", "Pojutrzejszej nocy będzie przymrozek."],
+  ["Wczoraj w nocy spadł śnieg.", "Wczorajszej nocy spadł śnieg."],
+  ["Przedwczoraj wieczorem był koncert.", "Przedwczorajszego wieczoru był koncert."],
+  ["Dzisiejszy wieczór spędzimy w domu.", "Dziś wieczorem zostaniemy w domu."],
+  ["W dzisiejszych czasach mało kto pisze listy.", "Obecnie mało kto pisze listy."],
+]) test("ten sam dzień i pora: " + a + " → " + b, () => {
+  for (const markdown of [false, true]) {
+    assert.equal(ids(a, b, markdown), "");
+    assert.equal(ids(b, a, markdown), "");
+  }
+});
+for (const [a, b] of [
+  ["Dziś w nocy padało.", "Wczorajszej nocy padało."],
+  ["Dziś w nocy padało.", "Dzisiejszego wieczoru padało."],
+  ["Dziś wieczorem zadzwonię.", "Jutrzejszego wieczoru zadzwonię."],
+  ["Dziś rano zadzwonił kurier.", "Dzisiejszego wieczoru zadzwonił kurier."],
+  ["Jutro rano wyjeżdżamy.", "Jutrzejszego wieczoru wyjeżdżamy."],
+  ["Pojutrze w nocy będzie przymrozek.", "Jutrzejszej nocy będzie przymrozek."],
+  ["Wczoraj w nocy spadł śnieg.", "Przedwczorajszej nocy spadł śnieg."],
+  ["Wczoraj wieczorem był koncert.", "Dzisiejszego wieczoru był koncert."],
+  ["Dzisiejszy wieczór spędzimy w domu.", "Jutrzejszy wieczór spędzimy w domu."],
+]) test("inny dzień lub pora: " + a + " → " + b, () => {
+  for (const markdown of [false, true]) {
+    assert.equal(ids(a, b, markdown), "TERMIN");
+    assert.equal(ids(b, a, markdown), "TERMIN");
+  }
+});
+
 test("zmiana przyimka przy południu daje jeden alarm", () => {
   assert.equal(audit("Wyniki podamy po południu.", "Wyniki podamy przed południem.").changes.length, 1);
 });
