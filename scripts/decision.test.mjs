@@ -540,3 +540,21 @@ for (const [a,b] of [
 ]) test(`ten sam powiat jako wykonawca ${a} / ${b}`, () => {
   for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(audit(x,y).changes, []);
 });
+for (const [a,b,id] of [
+  ["Wójt wydał decyzję.", "Wójt uchylił decyzję.", "DECYZJA"],
+  ["Decyzję wydano w marcu.", "Decyzję uchylono w marcu.", "DECYZJA"],
+  ["Sąd wydał wyrok.", "Sąd uchylił wyrok.", "DECYZJA"],
+  ["Organ wydał decyzję.", "Organ zmienił decyzję.", "DECYZJA"],
+  ["Wójt wydał postanowienie.", "Wójt wydał decyzję.", "PRZEDMIOT"],
+  ["Wójt wydał decyzję.", "Starosta wydał decyzję.", "PODMIOT"],
+]) test(`wydanie pisma ${a} / ${b}`, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(audit(x,y).changes.map(c=>c.id),[id]);
+});
+for (const [a,b] of [
+  ["Wójt wydał decyzję.", "Wójt podjął decyzję."],
+  ["Wójt wydał decyzję.", "Decyzję wydał wójt."],
+  ["Wójt wydał decyzję.", "Decyzję wydano."],
+  ["Wydawnictwo wydało książkę.", "Wydawnictwo wydało powieść."],
+]) test(`to samo wydanie pisma ${a} / ${b}`, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(audit(x,y).changes, []);
+});

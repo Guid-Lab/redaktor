@@ -280,6 +280,7 @@ for (const [subject, recipient, accusative = subject] of [
   ["muzeum", "muzeum"], ["centrum", "centrum"],
   ["sejm", "sejmowi"], ["senat", "senatowi"], ["wspólnota", "wspólnocie", "wspólnotę"],
   ["powiat", "powiatowi"], ["województwo", "województwu"],
+  ["burmistrz", "burmistrzowi", "burmistrza"], ["prezydent", "prezydentowi", "prezydenta"],
 ]) {
   decisionRoles.set(subject, [subject, subject === recipient ? subject : null, subject === accusative ? subject : null]);
   if (subject !== accusative) decisionRoles.set(accusative, [null, null, subject]);
@@ -341,7 +342,11 @@ function decisionResult(raw, list, location, aside = "") {
   const at = words.findIndex(word => outcomes.has(word));
   if (at < 0) return;
   const verb = words.splice(at,1)[0];
-  const { stage, form } = outcomes.get(verb);
+  let { stage, form } = outcomes.get(verb);
+  // „Wójt wydał decyzję” to wydanie pisma, a nie zgoda; „wydał” bez pisma zostaje przy zgodzie.
+  if (/^wyda(?:ł|ła|ło|no)$/u.test(verb) && !words.some(x => permissions.has(x)) && words.some(x => documents.has(x))) {
+    stage = "wydanie"; form = "dokument";
+  }
   const unnamed = /(?:no|to)$/u.test(verb);
   let topic = "", object, request;
   const na = words.indexOf("na");
@@ -353,6 +358,8 @@ function decisionResult(raw, list, location, aside = "") {
     const index = words.findIndex(x => documents.has(x));
     if (index < 0) return;
     object = words.splice(index,1)[0];
+    // „Podjął decyzję” i „wydał decyzję” opisują to samo rozstrzygnięcie; „podjął uchwałę” zostaje przyjęciem.
+    if (object === "decyzję" && /^podj/u.test(verb)) stage = "wydanie";
     if (object === "wniosek" && words[index] === "o" && requestTargets.has(words[index+1])) {
       const target = words.splice(index,2)[1];
       object += " o " + target;

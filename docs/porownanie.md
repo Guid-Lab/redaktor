@@ -447,6 +447,13 @@ przetarg, konkurs oraz dokumenty z poprzedniego akapitu. Inny wykonawca daje
 z wtrąceniem („Rada, na wniosek prezesa, zatwierdziła projekt”) audyt nie
 porównuje dokumentu, tylko inicjatora.
 
+„Wydał” z nazwą pisma oznacza wydanie, a nie udzielenie zgody. „Wójt wydał
+decyzję” → „Wójt uchylił decyzję” daje `DECYZJA`, „Sąd wydał postanowienie” →
+„Sąd wydał wyrok” daje `PRZEDMIOT`, a „Wójt wydał decyzję” → „Starosta wydał
+decyzję” daje `PODMIOT`. „Podjął decyzję” znaczy tu to samo co „wydał
+decyzję”, więc nie daje sygnału; „podjął uchwałę” nadal oznacza przyjęcie.
+Burmistrz i prezydent należą do organów, których decyzje audyt porównuje.
+
 Zbadanie pisma to jeszcze nie rozstrzygnięcie. „Komisja zbadała wniosek” →
 „Komisja odrzuciła wniosek” albo „Komisja oceniła projekt” → „Komisja
 zatwierdziła projekt” daje `DECYZJA`. Audyt traktuje jako ten sam etap:

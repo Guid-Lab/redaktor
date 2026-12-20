@@ -2,6 +2,15 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.184] - 2026-12-20
+
+### Fixed
+- „Wydał” z nazwą pisma jest teraz wydaniem rozstrzygnięcia, a nie zgodą: „Wójt wydał decyzję.” → „Wójt uchylił decyzję.” i „Decyzję wydano w marcu.” → „Decyzję uchylono w marcu.” dają `DECYZJA`, „Sąd wydał postanowienie.” → „Sąd wydał wyrok.” daje `PRZEDMIOT`. Wcześniej przechodziły bez sygnału. „Podjął decyzję” i „wydał decyzję” liczą się jako to samo. Burmistrz i prezydent są organami decyzji („Burmistrz wydał decyzję.” → „Burmistrz uchylił decyzję.”). Szyk, forma bezosobowa i „wydało książkę” nadal nie dają sygnału.
+
+Szczegóły: [porownanie.md](docs/porownanie.md#decyzje-i-zgody).
+
+Z 20 nowych par kontrolnych wszystkie są zgodne (poprzednia wersja myliła się w 10). Sonda na 10640 parach daje tę samą listę 494 niezgodności co 1.17.183. Fuzz różnicowy na dokumentacji i materiałach badawczych (52073 zdania) nie pokazał zmian.
+
 ## [1.17.183] - 2026-12-20
 
 ### Fixed
