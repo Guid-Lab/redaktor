@@ -131,7 +131,12 @@ podstawie”; inny przepis zgłasza `PRZEPIS`), zwrotów „w imieniu gminy”, 
 `REPREZENTACJA` ([W czyim imieniu](porownanie.md#w-czyim-imieniu)). Przy zatwierdzeniu
 audyt zna też wójta i organy, które nie mają listy form osobowych (klub, stowarzyszenie,
 muzeum, centrum): „Na wniosek rady wójt zatwierdził plan” → „Na wniosek rady starosta
-zatwierdził plan” daje `PODMIOT`, a nie ogólne `STRONA`. Szyk („Wniosek odrzuciła komisja”) i „ten wniosek” nie
+zatwierdził plan” daje `PODMIOT`, a nie ogólne `STRONA`. Wykonawcę widać też obok drugiej
+roli w dopełnieniu: „Burmistrz odwołał dyrektora szkoły” → „Rada odwołała dyrektora szkoły”
+i „Dyrektora szkoły odwołał burmistrz” → „Dyrektora szkoły odwołała rada” dają `PODMIOT`;
+tak samo „Sejm” → „Senat”, „Spółdzielnia” → „Wspólnota” i „Przedszkole” → „Szkoła”.
+Ten sam wykonawca po zmianie szyku, zamiana stron w umowie („Klient zawarł umowę z bankiem” →
+„Bank zawarł umowę z klientem”) i strona bierna tej samej czynności nie dają sygnału. Szyk („Wniosek odrzuciła komisja”) i „ten wniosek” nie
 dają sygnału. Rola z dopowiedzeniem („Rada gminy”, „Zarząd spółki”, „Komisja
 rewizyjna”) liczy się jak sama rola, także w krótkim zdaniu: „Rada gminy
 uchwaliła budżet” → „Wójt uchwalił budżet” daje `PODMIOT`, a „Rada gminy” →

@@ -2,6 +2,15 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.182] - 2026-12-20
+
+### Fixed
+- Inny wykonawca obok drugiej roli w dopełnieniu daje `PODMIOT`: „Burmistrz odwołał dyrektora szkoły.” → „Rada odwołała dyrektora szkoły.”, „Dyrektora szkoły odwołał burmistrz.” → „Dyrektora szkoły odwołała rada.” i „Starosta odwołał dyrektora szpitala.” → „Wojewoda odwołał dyrektora szpitala.”. Wcześniej przechodziły bez sygnału. Audyt zna też Sejm, Senat i wspólnotę jako wykonawców („Sejm uchwalił ustawę.” → „Senat uchwalił ustawę.”, „Spółdzielnia zatwierdziła regulamin.” → „Wspólnota zatwierdziła regulamin.”). Ten sam wykonawca po zmianie szyku, zamiana stron w umowie („Klient zawarł umowę z bankiem.” → „Bank zawarł umowę z klientem.”) i strona bierna tej samej czynności nadal nie dają sygnału.
+
+Szczegóły: [czynnosci.md](docs/czynnosci.md#zamiana-ról-i-wykonawca).
+
+Z 20 nowych par kontrolnych wszystkie są zgodne (poprzednia wersja myliła się w 10). W sondzie na 10625 parach nie doszła żadna nowa niezgodność, a jedna ubyła („Policja zatrzymała sprawcę.” → „Prokurator zatrzymał sprawcę.” daje teraz `PODMIOT`); zostało 495 niezgodnych. Fuzz różnicowy na dokumentacji i materiałach badawczych (51927 zdań) nie pokazał zmian.
+
 ## [1.17.181] - 2026-12-20
 
 ### Fixed

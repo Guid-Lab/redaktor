@@ -858,7 +858,9 @@ export function compareMeaning(before, after, changes, startsBefore, startsAfter
   }
   // Zdanie bez podmiotu łączymy tylko z tą samą czynnością: „Może dojść do awarii” nie ma pary w „Awaria może wystąpić”.
   // Wykonawca przy innym wnioskodawcy („Komisja na wniosek prezesa…” → „Prezes…”) nie ma pary: zmianę zgłasza `WNIOSEK`.
-  pair((x) => (x.value !== null && x.implicit === undefined && ["POCZATEK-TERMINU", "WYJATEK", "PODMIOT", "KIERUNEK", "ODWOLANIE", "TRESC-WARUNKU"].includes(x.id) ? x.id + (x.request ? " / " + x.request : "") : x));
+  // Wykonawca obok drugiej roli (`exact`) łączy się tylko z tą samą czynnością: „Klient zawarł umowę z bankiem” i
+  // „Bank zawarł umowę z klientem” opisują to samo, a „Uczeń dostał pochwałę od nauczyciela” to strona bierna tej samej pochwały.
+  pair((x) => (x.value !== null && x.implicit === undefined && !x.exact && ["POCZATEK-TERMINU", "WYJATEK", "PODMIOT", "KIERUNEK", "ODWOLANIE", "TRESC-WARUNKU"].includes(x.id) ? x.id + (x.request ? " / " + x.request : "") : x));
   for (const [side, items] of [
     ["before", left],
     ["after", right],

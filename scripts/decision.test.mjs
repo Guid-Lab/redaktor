@@ -481,3 +481,26 @@ for (const [a,b] of [
 ]) test(`zatwierdzenie przez tego samego wójta ${a} / ${b}`, () => {
   for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(audit(x,y).changes, []);
 });
+for (const [a,b] of [
+  ["Burmistrz odwołał dyrektora szkoły.", "Rada odwołała dyrektora szkoły."],
+  ["Dyrektora szkoły odwołał burmistrz.", "Dyrektora szkoły odwołała rada."],
+  ["Starosta odwołał dyrektora szpitala.", "Wojewoda odwołał dyrektora szpitala."],
+  ["Sejm uchwalił ustawę.", "Senat uchwalił ustawę."],
+  ["Ustawę uchwalił Sejm.", "Ustawę uchwalił Senat."],
+  ["Przedszkole zatrudniło logopedę.", "Szkoła zatrudniła logopedę."],
+  ["Spółdzielnia zatwierdziła regulamin.", "Wspólnota zatwierdziła regulamin."],
+  ["Nadleśnictwo udostępniło drogę.", "Gmina udostępniła drogę."],
+  ["Klub zatrudnił trenera.", "Stowarzyszenie zatrudniło trenera."],
+]) test(`wykonawca czynności obok roli w dopełnieniu i organ z listy decyzji ${a} / ${b}`, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(audit(x,y).changes.map(c=>c.id),["PODMIOT"]);
+});
+for (const [a,b] of [
+  ["Burmistrz odwołał dyrektora szkoły.", "Dyrektora szkoły odwołał burmistrz."],
+  ["Burmistrz odwołał wczoraj dyrektora szkoły.", "Wczoraj burmistrz odwołał dyrektora szkoły."],
+  ["Sejm uchwalił ustawę.", "Ustawę uchwalił Sejm."],
+  ["Przedszkole zatrudniło logopedę.", "Logopedę zatrudniło przedszkole."],
+  ["Wspólnota mieszkaniowa wybrała zarząd.", "Zarząd wybrała wspólnota mieszkaniowa."],
+  ["Dyrektor szkoły zatrudnił nauczyciela.", "Nauczyciela zatrudnił dyrektor szkoły."],
+]) test(`ten sam wykonawca po zmianie szyku ${a} / ${b}`, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(audit(x,y).changes, []);
+});

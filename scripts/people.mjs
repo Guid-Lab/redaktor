@@ -278,6 +278,7 @@ for (const [subject, recipient, accusative = subject] of [
   ["biuro", "biuru"], ["przedsiębiorstwo", "przedsiębiorstwu"],
   ["przedszkole", "przedszkolu"], ["nadleśnictwo", "nadleśnictwu"],
   ["muzeum", "muzeum"], ["centrum", "centrum"],
+  ["sejm", "sejmowi"], ["senat", "senatowi"], ["wspólnota", "wspólnocie", "wspólnotę"],
 ]) {
   decisionRoles.set(subject, [subject, subject === recipient ? subject : null, subject === accusative ? subject : null]);
   if (subject !== accusative) decisionRoles.set(accusative, [null, null, subject]);
@@ -694,7 +695,8 @@ export function decisionActor(text, list, location, next = "", trailing = "") {
   if (list.length === initial) keepRequest(simple ? main : text, list, () => ownActor(simple ? main : text, list, location));
 }
 
-const roleName = (word) => people.get(word)?.find((x) => x.who.role)?.who.name ?? partyRoles.get(word)?.name;
+const roleName = (word) =>
+  people.get(word)?.find((x) => x.who.role)?.who.name ?? partyRoles.get(word)?.name ?? decisionRoles.get(word)?.find(Boolean);
 // „Kupujący” zna tylko lista stron, a bliskie określenia klienta porównuje compareParties.
 const subjectName = (word) => {
   const own = decisionRole(word, 0);
@@ -711,10 +713,14 @@ function ownActor(raw, list, location) {
   if (text.length > 80 || /[^\p{L} ]/u.test(text)) return;
   const words = dropTime(text.toLowerCase().split(/ +/u));
   let unit = "";
-  if (words.length > 3 && roleName(words[0]) && unitOf.test(words[1])) unit = words.splice(1, 1)[0];
-  else if (words.length > 3 && roleName(words.at(-2)) && unitOf.test(words.at(-1))) unit = words.pop();
+  // Jednostka należy do wykonawcy, a nie do roli w dopełnieniu („odwołał dyrektora szkoły”).
+  if (words.length > 3 && subjectName(words[0]) && unitOf.test(words[1])) unit = words.splice(1, 1)[0];
+  else if (words.length > 3 && subjectName(words.at(-2)) && unitOf.test(words.at(-1))) unit = words.pop();
   if (words.length < 3 || words.length > 6 || words.some((w) => /^(?:i|oraz|lub|albo|ani|czy|się|nie|ten|ta|to|ci|te|go|ją|je|mu|im|jej|ich)$/u.test(w))) return;
-  const found = words.map((w, i) => [i, roleName(w)]).filter(([, name]) => name);
+  let found = words.map((w, i) => [i, roleName(w)]).filter(([, name]) => name);
+  const other = found.length > 1;
+  // „Burmistrz odwołał dyrektora szkoły”: druga rola nie stoi w mianowniku, więc nie wykonuje czynności.
+  if (other) found = found.filter(([i]) => subjectName(words[i]));
   if (found.length !== 1) return;
   const [at] = found[0];
   if (at !== 0 && at !== words.length - 1) return;
@@ -725,7 +731,7 @@ function ownActor(raw, list, location) {
   const verbs = rest.filter((w) => /^\p{L}{3,}(?:ł|ła|ło)$/u.test(w) && !/[óu]ł$/u.test(w) && !people.has(w));
   if (verbs.length !== 1 || words[at ? at - 1 : 1] !== verbs[0]) return;
   const action = rest.map((w) => (w === verbs[0] ? w.replace(/(?:ła|ło)$/u, "ł") : w)).toSorted().join(" ");
-  list.push({ id: "PODMIOT", context: "czynność: " + action, value: unitName(who, unit), location });
+  list.push({ id: "PODMIOT", context: "czynność: " + action, value: unitName(who, unit), location, ...(other && { exact: true }) });
 }
 
 export function roleEvent(text, location, fields, verbs, tense, participles, morph) {
