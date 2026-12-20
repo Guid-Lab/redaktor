@@ -351,7 +351,12 @@ samo, więc alarmu nie ma. „Wynajem kosztuje mniej niż zakup” skrypt czyta 
 granicę i daje alarm `GRANICA`. Przy wspólnym rzeczowniku liczy się pierwsze
 słowo, które się różni: „Pakiet podstawowy jest tańszy niż pakiet
 rozszerzony” → „Pakiet rozszerzony jest droższy niż pakiet podstawowy”
-przechodzi, a zamiana samych stron dostaje alarm. Słabiej skrypt czyta strony
+przechodzi, a zamiana samych stron dostaje alarm. Pora dnia może przejść na
+drugą stronę razem z porównaniem: „Lot poranny jest tańszy niż lot wieczorny”
+→ „Lot wieczorny jest droższy niż lot poranny” nie daje `TERMIN`. Takie
+odwrócenie przechodzi tylko w zdaniu z jedną częścią. „Wynajem jest tańszy
+niż zakup, ale trwa dłużej” → „Zakup jest droższy niż wynajem, ale trwa
+dłużej” dostaje alarm, bo dalsza część mówi teraz o zakupie. Słabiej skrypt czyta strony
 z jednej litery („A jest tańszy niż B”) i przymiotnik, który po zamianie
 stron zmienia przypadek („Zamiast mleka krowiego dodaj mleko owsiane.” →
 „Zamiast mleka owsianego dodaj mleko krowie.”). Taką zamianę sprawdź

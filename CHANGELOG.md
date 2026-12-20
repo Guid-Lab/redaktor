@@ -2,6 +2,16 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.152] - 2026-12-20
+
+### Fixed
+- Porównanie dwóch wersji nie daje alarmu `TERMIN` za porę dnia, gdy porównanie odwrócono razem ze stronami („Lot poranny jest tańszy niż lot wieczorny.” → „Lot wieczorny jest droższy niż lot poranny.”, „Zmiana nocna jest dłuższa niż zmiana poranna.” → „Zmiana poranna jest krótsza niż zmiana nocna.”, „Dziś jest cieplej niż wczoraj.” → „Wczoraj było chłodniej niż dziś.”). Zamiana samej pory dnia („Lot nocny jest droższy niż lot poranny.”) i zamiana samych stron dalej dostają sygnał. Odwrócenie przechodzi bez sygnału tylko w zdaniu z jednej części: w „Wynajem jest tańszy niż zakup, ale trwa dłużej.” → „Zakup jest droższy niż wynajem, ale trwa dłużej.” dalsza część mówi już o innej stronie, więc audyt daje `PRZECIWIENSTWO`. Wcześniej ta para przechodziła bez sygnału. Szczegóły: [porownanie.md](docs/porownanie.md#przeciwieństwa).
+
+Wszystkie 17 nowych par kontrolnych jest zgodnych (poprzednia wersja myliła się w 8). Na 9665 wcześniejszych parach ubyły 2 niezgodności, żadna nowa nie doszła: zostało 497 niezgodnych z oczekiwaniem. Zniknęły „Lot poranny jest tańszy niż lot wieczorny.” → „Lot wieczorny jest droższy niż lot poranny.” z wersji 1.17.151 i „Dziś jest cieplej niż wczoraj.” → „Wczoraj było chłodniej niż dziś.”. Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał innych zmian.
+
+### Changed
+- Test szybkości „Długi tekst z wieloma rolami porównujemy szybko” ma limit 9 s zamiast 6 s, jak pozostałe testy długich tekstów. Na runnerze CI trwał 6,1 s (lokalnie około 2,1 s) i był przyczyną nieudanych pierwszych przebiegów CI. Przyczynę pokazał dopiero nowy dziennik z wersji 1.17.151. Szczegóły: [rozwoj.md](docs/rozwoj.md#testy).
+
 ## [1.17.151] - 2026-12-20
 
 ### Fixed

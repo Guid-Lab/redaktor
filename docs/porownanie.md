@@ -1055,6 +1055,17 @@ daje sygnału, a „Pakiet rozszerzony jest tańszy niż pakiet podstawowy” da
 `PRZECIWIENSTWO`. Audyt porównuje wtedy pierwsze słowo, które się różni.
 Strony z jednej litery („A”, „B”) czyta słabiej.
 
+Pora dnia, która przechodzi na drugą stronę razem z porównaniem, też nie
+daje alarmu: „Lot poranny jest tańszy niż lot wieczorny” → „Lot wieczorny
+jest droższy niż lot poranny” i „Kurs wieczorny jest droższy od kursu
+porannego” → „Kurs poranny jest tańszy od kursu wieczornego”. Tak samo dzień:
+„Dziś jest cieplej niż wczoraj” → „Wczoraj było chłodniej niż dziś”. „Lot nocny jest
+droższy niż lot poranny” zmienia porę i dostaje `TERMIN`.
+Odwrócone porównanie przechodzi tylko w zdaniu z jedną częścią. W zdaniu
+„Wynajem jest tańszy niż zakup, ale trwa dłużej” dalsza część mówi o
+pierwszej stronie. Po zmianie na „Zakup jest droższy niż wynajem, ale trwa
+dłużej” mówi już o zakupie, więc audyt daje alarm.
+
 Początek i koniec obowiązywania to też przeciwieństwa: „ustawa wchodzi w życie
 1 stycznia” → „ustawa traci moc 1 stycznia”, „regulamin zaczyna obowiązywać
 jutro” → „regulamin przestaje obowiązywać jutro”. „Traci moc”, „wygasa” i

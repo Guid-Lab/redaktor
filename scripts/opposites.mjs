@@ -327,13 +327,16 @@ function reversed(x, y) {
 }
 
 // „Wynajem jest tańszy niż zakup” i „zakup jest droższy niż wynajem” znaczą to samo: zmieniły się strony i biegun.
+// Dalsza część zdania („, ale trwa dłużej”) mówi o pierwszej stronie, która po zamianie jest inna, więc liczy się tylko zdanie z jedną częścią.
 function mirrored(x, y) {
-  if (x.digits || !swapped(x.sides, y.sides)) return false;
+  if (x.digits || / /u.test(x.shape) || / /u.test(y.shape) || !swapped(x.sides, y.sides)) return false;
   const [p, q] = [x, y].map((row) => row.value.split(" ")), left = p.filter((v) => !q.includes(v)), right = q.filter((v) => !p.includes(v));
   return left.length === 1 && right.length === 1 && left[0].slice(0, -2) === right[0].slice(0, -2) && /^[^:]+:[ab]$/u.test(left[0]);
 }
 
+// Zwraca pary zdań, w których porównanie odwrócono razem ze stronami, do mirroredParts.
 export function compareOpposites(before, after, changes) {
+  const mirrors = [];
   const index = (rows) => {
     const out = new Map();
     for (const row of rows) {
@@ -362,7 +365,10 @@ export function compareOpposites(before, after, changes) {
     if (!rows.length || rows.length !== rest.length) continue;
     if (rows.length > 1 && !(rows.every((x) => x.whole === rows[0].whole) && rest.every((y) => y.whole === rest[0].whole))) continue;
     for (let i = 0; i < rows.length; i++) {
-      if (mirrored(rows[i], rest[i])) continue;
+      if (mirrored(rows[i], rest[i])) {
+        mirrors.push([rows[i].location, rest[i].location]);
+        continue;
+      }
       if (rows[i].value !== rest[i].value || reversed(rows[i], rest[i]) || swapped(rows[i].sides, rest[i].sides) ||
           movedMoment(rows[i].moments, rest[i].moments, rows[i].frame === rest[i].frame) ||
           (rows[i].frame === rest[i].frame && rows[i].seats.length === rest[i].seats.length && rows[i].seats !== rest[i].seats) ||
@@ -374,12 +380,26 @@ export function compareOpposites(before, after, changes) {
       }
     }
   }
+  return mirrors;
+}
+
+const inside = (outer, inner) => outer && inner && inner.line >= outer.line && inner.line <= (outer.endLine ?? outer.line) &&
+  (inner.line !== outer.line || (inner.column + [...inner.frag].length > outer.column && inner.column < outer.column + [...outer.frag].length));
+
+// „Lot poranny jest tańszy niż lot wieczorny” → „Lot wieczorny jest droższy niż lot poranny”: pory dnia przeszły
+// na drugą stronę razem z porównaniem, więc dwa krzyżowe alarmy TERMIN nie wskazują zmiany sensu.
+// „Key” sprowadza formę do pory dnia, więc „kursu porannego” krzyżuje się z „kurs poranny”.
+export function mirroredParts(mirrors, changes, redundant, key = (frag) => frag.toLowerCase()) {
+  const low = (x) => key(x.frag);
+  for (const [p, q] of mirrors) {
+    const own = changes.filter((c) => c.id === "TERMIN" && !redundant.has(c) && inside(p, c.before) && inside(q, c.after));
+    const crossed = own.filter((c) => own.some((d) => d !== c && low(d.before) === low(c.after) && low(d.after) === low(c.before)));
+    for (const c of crossed) redundant.add(c);
+  }
 }
 
 // Inny alarm w tym samym zdaniu już wskazuje podmianę. Drugi sygnał byłby powtórzeniem.
 export function repeatedOpposites(changes, redundant) {
-  const inside = (outer, inner) => outer && inner && inner.line >= outer.line && inner.line <= (outer.endLine ?? outer.line) &&
-    (inner.line !== outer.line || (inner.column + [...inner.frag].length > outer.column && inner.column < outer.column + [...outer.frag].length));
   // Indeks po wierszu: przy wielu alarmach każdy sygnał ogląda tylko swoje zdanie.
   const sides = (c) => [c.before, c.after];
   const lines = [new Map(), new Map()];

@@ -34,7 +34,7 @@ import { compareTenses } from "./tense.mjs";
 import { compareSwaps } from "./swaps.mjs";
 import { limits, plainLimits } from "./limits.mjs";
 import { compareRelations } from "./relations.mjs";
-import { readOpposites, compareOpposites, repeatedOpposites } from "./opposites.mjs";
+import { readOpposites, compareOpposites, repeatedOpposites, mirroredParts } from "./opposites.mjs";
 import { readNumerals, compareNumerals, numberWords, wordAmounts, wordValues, dropCaptured, ordinalStems, governed } from "./numerals.mjs";
 import { compareCommentRanges, compareLinkRanges, compareNoteReferences, compareParts, notes, htmlReport } from "./review-doc.mjs";
 import { compareTables } from "./tables.mjs";
@@ -1578,7 +1578,7 @@ function compareTexts(before, after, { events = false, morfeusz = false, glossar
     if (!deadlineKeys) compareItems(remaining[0], remaining[1], changes, keys, stable, pairedConditions);
   }
   compareMeaning(...meanings, changes, first.openings, second.openings, [before, after], deadlineKeys, sources, morph);
-  compareOpposites(first.opposites, second.opposites, changes);
+  const mirrors = compareOpposites(first.opposites, second.opposites, changes);
   compareSources([first.rows, second.rows], changes);
   compareTopics([first.rows, second.rows], changes);
   compareTenses([first.rows, second.rows], changes);
@@ -1640,6 +1640,7 @@ function compareTexts(before, after, { events = false, morfeusz = false, glossar
   for(const item of added) changes.push({id:item.id,before:null,after:item.location,related:item.first});
   repeatedOpposites(changes, redundant);
   repeatedNoon(changes, redundant);
+  mirroredParts(mirrors, changes, redundant, (frag) => dayParts(frag)[0]?.key ?? frag.toLowerCase());
   compareHidden([first.rows, second.rows], changes, redundant);
   compareClauses([first.rows, second.rows], changes);
   compareOrder([first.rows, second.rows], changes);

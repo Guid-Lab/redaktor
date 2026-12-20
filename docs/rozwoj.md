@@ -99,6 +99,8 @@ node scripts/validate-skill.mjs
 
 W CI na GitLabie testy idą z `--test-reporter=dot`: jedna kropka na test, a opis każdego błędu na końcu dziennika. Pełny dziennik TAP ma ponad 4 MB, więc GitLab ucinał go przed opisem błędu.
 
+Testy szybkości mierzą czas procesora przez `scripts/cpu-clock.mjs`, a nie czas zegarowy. Mimo to na runnerze CI, gdzie pliki testów idą równolegle, porównanie długiego tekstu bywa prawie trzy razy wolniejsze niż lokalnie: test ról trwał tam 6,1 s przy około 2,1 s lokalnie. Dlatego testy długich tekstów (`parties`, `exchange`, `reader`, `reorder`) mają limit 9 s.
+
 W `evals/evals.json` jest 18 scenariuszy w schemacie [skill-creatora](https://github.com/anthropics/skills).
 Scenariusze 8–15 odpowiadają kolejno ośmiu punktom przewodnika o kontekście.
 Scenariusze 16–18 sprawdzają składnię, frazeologię i zakres ograniczeń.

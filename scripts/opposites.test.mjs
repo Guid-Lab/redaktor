@@ -404,3 +404,34 @@ for (const [a, b] of [
 ]) test("bez przeciwieństwa: " + a + " → " + b, () => {
   for (const [x, y] of both(a, b)) assert.deepEqual(ids(x, y), []);
 });
+
+// Pory dnia przy odwróconym porównaniu: przechodzą na drugą stronę razem z porównaniem.
+for (const markdown of [true, false]) {
+  for (const [a, b] of [
+    ["Lot poranny jest tańszy niż lot wieczorny.", "Lot wieczorny jest droższy niż lot poranny."],
+    ["Zmiana nocna jest dłuższa niż zmiana poranna.", "Zmiana poranna jest krótsza niż zmiana nocna."],
+    ["Kurs wieczorny jest droższy od kursu porannego.", "Kurs poranny jest tańszy od kursu wieczornego."],
+    ["Poranny lot jest tańszy niż wieczorny.", "Wieczorny lot jest droższy niż poranny."],
+    ["Dziś jest cieplej niż wczoraj.", "Wczoraj było chłodniej niż dziś."],
+  ])
+    test(`pory dnia w odwróconym porównaniu (${markdown ? "md" : "txt"}): ${a} → ${b}`, () => {
+      assert.deepEqual(ids(a, b, markdown), []);
+      assert.deepEqual(ids(b, a, markdown), []);
+    });
+  for (const [a, b] of [
+    ["Lot poranny jest tańszy niż lot wieczorny.", "Lot wieczorny jest tańszy niż lot poranny."],
+    ["Lot poranny jest tańszy niż lot wieczorny.", "Lot nocny jest droższy niż lot poranny."],
+    ["Lot poranny jest tańszy niż lot wieczorny.", "Lot wieczorny jest droższy niż lot nocny."],
+    ["Spacer poranny jest krótszy niż spacer wieczorny.", "Spacer poranny jest dłuższy niż spacer wieczorny."],
+    ["Dziś jest cieplej niż wczoraj.", "Wczoraj było cieplej niż dziś."],
+    ["Dziś jest cieplej niż wczoraj.", "Jutro będzie chłodniej niż dziś."],
+    // Dalsza część zdania mówi o pierwszej stronie, a ta po zamianie jest inna.
+    ["Lot poranny jest tańszy niż lot wieczorny, ale trwa dłużej.", "Lot wieczorny jest droższy niż lot poranny, ale trwa dłużej."],
+    ["Wynajem jest tańszy niż zakup, ale trwa dłużej.", "Zakup jest droższy niż wynajem, ale trwa dłużej."],
+    ["Wynajem jest tańszy niż zakup i trwa dłużej.", "Zakup jest droższy niż wynajem i trwa dłużej."],
+  ])
+    test(`pory dnia i dalsza część przy zamianie stron (${markdown ? "md" : "txt"}): ${a} → ${b}`, () => {
+      assert.notDeepEqual(ids(a, b, markdown), []);
+      assert.notDeepEqual(ids(b, a, markdown), []);
+    });
+}

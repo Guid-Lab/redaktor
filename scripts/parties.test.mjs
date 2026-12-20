@@ -219,7 +219,8 @@ test("Długi tekst z wieloma rolami porównujemy szybko", () => {
   const found = parties(before, after);
   const spent = clock() - start;
   assert.equal(found.length, 1);
-  assert.ok(spent < 6000, `${Math.round(spent)} ms`);
+  // Lokalnie około 2,1 s, na runnerze CI przy równoległych plikach testów do 6,1 s.
+  assert.ok(spent < 9000, `${Math.round(spent)} ms`);
 });
 
 test("Zmiana roli w jednym z sąsiednich zdań jest widoczna", () => {
