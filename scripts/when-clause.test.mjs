@@ -139,3 +139,24 @@ test("potoczne „jak” przed czasownikiem dokonanym bez przedrostka to „kied
   }
   assert.equal(conditionOf("najszybciej, jak się da."), undefined);
 });
+
+test("potoczne „jak” w czasie przeszłym przy przeszłym zdaniu głównym to „kiedy”", () => {
+  for (const [a, b] of [
+    ["Jak kupiłem auto, przestałem jeździć autobusem.", "Kiedy kupiłem auto, przestałem jeździć autobusem."],
+    ["Jak byłem mały, mieszkałem na wsi.", "Kiedy byłem mały, mieszkałem na wsi."],
+    ["Jak przyszła, zaczęła płakać.", "Gdy przyszła, zaczęła płakać."],
+    ["Zadzwonił, jak dojechał.", "Zadzwonił, kiedy dojechał."],
+    ["Zadzwoniłam do ciebie, jak tylko wylądowałam.", "Zadzwoniłam do ciebie, kiedy tylko wylądowałam."],
+    ["Jak się obudziłem, było już ciemno.", "Kiedy się obudziłem, było już ciemno."],
+    ["Zrobiłem to, jak kazałeś.", "Zrobiłem to tak, jak kazałeś."],
+    ["Płakał, jak mały chłopiec.", "Płakał jak dziecko."],
+    ["Jak wspomniałem, projekt się opóźnił.", "Jak już wspomniałem, projekt się opóźnił."],
+  ]) both(a, b, []);
+  for (const [a, b] of [
+    ["Jak kupiłem auto, przestałem jeździć autobusem.", "Przestałem jeździć autobusem."],
+    ["Zrobiłem to, jak kazałeś.", "Zrobiłem to, kiedy kazałeś."],
+    ["Jak wspomniałem, projekt się opóźnił.", "Kiedy wspomniałem, projekt się opóźnił."],
+    ["Jak się okazało, projekt się opóźnił.", "Kiedy się okazało, projekt się opóźnił."],
+    ["Widziałem, jak upadł.", "Widziałem, kiedy upadł."],
+  ]) assert.notDeepEqual(ids(a, b), [], a + " → " + b);
+});

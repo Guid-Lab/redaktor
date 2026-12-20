@@ -1335,9 +1335,14 @@ dokonane bez przedrostka redaktor zna z listy: „jak kupię”, „jak dam zna�
 „jak trafi się okazja”, „jak padnie serwer”, „jak minie zima”. „Jak stanowi
 umowa”, „jak podaje GUS”, „jak należy”, „najszybciej, jak się da”, „tak, jak”,
 „zobacz, jak wyjdzie” i „pokażę ci, jak kupię” mówią o sposobie albo pytają.
-Inne czasowniki bez przedrostka i „jak” przed czasem przeszłym („Jak kupiłem
-auto, …” → „Kiedy kupiłem auto, …”) sprawdź ręcznie: druga para może dać
-fałszywy `WARUNEK`.
+„Jak” przed czasem przeszłym redaktor czyta jako „kiedy” tylko wtedy, gdy
+zdanie główne też mówi o przeszłości: „Jak kupiłem auto, przestałem jeździć
+autobusem.” → „Kiedy kupiłem auto, …” i „Zadzwonił, jak dojechał.” →
+„Zadzwonił, kiedy dojechał.” nie dają alarmu, tak samo „jak tylko
+wylądowałam”. „Jak wspomniałem”, „jak kazałeś”, „jak się okazało”, „jak
+umiał”, „jak mały chłopiec” i „widziałem, jak upadł” mówią o sposobie, źródle
+albo treści, więc zamiana na „kiedy” daje alarm. Inne czasowniki bez
+przedrostka w czasie przyszłym sprawdź ręcznie.
 Wspólny podmiot może przejść do warunku na początku zdania: „Klient płaci,
 gdy odbiera towar.” → „Gdy klient odbiera towar, płaci.”. Inny podmiot albo
 przeniesione „zawsze”, „tylko” czy „nie” dają alarm.

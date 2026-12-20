@@ -34,10 +34,25 @@ const bareFuture = String.raw`kup(?:ię|isz|i|imy|icie|ią)|(?<!się +)d(?:am|as
 const futureVerb = String.raw`(?:będ(?:ę|zie|ziesz|ziemy|ziecie|ą)|(?!stanowi|należy|potraf|umie|wid|przystoi)(?!\p{L}*(?:[aeiouyąę]li|szli|śmy|ście|ły|by)(?!\p{L}))(?:do|przy|prze|wy|za|po|na|u|s|z|ze|roz|od|o|ob|w|we|nad|pod|przed)\p{L}{2,}?(?:${futureEnding})|(?:do|prze|wy|za|po|zo|o|w|ze|u)?stan(?:ę|ie|iesz|iemy|iecie|ą)|okaż(?:e|ą)|${bareFuture})`;
 const showHow = String.raw`zobacz\p{L}*|patrz\p{L}*|popatrz\p{L}*|opis\p{L}*|pokaż\p{L}*|pokaz\p{L}*|wytłumacz\p{L}*|myśl\p{L}*|wyobra\p{L}*|obserw\p{L}*|tak|taki\p{L}*|tyle|podobnie|samo|sam|sama|same`;
 export const howLead = String.raw`(?:${whenLead}|(?<![\p{L}\p{N}_])(?:${showHow})(?: +(?:mi|ci|nam|wam|mu|jej|im|go|ją|ich|to))?)`;
-export const asWhenAhead = String.raw` +(?:(?:tylko|już) +)?(?:(?:ją|go|je|to|mu|jej|im|ich|mi|ci|nam|wam|się|on|ona|ono|oni|one|ty|ja|my|wy) +){0,2}${futureVerb}(?![\p{L}\p{N}_])`;
+const asSubject = String.raw`(?:ją|go|je|to|mu|jej|im|ich|mi|ci|nam|wam|się|on|ona|ono|oni|one|ty|ja|my|wy) +`;
+// Po „jak tylko” czasownik z przedrostkiem może kończyć się także na „-szy” („jak tylko usłyszy”).
+export const asWhenAhead = String.raw` +(?:(?:tylko|już) +)?(?:${asSubject}){0,2}(?:${futureVerb}|(?<=tylko +(?:${asSubject}){0,2})(?:do|przy|prze|wy|za|po|u|s|z|ze|roz|od|o|w|nad|pod)\p{L}{1,}?szy)(?![\p{L}\p{N}_])`;
+// W czasie przeszłym „Jak kupiłem auto, przestałem jeździć autobusem” to „kiedy”, ale tylko gdy zdanie główne też
+// mówi o przeszłości. „Jak wspomniałem”, „jak kazałeś”, „jak się okazało” i „jak umiał” mówią o sposobie albo źródle,
+// a „widziałem, jak upadł” i „opowiadał, jak uciekł” opisują przebieg. Formy „mała”, „cały”, „biali” to przymiotniki.
+const pastWord = String.raw`(?<![\p{L}\p{N}_])(?!jeśli|jeżeli|czyli)\p{L}{2,}?(?:ł|łem|łam|łeś|łaś|ła|ło|li|ły|liśmy|łyśmy|liście|łyście)(?![\p{L}\p{N}_])`;
+const pastManner = String.raw`\p{L}{0,4}(?:wiedzia|mówi|wspom|pisa|kaza|prosi|radzi|chcia|ustal|uzgodn|planow|spodziew|sądzi|myśla|zakłada|założy|wyjaśn|tłumacz|zauważ|zaznacz|podkreśl|informow|donos|poda|pokaza|okaza|wynik|umia|potraf|mógł|mogł|mogl|zdoła|należa|widzia|słysza|czyta|przypuszcza|przewid|obieca|obiecywa|zapowi|ogłos|twierdz|uczy|zwykł|zwykl|było|bywa|przysta|stanowi|określ|zalec|sugerow|proponow|życzy)`;
+const pastAdjective = String.raw`(?:ma|ca|bia|sta|trwa|dojrza|wspania|okaza|zuchwa|doskona|śmia|opiesza|ospa|zgni|gni|przestarza|zdzicza|oszala|zgorzknia|zbutwia|zmar|umar)(?:ła|ło|li|ły)(?![\p{L}\p{N}_])`;
+const pastForm = String.raw`(?!${pastAdjective})\p{L}{2,}?(?:łem|łam|łeś|łaś|liśmy|łyśmy|liście|łyście|ł|ła|ło|li|ły)`;
+const pastLead = String.raw`(?:${howLead}|(?<![\p{L}\p{N}_])(?:widzi\p{L}*|widzia\p{L}*|słysz\p{L}*|czuł\p{L}*|czuj\p{L}*|zauważ\p{L}*|spostrze\p{L}*|opowi\p{L}*|opowiad\p{L}*|uczy\p{L}*|naucz\p{L}*|rozumi\p{L}*|zrozumi\p{L}*|przekona\p{L}*|dziwi\p{L}*|podziw\p{L}*)(?: +(?:mi|ci|nam|wam|mu|jej|im|go|ją|ich|to|mnie|cię|nas|was|się))?)`;
+// „Jak tylko usłyszał” zawsze mówi o czasie, także przy czasownikach z listy sposobu.
+const pastAhead = String.raw` +(?:tylko +(?:${asSubject}){0,2}${pastForm}|(?:już +)?(?:${asSubject}){0,2}(?!${pastManner})${pastForm})(?![\p{L}\p{N}_])`;
+// „Jak kupiłem auto, przestałem…” oraz „Zadzwonił, jak dojechał”.
+export const pastWhenFirst = String.raw`jak(?=${pastAhead}[^,.;:!?…]{0,100},(?=[^.;!?…]*${pastWord}))`;
+export const pastWhenLast = String.raw`(?<=${pastWord}[^.;!?…]*, +(?:a +)?)(?<!${pastLead} *, +(?:a +)?)jak(?=${pastAhead}[^,.;:!?…]{0,100}(?:[.;!…]|$))`;
 // „Zadzwoń, kiedy dojedziesz” stawia ten sam warunek co „Zadzwoń, gdy dojedziesz”, więc „kiedy” na końcu zdania
 // też niesie treść warunku. Pytanie („Powiedz, kiedy wracasz?”) zostaje poza warunkiem.
-const cond = new RegExp(String.raw`(?:^|, *(?:a +)?)(?:jeśli|jeżeli|o ile|gdy|^kiedy(?= [^,]{2,100},)|(?<!${whenLead} *, *(?:a +)?)(?<=, *(?:a +)?)kiedy(?! +indziej)(?= [^,?]{2,100}[.!;…]?$)|^jak(?=${asWhenAhead}[^,]{0,100},)|(?<!${howLead} *, *(?:a +)?)(?<=, *(?:a +)?)jak(?=${asWhenAhead}[^,?]{0,100}[.!;…]?$)|pod warunkiem,? że) +((?:[^,]|(?<=\d),(?=\d))+)`, "iu");
+const cond = new RegExp(String.raw`(?:^|, *(?:a +)?)(?:jeśli|jeżeli|o ile|gdy|^kiedy(?= [^,]{2,100},)|(?<!${whenLead} *, *(?:a +)?)(?<=, *(?:a +)?)kiedy(?! +indziej)(?= [^,?]{2,100}[.!;…]?$)|^jak(?=${asWhenAhead}[^,]{0,100},)|^${pastWhenFirst}|${pastWhenLast}(?=[^,?]{0,120}$)|(?<!${howLead} *, *(?:a +)?)(?<=, *(?:a +)?)jak(?=${asWhenAhead}[^,?]{0,100}[.!;…]?$)|pod warunkiem,? że) +((?:[^,]|(?<=\d),(?=\d))+)`, "iu");
 export const conditionOf = (text) => text.match(cond)?.[1].toLowerCase();
 const attachment =
   /(?<!\p{L})(załącznik(?:ach|iem|ów|a|u|i)?|tabel(?:a|i|ę|ą)|rozdział(?:u|em|ach)?|(?:punkt(?:u|em)?|punkcie)|sekcj[aię]) +(?:nr\.? +)?([A-Z]|\d+[a-zA-Z]?(?:\.\d+)*|[IVXLCDM]+)(?![\p{L}\d])/gu;

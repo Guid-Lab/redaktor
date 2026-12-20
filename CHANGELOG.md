@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.165] - 2026-12-20
+
+### Fixed
+- Potoczne „jak” w czasie przeszłym znaczy „kiedy”, gdy zdanie główne też mówi o przeszłości: „Jak kupiłem auto, przestałem jeździć autobusem.” → „Kiedy kupiłem auto, …”, „Zadzwonił, jak dojechał.” → „Zadzwonił, kiedy dojechał.” i „jak tylko wylądowałam” → „kiedy tylko wylądowałam” nie dają już fałszywego `WARUNEK`. Usunięty warunek nadal daje `WARUNEK`. „Jak wspomniałem”, „jak kazałeś”, „jak się okazało”, „jak umiał”, „jak mały chłopiec” i „widziałem, jak upadł” mówią o sposobie, źródle albo treści, więc zamiana na „kiedy” daje alarm. Szczegóły: [porownanie.md](docs/porownanie.md#szyk-w-zdaniu).
+
+Wszystkie 56 nowych par kontrolnych jest zgodnych (poprzednia wersja myliła się w 22). Na 9954 wcześniejszych parach nie doszła żadna nowa niezgodność; zostało 486 niezgodnych z oczekiwaniem. Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał zmian.
+
 ## [1.17.164] - 2026-12-20
 
 ### Fixed

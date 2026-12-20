@@ -52,7 +52,7 @@ import { compareRhythms, readRhythms, settleRhythms } from "./rhythm.mjs";
 import { compareRanges, compareSides, readBoundaries, settleBoundaries, settledWords } from "./boundaries.mjs";
 import { maskCode, proseLines, protectQuotes, sentencesOf, startsListItem } from "./prose.mjs";
 import { parcel, possibleRecipientChange, splitTransfer, wrappedTransfer, readEvents, alignEvents, changedFields, describeEvent, alignHints } from "./events.mjs";
-import { movedDay, compareOrdinalScope, compareDeadlines, compareWorkTimes, compareListScopes, readLogic, wrappedCondition, readOpening, readMeaning, readPeriodRelations, compareMeaning, requirementPattern, requirementContent, obligationContent, permissionContent, orderContent, commonRequirement, looseRequirement, possibleParaphrase, whenLead, howLead, asWhenAhead } from "./meaning.mjs";
+import { movedDay, compareOrdinalScope, compareDeadlines, compareWorkTimes, compareListScopes, readLogic, wrappedCondition, readOpening, readMeaning, readPeriodRelations, compareMeaning, requirementPattern, requirementContent, obligationContent, permissionContent, orderContent, commonRequirement, looseRequirement, possibleParaphrase, whenLead, howLead, asWhenAhead, pastWhenFirst, pastWhenLast } from "./meaning.mjs";
 import { register, introduced, changedRules } from "./register.mjs";
 import { circumstance, compareCircumstances } from "./syntax.mjs";
 import { compareDocumentSeries, compareSignatureRecords, compareSigners, lookup, trackReferences, compareReferences, decisionActor, wrappedSignature } from "./people.mjs";
@@ -462,6 +462,7 @@ const laterWhen = new RegExp(String.raw`(?<=, +)(?<!${whenLead} *, +)kiedy(?! +i
 const askedWhen = new RegExp(String.raw`${whenLead} *, +$`, "iu");
 // Potoczne „jak” w znaczeniu „kiedy” opisuje asWhenAhead w meaning.mjs.
 const asWhen = new RegExp(String.raw`(?:(?<=^|[.!?…;] +)|(?<=, +)(?<!${howLead} *, +))jak(?=${asWhenAhead}[^,.;:!?…]{0,100}(?:[,.;!…]|$))`, "giu");
+const pastWhen = new RegExp(String.raw`(?<=^|[.!?…;] +)${pastWhenFirst}|${pastWhenLast}`, "giu");
 const onlyWhen = /(?<![\p{L}\p{N}_])tylko +wtedy,? +kiedy(?![\p{L}\p{N}_])/giu;
 const abilityMarker = new RegExp(String.raw`(?<![\p{L}\p{N}_])(?:${ability})(?![\p{L}\p{N}_])`, "giu");
 const phrases = new Set(["DATA", "TERMIN", "GRANICA", "WARUNEK", "MODALNOSC", "KWOTA", "MIARA", "PROCENT"]);
@@ -1120,6 +1121,14 @@ function extract(text, morph, places, glossary, markdown) {
     for (const m of whole.matchAll(asWhen)) {
       if (m.index >= normalized.length) break;
       if (m.index < consumed || (wrapped && m.index >= wrapped.at) || direct.some(x => x.index === m.index)) continue;
+      add("WARUNEK", m.index, line.slice(m.index, m.index + m[0].length), "kiedy");
+    }
+    for (const m of whole.matchAll(pastWhen)) {
+      if (m.index >= normalized.length) break;
+      // „Wyszło, jak wyszło” nie mówi o czasie.
+      const said = whole.slice(0, m.index).match(/(\p{L}+)[^\p{L}]*$/u)?.[1], then = whole.slice(m.index + 3).match(/^ +(\p{L}+)/u)?.[1];
+      if (said && then && said.toLowerCase() === then.toLowerCase()) continue;
+      if (m.index < consumed || (wrapped && m.index >= wrapped.at) || direct.some(x => x.index === m.index) || found.some(x => x.id === "WARUNEK" && x.at === m.index)) continue;
       add("WARUNEK", m.index, line.slice(m.index, m.index + m[0].length), "kiedy");
     }
     // „Tylko wtedy, kiedy” to jeden warunek, tak jak „tylko wtedy, gdy”.
