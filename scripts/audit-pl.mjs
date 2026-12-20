@@ -227,9 +227,11 @@ const wordStart = "(?:" + numberWords + ")(?![\\p{L}\\p{N}_])";
 const rangeEnd = "(?:[−+-]?\\d+|" + wordNumber + ")";
 // „Należy podkreślić, że” na początku zdania to wtręt piszącego, nie obowiązek czytelnika.
 const remark = "(?!(?<=(?:^|[.!?]) *(?:(?:ponadto|jednocześnie|jednak|dodatkowo|również|tu|tutaj) +)?)(?:należy|trzeba) +(?:także +|też +|również +|jednak +)?(?:podkreślić|zauważyć|zaznaczyć|dodać|wspomnieć|nadmienić|przypomnieć|pamiętać)(?: +(?:także|też|również|jednak))?, +(?:że|iż)(?![\\p{L}]))";
+// „Najszybciej, jak się da”, „możliwie szybko” i „jak najszybciej” to ten sam termin.
+const soonest = "(?:możliwie +)?najszybciej,? +jak +(?:to +|tylko +)*(?:się +(?:tylko +)?(?:da|dało|uda)|możliwe|można|(?:u(?:miem|miesz|mie|miemy|miecie|mieją)|mo(?:gę|żesz|że|żemy|żecie|gą)|potraf(?:ię|isz|i|imy|icie|ią)|(?:mógł|mogł|umiał|umiel|potrafił|potrafil)\\p{L}*)(?![\\p{L}]))|możliwie +(?:jak +)?(?:najszybciej|najprędzej)|w +możliwie +najkrótszym +(?:czasie|terminie)|jak +najszybciej|jak +najprędzej";
 const rules = {
   DATA: date,
-  TERMIN: "(?:nie|bez)zwłocznie|natychmiast|od +razu|jak +najszybciej|bez +zbędnej +zwłoki|w +dniu +dzisiejszym|temu|dziś|dzisiaj|jutro|pojutrze|(?:przed)?wczoraj|(?:dzisiejsz|(?:po)?jutrzejsz|(?:przed)?wczorajsz)\\p{L}*(?= +(?:noc|wiecz|ran[ek]|porank|poranek|popołud|przedpołud))|poniedziałek|wtorek|środ[ęa]|czwartek|piątek|sobot[ęa]|niedziel[ęa]",
+  TERMIN: "(?:nie|bez)zwłocznie|natychmiast|od +razu|" + soonest + "|bez +zbędnej +zwłoki|w +dniu +dzisiejszym|temu|dziś|dzisiaj|jutro|pojutrze|(?:przed)?wczoraj|(?:dzisiejsz|(?:po)?jutrzejsz|(?:przed)?wczorajsz)\\p{L}*(?= +(?:noc|wiecz|ran[ek]|porank|poranek|popołud|przedpołud))|poniedziałek|wtorek|środ[ęa]|czwartek|piątek|sobot[ęa]|niedziel[ęa]",
   PRZEPIS: legal,
   GODZINA: String.raw`\d{1,2}:\d{2}(?::\d{2})?`,
   KWOTA: String.raw`${number} *(?:(?:${scale}) *)?(?:zł|złot(?:y|e|ych|ego|ymi|ym)|pln|eur|euro|usd|dolar(?:y|ów|a|ami|om)?|[$€])(?: (?:netto|brutto))?`,
@@ -591,6 +593,7 @@ function keyOf(id, raw) {
   // „Dzisiejszej nocy” to „dziś w nocy”, a „jutrzejszego ranka” to „jutro rano”: porę porównują pory dnia.
   if (id === "TERMIN" && /^(?:dzisiejsz|(?:po)?jutrzejsz|(?:przed)?wczorajsz)/u.test(lower))
     return lower.startsWith("dzisiejsz") ? "dziś" : lower.startsWith("pojutrz") ? "pojutrze" : lower.startsWith("jutrz") ? "jutro" : lower.replace(/sz\p{L}*$/u, "");
+  if (id === "TERMIN" && /^(?:możliwie |w możliwie |najszybciej|jak najprędzej)/u.test(lower)) return "jak najszybciej";
   if (id === "TERMIN") return ["dzisiaj", "w dniu dzisiejszym"].includes(lower) ? "dziś" : lower;
   if (id === "MODALNOSC" && lower === "przypuszczalnie") return "prawdopodobnie";
   if (id === "ZAKRES" && lower === "każdego dnia") return "codziennie";

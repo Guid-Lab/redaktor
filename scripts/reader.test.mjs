@@ -128,12 +128,30 @@ for (const [a, b] of [
   ["Zadzwoń niezwłocznie.", "Zadzwoń od razu."],
   ["Wyślij dokumenty natychmiast.", "Wyślij dokumenty jak najszybciej."],
   ["Zadzwoń od razu.", "Zadzwoń jak najszybciej."],
+  ["Zadzwoń najszybciej, jak się da.", "Zadzwoń natychmiast."],
 ]) test(`Pilny termin innymi słowami to możliwa parafraza: ${title(a, b)}`, () => {
   for (const [x, y] of [[a, b], [b, a]]) {
     const { changes, paraphrases } = run(x, y);
     assert.deepEqual(changes, []);
     assert.deepEqual(paraphrases.map((p) => p.id), ["TERMIN"]);
   }
+});
+
+for (const [a, b] of [
+  ["Zrób to najszybciej, jak się da.", "Zrób to jak najszybciej."],
+  ["Odpowiedz najszybciej, jak to możliwe.", "Odpowiedz jak najszybciej."],
+  ["Biegł najszybciej, jak mógł.", "Biegł jak najszybciej."],
+  ["Załatw to możliwie najszybciej.", "Załatw to jak najszybciej."],
+  ["Zgłoś usterkę w możliwie najkrótszym terminie.", "Zgłoś usterkę jak najprędzej."],
+]) test(`„Najszybciej, jak się da” to ten sam termin co „jak najszybciej”: ${title(a, b)}`, () => {
+  for (const [x, y] of [[a, b], [b, a]]) assert.deepEqual(run(x, y).changes, []);
+});
+
+for (const [a, b] of [
+  ["Zrób to najszybciej, jak się da.", "Zrób to jutro."],
+  ["Prześlij raport w możliwie najkrótszym terminie.", "Prześlij raport."],
+]) test(`Zmieniony lub usunięty pilny termin to alarm: ${title(a, b)}`, () => {
+  for (const [x, y] of [[a, b], [b, a]]) assert.ok(run(x, y).changes.some((c) => c.id === "TERMIN"));
 });
 
 test("Regulamin przepisany na „ty” zgłasza jedną zmianę siły, a pozostałe pokazuje jako możliwe parafrazy", () => {

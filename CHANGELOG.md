@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.164] - 2026-12-20
+
+### Fixed
+- „Najszybciej, jak się da”, „najszybciej, jak to możliwe”, „najszybciej, jak możesz” (też „mógł”, „umiał”, „potrafił”), „możliwie najszybciej”, „jak najprędzej” i „w możliwie najkrótszym terminie” mają ten sam klucz `TERMIN` co „jak najszybciej”. „Zrób to najszybciej, jak się da.” → „Zrób to jak najszybciej.” nie daje już fałszywego `TERMIN`, a zamiana na „od razu”, „natychmiast” lub „niezwłocznie” jest możliwą parafrazą jak dla „jak najszybciej”. Zamiana na dzień („→ jutro”) i usunięcie terminu nadal dają `TERMIN`. Samo „możliwie szybko” zostaje poza terminem. Szczegóły: [porownanie.md](docs/porownanie.md).
+
+Wszystkie 27 nowych par kontrolnych jest zgodnych (poprzednia wersja myliła się w 20). Na 9927 wcześniejszych parach nie doszła żadna nowa niezgodność; zostało 486 niezgodnych z oczekiwaniem. Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał zmian.
+
 ## [1.17.163] - 2026-12-20
 
 ### Fixed

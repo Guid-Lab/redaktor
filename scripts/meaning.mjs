@@ -1262,8 +1262,10 @@ export function possibleParaphrase({ id, before, after }, keys) {
       [before, after].every(x => keys.get(x)?.startsWith("wymóg:") && commonRequirement(keys.get(x).slice(6)));
   if (id === "TRESC-WARUNKU") return logic(a) === logic(b);
   // „Niezwłocznie” i „natychmiast” to w prawie różne terminy. „Od razu” i „jak najszybciej” zastępują oba.
-  if (id === "TERMIN" && [a, b].some((x) => /^(?:od razu|jak najszybciej)$/u.test(x)))
-    return [a, b].every((x) => /^(?:od razu|jak najszybciej|natychmiast|(?:nie|bez)zwłocznie|bez zbędnej zwłoki)$/u.test(x));
+  // Klucz łączy „najszybciej, jak się da” z „jak najszybciej”.
+  const soon = [keys.get(before) ?? a, keys.get(after) ?? b];
+  if (id === "TERMIN" && soon.some((x) => /^(?:od razu|jak najszybciej)$/u.test(x)))
+    return soon.every((x) => /^(?:od razu|jak najszybciej|natychmiast|(?:nie|bez)zwłocznie|bez zbędnej zwłoki)$/u.test(x));
   return ["MODALNOSC", "WARUNEK", "GRANICA", "TERMIN"].includes(id) && classes.has(a) && classes.get(a) === classes.get(b);
 }
 

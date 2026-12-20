@@ -210,7 +210,12 @@ czasownika, jeśli reszta polecenia brzmi tak samo („należy wypełnić” →
 „należy podpisać”), więc czynności porównaj samodzielnie.
 
 „Od razu” i „jak najszybciej” to możliwe parafrazy słów „niezwłocznie”
-i „natychmiast”. Zamiana „niezwłocznie” → „natychmiast” zostaje alarmem, bo
+i „natychmiast”. „Najszybciej, jak się da”, „najszybciej, jak to możliwe”,
+„najszybciej, jak możesz”, „możliwie najszybciej”, „jak najprędzej” i „w możliwie
+najkrótszym terminie” znaczą to samo co „jak najszybciej”, więc ich zamiana nie
+daje `TERMIN`. Zamiana na datę lub dzień („najszybciej, jak się da” → „jutro”)
+i usunięcie terminu nadal dają `TERMIN`. Samo „możliwie szybko” nie jest
+terminem, bo często opisuje sposób („działa możliwie szybko”). Zamiana „niezwłocznie” → „natychmiast” zostaje alarmem, bo
 w przepisach i umowach te słowa mogą oznaczać różne terminy.
 
 „Istnieje konieczność wymiany filtra” ma siłę obowiązku jak „Trzeba wymienić
