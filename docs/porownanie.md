@@ -866,9 +866,29 @@ uzasadniony wniosek”).
 - Gdy to samo zdanie ma już sygnał `PODMIOT`, `STRONA`, `ZAMIANA`, `WNIOSKODAWCA`
   albo `ROLE`, drugi sygnał nie powstaje.
 
+- Inny wnioskodawca w tym samym zapisie („Na wniosek rady wójt podpisał umowę.”
+  → „Na wniosek zarządu wójt podpisał umowę.”) daje `WNIOSEK`, gdy żaden inny
+  sygnał nie opisał już tego zdania.
+
 Audyt szuka zdania o tych samych słowach. Nie zgłasza samego zniknięcia
 przymiotnika („na uzasadniony wniosek” → „na wniosek”). Gdy zdanie przepisano
 innymi słowami, sprawdź samodzielnie, kto składa wniosek, a kto działa.
+
+### W czyim imieniu
+
+„W imieniu gminy wójt podpisał umowę.” mówi, kto podpisał i kogo umowa wiąże.
+Gdy reprezentowany zniknie, zmieni się albo stanie się wykonawcą, audyt daje
+sygnał `REPREZENTACJA`. Czyta zapisy „w imieniu”, „w swoim imieniu”, „z
+upoważnienia”, „z ramienia”, „z pełnomocnictwa” i „w zastępstwie”. Działa tak
+samo jak `WNIOSEK`.
+
+- „W imieniu gminy wójt podpisał umowę.” → „Wójt podpisał umowę.” daje alarm.
+- „W imieniu gminy wójt podpisał umowę.” → „W imieniu powiatu wójt podpisał
+  umowę.” daje alarm.
+- „Wójt w imieniu gminy podpisał umowę.” → „Gmina podpisała umowę.” daje alarm.
+- Zapis przeniesiony w zdaniu („Wójt podpisał umowę w imieniu gminy.”) albo
+  oddany innymi słowami („Wójt, reprezentując gminę, podpisał umowę.”)
+  przechodzi bez alarmu.
 
 ### Źródło opinii
 

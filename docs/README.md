@@ -82,6 +82,7 @@ Sygnały wymienione na stronach dokumentacji i miejsce, w którym są opisane.
 | `SLOWO-PYTAJNE` | [Porównanie dwóch wersji: Słowo pytające](porownanie.md#słowo-pytające) |
 | `TRWALOSC` | [Porównanie dwóch wersji: Stan tymczasowy i stały](porownanie.md#stan-tymczasowy-i-stały) |
 | `WNIOSEK` | [Porównanie dwóch wersji: Na czyj wniosek](porownanie.md#na-czyj-wniosek) |
+| `REPREZENTACJA` | [Porównanie dwóch wersji: W czyim imieniu](porownanie.md#w-czyim-imieniu) |
 | `RELACJA-CZASU` | [Porównanie dwóch wersji: Miary czasu w odmianie i związek czasu](porownanie.md#miary-czasu-w-odmianie-i-związek-czasu), [Porównanie dwóch wersji: Ten sam dzień, inny termin](porownanie.md#ten-sam-dzień-inny-termin) |
 | `RJP-CZY-BY` | [Linter: Sygnały](linter.md#sygnały) |
 | `RJP-MARKA` | [Linter: Sygnały](linter.md#sygnały) |

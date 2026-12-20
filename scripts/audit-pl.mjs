@@ -29,7 +29,7 @@ import { compareSources } from "./sources.mjs";
 import { compareTopics } from "./topics.mjs";
 import { compareAsking, compareQuestions } from "./questions.mjs";
 import { compareLasting } from "./lasting.mjs";
-import { compareRequests } from "./requests.mjs";
+import { addSwaps, compareRequests } from "./requests.mjs";
 import { compareTenses } from "./tense.mjs";
 import { compareSwaps } from "./swaps.mjs";
 import { limits, plainLimits } from "./limits.mjs";
@@ -1635,7 +1635,7 @@ function compareTexts(before, after, { events = false, morfeusz = false, glossar
   compareQuestions([first.rows, second.rows], changes);
   compareAsking([first.rows, second.rows], changes);
   compareLasting([first.rows, second.rows], changes);
-  compareRequests([first.rows, second.rows], changes);
+  const requestSwaps = compareRequests([first.rows, second.rows], changes);
   compareRhythms(rhythms, changes, c => possibleParaphrase(c, keys));
   compareRanges(boundaries, changes);
   compareSides(boundaries, changes);
@@ -1710,6 +1710,7 @@ function compareTexts(before, after, { events = false, morfeusz = false, glossar
   compareExchange([first.rows, second.rows], changes, redundant);
   hideReordered([first.rows, second.rows], changes, redundant);
   compareScope([first.rows, second.rows], changes, redundant);
+  addSwaps(requestSwaps, changes, redundant);
   changes.sort((a, b) => {
     const x = a.before ?? a.after, y = b.before ?? b.after;
     return x.line - y.line || x.column - y.column;
@@ -1806,6 +1807,7 @@ const prompts = {
   "SLOWO-PYTAJNE": "Czy pytanie nadal dotyczy tego samego: faktu, czasu, miejsca, przyczyny, sposobu, osoby albo liczby?",
   TRWALOSC: "Czy stan jest tymczasowy, stały, czy tekst nic o tym nie mówi?",
   WNIOSEK: "Na czyj wniosek lub prośbę następuje czynność? Wnioskodawca nie musi być tym, kto ją wykonuje.",
+  REPREZENTACJA: "W czyim imieniu lub z czyjego upoważnienia działa wykonawca? Reprezentowany nie musi być tym, kto wykonuje czynność.",
   "KONTEKST-ZDARZENIA": "Sprawdź, czy zmieniła się okoliczność lub treść wtrącenia i do kogo się odnosi.",
   ROLE: "Czy zamieniono role: kto co robi, komu i z czym?",
   "ZAKRES-TYLKO": "Sprawdź osobno, kogo wyklucza „tylko” lub „wyłącznie” i czego jest „część”. Sama wyłączność grupy nie oznacza udziału wszystkich jej członków.",

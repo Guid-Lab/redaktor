@@ -51,6 +51,45 @@ for (const [a, b] of [
   });
 }
 
+// Inna strona w tym samym zapisie, gdy żaden inny sygnał jej nie opisał.
+for (const [id, a, b] of [
+  ["WNIOSEK", "Na wniosek rady wójt podpisał umowę.", "Na wniosek zarządu wójt podpisał umowę."],
+  ["REPREZENTACJA", "W imieniu gminy wójt podpisał umowę.", "W imieniu powiatu wójt podpisał umowę."],
+]) {
+  test(`inna strona: ${b}`, () => {
+    assert.deepEqual(run(a, b).map((c) => [c.id, c.before.frag, c.after.frag]), [[id, a, b]]);
+  });
+}
+
+// Działanie w czyimś imieniu zniknęło albo reprezentowany stał się wykonawcą.
+for (const [a, b] of [
+  ["W imieniu gminy wójt podpisał umowę.", "Wójt podpisał umowę."],
+  ["Wójt w imieniu gminy podpisał umowę.", "Gmina podpisała umowę."],
+  ["Z upoważnienia zarządu dyrektor zawarł umowę.", "Dyrektor zawarł umowę."],
+  ["W zastępstwie prezesa wiceprezes podpisał aneks.", "Wiceprezes podpisał aneks."],
+  ["Z ramienia spółki umowę podpisał prokurent.", "Umowę podpisał prokurent."],
+]) {
+  test(`reprezentacja: ${a} / ${b}`, () => {
+    assert.deepEqual(run(a, b).map((c) => [c.id, c.before.frag, c.after.frag]), [["REPREZENTACJA", a, b]]);
+  });
+}
+
+for (const [a, b] of [
+  ["W imieniu gminy wójt podpisał umowę.", "Wójt podpisał umowę w imieniu gminy."],
+  ["W swoim imieniu wójt podpisał umowę.", "W swoim imieniu wójt zawarł umowę."],
+  ["W imieniu gminy wójt podpisał umowę.", "Wójt, reprezentując gminę, podpisał umowę."],
+  ["Na wniosek pana Kowalskiego komisja zmieniła termin.", "Na wniosek Kowalskiego komisja zmieniła termin."],
+  ["Na wniosek rady wójt podpisał umowę.", "Wójt podpisał umowę na wniosek rady."],
+]) {
+  test(`bez alarmu strony: ${a} / ${b}`, () => {
+    assert.deepEqual(run(a, b).filter((c) => c.id === "WNIOSEK" || c.id === "REPREZENTACJA"), []);
+  });
+}
+
+test("zmianę wtrąconego wnioskodawcy zgłasza tylko KONTEKST-ZDARZENIA", () => {
+  assert.deepEqual(run("Komisja, na prośbę prezesa, podpisała umowę.", "Komisja, na prośbę skarbnika, podpisała umowę.").map((c) => c.id), ["KONTEKST-ZDARZENIA"]);
+});
+
 test("Długi tekst z wieloma wnioskami porównujemy szybko", async () => {
   const { compareRequests } = await import("./requests.mjs");
   const { clock } = await import("./cpu-clock.mjs");

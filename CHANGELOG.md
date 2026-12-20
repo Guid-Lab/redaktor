@@ -2,6 +2,18 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.180] - 2026-12-20
+
+### Added
+- Sygnał `REPREZENTACJA`: działanie w czyimś imieniu. „W imieniu gminy wójt podpisał umowę.” → „Wójt podpisał umowę.”, → „W imieniu powiatu wójt podpisał umowę.” i → „Gmina podpisała umowę.” dają alarm. Czyta „w imieniu”, „w swoim imieniu”, „z upoważnienia”, „z ramienia”, „z pełnomocnictwa” i „w zastępstwie”. Zapis przeniesiony w zdaniu albo oddany innymi słowami („Wójt, reprezentując gminę, podpisał umowę.”) nie daje sygnału.
+
+### Fixed
+- Inny wnioskodawca w tym samym zapisie („Na wniosek rady wójt podpisał umowę.” → „Na wniosek zarządu wójt podpisał umowę.”) daje `WNIOSEK`. Wcześniej przechodził bez sygnału. Gdy zdanie opisał już inny sygnał (`STRONA`, `KONTEKST-ZDARZENIA`, `PODMIOT`), drugi nie powstaje.
+
+Szczegóły: [porownanie.md](docs/porownanie.md#w-czyim-imieniu).
+
+Z 15 nowych par kontrolnych wszystkie są zgodne (poprzednia wersja myliła się w 7). Cztery znane luki z 1.17.179 („w imieniu gminy”) są teraz zgodne. Na 10567 wcześniejszych parach nie doszła żadna nowa niezgodność; zostało 495 niezgodnych, ta sama lista co w 1.17.178. Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał zmian.
+
 ## [1.17.179] - 2026-12-20
 
 ### Fixed
