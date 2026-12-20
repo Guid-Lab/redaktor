@@ -220,7 +220,11 @@ drugi wiersz. Odczyt obejmuje pojedyncze określenie odbiorcy i przedmiotu,
 np. „Inspektor przekazał” oraz „kierownikowi notatkę”.
 W prostych zdaniach biernych, np. „Plan został przekazany Ewie przez Jana”,
 wskazuje wykonawcę po „przez”. Łączy wybrane formy czynne i bierne na podstawie
-czasownika, przedmiotu i odmiany nazw. Przy odbiorze pole `from` opisuje odbierającego. Przy zaimku na początku dopełnienia zwraca
+czasownika, przedmiotu i odmiany nazw. Inny wykonawca po „przez” daje `PODMIOT`
+(„Plan został zatwierdzony przez wójta” → „…przez starostę”), tak samo jego
+zniknięcie („Plan został zatwierdzony”), chyba że poprzednie zdanie nazywa tę samą rolę.
+Imiesłów bez słowa posiłkowego i bez „przez” („Plan zatwierdzony obowiązuje od maja”)
+nie wskazuje wykonawcy i nie daje sygnału. Przy odbiorze pole `from` opisuje odbierającego. Przy zaimku na początku dopełnienia zwraca
 `pronoun` oraz puste `to` (null). Sprawdź ręcznie odniesienia zaimków, zmianę
 strony, listy odbiorców i zdania złamane między wierszami. Skrypt zachowuje kontrolę
 pojedynczych liczb i innych sygnałów także poza rozpoznanymi czynnościami.

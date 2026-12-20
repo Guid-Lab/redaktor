@@ -504,3 +504,39 @@ for (const [a,b] of [
 ]) test(`ten sam wykonawca po zmianie szyku ${a} / ${b}`, () => {
   for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(audit(x,y).changes, []);
 });
+for (const [a,b] of [
+  ["Dyrektor szkoły został odwołany przez burmistrza.", "Dyrektor szkoły został odwołany przez radę."],
+  ["Plan został zatwierdzony przez wójta.", "Plan został zatwierdzony przez starostę."],
+  ["Plan zatwierdzony przez radę obowiązuje od maja.", "Plan zatwierdzony przez wójta obowiązuje od maja."],
+  ["Plan został zatwierdzony przez wójta.", "Plan został zatwierdzony."],
+  ["Wniosek zostanie rozpatrzony przez komisję.", "Wniosek zostanie rozpatrzony przez zarząd."],
+  ["Uchwała została przyjęta przez radę gminy.", "Uchwała została przyjęta przez radę powiatu."],
+  ["Ustawa została uchwalona przez Sejm.", "Ustawa została uchwalona przez Senat."],
+]) test(`wykonawca strony biernej ${a} / ${b}`, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(audit(x,y).changes.map(c=>c.id),["PODMIOT"]);
+});
+for (const [a,b] of [
+  ["Wójt przygotował plan. Plan został zatwierdzony przez wójta.", "Wójt przygotował plan. Plan został zatwierdzony."],
+  ["Plan został zatwierdzony przez wójta.", "Plan zatwierdził wójt."],
+  ["Plan został zatwierdzony przez wójta.", "Wójt zatwierdził plan."],
+  ["Plan został zatwierdzony przez wójta gminy.", "Plan został zatwierdzony przez wójta."],
+  ["Wniosek został złożony przez klienta.", "Wniosek został złożony przez klientów."],
+  ["Uczennica została pochwalona przez nauczyciela.", "Nauczyciel pochwalił uczennicę."],
+  ["Projekt został przyjęty przez zarząd.", "Zarząd przyjął projekt."],
+]) test(`ten sam wykonawca strony biernej ${a} / ${b}`, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(audit(x,y).changes, []);
+});
+for (const [a,b] of [
+  ["Gmina zatwierdziła plan.", "Powiat zatwierdził plan."],
+  ["Powiat zatwierdził plan.", "Województwo zatwierdziło plan."],
+  ["Szkoła jest prowadzona przez gminę.", "Szkoła jest prowadzona przez powiat."],
+  ["Droga została przejęta przez powiat.", "Droga została przejęta przez województwo."],
+]) test(`powiat i województwo jako wykonawca ${a} / ${b}`, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(audit(x,y).changes.map(c=>c.id),["PODMIOT"]);
+});
+for (const [a,b] of [
+  ["Powiat zatwierdził plan.", "Plan zatwierdził powiat."],
+  ["Szkoła jest prowadzona przez powiat.", "Powiat prowadzi szkołę."],
+]) test(`ten sam powiat jako wykonawca ${a} / ${b}`, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(audit(x,y).changes, []);
+});

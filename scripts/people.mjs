@@ -279,6 +279,7 @@ for (const [subject, recipient, accusative = subject] of [
   ["przedszkole", "przedszkolu"], ["nadleśnictwo", "nadleśnictwu"],
   ["muzeum", "muzeum"], ["centrum", "centrum"],
   ["sejm", "sejmowi"], ["senat", "senatowi"], ["wspólnota", "wspólnocie", "wspólnotę"],
+  ["powiat", "powiatowi"], ["województwo", "województwu"],
 ]) {
   decisionRoles.set(subject, [subject, subject === recipient ? subject : null, subject === accusative ? subject : null]);
   if (subject !== accusative) decisionRoles.set(accusative, [null, null, subject]);
@@ -692,7 +693,44 @@ export function decisionActor(text, list, location, next = "", trailing = "") {
     if (key) Object.assign(entry, { context: action + " / " + key, request: key });
     list.push(entry);
   }
+  if (list.length === initial && passiveAgent(simple ? main : text, list, location)) return;
   if (list.length === initial) keepRequest(simple ? main : text, list, () => ownActor(simple ? main : text, list, location));
+}
+
+// „Plan został zatwierdzony przez wójta” i „…przez starostę”: wykonawcę strony biernej wskazuje „przez”.
+// „Plan został zatwierdzony” nie nazywa wykonawcy. Para z wersją, która go nazywa, zmienia podmiot,
+// chyba że poprzednie zdanie tej wersji nazywa tę samą rolę.
+const auxiliary = /^(?:został[aoy]?|zostali|zostanie|zostaną|był[aoy]?|byli|będzie|będą|jest|są)$/u;
+const participle = /^\p{L}{3,}(?:n[yaei]|on[yaei]|t[yaei]|ci)$/u;
+const agentName = (word) => {
+  const own = decisionRole(word, 2);
+  if (own) return own;
+  const role = partyRoles.get(word);
+  return role && /a/iu.test(role.cases) && !loose(role.name) ? role.name : null;
+};
+function passiveAgent(raw, list, location) {
+  const text = dropDate(raw).replace(/\.$/u, "");
+  if (text.length > 100 || /[^\p{L} ]/u.test(text)) return false;
+  const words = dropTime(text.toLowerCase().split(/ +/u));
+  if (words.length < 3 || words.length > 9 || words.some((w) => /^(?:i|oraz|lub|albo|ani|czy|nie|się|któr\p{L}+)$/u.test(w))) return false;
+  const by = words.indexOf("przez");
+  if (by >= 0 && words.indexOf("przez", by + 1) >= 0) return false;
+  const verbs = words.map((w, i) => i).filter((i) => participle.test(words[i]) && (auxiliary.test(words[i - 1] ?? "") || (by < 0 ? i === 1 : by === i + 1)));
+  if (verbs.length !== 1) return false;
+  const at = verbs[0];
+  if (by < 0) {
+    // Bez „przez” imiesłów musi stać po posiłkowym („został zatwierdzony”): „Rada gminy przyjęła budżet” ma wykonawcę w mianowniku.
+    if (!auxiliary.test(words[at - 1] ?? "")) return false;
+    list.push({ id: "PODMIOT", context: "bierna: " + words.join(" "), value: "", implicit: raw, location });
+    return true;
+  }
+  if (by !== at + 1) return false;
+  const who = agentName(words[by + 1] ?? "");
+  if (!who) return false;
+  const unit = unitOf.test(words[by + 2] ?? "") ? words[by + 2] : "";
+  const rest = words.filter((_, i) => i < by || i > by + (unit ? 2 : 1));
+  list.push({ id: "PODMIOT", context: "bierna: " + rest.join(" "), value: unitName(who, unit), location, exact: true });
+  return true;
 }
 
 const roleName = (word) =>

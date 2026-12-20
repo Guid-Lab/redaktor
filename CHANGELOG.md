@@ -2,6 +2,16 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.183] - 2026-12-20
+
+### Fixed
+- Inny wykonawca w stronie biernej daje `PODMIOT`: „Plan został zatwierdzony przez wójta.” → „Plan został zatwierdzony przez starostę.”, „Dyrektor szkoły został odwołany przez burmistrza.” → „…przez radę.”, „Wniosek zostanie rozpatrzony przez komisję.” → „…przez zarząd.”, „Uchwała została przyjęta przez radę gminy.” → „…przez radę powiatu.” i „Plan zatwierdzony przez radę obowiązuje od maja.” → „Plan zatwierdzony przez wójta obowiązuje od maja.”. Zniknięcie wykonawcy („Plan został zatwierdzony przez wójta.” → „Plan został zatwierdzony.”) też daje `PODMIOT`, chyba że poprzednie zdanie nazywa tę samą rolę. Wcześniej te pary przechodziły bez sygnału. Zmiana strony przy tym samym wykonawcy („Plan zatwierdził wójt.”) nadal nie daje sygnału.
+- Audyt zna powiat i województwo jako wykonawców: „Gmina zatwierdziła plan.” → „Powiat zatwierdził plan.” i „Szkoła jest prowadzona przez gminę.” → „…przez powiat.” dają `PODMIOT`.
+
+Szczegóły: [czynnosci.md](docs/czynnosci.md#szyk-warunek-i-strona-bierna).
+
+Z 41 nowych par kontrolnych z określonym wynikiem 40 jest zgodnych (poprzednia wersja myliła się w 14). Jedna to opisana granica: imiesłów bez słowa posiłkowego i bez wykonawcy („Plan zatwierdzony obowiązuje od maja.”) nie daje sygnału. W sondzie na 10632 parach lista niezgodnych jest taka sama jak w 1.17.182. Fuzz różnicowy na dokumentacji i materiałach badawczych (52073 zdania) nie pokazał zmian.
+
 ## [1.17.182] - 2026-12-20
 
 ### Fixed
