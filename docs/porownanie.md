@@ -777,6 +777,27 @@ zdanie traci znak zapytania albo go zyskuje, audyt daje sygnał `PYTANIE`.
 Audyt porównuje tylko zdania o tych samych słowach. Pytanie przepisane innymi
 słowami („Czy umowa obowiązuje?” → „Umowa jest ważna.”) sprawdź samodzielnie.
 
+### Słowo pytające
+
+„Nie wiem, kiedy przyjdzie” pyta o czas, a „Nie wiem, czy przyjdzie” o to, czy
+w ogóle przyjdzie. Gdy w pytaniu zależnym albo na początku pytania zmieni się
+słowo pytające, a reszta zdania zostanie, audyt daje sygnał `SLOWO-PYTAJNE`.
+Pytanie zależne to część zdania po przecinku i czasowniku wiedzy, pytania lub
+mówienia: „nie wiem”, „nie pamiętam”, „sprawdź”, „zapytaj”, „wyjaśnij”, „podaj”.
+
+- „Sprawdź, czy paczka dotarła.” → „Sprawdź, kiedy paczka dotarła.” daje alarm.
+- „Zapytaj, kto przyjdzie.” → „Zapytaj, czy ktoś przyjdzie.” daje alarm.
+- „Kiedy przyjdziesz?” → „Czy przyjdziesz?” daje alarm.
+- Odpowiedniki przechodzą bez alarmu: „dlaczego”, „czemu” i „z jakiego powodu”;
+  „jak” i „w jaki sposób”; „gdzie” i „w którym miejscu”; „kiedy”, „o której”
+  i „w którym momencie”.
+- Zdanie czasowe nie jest pytaniem: „Zadzwoń, jak dojedziesz.” → „Zadzwoń, kiedy
+  dojedziesz.” nie daje `SLOWO-PYTAJNE`.
+
+Po „napisz” albo „powiedz” „jak” bywa potoczne i znaczy „kiedy”: „Napisz, jak
+dojedziesz.” → „Napisz, kiedy dojedziesz.” daje alarm. Sprawdź wtedy, czy autor
+pytał o sposób, czy o czas.
+
 ### Stan tymczasowy i stały
 
 „Sklep jest tymczasowo zamknięty.” zapowiada, że sklep znowu się otworzy.
@@ -1295,7 +1316,8 @@ musi mieć te same słowa w tym samym szyku, a w zdaniu głównym „nie”, prz
 i liczby muszą stać przy tych samych słowach. To samo dotyczy „kiedy”, gdy
 stawia warunek: „Zadzwoń, kiedy dojedziesz.” → „Kiedy dojedziesz, zadzwoń.”.
 Po „nie wiem”, „nie mam pojęcia”, „zapytaj” albo „dzień” słowo „kiedy” zaczyna pytanie lub
-określenie czasu i nie jest warunkiem. Zdania z „aby” i „żeby” porównaj ręcznie.
+określenie czasu i nie jest warunkiem. Zmianę „kiedy” na „czy” w takim pytaniu
+pokazuje [`SLOWO-PYTAJNE`](#słowo-pytające). Zdania z „aby” i „żeby” porównaj ręcznie.
 Wspólny podmiot może przejść do warunku na początku zdania: „Klient płaci,
 gdy odbiera towar.” → „Gdy klient odbiera towar, płaci.”. Inny podmiot albo
 przeniesione „zawsze”, „tylko” czy „nie” dają alarm.

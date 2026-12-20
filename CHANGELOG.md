@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.161] - 2026-12-20
+
+### Added
+- Porównanie dwóch wersji ma sygnał `SLOWO-PYTAJNE`: zmiana słowa pytającego w pytaniu zależnym albo na początku pytania, gdy reszta zdania została. „Nie wiem, kiedy przyjdzie.” → „Nie wiem, czy przyjdzie.”, „Sprawdź, czy paczka dotarła.” → „Sprawdź, kiedy paczka dotarła.”, „Zapytaj, kto przyjdzie.” → „Zapytaj, czy ktoś przyjdzie.”, „Kiedy przyjdziesz?” → „Czy przyjdziesz?”. Wcześniej audyt milczał. Odpowiedniki („dlaczego”, „czemu”, „z jakiego powodu”; „jak”, „w jaki sposób”; „gdzie”, „w którym miejscu”; „kiedy”, „o której”) i zdania czasowe („Zadzwoń, jak dojedziesz.” → „Zadzwoń, kiedy dojedziesz.”) przechodzą bez tego sygnału. Szczegóły: [porownanie.md](docs/porownanie.md#słowo-pytające).
+
+Na 36 nowych parach kontrolnych zostały 2 niezgodności, obie dawne: fałszywy `WARUNEK` przy potocznym „jak” w znaczeniu „kiedy” (poprzednia wersja myliła się w 17). Na 9807 wcześniejszych parach ubyła 1 niezgodność, żadna nowa nie doszła. Zostało 488 niezgodnych z oczekiwaniem. Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał zmian.
+
 ## [1.17.160] - 2026-12-20
 
 ### Fixed

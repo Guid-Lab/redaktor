@@ -289,6 +289,7 @@ celem odsyłacza. Zgłoś utratę tej funkcji, nawet gdy sam fakt pozostał.
 | TRWALOSC | „Sklep jest tymczasowo zamknięty.” → „Sklep jest zamknięty.” | Czy stan jest tymczasowy, czy stały? |
 | WNIOSEK | „uzyskanie, na wniosek beneficjenta, zgody” → „uzyskanie przez beneficjenta zgody” | Kto składa wniosek, a kto działa? |
 | PYTANIE | „Czy umowa jest ważna?” → „Umowa jest ważna.” | Czy tekst pyta, czy potwierdza? |
+| SLOWO-PYTAJNE | „Nie wiem, kiedy przyjdzie.” → „Nie wiem, czy przyjdzie.” | O co pyta każda wersja: o fakt, czas, miejsce, przyczynę, sposób, osobę czy liczbę? |
 | PRZECIWIENSTWO | „wynik dodatni” → „wynik ujemny”, „z Krakowa do Warszawy” → „z Warszawy do Krakowa” | Czy obie wersje mówią to samo o stronie, kierunku i zmianie? |
 | KOLEJNOSC | „nie może” → „może nie” | Do którego słowa odnosi się negacja? Samo przestawienie słów w zdaniu skrypt pomija, zobacz „Szyk w jednym członie zdania”. |
 

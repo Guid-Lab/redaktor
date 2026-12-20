@@ -43,3 +43,42 @@ for (const [a, b] of [
     assert.deepEqual(questions(a, b), [], JSON.stringify(run(a, b)));
   });
 }
+
+const asking = (x, y) => run(x, y).filter(c => c.id === "SLOWO-PYTAJNE");
+
+// Inne słowo pytające w pytaniu zależnym albo na początku pytania.
+for (const [a, b] of [
+  ["Nie wiem, kiedy przyjdzie.", "Nie wiem, czy przyjdzie."],
+  ["Sprawdź, czy paczka dotarła.", "Sprawdź, kiedy paczka dotarła."],
+  ["Zapytaj, gdzie odbywa się szkolenie.", "Zapytaj, kiedy odbywa się szkolenie."],
+  ["Wyjaśnij, dlaczego wniosek odrzucono.", "Wyjaśnij, czy wniosek odrzucono."],
+  ["Nie pamiętam, gdzie zostawiłem klucze.", "Nie pamiętam, czy zostawiłem klucze."],
+  ["Zapytaj, kto przyjdzie.", "Zapytaj, czy ktoś przyjdzie."],
+  ["Klient nie wie, ile zapłaci.", "Klient nie wie, czy zapłaci."],
+  ["Kiedy przyjdziesz?", "Czy przyjdziesz?"],
+  ["- Sprawdź, czy paczka dotarła.", "- Sprawdź, gdzie paczka dotarła."],
+]) {
+  test(`słowo pytające: ${a} → ${b}`, () => {
+    const found = asking(a, b);
+    assert.equal(found.length, 1, JSON.stringify(run(a, b)));
+    assert.equal(found[0].before.frag, a.replace(/^- /u, ""));
+    assert.equal(found[0].after.frag, b.replace(/^- /u, ""));
+  });
+}
+
+// Bez alarmu: odpowiedniki, zdanie czasowe, „wiele” zamiast „wie”, oba pytania zostały.
+for (const [a, b] of [
+  ["Nie wiem, dlaczego przyszedł.", "Nie wiem, czemu przyszedł."],
+  ["Napisz, jak złożyć wniosek.", "Napisz, w jaki sposób złożyć wniosek."],
+  ["Nie wiem, kiedy przyjdzie.", "Nie wiem, o której przyjdzie."],
+  ["Zapytaj, gdzie odbywa się szkolenie.", "Zapytaj, w którym miejscu odbywa się szkolenie."],
+  ["Wyjaśnij, czemu odmówiono.", "Wyjaśnij, z jakiego powodu odmówiono."],
+  ["Zadzwoń, jak dojedziesz.", "Zadzwoń, kiedy dojedziesz."],
+  ["Wiele osób, kiedy przyjdzie zima, choruje.", "Wiele osób, jak przyjdzie zima, choruje."],
+  ["Nie wiem, kiedy przyjdzie. Nie wiem, czy przyjdzie.", "Nie wiem, czy przyjdzie. Nie wiem, kiedy przyjdzie."],
+  ["Kiedy przyjdziesz, zadzwoń.", "Czy przyjdziesz, zadzwoń."],
+]) {
+  test(`bez alarmu słowa pytającego: ${a} → ${b}`, () => {
+    assert.deepEqual(asking(a, b), [], JSON.stringify(run(a, b)));
+  });
+}

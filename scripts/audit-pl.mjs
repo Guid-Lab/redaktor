@@ -27,7 +27,7 @@ import { compareExchange } from "./exchange.mjs";
 import { changedWords } from "./words.mjs";
 import { compareSources } from "./sources.mjs";
 import { compareTopics } from "./topics.mjs";
-import { compareQuestions } from "./questions.mjs";
+import { compareAsking, compareQuestions } from "./questions.mjs";
 import { compareLasting } from "./lasting.mjs";
 import { compareRequests } from "./requests.mjs";
 import { compareTenses } from "./tense.mjs";
@@ -1586,6 +1586,7 @@ function compareTexts(before, after, { events = false, morfeusz = false, glossar
   compareTopics([first.rows, second.rows], changes);
   compareTenses([first.rows, second.rows], changes);
   compareQuestions([first.rows, second.rows], changes);
+  compareAsking([first.rows, second.rows], changes);
   compareLasting([first.rows, second.rows], changes);
   compareRequests([first.rows, second.rows], changes);
   compareRhythms(rhythms, changes, c => possibleParaphrase(c, keys));
@@ -1746,6 +1747,7 @@ const prompts = {
   ETAP: "Co stwierdza każda wersja? Wysłanie nie potwierdza odbioru. Odbiór nie przesądza o sposobie wysłania. Zwrot nie dowodzi własności.",
   CZAS: "Czy czynność już wykonano, trwa, czy dopiero ma nastąpić?",
   PYTANIE: "Czy zdanie nadal jest pytaniem? Pytanie niczego nie potwierdza, a zdanie oznajmujące podaje fakt.",
+  "SLOWO-PYTAJNE": "Czy pytanie nadal dotyczy tego samego: faktu, czasu, miejsca, przyczyny, sposobu, osoby albo liczby?",
   TRWALOSC: "Czy stan jest tymczasowy, stały, czy tekst nic o tym nie mówi?",
   WNIOSEK: "Na czyj wniosek lub prośbę następuje czynność? Wnioskodawca nie musi być tym, kto ją wykonuje.",
   "KONTEKST-ZDARZENIA": "Sprawdź, czy zmieniła się okoliczność lub treść wtrącenia i do kogo się odnosi.",
