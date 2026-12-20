@@ -170,9 +170,11 @@ Ta sama rola w innej liczbie nie zmienia siły wypowiedzi: „Klienci banku mog�
 zmienić limit” → „Klient banku może zmienić limit” i „Najemcy powinni opłacić
 czynsz” → „Najemca powinien opłacić czynsz” nie dają `MODALNOSC`. Inne słowo
 siły („mogą” → „musi”), przeczenie albo inna rola („Klienci mogą” →
-„Pracownik może”) nadal dają alarm. `PODMIOT` przy zmianie liczby zostaje
-tam, gdzie zgłaszał go wcześniej, np. „Użytkownicy mogą usunąć konto” →
-„Użytkownik może usunąć konto”.
+„Pracownik może”) nadal dają alarm. Taka zmiana liczby nie daje też
+`PODMIOT`: „Użytkownicy mogą usunąć konto” → „Użytkownik może usunąć konto”
+i „Klienci muszą zapłacić” → „Klient musi zapłacić” mówią o tym samym
+podmiocie. Inna rola („Klienci muszą” → „Pracownicy muszą”), inna płeć
+(„Klient musi” → „Klientka musi”) i inne imię nadal dają `PODMIOT`.
 
 ### Ta sama siła innymi słowami
 

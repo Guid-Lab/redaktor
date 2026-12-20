@@ -7,6 +7,7 @@ import { pointChanged, readPoints } from "./points.mjs";
 import { plainLimits } from "./limits.mjs";
 import { sameLead } from "./leads.mjs";
 import { subjectWord } from "./order.mjs";
+import { roles } from "./parties.mjs";
 // Poszlaki dla krótkich zdań. Paruj po kontekście, bez zgadywania kolejności
 // powtarzających się etykiet. Treść cytatów i kodu jest już zamaskowana.
 const modal =
@@ -663,7 +664,13 @@ export function compareMeaning(before, after, changes, startsBefore, startsAfter
         const changedRecipient = x.recipient !== y.recipient && x.complete && y.complete &&
           paymentBasis.test(x.document) && paymentBasis.test(y.document);
         // „Klient musi podpisać” daje słowo z tekstu, a „klient podpisał” nazwę roli: wielka litera nie zmienia osoby.
-        const sameValue = x.value === y.value || (x.id === "PODMIOT" && typeof x.value === "string" && typeof y.value === "string" && x.value.toLowerCase() === y.value.toLowerCase());
+        // „Klienci muszą zapłacić” i „Klient musi zapłacić” mówią o tej samej roli, tylko w innej liczbie.
+        // Inna płeć („Klientka musi”) zostaje zmianą podmiotu, jak w „Klientka podpisała”.
+        const plural = (v, w) => {
+          const a = roles.get(v.toLowerCase()), b = roles.get(w.toLowerCase());
+          return Boolean(a && b) && a.name === b.name && /N/u.test(a.cases) !== /N/u.test(b.cases);
+        };
+        const sameValue = x.value === y.value || (x.id === "PODMIOT" && typeof x.value === "string" && typeof y.value === "string" && (x.value.toLowerCase() === y.value.toLowerCase() || plural(x.value, y.value)));
         if (sameValue && !changedDocument && !changedRecipient) continue;
         const id = x.id;
         if (id === "ZLECENIE") {

@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.157] - 2026-12-20
+
+### Fixed
+- Porównanie dwóch wersji nie daje fałszywego alarmu `PODMIOT`, gdy zdanie ze słowem siły zmienia tylko liczbę tej samej roli: „Klienci muszą zapłacić.” → „Klient musi zapłacić.”, „Użytkownicy mogą usunąć konto.” → „Użytkownik może usunąć konto.”, „Pracownicy mają prawo odmówić.” → „Pracownik ma prawo odmówić.”, także w drugą stronę. Wcześniej audyt porównywał samo słowo przed „musi” lub „może” i brał „Klienci” i „Klient” za różne podmioty, choć „Klienci banku muszą” → „Klient banku musi” i „Klienci płacą” → „Klient płaci” przechodziły bez sygnału. Inna rola, inna płeć („Klient musi” → „Klientka musi”) i inne imię nadal dają `PODMIOT`. Szczegóły: [porownanie.md](docs/porownanie.md#możliwość-i-obowiązek).
+
+Wszystkie 15 nowych par kontrolnych jest zgodnych (poprzednia wersja myliła się w 9). Na 9755 wcześniejszych parach ubyły 4 niezgodności, żadna nowa nie doszła; jedną parę z 1.17.156 („Klient może zwrócić towar.” → „Klienci mogą zwrócić towar.”) oznaczono jako tę samą treść. Zostało 489 niezgodnych z oczekiwaniem. Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał innych zmian.
+
 ## [1.17.156] - 2026-12-20
 
 ### Fixed

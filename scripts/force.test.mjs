@@ -292,3 +292,21 @@ test("ta sama rola w innej liczbie nie zmienia siły", () => {
     ]) assert.ok(ids(a, b).some(id => ["MODALNOSC", "NEGACJA"].includes(id)), a + " / " + b);
   }
 });
+test("ta sama rola w innej liczbie to ten sam podmiot", () => {
+  for (const markdown of [false, true]) {
+    const ids = (x, y) => audit(x, y, markdown && { markdown: [true, true] }).changes.map(c => c.id);
+    for (const [a, b] of [
+      ["Klienci muszą zapłacić.", "Klient musi zapłacić."],
+      ["Użytkownicy mogą usunąć konto.", "Użytkownik może usunąć konto."],
+      ["Najemcy muszą opłacić czynsz.", "Najemca musi opłacić czynsz."],
+      ["Klienci nie mogą wejść.", "Klient nie może wejść."],
+      ["Pracownicy mają prawo odmówić.", "Pracownik ma prawo odmówić."],
+    ]) for (const [x, y] of [[a, b], [b, a]]) assert.deepEqual(ids(x, y), [], x + " / " + y);
+    for (const [a, b] of [
+      ["Klienci muszą zapłacić.", "Pracownicy muszą zapłacić."],
+      ["Klient musi zapłacić.", "Klientka musi zapłacić."],
+      ["Jan musi zapłacić.", "Janek musi zapłacić."],
+      ["Użytkownicy mogą usunąć konto.", "Administrator może usunąć konto."],
+    ]) for (const [x, y] of [[a, b], [b, a]]) assert.ok(ids(x, y).includes("PODMIOT"), x + " / " + y);
+  }
+});
