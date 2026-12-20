@@ -1380,7 +1380,10 @@ Zaimki, kilka osób i dłuższe opisy wymagają osobnej kontroli.
 
 Przy `DECYZJA` porównaj etap i wynik. „Złożono wniosek o pozwolenie na budowę”
 nie potwierdza uzyskania pozwolenia. „Rozpatrzono wniosek” pozostawia wynik
-otwarty. Sprawdź również, czy późniejsza decyzja nie cofa wcześniejszej zgody.
+otwarty. Tak samo „zbadano”, „sprawdzono”, „oceniono” czy „zaopiniowano” pismo:
+„Komisja zbadała wniosek” → „Komisja odrzuciła wniosek” dopisuje wynik, którego
+oryginał nie podaje. Sprawdź również, czy późniejsza decyzja nie cofa
+wcześniejszej zgody.
 
 Przy `STRONY-ZGODY` odszukaj osobno wydającego decyzję i drugą stronę.
 „Gmina udzieliła spółce pozwolenia” i „Spółce udzieliła pozwolenia gmina”

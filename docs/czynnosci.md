@@ -104,8 +104,10 @@ te same. Drugie słowo z taką końcówką („Komisja zbadała materiał”) wy
 porównanie. Końcówka rodzaju czasownika nie ma znaczenia, a szyk („Wniosek
 zbadała komisja”) nie daje sygnału. Bliskie określenia tej samej strony
 („Klient” → „Kupujący”, „Lokator” → „Najemca”, „Firma” → „Spółka”) zostają
-bez alarmu. Imiona i nazwiska, zdania z dwiema rolami oraz inna czynność
-(„zbadała” → „odrzuciła”) wymagają własnej oceny albo innego sygnału.
+bez alarmu. Imiona i nazwiska oraz zdania z dwiema rolami wymagają własnej
+oceny. Przejście od zbadania pisma do rozstrzygnięcia („zbadała” → „odrzuciła”)
+daje `DECYZJA`, opisany w [porównaniu](porownanie.md#decyzje-i-zgody). Inna
+czynność poza decyzjami o piśmie („zamówił” → „zwrócił”) zostaje bez sygnału.
 
 Inny wykonawca tej samej decyzji o dokumencie daje `PODMIOT`: „Komisja
 odrzuciła wniosek” → „Zarząd odrzucił wniosek”, „Komisja rozpatrzyła skargę” →

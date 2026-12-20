@@ -279,3 +279,32 @@ for (const [a,b] of [
 ]) test(`ten sam wykonawca czynności ${a} / ${b}`, () => {
   for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(audit(x,y).changes, []);
 });
+
+// Zbadanie pisma to jeszcze nie rozstrzygnięcie; prokurator i policja są rolami.
+for (const [a,b,id] of [
+  ["Komisja zbadała wniosek.", "Komisja odrzuciła wniosek.", "DECYZJA"],
+  ["Komisja oceniła projekt.", "Komisja zatwierdziła projekt.", "DECYZJA"],
+  ["Wojewoda sprawdził decyzję.", "Wojewoda uchylił decyzję.", "DECYZJA"],
+  ["Sąd rozpoznał apelację.", "Sąd oddalił apelację.", "DECYZJA"],
+  ["Zarząd podjął uchwałę.", "Zarząd uchylił uchwałę.", "DECYZJA"],
+  ["Sprawdzono wniosek.", "Odrzucono wniosek.", "DECYZJA"],
+  ["Prokurator umorzył śledztwo.", "Sąd umorzył śledztwo.", "PODMIOT"],
+  ["Prokurator wszczął śledztwo.", "Policja wszczęła śledztwo.", "PODMIOT"],
+  ["Prokuratura umorzyła śledztwo.", "Sąd umorzył śledztwo.", "PODMIOT"],
+]) test(`ocena pisma i rola ${a} / ${b}`, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(audit(x,y).changes.map(c=>c.id),[id]);
+});
+for (const [a,b] of [
+  ["Komisja zbadała wniosek.", "Komisja sprawdziła wniosek."],
+  ["Komisja zbadała wniosek.", "Komisja badała wniosek."],
+  ["Komisja zbadała wniosek.", "Komisja rozpatrzyła wniosek."],
+  ["Sąd rozpatrzył skargę.", "Sąd rozpoznał skargę."],
+  ["Komisja oceniła projekt.", "Komisja zaopiniowała projekt."],
+  ["Zarząd przyjął uchwałę.", "Zarząd podjął uchwałę."],
+  ["Rada podjęła uchwałę.", "Uchwałę podjęła rada."],
+  ["Prokurator wszczął śledztwo.", "Prokurator wszczęła śledztwo."],
+  ["Prokurator umorzył śledztwo.", "Umorzono śledztwo."],
+  ["Sprawdzono wniosek.", "Wniosek sprawdzono."],
+]) test(`ta sama ocena pisma ${a} / ${b}`, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(audit(x,y).changes, []);
+});

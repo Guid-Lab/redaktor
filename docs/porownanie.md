@@ -447,6 +447,18 @@ przetarg, konkurs oraz dokumenty z poprzedniego akapitu. Inny wykonawca daje
 z wtrąceniem („Rada, na wniosek prezesa, zatwierdziła projekt”) audyt nie
 porównuje dokumentu, tylko inicjatora.
 
+Zbadanie pisma to jeszcze nie rozstrzygnięcie. „Komisja zbadała wniosek” →
+„Komisja odrzuciła wniosek” albo „Komisja oceniła projekt” → „Komisja
+zatwierdziła projekt” daje `DECYZJA`. Audyt traktuje jako ten sam etap:
+„rozpatrzył”, „rozpoznał”, „zbadał”, „przeanalizował”, „sprawdził”, „ocenił”,
+„omówił”, „przejrzał” i „zaopiniował”, także w formie niedokonanej („badał”)
+i bezosobowej („sprawdzono”). Zamiana między nimi („zbadała” → „sprawdziła”)
+nie daje sygnału, podobnie jak „podjął uchwałę” → „przyjął uchwałę”.
+Prokurator, prokuratura i policja są rolami jak sąd i wojewoda:
+„Prokurator umorzył śledztwo” → „Sąd umorzył śledztwo” daje `PODMIOT`.
+Inna czynność poza decyzjami o piśmie („Klient zamówił towar” → „Klient zwrócił
+towar”) nadal wymaga własnej oceny.
+
 ### Uproszczone zwroty
 
 Audyt czyta tak samo zwroty, które skill zaleca skrócić, więc samo uproszczenie

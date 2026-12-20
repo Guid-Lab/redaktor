@@ -2,6 +2,16 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.172] - 2026-12-20
+
+### Fixed
+- Zbadanie pisma i rozstrzygnięcie to różne etapy: „Komisja zbadała wniosek.” → „Komisja odrzuciła wniosek.”, „Komisja oceniła projekt.” → „Komisja zatwierdziła projekt.” i „Wojewoda sprawdził decyzję.” → „Wojewoda uchylił decyzję.” dają `DECYZJA`. Wcześniej przechodziły bez sygnału. Ten sam etap obejmuje „rozpatrzył”, „rozpoznał”, „zbadał”, „przeanalizował”, „sprawdził”, „ocenił”, „omówił”, „przejrzał” i „zaopiniował”, też w formie niedokonanej i bezosobowej; zamiana między nimi nie daje sygnału. „Podjął uchwałę” znaczy to samo co „przyjął uchwałę”.
+- Prokurator, prokuratura i policja są rolami: „Prokurator umorzył śledztwo.” → „Sąd umorzył śledztwo.” daje `PODMIOT` zamiast ogólnego `STRONA`, a „Prokurator wszczął śledztwo.” → „Policja wszczęła śledztwo.” daje `PODMIOT` zamiast braku sygnału.
+
+Inna czynność poza decyzjami o piśmie („Klient zamówił towar.” → „Klient zwrócił towar.”) zostaje poza audytem. Szczegóły: [porownanie.md](docs/porownanie.md#decyzje-i-zgody).
+
+Z 51 nowych par kontrolnych 48 jest zgodnych (poprzednia wersja myliła się w 19); trzy pozostałe to opisane granice: inna czynność poza decyzjami i zdanie z dwiema rolami naraz. Na 10215 wcześniejszych parach nie doszła żadna nowa niezgodność; zostało 495 niezgodnych z oczekiwaniem na 10266 parach. Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał zmian.
+
 ## [1.17.171] - 2026-12-20
 
 ### Fixed

@@ -62,6 +62,9 @@ for (const row of [
   "sąd|sądowi|sąd",
   "wojewoda|wojewodzie|wojewodę",
   "starosta|staroście|starostę",
+  "prokurator|prokuratorowi|prokuratora",
+  "prokuratura|prokuraturze|prokuraturę",
+  "policja|policji|policję",
   "bank|bankowi|bank",
   "firma|firmie|firmę",
   "spółka|spółce|spółkę",
@@ -246,8 +249,13 @@ for (const [stage, form, variants] of [
   ["odmowa", "zgody", "odmówił odmówiła odmówiło odmówiono"],
   ["cofnięcie", "zgodę", "cofnął cofnęła cofnęło cofnięto"],
   ["złożenie", "dokument", "złożył złożyła złożyło złożono"],
-  ["przyjęcie", "dokument", "przyjął przyjęła przyjęło przyjęto"],
-  ["rozpatrzenie", "dokument", "rozpatrzył rozpatrzyła rozpatrzyło rozpatrzono"],
+  ["przyjęcie", "dokument", "przyjął przyjęła przyjęło przyjęto podjął podjęła podjęło podjęto"],
+  ["rozpatrzenie", "dokument", "rozpatrzył rozpatrzyła rozpatrzyło rozpatrzono rozpatrywał rozpatrywała rozpatrywało rozpatrywano " +
+    "rozpoznał rozpoznała rozpoznało rozpoznano zbadał zbadała zbadało zbadano badał badała badało badano " +
+    "przeanalizował przeanalizowała przeanalizowało przeanalizowano analizował analizowała analizowało analizowano " +
+    "sprawdził sprawdziła sprawdziło sprawdzono sprawdzał sprawdzała sprawdzało sprawdzano " +
+    "ocenił oceniła oceniło oceniono oceniał oceniała oceniało oceniano omówił omówiła omówiło omówiono " +
+    "przejrzał przejrzała przejrzało przejrzano zaopiniował zaopiniowała zaopiniowało zaopiniowano opiniował opiniowała opiniowało opiniowano"],
   ["akceptacja", "dokument", "zaakceptował zaakceptowała zaakceptowało zaakceptowano zatwierdził zatwierdziła zatwierdziło zatwierdzono"],
   ["odrzucenie", "dokument", "odrzucił odrzuciła odrzuciło odrzucono"],
   ["oddalenie", "dokument", "oddalił oddaliła oddaliło oddalono"],
@@ -345,7 +353,7 @@ function decisionResult(raw, list, location, aside = "") {
   // Wykonawcę tej samej decyzji porównuje osobny wpis. Podpis i zatwierdzenie ma własny wpis w signatureInfo.
   // Forma bezosobowa („Skargę przyjęto”) nie wskazuje wykonawcy, więc nie przeczy nazwanemu (evals/pary.json).
   if (who && !other && form === "dokument" && !/^(?:zatwierdz|podpis)/u.test(verb))
-    list.push({ id:"PODMIOT", context:[stage, object, topic].filter(Boolean).join(" "), value:who, location });
+    list.push({ id:"PODMIOT", context:[stage, object, topic].filter(Boolean).join(" "), value:synonyms.get(who) ?? who, location });
   // „Sąd oddalił skargę” i „Sąd oddalił odwołanie” dotyczą innego pisma. Dopisek „o zgodę” porównuje wpis wniosku.
   // Przy wtrąceniu („na wniosek prezesa”) zostaje pytanie o inicjatora z KONTEKST-ZDARZENIA albo STRONA.
   if (form === "dokument" && !other && !aside)
