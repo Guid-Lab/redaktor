@@ -440,3 +440,26 @@ for (const [a,b] of [
 test("inny wnioskodawca daje STRONA, nie PODMIOT", () => {
   assert.deepEqual(audit("Na wniosek wójta rada przyjęła plan.", "Na wniosek starosty rada przyjęła plan.").changes.map(c=>c.id), ["STRONA"]);
 });
+for (const [a,b] of [
+  ["Na podstawie art. 18 ustawy rada przyjęła uchwałę.", "Na podstawie art. 18 ustawy wójt przyjął uchwałę."],
+  ["Na podstawie art. 18 ust. 2 pkt 4 ustawy rada przyjęła uchwałę.", "Na podstawie art. 18 ust. 2 pkt 4 ustawy wójt przyjął uchwałę."],
+  ["Rada przyjęła uchwałę na podstawie art. 18 ustawy.", "Wójt przyjął uchwałę na podstawie art. 18 ustawy."],
+  ["Na tej podstawie komisja odrzuciła wniosek.", "Na tej podstawie zarząd odrzucił wniosek."],
+  ["W związku z tym rada przyjęła plan.", "W związku z tym wójt przyjął plan."],
+  ["W tej sprawie rada przyjęła uchwałę.", "W tej sprawie wójt przyjął uchwałę."],
+  ["W trybie pilnym rada przyjęła plan.", "W trybie pilnym wójt przyjął plan."],
+  ["W imieniu gminy wójt podpisał umowę.", "W imieniu gminy starosta podpisał umowę."],
+  ["Na wniosek rady wójt podpisał umowę.", "Na wniosek rady starosta podpisał umowę."],
+]) test(`podstawa prawna i zwrot łączący nie zasłaniają wykonawcy ${a} / ${b}`, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(audit(x,y).changes.map(c=>c.id),["PODMIOT"]);
+});
+for (const [a,b] of [
+  ["Na podstawie art. 18 ustawy rada przyjęła uchwałę.", "Rada przyjęła uchwałę na podstawie art. 18 ustawy."],
+  ["W tej sprawie rada przyjęła uchwałę.", "Rada przyjęła uchwałę w tej sprawie."],
+  ["W imieniu gminy wójt podpisał umowę.", "Wójt podpisał umowę w imieniu gminy."],
+]) test(`podstawa prawna i zwrot łączący przy tym samym wykonawcy ${a} / ${b}`, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(audit(x,y).changes, []);
+});
+test("inny przepis w podstawie prawnej daje PRZEPIS, nie PODMIOT", () => {
+  assert.deepEqual(audit("Na podstawie art. 18 ustawy rada przyjęła uchwałę.", "Na podstawie art. 19 ustawy rada przyjęła uchwałę.").changes.map(c=>c.id), ["PRZEPIS"]);
+});

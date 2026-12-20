@@ -125,7 +125,10 @@ też zwroty z protokołów: „po dyskusji”, „po analizie”, „po głosowa
 Nie przeszkadza też wnioskodawca („Na wniosek wójta rada przyjęła plan” → „Na wniosek wójta
 zarząd przyjął plan” daje `PODMIOT`); inny wnioskodawca zgłasza `STRONA`, a wnioskodawca
 w roli wykonawcy („Komisja na wniosek prezesa zmieniła termin” → „Prezes zmienił termin”)
-`WNIOSEK`. Szyk („Wniosek odrzuciła komisja”) i „ten wniosek” nie dają sygnału. Rola z dopowiedzeniem („Rada gminy”, „Zarząd spółki”, „Komisja
+`WNIOSEK`. To samo dotyczy podstawy prawnej („Na podstawie art. 18 ust. 2 ustawy”, „Na tej
+podstawie”; inny przepis zgłasza `PRZEPIS`), zwrotów „w imieniu gminy”, „w związku z tym”,
+„w tej sprawie” i „w trybie pilnym”. Szyk („Wniosek odrzuciła komisja”) i „ten wniosek” nie
+dają sygnału. Rola z dopowiedzeniem („Rada gminy”, „Zarząd spółki”, „Komisja
 rewizyjna”) liczy się jak sama rola, także w krótkim zdaniu: „Rada gminy
 uchwaliła budżet” → „Wójt uchwalił budżet” daje `PODMIOT`, a „Rada gminy” →
 „Rada” zostaje bez sygnału. Inne dopowiedzenie przy tej samej roli to inny

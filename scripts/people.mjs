@@ -295,8 +295,9 @@ const dayOrMonth = new RegExp(`^(?:poniedziałek|wtorek|środę|czwartek|piątek
 const yearAt = new RegExp(`(?:^| )[Ww] (?:(?:${monthIn}) )?\\d{4} (?:r\\.|roku)(?= |$)`, "gu");
 const monthOf = "stycznia|lutego|marca|kwietnia|maja|czerwca|lipca|sierpnia|września|października|listopada|grudnia";
 const dateAt = new RegExp(`(?:^| )(?:(?:[Dd]nia|[Ww] dniu) )?\\d{1,2} (?:${monthOf})(?: \\d{4} (?:r\\.|roku))?(?= |\\.?$)`, "gu");
-const requestBy = new RegExp(`(?:^| )[Nn]a (?:wniosek|prośbę|polecenie|żądanie) (?!o )\\p{L}+(?: ${unitOf.source.slice(1,-1)})?(?= |\\.?$)`, "gu");
-// „Komisja odrzuciła wniosek w piątek”, „W marcu rada przyjęła plan”, „Po dyskusji rada przyjęła plan”, „Większością głosów rada przyjęła uchwałę”, „Następnie rada przyjęła plan”: dzień, miesiąc, przebieg obrad i przysłówek nie zmieniają tego, kto decyduje. Termin porównuje osobny wpis.
+const requestBy = new RegExp(`(?:^| )(?:[Nn]a (?:wniosek|prośbę|polecenie|żądanie)|[Ww] imieniu) (?!o )\\p{L}+(?: ${unitOf.source.slice(1,-1)})?(?= |\\.?$)`, "gu");
+const legalBasis = /(?:^| )[Nn]a podstawie art\. \d+[a-z]?(?: ust\. \d+[a-z]?)?(?: pkt \d+[a-z]?)?(?: (?:ustawy|kodeksu|statutu|regulaminu))?(?= |\.?$)/gu;
+// „Komisja odrzuciła wniosek w piątek”, „W marcu rada przyjęła plan”, „Po dyskusji rada przyjęła plan”, „Większością głosów rada przyjęła uchwałę”, „Następnie rada przyjęła plan”, „W związku z tym rada przyjęła plan”: dzień, miesiąc, przebieg obrad, przysłówek i zwrot łączący nie zmieniają tego, kto decyduje. Termin porównuje osobny wpis.
 function dropTime(words) {
   for (let i = words.length - 1; i >= 0; i--) {
     if (/^(?:dziś|dzisiaj|wczoraj|jutro|rano|wieczorem|ponownie|ostatecznie|jednogłośnie|następnie|potem|później|wcześniej|najpierw|wreszcie|niezwłocznie)$/u.test(words[i])) words.splice(i,1);
@@ -306,15 +307,18 @@ function dropTime(words) {
     else if ((words[i] === "dnia" && words[i-1] === "tego") || (words[i] === "końcu" && words[i-1] === "w")) words.splice(--i,2);
     else if (/^(?:dyskusji|sprzeciwu|głosowania|zastrzeżeń|uwag)$/u.test(words[i]) && words[i-1] === "bez") words.splice(--i,2);
     else if (/^(?:pierwszy|drugi|trzeci|kolejny|ostatni)$/u.test(words[i]) && words[i-1] === "raz" && words[i-2] === "po") words.splice(i-=2,3);
+    else if ((words[i] === "podstawie" && words[i-1] === "tej" && words[i-2] === "na") || (words[i] === "sprawie" && words[i-1] === "tej" && words[i-2] === "w") || (words[i] === "pilnym" && words[i-1] === "trybie" && words[i-2] === "w")) words.splice(i-=2,3);
+    else if (words[i] === "tym" && words[i-1] === "z" && words[i-2] === "związku" && words[i-3] === "w") words.splice(i-=3,4);
   }
   return words;
 }
 
-// „W 2025 r. rada przyjęła plan”, „W marcu 2025 r. wójt…”, „Wójt przyjął plan w 2025 roku”, „5 marca rada…”, „Na wniosek wójta rada…”: data i wnioskodawca nie zmieniają tego, kto decyduje. Inny rok zgłasza `LICZBA`, inny dzień `DATA`, inny wnioskodawca `STRONA`.
-const dropDate = (raw) => raw.replace(yearAt, "").replace(dateAt, "").replace(requestBy, "").trim();
+// „W 2025 r. rada przyjęła plan”, „W marcu 2025 r. wójt…”, „Wójt przyjął plan w 2025 roku”, „5 marca rada…”, „Na wniosek wójta rada…”, „Na podstawie art. 18 ustawy rada…”: data, wnioskodawca i podstawa prawna nie zmieniają tego, kto decyduje. Inny rok zgłasza `LICZBA`, inny dzień `DATA`, inny wnioskodawca `STRONA`, inny przepis `PRZEPIS`.
+const dropDate = (raw) => raw.replace(yearAt, "").replace(dateAt, "").replace(requestBy, "").replace(legalBasis, "").trim();
 // „Komisja na wniosek prezesa zmieniła termin” → „Prezes zmienił termin”: wnioskodawca zostaje w kontekście, więc jego zniknięcie zgłasza `WNIOSEK`, nie `PODMIOT`.
+const requestKey = (raw) => [...raw.matchAll(requestBy)].map((m) => m[0].trim().toLowerCase()).join(" ");
 function keepRequest(raw, list, run) {
-  const n = list.length, key = [...raw.matchAll(requestBy)].map((m) => m[0].trim().toLowerCase()).join(" ");
+  const n = list.length, key = requestKey(raw);
   run();
   if (key) for (const x of list.slice(n)) { x.context += " / " + key; x.request = key; }
 }
@@ -673,7 +677,10 @@ export function decisionActor(text, list, location, next = "", trailing = "") {
     if (roles.length !== 1 || !roles[0].who.role) continue;
     const action = matches[0][0].toLowerCase().replace(/^(?:pokrywa|ponosi)$/u, "koszt");
     const unit = clause.slice(roles[0].at + roles[0].raw.length).match(/^ (\p{L}+)/u)?.[1].toLowerCase();
-    list.push({ id: "PODMIOT", context: action, value: unitName(roles[0].who.name, unitOf.test(unit ?? "") ? unit : ""), location });
+    const entry = { id: "PODMIOT", context: action, value: unitName(roles[0].who.name, unitOf.test(unit ?? "") ? unit : ""), location };
+    const key = requestKey(clause);
+    if (key) Object.assign(entry, { context: action + " / " + key, request: key });
+    list.push(entry);
   }
   if (list.length === initial) keepRequest(simple ? main : text, list, () => ownActor(simple ? main : text, list, location));
 }

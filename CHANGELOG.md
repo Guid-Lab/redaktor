@@ -2,6 +2,16 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.179] - 2026-12-20
+
+### Fixed
+- Podstawa prawna i zwroty łączące nie zasłaniają już wykonawcy: „Na podstawie art. 18 ust. 2 pkt 4 ustawy rada przyjęła uchwałę.” → „Na podstawie art. 18 ust. 2 pkt 4 ustawy wójt przyjął uchwałę.”, „Rada przyjęła uchwałę na podstawie art. 18 ustawy.” → „Wójt przyjął uchwałę na podstawie art. 18 ustawy.”, „Na tej podstawie komisja odrzuciła wniosek.” → „Na tej podstawie zarząd odrzucił wniosek.” oraz zdania z „w związku z tym”, „w tej sprawie” i „w trybie pilnym” dają `PODMIOT`. Wcześniej przechodziły bez sygnału. Inny przepis nadal zgłasza `PRZEPIS`, a przeniesienie zwrotu na koniec zdania nie daje sygnału.
+- „W imieniu gminy wójt podpisał umowę.” → „W imieniu gminy starosta podpisał umowę.” i „Na wniosek rady wójt podpisał umowę.” → „Na wniosek rady starosta podpisał umowę.” dają `PODMIOT` zamiast ogólnego `STRONA`.
+
+Szczegóły: [czynnosci.md](docs/czynnosci.md#zamiana-ról-i-wykonawca).
+
+Z 34 nowych par kontrolnych 30 jest zgodnych (poprzednia wersja: 22). Cztery pozostałe to zniknięcie lub zmiana „w imieniu gminy” („W imieniu gminy wójt podpisał umowę.” → „Wójt podpisał umowę.”), które nadal nie dają sygnału. Na 10533 wcześniejszych parach nie doszła żadna nowa niezgodność; zostało 495 niezgodnych, ta sama lista co w 1.17.178. Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał zmian.
+
 ## [1.17.178] - 2026-12-20
 
 ### Fixed
