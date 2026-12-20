@@ -423,3 +423,20 @@ for (const [a,b] of [
 test("inny dzień przy dacie daje DATA, nie PODMIOT", () => {
   assert.deepEqual(audit("5 marca rada przyjęła plan.", "6 marca rada przyjęła plan.").changes.map(c=>c.id), ["DATA"]);
 });
+for (const [a,b] of [
+  ["Na wniosek wójta rada przyjęła plan.", "Na wniosek wójta zarząd przyjął plan."],
+  ["Na wniosek rady gminy wójt przyjął plan.", "Na wniosek rady gminy starosta przyjął plan."],
+  ["Rada przyjęła plan na wniosek wójta.", "Zarząd przyjął plan na wniosek wójta."],
+  ["Po raz drugi rada przyjęła plan.", "Po raz drugi wójt przyjął plan."],
+]) test(`wnioskodawca i powtórzenie nie zasłaniają wykonawcy ${a} / ${b}`, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(audit(x,y).changes.map(c=>c.id),["PODMIOT"]);
+});
+for (const [a,b] of [
+  ["Na wniosek wójta rada przyjęła plan.", "Rada przyjęła plan na wniosek wójta."],
+  ["Po raz drugi rada przyjęła plan.", "Rada po raz drugi przyjęła plan."],
+]) test(`wnioskodawca i powtórzenie przy tym samym wykonawcy ${a} / ${b}`, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(audit(x,y).changes, []);
+});
+test("inny wnioskodawca daje STRONA, nie PODMIOT", () => {
+  assert.deepEqual(audit("Na wniosek wójta rada przyjęła plan.", "Na wniosek starosty rada przyjęła plan.").changes.map(c=>c.id), ["STRONA"]);
+});

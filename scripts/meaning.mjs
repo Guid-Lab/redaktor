@@ -857,7 +857,8 @@ export function compareMeaning(before, after, changes, startsBefore, startsAfter
       changes.push({id:a[0].id, before:a[0].location, after:b[0].location});
   }
   // Zdanie bez podmiotu łączymy tylko z tą samą czynnością: „Może dojść do awarii” nie ma pary w „Awaria może wystąpić”.
-  pair((x) => (x.value !== null && x.implicit === undefined && ["POCZATEK-TERMINU", "WYJATEK", "PODMIOT", "KIERUNEK", "ODWOLANIE", "TRESC-WARUNKU"].includes(x.id) ? x.id : x));
+  // Wykonawca przy innym wnioskodawcy („Komisja na wniosek prezesa…” → „Prezes…”) nie ma pary: zmianę zgłasza `WNIOSEK`.
+  pair((x) => (x.value !== null && x.implicit === undefined && ["POCZATEK-TERMINU", "WYJATEK", "PODMIOT", "KIERUNEK", "ODWOLANIE", "TRESC-WARUNKU"].includes(x.id) ? x.id + (x.request ? " / " + x.request : "") : x));
   for (const [side, items] of [
     ["before", left],
     ["after", right],

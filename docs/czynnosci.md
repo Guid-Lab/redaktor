@@ -121,8 +121,11 @@ też zwroty z protokołów: „po dyskusji”, „po analizie”, „po głosowa
 „w głosowaniu”, „większością głosów” („Po dyskusji rada przyjęła plan” →
 „Po dyskusji wójt przyjął plan” daje `PODMIOT`). Tak samo pełna data („5 marca”, „Dnia 5 marca 2025 r.”,
 „W dniu 5 marca”; inny dzień zgłasza `DATA`) i słowa porządkujące zdarzenia: „następnie”,
-„potem”, „wcześniej”, „tego dnia”, „w końcu”, „bez dyskusji”, „bez sprzeciwu”. Szyk („Wniosek odrzuciła komisja”) i „ten wniosek” nie dają
-sygnału. Rola z dopowiedzeniem („Rada gminy”, „Zarząd spółki”, „Komisja
+„potem”, „wcześniej”, „tego dnia”, „w końcu”, „bez dyskusji”, „bez sprzeciwu”, „po raz drugi”.
+Nie przeszkadza też wnioskodawca („Na wniosek wójta rada przyjęła plan” → „Na wniosek wójta
+zarząd przyjął plan” daje `PODMIOT`); inny wnioskodawca zgłasza `STRONA`, a wnioskodawca
+w roli wykonawcy („Komisja na wniosek prezesa zmieniła termin” → „Prezes zmienił termin”)
+`WNIOSEK`. Szyk („Wniosek odrzuciła komisja”) i „ten wniosek” nie dają sygnału. Rola z dopowiedzeniem („Rada gminy”, „Zarząd spółki”, „Komisja
 rewizyjna”) liczy się jak sama rola, także w krótkim zdaniu: „Rada gminy
 uchwaliła budżet” → „Wójt uchwalił budżet” daje `PODMIOT`, a „Rada gminy” →
 „Rada” zostaje bez sygnału. Inne dopowiedzenie przy tej samej roli to inny

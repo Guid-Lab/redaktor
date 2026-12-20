@@ -2,6 +2,15 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.178] - 2026-12-20
+
+### Fixed
+- Wnioskodawca i powtórzenie nie zasłaniają już wykonawcy: „Na wniosek wójta rada przyjęła plan.” → „Na wniosek wójta zarząd przyjął plan.”, „Rada przyjęła plan na wniosek wójta.” → „Zarząd przyjął plan na wniosek wójta.”, „Po raz drugi rada przyjęła plan.” → „Po raz drugi wójt przyjął plan.” i „Po raz kolejny komisja odrzuciła wniosek.” → „Po raz kolejny zarząd odrzucił wniosek.” dają `PODMIOT`. Wcześniej przechodziły bez sygnału. „Na wniosek rady gminy wójt przyjął plan.” → „Na wniosek rady gminy starosta przyjął plan.” daje `PODMIOT` zamiast ogólnego `STRONA`. Przeniesienie zwrotu („Rada przyjęła plan na wniosek wójta.”, „Rada po raz drugi przyjęła plan.”) nadal nie daje sygnału, a inny wnioskodawca zgłasza `STRONA`. Gdy wnioskodawca staje się wykonawcą („Komisja na wniosek prezesa zmieniła termin.” → „Prezes zmienił termin.”), zostaje `WNIOSEK`.
+
+Szczegóły: [czynnosci.md](docs/czynnosci.md#zamiana-ról-i-wykonawca).
+
+Z 20 nowych par kontrolnych wszystkie są zgodne (poprzednia wersja myliła się w 7, a w 2 dawała ogólne `STRONA`). Na 10512 wcześniejszych parach nie doszła żadna nowa niezgodność; zostało 495 niezgodnych, ta sama lista co w 1.17.177. Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał zmian.
+
 ## [1.17.177] - 2026-12-20
 
 ### Fixed

@@ -295,6 +295,7 @@ const dayOrMonth = new RegExp(`^(?:poniedziałek|wtorek|środę|czwartek|piątek
 const yearAt = new RegExp(`(?:^| )[Ww] (?:(?:${monthIn}) )?\\d{4} (?:r\\.|roku)(?= |$)`, "gu");
 const monthOf = "stycznia|lutego|marca|kwietnia|maja|czerwca|lipca|sierpnia|września|października|listopada|grudnia";
 const dateAt = new RegExp(`(?:^| )(?:(?:[Dd]nia|[Ww] dniu) )?\\d{1,2} (?:${monthOf})(?: \\d{4} (?:r\\.|roku))?(?= |\\.?$)`, "gu");
+const requestBy = new RegExp(`(?:^| )[Nn]a (?:wniosek|prośbę|polecenie|żądanie) (?!o )\\p{L}+(?: ${unitOf.source.slice(1,-1)})?(?= |\\.?$)`, "gu");
 // „Komisja odrzuciła wniosek w piątek”, „W marcu rada przyjęła plan”, „Po dyskusji rada przyjęła plan”, „Większością głosów rada przyjęła uchwałę”, „Następnie rada przyjęła plan”: dzień, miesiąc, przebieg obrad i przysłówek nie zmieniają tego, kto decyduje. Termin porównuje osobny wpis.
 function dropTime(words) {
   for (let i = words.length - 1; i >= 0; i--) {
@@ -304,12 +305,19 @@ function dropTime(words) {
     else if ((words[i] === "głosów" && words[i-1] === "większością") || (words[i] === "głosowaniu" && words[i-1] === "w")) words.splice(--i,2);
     else if ((words[i] === "dnia" && words[i-1] === "tego") || (words[i] === "końcu" && words[i-1] === "w")) words.splice(--i,2);
     else if (/^(?:dyskusji|sprzeciwu|głosowania|zastrzeżeń|uwag)$/u.test(words[i]) && words[i-1] === "bez") words.splice(--i,2);
+    else if (/^(?:pierwszy|drugi|trzeci|kolejny|ostatni)$/u.test(words[i]) && words[i-1] === "raz" && words[i-2] === "po") words.splice(i-=2,3);
   }
   return words;
 }
 
-// „W 2025 r. rada przyjęła plan”, „W marcu 2025 r. wójt…”, „Wójt przyjął plan w 2025 roku”, „5 marca rada…”: data nie zmienia tego, kto decyduje. Inny rok zgłasza `LICZBA`, inny dzień `DATA`.
-const dropDate = (raw) => raw.replace(yearAt, "").replace(dateAt, "").trim();
+// „W 2025 r. rada przyjęła plan”, „W marcu 2025 r. wójt…”, „Wójt przyjął plan w 2025 roku”, „5 marca rada…”, „Na wniosek wójta rada…”: data i wnioskodawca nie zmieniają tego, kto decyduje. Inny rok zgłasza `LICZBA`, inny dzień `DATA`, inny wnioskodawca `STRONA`.
+const dropDate = (raw) => raw.replace(yearAt, "").replace(dateAt, "").replace(requestBy, "").trim();
+// „Komisja na wniosek prezesa zmieniła termin” → „Prezes zmienił termin”: wnioskodawca zostaje w kontekście, więc jego zniknięcie zgłasza `WNIOSEK`, nie `PODMIOT`.
+function keepRequest(raw, list, run) {
+  const n = list.length, key = [...raw.matchAll(requestBy)].map((m) => m[0].trim().toLowerCase()).join(" ");
+  run();
+  if (key) for (const x of list.slice(n)) { x.context += " / " + key; x.request = key; }
+}
 
 // Dopasowanie wymaga tego samego przedmiotu i jawnych ról lub dwóch form bezosobowych.
 function decisionResult(raw, list, location, aside = "") {
@@ -622,7 +630,7 @@ export function decisionActor(text, list, location, next = "", trailing = "") {
   const { main, gap, start, initiative, aside } = frame(text);
   const simple = initiative && !start && text.length <= 150 && !/[,?!:]/u.test(main);
   const initial = list.length;
-  decisionResult(simple ? main : text, list, location, simple ? aside : "");
+  keepRequest(simple ? main : text, list, () => decisionResult(simple ? main : text, list, location, simple ? aside : ""));
   if (simple && (list.length > initial || main.match(decisions)?.length === 1)) {
     const normalize = s => s.toLowerCase().replace(/ +/gu, " ").trim();
     list.push({ id: "KONTEKST-ZDARZENIA", context: normalize(main), value: normalize(aside), location });
@@ -667,7 +675,7 @@ export function decisionActor(text, list, location, next = "", trailing = "") {
     const unit = clause.slice(roles[0].at + roles[0].raw.length).match(/^ (\p{L}+)/u)?.[1].toLowerCase();
     list.push({ id: "PODMIOT", context: action, value: unitName(roles[0].who.name, unitOf.test(unit ?? "") ? unit : ""), location });
   }
-  if (list.length === initial) ownActor(simple ? main : text, list, location);
+  if (list.length === initial) keepRequest(simple ? main : text, list, () => ownActor(simple ? main : text, list, location));
 }
 
 const roleName = (word) => people.get(word)?.find((x) => x.who.role)?.who.name ?? partyRoles.get(word)?.name;
