@@ -1,12 +1,12 @@
 // Znak minus przed liczbą: „-5°C”, „–5°C”, „−5°C” i „minus pięć stopni” to ta sama wartość, a „5°C” już nie.
 // Moduł sprowadza te zapisy do jednego przed porównaniem, a wynik wskazuje zapis autora.
-import { oneWord, wordValues } from "./numerals.mjs";
+import { hazyWord, oneWord, wordValues } from "./numerals.mjs";
 import { editor, rewriteRows } from "./rewrite.mjs";
 
 const space = "[ \\u00a0\\u202f]";
 // Odstęp, także z jednym złamaniem wiersza.
 const gap = "(?:" + space + "+(?:\\n" + space + "*)?|\\n" + space + "*)";
-const quick = /[–−]\d|\+[\d /]|(?<!\p{L})(?:minus|plus|mrozu|zera)(?!\p{L})/iu;
+const quick = /[–−]\d|\+[\d /]|(?<!\p{L})(?:minus|plus|mrozu|zera|ciepła)(?!\p{L})/iu;
 // Znak stoi po odstępie, nawiasie, cudzysłowie, znaku porównania albo na początku wiersza, a po nim od razu cyfra.
 const dash = new RegExp("(?<=^|[ \\u00a0\\u202f(\\[„”\"«»=:;,<>≤≥|*_]|\\d[-–])[–−](?=(?<digits>\\d[\\d \\u00a0\\u202f.,]*))", "gmu");
 const word = new RegExp("(?<![\\p{L}\\p{N}_-])minus" + gap + "(?=[\\p{L}\\d])", "giu");
@@ -19,6 +19,8 @@ const sum = new RegExp("(?<!\\p{L})(?:plus|więcej|mniej|znak|temperatur\\p{L}*"
 const warm = new RegExp("(?<=^|[ \\u00a0\\u202f(\\[„”\"«»=:;,|*_])\\+(?=\\d{1,3}(?:[.,]\\d+)?" + gap + "?(?:°|stop(?:ień|ni)))", "gmu");
 // „5 stopni poniżej zera” i „5 stopni mrozu” to „-5 stopni”.
 const frost = new RegExp(gap + "?(?<unit>°" + space + "?C?|stop(?:ień|ni\\p{L}*)(?:" + gap + "(?:C|Celsjusza))?)" + gap + "(?<cold>poniżej" + gap + "zera|mrozu)(?![\\p{L}\\p{N}]|" + gap + "(?:bezwzgl|absolut))", "giu");
+// „5 stopni ciepła” i „5 stopni powyżej zera” to „5 stopni”: plus przy temperaturze nic nie zmienia.
+const heat = new RegExp("(?:°" + space + "?C?|stop(?:ień|ni\\p{L}*)(?:" + gap + "(?:C|Celsjusza))?)(?<tail>" + gap + "(?:powyżej" + gap + "zera|ciepła))(?![\\p{L}\\p{N}])", "giu");
 const ownCount = new RegExp("(?<![\\p{L}\\p{N}_,.+]|(?<!\\d)[–−-])(?:\\d{1,3}(?:[.,]\\d+)?|\\p{L}+(?:" + space + "\\p{L}+)?|\\p{L}+)$", "u");
 const linked = new RegExp("(\\p{L}|\\d)" + space + "*(?:(?<!\\p{L})(?:do|a|i|lub|albo|oraz)" + space + "+|[-–—]" + space + "*)$", "iu");
 
@@ -28,12 +30,13 @@ function parted(digits, other) {
   return new RegExp("[-–—]" + space + "+" + own.replace(/[.]/gu, "\\.") + "(?!\\d)", "u").test(other);
 }
 
-// „Jeden” i „zero” nie są tu zwykłym słowem, bo stoją po „minus”.
+// „Jeden” i „zero” nie są tu zwykłym słowem, bo stoją po „minus”. „Kilku stopni mrozu” to „-kilka stopni”.
 function wordNumber(rest) {
   const said = wordValues(rest.slice(0, 80)).find((x) => x.at === 0);
   if (said?.id === "LICZBA" && /^\d+(?:\.\d+)?$/u.test(said.key)) return { size: said.size, value: said.key.replace(".", ",") };
   const first = /^\p{L}+/u.exec(rest)?.[0] ?? "";
   if (oneWord(first)) return { size: first.length, value: "1" };
+  if (hazyWord(first) && !/^\p{L}*\s+(?:tysi|milion|miliard)/iu.test(rest)) return { size: first.length, value: hazyWord(first) };
   return /^zer(?:o|a|em)$/iu.test(first) ? { size: first.length, value: "0" } : null;
 }
 
@@ -71,6 +74,7 @@ export function plainSigns(text, other) {
     const line = lineOf(m.index), from = m.index - starts[line];
     if (!counted.test(lead(line, m.index))) found.push({ line, from, to: from + 1, value: "" });
   }
+  for (const m of plain.matchAll(heat)) put(m.index + m[0].length - m.groups.tail.length, m.index + m[0].length, "");
   for (const m of plain.matchAll(frost)) {
     const at = m.index, [own, prior] = frostCounts(back(at)), end = at + m[0].length;
     if (prior) put(at - prior.back, at - prior.back + prior.size, "-" + prior.value);

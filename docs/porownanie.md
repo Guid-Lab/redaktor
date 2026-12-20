@@ -983,17 +983,19 @@ przechodzi bez sygnału. Bez sygnału przechodzi też „12 i 13” → „12–
 Audyt czyta minus zapisany łącznikiem, półpauzą, znakiem minus i słowem, więc
 „-5°C”, „–5°C” i „minus pięć stopni Celsjusza” znaczą to samo, tak samo „–5
 stopni” i „minus pięć stopni”. Tak samo czyta „5 stopni mrozu” i „5 stopni
-poniżej zera”. „5°C” i „5 stopni” bez „Celsjusza” to dla audytu różne miary,
+poniżej zera”, a także „kilka stopni mrozu”, „kilka stopni poniżej zera”
+i „minus kilka stopni”. „5 stopni ciepła” i „5 stopni powyżej zera” to „5
+stopni”. „5°C” i „5 stopni” bez „Celsjusza” to dla audytu różne miary,
 więc ta para daje `MIARA`. Utrata minusa daje alarm: „–200 zł” → „200 zł”
-sygnał `KWOTA`, a „minus 5 stopni” → „5 stopni” sygnał `MIARA`.
+sygnał `KWOTA`, a „minus 5 stopni” → „5 stopni” i „kilka stopni mrozu” →
+„kilka stopni” sygnał `MIARA`.
 
 Zapisy „±5 mm”, „+/-5 mm” i „plus minus 5 mm” to ta sama tolerancja. Plus przed
 temperaturą nic nie zmienia, ale przed procentem i kwotą oznacza wzrost, dlatego
 „+5%” → „5%” daje alarm.
 
 Łącznik tuż przed liczbą to dla audytu zawsze minus, więc parę „Kawa -8 zł”
-i „Kawa – 8 zł” zgłosi jako `KWOTA`. Pary „kilka stopni mrozu” → „kilka stopni”
-nie zgłosi, dlatego porównaj ją ręcznie.
+i „Kawa – 8 zł” zgłosi jako `KWOTA`.
 
 ### Wyróżnienia w Markdown
 

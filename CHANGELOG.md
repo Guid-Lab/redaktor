@@ -2,6 +2,14 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.160] - 2026-12-20
+
+### Fixed
+- Porównanie dwóch wersji czyta liczebnik nieokreślony przy mrozie tak jak liczbę: „kilka stopni mrozu”, „kilka stopni poniżej zera” i „minus kilka stopni” znaczą to samo, także w przedziale („od kilku do kilkunastu stopni mrozu”). Utrata mrozu („kilka stopni mrozu” → „kilka stopni” albo „kilka stopni ciepła”) daje teraz `MIARA`. Wcześniej audyt milczał, a dokumentacja kazała porównać taką parę ręcznie.
+- „5 stopni ciepła” i „5 stopni powyżej zera” to dla audytu „5 stopni”. Wcześniej „powyżej” w tej parze dawało fałszywy alarm `GRANICA`. „O 2 stopnie powyżej normy” → „o 2 stopnie” nadal daje `GRANICA`. Szczegóły: [porownanie.md](docs/porownanie.md#minus-plus-i-tolerancja).
+
+Wszystkie 19 nowych par kontrolnych jest zgodnych (poprzednia wersja myliła się w 7). Na 9788 wcześniejszych parach ubyła 1 niezgodność, żadna nowa nie doszła. Zostało 487 niezgodnych z oczekiwaniem. Fuzz różnicowy na dokumentacji i materiałach badawczych pokazał tylko nowy sygnał `MIARA` przy „kilka stopni mrozu”.
+
 ## [1.17.159] - 2026-12-20
 
 ### Fixed

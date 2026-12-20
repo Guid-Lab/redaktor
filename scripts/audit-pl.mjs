@@ -1411,7 +1411,7 @@ function compareItems(left, right, changes, keys, stable, pairedConditions) {
       || (x.id === "LICZBA" && /^nr\d+ (?:dzień|tydzień)(?: |$)/u.test(x.key)) ? "KALENDARZ" : x.id;
     // „Kilka dni” to luźne określenie: jego miejsce w zdaniu nie daje wskazówki o szyku.
     // „Przed 5 dniami” i „5 dni temu” mają słowo „temu” po różnych stronach miary, więc ono też nie daje takiej wskazówki.
-    const [a, b] = [left, right].map(side => side.filter(x => !/^kilk\p{L}+(?:\*\d+)?×/u.test(x.key) && !(x.id === "TERMIN" && (x.key === "temu" || isMonth(x.key) || isDayPart(x.key)))));
+    const [a, b] = [left, right].map(side => side.filter(x => !/^-?kilk\p{L}+(?:\*\d+)?×/u.test(x.key) && !(x.id === "TERMIN" && (x.key === "temu" || isMonth(x.key) || isDayPart(x.key)))));
     const moved = a.findIndex((x, i) => role(x) !== role(b[i]));
     if (moved >= 0) changes.push({ id: "KOLEJNOSC", before: a[moved].location, after: b[moved].location });
   }

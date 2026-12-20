@@ -301,7 +301,9 @@ function unitOf(hit, i, text, measure) {
   const rest = text.lower.slice(end, end + 60), marks = /^[*_]*/u.exec(rest)[0].length;
   const before = /^\p{L}/u.test(text.words[i - 1] ?? "") ? text.words[i - 1] : "";
   let unit = measure(hazy ? "7" : hit.key, rest.slice(marks), before, hazy);
-  if (unit && hazy) unit = { ...unit, key: hit.key + "×" + unit.key.replace("7", "") };
+  // „-kilka stopni” to zapis „kilku stopni mrozu” i „minus kilku stopni”, więc znak zostaje w kluczu.
+  const sign = hazy && text.lower[text.starts[i] - 1] === "-" && !/[\p{L}\d]/u.test(text.lower[text.starts[i] - 2] ?? "") ? "-" : "";
+  if (unit && hazy) unit = { ...unit, key: sign + hit.key + "×" + unit.key.replace("7", "") };
   return unit && { ...unit, marked: marks > 0, at: text.starts[i], size: end + marks + unit.size - text.starts[i] };
 }
 
@@ -347,6 +349,11 @@ export function countWord(word) {
 // „Jeden” w dowolnej formie: przed jednostką znaczy 1, bez niej bywa zwykłym słowem.
 export function oneWord(word) {
   return one.has(word.toLowerCase());
+}
+
+// Liczebnik nieokreślony w formie podstawowej: „kilku” i „paru” to „kilka”.
+export function hazyWord(word) {
+  return vague.get(word.toLowerCase()) ?? null;
 }
 
 // Kwoty i procenty słowne jednego wiersza z położeniem: audyt czyta je jak zapis cyfrowy, z kolejnością.
