@@ -23,14 +23,17 @@ const namedTime = "dzie[ńn]|dni(?:a|u|em)?|chwil\\p{L}*|moment\\p{L}*|czas\\p{L
 export const whenLead = String.raw`(?<![\p{L}\p{N}_])(?:(?:${knowWhen})(?: +[\p{L}\d]+){0,2}|(?:${tellWhen})(?: +(?:mi|nam|mu|jej|im|go|ją|ich|się|to|ci|wam))?|${namedTime})`;
 // Potoczne „jak” w znaczeniu „kiedy”: „Zadzwoń, jak dojedziesz”, „Jak przyjdzie zima, wyjeżdżamy”. Liczy się tylko
 // przed czasownikiem w czasie przyszłym, czyli formą „będzie” albo czasownikiem z przedrostkiem („dojedziesz”, „skończy”).
+// Czasowniki dokonane bez przedrostka („kupię”, „dam znać”, „padnie”) podaje osobna lista form.
 // Czas przeszły i tryb przypuszczający („jak ustaliliśmy”, „jak zrobili”, „jak zrobiłby”) zostają poza warunkiem.
 // „Jak stanowi umowa”, „jak należy”, „pomaga, jak potrafi” i „tak, jak” mówią o sposobie, a „zobacz, jak wyjdzie” pyta.
 // Końcówki, które w rzeczownikach i przymiotnikach zdarzają się rzadko: „-esz”, „-imy”, „-icie”, „-dzie”, „-czy”.
 // „Usunięcie”, „zakończenie”, „umowy”, „wysoki” i „opinię” nie są czasownikami, więc „jak umowy” nie stawia warunku.
 const futureEnding = String.raw`esz|isz|ysz|asz|emy|imy|ymy|amy|ecie|icie|acie|(?<=[cr]z)ycie|am|dę|dzie|mie|sie|zie|(?<=[^aeiouyąęó\P{L}])nie|ą|czy|rzy|ży|(?<!ś)ci|bi|wi|pi|(?<![aeiouyąę])li|[oe]ni|bię|wię|pię|nię|cę|szę|ślę|czę`;
-const futureVerb = String.raw`(?:będ(?:ę|zie|ziesz|ziemy|ziecie|ą)|(?!stanowi|należy|potraf|umie|wid|przystoi)(?!\p{L}*(?:[aeiouyąę]li|szli|śmy|ście|ły|by)(?!\p{L}))(?:do|przy|prze|wy|za|po|na|u|s|z|ze|roz|od|o|ob|w|we|nad|pod|przed)\p{L}{2,}?(?:${futureEnding})|(?:do|prze|wy|za|po|zo|o|w|ze|u)?stan(?:ę|ie|iesz|iemy|iecie|ą)|okaż(?:e|ą))`;
+// „Najszybciej, jak się da” mówi o sposobie, a „jak da znać” o czasie.
+const bareFuture = String.raw`kup(?:ię|isz|i|imy|icie|ią)|(?<!się +)d(?:am|asz|a|amy|acie|adzą)|traf(?:ię|isz|i|imy|icie|ią)|rzuc(?:ę|isz|i|imy|icie|ą)|chwyc(?:ę|isz|i|imy|icie|ą)|puszcz(?:ę|ą)|puśc(?:isz|i|imy|icie)|rusz(?:ę|ysz|y|ymy|ycie|ą)|(?:pad|kop)n(?:ę|iesz|ie|iemy|iecie|ą)|min(?:ie|ą)|siąd(?:ę|ziesz|zie|ziemy|ziecie|ą)|(?:wy|po|prze|ze|roze|przy|do|ode|na|za)śl(?:ę|esz|e|emy|ecie|ą)|\p{L}{1,4}jd(?:ę|ziesz|zie|ziemy|ziecie|ą)`;
+const futureVerb = String.raw`(?:będ(?:ę|zie|ziesz|ziemy|ziecie|ą)|(?!stanowi|należy|potraf|umie|wid|przystoi)(?!\p{L}*(?:[aeiouyąę]li|szli|śmy|ście|ły|by)(?!\p{L}))(?:do|przy|prze|wy|za|po|na|u|s|z|ze|roz|od|o|ob|w|we|nad|pod|przed)\p{L}{2,}?(?:${futureEnding})|(?:do|prze|wy|za|po|zo|o|w|ze|u)?stan(?:ę|ie|iesz|iemy|iecie|ą)|okaż(?:e|ą)|${bareFuture})`;
 const showHow = String.raw`zobacz\p{L}*|patrz\p{L}*|popatrz\p{L}*|opis\p{L}*|pokaż\p{L}*|pokaz\p{L}*|wytłumacz\p{L}*|myśl\p{L}*|wyobra\p{L}*|obserw\p{L}*|tak|taki\p{L}*|tyle|podobnie|samo|sam|sama|same`;
-export const howLead = String.raw`(?:${whenLead}|(?<![\p{L}\p{N}_])(?:${showHow}))`;
+export const howLead = String.raw`(?:${whenLead}|(?<![\p{L}\p{N}_])(?:${showHow})(?: +(?:mi|ci|nam|wam|mu|jej|im|go|ją|ich|to))?)`;
 export const asWhenAhead = String.raw` +(?:(?:tylko|już) +)?(?:(?:ją|go|je|to|mu|jej|im|ich|mi|ci|nam|wam|się|on|ona|ono|oni|one|ty|ja|my|wy) +){0,2}${futureVerb}(?![\p{L}\p{N}_])`;
 // „Zadzwoń, kiedy dojedziesz” stawia ten sam warunek co „Zadzwoń, gdy dojedziesz”, więc „kiedy” na końcu zdania
 // też niesie treść warunku. Pytanie („Powiedz, kiedy wracasz?”) zostaje poza warunkiem.

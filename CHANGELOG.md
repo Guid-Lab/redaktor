@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.163] - 2026-12-20
+
+### Fixed
+- Potoczne „jak” w znaczeniu „kiedy” działa też przed częstymi czasownikami dokonanymi bez przedrostka i przed formami typu „wyśle”, „pośle”, „pójdę”: „Jak kupię bilety, dam znać.” → „Kiedy kupię bilety, dam znać.”, „Jak dam radę, przyjdę.” → „Kiedy dam radę, przyjdę.”, „Jak padnie serwer, …”, „Jak minie zima, …” nie dają już fałszywego `WARUNEK`. Usunięty albo zmieniony warunek („Jak kupię bilety, dam znać.” → „Dam znać.”) daje `WARUNEK` lub `TRESC-WARUNKU`. „Najszybciej, jak się da” i „Pokażę ci, jak kupię bilet” zostają poza warunkiem. Szczegóły: [porownanie.md](docs/porownanie.md#szyk-w-zdaniu).
+
+Wszystkie 38 nowych par kontrolnych jest zgodnych (poprzednia wersja myliła się w 19). Na 9889 wcześniejszych parach nie doszła żadna nowa niezgodność; zostało 486 niezgodnych z oczekiwaniem. Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał zmian.
+
 ## [1.17.162] - 2026-12-20
 
 ### Fixed

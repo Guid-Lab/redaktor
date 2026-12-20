@@ -116,3 +116,26 @@ test("„jak” o sposobie, porównaniu albo w pytaniu nie jest warunkiem", () =
   assert.equal(conditionOf("zmiana, jak usunięcie danych, wymaga zgody."), undefined);
   assert.equal(conditionOf("dokumenty, jak umowy i faktury."), undefined);
 });
+
+test("potoczne „jak” przed czasownikiem dokonanym bez przedrostka to „kiedy”", () => {
+  for (const [a, b] of [
+    ["Jak kupię bilety, dam znać.", "Kiedy kupię bilety, dam znać."],
+    ["Jak dam radę, przyjdę.", "Kiedy dam radę, przyjdę."],
+    ["Przyjadę, jak da znać kierownik.", "Przyjadę, kiedy da znać kierownik."],
+    ["Jak padnie serwer, zrestartuj usługę.", "Kiedy padnie serwer, zrestartuj usługę."],
+    ["Jak minie zima, zaczniemy remont.", "Kiedy minie zima, zaczniemy remont."],
+    ["Jak wyśle fakturę, zapłacimy.", "Kiedy wyśle fakturę, zapłacimy."],
+    ["Jak pójdę do sklepu, kupię mleko.", "Kiedy pójdę do sklepu, kupię mleko."],
+    ["Pokażę ci, jak kupię bilet przez aplikację.", "Pokażę ci, jak kupić bilet przez aplikację."],
+    ["Zrób to najszybciej, jak się da.", "Zrób to możliwie najszybciej, jak się da."],
+  ]) both(a, b, []);
+  for (const [a, b] of [
+    ["Jak kupię bilety, dam znać.", "Dam znać."],
+    ["Jak kupię bilety, dam znać.", "Jak kupię hotel, dam znać."],
+    ["Jak minie zima, zaczniemy remont.", "Zaczniemy remont."],
+  ]) {
+    assert.notDeepEqual(ids(a, b), [], a + " → " + b);
+    assert.notDeepEqual(ids(b, a), [], b + " → " + a);
+  }
+  assert.equal(conditionOf("najszybciej, jak się da."), undefined);
+});

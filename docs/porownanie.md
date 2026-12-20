@@ -1325,10 +1325,14 @@ go.” → „Kiedy skończysz raport, wyślij go.” nie dają alarmu. Usunięt
 zmieniony warunek daje `WARUNEK` albo `TRESC-WARUNKU`, tak jak przy „kiedy”.
 Redaktor czyta tak „jak” tylko przed czasownikiem w czasie przyszłym: przed
 „będzie”, „będziesz” i podobnymi formami albo przed czasownikiem z przedrostkiem
-(„dojedziesz”, „wróci”, „przeczytam”). „Jak stanowi umowa”, „jak podaje GUS”,
-„jak należy”, „tak, jak” i „zobacz, jak wyjdzie” mówią o sposobie albo pytają.
-Takie „jak” przed czasownikiem bez przedrostka („jak kupię”, „jak dam znać”)
-albo w formie typu „wyśle” redaktor może pominąć. Sprawdź je ręcznie.
+(„dojedziesz”, „wróci”, „przeczytam”, „wyśle”, „pójdę”). Częste czasowniki
+dokonane bez przedrostka redaktor zna z listy: „jak kupię”, „jak dam znać”,
+„jak trafi się okazja”, „jak padnie serwer”, „jak minie zima”. „Jak stanowi
+umowa”, „jak podaje GUS”, „jak należy”, „najszybciej, jak się da”, „tak, jak”,
+„zobacz, jak wyjdzie” i „pokażę ci, jak kupię” mówią o sposobie albo pytają.
+Inne czasowniki bez przedrostka i „jak” przed czasem przeszłym („Jak kupiłem
+auto, …” → „Kiedy kupiłem auto, …”) sprawdź ręcznie: druga para może dać
+fałszywy `WARUNEK`.
 Wspólny podmiot może przejść do warunku na początku zdania: „Klient płaci,
 gdy odbiera towar.” → „Gdy klient odbiera towar, płaci.”. Inny podmiot albo
 przeniesione „zawsze”, „tylko” czy „nie” dają alarm.
