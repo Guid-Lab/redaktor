@@ -97,6 +97,8 @@ node --test scripts/*.test.mjs
 node scripts/validate-skill.mjs
 ```
 
+W CI na GitLabie testy idą z `--test-reporter=dot`: jedna kropka na test, a opis każdego błędu na końcu dziennika. Pełny dziennik TAP ma ponad 4 MB, więc GitLab ucinał go przed opisem błędu.
+
 W `evals/evals.json` jest 18 scenariuszy w schemacie [skill-creatora](https://github.com/anthropics/skills).
 Scenariusze 8–15 odpowiadają kolejno ośmiu punktom przewodnika o kontekście.
 Scenariusze 16–18 sprawdzają składnię, frazeologię i zakres ograniczeń.

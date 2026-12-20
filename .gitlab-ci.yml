@@ -7,7 +7,8 @@ test:
   stage: test
   script:
     - node scripts/validate-skill.mjs
-    - node --test scripts/
+    # Kropka na test, a błędy w całości na końcu: pełny dziennik TAP przekracza limit 4 MB.
+    - node --test --test-reporter=dot scripts/
     - node scripts/lint-pl.mjs --text "test" --json
 
 # Release na tag v<wersja>: buduje redaktor-<wersja>.skill i .zip, wrzuca je do

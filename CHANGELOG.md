@@ -9,6 +9,9 @@ Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjon
 
 Z 15 nowych par kontrolnych 14 jest zgodnych (poprzednia wersja myliła się w 11). Niezgodna zostaje „Lot poranny jest tańszy niż lot wieczorny.” → „Lot wieczorny jest droższy niż lot poranny.”, która dostaje alarm `TERMIN` za porę dnia. Na 9650 wcześniejszych parach wynik się nie zmienił: 498 niezgodnych z oczekiwaniem, te same co wcześniej. Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał innych zmian.
 
+### Changed
+- CI na GitLabie wypisuje wyniki testów kropkami, a opis każdego błędu w całości na końcu dziennika. Dotąd pełny dziennik TAP (ponad 4 MB) przekraczał limit GitLaba i przyczyna błędu była ucięta. Szczegóły: [rozwoj.md](docs/rozwoj.md#testy).
+
 ## [1.17.150] - 2026-12-20
 
 ### Fixed
