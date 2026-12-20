@@ -2,6 +2,18 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.169] - 2026-12-20
+
+### Fixed
+- Usunięty lub dodany wyjątek z „poza” daje teraz `WARUNEK`: „Zwrot obejmuje wszystko poza butami.” → „Zwrot obejmuje wszystko.”, „Biuro działa codziennie poza niedzielami.” → „Biuro działa codziennie.”. Wcześniej taka zmiana przechodziła bez sygnału. „Poza tym” w znaczeniu „ponadto” i „poza” z biernikiem („Dane wysyłamy poza Unię.”) nie są wyjątkiem.
+- Po „poza tym, co” i „z wyjątkiem tego, co” audyt porównuje treść zdania względnego: „Zwracamy wszystko poza tym, co klient zużył.” → „…co klient kupił.” daje `WYJATEK`. Wcześniej wartością wyjątku był sam zaimek „tym” lub „tego”.
+- „Poza butami” zamienione na „z wyjątkiem butów”, „oprócz butów” lub „z wyłączeniem butów” nie daje już fałszywego `WYJATEK`. Ta sama forma po tym samym przyimku nadal jest porównywana: „z wyjątkiem umowy” → „z wyjątkiem umów” daje `WYJATEK`.
+- Zdanie względne po przecinku przeniesione w całości razem z wyrazem, który określa, nie daje fałszywego `KOLEJNOSC`: „Nie udostępniamy danych podmiotom, które działają poza UE.” → „Podmiotom, które działają poza UE, danych nie udostępniamy.”. Inne słowo w tym zdaniu i przeniesione „nie” nadal dają alarm.
+
+Usunięte „poza biurem” też daje `WARUNEK`, bo skrypt nie odróżnia wyjątku od miejsca. Zdanie względne z drugim przecinkiem w środku zostaje poza regułą. Szczegóły: [porownanie.md](docs/porownanie.md#szyk-w-zdaniu).
+
+Z 38 nowych par kontrolnych 37 jest zgodnych (poprzednia wersja myliła się w 21); 1 pozostała to opisana granica audytu. Na 10103 wcześniejszych parach nie doszła żadna nowa niezgodność; zostało 492 niezgodnych z oczekiwaniem na 10141 parach. Fuzz różnicowy na dokumentacji i materiałach badawczych nie zgubił żadnego alarmu; doszedł 1 `WARUNEK` po przeniesieniu fragmentu z „poza” w zdaniu. Testy przechodzą na Node 20, 22, 24 i 26.
+
 ## [1.17.168] - 2026-12-20
 
 ### Fixed

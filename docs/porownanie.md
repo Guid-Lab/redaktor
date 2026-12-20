@@ -1354,6 +1354,17 @@ alarmu. Dotyczy to pojedynczego zdania bez drugiego członu po „i”, „oraz�
 godzina albo inny wyjątek nadal dają alarm. Gdy przeniesiono tylko część
 wyjątku („Butów zwrot obejmuje kurtki, z wyjątkiem przecenionych.”) albo
 wstawiono go do środka wyliczenia, sprawdź zdanie ręcznie.
+Usunięty lub dodany wyjątek z „poza” („Zwrot obejmuje wszystko poza butami.”
+→ „Zwrot obejmuje wszystko.”) daje alarm o warunku. „Poza tym” w znaczeniu
+„ponadto” nie jest wyjątkiem, tak samo jak „poza” z biernikiem („wysyłamy poza
+Unię”). Po „poza tym, co” i „z wyjątkiem tego, co” skrypt
+porównuje treść zdania względnego, więc „co klient zużył” → „co klient kupił”
+daje alarm. „Poza butami” i „z wyjątkiem butów” znaczą to samo i nie dają
+alarmu. Skrypt nie odróżnia wyjątku od miejsca: usunięte „poza biurem” też daje
+alarm o warunku.
+Zdanie względne po przecinku („podmiotom, które działają poza UE”) może przejść
+razem z wyrazem, który określa, bez alarmu o kolejności. Zmienione słowo w tym
+zdaniu nadal daje alarm.
 
 ### Przestawione zdania
 

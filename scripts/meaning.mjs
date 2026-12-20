@@ -301,6 +301,12 @@ const alternated = [
   [/jeździe$/u, "jazd"], [/^obiedzie$/u, "obiad"], [/^lecie$/u, "lat"], [/^mieście$/u, "miast"],
   [/^kościele$/u, "kościoł"], [/^lesie$/u, "las"], [/^świecie$/u, "świat"],
 ];
+// Te same wyrazy w innym przypadku: „butami” i „butów”, „bielizną” i „bielizny”.
+function sameStems(a, b) {
+  const words = s => s.split(" ").map(w => anchorStem(w.replace(/(?<=\p{L}{3})(?:ów|om)$/u, "")));
+  const x = words(a), y = words(b);
+  return x.length === y.length && x.every((w, i) => w === y[i]);
+}
 export function anchorStem(word) {
   if (/^\d/u.test(word)) return word;
   for (const [form, base] of alternated) if (form.test(word)) return word.replace(form, base);
@@ -425,8 +431,14 @@ export function readMeaning(raw, location, entry, list, original = raw, next = "
   const bare = (!party || party[1] === "Nie") && !entry && text.match(implicit);
   if (bare) list.push({ id: "PODMIOT", context: clean(bare[2]), value: "", implicit: original, location });
   // „Poza tym” znaczy zwykle „ponadto”; wyjątek tworzy dopiero „poza tym, co…”.
-  const except = lower.match(/(?:^| )(?:z wyjątkiem|oprócz|poza(?! +tym(?![,]? +(?:co|czego|kto|kogo|któr)))|z wyłączeniem) +([^,]+)/u);
-  if (except) add("WYJATEK", lower.replace(except[0], "#"), logic(except[1]));
+  // „Z wyjątkiem tego, co klient zużył”: treść wyjątku niesie zdanie względne po zaimku.
+  const except = lower.match(/(?:^| )(?:z wyjątkiem|oprócz|poza(?! +tym(?![,]? +(?:co|czego|czym|kto|kogo|któr)))(?= +(?:\p{L}*(?:ą|em|om|mi|ym|im)|\p{L}{2,3})(?!\p{L}))(?! +(?:\p{L}*ę|to|te|ten|nas|was|je|go)(?!\p{L}))|z wyłączeniem) +([^,]+)(?:, +((?:co|czego|czym|kto|kogo|któr)[^,]*))?/u);
+  if (except) {
+    const pointer = except[2] && /^(?:tego|tym|tych|tej|tę|te|ten|to)$/u.test(except[1].trim());
+    const whole = pointer ? except[0] : except[0].slice(0, except[0].length - (except[2] ? except[2].length + 2 : 0));
+    add("WYJATEK", lower.replace(whole, "#"), logic(pointer ? "to " + except[2] : except[1]));
+    list.at(-1).governs = except[0].trim().startsWith("poza") ? "narzędnik" : "dopełniacz";
+  }
   const points = readPoints(lower);
   for (const x of points.out) add("RELACJA-CZASU", "chwila " + x.key, x.value);
   for (const m of lower.matchAll(/(?:^| )(przed|po|od|do) +([\p{L}\d]+(?: +[\p{L}\d]+)?)/gu)) {
@@ -782,6 +794,9 @@ export function compareMeaning(before, after, changes, startsBefore, startsAfter
           (y.implicit !== undefined && named(x.value, sources?.[1], y.location)) || (x.implicit !== undefined && named(y.value, sources?.[0], x.location))));
         if (sameValue && !changedDocument && !changedRecipient) continue;
         const id = x.id;
+        // „Poza butami” i „z wyjątkiem butów” wyłączają to samo; przyimek zmienia tylko przypadek.
+        // Przy tym samym przyimku inna forma („butem” → „butami”) zostaje zmianą.
+        if (id === "WYJATEK" && x.governs !== y.governs && sameStems(String(x.value), String(y.value))) continue;
         if (id === "ZLECENIE") {
           if (x.confirmed || y.confirmed) continue;
           if ((x.passive || y.passive) &&
@@ -1307,7 +1322,7 @@ for (const words of [
   ["bezzwłocznie", "niezwłocznie", "bez zbędnej zwłoki"],
   ["najpóźniej", "nie później niż"],
   ["najwcześniej", "nie wcześniej niż"],
-  ["z wyjątkiem", "oprócz", "z wyłączeniem"],
+  ["z wyjątkiem", "oprócz", "z wyłączeniem", "poza"],
 ])
   for (const word of words) classes.set(word, words[0]);
 

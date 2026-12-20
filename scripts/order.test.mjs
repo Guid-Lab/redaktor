@@ -161,3 +161,39 @@ for (const noun of ["dokument", "fragment", "eksperyment"])
     const swapped = "Kurier przekazał komisję " + noun + "owi.";
     assert.deepEqual(ids(a,swapped),ids(whole,swapped));
   });
+
+// „Poza” w znaczeniu „z wyjątkiem”: usunięcie, dodanie i zmiana treści wyjątku.
+for (const [a, b, want] of [
+  ["Zwrot obejmuje wszystko poza butami.", "Zwrot obejmuje wszystko.", ["WARUNEK"]],
+  ["Biuro działa codziennie poza niedzielami.", "Biuro działa codziennie.", ["WARUNEK"]],
+  ["Zwrot obejmuje wszystko.", "Zwrot obejmuje wszystko poza butami.", ["WARUNEK"]],
+  ["Zwracamy wszystko poza tym, co klient zużył.", "Zwracamy wszystko.", ["WARUNEK"]],
+  ["Zwracamy wszystko poza tym, co klient zużył.", "Zwracamy wszystko poza tym, co klient kupił.", ["WYJATEK"]],
+  ["Zwracamy wszystko z wyjątkiem tego, co klient zużył.", "Zwracamy wszystko z wyjątkiem tego, co klient kupił.", ["WYJATEK"]],
+  ["Zwrot obejmuje wszystko z wyjątkiem umowy.", "Zwrot obejmuje wszystko z wyjątkiem umów.", ["WYJATEK"]],
+  ["Rabat obejmuje wszystko poza przeceną.", "Rabat obejmuje wszystko.", ["WARUNEK"]],
+]) test("wyjątek z „poza” albo zdaniem względnym: " + b, () => assert.deepEqual(ids(a, b), want));
+
+for (const [a, b] of [
+  ["Zwrot obejmuje wszystko poza butami.", "Zwrot obejmuje wszystko z wyjątkiem butów."],
+  ["Rabat obejmuje wszystko poza alkoholem.", "Rabat obejmuje wszystko oprócz alkoholu."],
+  ["Rabat obejmuje wszystko z wyłączeniem bielizny.", "Rabat obejmuje wszystko poza bielizną."],
+  ["Zwracamy wszystko poza tym, co klient zużył.", "Zwracamy wszystko z wyjątkiem tego, co klient zużył."],
+  ["Poza tym zwrot obejmuje kurtki.", "Zwrot obejmuje kurtki."],
+  ["Poza tym klient może zwrócić towar.", "Ponadto klient może zwrócić towar."],
+  ["Spotkanie odbędzie się poza siedzibą firmy, w hotelu.", "Spotkanie odbędzie się w hotelu, poza siedzibą firmy."],
+  ["Dane wysyłamy poza Unię.", "Dane wysyłamy poza Unię Europejską."],
+  ["Nie wychodź poza to.", "Nie wychodź poza ten zakres."],
+]) test("ten sam wyjątek z „poza” w innym brzmieniu: " + b, () => {
+  assert.deepEqual(ids(a, b), []);
+  assert.deepEqual(ids(b, a), []);
+});
+
+// Zdanie względne przeszło razem z wyrazem, który określa: jego sygnały nie mówią o szyku.
+for (const [a, b, want] of [
+  ["Nie udostępniamy danych podmiotom, które działają poza UE.", "Podmiotom, które działają poza UE, danych nie udostępniamy.", []],
+  ["Nie udostępniamy danych firmom, które działają z wyjątkiem UE.", "Firmom, które działają z wyjątkiem UE, danych nie udostępniamy.", []],
+  ["Nie udostępniamy danych podmiotom, które działają poza UE.", "Podmiotom, które działają poza Polską, danych nie udostępniamy.", ["KOLEJNOSC", "WYJATEK"]],
+  ["Nie płacimy firmom, które działają poza UE.", "Płacimy firmom, które nie działają poza UE.", ["PRZECIWIENSTWO"]],
+  ["Klient, który nie zapłacił, dostaje 10 zł.", "Klient, który zapłacił, nie dostaje 10 zł.", ["PRZECIWIENSTWO"]],
+]) test("zdanie względne przeniesione z wyrazem: " + b, () => assert.deepEqual(ids(a, b), want));

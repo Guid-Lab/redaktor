@@ -240,7 +240,7 @@ const rules = {
   ROZLICZENIE: "netto|brutto",
   LICZBA: String.raw`${number}(?: (?:${scale}))?`,
   GRANICA: "nie +mniej +niż|nie +więcej +niż|nie +później +niż|nie +wcześniej +niż|co +najmniej|przynajmniej|co +najwyżej|najpóźniej|najwcześniej|minimum|maksimum|maksymalnie|minimalnie|około|ok\\.|ponad|powyżej|poniżej|mniej +niż|więcej +niż|(?:mniejsz|większ)[aye] +niż(?= +[−+-]?[0-9])|(?:od|do)(?= +[−+-]?\\d)|(?:najmniej|najwyżej|najwięcej)(?= +(?:[−+-]?\\d|" + wordStart + "))|od(?= +" + rangeEnd + " +do +(?:[−+-]?\\d+(?![\\p{L}\\p{N}_])|" + wordStart + "))|(?<=(?<![\\p{L}\\p{N}_])od +" + rangeEnd + " +)do(?= +" + wordStart + ")",
-  WARUNEK: "tylko +wtedy,? +gdy|gdy|kiedy(?= +[^,.;!?]{2,100},)|nawet +jeśli|w +miarę +możliwości|pod +warunkiem(?:,? +że)?|o +ile|jeśli|jeżeli|chyba +że|z +wyjątkiem|w +razie|w +przypadku|wyłącznie|tylko|jedynie|oprócz|z +wyłączeniem",
+  WARUNEK: "tylko +wtedy,? +gdy|gdy|kiedy(?= +[^,.;!?]{2,100},)|nawet +jeśli|w +miarę +możliwości|pod +warunkiem(?:,? +że)?|o +ile|jeśli|jeżeli|chyba +że|z +wyjątkiem|w +razie|w +przypadku|wyłącznie|tylko|jedynie|oprócz|z +wyłączeniem|poza(?! +tym(?!,? +(?:co|czego|czym|kto|kogo|któr)))(?= +(?:\\p{L}*(?:ą|em|om|mi|ym|im)|\\p{L}{2,3})(?!\\p{L}))(?! +(?:\\p{L}*ę|to|te|ten|nas|was|je|go)(?!\\p{L}))",
   MODALNOSC: requirementPattern + "|" + ability + "|prawdopodobnie|przypuszczalnie|być +może|może(?:sz|cie|my)?|mog[ęą]|można|mógłby|mogłaby|mogliby|powin(?:ien(?:e[śm])?|n(?:[aoiy]|a[śm]|iśmy|iście))|mus(?:i(?:sz|cie|my)?|z[ęą])|" + remark + "należy|" + remark + "trzeba|wolno|ma(?:m|sz|my|cie|ją)? +(?:obowiąz(?:ek|ku)|praw[oa])|jest +zobowiązan[aye]|zobowiązuje +się|dopuszcza +się|wymaga +się|zakazuje +się",
   NEGACJA: `nie +(?:${quantifier})|nie|nigdy|bez|(?:za)?brak(?:nie|ło)|brak(?:u|iem|uje|owało)?|żaden|żadna|żadne|nikt|nic`,
   ZAKRES: "każdego dnia|codziennie|oba|obie|obaj|jed(?:en|na) z nich|" + quantifier + "|(?:więk|mniej)szoś(?:ć|ci)|co do zasady|niektórzy|niektóre|czasami|zwykle|zazwyczaj|część|dowoln(?:[yae]|(?:ym|ej)(?= chwili| czasie| momencie))",
@@ -1167,6 +1167,8 @@ function extract(text, morph, places, glossary, markdown) {
     recognizeTimes(normalized, found, plain, i);
     const tokens = [];
     let previous = 0, column = 1;
+    // Zdanie względne po przecinku („podmiotom, które działają poza UE”) przechodzi razem z wyrazem, który określa.
+    const relatives = [...line.matchAll(/(?<=, )(?:\p{L}{1,3} )?któr\p{L}*(?!\p{L})[^,;!?]*?(?=[,;!?]|\.(?: |$)|$)/gu)];
     for (const { id, at, raw, key, end, context, word, use } of found) {
       while (previous < at) {
         previous += line.codePointAt(previous) > 0xFFFF ? 2 : 1;
@@ -1179,6 +1181,8 @@ function extract(text, morph, places, glossary, markdown) {
         location.frag += "\n" + rows[i+1].slice(0, end);
       }
       const item = { id, key, location };
+      const relative = relatives.find(m => m.index <= at && at < m.index + m[0].length);
+      if (relative) item.clause = relative[0].toLowerCase();
       if (context) item.context = context;
       if (word) item.word = word;
       if (use) item.use = use;
@@ -1430,7 +1434,9 @@ function compareItems(left, right, changes, keys, stable, pairedConditions) {
       || (x.id === "LICZBA" && /^nr\d+ (?:dzień|tydzień)(?: |$)/u.test(x.key)) ? "KALENDARZ" : x.id;
     // „Kilka dni” to luźne określenie: jego miejsce w zdaniu nie daje wskazówki o szyku.
     // „Przed 5 dniami” i „5 dni temu” mają słowo „temu” po różnych stronach miary, więc ono też nie daje takiej wskazówki.
-    const [a, b] = [left, right].map(side => side.filter(x => !/^-?kilk\p{L}+(?:\*\d+)?×/u.test(x.key) && !(x.id === "TERMIN" && (x.key === "temu" || isMonth(x.key) || isDayPart(x.key)))));
+    // Sygnały z tego samego zdania względnego po obu stronach przeszły razem z nim, więc nie mówią o szyku.
+    const shared = new Set(left.map(x => x.clause).filter(c => c && right.some(y => y.clause === c)));
+    const [a, b] = [left, right].map(side => side.filter(x => !shared.has(x.clause) && !/^-?kilk\p{L}+(?:\*\d+)?×/u.test(x.key) && !(x.id === "TERMIN" && (x.key === "temu" || isMonth(x.key) || isDayPart(x.key)))));
     const moved = a.findIndex((x, i) => role(x) !== role(b[i]));
     if (moved >= 0) changes.push({ id: "KOLEJNOSC", before: a[moved].location, after: b[moved].location });
   }

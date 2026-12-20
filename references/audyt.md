@@ -1182,6 +1182,20 @@ od przeniesienia jego części: „Z wyjątkiem przecenionych butów zwrot obejm
 kurtki.” → „Butów zwrot obejmuje kurtki, z wyjątkiem przecenionych.” przechodzi
 bez alarmu. Wyjątek przeniesiony do środka wyliczenia („buty, z wyjątkiem
 przecenionych, i kurtki”) porównaj ręcznie.
+Usunięty albo dodany wyjątek z „poza” daje `WARUNEK`, a inna treść wyjątku
+`WYJATEK`. „Poza tym” w znaczeniu „ponadto” nie jest wyjątkiem. „Poza” z biernikiem
+(„wysyłamy poza Unię”, „wyjść poza to”) też nie. Po „poza tym,
+co” i „z wyjątkiem tego, co” skrypt porównuje zdanie względne: „co klient
+zużył” → „co klient kupił” daje `WYJATEK`. Zamiana „poza butami” na „z wyjątkiem
+butów”, „oprócz butów” lub „z wyłączeniem butów” nie daje alarmu, bo przyimek
+zmienia tylko przypadek. Ta sama forma po tym samym przyimku musi zostać:
+„z wyjątkiem umowy” → „z wyjątkiem umów” daje `WYJATEK`. Skrypt nie odróżnia
+wyjątku od miejsca, więc usunięte „poza biurem” też daje `WARUNEK`; oceń taki
+alarm w kontekście.
+Zdanie względne po przecinku („podmiotom, które działają poza UE”) przeniesione
+w całości razem z wyrazem, który określa, nie daje `KOLEJNOSC`. Inne słowo w tym
+zdaniu albo przeniesione „nie” nadal dają alarm. Zdanie względne z drugim
+przecinkiem w środku („które działają, gdy trwa umowa”) sprawdź ręcznie.
 
 ### Przestawione zdania i punkty listy
 
