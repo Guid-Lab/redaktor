@@ -112,9 +112,11 @@ czynność poza decyzjami o piśmie („zamówił” → „zwrócił”) zostaj
 Inny wykonawca tej samej decyzji o dokumencie daje `PODMIOT`: „Komisja
 odrzuciła wniosek” → „Zarząd odrzucił wniosek”, „Komisja rozpatrzyła skargę” →
 „Sąd rozpatrzył skargę”, „Klient złożył wniosek” → „Pełnomocnik złożył
-wniosek”. Dzień („w piątek”) i przysłówki „wczoraj”, „ponownie”,
-„jednogłośnie” nie przeszkadzają w porównaniu, a zmieniony dzień zgłasza
-osobno `TERMIN`. Szyk („Wniosek odrzuciła komisja”) i „ten wniosek” nie dają
+wniosek”. Dzień („w piątek”), miesiąc („W marcu rada przyjęła plan” →
+„W marcu wójt przyjął plan”) i przysłówki „wczoraj”, „rano”, „wieczorem”,
+„ponownie”, „jednogłośnie” nie przeszkadzają w porównaniu, a zmieniony dzień
+lub miesiąc zgłasza osobno `TERMIN`. Tak samo rok zapisany cyframi („W 2025 r.”,
+„w 2024 roku”, „W marcu 2025 r.”), a inny rok zgłasza `LICZBA`. Szyk („Wniosek odrzuciła komisja”) i „ten wniosek” nie dają
 sygnału. Rola z dopowiedzeniem („Rada gminy”, „Zarząd spółki”, „Komisja
 rewizyjna”) liczy się jak sama rola, także w krótkim zdaniu: „Rada gminy
 uchwaliła budżet” → „Wójt uchwalił budżet” daje `PODMIOT`, a „Rada gminy” →

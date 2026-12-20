@@ -290,8 +290,24 @@ function decisionRole(word, grammaticalCase) {
   return role?.who.name;
 }
 
+const monthIn = "styczniu|lutym|marcu|kwietniu|maju|czerwcu|lipcu|sierpniu|wrześniu|październiku|listopadzie|grudniu";
+const dayOrMonth = new RegExp(`^(?:poniedziałek|wtorek|środę|czwartek|piątek|sobotę|niedzielę|${monthIn})$`, "u");
+const yearAt = new RegExp(`(?:^| )[Ww] (?:(?:${monthIn}) )?\\d{4} (?:r\\.|roku)(?= |$)`, "gu");
+// „Komisja odrzuciła wniosek w piątek”, „W marcu rada przyjęła plan”: dzień, miesiąc i przysłówek nie zmieniają tego, kto decyduje. Termin porównuje osobny wpis.
+function dropTime(words) {
+  for (let i = words.length - 1; i >= 0; i--) {
+    if (/^(?:dziś|dzisiaj|wczoraj|jutro|rano|wieczorem|ponownie|ostatecznie|jednogłośnie)$/u.test(words[i])) words.splice(i,1);
+    else if (dayOrMonth.test(words[i]) && /^we?$/u.test(words[i-1] ?? "")) words.splice(--i,2);
+  }
+  return words;
+}
+
+// „W 2025 r. rada przyjęła plan”, „W marcu 2025 r. wójt…”, „Wójt przyjął plan w 2025 roku”: rok nie zmienia tego, kto decyduje. Inny rok zgłasza `LICZBA`.
+const dropYear = (raw) => raw.replace(yearAt, "").trim();
+
 // Dopasowanie wymaga tego samego przedmiotu i jawnych ról lub dwóch form bezosobowych.
 function decisionResult(raw, list, location, aside = "") {
+  raw = dropYear(raw);
   if (raw.length > 150 || /[^\p{L} .]/u.test(raw)) return;
   const text = raw.toLowerCase().replace(/\.$/u,"").replace(/ +/gu," ");
   const words = text.split(" ");
@@ -335,11 +351,7 @@ function decisionResult(raw, list, location, aside = "") {
   let who = "", other = "", unit = "";
   // „Wnioskodawczyni” może też być adresatką udzielonej zgody.
   const applicant = stage === "wniosek" || stage === "uzyskanie";
-  // „Komisja odrzuciła wniosek w piątek”: dzień i przysłówek nie zmieniają tego, kto decyduje. Dzień porównuje osobny wpis.
-  for (let i = words.length - 1; i >= 0; i--) {
-    if (/^(?:dziś|dzisiaj|wczoraj|jutro|ponownie|ostatecznie|jednogłośnie)$/u.test(words[i])) words.splice(i,1);
-    else if (/^(?:poniedziałek|wtorek|środę|czwartek|piątek|sobotę|niedzielę)$/u.test(words[i]) && /^we?$/u.test(words[i-1] ?? "")) words.splice(--i,2);
-  }
+  dropTime(words);
   for (let i = 0; i < words.length; i++) {
     const word = words[i], subject = decisionRole(word,0), recipient = decisionRole(word,1);
     // „Rada gminy” i „Komisja rewizyjna” decydują jak „rada” i „komisja”; dopowiedzenie nie jest drugą stroną.
@@ -665,9 +677,9 @@ const subjectName = (word) => {
 // „Firma” i „Spółka” to w tekstach użytkowych zwykle ten sam podmiot.
 const synonyms = new Map([["spółka", "firma"]]);
 function ownActor(raw, list, location) {
-  const text = raw.trim().replace(/\.$/u, "");
+  const text = dropYear(raw).replace(/\.$/u, "");
   if (text.length > 80 || /[^\p{L} ]/u.test(text)) return;
-  const words = text.toLowerCase().split(/ +/u);
+  const words = dropTime(text.toLowerCase().split(/ +/u));
   let unit = "";
   if (words.length > 3 && roleName(words[0]) && unitOf.test(words[1])) unit = words.splice(1, 1)[0];
   else if (words.length > 3 && roleName(words.at(-2)) && unitOf.test(words.at(-1))) unit = words.pop();

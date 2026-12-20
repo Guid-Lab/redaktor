@@ -2,6 +2,16 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.176] - 2026-12-20
+
+### Fixed
+- Miesiąc i pora dnia na początku zdania nie zasłaniają już wykonawcy: „W marcu rada przyjęła plan.” → „W marcu wójt przyjął plan.”, „Rano komisja odrzuciła wniosek.” → „Rano zarząd odrzucił wniosek.” i „W listopadzie rada gminy uchwaliła budżet.” → „W listopadzie rada powiatu uchwaliła budżet.” dają `PODMIOT`. Wcześniej przechodziły bez sygnału. „W grudniu sąd oddalił skargę.” → „W grudniu wojewoda oddalił skargę.” daje `PODMIOT` zamiast ogólnego `STRONA`, tak jak bez miesiąca. Przeniesienie miesiąca („Rada przyjęła plan w marcu.”) nadal nie daje sygnału, a zmieniony miesiąc zgłasza `TERMIN`.
+- Rok zapisany cyframi też nie zasłania już wykonawcy: „W 2025 r. rada przyjęła plan.” → „W 2025 r. wójt przyjął plan.”, „W 2024 roku komisja odrzuciła wniosek.” → „W 2024 roku zarząd odrzucił wniosek.”, „Rada przyjęła plan w 2025 r.” → „Wójt przyjął plan w 2025 r.” i „W marcu 2025 r. rada przyjęła plan.” → „W marcu 2025 r. wójt przyjął plan.” dają `PODMIOT`. Wcześniej cyfry w zdaniu wyłączały porównanie. Przeniesienie roku i zapis „r.” zamiast „roku” nadal nie dają sygnału, a inny rok zgłasza `LICZBA`.
+
+Szczegóły: [czynnosci.md](docs/czynnosci.md#zamiana-ról-i-wykonawca).
+
+Z 48 nowych par kontrolnych wszystkie są zgodne (poprzednia wersja myliła się w 16). Na 10387 wcześniejszych parach nie doszła żadna nowa niezgodność; zostało 495 niezgodnych, ta sama lista co w 1.17.175. Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał zmian.
+
 ## [1.17.175] - 2026-12-20
 
 ### Fixed
@@ -132,7 +142,7 @@ Wszystkie 46 nowych par kontrolnych jest zgodnych (poprzednia wersja myliła si�
 ### Added
 - Porównanie dwóch wersji ma sygnał `SLOWO-PYTAJNE`: zmiana słowa pytającego w pytaniu zależnym albo na początku pytania, gdy reszta zdania została. „Nie wiem, kiedy przyjdzie.” → „Nie wiem, czy przyjdzie.”, „Sprawdź, czy paczka dotarła.” → „Sprawdź, kiedy paczka dotarła.”, „Zapytaj, kto przyjdzie.” → „Zapytaj, czy ktoś przyjdzie.”, „Kiedy przyjdziesz?” → „Czy przyjdziesz?”. Wcześniej audyt milczał. Odpowiedniki („dlaczego”, „czemu”, „z jakiego powodu”; „jak”, „w jaki sposób”; „gdzie”, „w którym miejscu”; „kiedy”, „o której”) i zdania czasowe („Zadzwoń, jak dojedziesz.” → „Zadzwoń, kiedy dojedziesz.”) przechodzą bez tego sygnału. Szczegóły: [porownanie.md](docs/porownanie.md#słowo-pytające).
 
-Na 36 nowych parach kontrolnych zostały 2 niezgodności, obie dawne: fałszywy `WARUNEK` przy potocznym „jak” w znaczeniu „kiedy” (poprzednia wersja myliła się w 17). Na 9807 wcześniejszych parach ubyła 1 niezgodność, żadna nowa nie doszła. Zostało 488 niezgodnych z oczekiwaniem. Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał zmian.
+Na 36 nowych parach kontrolnych zostały 2 niezgodności, obie dawne: fałszywy `WARUNEK` przy potocznym „jak” w znaczeniu „kiedy” (poprzednia wersja myliła się w 16). Na 9807 wcześniejszych parach ubyła 1 niezgodność, żadna nowa nie doszła. Zostało 488 niezgodnych z oczekiwaniem. Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał zmian.
 
 ## [1.17.160] - 2026-12-20
 
@@ -224,7 +234,7 @@ Wszystkie 18 nowych par kontrolnych jest zgodnych (poprzednia wersja myliła si�
 ### Fixed
 - Porównanie dwóch wersji czyta „1” z jednostką w miejscowniku, narzędniku i celowniku liczby pojedynczej („po 1 dniu”, „przed 1 tygodniem”, „z 1 rokiem opóźnienia”, „odpowiada 1 dniowi”, „po 1 kilometrze”, „po 1 tabletce”, „z 1 godziną zapasu”) jak tę samą miarę w dopełniaczu. Wcześniej „po 1 dniu” → „po upływie 1 dnia” i „po 1 dniu” → „po jednym dniu” dawały fałszywy alarm `LICZBA`, a „po 1 kilometrze” → „po 1 metrze”, „po 1 łyżce” → „po 1 łyżeczce”, „po 1 minucie” → „po 1 sekundzie” i „na 1 gigabajcie” → „na 1 megabajcie” przechodziły bez sygnału. Teraz pierwsze nie dają sygnału, a drugie dają `MIARA`. „W 1 dniu kursu” i „w 1 tygodniu ciąży” dalej są numerem dnia albo tygodnia. Poprawione też formy miejscownika „gigabajcie”, „kilowacie” i „wolcie”. Szczegóły: [porownanie.md](docs/porownanie.md#miary-czasu-w-odmianie-i-związek-czasu).
 
-Wszystkie 24 nowe pary kontrolne są zgodne (poprzednia wersja myliła się w 17). Na 9608 wcześniejszych parach ubyło 5 niezgodności, żadna nowa nie doszła: zostało 498 niezgodnych z oczekiwaniem, w tym „Po 1 tygodniu” → „Po tygodniu”, która dostaje teraz `MIARA` zamiast `LICZBA`. Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał innych zmian.
+Wszystkie 24 nowe pary kontrolne są zgodne (poprzednia wersja myliła się w 16). Na 9608 wcześniejszych parach ubyło 5 niezgodności, żadna nowa nie doszła: zostało 498 niezgodnych z oczekiwaniem, w tym „Po 1 tygodniu” → „Po tygodniu”, która dostaje teraz `MIARA` zamiast `LICZBA`. Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał innych zmian.
 
 ## [1.17.148] - 2026-12-20
 
@@ -252,7 +262,7 @@ Wszystkie 43 nowe pary kontrolne z ułamkiem zwykłym są zgodne (poprzednia wer
 ### Fixed
 - Porównanie dwóch wersji wiąże przymiotnik przed ułamkiem i przed liczbą z połową z miarą tak samo jak przy liczbie całkowitej. „Przez ostatnie 2,5 roku” → „przez ostatnie 30 miesięcy”, „przez ostatnie dwa i pół roku” → „przez ostatnie 2,5 roku”, „przez kolejne trzy i pół godziny” → „przez kolejne 3,5 godziny” i „w ciągu ostatnich 2,5 roku” → „w ciągu ostatnich 30 miesięcy” nie dają już fałszywego `MIARA`. Zmiana „ostatnie 2,5 roku” na „kolejne 2,5 roku” albo samo „2,5 roku”, wcześniej przepuszczana, daje `MIARA`. Szczegóły: [porownanie.md](docs/porownanie.md#czas-trwania).
 
-Wszystkie 20 nowych par kontrolnych z przymiotnikiem przy ułamku są zgodne (poprzednia wersja myliła się w 17). Na 9495 wcześniejszych parach wynik bez zmian: żadna nowa niezgodność. Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał innych zmian.
+Wszystkie 20 nowych par kontrolnych z przymiotnikiem przy ułamku są zgodne (poprzednia wersja myliła się w 16). Na 9495 wcześniejszych parach wynik bez zmian: żadna nowa niezgodność. Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał innych zmian.
 
 ## [1.17.144] - 2026-12-19
 

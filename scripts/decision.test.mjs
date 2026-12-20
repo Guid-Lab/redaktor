@@ -352,3 +352,37 @@ for (const [a,b] of [
 ]) test(`ten sam organ z dopowiedzeniem lub bez ${a} / ${b}`, () => {
   for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(audit(x,y).changes, []);
 });
+for (const [a,b] of [
+  ["W marcu rada przyjęła plan.", "W marcu wójt przyjął plan."],
+  ["Rano komisja odrzuciła wniosek.", "Rano zarząd odrzucił wniosek."],
+  ["Rada w marcu przyjęła plan.", "Wójt w marcu przyjął plan."],
+  ["W listopadzie rada gminy uchwaliła budżet.", "W listopadzie rada powiatu uchwaliła budżet."],
+  ["W grudniu sąd oddalił skargę.", "W grudniu wojewoda oddalił skargę."],
+]) test(`miesiąc lub pora dnia nie zasłania wykonawcy ${a} / ${b}`, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(audit(x,y).changes.map(c=>c.id),["PODMIOT"]);
+});
+for (const [a,b] of [
+  ["W marcu rada przyjęła plan.", "Rada przyjęła plan w marcu."],
+  ["W marcu odrzucono wniosek.", "W marcu komisja odrzuciła wniosek."],
+  ["Wieczorem zarząd przyjął raport.", "Zarząd przyjął raport wieczorem."],
+  ["W październiku dyrektor szkoły podpisał świadectwo.", "W październiku dyrektor podpisał świadectwo."],
+]) test(`miesiąc lub pora dnia przy tym samym wykonawcy ${a} / ${b}`, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(audit(x,y).changes, []);
+});
+for (const [a,b] of [
+  ["W 2025 r. rada przyjęła plan.", "W 2025 r. wójt przyjął plan."],
+  ["W 2024 roku komisja odrzuciła wniosek.", "W 2024 roku zarząd odrzucił wniosek."],
+  ["Rada przyjęła plan w 2025 r.", "Wójt przyjął plan w 2025 r."],
+  ["W marcu 2025 r. rada przyjęła plan.", "W marcu 2025 r. wójt przyjął plan."],
+  ["W 2025 r. komisja zbadała wniosek.", "W 2025 r. zarząd zbadał wniosek."],
+]) test(`rok nie zasłania wykonawcy ${a} / ${b}`, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(audit(x,y).changes.map(c=>c.id),["PODMIOT"]);
+});
+for (const [a,b] of [
+  ["W 2025 r. rada przyjęła plan.", "Rada przyjęła plan w 2025 r."],
+  ["W 2024 roku komisja odrzuciła wniosek.", "W 2024 r. komisja odrzuciła wniosek."],
+  ["W 2025 r. rada przyjęła plan.", "W 2025 r. przyjęto plan."],
+  ["W 2025 r. komisja zbadała wniosek.", "Komisja zbadała wniosek w 2025 r."],
+]) test(`rok przy tym samym wykonawcy ${a} / ${b}`, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(audit(x,y).changes, []);
+});
