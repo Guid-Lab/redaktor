@@ -2,6 +2,16 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.173] - 2026-12-20
+
+### Fixed
+- Pospolite słowa na początku zdania nie dają już fałszywego `NAZWA`, gdy redakcja je usuwa lub zmienia: „Rada przyjęła uchwałę.” → „Przyjęto uchwałę.” (to nie „Radom”), „Tych danych używamy do rozliczeń.” → „Danych używamy do rozliczeń.” (nie „Tychy”), „Stan konta sprawdzisz w aplikacji.” → „Saldo sprawdzisz w aplikacji.” i „Stanowi to naruszenie umowy.” → „To naruszenie umowy.” (nie „Stanisław” ani „Stany Zjednoczone”), a także „Polach” (nie „Polska”). „Radom”, „Tychy”, „Stanisław” i „Rada Gminy” z wielkiej litery nadal są nazwami. „Stany Zjednoczone” ↔ „USA” i „Polacy” ↔ „Polska” to ta sama nazwa.
+- Rola z dopowiedzeniem („Rada gminy”, „Zarząd spółki”, „Komisja rewizyjna”, „Rada nadzorcza”) liczy się jak sama rola: „Rada gminy uchwaliła budżet.” → „Wójt uchwalił budżet.” i „Komisja rewizyjna odrzuciła wniosek.” → „Zarząd odrzucił wniosek.” dają `PODMIOT`, a „Rada gminy przyjęła wniosek.” → „Rada gminy odrzuciła wniosek.” daje `DECYZJA`. Wcześniej dopowiedzenie blokowało porównanie, a pierwszy przykład łapał tylko fałszywy `NAZWA`. „Rada gminy” → „Rada” zostaje bez sygnału.
+
+Zmiana samego dopowiedzenia („Rada gminy” → „Rada miasta”) zostaje poza audytem. Szczegóły: [czynnosci.md](docs/czynnosci.md#zamiana-ról-i-wykonawca), [porownanie.md](docs/porownanie.md#nazwy-własne).
+
+Z 47 nowych par kontrolnych wszystkie są zgodne (poprzednia wersja myliła się w 12). Na 10266 wcześniejszych parach nie doszła żadna nowa niezgodność; zostało 495 niezgodnych z oczekiwaniem na 10313 parach. Na 9938 słowach z dokumentacji i materiałów badawczych fałszywy `NAZWA` na początku zdania dawało 17 słów, teraz 7 (to rzeczywiste nazwy lub słowa obce). Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał zmian.
+
 ## [1.17.172] - 2026-12-20
 
 ### Fixed

@@ -239,3 +239,15 @@ test("zmiana w jednym z kilku zdań o tym samym wzorze jest widoczna", () => {
   assert.deepEqual(found.map((c) => [c.before.line, c.before.frag, c.after.line, c.after.frag]), [[5, "Anna", 5, "Ewa"]]);
   assert.match(reportAudit(audit(before, after)), /tę samą osobę, miejsce, firmę lub instytucję/u);
 });
+test("pospolite słowa na początku zdania nie są brane za miasto ani imię", () => {
+  for (const [a, b] of [["Rada podjęła uchwałę.", "Podjęto uchwałę."], ["Radę zwołuje przewodniczący.", "Zwołuje ją przewodniczący."], ["Rady nie zwołano w terminie.", "Nie zwołano jej w terminie."],
+    ["Tych danych używamy do rozliczeń.", "Danych używamy do rozliczeń."], ["Stan konta sprawdzisz w aplikacji.", "Saldo sprawdzisz w aplikacji."], ["Stanowi to naruszenie umowy.", "To naruszenie umowy."],
+    ["Stanu licznika szukaj na fakturze.", "Odczytu licznika szukaj na fakturze."], ["Polach z gwiazdką trzeba coś wpisać.", "W pola z gwiazdką trzeba coś wpisać."]])
+    assert.deepEqual(names(a, b), [], a);
+  for (const [a, b] of [["Stany Zjednoczone nałożyły cło.", "USA nałożyły cło."], ["W Stanach Zjednoczonych działa biuro.", "W USA działa biuro."], ["Polacy głosowali w niedzielę.", "Polaków poproszono o głos."]])
+    assert.deepEqual(names(a, b), [], a);
+  for (const [a, b] of [["Radom przyjął uchwałę.", "Przyjęto uchwałę."], ["W Radomiu działa biuro.", "W Kielcach działa biuro."], ["Tychy przyjęły budżet.", "Przyjęto budżet."],
+    ["W Tychach działa biuro.", "W Gliwicach działa biuro."], ["Stanisław podpisał umowę.", "Umowę podpisano."], ["Stany Zjednoczone nałożyły cło.", "Nałożono cło."], ["Rada Gminy podjęła uchwałę.", "Podjęto uchwałę."]])
+    assert.ok(names(a, b).length, a);
+  assert.ok(!sameName("Stanowi", "Stanisław") && !sameName("Polach", "Polska") && sameName("Stanach", "USA") && sameName("Polacy", "Polska"));
+});

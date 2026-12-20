@@ -115,7 +115,11 @@ odrzuciła wniosek” → „Zarząd odrzucił wniosek”, „Komisja rozpatrzy�
 wniosek”. Dzień („w piątek”) i przysłówki „wczoraj”, „ponownie”,
 „jednogłośnie” nie przeszkadzają w porównaniu, a zmieniony dzień zgłasza
 osobno `TERMIN`. Szyk („Wniosek odrzuciła komisja”) i „ten wniosek” nie dają
-sygnału. Forma bezosobowa („Odrzucono wniosek”, „Skargę przyjęto”) nie
+sygnału. Rola z dopowiedzeniem („Rada gminy”, „Zarząd spółki”, „Komisja
+rewizyjna”) liczy się jak sama rola, także w krótkim zdaniu: „Rada gminy
+uchwaliła budżet” → „Wójt uchwalił budżet” daje `PODMIOT`, a „Rada gminy” →
+„Rada” zostaje bez sygnału. Audyt porównuje tylko rolę, więc zmianę samego
+dopowiedzenia („Rada gminy” → „Rada miasta”) sprawdź sam. Forma bezosobowa („Odrzucono wniosek”, „Skargę przyjęto”) nie
 wskazuje wykonawcy, więc przejście z nazwanego wykonawcy na nią i odwrotnie
 nie daje `PODMIOT`. Sprawdź wtedy sam, czy po redakcji nadal wiadomo, kto
 zdecydował. Przy podpisaniu lub

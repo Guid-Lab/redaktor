@@ -1461,7 +1461,10 @@ skrypt jej nie powtarza.
 Wyraz na początku zdania skrypt uznaje za nazwę, jeśli jest to popularne imię,
 duże miasto lub państwo albo gdy ten sam wyraz ma wielką literę także w środku
 innego zdania. Dlatego zmianę „Orlik odpowiedział” na „Sokół odpowiedział”
-sprawdź samodzielnie. Role stron umowy, np. „Zamawiający”, i zwroty
+sprawdź samodzielnie. Pospolite słowa podobne do nazw, np. „Rada” (nie „Radom”),
+„Tych” (nie „Tychy”), „Stan” i „Stanowi” (nie „Stanisław” ani „Stany Zjednoczone”)
+czy „Polach” (nie „Polska”), nazwą nie są. „Rada Gminy” zostaje nazwą, bo ma drugi
+człon z wielkiej litery. Role stron umowy, np. „Zamawiający”, i zwroty
 grzecznościowe nie są tu nazwami. Nazwy w cytatach i w kodzie mają osobne
 porównania. Tłumaczenie nazwy, np. „Customer Service” na „obsługa klienta”,
 daje sygnał i wymaga decyzji człowieka.

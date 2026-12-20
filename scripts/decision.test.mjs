@@ -308,3 +308,25 @@ for (const [a,b] of [
 ]) test(`ta sama ocena pisma ${a} / ${b}`, () => {
   for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(audit(x,y).changes, []);
 });
+for (const [a,b,id] of [
+  ["Rada gminy odrzuciła wniosek.", "Zarząd odrzucił wniosek.", "PODMIOT"],
+  ["Rada gminy przyjęła budżet.", "Wójt przyjął budżet.", "PODMIOT"],
+  ["Rada gminy uchwaliła budżet.", "Wójt uchwalił budżet.", "PODMIOT"],
+  ["Komisja rewizyjna odrzuciła wniosek.", "Zarząd odrzucił wniosek.", "PODMIOT"],
+  ["Zarząd spółki przyjął raport.", "Rada przyjęła raport.", "PODMIOT"],
+  ["Rada nadzorcza przyjęła raport.", "Zarząd przyjął raport.", "PODMIOT"],
+  ["Zarząd spółki zbadał wniosek.", "Komisja zbadała wniosek.", "PODMIOT"],
+  ["Rada gminy przyjęła wniosek.", "Rada gminy odrzuciła wniosek.", "DECYZJA"],
+]) test(`rola z dopowiedzeniem ${a} / ${b}`, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(audit(x,y).changes.map(c=>c.id),[id]);
+});
+for (const [a,b] of [
+  ["Rada gminy przyjęła uchwałę.", "Rada przyjęła uchwałę."],
+  ["Rada gminy przyjęła uchwałę.", "Uchwałę przyjęła rada gminy."],
+  ["Zarząd spółki przyjął raport.", "Zarząd przyjął raport."],
+  ["Rada gminy uchwaliła budżet.", "Budżet uchwaliła rada gminy."],
+  ["Rada gminy podjęła uchwałę.", "Rada gminy przyjęła uchwałę."],
+  ["Sąd okręgowy oddalił apelację.", "Oddalono apelację."],
+]) test(`ta sama rola z dopowiedzeniem ${a} / ${b}`, () => {
+  for (const [x,y] of [[a,b],[b,a]]) assert.deepEqual(audit(x,y).changes, []);
+});

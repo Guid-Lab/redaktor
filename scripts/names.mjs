@@ -14,8 +14,8 @@ const places = list(`warszawa kraków łódź wrocław poznań gdańsk gdynia so
   wałbrzych zakopane kalisz słupsk suwałki zamość siedlce przemyśl
   polska niemcy francja hiszpania włochy czechy słowacja ukraina rosja litwa łotwa estonia węgry austria szwajcaria szwecja norwegia finlandia holandia belgia portugalia grecja turcja rumunia bułgaria chorwacja irlandia anglia
   chiny japonia indie kanada australia brazylia meksyk egipt berlin paryż londyn praga wiedeń rzym madryt bruksela moskwa kijów wilno`);
-// „Marka” to także rzeczownik pospolity, a „Adama” już nie.
-const plain = /^(?:mark[aięo]|marce|marką|marek|marki|praga|indie|roman[ys]|maria[cż]|ale|alej|alem|ani|asy|asów|basy|basów|basie|kasa|kasy|kas[ęąo]|kasie|kasom|kasami|kasach|olej|ole|ul[eu]|ulem|ulom|kubk\p{L}*|kubek|jur[ay]|tom(?:y|u|em|ie|ów|om|ami|ach)?|karol[eu]|opole)$/u;
+// „Marka” to także rzeczownik pospolity, a „Adama” już nie. „Rada” nie jest „Radomiem”, a „Tych” nie są „Tychami”.
+const plain = /^(?:mark[aięo]|marce|marką|marek|marki|praga|indie|roman[ys]|maria[cż]|ale|alej|alem|ani|asy|asów|basy|basów|basie|kasa|kasy|kas[ęąo]|kasie|kasom|kasami|kasach|olej|ole|ul[eu]|ulem|ulom|kubk\p{L}*|kubek|jur[ay]|tom(?:y|u|em|ie|ów|om|ami|ach)?|karol[eu]|opole|rad(?:a|y|ę|ą|o|zie|ach|ami)|tych)$/u;
 
 // Wielka litera z grzeczności, w umowach i tytułach zawodowych nie tworzy nazwy własnej.
 const common = new RegExp("^(?:pan(?:a|u|em|ie|i|ią|om|ami|ach|ów|owie)?|państw(?:o|a|u|em)|ty|ci|cię|ciebie|tobie|tobą|wy|was|wam|wami|my|nas|nam|nami|ja|on|ona|oni|jego|jej|ich|tw(?:ój|oj\\p{L}*|ym)|wasz\\p{L}*|nasz\\p{L}*|swój|swoj\\p{L}*|mój|moj\\p{L}*|" +
@@ -35,7 +35,7 @@ const filler = /^(?:i|oraz|w|we|z|ze|o|od|do|na|dla|ds|of|and|the)$/u;
 
 // Skróty, których litery nie odpowiadają pełnej nazwie, i nazwy z dwoma brzmieniami.
 const twins = [/^(?:vat|towar\p{L}*|podat\p{L}*)$/u, /^(?:pit|cit|dochod\p{L}*|podat\p{L}*)$/u, /^(?:rodo|gdpr|rozporządz\p{L}*)$/u, /^(?:ue|eu|uni[aięąo]|unii|unijn\p{L}*|europ\p{L}*)$/u,
-  /^(?:usa|us|stan\p{L}*|zjednoczon\p{L}*|amery\p{L}*)$/u, /^(?:uk|wielk\p{L}*|bryt\p{L}*|angl\p{L}*|angiel\p{L}*|zjednoczon\p{L}*|królestw\p{L}*)$/u, /^(?:holand\p{L}*|holend\p{L}*|niderland\p{L}*)$/u, /^(?:rp|rzeczpospolit\p{L}*|rzeczypospolit\p{L}*|pols[kc]\p{L}*|pola[kc]\p{L}*|polek|krajow\p{L}*)$/u,
+  /^(?:usa|us|stan(?:y|ów|om|ami|ach)|zjednoczon\p{L}*|amery\p{L}*)$/u, /^(?:uk|wielk\p{L}*|bryt\p{L}*|angl\p{L}*|angiel\p{L}*|zjednoczon\p{L}*|królestw\p{L}*)$/u, /^(?:holand\p{L}*|holend\p{L}*|niderland\p{L}*)$/u, /^(?:rp|rzeczpospolit\p{L}*|rzeczypospolit\p{L}*|pols[kc]\p{L}*|pola(?:k\p{L}*|cy)|polek|krajow\p{L}*)$/u,
   /^(?:włoch\p{L}*|włosi|włosk\p{L}*|włosz\p{L}*|itali\p{L}*)$/u, /^(?:węg(?:ry|ier|rz|ro)\p{L}*|węgr\p{L}*)$/u, /^(?:cze[scś]\p{L}*)$/u, /^(?:szwe[cd]\p{L}*)$/u, /^(?:norwe[gs]\p{L}*)$/u, /^(?:chin\p{L}*|chiń\p{L}*)$/u, /^(?:biał\p{L}*stok\p{L}*|białosto\p{L}*)$/u, /^(?:lubl\p{L}*|lubel\p{L}*)$/u,
   /^(?:francj\p{L}*|francu[sz]\p{L}*)$/u, /^(?:rosj\p{L}*|rosyj\p{L}*)$/u, /^(?:turcj\p{L}*|ture[ck]\p{L}*|turk\p{L}*)$/u, /^(?:dani[aięąo]|duń\p{L}+|duńczy\p{L}*)$/u, /^kanad\p{L}*$/u, /^(?:indi[ei]\p{L}*|indyj\p{L}*|hindus\p{L}*)$/u, /^(?:litw\p{L}*|litew\p{L}*)$/u,
   /^(?:finlandi\p{L}*|fińs\p{L}*|finowie|finów)$/u, /^(?:łotw\p{L}*|łotew\p{L}*|łotysz\p{L}*)$/u, /^meksyk\p{L}*$/u, /^kiel(?:c|ec)\p{L}*$/u, /^(?:zakopan\p{L}*|zakopia\p{L}*)$/u, /^(?:prag[aięąo]|pradze|prask\p{L}*|praż\p{L}*)$/u, /^(?:wiln\p{L}*|wileńs\p{L}*)$/u, /^(?:moskw\p{L}*|moskiew\p{L}*)$/u,

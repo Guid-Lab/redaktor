@@ -284,6 +284,8 @@ for (const [subject, recipient, accusative = subject] of [
   if (subject !== recipient) decisionRoles.set(recipient, [null, subject]);
 }
 
+// Dopowiedzenie po roli, które nie zmienia rodzaju organu: „Rada gminy”, „Zarząd spółki”, „Komisja rewizyjna”.
+const unitOf = /^(?:gminy|miasta|powiatu|województwa|osiedla|sołectwa|spółki|stowarzyszenia|szkoły|wydziału|instytutu|banku|klubu|nadzorcza|rewizyjna|konkursowa|przetargowa|egzaminacyjna|dyscyplinarna|wyborcza|pedagogiczna)$/u;
 function decisionRole(word, grammaticalCase) {
   if (decisionRoles.has(word)) return decisionRoles.get(word)[grammaticalCase];
   const role = people.get(word)?.find(x => x.who.role && x.case === grammaticalCase);
@@ -340,9 +342,10 @@ function decisionResult(raw, list, location, aside = "") {
     if (/^(?:dziś|dzisiaj|wczoraj|jutro|ponownie|ostatecznie|jednogłośnie)$/u.test(words[i])) words.splice(i,1);
     else if (/^(?:poniedziałek|wtorek|środę|czwartek|piątek|sobotę|niedzielę)$/u.test(words[i]) && /^we?$/u.test(words[i-1] ?? "")) words.splice(--i,2);
   }
-  for (const word of words) {
-    const subject = decisionRole(word,0), recipient = decisionRole(word,1);
-    if (!unnamed && !who && subject && (!recipient || applicant)) who = subject;
+  for (let i = 0; i < words.length; i++) {
+    const word = words[i], subject = decisionRole(word,0), recipient = decisionRole(word,1);
+    // „Rada gminy” i „Komisja rewizyjna” decydują jak „rada” i „komisja”; dopowiedzenie nie jest drugą stroną.
+    if (!unnamed && !who && subject && (!recipient || applicant)) { who = subject; if (unitOf.test(words[i+1] ?? "") && ` ${text} `.includes(` ${word} ${words[i+1]} `)) i++; }
     else if (!other && recipient && !subject && form === "zgody") other = recipient;
     else return;
   }
@@ -665,6 +668,7 @@ function ownActor(raw, list, location) {
   const text = raw.trim().replace(/\.$/u, "");
   if (text.length > 80 || /[^\p{L} ]/u.test(text)) return;
   const words = text.toLowerCase().split(/ +/u);
+  if (words.length > 3 && roleName(words[0]) && unitOf.test(words[1])) words.splice(1, 1);
   if (words.length < 3 || words.length > 6 || words.some((w) => /^(?:i|oraz|lub|albo|ani|czy|się|nie|ten|ta|to|ci|te|go|ją|je|mu|im|jej|ich)$/u.test(w))) return;
   const found = words.map((w, i) => [i, roleName(w)]).filter(([, name]) => name);
   if (found.length !== 1) return;
