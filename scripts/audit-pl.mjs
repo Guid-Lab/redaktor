@@ -52,7 +52,7 @@ import { compareRhythms, readRhythms, settleRhythms } from "./rhythm.mjs";
 import { compareRanges, compareSides, readBoundaries, settleBoundaries, settledWords } from "./boundaries.mjs";
 import { maskCode, proseLines, protectQuotes, sentencesOf, startsListItem } from "./prose.mjs";
 import { parcel, possibleRecipientChange, recipientAsActor, splitTransfer, wrappedTransfer, readEvents, alignEvents, changedFields, describeEvent, alignHints } from "./events.mjs";
-import { movedDay, movedException, compareOrdinalScope, compareDeadlines, compareWorkTimes, compareListScopes, readLogic, wrappedCondition, readOpening, readMeaning, readPeriodRelations, compareMeaning, requirementPattern, requirementContent, obligationContent, permissionContent, orderContent, commonRequirement, looseRequirement, possibleParaphrase, whenLead, howLead, asWhenAhead, pastWhenFirst, pastWhenLast } from "./meaning.mjs";
+import { movedDay, movedException, movedQualifier, compareOrdinalScope, compareDeadlines, compareWorkTimes, compareListScopes, readLogic, wrappedCondition, readOpening, readMeaning, readPeriodRelations, compareMeaning, requirementPattern, requirementContent, obligationContent, permissionContent, orderContent, commonRequirement, looseRequirement, possibleParaphrase, whenLead, howLead, asWhenAhead, pastWhenFirst, pastWhenLast } from "./meaning.mjs";
 import { register, introduced, changedRules } from "./register.mjs";
 import { circumstance, compareCircumstances } from "./syntax.mjs";
 import { compareDocumentSeries, compareSignatureRecords, compareSigners, lookup, trackReferences, compareReferences, decisionActor, wrappedSignature } from "./people.mjs";
@@ -1460,6 +1460,25 @@ function sentenceOrder(a, b) {
 }
 
 // „Wpół do ósmej” porównujemy jako „7:30”, a „minus pięć” jako „-5”. Wynik wskazuje zapis autora.
+// Zastrzeżenie przeniesione między człony wyliczenia w tym samym zdaniu.
+function compareInlineScopes(rows, changes) {
+  if (rows[0].length !== rows[1].length) return;
+  const sentences = row => [...row.matchAll(/[^.!?]+(?:[.!?]+|$)/gu)].map(m => ({ index: m.index, text: m[0] }));
+  for (let i = 0; i < rows[0].length; i++) {
+    const [left, right] = [rows[0][i], rows[1][i]];
+    if (left === right || changes.some(c => c.id === "ZAKRES-WYLICZENIA" && (c.before?.line === i + 1 || c.after?.line === i + 1))) continue;
+    const a = sentences(left), b = sentences(right);
+    if (a.length !== b.length) continue;
+    for (let k = 0; k < a.length; k++) {
+      if (a[k].text === b[k].text) continue;
+      const hit = movedQualifier(a[k].text, b[k].text);
+      if (!hit) continue;
+      const place = (row, part, at) => ({ line: i + 1, column: [...row.slice(0, part.index + at.index)].length + 1, frag: at.frag });
+      changes.push({ id: "ZAKRES-WYLICZENIA", before: place(left, a[k], hit.before), after: place(right, b[k], hit.after) });
+    }
+  }
+}
+
 export function audit(before, after, options = {}) {
   const { markdown = [], glossary, sources = [] } = options, styled = sources.map(x => x?.lines);
   // Miejsce złamania wiersza w akapicie nie zmienia treści, więc porównujemy całe akapity.
@@ -1620,6 +1639,7 @@ function compareTexts(before, after, { events = false, morfeusz = false, glossar
   const {uncertain,hints:referenceHints,redundant}=compareReferences(first.references,second.references,changes);
   const stages = compareRelations(first.lines,second.lines,morph,changes,uncertain);
   compareSwaps([first.rows, second.rows], changes);
+  compareInlineScopes([first.rows, second.rows], changes);
   // Samo przesunięcie wyjątku przed lub za tę samą miarę nie zmienia dnia.
   if (changes.some(c => c.id === "KOLEJNOSC" || c.id === "WYJATEK") && [first, second].every(doc =>
       doc.items.length === 2 && doc.items.some(x => x.id === "WARUNEK") &&

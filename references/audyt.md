@@ -1413,6 +1413,21 @@ w kontekście. Ustal, czy „oprócz” wprowadza wyjątek, czy dodatkową pozyc
 Przy zwrotach takich jak „nawet jeśli”, „chyba że” i „tylko wtedy, gdy”
 sprawdź całe zastrzeżenie. Zagnieżdżenia i inne sformułowania sprawdź samodzielnie.
 
+W jednym zdaniu skrypt sprawdza też wyliczenie bez podziału na wiersze.
+Jeśli zastrzeżenie wydzielone przecinkami stoi przed „i”, „oraz”, „lub”,
+„albo”, „ani” albo przed kolejnym oznaczeniem „b)” lub „2.”, może dotyczyć
+tylko poprzedniego członu. Gdy druga wersja ma te same słowa, ale
+zastrzeżenie stoi gdzie indziej, `ZAKRES-WYLICZENIA` wskazuje oba miejsca.
+Przykład: „Zwrot obejmuje buty i kurtki, z wyjątkiem przecenionych” oraz
+„Zwrot obejmuje buty, z wyjątkiem przecenionych, i kurtki”. Kontrola
+obejmuje zwroty „z wyjątkiem”, „z wyłączeniem”, „oprócz”, „poza”, „jeśli”,
+„jeżeli”, „o ile”, „chyba że”, „pod warunkiem”, „gdy”, „kiedy”,
+„w razie” i „w przypadku”. Przeniesienie między początkiem a końcem zdania
+nie daje tego sygnału. Jeśli zmieniono też inny wyraz, np. „kurtki”
+na „czapki”, skrypt tego nie porówna. „Poza tym” w znaczeniu „ponadto”
+nie jest wyjątkiem, chyba że następuje po nim „co”, „czego”, „kto”
+lub „który”.
+
 Jeśli listy się powtarzają, skrypt rozróżnia od 2 do 12 ofert w dokumencie
 złożonym wyłącznie z tych wykazów. Wymaga tego samego wstępu, zbioru punktów
 i zastrzeżenia. Każda nazwa musi być unikatowym nagłówkiem tego samego poziomu

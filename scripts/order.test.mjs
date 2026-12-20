@@ -115,6 +115,27 @@ test("wyjątek przeniesiony za drugie zdanie składowe nadal zgłaszany", () => 
   const a = "Z wyjątkiem sobót biuro działa od 8 do 16 i sklep jest czynny do 18.";
   assert.notDeepEqual(ids(a,"Biuro działa od 8 do 16 i sklep jest czynny do 18, z wyjątkiem sobót."),[]);
 });
+for (const [a, b] of [
+  ["Zwrot obejmuje buty i kurtki, z wyjątkiem przecenionych.", "Zwrot obejmuje buty, z wyjątkiem przecenionych, i kurtki."],
+  ["Rabat dotyczy laptopów, jeśli zamówisz do piątku, i tabletów.", "Jeśli zamówisz do piątku, rabat dotyczy laptopów i tabletów."],
+  ["Pakiet obejmuje: a) transfer, b) nocleg, z wyłączeniem sobót, c) kolację.", "Pakiet obejmuje: a) transfer, z wyłączeniem sobót, b) nocleg, c) kolację."],
+  ["Zwrot obejmuje buty, z wyjątkiem przecenionych, i kurtki oraz czapki.", "Zwrot obejmuje buty i kurtki, z wyjątkiem przecenionych, oraz czapki."],
+]) test("zastrzeżenie przeniesione między człony wyliczenia: " + b, () => {
+  assert.deepEqual(ids(a,b), ["ZAKRES-WYLICZENIA"]);
+  assert.deepEqual(ids(b,a), ["ZAKRES-WYLICZENIA"]);
+  const [change] = audit(a,b).changes;
+  assert.equal([...a].slice(change.before.column - 1).join("").startsWith(change.before.frag), true);
+  assert.equal([...b].slice(change.after.column - 1).join("").startsWith(change.after.frag), true);
+});
+for (const [a, b] of [
+  ["Rabat, jeśli zamówisz do piątku, dotyczy laptopów i tabletów.", "Rabat dotyczy laptopów i tabletów, jeśli zamówisz do piątku."],
+  ["Zwrot obejmuje buty, z wyjątkiem przecenionych, i kurtki.", "Zwrot obejmuje buty (z wyjątkiem przecenionych) i kurtki."],
+  ["Pakiet obejmuje transfer i nocleg, z wyłączeniem sobót.", "Z wyłączeniem sobót pakiet obejmuje transfer i nocleg."],
+  ["Poza tym zwrot obejmuje kurtki.", "Zwrot obejmuje poza tym kurtki."],
+]) test("bez zmiany zakresu zastrzeżenia: " + b, () => {
+  assert.deepEqual(ids(a,b), []);
+  assert.deepEqual(ids(b,a), []);
+});
 test("zmiana zakresu i kolejności mimo powtórzenia dnia", () => {
   const a = "Oprócz sobót pracownia działa przez cały tydzień.";
   assert.ok(ids(a,"Pracownia działa przez cały tydzień oprócz sobót po południu.").includes("WYJATEK"));

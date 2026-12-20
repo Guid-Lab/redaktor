@@ -1571,3 +1571,10 @@ oba zapisy. Osobny sygnał `LICZBA` może wskazać przesunięcie numeru.
 Przy wyraźnym nagłówku, np. „Ranking ofert”, sygnał `KOLEJNOSC-WYKAZU`
 wskazuje pierwszą zmianę kolejności w takim wykazie. Numerację automatyczną
 i pozostałe odesłania sprawdź osobno.
+
+Wyliczenie w jednym zdaniu też podlega tej kontroli. Po zmianie
+„Zwrot obejmuje buty i kurtki, z wyjątkiem przecenionych” na „Zwrot
+obejmuje buty, z wyjątkiem przecenionych, i kurtki” wyjątek może dotyczyć
+już tylko butów, więc raport wskaże oba miejsca. Samo przeniesienie
+zastrzeżenia z końca na początek zdania nie daje tego sygnału.
+[Zakres tej kontroli](../references/audyt.md#warunek-lub-wyjątek-w-wyliczeniu).

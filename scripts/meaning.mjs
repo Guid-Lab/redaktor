@@ -424,7 +424,8 @@ export function readMeaning(raw, location, entry, list, original = raw, next = "
   // chyba że poprzednie zdanie tej wersji nazywa tę samą osobę lub rolę.
   const bare = (!party || party[1] === "Nie") && !entry && text.match(implicit);
   if (bare) list.push({ id: "PODMIOT", context: clean(bare[2]), value: "", implicit: original, location });
-  const except = lower.match(/(?:^| )(?:z wyjątkiem|oprócz|poza|z wyłączeniem) +([^,]+)/u);
+  // „Poza tym” znaczy zwykle „ponadto”; wyjątek tworzy dopiero „poza tym, co…”.
+  const except = lower.match(/(?:^| )(?:z wyjątkiem|oprócz|poza(?! +tym(?![,]? +(?:co|czego|kto|kogo|któr)))|z wyłączeniem) +([^,]+)/u);
   if (except) add("WYJATEK", lower.replace(except[0], "#"), logic(except[1]));
   const points = readPoints(lower);
   for (const x of points.out) add("RELACJA-CZASU", "chwila " + x.key, x.value);
@@ -487,6 +488,51 @@ export function movedException(a, b) {
   for (let k = lead + 1; k < first.length; k++)
     if (last.every((w, i) => w === first[(i + k) % first.length])) return true;
   return false;
+}
+
+// „Zwrot obejmuje buty i kurtki, z wyjątkiem przecenionych” i „Zwrot obejmuje
+// buty, z wyjątkiem przecenionych, i kurtki”: te same słowa, ale zastrzeżenie
+// stoi między członami wyliczenia, więc może dotyczyć tylko pierwszego z nich.
+const qualifierLead = /^(?:z wyjątkiem|z wyłączeniem|oprócz|poza(?! tym(?= |,|$))|jeśli|jeżeli|o ile|chyba że|pod warunkiem|gdy|kiedy|w razie|w przypadku)(?= )/iu;
+const nextMember = /^(?:(?:i|oraz|lub|albo|ani|a także) |[a-z]\)|\d{1,2}[.)] )/iu;
+
+function wordSpans(text) {
+  return [...text.matchAll(/[\p{L}\d]+/gu)].map(m => ({ word: m[0].toLowerCase(), index: m.index, end: m.index + m[0].length }));
+}
+
+function qualifierBetween(text) {
+  const parts = [];
+  for (let m, re = /[^,]+/gu; (m = re.exec(text));) parts.push({ index: m.index + m[0].length - m[0].trimStart().length, body: m[0].trim() });
+  const found = [];
+  for (let i = 1; i < parts.length - 1; i++)
+    if (qualifierLead.test(parts[i].body) && nextMember.test(parts[i + 1].body) && /\p{L}/u.test(text.slice(0, parts[i].index)))
+      found.push(parts[i]);
+  return found.length === 1 ? found[0] : null;
+}
+
+export function movedQualifier(a, b) {
+  const spans = [wordSpans(a), wordSpans(b)];
+  if (spans.some(s => s.length > 60)) return null;
+  for (const [x, y] of [[0, 1], [1, 0]]) {
+    const part = qualifierBetween([a, b][x]);
+    if (!part) continue;
+    const own = spans[x], other = spans[y];
+    const from = own.findIndex(s => s.index >= part.index);
+    const size = wordSpans(part.body).length;
+    const target = own.slice(from, from + size).map(s => s.word);
+    const hits = [];
+    for (let k = 0; k + size <= other.length; k++)
+      if (target.every((w, i) => other[k + i].word === w)) hits.push(k);
+    if (hits.length !== 1 || own.filter((_, k) => k + size <= own.length && target.every((w, i) => own[k + i].word === w)).length !== 1) continue;
+    const at = hits[0];
+    if (at === from) continue;
+    const rest = s => (s === own ? own.filter((_, k) => k < from || k >= from + size) : other.filter((_, k) => k < at || k >= at + size)).map(t => t.word).join(" ");
+    if (rest(own) !== rest(other)) continue;
+    const here = { index: own[from].index, frag: [a, b][x].slice(own[from].index, own[from + size - 1].end) };
+    const there = { index: other[at].index, frag: [a, b][y].slice(other[at].index, other[at + size - 1].end) };
+    return x === 0 ? { before: here, after: there } : { before: there, after: here };
+  }
+  return null;
 }
 
 // Porównuj wyłącznie samodzielny komunikat. Inne zdanie może już podawać wykonawcę.

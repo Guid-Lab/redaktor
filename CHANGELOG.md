@@ -2,6 +2,14 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.168] - 2026-12-20
+
+### Fixed
+- Audyt zgłasza `ZAKRES-WYLICZENIA`, gdy warunek lub wyjątek w jednym zdaniu przechodzi między człony wyliczenia: „Zwrot obejmuje buty i kurtki, z wyjątkiem przecenionych.” → „Zwrot obejmuje buty, z wyjątkiem przecenionych, i kurtki.”, „Rabat dotyczy laptopów, jeśli zamówisz do piątku, i tabletów.” → „Jeśli zamówisz do piątku, rabat dotyczy laptopów i tabletów.”, „a) noclegi, b) wyżywienie, chyba że wybierzesz pakiet” → „a) noclegi, chyba że wybierzesz pakiet, b) wyżywienie”. Wcześniej zastrzeżenie, które zaczynało dotyczyć jednego członu albo całej listy, przechodziło bez sygnału. Reguła wymaga tych samych słów i zastrzeżenia wydzielonego przecinkami przed „i”, „oraz”, „lub”, „albo”, „ani” albo kolejnym oznaczeniem punktu. Przeniesienie między początkiem a końcem zdania, nawiasy zamiast przecinków i samo przesunięcie wtrącenia przed orzeczenie nie dają alarmu. Zmiana innego wyrazu w tym samym zdaniu („kurtki” → „czapki”) zostaje poza audytem. Szczegóły: [porownanie.md](docs/porownanie.md#zakres-wyliczenia).
+- „Poza tym” w znaczeniu „ponadto” nie daje już fałszywego `WYJATEK` po przesunięciu w zdaniu: „Poza tym zwrot obejmuje kurtki.” → „Zwrot obejmuje poza tym kurtki.”. „Poza tym, co…” nadal jest wyjątkiem.
+
+Z 16 nowych par kontrolnych 15 jest zgodnych (poprzednia wersja myliła się w 9); 1 pozostała to opisana granica audytu. Naprawione jest też 5 par z poprzedniej wersji, które opisywała jako granicę. Na wszystkich 10103 parach ubyło 13 niezgodności i nie doszła żadna nowa; zostało 491 niezgodnych z oczekiwaniem. Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał zmian. Testy przechodzą na Node 20, 22, 24 i 26.
+
 ## [1.17.167] - 2026-12-20
 
 ### Fixed
