@@ -391,6 +391,17 @@ for (const [a, b] of [
   ["Zarejestruj konto.", "Usuń konto."],
   ["Ustawa zachowuje moc.", "Ustawa traci moc."],
   ["Decyzja pozostaje w mocy.", "Decyzja traci moc."],
+  ["Kandydat zdał egzamin.", "Kandydat oblał egzamin."],
+  ["Student zaliczył przedmiot.", "Student oblał przedmiot."],
+  ["Badanie wykazało obecność wirusa.", "Badanie wykluczyło obecność wirusa."],
+  ["Lekarz stwierdził zapalenie płuc.", "Lekarz wykluczył zapalenie płuc."],
+  ["Oficer został awansowany.", "Oficer został zdegradowany."],
+  ["Kod jest poprawny.", "Kod jest błędny."],
+  ["Hasło wpisano poprawnie.", "Hasło wpisano błędnie."],
+  ["Subskrypcja została wznowiona.", "Subskrypcja została zawieszona."],
+  ["Produkcję wstrzymano.", "Produkcję wznowiono."],
+  ["Pacjent został przyjęty do szpitala.", "Pacjent został wypisany ze szpitala."],
+  ["Wpisz nazwisko.", "Wypisz nazwisko."],
   ["Pracownik odebrał klucze.", "Pracownik oddał klucze."],
   ["Drzwi są czerwone.", "Drzwi są zielone."],
   ["Lampka świeci na żółto.", "Lampka świeci na zielono."],
@@ -467,4 +478,37 @@ for (const [a, b] of [
   ["Spółka zyskała klienta i straciła dostawcę.", "Spółka straciła dostawcę i zyskała klienta."],
 ]) test("bez przeciwieństwa mocy i rejestru: " + a + " → " + b, () => {
   for (const [x, y] of both(a, b)) assert.ok(!ids(x, y).includes("PRZECIWIENSTWO"));
+});
+
+// Synonimy egzaminu, dowodu, poprawności i przerwy oraz drugi odczyt „wypisać” nie dają sygnału.
+for (const [a, b] of [
+  ["Student zaliczył przedmiot.", "Student zdał przedmiot."],
+  ["Kontrola wykazała nieprawidłowości.", "Kontrola stwierdziła nieprawidłowości."],
+  ["Wynik jest prawidłowy.", "Wynik jest poprawny."],
+  ["Kod jest błędny.", "Kod jest niepoprawny."],
+  ["Produkcję wstrzymano.", "Produkcję zawieszono."],
+  ["Zaliczka wynosi 500 zł.", "Przedpłata wynosi 500 zł."],
+  ["Zdaje się, że pada.", "Wygląda na to, że pada."],
+  ["Lekarz wypisał receptę.", "Lekarz wystawił receptę."],
+  ["Badania wykazały, że lek działa.", "Badania potwierdziły, że lek działa."],
+]) test("bez przeciwieństwa egzaminu i poprawności: " + a + " → " + b, () => {
+  for (const [x, y] of both(a, b)) assert.ok(!ids(x, y).includes("PRZECIWIENSTWO"));
+});
+
+// Przerwa „do czwartku” kończy się wtedy, gdy działanie wraca „w czwartek” albo „od czwartku”.
+for (const [a, b] of [
+  ["Przyjęcia wstrzymano do czwartku.", "Przyjęcia wznowimy w czwartek."],
+  ["Subskrypcja jest zawieszona do maja.", "Subskrypcja zostanie wznowiona w maju."],
+  ["Biuro jest zamknięte do poniedziałku.", "Biuro jest otwarte od poniedziałku."],
+  ["Sklep jest otwarty do piątku.", "Sklep jest zamknięty od piątku."],
+]) test("ta sama chwila po przerwie: " + a + " → " + b, () => {
+  for (const [x, y] of both(a, b)) assert.ok(!ids(x, y).includes("PRZECIWIENSTWO"));
+});
+
+for (const [a, b] of [
+  ["Produkcję wstrzymano do czwartku.", "Produkcję wznowiono do czwartku."],
+  ["Biuro jest zamknięte do poniedziałku.", "Biuro jest otwarte do poniedziałku."],
+  ["Sklep jest zamknięty od piątku.", "Sklep jest otwarty od piątku."],
+]) test("przerwa z tą samą granicą: " + a + " → " + b, () => {
+  for (const [x, y] of both(a, b)) assert.deepEqual(ids(x, y), ["PRZECIWIENSTWO"]);
 });

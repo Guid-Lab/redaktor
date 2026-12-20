@@ -2,6 +2,20 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.187] - 2026-12-20
+
+### Fixed
+- Więcej wyników i stanów daje `PRZECIWIENSTWO`: „Kandydat zdał egzamin.” → „Kandydat oblał egzamin.”, „Badanie wykazało obecność wirusa.” → „Badanie wykluczyło obecność wirusa.”, „Oficer został awansowany.” → „Oficer został zdegradowany.”, „Kod jest poprawny.” → „Kod jest błędny.”, „Produkcję wstrzymano.” → „Produkcję wznowiono.” i „Pacjent został przyjęty do szpitala.” → „Pacjent został wypisany ze szpitala.”. Wcześniej przechodziły bez sygnału.
+- „Zaliczył” i „zdał”, „wykazała” i „stwierdziła”, „poprawny” i „prawidłowy” oraz „wstrzymano” i „zawieszono” możesz zamieniać bez alarmu. „Wpisz” → „Wypisz” nadal daje sygnał.
+- „Sklep jest otwarty do piątku.” → „Sklep jest zamknięty od piątku.” i „Biuro jest zamknięte do poniedziałku.” → „Biuro jest otwarte od poniedziałku.” nie dają już `PRZECIWIENSTWO`. Przerwa kończy się wtedy, gdy wraca działanie, więc obie wersje wskazują tę samą chwilę. Przy tej samej granicy („zamknięte do poniedziałku” → „otwarte do poniedziałku”) alarm zostaje.
+
+### Changed
+- Zadanie `test` w CI ma jedną automatyczną powtórkę. V8 w Node 20 czasem pada w kompilatorze po zaliczeniu wszystkich podtestów pliku, przez co testy tagów v1.17.185 i v1.17.186 trzeba było ponawiać ręcznie. Prawdziwy błąd testu wywraca też powtórkę. Opis: [rozwoj.md](docs/rozwoj.md).
+
+Szczegóły: [porownanie.md](docs/porownanie.md#przeciwieństwa).
+
+Z 77 nowych par kontrolnych wszystkie są zgodne (poprzednia wersja myliła się w 22). Sonda na 10682 parach daje 493 niezgodności zamiast 496 i nie dodaje żadnej nowej. Fuzz różnicowy na dokumentacji i materiałach badawczych (52498 zdań) nie pokazał zmian.
+
 ## [1.17.186] - 2026-12-20
 
 ### Fixed

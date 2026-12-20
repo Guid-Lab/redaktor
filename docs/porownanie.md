@@ -1139,12 +1139,28 @@ decyzje i stany:
 - „Zarzut został potwierdzony” → „Zarzut został obalony”,
 - „Firma zyskała klienta” → „Firma straciła klienta”,
 - „Sąd zarejestrował spółkę” → „Sąd wykreślił spółkę”,
+- „Kandydat zdał egzamin” → „Kandydat oblał egzamin”,
+- „Badanie wykazało wirusa” → „Badanie wykluczyło wirusa”,
+- „Oficer został awansowany” → „Oficer został zdegradowany”,
+- „Kod jest poprawny” → „Kod jest błędny”,
+- „Produkcję wstrzymano” → „Produkcję wznowiono”,
+- „Pacjent został przyjęty do szpitala” → „Pacjent został wypisany ze szpitala”,
 - „Umowę wypowiedziano” → „Umowę przedłużono”,
 - „Załóż rękawice” → „Zdejmij rękawice”,
 - „Sklep jest czynny” → „Sklep jest zamknięty”.
 
 „Skaza” to wada, a nie wyrok, więc „Na szkle widać skazę” → „Na szkle widać
 rysę” nie daje sygnału `PRZECIWIENSTWO`.
+
+„Zaliczył” i „zdał”, „wykazała” i „stwierdziła”, „poprawny” i „prawidłowy”
+oraz „wstrzymano” i „zawieszono” znaczą to samo, więc nie dają tego sygnału.
+„Zaliczka” to wpłata, a nie zaliczenie egzaminu.
+
+Przerwa „do czwartku” kończy się wtedy, gdy działanie wraca „w czwartek” albo
+„od czwartku”. Dlatego „Przyjęcia wstrzymano do czwartku” → „Przyjęcia wznowimy
+w czwartek” i „Sklep jest otwarty do piątku” → „Sklep jest zamknięty od piątku”
+nie dają sygnału `PRZECIWIENSTWO`. Przy tej samej granicy alarm zostaje:
+„Biuro jest zamknięte do poniedziałku” → „Biuro jest otwarte do poniedziałku”.
 
 Człony wyliczenia możesz przestawić bez alarmu: „gotówką, kartą lub przelewem”
 i „przelewem, gotówką lub kartą” znaczą to samo.

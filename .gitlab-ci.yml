@@ -5,6 +5,12 @@ default:
 
 test:
   stage: test
+  # Jedna powtórka: V8 w Node 20 i 22 czasem pada w kompilatorze JIT po zaliczeniu
+  # wszystkich podtestów pliku („Fatal error … Check failed”). Prawdziwy błąd
+  # testu wywraca też powtórkę. Opis: docs/rozwoj.md.
+  retry:
+    max: 1
+    when: script_failure
   script:
     - node scripts/validate-skill.mjs
     # Kropka na test, a błędy w całości na końcu: pełny dziennik TAP przekracza limit 4 MB.

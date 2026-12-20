@@ -3,6 +3,7 @@
 import { joinMoments, momentAt, movedMoment } from "./moments.mjs";
 import { anchorStem } from "./meaning.mjs";
 import { variant, joinVariants, sides, swapped } from "./variants.mjs";
+import { readPoints, pointChanged } from "./points.mjs";
 
 // Każda grupa ma dwa bieguny. „binary” oznacza, że przeczenie jednego bieguna daje drugi.
 const groups = [
@@ -78,7 +79,7 @@ const groups = [
   { name: "montaż", a: /^(?:z|za|w|przy)?mont(?:aż|uj|ow)/u, b: /^(?:de|roz|wy|od)mont/u },
   { name: "aktywacja", a: /^aktyw(?:uj|ow|acj)/u, b: /^dez?aktyw/u },
   { name: "zatrudnienie", a: /^zatrudni/u, b: /^zw[oa]lni/u },
-  { name: "magazyn", a: /^(?:przyję|przyją|przyjm)/u, b: /^(?:wyda[ćłnj]|wyda$|wydan|wydaw(?:a|an))/u },
+  { name: "magazyn", a: /^(?:przyję|przyją|przyjm)/u, b: /^(?:wyda[ćłnj]|wyda$|wydan|wydaw(?:a|an)|wypis(?:a[ćłn]|z|uj|yw))/u },
   { name: "skład", a: /^(?:u?tw[oó]rz|założ|zarejestr|zapis(?:a|z|yw)|doda[ćłnj]|doda$|dodan|dodaw|dolicz|dopis)/u, b: /^(?:usu[ńn]|usunię|usuw|odejm|odję|odlicz|skreśl|wykreśl)/u },
   { name: "moc", a: /^(?:potwierdz|potwierdź|powoł|zwoł|utrzym|podtrzym|zachow(?:a|uj)|wprowadz|wprowadź|ustan[oa]w|zastos)/u,
     b: /^(?:anul|odwoł|unieważ|wycof|uchyl|znie[sś]|zni[oó]s|utrat|u?trac[iąę]|obal[aeio])/u },
@@ -97,6 +98,11 @@ const groups = [
   { name: "przyczyna", a: /^(?:ponieważ|gdyż|bo|dlatego|skoro|zpowodu|dzięki|wskutek|naskutek)$/u, b: /^(?:chociaż|choć|mimo|pomimo|wbrew)$/u },
   // „Wchodzi w życie” i „zaczyna obowiązywać” otwierają obowiązywanie, a „traci moc” i „przestaje obowiązywać” je kończą.
   { name: "obowiązywanie", a: /^moc(?:start|trwa)$/u, b: /^(?:mockoniec$|wygas)/u },
+  { name: "egzamin", a: /^(?:zda(?:[ćł]|ł[aoy]|li|n[yaeo]|nego|nej|nych|wa\p{L}*)$|zalicz(?!k))/u, b: /^obl(?:a(?:[ćł]|ł[aoy]|li|n[yaeo]|nego|nej|nych)$|ew)/u },
+  { name: "dowód", a: /^(?:wykaz(?:a[ćłln]|uj|yw)|stwierdz|stwierdź)/u, b: /^wyklucz/u },
+  { name: "stanowisko", a: /^awans/u, b: /^z?degrad/u },
+  { name: "poprawność", binary: true, a: /^(?:poprawn|prawidłow)/u, b: /^(?:błędn|niepoprawn|nieprawidłow|wadliw)/u },
+  { name: "przerwa", a: /^wzn[oóa]w/u, b: /^(?:zawie[sś]|zawiesz|wstrzym)/u },
   { name: "upływ", a: /^(?:wciągu|wterminie|przedupływem)$/u, b: /^poupływie$/u },
 ];
 // Spójniki i przyimki nie niosą bieguna. Ich zmiany sprawdzają inne reguły.
@@ -140,11 +146,12 @@ function read(word) {
   else if (value && !entry.other) entry.other = { value };
   // „Wpłata” i „wypłata”, „połączenia przychodzące” i „wychodzące”: ten sam rdzeń, a kierunek do środka albo na zewnątrz.
   // „Oddech” nie jest ruchem na zewnątrz: „weź wdech” i „weź oddech” znaczą to samo.
+  // „Wypisać” pacjenta stoi naprzeciw „przyjąć”, a „wypisać” nazwisko naprzeciw „wpisać”, więc zachowuje oba odczyty.
   const inward = word.match(/^(wy|we|w|przy|ode|od(?!d))(\p{L}{3,})$/u);
   if (inward && turning.test(inward[2])) {
     const turn = ["~" + bared(inward[2]).slice(0, 5), /^(?:wy|od)/u.test(inward[1]) ? "wy" : "w"];
     if (!entry.pole && !value) entry.turn = turn;
-    else if (!entry.other && entry.pole && /^(?:moc|pismo)$/u.test(entry.pole[0].name)) entry.other = { turn };
+    else if (!entry.other && entry.pole && /^(?:moc|pismo|magazyn)$/u.test(entry.pole[0].name)) entry.other = { turn };
   }
   if (known.size > 20000) known.clear();
   known.set(word, entry);
@@ -314,6 +321,7 @@ function build(words, tokens, joined, location, list, alt) {
     moments,
     sides: sides(words, key, (x) => joints.has(x) || skipped.has(x) || x === "nie"),
     digits: /\d/u.test(joined),
+    joined,
     location,
   };
   row.whole = [row.value, row.seats, row.moments.join(), row.frame, row.order, row.sides.map((x) => x.mark + ":" + x.first[0]).join(","), row.routes.map((x) => x[0].join(" ") + ">" + x[1].join(" ")).join(";")].join("|");
@@ -322,13 +330,26 @@ function build(words, tokens, joined, location, list, alt) {
 }
 
 const fits = (p, q) => p.every((x, i) => i >= q.length || x === q[i]);
-function reversed(x, y) {
-  // Dodany przecinek zmienia podział na części, a nie sens. Porównanie wymaga tego samego podziału.
-  if (x.frame === y.frame && x.shape === y.shape && x.order !== y.order) return true;
-  const turned = (a, b) => fits(a[0], b[1]) && fits(a[1], b[0]) && !fits(a[0], a[1]);
+// Dodany przecinek zmienia podział na części, a nie sens. Porównanie wymaga tego samego podziału.
+const reversed = (x, y) => x.frame === y.frame && x.shape === y.shape && x.order !== y.order;
+// „Z Krakowa do Gdańska” i „z Gdańska do Krakowa” to odwrócona trasa.
+function turned(x, y) {
+  const back = (a, b) => fits(a[0], b[1]) && fits(a[1], b[0]) && !fits(a[0], a[1]);
   const kept = (a, b) => fits(a[0], b[0]) && fits(a[1], b[1]);
-  return x.routes.some((a) => y.routes.some((b) => turned(a, b)) && !y.routes.some((b) => kept(a, b)) &&
-    !x.routes.some((b) => turned(a, b)));
+  return x.routes.some((a) => y.routes.some((b) => back(a, b)) && !y.routes.some((b) => kept(a, b)) &&
+    !x.routes.some((b) => back(a, b)));
+}
+
+// „Przyjęcia wstrzymano do czwartku” i „przyjęcia wznowimy w czwartek” wskazują tę samą chwilę: przerwa kończy się wtedy,
+// gdy wraca działanie. Odwrócony biegun idzie wtedy w parze z „do” po jednej stronie i „w” albo „od” po drugiej.
+function handover(x, y) {
+  const [p, q] = [x, y].map((row) => row.value.split(" ")), left = p.filter((v) => !q.includes(v)), right = q.filter((v) => !p.includes(v));
+  if (left.length !== 1 || right.length !== 1 || left[0].slice(0, -2) !== right[0].slice(0, -2) || !/^[^:]+:[ab]$/u.test(left[0])) return false;
+  // Poza biegunem szyk zostaje ten sam.
+  if (x.frame !== y.frame || x.order.split(left[0]).join(right[0]) !== y.order) return false;
+  const [a, b] = [x, y].map((row) => readPoints(row.joined.toLowerCase()).out), lead = (value) => value.replace(/[!<>…]+$/u, "");
+  return a.some((m) => b.some((n) => n.key === m.key && lead(n.value) !== lead(m.value) && (m.value.endsWith("!") || n.value.endsWith("!")) &&
+    !pointChanged(m.key, m.value, n.value)));
 }
 
 // „Wynajem jest tańszy niż zakup” i „zakup jest droższy niż wynajem” znaczą to samo: zmieniły się strony i biegun.
@@ -374,10 +395,11 @@ export function compareOpposites(before, after, changes) {
         mirrors.push([rows[i].location, rest[i].location]);
         continue;
       }
-      if (rows[i].value !== rest[i].value || reversed(rows[i], rest[i]) || swapped(rows[i].sides, rest[i].sides) ||
+      const moved = turned(rows[i], rest[i]) || swapped(rows[i].sides, rest[i].sides) ||
           movedMoment(rows[i].moments, rest[i].moments, rows[i].frame === rest[i].frame) ||
           (rows[i].frame === rest[i].frame && rows[i].seats.length === rest[i].seats.length && rows[i].seats !== rest[i].seats) ||
-          (rows[i].places !== rest[i].places && rows[i].places.length === rest[i].places.length)) {
+          (rows[i].places !== rest[i].places && rows[i].places.length === rest[i].places.length);
+      if (moved || ((rows[i].value !== rest[i].value || reversed(rows[i], rest[i])) && !handover(rows[i], rest[i]))) {
         // Oba odczyty tego samego zdania wskazują jedną zmianę.
         if (seen.has(rows[i].location)) continue;
         seen.add(rows[i].location);
