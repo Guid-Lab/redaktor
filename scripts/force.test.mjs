@@ -310,3 +310,24 @@ test("ta sama rola w innej liczbie to ten sam podmiot", () => {
     ]) for (const [x, y] of [[a, b], [b, a]]) assert.ok(ids(x, y).includes("PODMIOT"), x + " / " + y);
   }
 });
+test("zdanie bez podmiotu przed słowem siły", () => {
+  for (const markdown of [false, true]) {
+    const ids = (x, y) => audit(x, y, markdown && { markdown: [true, true] }).changes.map(c => c.id);
+    for (const [a, b] of [
+      ["Klienci mogą zmienić limit.", "Mogą zmienić limit."],
+      ["Najemca nie może palić.", "Nie może palić."],
+      ["Jan Kowalski może podpisać umowę.", "Może podpisać umowę."],
+      ["Użytkownik ma prawo usunąć konto.", "Ma prawo usunąć konto."],
+      ["Sprzedawca powinien wydać paragon.", "Powinien wydać paragon."],
+      ["Pracownicy mają dostęp. Klienci mogą zmienić limit.", "Pracownicy mają dostęp. Mogą zmienić limit."],
+    ]) for (const [x, y] of [[a, b], [b, a]]) assert.ok(ids(x, y).includes("PODMIOT"), x + " / " + y);
+    for (const [a, b] of [
+      ["Klienci mają konto. Klienci mogą zmienić limit.", "Klienci mają konto. Mogą zmienić limit."],
+      ["Klient ma konto. Klienci mogą zmienić limit.", "Klient ma konto. Mogą zmienić limit."],
+      ["Jan Kowalski złożył wniosek. Jan Kowalski może podpisać umowę.", "Jan Kowalski złożył wniosek. Może podpisać umowę."],
+      ["Najemcy płacą w terminie.\n\nNajemcy mają obowiązek opłacić czynsz.", "Najemcy płacą w terminie.\n\nMają obowiązek opłacić czynsz."],
+    ]) for (const [x, y] of [[a, b], [b, a]]) assert.ok(!ids(x, y).includes("PODMIOT"), x + " / " + y);
+    assert.ok(!ids("Może dojść do awarii.", "Awaria może wystąpić.").includes("PODMIOT"));
+    assert.deepEqual(ids("Nie może palić.", "Nie może palić."), []);
+  }
+});

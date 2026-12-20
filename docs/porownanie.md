@@ -176,6 +176,16 @@ i „Klienci muszą zapłacić” → „Klient musi zapłacić” mówią o tym
 podmiocie. Inna rola („Klienci muszą” → „Pracownicy muszą”), inna płeć
 („Klient musi” → „Klientka musi”) i inne imię nadal dają `PODMIOT`.
 
+Zdanie, które zaczyna się od słowa siły, nie nazywa wykonawcy. Usunięcie
+podmiotu („Klienci mogą zmienić limit” → „Mogą zmienić limit”, „Najemca nie
+może palić” → „Nie może palić”) i dopisanie go („Mogą zmienić limit” →
+„Klienci mogą zmienić limit”) dają `PODMIOT`, jeśli czynność została ta sama.
+Nie ma alarmu, gdy zdanie bezpośrednio wcześniej w tej samej wersji nazywa tę
+samą osobę lub rolę, także w innej liczbie: „Klienci mają konto. Mogą zmienić
+limit.” Audyt nie sprawdza, czy poprzednie zdanie ma kilka możliwych
+wykonawców, ani nie łączy zdania bez podmiotu z inną czynnością („Mogą
+zmienić próg”), bo tę zmianę pokazuje lista słów.
+
 ### Ta sama siła innymi słowami
 
 Przejście z języka urzędowego na prosty zwykle wymienia słowa, a nie obowiązek.

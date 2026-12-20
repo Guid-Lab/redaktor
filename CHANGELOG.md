@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.159] - 2026-12-20
+
+### Fixed
+- Porównanie dwóch wersji zgłasza `PODMIOT`, gdy zdanie ze słowem siły traci lub zyskuje wykonawcę: „Klienci mogą zmienić limit.” → „Mogą zmienić limit.”, „Najemca nie może palić.” → „Nie może palić.”, „Sprzedawca powinien wydać paragon.” → „Powinien wydać paragon.”, także w drugą stronę. Wcześniej audyt milczał, bo zdanie bez podmiotu nie dawało wpisu do porównania. Alarmu nie ma, gdy poprzednie zdanie tej samej wersji nazywa tę samą osobę lub rolę („Klienci mają konto. Mogą zmienić limit.”). Przy okazji „Nie” na początku zdania („Nie może palić.”) nie jest już brane za nazwę podmiotu. Szczegóły: [porownanie.md](docs/porownanie.md#możliwość-i-obowiązek).
+
+Wszystkie 18 nowych par kontrolnych jest zgodnych (poprzednia wersja myliła się w 6). Na 9770 wcześniejszych parach ubyła 1 niezgodność, żadna nowa nie doszła. Zostało 488 niezgodnych z oczekiwaniem. Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał innych zmian.
+
 ## [1.17.158] - 2026-12-20
 
 ### Changed

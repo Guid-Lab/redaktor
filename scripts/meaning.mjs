@@ -12,6 +12,8 @@ import { roles } from "./parties.mjs";
 // powtarzających się etykiet. Treść cytatów i kodu jest już zamaskowana.
 const modal =
   /^(\p{Lu}\p{Ll}+(?: +\p{Lu}\p{Ll}+)?) +(?:nie +)?(może|musi|ma prawo|ma obowiązek|jest zobowiązan[ay]|powinien|powinna|mogą|muszą|mają prawo|mają obowiązek) +(?:nie +)?(.+)$/u;
+const implicit =
+  /^(?:Nie +(?=\p{Ll})|(?=\p{Lu}))([Mm](?:oże|usi|ogą|uszą|a prawo|ają prawo|a obowiązek|ają obowiązek)|[Pp]owin(?:ien|na|ni|ny)) +(?:nie +)?(\p{Ll}+(?:ć|c)(?: .+)?)$/u;
 // Po „wiem”, „nie mam pojęcia”, „zapytaj” albo nazwie czasu („dzień, kiedy”) „kiedy” zaczyna pytanie zależne lub określa rzeczownik,
 // nie stawia warunku. Po czasowniku wiedzy mogą stać jeszcze dwa słowa („nie wiem jeszcze, kiedy”), po czasowniku
 // mówienia tylko zaimek („powiedz mi, kiedy”).
@@ -387,8 +389,12 @@ export function readMeaning(raw, location, entry, list, original = raw, next = "
       add("ZAIMEK", m[1], m[2]);
   }
   const party = text.match(modal);
-  if (party && !entry && !/^(?:To|Teraz|Dziś|Jutro|Wtedy|Każdy z|Czy|Tam|Tu|Wczoraj|Może)$/u.test(party[1]))
+  if (party && !entry && !/^(?:To|Teraz|Dziś|Jutro|Wtedy|Każdy z|Czy|Tam|Tu|Wczoraj|Może|Nie)$/u.test(party[1]))
     add("PODMIOT", party[3], party[1]);
+  // „Mogą zmienić limit” nie nazywa wykonawcy. Para z „Klienci mogą zmienić limit” zmienia podmiot,
+  // chyba że poprzednie zdanie tej wersji nazywa tę samą osobę lub rolę.
+  const bare = (!party || party[1] === "Nie") && !entry && text.match(implicit);
+  if (bare) list.push({ id: "PODMIOT", context: clean(bare[2]), value: "", implicit: original, location });
   const except = lower.match(/(?:^| )(?:z wyjątkiem|oprócz|poza|z wyłączeniem) +([^,]+)/u);
   if (except) add("WYJATEK", lower.replace(except[0], "#"), logic(except[1]));
   const points = readPoints(lower);
@@ -643,6 +649,20 @@ function movedSubject(x, y) {
   });
 }
 
+// Czy zdanie przed zdaniem bez podmiotu nazywa tę samą osobę lub rolę („Klienci mają konto. Mogą zmienić limit.”)?
+function named(value, source, location) {
+  if (!value || typeof source !== "string" || !location?.line) return false;
+  const lines = source.replace(/\r\n/gu, "\n").split("\n");
+  const at = lines.slice(0, location.line - 1).reduce((n, l) => n + l.length + 1, 0) + (location.column ?? 1) - 1;
+  const head = source.replace(/\r\n/gu, "\n").slice(0, at).replace(/[.!?;:\s]+$/u, "");
+  const last = head.slice(Math.max(...[".", "!", "?", ";", "\n\n"].map(c => head.lastIndexOf(c))) + 1);
+  const words = last.toLowerCase().match(/\p{L}+/gu) ?? [];
+  const own = value.toLowerCase().split(/ +/u);
+  if (own.every(w => words.includes(w))) return true;
+  const role = roles.get(own.join(" "));
+  return Boolean(role) && words.some(w => roles.get(w)?.name === role.name);
+}
+
 export function compareMeaning(before, after, changes, startsBefore, startsAfter, sources, deadlineKeys, documents, morph) {
   comparePaperwork(before, after, sources, changes);
   compareImpersonal(sources, changes, documents);
@@ -670,7 +690,8 @@ export function compareMeaning(before, after, changes, startsBefore, startsAfter
           const a = roles.get(v.toLowerCase()), b = roles.get(w.toLowerCase());
           return Boolean(a && b) && a.name === b.name && /N/u.test(a.cases) !== /N/u.test(b.cases);
         };
-        const sameValue = x.value === y.value || (x.id === "PODMIOT" && typeof x.value === "string" && typeof y.value === "string" && (x.value.toLowerCase() === y.value.toLowerCase() || plural(x.value, y.value)));
+        const sameValue = x.value === y.value || (x.id === "PODMIOT" && typeof x.value === "string" && typeof y.value === "string" && (x.value.toLowerCase() === y.value.toLowerCase() || plural(x.value, y.value) ||
+          (y.implicit !== undefined && named(x.value, sources?.[1], y.location)) || (x.implicit !== undefined && named(y.value, sources?.[0], x.location))));
         if (sameValue && !changedDocument && !changedRecipient) continue;
         const id = x.id;
         if (id === "ZLECENIE") {
@@ -732,7 +753,8 @@ export function compareMeaning(before, after, changes, startsBefore, startsAfter
         [a[0], b[0]].every(x=>startsBefore.byName.get(x.value)?.length === 1 && startsAfter.byName.get(x.value)?.length === 1))
       changes.push({id:a[0].id, before:a[0].location, after:b[0].location});
   }
-  pair((x) => (x.value !== null && ["POCZATEK-TERMINU", "WYJATEK", "PODMIOT", "KIERUNEK", "ODWOLANIE", "TRESC-WARUNKU"].includes(x.id) ? x.id : x));
+  // Zdanie bez podmiotu łączymy tylko z tą samą czynnością: „Może dojść do awarii” nie ma pary w „Awaria może wystąpić”.
+  pair((x) => (x.value !== null && x.implicit === undefined && ["POCZATEK-TERMINU", "WYJATEK", "PODMIOT", "KIERUNEK", "ODWOLANIE", "TRESC-WARUNKU"].includes(x.id) ? x.id : x));
   for (const [side, items] of [
     ["before", left],
     ["after", right],
