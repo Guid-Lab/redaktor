@@ -75,6 +75,12 @@ i „Jan spotkał Annę” albo „Jan jest bratem Piotra” i „Piotr jest bra
 Gdy brat, sąsiad, partner lub wspólnik coś robi, role się liczą: „Brat oszukał
 Annę” → „Anna oszukała brata” daje `ROLE`.
 
+Audyt porównuje też stronę bierną z czynną. „Klient został oszukany przez
+sprzedawcę” → „Sprzedawca oszukał klienta” przechodzi bez alarmu, a „Klient
+oszukał sprzedawcę” daje `ROLE`. Tak samo z „od” i odbiorcą: „Dowiedziałem się od
+szefa o zmianach” → „Szef powiedział mi o zmianach” znaczy to samo, a „Pożyczyłem
+książkę od siostry” → „Pożyczyłem książkę siostrze” daje `ROLE`.
+
 Sprawdź samodzielnie zdania, w których obie nazwy mają tę samą formę jako
 wykonawca i jako przedmiot. W parze „Samochód wyprzedził autobus” → „Autobus
 wyprzedził samochód” o roli mówi tylko kolejność, a skrypt jej nie zgłasza.

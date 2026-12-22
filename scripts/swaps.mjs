@@ -350,7 +350,7 @@ function swap(p, q) {
     const turns = down.length || up.length, gap = /ł[aoy]?$|li$/u.test(w);
     const fits = (x) => !gap || (x.endsWith("a") ? w.endsWith("ła") : /[aeiouyąęó]$/u.test(x) ? w.endsWith("ło") && /[oe]$/u.test(x) : w.endsWith("ł"));
     if (x.sure === 2 && !verbs.length && (from === 0 || from === 2) && to === from && one.list.length === 2 + turns && list.length === turns
-      && active.test(w) && turned(1) === 1 && turned(other) === other && firm(other) && !/[ęąaymi]$/u.test(still) && fits(noun) && fits(still)) return down.length ? [x.n, other] : [other, x.k];
+      && (active.test(w) || /(?:[ls]|wi|ni|dz|cz|sz|ż)a$/u.test(w)) && turned(1) === 1 && turned(other) === other && firm(other) && !/[ęąaymi]$/u.test(still) && fits(noun) && fits(still)) return down.length ? [x.n, other] : [other, x.k];
     return null;
   }
   // „Wirus niszczy bakterie” i „bakterie niszczą wirus”: o podmiocie mówi już tylko liczba czasownika.

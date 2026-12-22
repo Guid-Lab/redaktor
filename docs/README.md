@@ -49,7 +49,7 @@ Sygnały wymienione na stronach dokumentacji i miejsce, w którym są opisane.
 | `KONFLIKT-ZASADY` | [Role, zasady i terminy: Odwrócenie zasady](zasady-i-terminy.md#odwrócenie-zasady) |
 | `KONTEKST-ZDARZENIA` | [Kto komu co przekazuje: Zamiana ról i wykonawca](czynnosci.md#zamiana-ról-i-wykonawca) |
 | `KWOTA` | [Kto komu co przekazuje](czynnosci.md), [Porównanie dwóch wersji: Daty, kwoty i miary słownie](porownanie.md#daty-kwoty-i-miary-słownie), [Porównanie dwóch wersji: Minus, plus i tolerancja](porownanie.md#minus-plus-i-tolerancja) |
-| `LICZBA` | [Porównanie dwóch wersji: Zakres wyliczenia](porownanie.md#zakres-wyliczenia), [Porównanie dwóch wersji: Liczby słownie](porownanie.md#liczby-słownie) |
+| `LICZBA` | [Porównanie dwóch wersji: Zakres wyliczenia](porownanie.md#zakres-wyliczenia), [Porównanie dwóch wersji: Liczby słownie](porownanie.md#liczby-słownie), [Porównanie dwóch wersji: Krotność i część](porownanie.md#krotność-i-część) |
 | `MIARA` | [Porównanie dwóch wersji: Czas trwania](porownanie.md#czas-trwania), [Role, zasady i terminy: Terminy dla grup adresatów](zasady-i-terminy.md#terminy-dla-grup-adresatów), [Porównanie dwóch wersji: Miary czasu w odmianie i związek czasu](porownanie.md#miary-czasu-w-odmianie-i-związek-czasu), [Porównanie dwóch wersji: Daty, kwoty i miary słownie](porownanie.md#daty-kwoty-i-miary-słownie), [Porównanie dwóch wersji: Jednostki złożone i miary z przymiotnikiem](porownanie.md#jednostki-złożone-i-miary-z-przymiotnikiem), [Porównanie dwóch wersji: Minus, plus i tolerancja](porownanie.md#minus-plus-i-tolerancja) |
 | `MIESZANE-PISMA` | [Linter: Sygnały](linter.md#sygnały), [Linter: Pozycje i pola JSON](linter.md#pozycje-i-pola-json) |
 | `MODALNOSC` | [Porównanie dwóch wersji: Przykład z oferty](porownanie.md#przykład-z-oferty), [Porównanie dwóch wersji: Możliwość i obowiązek](porownanie.md#możliwość-i-obowiązek), [Porównanie dwóch wersji: Domysł i pewność](porownanie.md#domysł-i-pewność), [Porównanie dwóch wersji: Ta sama siła innymi słowami](porownanie.md#ta-sama-siła-innymi-słowami) |
@@ -76,7 +76,7 @@ Sygnały wymienione na stronach dokumentacji i miejsce, w którym są opisane.
 | `PROCENT` | [Porównanie dwóch wersji: Daty, kwoty i miary słownie](porownanie.md#daty-kwoty-i-miary-słownie), [Porównanie dwóch wersji: Minus, plus i tolerancja](porownanie.md#minus-plus-i-tolerancja) |
 | `PRZECINEK-KTORY` | [Linter: Sygnały](linter.md#sygnały) |
 | `PRZECINEK-ZE` | [Linter: Sygnały](linter.md#sygnały) |
-| `PRZECIWIENSTWO` | [Porównanie dwóch wersji: Przeciwieństwa](porownanie.md#przeciwieństwa), [Porównanie dwóch wersji: Dni tygodnia i częstotliwość](porownanie.md#dni-tygodnia-i-częstotliwość) |
+| `PRZECIWIENSTWO` | [Porównanie dwóch wersji: Przeciwieństwa](porownanie.md#przeciwieństwa), [Porównanie dwóch wersji: Dni tygodnia i częstotliwość](porownanie.md#dni-tygodnia-i-częstotliwość), [Porównanie dwóch wersji: Porównanie, położenie i opłata](porownanie.md#porównanie-położenie-i-opłata) |
 | `PRZEDMIOT` | [Kto komu co przekazuje](czynnosci.md), [Porównanie dwóch wersji: Decyzje i zgody](porownanie.md#decyzje-i-zgody) |
 | `PRZYCZYNA` | [Porównanie dwóch wersji: Przyczyna i skutek](porownanie.md#przyczyna-i-skutek) |
 | `PYTANIE` | [Porównanie dwóch wersji: Pytanie i stwierdzenie](porownanie.md#pytanie-i-stwierdzenie) |
@@ -84,7 +84,7 @@ Sygnały wymienione na stronach dokumentacji i miejsce, w którym są opisane.
 | `TRWALOSC` | [Porównanie dwóch wersji: Stan tymczasowy i stały](porownanie.md#stan-tymczasowy-i-stały) |
 | `WNIOSEK` | [Porównanie dwóch wersji: Na czyj wniosek](porownanie.md#na-czyj-wniosek) |
 | `REPREZENTACJA` | [Porównanie dwóch wersji: W czyim imieniu](porownanie.md#w-czyim-imieniu) |
-| `RELACJA-CZASU` | [Porównanie dwóch wersji: Miary czasu w odmianie i związek czasu](porownanie.md#miary-czasu-w-odmianie-i-związek-czasu), [Porównanie dwóch wersji: Ten sam dzień, inny termin](porownanie.md#ten-sam-dzień-inny-termin) |
+| `RELACJA-CZASU` | [Porównanie dwóch wersji: Miary czasu w odmianie i związek czasu](porownanie.md#miary-czasu-w-odmianie-i-związek-czasu), [Porównanie dwóch wersji: Ten sam dzień, inny termin](porownanie.md#ten-sam-dzień-inny-termin), [Porównanie dwóch wersji: Kolejność czynności](porownanie.md#kolejność-czynności) |
 | `RJP-CZY-BY` | [Linter: Sygnały](linter.md#sygnały) |
 | `RJP-MARKA` | [Linter: Sygnały](linter.md#sygnały) |
 | `RJP-MIESZKANIEC` | [Linter: Sygnały](linter.md#sygnały) |

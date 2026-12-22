@@ -36,6 +36,11 @@ import { compareShifts } from "./shifts.mjs";
 import { compareStages } from "./stages.mjs";
 import { compareDegrees, sameGroup } from "./degree.mjs";
 import { compareCauses } from "./causes.mjs";
+import { compareSequence } from "./sequence.mjs";
+import { compareVoice } from "./voice.mjs";
+import { compareRatios } from "./ratios.mjs";
+import { compareMirrors } from "./mirrors.mjs";
+import { compareCosts } from "./costs.mjs";
 import { limits, plainLimits } from "./limits.mjs";
 import { compareRelations } from "./relations.mjs";
 import { readOpposites, compareOpposites, repeatedOpposites, mirroredParts } from "./opposites.mjs";
@@ -1736,6 +1741,11 @@ function compareTexts(before, after, { events = false, morfeusz = false, glossar
   turnedDenial([first.rows, second.rows], changes, redundant);
   compareDegrees([first.rows, second.rows], changes, redundant);
   compareCauses([first.rows, second.rows], changes, redundant);
+  compareSequence([first.rows, second.rows], changes, redundant);
+  compareVoice([first.rows, second.rows], changes, redundant);
+  compareRatios([first.rows, second.rows], changes, redundant);
+  compareMirrors([first.rows, second.rows], changes, redundant);
+  compareCosts([first.rows, second.rows], changes, redundant);
   addSwaps(requestSwaps, changes, redundant);
   changes.sort((a, b) => {
     const x = a.before ?? a.after, y = b.before ?? b.after;

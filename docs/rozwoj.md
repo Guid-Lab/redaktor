@@ -53,6 +53,11 @@ redaktor/
 │   ├── exchange.mjs         informacje zamienione między zdaniami
 │   ├── words.mjs            zdania, w których zmieniło się jedno słowo: „wniosek” i „skarga”
 │   ├── hidden.mjs           przeczenie w słowie: „nieopłacenie faktury” i „jeśli nie opłacisz”
+│   ├── sequence.mjs         kolejność dwóch czynności: „zanim”, „po”, „najpierw” i „potem”
+│   ├── voice.mjs            wykonawca w stronie biernej i czynnej, „od kogo” i „komu”
+│   ├── ratios.mjs           krotność i część: „podwoić” i „dwukrotnie”, „o połowę” i „o 50%”
+│   ├── mirrors.mjs          odwrócone porównanie, „nad” i „pod”, „przed” i „za”, kupno i sprzedaż
+│   ├── costs.mjs            opłata: w cenie, osobno, za darmo
 │   ├── refusals.mjs         czasowniki, które przeczą: „odmówił podpisania” i „nie podpisał” albo „podpisał”
 │   ├── litotes.mjs          dwa przeczenia zamiast twierdzenia: „nie jest wykluczone” i „możliwe”, „nikt nie zgłosił” i „nie zgłoszono”
 │   ├── scope.mjs            przeczenie przeniesione do innej części zdania: „nie zgłosił, że jest” i „zgłosił, że nie jest”

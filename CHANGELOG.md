@@ -2,6 +2,19 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.200] - 2026-12-22
+
+### Added
+- Audyt sprawdza kolejność dwóch czynności. „Zadzwoń, zanim przyjdziesz.” → „Przyjdź, zanim zadzwonisz.” i „Zapłać po odebraniu towaru.” → „Odbierz towar po zapłaceniu.” dają `RELACJA-CZASU`, także w serii podobnych zdań.
+- Zamiana ról w stronie biernej i przy „od” daje `ROLE`: „Klient został oszukany przez sprzedawcę.” → „Klient oszukał sprzedawcę.”, „Pożyczyłem książkę od siostry.” → „Pożyczyłem książkę siostrze.”
+- Inna krotność albo część daje `LICZBA`: „podwoiła” → „potroiła”, „o ćwierć” → „do ćwierci”.
+- `PRZECIWIENSTWO` obejmuje odwrócone porównanie („Plan A działa szybciej niż plan B.” → „Plan B działa szybciej niż plan A.”), „za” → „przed” przy miejscu, „kupiła od” → „sprzedała” oraz warunki opłaty („wliczono w cenę” → „doliczono do ceny”).
+
+### Fixed
+- Ten sam sens nie daje już zbędnego alarmu: „o połowę” i „o 50%”, „co drugi” i „połowa”, „podwoiły się” i „wzrosły dwukrotnie”, „Adam jest starszy od Ewy.” i „Ewa jest młodsza od Adama.”, „Gmina sprzedała działkę spółce.” i „Spółka kupiła działkę od gminy.”
+
+Szczegóły: [porownanie.md](docs/porownanie.md#kolejność-czynności), [czynnosci.md](docs/czynnosci.md#zamiana-ról-i-wykonawca).
+
 ## [1.17.199] - 2026-12-22
 
 ### Fixed

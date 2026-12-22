@@ -849,8 +849,7 @@ i ułamek („do lat 3,5”) dostają alarm `GRANICA`, podobnie jak zapis „do
 roku 2019” albo „od roku 2019” wobec „do 2019 roku” i „od 2019 roku”. Skrót jednej litery po liczbie, np.
 „2 t”, nie jest czytany jako jednostka.
 
-Pozostałe ograniczenia: para „o połowę”
-i „o 50%” dostaje alarm `PROCENT`, choć zmienił się tylko zapis. Pojedynczej
+Pozostałe ograniczenia: pojedynczej
 litery po liczebniku, np. „pięć m”, skrypt nie czyta jako jednostki. Skrótu
 „t” po liczbie też nie, bo tak samo wygląda początek skrótu „t.j.”. Para
 „pięć ton” i „5 t” dostaje więc alarm. Samych liter „W”, „V” i „A” po
@@ -915,6 +914,15 @@ Y”, „Ponieważ Y, X” i „Y, więc X” znaczą to samo. „X, więc Y” 
 Nie dodawaj związku przyczynowego, którego źródło nie podaje. Skrypt pomija zdania
 z dwoma takimi spójnikami, „bo” łączące dwa osobne zdania i przyczynę usuniętą
 w całości: te miejsca porównaj samodzielnie.
+
+Kolejność dwóch czynności skrypt odczytuje z „zanim”, „przed”, „po”, „aż”,
+„najpierw” i „potem”. „Zapłać po odebraniu towaru” i „Najpierw odbierz towar,
+potem zapłać” znaczą to samo, a „Odbierz towar po zapłaceniu” daje `RELACJA-CZASU`.
+Przy synonimach czynności ustal kolejność samodzielnie. Strona bierna i czynna
+przechodzą bez alarmu, gdy wykonawca jest ten sam: „Klient został oszukany przez
+sprzedawcę” i „Sprzedawca oszukał klienta”. Odwrócenie ról daje `ROLE`. Krotność
+skrypt porównuje jako wielkość: „podwoiły się” i „wzrosły dwukrotnie” oraz
+„o połowę” i „o 50%” to ten sam zapis, a „o ćwierć” → „do ćwierci” daje `LICZBA`.
 
 Ograniczenie. Skrypt nie odróżnia „niespełna” od „blisko”, choć „blisko 500 zł”
 bywa używane także o kwocie trochę większej. Takie pary porównaj samodzielnie.

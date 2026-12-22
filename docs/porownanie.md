@@ -967,6 +967,51 @@ Audyt nie ocenia zdań z dwoma takimi spójnikami. Nie zgłasza też „bo”, k
 połączyło dwa osobne zdania („Sprzedaż spadła. Podnieśliśmy ceny.”), ani przyczyny
 usuniętej w całości. Te miejsca porównaj samodzielnie.
 
+### Kolejność czynności
+
+„Zanim”, „przed”, „po”, „aż”, „najpierw” i „potem” mówią, co robi się wcześniej.
+Audyt odczytuje obie czynności i sprawdza ich kolejność:
+
+| Przed | Po | Wynik |
+|---|---|---|
+| Zadzwoń, zanim przyjdziesz | Zanim przyjdziesz, zadzwoń | bez alarmu |
+| Zapłać po odebraniu towaru | Najpierw odbierz towar, potem zapłać | bez alarmu |
+| Zadzwoń, zanim przyjdziesz | Przyjdź, zanim zadzwonisz | `RELACJA-CZASU` |
+| Zapłać po odebraniu towaru | Odbierz towar po zapłaceniu | `RELACJA-CZASU` |
+| Zapisz plik i zamknij okno | Zanim zapiszesz plik, zamknij okno | `RELACJA-CZASU` |
+
+Obie czynności muszą mieć w obu wersjach to samo słowo albo jego odmianę. Przy
+synonimie, np. „weź tabletkę” i „zażyj tabletkę”, kolejność porównaj samodzielnie.
+
+### Krotność i część
+
+Tę samą zmianę wielkości możesz zapisać na kilka sposobów. „Podwoiły się”, „wzrosły
+dwukrotnie” i „wzrosły dwa razy” albo „o połowę” i „o 50%” przechodzą bez alarmu,
+tak jak „co drugi” i „połowa”. Inna wielkość daje `LICZBA`:
+
+- „Firma podwoiła zyski.” → „Firma potroiła zyski.”,
+- „Firma podwoiła zyski.” → „Firma zwiększyła zyski.”: zniknęła wielkość zmiany,
+- „Skróć tekst o ćwierć.” → „Skróć tekst do ćwierci.”: „o” mówi, ile ubywa, „do”
+  mówi, ile zostaje.
+
+„Co drugi dzień” i „do połowy maja” to czas, więc sprawdza je inna część audytu.
+
+### Porównanie, położenie i opłata
+
+Przy tych zmianach audyt daje `PRZECIWIENSTWO`:
+
+- odwrócone porównanie: „Plan A działa szybciej niż plan B.” → „Plan B działa
+  szybciej niż plan A.”,
+- drugie miejsce: „Zaparkuj za budynkiem.” → „Zaparkuj przed budynkiem.”,
+- odwrócona transakcja: „Rodzina kupiła mieszkanie od banku.” → „Rodzina sprzedała
+  mieszkanie bankowi.”,
+- inny warunek opłaty: „Transport wliczono w cenę.” → „Transport doliczono do ceny.”
+  albo „Kurs jest darmowy.” → „Kurs jest drogi.”
+
+Zdanie opisane z drugiej strony znaczy to samo i przechodzi bez alarmu: „Adam jest
+starszy od Ewy.” → „Ewa jest młodsza od Adama.” oraz „Gmina sprzedała działkę
+spółce.” → „Spółka kupiła działkę od gminy.”
+
 ### Stan tymczasowy i stały
 
 „Sklep jest tymczasowo zamknięty.” zapowiada, że sklep znowu się otworzy.
@@ -1156,8 +1201,7 @@ kilometrów”, „2 tys. km” i „2000 km” znaczą to samo. Zmiana „pię�
 
 Dwie miary albo dwie kwoty zamienione miejscami w zdaniu też dają alarm, także
 gdy razem z liczbą przeniesiono rzeczownik. Sprawdź wtedy, czy każda wartość
-nadal dotyczy tej samej rzeczy. Para „o połowę” i „o 50%” nadal dostaje alarm,
-a skrótu „t” po liczbie audyt nie czyta jako tony.
+nadal dotyczy tej samej rzeczy. Skrótu „t” po liczbie audyt nie czyta jako tony.
 
 ### Jednostki złożone i miary z przymiotnikiem
 
@@ -1356,7 +1400,8 @@ daje zmiana chwili:
   wizytą napisz”.
 
 Zmiana miejsca, np. „przy restauracji” → „przed restauracją”, nie daje alarmu.
-Sprawdź ją samodzielnie.
+Sprawdź ją samodzielnie. Wyjątkiem są pary przeciwne: „nad” i „pod” oraz „przed”
+i „za”.
 
 Audyt wykrywa również zamianę stron porównania i kolejności czynności, gdy
 wszystkie słowa zostają:
