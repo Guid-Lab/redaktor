@@ -129,7 +129,8 @@ Klasa `TYPO` obejmuje siedem sygnałów, które dotyczą zapisu zdania:
 
 - **PODWOJNA-SPACJA** wskazuje co najmniej dwie spacje między wyrazami.
 - **ODSTEP** wskazuje zbędną spację przed znakiem („jutro , a”), w nawiasie
-  („( druk nr 3)”) oraz brak spacji po znaku („Wiem,że”) i po roku („2019r.”).
+  („( druk nr 3)”) oraz brak spacji po znaku („Wiem,że”), po roku („2019r.”) i przed jednostką
+  lub walutą („5kg”, „100zł”).
 - **PODWOJNY-ZNAK** wskazuje znak powtórzony lub zbędny: „itd..”, „złożono,,”,
   „zdążymy?.”, „wiem….”.
 - **CUDZYSLOW-MIESZANY** wskazuje cytat, który otwiera inny znak, niż zamyka:
@@ -161,6 +162,13 @@ Znaki, które budują układ pliku, nie dają tych sygnałów. Dotyczy to:
 
 `ODSTEP` pomija też wzory z pojedynczymi literami („f(x) , g(y)”), wiersze danych
 rozdzielonych przecinkami oraz opis książki z rokiem („Kraków : Universitas, 2019”).
+
+Między liczbą a jednostką lub walutą jest odstęp: „5 kg”, „20 °C”, „100 zł”. Tak
+zalecają [GUM](https://www.gum.gov.pl/download/1/12939/8ZasadyzapisuwielkosciwyrazonychwjednostkachSIdst.pdf)
+i [Poradnia PWN](https://sjp.pwn.pl/poradnia/haslo/symbole-walut;21668.html).
+`ODSTEP` nie obejmuje „80%” i „30°” ani jednostek „g”, „l”, „m”, „h” i „ha”, bo tak
+samo wyglądają oznaczenia „art. 96h” i „tabela 3m”. Te jednostki sprawdź ręcznie.
+We wzorze „4m2” sygnał jest fałszywy.
 
 Półpauza bez odstępów nie daje sygnału w zakresach i parach nazw: „A–E”,
 „Kraków–Łódź”, „maj–lipiec”. W zakresie ze spacjami („1618 – 1648”) i między

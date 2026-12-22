@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.221] - 2026-12-22
+
+### Added
+- `ODSTEP` wskazuje brak spacji między liczbą a jednostką lub walutą, np. „5kg”, „20°C”, „30m2”, „5mln” i „100zł”.
+
+Szczegóły: [Znaki i układ tekstu](docs/linter.md#znaki-i-układ-tekstu).
+
 ## [1.17.220] - 2026-12-22
 
 ### Added

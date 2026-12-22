@@ -12,6 +12,15 @@ const before = `(?:${letters}|(?<![\\p{L}\\p{N}.,/-])(?:1\\d|20)\\d\\d|[”"]|\\
 // Człon adresu, ścieżki, encji albo parametru nie zaczyna wyrazu w zdaniu.
 const free = "(?<![\\p{L}\\p{N}_&/.,@:=\\\\-])";
 
+// Pominięte „g”, „l”, „m”, „h” i „ha” oznaczają też artykuły i warianty: „art. 96h”, „tabela 3m”.
+const units = any(
+  "zł", "gr", "PLN|EUR|USD|CHF|GBP", "[€£]", "tys\\.?", "ml[nd]",
+  "[km]g", "da?g", "dkg", "[kcm]?m[²³23]", "km(?:/h)?", "[cm]m", "ml",
+  "[kMG]Wh?", "kWp", "kV", "mAh", "[kKMGT]B", "[kMG]b(?:/s|ps)", "[kMG]?Hz", "kcal", "kJ", "[kh]Pa", "dB", "°[CF]",
+  "min", "godz\\.?", "sek\\.?", "szt\\.?",
+);
+const amount = "(?:\\d+(?:,\\d+)*[-–×x])?(?:\\d{1,3}(?: \\d{3}){1,4}|\\d+)(?:[.,]\\d+)*";
+
 const spacing = any(
   `${before} +(?:[,;?!]|\\.(?! *\\.))(?=\\s|$)`,
   // Opis katalogowy (ISBD) ma odstęp przed dwukropkiem: „Kraków : Universitas, 2019”.
@@ -24,6 +33,7 @@ const spacing = any(
   `${free}${L}?\\p{Ll}{2,40}:\\p{Lu}\\p{Ll}{0,40}(?= +\\p{Ll})`,
   `${free}\\p{Ll}{2,40}\\.\\p{Lu}\\p{Ll}{0,40}(?![\\p{L}\\p{N}_(/=:@]|[.-]\\p{L})`,
   "(?<![\\p{L}\\p{N}.,/-])(?:1\\d|20)\\d\\d(?:r\\.|(?:r|rok(?:u|iem)?)(?![\\p{L}\\p{N}_]))",
+  `(?<![\\p{L}\\p{N}_/.,=:@#&$\\\\])(?<![\\p{L}\\p{N}_][-–])${amount}${units}(?![\\p{L}\\p{N}_]|[-.]\\p{L})`,
 );
 
 const doubled = any(

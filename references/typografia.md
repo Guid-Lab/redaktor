@@ -37,6 +37,7 @@ Sam wybór pauzy nie stanowi błędu ani dowodu na pochodzenie tekstu.
 - Tysiące: spacja nierozdzielająca (10 000; 1 500 000).
 - W zapisie SI stosuj odstęp między wartością a symbolem („5 kg”, „20 °C”, „80 %”).
   Przy symbolach kąta płaskiego zachowaj zapis „30°”. [GUM, 8.2 pkt 7 i 8.3 pkt 4](https://www.gum.gov.pl/download/1/12939/8ZasadyzapisuwielkosciwyrazonychwjednostkachSIdst.pdf).
+  Tak samo zapisuj walutę: „100 zł”, „5 $”. [Poradnia PWN](https://sjp.pwn.pl/poradnia/haslo/symbole-walut;21668.html).
   W tekście ogólnym nie zmieniaj automatycznie „80%” na „80 %” ani odwrotnie.
   Przy niejednoznacznym separatorze liczbowym nie przeliczaj wartości.
 - Spacja nierozdzielająca pomaga w składzie. W miarę potrzeb wiąż przyimki z wyrazem

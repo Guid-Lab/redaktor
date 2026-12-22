@@ -22,6 +22,25 @@ const wrong = {
   "Wniosek złożono.Decyzja zapadnie jutro.": "ODSTEP: złożono.Decyzja",
   "Umowę zawarto w 2019r. w Krakowie.": "ODSTEP: 2019r.",
   "Umowę zawarto w 2019roku.": "ODSTEP: 2019roku",
+  "Opłata wynosi 100zł.": "ODSTEP: 100zł",
+  "Opłata wynosi 1 250 000zł brutto.": "ODSTEP: 1 250 000zł",
+  "Opłata wynosi 1,50zł, a kara 100 zł.": "ODSTEP: 1,50zł",
+  "Dopłata to 50gr.": "ODSTEP: 50gr",
+  "Cena to 100€ za sztukę.": "ODSTEP: 100€",
+  "Budżet to 5mln euro.": "ODSTEP: 5mln",
+  "Nakład to 10tys. sztuk.": "ODSTEP: 10tys.",
+  "Zamów 10szt. papieru.": "ODSTEP: 10szt.",
+  "Paczka waży 5-10kg.": "ODSTEP: 5-10kg",
+  "Paczka waży 0,5–1,5kg.": "ODSTEP: 0,5–1,5kg",
+  "Weź 2x500mg dziennie.": "ODSTEP: 2x500mg",
+  "W nocy było -5°C.": "ODSTEP: 5°C",
+  "Mieszkanie ma 30m2.": "ODSTEP: 30m2",
+  "Działka ma 3km².": "ODSTEP: 3km²",
+  "Jedź 50km/h.": "ODSTEP: 50km/h",
+  "Plik ma 10MB.": "ODSTEP: 10MB",
+  "Łącze ma 100Mb/s.": "ODSTEP: 100Mb/s",
+  "Zużycie to 12kWh.": "ODSTEP: 12kWh",
+  "Przerwa trwa 15min.": "ODSTEP: 15min",
   "Kupiono papier, tusz itd..": "PODWOJNY-ZNAK: itd..",
   "Wniosek złożono,, a decyzji brak.": "PODWOJNY-ZNAK: złożono,,",
   "Wniosek złożono,. Decyzji brak.": "PODWOJNY-ZNAK: złożono,.",
@@ -79,6 +98,12 @@ const correct = [
   "Zapraszamy na Yahoo!. Portal działa.",
   "Adres jan,ewa@example.com i ścieżka /dane/plik,wersja.",
   "Parametr ?a=b;c=d oraz encja a&nbsp;b.",
+  "Opłata 100 zł, 5 kg, 20 °C, 30 m2 i 5 mln euro.",
+  "Rabat 80%, kąt 30°, obraz 1080p i sieć 5G.",
+  "Zob. art. 96h, art. 119ha, tabela 3m i wariant 2l.",
+  "Deska 20cm-owa, 45minut i 3kgm.",
+  "Plik raport_5kg, 5kg.txt, a/100MB, v1.5kg i #100zł.",
+  "Model A-5kg i ISO9001kg.",
 ];
 
 for (const [text, hit] of Object.entries(wrong))
@@ -91,6 +116,7 @@ test("wiersze danych nie są zdaniami", () => {
   for (const text of ["kod,nazwa towaru,cena", "restrukturyzacyjny;restrukturalizacyjny", "imię;nazwisko rodowe;miasto", "0041..005A ; Common"])
     assert.deepEqual(marks(text), []);
   assert.deepEqual(marks("Wiem,że zdążymy"), ["ODSTEP: Wiem,że"]);
+  assert.deepEqual(marks("mąka;1,5kg;opakowanie"), ["ODSTEP: 1,5kg"]);
   assert.deepEqual(marks("Wiem,że zdążymy,bo mamy czas."), ["ODSTEP: Wiem,że", "ODSTEP: zdążymy,bo"]);
 });
 
@@ -107,7 +133,7 @@ test("znaki działają w korekcie i w każdym gatunku", () => {
 
 test("długie ciągi nie spowalniają skanu znaków", () => {
   const start = performance.now();
-  for (const text of ["a".repeat(80000), "słowo" + " ".repeat(60000) + ",", " ,".repeat(20000), "( ".repeat(20000), "7. ".repeat(20000), "mimo," + " ".repeat(60000) + "że", "są : a ".repeat(8000), "5" + " ".repeat(60000) + "zł. i", "od" + " ".repeat(200000) + "7. maja"])
+  for (const text of ["a".repeat(80000), "słowo" + " ".repeat(60000) + ",", " ,".repeat(20000), "( ".repeat(20000), "7. ".repeat(20000), "mimo," + " ".repeat(60000) + "że", "są : a ".repeat(8000), "5" + " ".repeat(60000) + "zł. i", "od" + " ".repeat(200000) + "7. maja", "1".repeat(80000), "1,".repeat(40000), "111 ".repeat(20000), "1-".repeat(40000), "5k ".repeat(20000)])
     lint(text, "doc", "korekta");
   assert.ok(performance.now() - start < 3000);
 });
