@@ -77,6 +77,10 @@ https://sjp.pwn.pl/zasady/99-interpunkcja-polska--podsumowanie;629884.html
   przecinek może wypaść wewnątrz pozornego połączenia. Porównaj „Zrób to, tak aby
   zdążyć” i „Zrób tak, aby zdążyć”. [RJP, 12.1.3 pkt 4](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=66).
 
+- RJP wymienia m.in. „zwłaszcza że”, „chyba że”, „jako że”, „mimo że”, „pomimo że”,
+  „tym bardziej że”, „podczas gdy”, „zwłaszcza gdy”. [RJP, 12.1.1 pkt 1](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=62)
+- Skan wskazuje taki przecinek jako `PRZECINEK-W-SPOJNIKU`.
+
 ### A3. Brak przecinka przed POJEDYNCZYM i / oraz / lub / albo / bądź / ani / ni / czy
 - Reguła: przed pojedynczym spójnikiem łącznym, rozłącznym lub wyłączającym przecinka NIE ma.
 - Źle: „Kupił chleb, i mleko.” / „Pojadę w góry, albo nad morze.” / „Nie znam Paryża, ani Marsylii.”
@@ -303,6 +307,7 @@ wracam”. Nie dodawaj go wewnątrz połączenia „i który” w przykładzie z
 - „to znaczy”/„tzn.” w funkcji „czyli” lub autokorekty: przecinek przed (patrz A8).
   https://sjp.pwn.pl/poradnia/haslo/to-znaczy;11682.html
 - Zapis bez spacji wewnętrznej (m.in., tzn., itd., np., tj.): [RJP, 6.2](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=38).
+  Skan wskazuje „m. in.” i „np” bez kropki jako `SKROT-ZAPIS`.
 
 ---
 

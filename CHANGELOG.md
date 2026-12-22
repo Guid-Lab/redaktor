@@ -2,6 +2,17 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.218] - 2026-12-22
+
+### Added
+- `ODSTEP` wskazuje zbędną spację przed znakiem i w nawiasie oraz brak spacji po znaku, np. „jutro , a”, „Wiem,że” i „2019r.”.
+- `PODWOJNY-ZNAK` wskazuje „itd..”, „złożono,,” i „zdążymy?.”.
+- `SKROT-ZAPIS` wskazuje „m. in.”, „np” bez kropki, „wg.”, „d/s” i „100 zł. i”.
+- `LICZEBNIK-ZAPIS` wskazuje „5-go”, „lat 30-tych”, „7. kwietnia” i „XX. wieku”.
+- `PRZECINEK-W-SPOJNIKU` wskazuje „mimo, że”, „chyba, że” i „podczas, gdy”.
+
+Szczegóły: [Znaki i układ tekstu](docs/linter.md#znaki-i-układ-tekstu).
+
 ## [1.17.217] - 2026-12-22
 
 ### Added

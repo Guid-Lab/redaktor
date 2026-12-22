@@ -66,6 +66,7 @@ Wszystkie sygnały lintera i porównania wraz z miejscem opisu.
 | `KONTRAST-binarny` | [Linter: Sygnały stylu](linter.md#sygnały-stylu) |
 | `KWOTA` | [Kto komu co przekazuje](czynnosci.md), [Porównanie dwóch wersji: Daty, kwoty i miary słownie](porownanie.md#daty-kwoty-i-miary-słownie), [Porównanie dwóch wersji: Minus, plus i tolerancja](porownanie.md#minus-plus-i-tolerancja) |
 | `LICZBA` | [Porównanie dwóch wersji: Zakres wyliczenia](porownanie.md#zakres-wyliczenia), [Porównanie dwóch wersji: Liczby słownie](porownanie.md#liczby-słownie), [Porównanie dwóch wersji: Krotność i część](porownanie.md#krotność-i-część) |
+| `LICZEBNIK-ZAPIS` | [Linter: Znaki i układ tekstu](linter.md#znaki-i-układ-tekstu) |
 | `MANIERA-bielika` | [Linter: Sygnały stylu](linter.md#sygnały-stylu) |
 | `MIARA` | [Porównanie dwóch wersji: Czas trwania](porownanie.md#czas-trwania), [Role, zasady i terminy: Terminy dla grup adresatów](zasady-i-terminy.md#terminy-dla-grup-adresatów), [Porównanie dwóch wersji: Miary czasu w odmianie i związek czasu](porownanie.md#miary-czasu-w-odmianie-i-związek-czasu), [Porównanie dwóch wersji: Daty, kwoty i miary słownie](porownanie.md#daty-kwoty-i-miary-słownie), [Porównanie dwóch wersji: Jednostki złożone i miary z przymiotnikiem](porownanie.md#jednostki-złożone-i-miary-z-przymiotnikiem), [Porównanie dwóch wersji: Minus, plus i tolerancja](porownanie.md#minus-plus-i-tolerancja) |
 | `MIESZANE-PISMA` | [Linter: Sygnały](linter.md#sygnały), [Linter: Pozycje i pola JSON](linter.md#pozycje-i-pola-json) |
@@ -83,6 +84,7 @@ Wszystkie sygnały lintera i porównania wraz z miejscem opisu.
 | `OBCE-PISMO` | [Linter: Sygnały](linter.md#sygnały), [Linter: Pozycje i pola JSON](linter.md#pozycje-i-pola-json) |
 | `ODBIORCA` | [Kto komu co przekazuje: Opcja --events](czynnosci.md#opcja---events) |
 | `ODNIESIENIE` | [Kto komu co przekazuje: Zmiana czynności, kierunku i zaimka](czynnosci.md#zmiana-czynności-kierunku-i-zaimka) |
+| `ODSTEP` | [Linter: Znaki i układ tekstu](linter.md#znaki-i-układ-tekstu) |
 | `ODWOLANIE` | [Porównanie dwóch wersji: Spójnik, wyjątek, odesłanie i cytat](porownanie.md#spójnik-wyjątek-odesłanie-i-cytat) |
 | `OTWARCIE/ZAMKNIECIE-AI` | [Linter: Sygnały stylu](linter.md#sygnały-stylu) |
 | `OZNACZENIE-DOKUMENTU` | [Kto komu co przekazuje: Oznaczenie dokumentu](czynnosci.md#oznaczenie-dokumentu), [Porównanie dwóch wersji: Zakres wyliczenia](porownanie.md#zakres-wyliczenia) |
@@ -95,12 +97,14 @@ Wszystkie sygnały lintera i porównania wraz z miejscem opisu.
 | `PODSTAWA` | [Porównanie dwóch wersji: Temat i podstawa](porownanie.md#temat-i-podstawa) |
 | `PODWOJNA-SPACJA` | [Linter: Znaki i układ tekstu](linter.md#znaki-i-układ-tekstu) |
 | `PODWOJNE-SLOWO` | [Linter: Spójność jednego dokumentu](linter.md#spójność-jednego-dokumentu) |
+| `PODWOJNY-ZNAK` | [Linter: Znaki i układ tekstu](linter.md#znaki-i-układ-tekstu) |
 | `POTWIERDZENIE-PODPISU` | [Kto komu co przekazuje: Podpis i potwierdzenie podpisu](czynnosci.md#podpis-i-potwierdzenie-podpisu) |
 | `POWTORZENIE-AKAPIT` | [Linter: Spójność jednego dokumentu](linter.md#spójność-jednego-dokumentu) |
 | `POWTORZONY-CEL` | [Linter: Konflikty i odsyłacze](linter.md#konflikty-i-odsyłacze) |
 | `POWTORZONY-POCZATEK` | [Linter: Spójność jednego dokumentu](linter.md#spójność-jednego-dokumentu) |
 | `PROCENT` | [Porównanie dwóch wersji: Daty, kwoty i miary słownie](porownanie.md#daty-kwoty-i-miary-słownie), [Porównanie dwóch wersji: Minus, plus i tolerancja](porownanie.md#minus-plus-i-tolerancja) |
 | `PRZECINEK-KTORY` | [Linter: Sygnały](linter.md#sygnały) |
+| `PRZECINEK-W-SPOJNIKU` | [Linter: Znaki i układ tekstu](linter.md#znaki-i-układ-tekstu) |
 | `PRZECINEK-ZE` | [Linter: Sygnały](linter.md#sygnały) |
 | `PRZECIWIENSTWO` | [Porównanie dwóch wersji: Przeciwieństwa](porownanie.md#przeciwieństwa), [Porównanie dwóch wersji: Dni tygodnia i częstotliwość](porownanie.md#dni-tygodnia-i-częstotliwość), [Porównanie dwóch wersji: Porównanie, położenie i opłata](porownanie.md#porównanie-położenie-i-opłata) |
 | `PRZEDMIOT` | [Kto komu co przekazuje: Zmiana czynności, kierunku i zaimka](czynnosci.md#zmiana-czynności-kierunku-i-zaimka), [Porównanie dwóch wersji: Decyzje i zgody](porownanie.md#decyzje-i-zgody) |
@@ -118,6 +122,7 @@ Wszystkie sygnały lintera i porównania wraz z miejscem opisu.
 | `RJP-ZLOZENIE` | [Kontrola gotowej redakcji](kontrola-redakcji.md) |
 | `ROLE` | [Kto komu co przekazuje: Zamiana ról i wykonawca](czynnosci.md#zamiana-ról-i-wykonawca), [Porównanie dwóch wersji: Zwroty urzędowe i ich proste odpowiedniki](porownanie.md#zwroty-urzędowe-i-ich-proste-odpowiedniki) |
 | `ROZLICZENIE` | [Porównanie dwóch wersji: Spójnik, wyjątek, odesłanie i cytat](porownanie.md#spójnik-wyjątek-odesłanie-i-cytat) |
+| `SKROT-ZAPIS` | [Linter: Znaki i układ tekstu](linter.md#znaki-i-układ-tekstu) |
 | `SLOWO-PYTAJNE` | [Porównanie dwóch wersji: Słowo pytające](porownanie.md#słowo-pytające) |
 | `SPOJNIK` | [Porównanie dwóch wersji: Spójnik, wyjątek, odesłanie i cytat](porownanie.md#spójnik-wyjątek-odesłanie-i-cytat) |
 | `SPOSOB-PRZEKAZANIA` | [Porównanie dwóch wersji: Etap i sposób przekazania](porownanie.md#etap-i-sposób-przekazania) |

@@ -44,6 +44,13 @@ Sam wybór pauzy nie stanowi błędu ani dowodu na pochodzenie tekstu.
   [Poradnia PWN o końcu wiersza](https://sjp.pwn.pl/poradnia/haslo/sieroty-na-koncu-wiersza;8893.html).
 - Liczebniki porządkowe zwykle mają kropkę, np. „na 5. miejscu”. Gdy funkcja jest
   jednoznaczna, można ją pominąć. [RJP, 11.3.4](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=61).
+- Nie dodawaj końcówek do cyfr: nie „5-go maja”, „lat 30-tych”, „5-cio osobowy”,
+  lecz „5 maja”, „lat 30.”, „5-osobowy”. [NCK](https://nck.pl/projekty-kulturalne/projekty/ojczysty-dodaj-do-ulubionych/ciekawostki-jezykowe/czy-pamietacie-jak-zapisujemy-liczebniki-porzadkowe-,c,930931639)
+- W dacie z nazwą miesiąca i po liczbie rzymskiej nie ma kropki: „7 kwietnia”,
+  „XX wiek”. [RJP, 11.2.5 i 11.3](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=61)
+- Bez kropki piszemy „zł”, „gr” i symbole jednostek, np. „kg”, „km”. Kropka po nich
+  może tylko kończyć zdanie. [RJP, 6.1](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=36)
+- Nie używaj zapisu „d/s” ani „w/g”. Pisz „ds.” i „wg”. [RJP, 6.3](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=38)
 - W składzie preferuj znak wielokropka …, zachowaj konwencję pliku źródłowego.
 
 ## Strzałki (→, ->, ⇒) [STYL/SYGNAŁ, nie błąd normy]

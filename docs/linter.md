@@ -117,15 +117,30 @@ rozpoznaje w przybliżeniu.
 
 ### Znaki i układ tekstu
 
-Klasa `TYPO` obejmuje pięć sygnałów, które dotyczą zapisu zdania:
+Klasa `TYPO` obejmuje siedem sygnałów, które dotyczą zapisu zdania:
 
 - **PODWOJNA-SPACJA** wskazuje co najmniej dwie spacje między wyrazami.
+- **ODSTEP** wskazuje zbędną spację przed znakiem („jutro , a”), w nawiasie
+  („( druk nr 3)”) oraz brak spacji po znaku („Wiem,że”) i po roku („2019r.”).
+- **PODWOJNY-ZNAK** wskazuje znak powtórzony lub zbędny: „itd..”, „złożono,,”,
+  „zdążymy?.”, „wiem….”.
 - **CUDZYSLOW-MIESZANY** wskazuje cytat, który otwiera inny znak, niż zamyka:
   „oferta", "oferta”, ”oferta” lub ,,oferta''. Popraw oba znaki na „oferta”.
 - **CUDZYSLOW-ang** wskazuje prosty lub angielski cudzysłów, np. "oferta".
 - **EM-DASH** wskazuje pauzę (—), a **EN-DASH-jako-mysl** półpauzę w roli myślnika.
 
 Trzy ostatnie działają tylko w trybie `redakcja`, bo są preferencją stylu.
+
+Trzy sygnały klasy `SPRAWDŹ` dotyczą zapisu skrótów, liczebników i spójników:
+
+- **SKROT-ZAPIS** wskazuje „m. in.”, „np” bez kropki, „wg.” i „zł.” z kropką
+  oraz „d/s” i „w/g”. Na końcu zdania „100 zł.” jest poprawne.
+- **LICZEBNIK-ZAPIS** wskazuje końcówkę po cyfrze („5-go”, „lat 30-tych”) oraz
+  zbędną kropkę w „7. kwietnia” i „XX. wieku”.
+- **PRZECINEK-W-SPOJNIKU** wskazuje przecinek wewnątrz spójnika złożonego:
+  „mimo, że”, „podczas, gdy”. Zwykle stawia się go przed całością. Przecinek
+  zostaje, gdy pierwszy wyraz należy do poprzedniego zdania: „Orientujesz się
+  chyba, że to żart”.
 
 Znaki, które budują układ pliku, nie dają tych sygnałów. Dotyczy to:
 
@@ -135,6 +150,9 @@ Znaki, które budują układ pliku, nie dają tych sygnałów. Dotyczy to:
 - cudzysłowów w nagłówku YAML, w tytule odnośnika i w znacznikach HTML,
 - kreski na początku wypowiedzi w dialogu i punktu wyliczenia,
 - numeru strony między kreskami, np. „– 7 –”, i wierszy z samymi liczbami.
+
+`ODSTEP` pomija też wzory z pojedynczymi literami („f(x) , g(y)”), wiersze danych
+rozdzielonych przecinkami oraz opis książki z rokiem („Kraków : Universitas, 2019”).
 
 Półpauza bez odstępów nie daje sygnału w zakresach i parach nazw: „A–E”,
 „Kraków–Łódź”, „maj–lipiec”. W zakresie ze spacjami („1618 – 1648”) i między

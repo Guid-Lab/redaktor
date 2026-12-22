@@ -20,6 +20,7 @@ import { documentHits } from "./document.mjs";
 import { headingCase } from "./headings.mjs";
 import { styleName } from "./style-name.mjs";
 import { wrongForm } from "./forms.mjs";
+import { punctuation, dataRow } from "./punctuation.mjs";
 import { insertions } from "./insertions.mjs";
 import { genitiveChains } from "./genitives.mjs";
 import { maskCode, proseRow, proseLines, protectQuotes, sentencesOf, textBlocks } from "./prose.mjs";
@@ -247,6 +248,7 @@ const PAT = [
   [re('[“"]'), "CUDZYSLOW-ang", "TYPO"],
   [re("„"), "NIEDOMKNIETY-CUDZYSLOW", "SPRAWDŹ"],
   [re("  +"), "PODWOJNA-SPACJA", "TYPO"],
+  ...punctuation,
   [word(`w oparciu o|na dzień dzisiejszy|na chwilę obecną|w chwili obecnej|z uwagi na fakt|pomimo faktu|celem(?= ${L}+nia)|posiada(?!cz|ni|ń)${L}*|dedykowan${L}+|(?:za)?adresować|dostarczać wartość|na koniec dnia|w kontekście|na poziomie`), "KALKA/wata", "STYL"],
   [word(`warto (zauważyć|podkreślić)|należy (zauważyć|podkreślić)|${keyPhrase}|w dzisiejszym|w dobie|w erze|nie ulega wątpliwości|podsumowując|reasumując|w tym artykule`), "OTWARCIE/ZAMKNIECIE-AI", "STYL"],
   [word(styleAdjective), "PRZYMIOTNIK-wata", "STYL"],
@@ -344,6 +346,7 @@ export function lint(text, genre = "doc", mode = "redakcja", { index = false, mo
         const stop = m.index + m[0].length;
         const end = offsets ? offsets[stop-1] + 1 : stop;
         if (cls === "TYPO" && syntax?.(i, at, end, id)) continue;
+        if (id === "ODSTEP" && /[,;]/u.test(m[0]) && dataRow(normalized)) continue;
         if (id.includes("-DASH") && structuralDash(original, i, at, end)) continue;
         if (cls === "STYL" && protectedAt(i, at, end-at)) continue;
         if (phrase) {
