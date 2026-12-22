@@ -2,6 +2,16 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.216] - 2026-12-22
+
+### Added
+- `PODWOJNE-SLOWO` wykrywa też powtórzoną grupę 2–4 wyrazów, np. „w sprawie w sprawie” i „umowy najmu umowy najmu”, także na złamaniu wiersza.
+
+### Fixed
+- `PODWOJNE-SLOWO` nie łączy już takich samych słów z sąsiednich kolumn tabeli skopiowanej z PDF. Pomija też nazwy gatunków, np. „(Bison bison)”, nazwy własne, np. „Bora Bora”, i naśladowanie dźwięków, np. „la la la”.
+
+Szczegóły: [Spójność jednego dokumentu](docs/linter.md#spójność-jednego-dokumentu).
+
 ## [1.17.215] - 2026-12-22
 
 ### Fixed

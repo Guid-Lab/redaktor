@@ -29,10 +29,31 @@ function isPair(line, previous, raw, at) {
   return /\p{Lu}/u.test(raw) || /[\p{L}\p{N},)]\s+$/u.test(line.slice(0, previous.at));
 }
 
+// Nazwy z dwóch takich samych członów i naśladowanie dźwięków.
+const twin = /^(?:Bora|Duran|Lang|Pago|Sing|Walla)$/u;
+const sound = /^(?:bla|cha|cyk|ha|he|hej|hi|ho|hop|hu|kap|la|pa|puk|stuk|tra)$/u;
+// Nazwa gatunku w nawiasie lub kursywie, np. „żubr (Bison bison)”.
+const isSpecies = (line, previous, raw, at) => /^\p{Lu}/u.test(previous.raw) && /^\p{Ll}/u.test(raw)
+  && /[(*_]$/u.test(line.slice(0, previous.at)) && /^[)*_,]/u.test(line.slice(at + raw.length));
+// Ta sama grupa 2–4 wyrazów dwa razy z rzędu, np. „w sprawie w sprawie”. Bez „i tak i tak” oraz „sam na sam na sali”.
+const pairStart = /^(?:a|albo|ani|bądź|czy|i|już|lub|nie|oraz|raz|tak|to)$/u;
+const pairEnd = /^(?:do|na|o|od|po|przy|w|z|za)$/u;
+function repeatedGroup(run) {
+  for (let size = 2; size <= 4 && size * 2 <= run.length; size++) {
+    const second = run.slice(-size), first = run.slice(-size * 2, -size);
+    if (!second.every((w, index) => w.key === first[index].key)) continue;
+    if (second.every(w => w.key === second[0].key) || !/^\p{Ll}/u.test(second[0].raw)) return;
+    if (size === 2 && (pairStart.test(second[0].key) || pairEnd.test(second[1].key))) return;
+    // Dwa takie same wiersze to zwykle lista lub komórki tabeli.
+    if (second.some((w, index) => w.starts && first[index].starts)) return;
+    return { first, second };
+  }
+}
+
 export function documentHits(lines, genre, emit, protectedAt = () => false) {
   const variants = new Map();
   const echo = !["legal", "science"].includes(genre);
-  let current, paragraph, carry, chain = [], open = false;
+  let current, paragraph, carry, chain = [], open = false, run = [], soft = false;
   // Co najmniej trzy rzeczowniki odczasownikowe z rzędu, także przez miękkie złamanie wiersza.
   function endChain() {
     if (chain.length >= 3 && echo) {
@@ -58,8 +79,9 @@ export function documentHits(lines, genre, emit, protectedAt = () => false) {
     current = null;
   }
   for (const [row, line] of lines.entries()) {
-    const last = carry;
+    const last = carry, joined = soft;
     carry = undefined;
+    soft = false;
     const list = startsListItem(line) || /^\s*(?:#{1,6}\s|\|)/u.test(line);
     if (!line.trim() || list) {
       endChain();
@@ -72,6 +94,7 @@ export function documentHits(lines, genre, emit, protectedAt = () => false) {
     const prose = !list && !/[|\t]| {3}/u.test(line);
     if (!open || !prose) endChain();
     open = false;
+    if (!joined || !prose) run = [];
     let previous;
     if (!list && !current) current = { start: [], words: new Map(), text: "" };
     if (current) current.text += line + "\n";
@@ -102,13 +125,24 @@ export function documentHits(lines, genre, emit, protectedAt = () => false) {
       } else chain.push(item);
       const adjacent = previous ?? (prose ? last : undefined);
       if (adjacent?.key === key && !["tuż", "raz", "tak", "no", "to", "co", "nie"].includes(key)) {
-        if (previous && /^\s+$/u.test(line.slice(previous.end, at))) {
-          if (!isPair(line, previous, raw, at)) emit(row, at, "PODWOJNE-SLOWO", raw);
+        if (previous && /^[^\S\t]{1,2}$/u.test(line.slice(previous.end, at))) {
+          const intended = sound.test(key) || twin.test(raw)
+            || isSpecies(line, previous, raw, at) || isPair(line, previous, raw, at);
+          if (!intended) emit(row, at, "PODWOJNE-SLOWO", raw);
         } else if (!previous && /^ *$/u.test(line.slice(0, at))
             && !/^[\p{N}_]/u.test(line.slice(at + raw.length))
             && (/^\p{Ll}/u.test(raw) || raw.normalize("NFC") === last.spelling)) {
           emit(row, at, "PODWOJNE-SLOWO", raw, { previousLine: row });
         }
+      }
+      if (previous ? !/^[ \u00A0]{1,2}$/u.test(line.slice(previous.end, at)) : !/^ *$/u.test(line.slice(0, at))) run = [];
+      run = [...run.slice(-7), { ...item, starts: !previous }];
+      const group = repeatedGroup(run);
+      if (group) {
+        const { first, second } = group;
+        emit(second[0].row, second[0].at, "PODWOJNE-SLOWO", second.map(w => w.raw).join(" "),
+          first[0].row === second[0].row ? undefined : { previousLine: first[0].row + 1 });
+        run = second;
       }
       previous = { key, at, raw, end: at + raw.length };
       if (!current || !echo) continue;
@@ -118,6 +152,7 @@ export function documentHits(lines, genre, emit, protectedAt = () => false) {
       if (key.length >= 6 && !stop.has(key) && !current.words.has(key)) current.words.set(key, item);
     }
     open = prose && chain.at(-1)?.row === row && chain.at(-1).at === previous?.at && /^ ?$/u.test(line.slice(previous.end));
+    soft = prose && !!previous && /^ ?$/u.test(line.slice(previous.end));
     // Samodzielne etykiety, skróty i układy kolumnowe nie dają kontekstu zdania.
     if (prose && previous && /^ ?$/u.test(line.slice(previous.end))
         && /\p{Ll}/u.test(previous.raw) && /[\p{L}\p{M}]\p{Zs}$/u.test(line.slice(0, previous.at))) {

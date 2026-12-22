@@ -1649,7 +1649,8 @@ obejmują wyłącznie część przypadków.
 - **NIESPOJNY-ZAPIS** porównuje wybrane formy słów „e-mail”, „online”,
   „offline” i „webinar”. Upewnij się, że warianty mają to samo znaczenie.
   Przy komunikacji produktowej respektuj zapis przyjęty w interfejsie.
-- **PODWOJNE-SLOWO** wskazuje dwie takie same formy obok siebie, również
+- **PODWOJNE-SLOWO** wskazuje dwie takie same formy obok siebie albo
+  powtórzoną grupę 2–4 wyrazów, np. „w sprawie w sprawie”, również
   po pojedynczym złamaniu wiersza w prozie. Gdy widzisz `previousLine`,
   odczytaj oba wiersze. Sprawdź, czy powtórzenie jest zamierzone.
 - **POWTORZONY-POCZATEK** wskazuje te same trzy pierwsze słowa w sąsiednich

@@ -389,6 +389,17 @@ znaku na końcu ani nagłówków strony, w których zmienia się tylko numer. Zd
 „I i II” oraz skróty w liczbie mnogiej, np. „mjr mjr Nowak i Kowalczyk”.
 Taki zapis podaje [RJP w zasadach pisowni](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=36).
 
+`PODWOJNE-SLOWO` obejmuje również grupę 2–4 wyrazów powtórzoną bez znaku
+między wystąpieniami, np. „Uchwała w sprawie w sprawie klimatu”. Pomija:
+
+- grupę, która za drugim razem zaczyna się wielką literą, np. „Ulica Długa Ulica Długa”,
+- zwroty takie jak „i tak i tak” oraz „sam na sam na sali”, a przy okazji każdą
+  dwuwyrazową grupę, która zaczyna się od „i”, „ani” lub „czy” albo kończy przyimkiem „na”, „w” lub „po”,
+- dwa takie same wiersze, bo to zwykle lista lub komórki tabeli,
+- słowa rozdzielone tabulatorem lub co najmniej trzema spacjami, czyli układ kolumn,
+- nazwy gatunków w nawiasie lub kursywie, np. „żubr (Bison bison)”,
+- nazwy „Bora Bora” i „Duran Duran” oraz naśladowanie dźwięków, np. „la la la”.
+
 ## Sprawdzanie ustaleń w całym pliku
 
 ```bash
