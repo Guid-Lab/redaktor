@@ -355,7 +355,7 @@ export function lint(text, genre = "doc", mode = "redakcja", { index = false, mo
         const end = offsets ? offsets[stop-1] + 1 : stop;
         if (cls === "TYPO" && syntax?.(i, at, end, id)) continue;
         if (id === "ODSTEP" && /[,;](?!\d)/u.test(m[0]) && dataRow(normalized)) continue;
-        if (clauseSignals.has(id) && !missingComma(normalized, m.index, m[0])) continue;
+        if (clauseSignals.has(id) && !missingComma(normalized, m.index, m[0], id)) continue;
         if (id.includes("-DASH") && structuralDash(original, i, at, end)) continue;
         if (cls === "STYL" && protectedAt(i, at, end-at)) continue;
         if (phrase) {

@@ -54,7 +54,9 @@ https://sjp.pwn.pl/zasady/99-interpunkcja-polska--podsumowanie;629884.html
   [RJP, 12.1.1, pkt 1](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=62).
 - Źle: „Myślę że masz rację.” / „To firma która działa od lat.” / „Zadzwoń jeśli zdążysz.”
 - Dobrze: „Myślę, że masz rację.” / „To firma, która działa od lat.” / „Zadzwoń, jeśli zdążysz.”
-- Skan wskazuje brak takiego przecinka jako `PRZECINEK-ZE`, `PRZECINEK-SPOJNIK` lub `PRZECINEK-KTORY`.
+- Zasada obejmuje pytanie zależne. Źle: „Sprawdź czy plik istnieje.” Dobrze: „Sprawdź, czy plik istnieje.”
+- Skan wskazuje brak takiego przecinka jako `PRZECINEK-ZE`, `PRZECINEK-SPOJNIK`, `PRZECINEK-KTORY`
+  lub `PRZECINEK-PYTANIE`.
 - Cytat: „Spójnik że wprowadza różne wypowiedzenia podrzędne i w takich wypadkach
   zasadniczo stawia się przed nim przecinek.” (dr hab. A. Wolański, 20.01.2016)
   https://sjp.pwn.pl/poradnia/haslo/Przecinek-przed-ze;16504.html
@@ -126,6 +128,7 @@ https://sjp.pwn.pl/zasady/99-interpunkcja-polska--podsumowanie;629884.html
 - Reguła: przed tymi spójnikami przecinek jest obowiązkowy.
 - Źle: „Mogłem tam pójść ale po co?” / „Jestem globtroterem czyli zamiłowanym podróżnikiem.”
 - Dobrze: „Mogłem tam pójść, ale po co?” / „Jestem zamiłowanym podróżnikiem, czyli globtroterem.”
+- Skan wskazuje brak przecinka przed „ale”, „lecz” i „czyli” jako `PRZECINEK-SPOJNIK`.
 - Cytat: „Przed spójnikami przeciwstawnymi a, ale, lecz, tylko oraz synonimicznymi
   (czyli, to znaczy, to jest, innymi słowy) stawiamy [przecinek]” z przykładami „Mogłem
   tam pójść, ale po co?”, „Prawda zwyciężyła, a nie fałsz.” (reguła [377])

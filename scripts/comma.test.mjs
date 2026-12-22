@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { lint } from "./lint-pl.mjs";
 
-const ids = ["PRZECINEK-ZE", "PRZECINEK-SPOJNIK", "PRZECINEK-KTORY"];
+const ids = ["PRZECINEK-ZE", "PRZECINEK-SPOJNIK", "PRZECINEK-KTORY", "PRZECINEK-PYTANIE"];
 const marks = (text, mode = "redakcja", genre = "doc") =>
   lint(text, genre, mode).hits.filter(h => ids.includes(h.id)).map(h => `${h.id.slice(10)}: ${h.frag}`);
 
@@ -27,6 +27,38 @@ const wrong = {
   "Zapisz plik zanim zamkniesz okno.": "SPOJNIK: plik zanim",
   "Poczekam dopóki nie wrócisz.": "SPOJNIK: Poczekam dopóki",
   "Zadzwoń jeśli nie zdążysz.": "SPOJNIK: Zadzwoń jeśli",
+  "Odpowiada jako że jest kierownikiem.": "SPOJNIK: Odpowiada jako że",
+  "Mogłem tam pójść ale po co?": "SPOJNIK: pójść ale",
+  "Był miły lecz stanowczy.": "SPOJNIK: miły lecz",
+  "Jest łyżwiarzem szybkim czyli panczenistą.": "SPOJNIK: szybkim czyli",
+  "Padało toteż zostaliśmy.": "SPOJNIK: Padało toteż",
+  "Nie dziw się skoro nie pytasz.": "SPOJNIK: się skoro",
+  "Wyszedł mimo że padało.": "SPOJNIK: Wyszedł mimo że",
+  "Wyszedł pomimo iż padało.": "SPOJNIK: Wyszedł pomimo iż",
+  "Nie przyjdę chyba że zadzwonisz.": "SPOJNIK: przyjdę chyba że",
+  "Lubię to miejsce zwłaszcza że jest ciche.": "SPOJNIK: miejsce zwłaszcza że",
+  "Zostań tym bardziej że pada.": "SPOJNIK: Zostań tym bardziej że",
+  "Jedni czekali podczas gdy inni wyszli.": "SPOJNIK: czekali podczas gdy",
+  "Kupiłbym gdybym miał pieniądze.": "SPOJNIK: Kupiłbym gdybym",
+  "Byłoby lepiej gdybyście przyszli.": "SPOJNIK: lepiej gdybyście",
+  "Chcę abyś przyszedł.": "SPOJNIK: Chcę abyś",
+  "Chcą żebyśmy przyszli.": "SPOJNIK: Chcą żebyśmy",
+  "Proszę ażeby nikt nie wchodził.": "SPOJNIK: Proszę ażeby",
+  "Nie wiem czy zdążę.": "PYTANIE: Nie wiem czy",
+  "Nie wiem co robić.": "PYTANIE: Nie wiem co",
+  "Nie wiem na czym polega błąd.": "PYTANIE: Nie wiem na czym",
+  "Sprawdź czy plik istnieje.": "PYTANIE: Sprawdź czy",
+  "Zapytaj ile kosztuje bilet.": "PYTANIE: Zapytaj ile",
+  "Zastanawiam się czy warto.": "PYTANIE: Zastanawiam się czy",
+  "Nie jestem pewna czy zdążę.": "PYTANIE: Nie jestem pewna czy",
+  "Nie mam pojęcia dlaczego to działa.": "PYTANIE: Nie mam pojęcia dlaczego",
+  "Daj znać kiedy wrócisz do domu.": "PYTANIE: Daj znać kiedy",
+  "Zdecyduj czy chcesz jechać.": "PYTANIE: Zdecyduj czy",
+  "Określ jakie dane zbierasz.": "PYTANIE: Określ jakie",
+  "Ustalono czy umowa obowiązuje.": "PYTANIE: Ustalono czy",
+  "Pytany czy przyjdzie, milczał.": "PYTANIE: Pytany czy",
+  "Odpowiedz na pytanie czy przyjdziesz.": "PYTANIE: pytanie czy",
+  "Powiedz gdzie leży klucz.": "PYTANIE: Powiedz gdzie",
   "To firma która działa od lat.": "KTORY: firma która",
   "Dom w którym mieszkam, ma ogród.": "KTORY: Dom w którym",
   "- Lekarze którzy przyjmują": "KTORY: Lekarze którzy",
@@ -53,7 +85,7 @@ const correct = [
   "Wyszedł, mimo że padało.",
   "Lubię to miejsce, zwłaszcza że jest ciche.",
   "Tym bardziej że nikt nie pytał.",
-  "Odpowiada jako że jest kierownikiem.",
+  "Odpowiada, jako że jest kierownikiem.",
   "Zgodził się pod warunkiem że dostanie premię.",
   "Jedni czekali, podczas gdy inni wyszli.",
   "W przypadku gdy termin minął, złóż wniosek.",
@@ -124,6 +156,34 @@ const correct = [
   "> Wiem że tak.",
   "Wartość; na podstawie której liczymy.",
   "umowa która",
+  "Wstał skoro świt i poszedł.",
+  "Ty lecz się sam.",
+  "Nie lecz objawów.",
+  "Z kolei gdybyśmy chcieli to zmierzyć, trzeba czekać.",
+  "Był tak miły, jak gdyby nic się nie stało.",
+  "Piwo pale ale smakuje chmielem.",
+  "Nie tylko mądry, ale i miły.",
+  "Zrobił to wyłącznie dlatego że musiał.",
+  "Nie wiem, czy zdążę.",
+  "Nie wiem dlaczego.",
+  "Pracuje tu od nie wiem jak dawna.",
+  "Choćby nie wiem jak kręcił, stoi.",
+  "Bóg wie co zrobił.",
+  "Nie wiedzieć czemu przyszedł późno.",
+  "Zdecydowanych jak on brakuje.",
+  "Flaga powiewała jak chorągiew na wietrze.",
+  "Kara w wysokości określonej jak dla zaległości.",
+  "Umowa określona czy nieokreślona?",
+  "Najczęściej pada tu słowo ale bez dalszego ciągu.",
+  "Służy odpowiadaniu na pytania czy parafrazowaniu.",
+  "Chcę sprawdzić czy poprawić tekst?",
+  "Wiesz co, idę do domu.",
+  "Wiesz czy nie?",
+  "Sprawdź co najmniej dwa pliki.",
+  "Sprawdzaj co roku stan konta.",
+  "Zobacz jak zwykle pierwszy plik.",
+  "Wiem co i jak.",
+  "Napisał „Nie wiem czy zdążę”.",
   "Jak wiemy, podpisano umowę której nie znam.",
   "Otwórz https://example.com/wiem że tak",
 ];
@@ -138,6 +198,49 @@ test("każde zdanie podrzędne ma własny sygnał", () => {
   assert.deepEqual(marks("Oferta nie wiąże jeśli klient odstąpił od umowy zanim ją przyjęto."), ["SPOJNIK: wiąże jeśli", "SPOJNIK: umowy zanim"]);
 });
 
+const all = (hits, start, words, end) => words.split(",").forEach(word => {
+  const text = `${start}${word}${end}`;
+  assert.equal(marks(text).length, hits, text);
+});
+
+test("pytanie zależne po każdym czasowniku", () => {
+  all(1, "Oni ", "wiem,wiesz,wie,wiemy,wiecie,wiedzą,wiedzieć,wiedział,wiedzieli,pamiętam,pamiętasz,pamiętamy,pamiętacie,pamiętają,rozumiem,rozumiesz,rozumiemy,rozumiecie,rozumieją", " gdzie leży klucz.");
+  all(1, "", "Sprawdź,Sprawdzamy,Dopytaj,Zapytaj,Pytamy,Pytanie,Zobacz,Ustal,Wyjaśnij,Określ,Zdecyduj,Decyduj,Powiedz,Zastanów się,Upewnij się,Powiem,Powiesz,Powiemy,Powiecie,Daj znać,Dajcie znać,Dać znać,Dam znać,Ciekawe,Wątpię,Wątpi", " czy umowa wygasła.");
+  all(1, "Nie ", "mam,masz,ma,mamy,macie,mają,miał,miała,mieli", " pojęcia co zrobić dalej.");
+  all(1, "Nie ", "jestem pewien,jestem pewna,jesteś pewny,jest pewne", " czy zdążymy.");
+});
+
+test("pytanie zależne z każdym zaimkiem", () => {
+  all(1, "Nie wiem ", "czy,co,gdzie,dlaczego,czemu,kiedy,jak,ile,kto,kogo,komu,skąd,dokąd,jaki,jaka,jakie,jakim,jakiego,jakiej,jaką,jakich", " tam było wczoraj.");
+  all(1, "Nie wiem ", "w co,na co,do czego,z czym,od kogo,po co,za co,o kim,dla kogo,przez co,w jaki,w jaka,na jakie,w jakim,do jakiego,w jakiej,na jaką,o jakich", " tam chodziło wczoraj.");
+});
+
+test("utarte połączenia nie są pytaniem zależnym", () => {
+  all(0, "Sprawdzamy to, pytamy ", "co najmniej,co nieco,co chwilę,co rok,co dzień,co tydzień,co tygodnie,co miesiąc,co godzinę,co noc,co rano,co wieczór,co jakiś,co pewien,co drugi,co trzeci,co któryś,co do,co prawda,co 5,jak najlepiej,jak zwykle,jak zawsze,jak dotąd,jak gdyby,jak nikt,jak mało,jak wyżej,jak niżej,jak wcześniej,jak wspomniano,kiedy indziej,kiedy niekiedy,gdzie indziej,gdzie niegdzie,gdzie i,gdzie lub,gdzie albo,gdzie oraz,gdzie ani,kiedy czy,gdzie inny", " raz jeszcze.");
+  all(0, "", "Bóg,Licho,Diabli,Diabeł,Cholera,Kto,Czort,Pies", " wie co tam było.");
+  all(0, "Zrobi to ", "choćby nie wiem jak długo trwało,od nie wiem jak dawna temu", " już.");
+  all(0, "To ", "wiesz co,wiecie co", " Marek zrobił.");
+  all(0, "Zakres ", "określony,określona,określone,określonego,określonej,określonemu,określonym,określonych,określonymi,określoną", " jak dla umowy.");
+  all(0, "Służy pytaniu, na pytania czy ", "parafrazowanie,parafrazowania,parafrazowaniu,parafrazowaniem", " tekstu.");
+  all(1, "", "Pytany,Zapytany,Dopytany", " czy przyjdzie, milczał.");
+});
+
+test("nazwa wyrazu nie otwiera zdania", () => {
+  all(0, "To ", "spójnik,przecinek,partykuła,leksem,wyraz,słowo", " ale na początku.");
+  all(1, "Dał ", "słowo że,słowo iż", " przyjdzie.");
+  all(1, "Umowa ", "lecz sięga dalej,skoro świta", ".");
+  all(0, "Nie wiem, umowa ", "którego z nich,której ze nas,którego spośród was", " dotyczy.");
+});
+
+test("każda forma zaimka „który”", () => {
+  all(1, "To umowa ", "który,która,które,którą,którzy,którego,której,któremu,którym,których,którymi", " obowiązuje.");
+});
+
+test("brak przecinka wymaga sprawdzenia", () => {
+  for (const text of ["Wiem że tak.", "Nie wiem czy zdążę."])
+    assert.deepEqual(lint(text, "doc", "korekta").hits.map(h => h.cls), ["SPRAWDŹ"]);
+});
+
 test("przecinki działają w każdym trybie i gatunku", () => {
   for (const mode of ["redakcja", "korekta", "audyt"])
     for (const genre of ["doc", "ui", "legal", "science"])
@@ -146,7 +249,7 @@ test("przecinki działają w każdym trybie i gatunku", () => {
 
 test("długie ciągi nie spowalniają szukania przecinków", () => {
   const start = performance.now();
-  for (const text of ["a".repeat(80000), "wiem" + " ".repeat(60000) + "że", "wiem że" + " ".repeat(60000) + "x", "w ".repeat(40000), "wiem że ".repeat(10000), "umowa która ".repeat(8000), "grał jeśli nie ".repeat(6000)])
+  for (const text of ["a".repeat(80000), "wiem" + " ".repeat(60000) + "że", "wiem że" + " ".repeat(60000) + "x", "w ".repeat(40000), "wiem że ".repeat(10000), "umowa która ".repeat(8000), "grał jeśli nie ".repeat(6000), "nie wiem co robić ".repeat(5000), "nie " + "wiem ".repeat(16000), "nie" + " ".repeat(60000) + "wiem czy", "był ale ".repeat(10000)])
     lint(text, "doc", "korekta");
   assert.ok(performance.now() - start < 3000);
 });

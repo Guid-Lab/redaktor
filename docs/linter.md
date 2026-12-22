@@ -72,12 +72,22 @@ node scripts/lint-pl.mjs --text 'Moja prаca. Nazwa „東京”.'
 - **PRZECINEK-ZE**, **PRZECINEK-SPOJNIK** i **PRZECINEK-KTORY** wskazują brak przecinka
   przed zdaniem podrzędnym: „myślę że”, „zadzwoń jeśli zdążysz”, „dom w którym mieszkam”.
   Drugi sygnał obejmuje „bo”, „ponieważ”, „gdyż”, „gdy”, „jeśli”, „jeżeli”, „aby”, „żeby”,
-  „zanim” i „dopóki”. Norma: [RJP, 12.1.1, pkt 1](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=62).
-  Skan pomija połączenia typu „mimo że”, „nawet jeśli”, „dopiero gdy” i „oraz który”.
-  Nie sprawdza spójników „czy”, „jak”, „kiedy” i „choć” ani spójnika na początku wiersza.
+  „gdyby”, „zanim”, „dopóki” i „skoro” oraz „ale”, „lecz”, „czyli” i „toteż”.
+  W „mimo że”, „chyba że”, „zwłaszcza że”, „tym bardziej że” i „podczas gdy”
+  przecinek stoi przed całym połączeniem.
+  Norma: [RJP, 12.1.1, pkt 1 i 3](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=62).
+  Skan pomija połączenia typu „nawet jeśli”, „dopiero gdy”, „dlatego że” i „oraz który”.
+  Nie sprawdza spójników „choć”, „więc” i „a” ani spójnika na początku wiersza.
   Pomija też „który”, gdy przecinek lub myślnik stoi najwyżej dwa wyrazy przed badanym
   połączeniem, bo może już wydzielać zdanie („umowa, na podstawie której”).
   Fałszywy alarm zdarza się w dawnej prozie, gwarze i poezji („on bo ma…”, „daj że mi”).
+- **PRZECINEK-PYTANIE** wskazuje brak przecinka przed pytaniem zależnym:
+  „nie wiem czy zdążę”, „sprawdź czy plik istnieje”, „zapytaj ile kosztuje bilet”.
+  Norma: [RJP, 12.1.1, pkt 1](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=62).
+  Skan zna zamkniętą listę czasowników i zwrotów: „wiedzieć”, „pamiętać”, „rozumieć”, „sprawdzić”,
+  „zapytać”, „ustalić”, „daj znać”, „nie mam pojęcia” i podobne. Pomija sam zaimek
+  („nie wiem dlaczego”), wybór („sprawdzić czy poprawić”) i utarte zwroty
+  („choćby nie wiem jak”, „Bóg wie co”, „co najmniej”).
 - **PRZECINEK-ZBEDNY** wskazuje przecinek po okoliczniku na początku zdania:
   „Ponadto, klient…”, „W związku z tym, umowa…”, „W przypadku awarii, należy…”.
   Wskazuje też przecinek przed pojedynczym „oraz”: „jabłka, gruszki, oraz śliwki”.

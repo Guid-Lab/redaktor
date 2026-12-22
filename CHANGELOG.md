@@ -2,6 +2,17 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.230] - 2026-12-22
+
+### Added
+- `PRZECINEK-PYTANIE` wskazuje brak przecinka przed pytaniem zależnym („Sprawdź czy plik istnieje”, „Nie wiem co robić”).
+
+### Changed
+- `PRZECINEK-SPOJNIK` obejmuje także „ale”, „lecz”, „czyli”, „toteż”, „gdyby”, „skoro”, „mimo że”, „chyba że”, „zwłaszcza że”, „tym bardziej że”, „podczas gdy” oraz formy „abyś” i „żebyśmy”.
+- Porównanie dwóch wersji długiego dokumentu trwa krócej.
+
+Szczegóły: [Sygnały](docs/linter.md#sygnały).
+
 ## [1.17.229] - 2026-12-22
 
 ### Added
