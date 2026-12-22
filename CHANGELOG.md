@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.231] - 2026-12-23
+
+### Changed
+- `NORMA` wskazuje kolejne błędne końcówki, np. „osiągła”, „prowadzią”, „biegem”, „armi”.
+
+Szczegóły: [Sygnały](docs/linter.md#sygnały).
+
 ## [1.17.230] - 2026-12-22
 
 ### Added

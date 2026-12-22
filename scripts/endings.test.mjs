@@ -73,6 +73,53 @@ const wrong = {
   "zbędne i przed -ą": `
     piszią liczią marzią ważią mogią pomogią biorią pojadią kładią rosnią wyrosnią przekładią zbiorią wjadią
     ubiorią nakładią odkładią zabiorią`,
+  "zgubione „nę” w czasie przeszłym": `
+    osiągła osiągły osiągło osiągłam osiągłem osiągłaś osiągłeś osiągłyśmy osiągłyście zamkła zamkły zamkło zamkłam
+    zamkłem zamkłaś zamkłeś zamkłyśmy zamkłyście sięgła sięgło odemkła odemkło kopła kopło wykopła wykopło odkopła
+    odkopło wkopła wkopło przekopła przekopło rozkopła rozkopło skopła skopło cofła cofło wycofła wycofło przecofła
+    przecofło krzykła krzykło zakrzykła zakrzykło wykrzykła wykrzykło odkrzykła odkrzykło skrzykła skrzykło machła
+    machło wymachła wymachło odmachła odmachło zamachła zamachło popchła popchło dopchła dopchło upchła upchło
+    wepchła wepchło odepchła odepchło rozepchła rozepchło dotkła dotkło zatkła zatkło wetkła wetkło potkła potkło
+    spotkła spotkło wytkła wytkło przytkła przytkło utkła utkło przetkła przetkło natkła natkło zapłyła zapłyło
+    popłyła popłyło wypłyła wypłyło przypłyła przypłyło dopłyła dopłyło odpłyła odpłyło upłyła upłyło przepłyła
+    przepłyło rozpłyła rozpłyło napłyła napłyło wpłyła wpłyło spłyła spłyło podpłyła podpłyło zagiła zagiło pogiła
+    pogiło przegiła przegiło wygiła wygiło nagiła nagiło zgiła zgiło zaciągła zaciągło wyciągła wyciągło dociągła
+    dociągło uciągła uciągło naciągła naciągło wciągła wciągło dźwigła dźwigło podźwigła podźwigło wydźwigła
+    wydźwigło udźwigła udźwigło kichła kichło mrugła mrugło przymrugła przymrugło odmrugła odmrugło szarpła szarpło
+    wyszarpła wyszarpło drgła drgło zadrgła zadrgło przylgła przylgło kiwła kiwło odkiwła odkiwło sprzątła sprzątło
+    pragła pragło zapragła zapragło upragła upragło wspomła wspomło zapomła zapomło dmuchła dmuchło zadmuchła
+    zadmuchło wydmuchła wydmuchło zdmuchła zdmuchło rozdmuchła rozdmuchło przedmuchła przedmuchło ziewła ziewło
+    fruła fruło zafruła zafruło wyfruła wyfruło odfruła odfruło przefruła przefruło sfruła sfruło osiągli sięgli
+    zamkli cofli wycofli pragli zapragli upragli dotkli spotkli potkli zapłyli popłyli wypłyli przypłyli dopłyli
+    odpłyli upłyli przepłyli rozpłyli napłyli wpłyli spłyli zgili osiągliśmy zamkliście`,
+  "zbędne i w 3. osobie liczby mnogiej": `
+    chodzią widzią siedzią radzią twierdzią prowadzią szkodzią żądzią sprawdzią budzią nudzią płacią tracią wrócią
+    rzucią kłócią skrócią kręcią świecią przychodzią doradzią potwierdzią poświęcią rodzią urodzią narodzią odrodzią
+    porodzią godzią pogodzią zgodzią dogodzią ugodzią pędzią napędzią popędzią rozpędzią wypędzią zapędzią będzią
+    błądzią zabłądzią zbłądzią pobłądzią idzią odidzią naidzią przyidzią wyidzią poidzią uidzią jedzią odjedzią
+    najedzią przyjedzią wyjedzią pojedzią ujedzią powiedzią wiedzią chcią musią lecią polecią przylecią odlecią
+    wylecią dolecią nosią zanosią ponosią przynosią donosią odnosią wynosią unosią przenosią roznosią znosią nanosią
+    wnosią prosią poprosią przyprosią wyprosią uprosią przeprosią sprosią głosią ogłosią wygłosią zgłosią zagłosią
+    ugłosią rozgłosią kosią skosią wykosią wozią zawozią powozią przywozią dowozią odwozią wywozią przewozią
+    rozwozią zwozią nawozią wwozią grozią zagrozią odgrozią łazią włazią wyłazią złazią wyrazią obrazią narazią
+    zarazią wyobrazią przerazią jeździą przyjeździą jeżdzą jeżdzią wyjeżdzą`,
+  "-kem, -gem zamiast -kiem, -giem": `
+    rokem krokem wzrokem bokem tokem sokem skokem tłokem okem wiekem lekem mlekem człowiekem językem brakem znakem
+    ptakem hakem szlakem smakem chłopakem dzieciakem jabłkem zamkem kubkem wojskem dzieckem nazwiskem środowiskem
+    stanowiskem lotniskem boiskem zjawiskem ryzykem rynkem budynkem wizerunkem warunkem kierunkem stosunkem
+    rachunkem ratunkem gatunkem ładunkem pakunkem podarunkem szacunkem porządkem początkem wyjątkem majątkem wątkem
+    piątkem czwartkem wtorkem podatkem dodatkem wydatkem przypadkem wypadkem spadkem upadkem środkem ośrodkem
+    wnioskem związkem obowiązkem skutkem smutkem zabytkem użytkem pożytkem ułamkem krzykem wynikem dziennikem
+    pracownikem kierownikem urzędnikem przewodnikem zawodnikem użytkownikem uczestnikem składnikem załącznikem
+    czynnikem silnikem słownikem podręcznikem cennikem stolikem plikem przyciskem naciskem zyskem blaskem wrzaskem
+    półrokem biegem ciągem rogem wrogem długem brzegem śniegem szeregem zasięgem okręgem krągem kręgem posągem
+    drągem pociągem zabiegem przebiegem pstrągem nałogem połogem psychologem pedagogem dialogem katalogem wybiegem
+    rozbiegem obiegem dobiegem odbiegem
+    półrokem przeskokem zaskokem wyskokem podskokem odskokem widokem wyciągem przeciągem zaciągem pociągem okręgem`,
+  "-i zamiast -ii w wyrazach obcych": `
+    armi angli chemi autonomi anatomi astronomi japoni estoni macedoni dysleksi komedi parodi melodi ewangeli fobi
+    alergi nostalgi trylogi wigili terapi harmoni symfoni rebeli serbi artyleri kawaleri loteri biżuteri arytmi
+    anemi peryferi premi`,
 };
 
 for (const [name, words] of Object.entries(wrong))
@@ -96,6 +143,12 @@ const correct = `
   konkurenci interwenci klienci studenci konsumenci producenci dyrygenci bogaci skrzydlaci braci postaci stateczni
   żyjem parti kopalni profesi wersjami misi pasi drugiego takiej wielkiemu długiej tego tej temu
   piszą liczą marzą ważą łodzią odwiedzią miedzią rzeczą nocą mogą biorą jadą kładą rosną glediczią welwiczią lodżią radżą
+  osiągnęła zamknęły dosięgła zasięgła uklękła zastygła rozwiła pchła wypchły pociągła biegła mogła spadła rosła zbladła zwykła
+  tkali tkały płynęli pływali ginęli mijali wykopały kopała machała
+  chodzą widzą prowadzą płacą wrócą noszą muszą będą jeżdżą wożą idą jadą
+  odpowiedzią zapowiedzią opowiedzią powodzią grodzią gładzią częścią złością młodzią sprzedażą więzią gałęzią kością ością osią
+  biegiem wrogiem rokiem człowiekiem językiem dzieckiem psychologiem przeglądem okrętem problemem kremem totemem haremem
+  armii chemii harmonii premii ziemi rękojmi stułbi kopalni pani babci
 `.trim().split(/\s+/);
 
 test("bez NORMA: poprawne wyrazy o podobnym zakończeniu", () => {
@@ -108,8 +161,19 @@ test("bez NORMA: „dokonywuje” nie ma potwierdzonej oceny", () => {
 
 test("bez NORMA: nazwiska i nazwy", () => {
   const names = `Dudziom Koziom Rusin Weznel Polakom Niemcom Partyka Komisarek Opinogóra Kampinos Gracja Koalicki Rozumski
-    Nawojowa Mogielnica`.split(/\s+/);
+    Nawojowa Mogielnica Rilkem Waregem Święcią Domkem`.split(/\s+/);
   assert.deepEqual(names.filter(name => norma(`Zapis ${name}, tutaj.`).length), []);
+});
+
+test("„parti” jest błędem tylko po polskim określeniu", () => {
+  for (const word of "do z w od dla tej jej żadnej swojej naszej innej nowej jednej".split(" "))
+    assert.deepEqual(norma(`Zapis ${word} parti, tutaj.`), ["parti"], word);
+  assert.deepEqual(norma("Rozdział „Delle parti” zna każdy włoski kucharz. Tre parti."), []);
+});
+
+test("„sądzią” jest błędem tylko przed „że” i „się”", () => {
+  assert.deepEqual(norma("Oni sądzią, że zdążą. Oni sądzią się od lat. Sądzią, iż warto."), ["sądzią", "sądzią", "Sądzią"]);
+  assert.deepEqual(norma("Rozmawiam z Sądzią. Z panią Sądzią żegnam się jutro."), []);
 });
 
 test("końcówki działają w korekcie i pomijają kod", () => {
@@ -119,6 +183,6 @@ test("końcówki działają w korekcie i pomijają kod", () => {
 
 test("długi wyraz nie spowalnia listy końcówek", () => {
   const start = performance.now();
-  for (const part of ["a", "ą", "ął", "ęłe", "ywuj", "aci", "uj", "ź", "szedł"]) norma(part.repeat(20000));
+  for (const part of ["a", "ą", "ią", "pły", "olog", "je", "ął", "ęłe", "ywuj", "aci", "uj", "ź", "szedł"]) norma(part.repeat(20000));
   assert.ok(performance.now() - start < 3000);
 });

@@ -60,8 +60,8 @@ node scripts/lint-pl.mjs --text 'Moja prаca. Nazwa „東京”.'
 - **NORMA** wskazuje formy niezgodne z normą z zamkniętej listy:
   zapis łączny lub rozdzielny („napewno”, „wogóle”, „z pod”, „na przeciwko”, „chciał by”),
   częste błędy ortograficzne („ktury”, „urzywać”, „hyba”, „nadzieji”, „bendzie”, „bespieczny”),
-  odmianę („wziąść”, „poszłem”, „rozumię”, „włanczać”), błędne końcówki („zaczęłem”, „jesteźmy”,
-  „którom”, „muszem”, „sytuaci”, „drugego”), „półtorej roku” i „półtora godziny”
+  odmianę („wziąść”, „poszłem”, „rozumię”, „włanczać”), błędne końcówki („zaczęłem”, „osiągła”,
+  „jesteźmy”, „wchodzią”, „którom”, „muszem”, „biegem”, „sytuaci”, „drugego”), „półtorej roku” i „półtora godziny”
   oraz zwroty („za wyjątkiem”, „w każdym bądź razie”).
   Lista jest wybiórcza. Pomija zapisy zależne od znaczenia, np. „na raz” i „w prawdzie”,
   wyrazy bez polskich znaków oraz zapisy będące też nazwiskiem

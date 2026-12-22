@@ -1,6 +1,7 @@
 // Błędne końcówki i tematy odmiany: zapisy, których nie ma w żadnym wzorze (references/norma.md, §1).
 // Celowo pominięto formy będące innym wyrazem, np. „kolegą”, „majom”, „widzem” i „energi”.
-const L = "\\p{L}";
+// Polskie litery zamiast \p{L}: kod wyrażenia jest kilka razy mniejszy, a Node 20 nie zwalnia na długich wierszach.
+const L = "[a-ząćęłńóśźż]";
 const any = (...items) => `(?:${items.join("|")})`;
 
 const past = any(
@@ -55,4 +56,27 @@ const softened = any(
   `(?!glediczi|welwiczi)${L}+(?:[cs]z|rz|(?<!d)ż)ią`, "(?:po|wy|prze|z|w|u|na|od|za)?(?:mog|bior|jad|kład|rosn)ią",
 );
 
-export const endings = any(past, infinitive, ywuje, dative, instrumental, first, irregular, numeral, genitive, softened);
+// Zgubione „nę”: „osiągła”, „zamkły”, „wpłyło”. Wzory z formą krótką są poprawne: „dosięgła”, „uklękła”, „zastygła”, „rozwiła”.
+const short = any(
+  `(?:${any(
+    "osiąg|sięg|zamk|odemk", "(?:wy|od|w|prze|roz|s)?kop", "(?:wy|prze)?cof", "(?:za|wy|od|s)?krzyk", "(?:wy|od|za)?mach", "(?:po|do|u|we|ode|roze)pch", "(?:do|za|we|po|spo|wy|przy|u|prze|na)tk",
+    "(?:za|po|wy|przy|do|od|u|prze|roz|na|w|s|pod)pły", "(?:za|po|prze|wy|na)gi|zgi", "(?:za|wy|do|u|na|w)ciąg", "(?:po|wy|u)?dźwig", "kich", "(?:przy|od)?mrug", "(?:wy)?szarp", "(?:za)?drg", "przylg",
+    "(?:od)?kiw", "sprząt", "(?:za|u)?prag", "(?:ws|za)pom", "(?:za|wy|z|roz|prze)?dmuch", "ziew", "(?:za|wy|od|prze|s)?fru",
+  )})ł(?:[aoy]|[ea][mś]|yśmy|yście)`, "(?:osiąg|sięg|zamk|(?:wy)?cof|(?:za|u)?prag|(?:do|spo|po)tk|(?:za|po|wy|przy|do|od|u|prze|roz|na|w|s)pły|zgi)li(?:śmy|ście)?",
+);
+
+const third = any(
+  `${L}*(?:chodz|widz|siedz|radz|twierdz|prowadz|szkodz|żądz|sprawdz|budz|nudz|płac|trac|wróc|rzuc|kłóc|skróc|kręc|świec)ią`, "(?:u|na|od|po)?rodzią|(?:po|z|do|u)?godzią|(?:na|po|roz|wy|za)?pędzią|poświęcią|sądzią(?=,? (?:że|iż|się)(?!\\p{L}))|będzią|(?:za|z|po)?błądzią|(?:od|na|przy|wy|po|u)?(?:idz|jedz)ią|powiedzią|wiedzią|(?:po|przy|od|wy|do)?lecią|chcią",
+  "(?:za|po|przy|do|od|wy|u|prze|roz|z|na|w)?nosią|(?:po|przy|wy|u|prze|s)?prosią|musią|(?:o|wy|z|za|u|roz)?głosią|(?:s|wy)?kosią", "(?:za|po|przy|do|od|wy|prze|roz|z|na|w)?wozią|(?:za|od)?grozią|(?:w|wy|z)?łazią|(?:wy|ob|na|za|wyob|prze)razią", `${L}*je(?:ździ|żdzi?)ą`,
+);
+
+const hard = any(
+  "(?:pół|prze|za|wy|pod|od)?(?:rok|krok|wzrok|widok|bok|tok|sok|skok|tłok|ok|wiek|lek|mlek|człowiek|język|brak|znak|ptak|hak|szlak|smak|chłopak|dzieciak|jabłk|zamk|kubk|wojsk|dzieck|nazwisk|środowisk|stanowisk|lotnisk|boisk|zjawisk|ryzyk|rynk|budynk|wizerunk|warunk|kierunk|stosunk|rachunk|ratunk|gatunk|ładunk|pakunk|podarunk|szacunk|porządk|początk|wyjątk|majątk|wątk|piątk|czwartk|wtork|podatk|dodatk|wydatk|przypadk|wypadk|spadk|upadk|środk|ośrodk|wniosk|związk|obowiązk|skutk|smutk|zabytk|użytk|pożytk|ułamk|krzyk|wynik|dziennik|pracownik|kierownik|urzędnik|przewodnik|zawodnik|użytkownik|uczestnik|składnik|załącznik|czynnik|silnik|słownik|podręcznik|cennik|stolik|plik|przycisk|nacisk|zysk|blask|wrzask)em",
+  "(?:wy|prze|za|po|roz|o|do|od)?(?:bieg|ciąg|rog|wrog|dług|brzeg|śnieg|szereg|zasięg|krąg|kręg|posąg|drąg|pstrąg|nałog|połog)em", `${L}+(?:olog|agog|ialog|atalog)em`,
+);
+
+const lost = any(
+  "(?<=(?<!\\p{L})(?:do|z|w|od|dla|tej|jej|żadnej|swojej|naszej|innej|nowej|jednej) )parti|(?:arm|angl|autonom|anatom|astronom|japon|eston|macedon|dysleks|komed|parod|melod|ewangel|fob|alerg|nostalg|trylog|wigil|harmon|symfon|rebel|serb|artyler|kawaler|loter|biżuter|arytm|anem|peryfer|prem)i",
+);
+
+export const endings = any(past, infinitive, ywuje, dative, instrumental, first, irregular, numeral, genitive, softened, short, third, hard, lost);

@@ -38,10 +38,12 @@ Rozstrzygnięcia dotyczące formy słowa sprawdzaj w jego haśle lub w odpowiedz
   - przedrostki (§3.7): „bespieczny” → „bezpieczny”, „zpowodować” → „spowodować”.
 
 - Błędne końcówki odmiany według tych samych zasad:
-  - ą i ę przed ł, l (§2.3.1): „zaczęłem” → „zacząłem”, „zacząli” → „zaczęli”;
+  - ą i ę przed ł, l (§2.3.1): „zaczęłem” → „zacząłem”, „zacząli” → „zaczęli”, „osiągła” → „osiągnęła”;
   - końcowe ą, ę oraz -om, -em (§2.3.1 i 2.3.2): „którom” → „którą”, „muszem” → „muszę”,
+    „prowadzią” → „prowadzą”,
     „pomoc użytkowniką” → „pomoc użytkownikom”;
-  - rzeczowniki na -ja, -ia (§3.4): „sytuaci” → „sytuacji”, „histori” → „historii”.
+  - rzeczowniki na -ja, -ia (§3.4): „sytuaci” → „sytuacji”, „histori” → „historii”, „armi” → „armii”;
+  - narzędnik po k i g (przykład w §3.1: „śniegiem”): „biegem” → „biegiem”, „rokem” → „rokiem”.
 
   Skrypt pomija zapisy, które bywają innym wyrazem lub nazwiskiem, np. „pułka”, „kolenda”, „Muc”,
   oraz sam brak polskich znaków.

@@ -1,6 +1,7 @@
 // Częste błędy ortograficzne: zapisy, które nigdy nie są poprawne (references/norma.md, §1).
 // Celowo pominięto sam brak ogonka oraz zapisy będące innym wyrazem lub nazwiskiem, np. „pułka” i „kolenda”.
-const L = "\\p{L}";
+// Polskie litery zamiast \p{L}: kod wyrażenia jest kilka razy mniejszy, a Node 20 nie zwalnia na długich wierszach.
+const L = "[a-ząćęłńóśźż]";
 const any = (...items) => `(?:${items.join("|")})`;
 const adj = "(?:[yaeąo]|ego|ej|emu|ymi?|ych)";
 const soft = "(?:[iaeąo]|iego|iej|iemu|imi?|ich)";
