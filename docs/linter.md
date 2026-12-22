@@ -81,7 +81,8 @@ node scripts/lint-pl.mjs --text 'Moja prаca. Nazwa „東京”.'
 
 Pozycje w formacie `wiersz:kolumna` liczymy od 1 w punktach kodowych Unicode.
 W JSON pole `column` uzupełnia `line`. Przy wykryciu innego pisma dostępne są też
-`scripts` i `codePoint`. Dawne `CYRYLICA` i `BŁĄD-HARD` zastępują sygnały
+`scripts` i `codePoint`, a przy `DZIEN-TYGODNIA` pole `expected` z właściwym dniem.
+Dawne `CYRYLICA` i `BŁĄD-HARD` zastępują sygnały
 `MIESZANE-PISMA` lub `OBCE-PISMO` w klasie `SPRAWDŹ`.
 
 ### Kod, odnośniki i cytaty
@@ -167,6 +168,25 @@ bo skan nie odróżnia go od wtrącenia w zwykłym zdaniu.
 W DOCX wcięcie ze spacji nadal daje sygnał, bo w edytorze służy do tego
 ustawienie akapitu. W pliku `.txt` sygnał dają też zbędne spacje na końcu wiersza.
 Komentarz lub znacznik HTML rozłożony na kilka wierszy sprawdź ręcznie.
+
+### Daty i dni tygodnia
+
+Oba sygnały mają klasę `SPRAWDŹ`, bo skan nie wie, która część zapisu jest błędna.
+
+- **DATA-NIEISTNIEJACA** wskazuje datę, której nie ma w kalendarzu: „31 czerwca”,
+  „29 lutego 2026”, „31.04.2026”, „31 IV 2026”, „2026-02-30”. W latach 1700, 1800
+  i 1900 dopuszcza 29 lutego, bo taki dzień był w kalendarzu juliańskim.
+- **DZIEN-TYGODNIA** wskazuje dzień tygodnia niezgodny z datą, np. „we wtorek
+  24 grudnia 2026 r.”, i podaje właściwy: „(to czwartek)”. Wymaga daty z rokiem
+  późniejszym niż 1918. Nazwa musi stać tuż przed datą albo tuż po niej.
+
+Skan pomija:
+
+- datę bez roku przy sprawdzaniu dnia tygodnia i datę rozdzieloną końcem wiersza,
+- zakresy i listy dni, np. „od poniedziałku do piątku”, oraz „w nocy z soboty na niedzielę”,
+- nazwiska, np. „Magdalena Środa, 5 maja 2025”,
+- skróty „pt.” i „pn.” bez nawiasu, bo znaczą też „pod tytułem” i „pod nazwą”,
+- daty w zapisie miesiąc/dzień/rok, np. „12/31/2026”.
 
 ## Wskazówki stylu
 

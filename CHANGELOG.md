@@ -2,6 +2,14 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.219] - 2026-12-22
+
+### Added
+- `DATA-NIEISTNIEJACA` wskazuje datę, której nie ma w kalendarzu, np. „31 czerwca”, „29 lutego 2026” i „31.04.2026”.
+- `DZIEN-TYGODNIA` wskazuje dzień tygodnia niezgodny z datą, np. „we wtorek 24 grudnia 2026 r.”, i podaje właściwy. W JSON zawiera go pole `expected`.
+
+Szczegóły: [Daty i dni tygodnia](docs/linter.md#daty-i-dni-tygodnia).
+
 ## [1.17.218] - 2026-12-22
 
 ### Added

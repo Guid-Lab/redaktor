@@ -39,8 +39,10 @@ Wszystkie sygnały lintera i porównania wraz z miejscem opisu.
 | `CZAS` | [Porównanie dwóch wersji: Czas zdania](porownanie.md#czas-zdania) |
 | `CZYNNOSC` | [Kto komu co przekazuje: Zmiana czynności, kierunku i zaimka](czynnosci.md#zmiana-czynności-kierunku-i-zaimka) |
 | `DATA` | [Porównanie dwóch wersji: Daty, kwoty i miary słownie](porownanie.md#daty-kwoty-i-miary-słownie), [Porównanie dwóch wersji: Miesiąc zapisany liczbą](porownanie.md#miesiąc-zapisany-liczbą) |
+| `DATA-NIEISTNIEJACA` | [Linter: Daty i dni tygodnia](linter.md#daty-i-dni-tygodnia) |
 | `DECYZJA` | [Porównanie dwóch wersji: Decyzje i zgody](porownanie.md#decyzje-i-zgody) |
 | `DLUGIE-WTRACENIE` | [Linter: Długie wtrącenie](linter.md#długie-wtrącenie) |
+| `DZIEN-TYGODNIA` | [Linter: Daty i dni tygodnia](linter.md#daty-i-dni-tygodnia) |
 | `EM-DASH` | [Linter: Znaki i układ tekstu](linter.md#znaki-i-układ-tekstu) |
 | `EN-DASH-jako-mysl` | [Linter: Znaki i układ tekstu](linter.md#znaki-i-układ-tekstu) |
 | `ETAP` | [Porównanie dwóch wersji: Etap i sposób przekazania](porownanie.md#etap-i-sposób-przekazania) |

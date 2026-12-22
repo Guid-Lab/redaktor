@@ -21,6 +21,7 @@ import { headingCase } from "./headings.mjs";
 import { styleName } from "./style-name.mjs";
 import { wrongForm } from "./forms.mjs";
 import { punctuation, dataRow } from "./punctuation.mjs";
+import { calendarHits } from "./calendar.mjs";
 import { insertions } from "./insertions.mjs";
 import { genitiveChains } from "./genitives.mjs";
 import { maskCode, proseRow, proseLines, protectQuotes, sentencesOf, textBlocks } from "./prose.mjs";
@@ -334,6 +335,7 @@ export function lint(text, genre = "doc", mode = "redakcja", { index = false, mo
     chatMarks(outsideCode[i], (at, mark) => emit(at, "ZNACZNIK-CZATU", visible(mark)));
     unicodeHits(plain, emit, genre);
     const normalized = plain.replace(/\p{Zs}/gu, " ");
+    calendarHits(normalized, (at, end, id, expected) => emit(at, id, original[i].slice(at, end), expected && { expected }));
     let context, phraseContext;
     for (const [rx, id, cls] of PAT) {
       if (g.skip.includes(id)) continue;
@@ -461,6 +463,7 @@ export function report(r) {
   for (const h of r.hits) {
     const detail = h.term ? " (hasło „"+visible(h.term)+"”)" : h.previousLine ? " (wcześniej w wierszu " + h.previousLine + (h.previousForm ? ", „" + visible(h.previousForm) + "”" : "") + ")" :
       h.scripts ? " (" + h.scripts.join(", ") + ", " + h.codePoint + ")" :
+      h.expected ? " (to " + h.expected + ")" :
       h.kind ? " (" + h.kind + ", słowa: " + h.words + ")" : "";
     out.push(h.line + ":" + h.column + "  [" + h.cls + "] " + h.id + detail + ": „" + visible(displayFragment(h)) + "”");
   }
