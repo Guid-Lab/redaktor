@@ -185,6 +185,18 @@ zwykłym słowie („Nasza Oferta”), a pomija „Dokumenty Word”. Rzadsze s�
 np. „Materiały Robocze”, może więc przejść bez sygnału. Wielowyrazowa nazwa,
 której nie ma w treści, może dać fałszywy alarm.
 
+`PRZYMIOTNIK-wata` pomija przymiotnik, który należy do nazwy własnej, np.
+„Fundacja Nowoczesna Polska” lub
+[„Fundusze Europejskie dla Nowoczesnej Gospodarki”](https://www.funduszeeuropejskie.gov.pl/strony/o-funduszach/fundusze-2021-2027/feng).
+Nazwę rozpoznaje po wielkich literach i sąsiednich słowach, a na początku zdania
+po słowie takim jak „program” lub „instytut” albo po skrótowcu w nawiasie.
+„Nasza Innowacyjna Platforma” i nagłówek pisany wielkimi literami nadal dają sygnał.
+Skan pomija też terminy: „sztuka nowoczesna”, „taniec nowoczesny”, „pięciobój
+nowoczesny”, [„umowa kompleksowa”](https://www.ure.gov.pl/pl/urzad/informacje-ogolne/komunikaty-prezesa-ure/3040,Informacja.html)
+na dostawę energii, [„partnerstwo innowacyjne”](https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU20190002019)
+w zamówieniach publicznych oraz „trybunał rewolucyjny” i podobne nazwy historyczne.
+W odwrotnym szyku, np. „kompleksowa umowa”, sygnał zostaje.
+
 W gatunku `legal` skan pomija `OTWARCIE/ZAMKNIECIE-AI`, `PRZYMIOTNIK-wata`
 i `KONTRAST-binarny`, a w `science` samo `OTWARCIE/ZAMKNIECIE-AI`.
 

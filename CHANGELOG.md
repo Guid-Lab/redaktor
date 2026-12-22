@@ -2,6 +2,14 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.212] - 2026-12-22
+
+### Fixed
+- `PRZYMIOTNIK-wata` nie zgłasza już przymiotnika w nazwie własnej, np. „Fundusze Europejskie dla Nowoczesnej Gospodarki” i „Kompleksowa Lista Ewaluacji Językowych (KLEJ)”. Przy „Naszej Innowacyjnej Platformie” sygnał zostaje.
+- `PRZYMIOTNIK-wata` pomija terminy, np. „sztuka nowoczesna”, „umowa kompleksowa” i „partnerstwo innowacyjne”. Przy „kompleksowej umowie” sygnał zostaje.
+
+Szczegóły: [Sygnały stylu](docs/linter.md#sygnały-stylu).
+
 ## [1.17.211] - 2026-12-22
 
 ### Fixed

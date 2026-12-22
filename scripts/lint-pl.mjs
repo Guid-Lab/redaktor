@@ -15,6 +15,7 @@ import { morphology, agreement } from "./morphology.mjs";
 import { register } from "./register.mjs";
 import { documentHits } from "./document.mjs";
 import { headingCase } from "./headings.mjs";
+import { styleName } from "./style-name.mjs";
 import { insertions } from "./insertions.mjs";
 import { genitiveChains } from "./genitives.mjs";
 import { maskCode, proseRow, proseLines, protectQuotes, sentencesOf, textBlocks } from "./prose.mjs";
@@ -359,6 +360,10 @@ export function lint(text, genre = "doc", mode = "redakcja", { index = false, mo
           if (/^(?:dokona(?!ć)|ulec$)/iu.test(m[0]) && !analyticPhrase(context, hit, plain.length, i, protectedAt)) continue;
           if (/^przeprowadz/iu.test(m[0]) && (literalMove(context.text, hit) || procedureName(context.text, hit))) continue;
           if (/^pod kątem$/iu.test(m[0]) && angle.test(context.text.slice(hit.index + m[0].length))) continue;
+        }
+        if (id === "PRZYMIOTNIK-wata") {
+          context ??= styleContext(plainLines, i, normalized);
+          if (styleName(context.text, { 0: m[0], index: context.offset + m.index }, context.offset, titled(i))) continue;
         }
         if (offsets && end-at > m[0].length) {
           const left = m.index ? offsets[m.index-1] + 1 : 0;

@@ -31,6 +31,8 @@ kluczowy/istotny/znaczący/fundamentalny (sprawdź, czy określają konkretną c
 Test: „jeśli przymiotnik znika bez straty znaczenia, był watą”.
 WYJĄTEK kontekstowy: „kompleksowa obsługa/usługa” bywa rzeczowym opisem usługi
 (zostaw); „kompleksowe rozwiązanie/podejście/budownictwo” flaguj.
+Zostaw też przymiotnik w nazwie własnej („Fundacja Nowoczesna Polska”) i w terminie
+(„sztuka nowoczesna”, „umowa kompleksowa” na dostawę energii, „partnerstwo innowacyjne”).
 
 Przy opisie usługi sprawdź, co obejmuje oferta. Jeśli „kompleksowa obsługa”
 oznacza pomiar, dostawę i montaż, zachowaj te trzy czynności. Nie uzupełniaj
