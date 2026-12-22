@@ -29,7 +29,7 @@ export const people = new RegExp("^(?:klien[tc]|producen[tc]|pacjen[tc]|konsumen
   "\\p{L}{2,}(?:ciel(?:a|i|e|ka|ki|ek)?|[wdrżl]c[ay]|[wdrżl]ców|[wdrżl]czyni|log(?:a|ów|dzy)?|ist[ay]|istów|iści|yst[ay]|ystów|iatr[ay]?|iatrów)$|" +
   "lekar|pisar|dziennikar|gospodar|bada[cw]|znaw|bieg(?:łego|łej|łych)|sędzi|sąd(?:u|ów)|świad|ekspert|adwoka|radc|psycholo|architek|księgow|najem|właściciel|" +
   "pow(?:oda|ódki)|pozwan|oskarżon|obwinion|poszkodowan|pokrzywdzon|podejrzan|badan(?:ych|ego|ej)|ankietowan|zainteresowan|wnioskodawc|skarżąc|zarządu|rządu|rady|komisji|policji|prokuratury|" +
-  "straży|urzędu|ministerstwa|resortu|firmy|spółki|banku|szpitala|instytutu|uczelni|związku|związków|fundacji|stowarzyszenia|agencji|redakcji|gazety|dziennika|portalu|mediów|prasy|" +
+  "straży|gminy|starost|kuratori|dewelop|wojewod|burmistr|wójt|marszał|sanepidu|parafii|szkoły|przychodni|schroniska|klubu|sejmu|senatu|parlamentu|wojska|urzędu|ministerstwa|resortu|firmy|spółki|banku|szpitala|instytutu|uczelni|związku|związków|fundacji|stowarzyszenia|agencji|redakcji|gazety|dziennika|portalu|mediów|prasy|" +
   "komitetu|partii|opozycji|spółdzielni|wspólnoty|sąsiad|mieszkań|kole(?:gi|gów|żan)|żony|męża|matki|ojca|syna|córki|brata|siostry|rodzic|dziec|szefostwa|kobiet|mężczyz|ludzi|ofiar|" +
   "przewodnicząc|nadawcy|odbiorcy|strony|stron|zamawiając|wykonawc|kierowc|sprzedając|kupując|wynajmując|naukow|specjalist|analityk|ekonomist|uczonych|kierując)", "u");
 // Raport i badania są źródłem, ale przedstawiają ustalenia: „według badań” i „badania wykazały” znaczą to samo.

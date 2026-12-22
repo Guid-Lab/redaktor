@@ -2,6 +2,19 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.197] - 2026-12-22
+
+### Fixed
+- Usunięte lub dopisane słowo stopnia daje sygnał: „Dokument jest prawie gotowy.” → „Dokument jest gotowy.” i „Omal nie spadł z drabiny.” → „Spadł z drabiny.” `GRANICA`, a „Droga jest częściowo zamknięta.” → „Droga jest zamknięta.” `ZAKRES`. Wcześniej takie zmiany przechodziły bez sygnału.
+- Ten sam sens innymi słowami nie daje już zbędnego alarmu: „Żaden wniosek nie wpłynął.” → „Nie wpłynął żaden wniosek.”, „za każdym razem” → „zawsze”, „więcej niż połowa” → „większość”, „obydwie” → „obie” i „oprócz niedziel” → „z wyjątkiem niedziel” na drugim końcu zdania.
+- „Każdy uczeń” → „wszyscy uczniowie” i „część klientów” → „niektórzy klienci” raport pokazuje jako możliwą parafrazę. Przy liczbie („każdy dostanie 100 zł”) zostaje `ZAKRES`.
+- `ZRODLO` rozpoznaje więcej instytucji i funkcji, m.in. gminę, starostę, wojewodę, sanepid, szkołę, Sejm i Senat.
+- Zamianę przyczyny ze skutkiem, np. „bo brakowało towaru” → „więc brakowało towaru”, sprawdź samodzielnie.
+
+Szczegóły: [porownanie.md](docs/porownanie.md#stopień-cechy-i-czynności).
+
+Z 222 nowych par kontrolnych 220 jest zgodnych, a w poprzedniej wersji było ich 141. Sonda na 11751 parach daje 499 niezgodności zamiast 580 i nie dodaje żadnej nowej. Fuzz różnicowy na dokumentacji i materiałach badawczych pokazał sześć nowych sygnałów, wszystkie w zdaniach zepsutych przez dopisanie „nie” i obok poprawnego sygnału `NEGACJA`.
+
 ## [1.17.196] - 2026-12-22
 
 ### Fixed

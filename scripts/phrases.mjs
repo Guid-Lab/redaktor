@@ -35,6 +35,10 @@ const rules = [
   ["(?:jeśli|jeżeli) chodzi o", "", [(own, other) => !count(other, topic), "co do"]],
   ["za wyjątkiem", "z wyjątkiem"],
   ["każdorazowo", "za każdym razem", [more(always), "zawsze"]],
+  ["za każdym razem", "", [more(always), "zawsze"]],
+  // „Obydwa” to „oba”, a „ponad połowa” to „większość”. Bez odpowiednika w drugim tekście zapis autora zostaje.
+  ["obydwa", "", [more(phrase("oba")), "oba"]], ["obydwie", "", [more(phrase("obie")), "obie"]], ["obydwaj", "", [more(phrase("obaj")), "obaj"]],
+  ["(?:ponad|więcej niż) połow(?:a|ę)", "", [more(phrase("większość")), "większość"]], ["(?:ponad|więcej niż) połowy", "", [more(phrase("większości")), "większości"]],
   ["nie mam(?: żadnej)? możliwości", "nie mogę"], ["nie masz(?: żadnej)? możliwości", "nie możesz"],
   ["nie mamy(?: żadnej)? możliwości", "nie możemy"], ["nie macie(?: żadnej)? możliwości", "nie możecie"], ["nie mają(?: żadnej)? możliwości", "nie mogą"],
   ["nie ma(?: żadnej)? możliwości", "nie można", [more(unable), "nie może"]],
@@ -43,7 +47,7 @@ const rules = [
   ["(?:istnieje|jest) możliwość", "można"],
   ["(?:jest możliw[yae]|są możliwe)(?!,? (?:że|iż|by|aby)(?!\\p{L}))", "", [some(able), "można"]],
 ].map(([source, value, choice]) => ({ pattern: phrase(source), value, choice }));
-const quick = /chodzi\s+o|dzisiej|dzisiaj|jutrzejsz|wczorajsz|obecn|aktualnie|na t(?:en|ę)\s|w\s+(?:miesiącu|sytuacji|przypadku|razie)|za\s+wyjątkiem|każdorazowo|możliw|dotąd|tej\s+pory|do\s+(?:dziś|dnia)/iu;
+const quick = /chodzi\s+o|dzisiej|dzisiaj|jutrzejsz|wczorajsz|obecn|aktualnie|na t(?:en|ę)\s|w\s+(?:miesiącu|sytuacji|przypadku|razie)|za\s+wyjątkiem|każdorazowo|każdym\s+razem|obydw|(?:ponad|niż)\s+połow|możliw|dotąd|tej\s+pory|do\s+(?:dziś|dnia)/iu;
 
 export function plainPhrases(text, other) {
   if (!quick.test(text)) return { text, places: null };

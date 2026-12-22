@@ -492,6 +492,8 @@ nie daje sygnału:
 | „za wyjątkiem niedziel” | „z wyjątkiem niedziel” |
 | „nie ma możliwości zwrotu” | „nie można zwrócić” |
 | „każdorazowo” | „za każdym razem”, „zawsze” |
+| „więcej niż połowa mieszkańców” | „większość mieszkańców” |
+| „obydwa”, „obydwie”, „obydwaj” | „oba”, „obie”, „obaj” |
 
 W zdaniu z „nie” okoliczność może zmienić miejsce: „W piątek sklep nie
 pracuje” i „Sklep nie pracuje w piątek” znaczą to samo. Sygnał
@@ -612,6 +614,27 @@ Słowa o tym samym znaczeniu możesz zamieniać bez alarmu, np. „prawie” i �
 
 Lista słów jest w `references/audyt.md`, punkt „Przybliżenia i słowa »zaledwie«,
 »dopiero«”.
+
+### Stopień cechy i czynności
+
+„Dokument jest prawie gotowy” i „Dokument jest gotowy” to dwie różne informacje.
+Audyt porównuje słowa, które mówią, w jakim stopniu coś jest prawdą:
+
+| Sygnał | Słowa | Przykład, który daje alarm |
+|---|---|---|
+| `GRANICA` | „prawie”, „niemal”, „omal nie”, „o mało nie”, „praktycznie”, „w zasadzie” | „Pacjent prawie wyzdrowiał.” → „Pacjent wyzdrowiał.” |
+| `GRANICA` | „ledwo”, „ledwie” | „Napis jest ledwo widoczny.” → „Napis jest widoczny.” |
+| `ZAKRES` | „częściowo”, „po części”, „fragmentarycznie” | „Droga jest częściowo zamknięta.” → „Droga jest zamknięta.” |
+| `ZAKRES` | „nie w pełni”, „nie całkiem”, „nie do końca” | „Most nie jest w pełni sprawny.” → „Most nie jest sprawny.” |
+
+Ten sam stopień możesz zapisać inaczej: „Omal nie zginął” → „Prawie zginął”,
+„Most nie jest w pełni sprawny” → „Most jest częściowo sprawny” i „Ulica jest
+częściowo zamknięta” → „Część ulicy jest zamknięta” przechodzą bez alarmu. Samo
+wzmocnienie („zakończył” → „całkowicie zakończył”) też nie daje alarmu.
+
+„Każdy uczeń” i „wszyscy uczniowie” oraz „część klientów” i „niektórzy klienci”
+raport pokazuje jako możliwą parafrazę. Przy liczbie zostaje sygnał `ZAKRES`, bo
+„każdy dostanie 100 zł” i „wszyscy dostaną 100 zł” mogą oznaczać inne kwoty.
 
 ### Nawet jeśli
 

@@ -467,7 +467,7 @@ export function readMeaning(raw, location, entry, list, original = raw, next = "
     neg &&
     !entry &&
     !/^nie (?:mniej|więcej|później|wcześniej) niż(?: |$)/u.test(lower.slice(neg[1].length)) &&
-    !/^(?:żad\p{L}+|nikt|nigdy|nic|bez) /u.test(neg[1]) &&
+    !/^(?:(?:prawie|niemal|praktycznie|w zasadzie) )?(?:żad\p{L}+|nikt|nigdy|nic|bez) /u.test(neg[1]) &&
     // „Na razie nie pobieramy” i „obecnie nie pobieramy”: przed „nie” stoi tylko określenie czasu, nie podmiot.
     !/^(?:na razie|obecnie|aktualnie|teraz|chwilowo|tymczasowo|czasowo|w tej chwili|w chwili obecnej|póki co|jeszcze|wciąż|nadal)$/u.test(neg[1].trim()) &&
     !/^(?:może|musi|wolno|należy|tylko|zawsze|wszyscy)$/u.test(neg[2])
@@ -501,15 +501,19 @@ export function movedDay(a, b) {
 
 // „Z wyjątkiem przecenionych zwrot obejmuje buty” i „Zwrot obejmuje buty, z wyjątkiem
 // przecenionych”: te same słowa, wyjątek przeniesiony z początku na koniec zdania.
+// Inny przyimek zmienia przypadek: „oprócz Anny przyszli wszyscy” i „przyszli wszyscy poza Anną”.
+const exceptionLead = /(?:^| )(oprócz|poza|z wyjątkiem|z wyłączeniem) /gu;
 export function movedException(a, b) {
   const words = (x) => x.toLowerCase().match(/[\p{L}\d]+/gu) ?? [];
-  const first = words(a), last = words(b);
-  if (first.length !== last.length || first.length > 40) return false;
-  const lead = first[0] === "z" ? 2 : 1;
-  if (!/^(?:oprócz|poza|wyjątkiem|wyłączeniem)$/u.test(first[lead - 1]) || (lead === 2 && !/^wy/u.test(first[1]))) return false;
-  for (let k = lead + 1; k < first.length; k++)
-    if (last.every((w, i) => w === first[(i + k) % first.length])) return true;
-  return false;
+  const first = words(a).join(" "), last = words(b).join(" ");
+  const [opening] = first.matchAll(exceptionLead), closing = [...last.matchAll(exceptionLead)];
+  if (!opening || opening.index || closing.length !== 1 || !closing[0].index) return false;
+  const body = first.slice(opening[0].length).split(" ");
+  const [main, item] = [last.slice(0, closing[0].index), last.slice(closing[0].index + closing[0][0].length)].map(x => x.split(" "));
+  if (body.length !== main.length + item.length || body.length > 40) return false;
+  const named = body.slice(0, item.length).join(" ");
+  return body.slice(item.length).join(" ") === main.join(" ") &&
+    (named === item.join(" ") || (opening[1] !== closing[0][1] && sameStems(named, item.join(" "))));
 }
 
 // „Zwrot obejmuje buty i kurtki, z wyjątkiem przecenionych” i „Zwrot obejmuje

@@ -42,7 +42,7 @@ const groups = [
   { name: "tempo", a: /^(?:szybsz|szybciej|szybk|najszyb|przy[sś]piesz)/u, b: /^(?:wolniej|najwolniej|powoln|powoli$|opóźni|spowolni|spowaln)/u },
   { name: "cena", a: /^(?:tańsz|taniej|najtań|tani(?:[aeoą]|ego|ej|m|ch|mi)?$|potani|stani(?:eć|ej|ał|el))/u,
     b: /^(?:droższ|drożej|najdroż|drog(?:[aiąo]|ie|iego|iej|im|ich|imi)$|podroż|zdroż)/u },
-  { name: "częstość", a: /^(?:częst|częściej|najczęś)/u, b: /^(?:rzadk|rzadziej|rzadsz|najrzad)/u },
+  { name: "częstość", a: /^(?:częst|częściej|najczęś)/u, b: /^(?:rzadk|rzadziej|rzadsz|najrzad|nieczęst)/u },
   { name: "temperatura", a: /^(?:zimn|chłod|schł[oa]dz|schłodź|ochł[oa]dz|zamr[oa]|mroż|mroź)/u,
     b: /^(?:ciepł|ciepl|gorąc|goręt|podgrz|ogrz|rozgrz|zagrz|nagrz|grzej|rozmr|odmr)/u },
   { name: "pełność", a: /^(?:pełn(?:[yaeą]|ego|ej|ym|ych|ymi)$|napełn|zapełn)/u, b: /^(?:pust|opróżn)/u },

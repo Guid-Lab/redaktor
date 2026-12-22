@@ -21,6 +21,8 @@ const after = (words, previous) => new RegExp("(?<![\\p{L}\\p{N}_])" + previous 
 const amount = "(?:[−+-]?\\d[\\d .,]*|" + count + ")(?: *\\p{L}+| *[%‰$€]){0,2}";
 const groups = [
   ["GRANICA", "prawie", phrase("prawie|niemal(?:że)?|nieomal(?:że)?", lead + "(?:" + count + "|" + unit + "|" + whole + ")")],
+  // „Praktycznie nikt” i „w zasadzie wszyscy” zostawiają wyjątki tak samo jak „prawie nikt”.
+  ["GRANICA", "prawie", phrase("praktycznie|w +zasadzie", whole)],
   ["GRANICA", "prawie", phrase("niespełna|bez +mała", "(?:" + count + "|" + unit + ")")],
   ["GRANICA", "prawie", after("prawie|niemal(?:że)?|nieomal(?:że)?", whole), null, true],
   ["GRANICA", "prawie", after("bez +mała", amount), null, true],
@@ -55,7 +57,7 @@ groups.push(
   ["MODALNOSC", "podobno", loose("podobno|ponoć|rzekomo")],
   ["MODALNOSC", "rzekomy", loose("(?:rzekom|domnieman)(?:[yaeąi]|ego|ej|emu|ym|ych|ymi)")],
 );
-const hint = /(?<!\p{L})(?:co +d|dzień|każdy|raczej|możliwe|niewykl|najprawd|zapewne|pewnie|chyba|podobno|ponoć|rzekom|domnieman|prawie|nie(?:o?mal|spełna|cał)|bez +mała|blisko|z +górą|przeszło|mniej +więcej|w +przybliżeniu|ok|ca|circa|jaki(?:eś|chś)|koło|rzędu|nawet|zaledwie|ledw|raptem|dopiero)/iu;
+const hint = /(?<!\p{L})(?:co +d|dzień|każdy|raczej|możliwe|niewykl|najprawd|zapewne|pewnie|chyba|podobno|ponoć|rzekom|domnieman|prawie|praktycznie|w +zasadzie|nie(?:o?mal|spełna|cał)|bez +mała|blisko|z +górą|przeszło|mniej +więcej|w +przybliżeniu|ok|ca|circa|jaki(?:eś|chś)|koło|rzędu|nawet|zaledwie|ledw|raptem|dopiero)/iu;
 
 // Kwota, procent, miara, godzina albo data po liczbie.
 const measured = new RegExp("^" + mark + " +" + mark + "(?:\\d{1,2}:\\d\\d|\\d{1,2}(?:\\.\\d\\d)? +(?:rano|wieczorem|nad +ranem|po +południu|w +nocy)" + edge + "|[−+-]?\\d[\\d ]*(?:[.,]\\d+)?" + mark + " *" + mark + "(?:%|‰|[$€]|(?:zł|pln|eur|usd|dolar|proc|promil|tys|mln|mld|mili|godz|min|sek|dni|dzień|tyg|miesi|lat|rok|dob|dób|kwadr|kilo|metr|centy|gram|litr|ton|szt|stop|" + months + ")\\p{L}*|(?:h|s|km|m|cm|mm|kg|dag|g|mg|l|ml|GB|MB|kWh|kW)" + edge + "))", "iu");

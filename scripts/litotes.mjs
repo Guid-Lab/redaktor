@@ -226,3 +226,26 @@ export function settleLitotes(rows, items, hints) {
   }
   return gone.size ? items.map(side => side.filter(x => !gone.has(x))) : items;
 }
+
+// „Nikt nie przyszedł” i „nie przyszedł nikt”: te same słowa, tylko zaimek przeczący stoi po drugiej stronie „nie”.
+const pronoun = /^(?:nikt|nic|nigdy|żad(?:en|na|ne))$/u;
+export function turnedDenial(rows, changes, redundant) {
+  const open = changes.filter(c => c.id === "NEGACJA" && !redundant.has(c));
+  if (!open.length) return;
+  const texts = rows.map(lines => lines.join("\n")), places = texts.map(locate), all = texts.map(read);
+  const single = p => p.words.length < 30 && !p.words.some(x => mark.test(x.word)) && ["nie", pronoun].every(w =>
+    p.words.filter(x => typeof w === "string" ? x.word === w : w.test(x.word)).length === 1);
+  const name = p => p.words.map(x => x.word).sort().join(" ");
+  const [left, right] = [changed(all[0], all[1]), changed(all[1], all[0])].map(list => {
+    const groups = new Map();
+    for (const p of list.filter(single)) groups.set(name(p), [...(groups.get(name(p)) ?? []), p]);
+    return groups;
+  });
+  for (const [text, [p, ...more]] of left) {
+    const [q, ...rest] = right.get(text) ?? [];
+    if (!q || more.length || rest.length) continue;
+    const spots = [p, q].map((s, side) => s.words.filter(x => x.word === "nie" || pronoun.test(x.word)).map(x => places[side]({ at: x.at, word: x.word })));
+    const inside = (side, loc) => !loc || spots[side].some(z => z.line === loc.line && z.column === loc.column);
+    for (const c of open) if (inside(0, c.before) && inside(1, c.after)) redundant.add(c);
+  }
+}

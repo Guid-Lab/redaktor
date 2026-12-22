@@ -34,6 +34,7 @@ import { compareTenses } from "./tense.mjs";
 import { compareSwaps } from "./swaps.mjs";
 import { compareShifts } from "./shifts.mjs";
 import { compareStages } from "./stages.mjs";
+import { compareDegrees, sameGroup } from "./degree.mjs";
 import { limits, plainLimits } from "./limits.mjs";
 import { compareRelations } from "./relations.mjs";
 import { readOpposites, compareOpposites, repeatedOpposites, mirroredParts } from "./opposites.mjs";
@@ -47,7 +48,7 @@ import { settlePeriods, repeatedSpan, sameSpan, lostSpan } from "./periods.mjs";
 import { settleForces } from "./force.mjs";
 import { settleAbsences } from "./absence.mjs";
 import { compareHidden, settleHidden } from "./hidden.mjs";
-import { settleLitotes } from "./litotes.mjs";
+import { settleLitotes, turnedDenial } from "./litotes.mjs";
 import { compareScope } from "./scope.mjs";
 import { compareClauses, compareOrder, settleClauses } from "./clauses.mjs";
 import { compareRhythms, readRhythms, settleRhythms } from "./rhythm.mjs";
@@ -1728,6 +1729,8 @@ function compareTexts(before, after, { events = false, morfeusz = false, glossar
   compareScope([first.rows, second.rows], changes, redundant);
   compareShifts([first.rows, second.rows], changes, redundant);
   compareStages([first.rows, second.rows], changes, redundant);
+  turnedDenial([first.rows, second.rows], changes, redundant);
+  compareDegrees([first.rows, second.rows], changes, redundant);
   addSwaps(requestSwaps, changes, redundant);
   changes.sort((a, b) => {
     const x = a.before ?? a.after, y = b.before ?? b.after;
@@ -1742,7 +1745,7 @@ function compareTexts(before, after, { events = false, morfeusz = false, glossar
     after: second.items.length + pairs + match.right.length,
   } };
   for (const c of changes) if(!redundant.has(c))
-    (possibleParaphrase(c,keys) || (c.id==="WARUNEK" && (!c.before || !c.after) && equivalents.has(c.before??c.after)) ? result.paraphrases : result.changes).push(c);
+    (possibleParaphrase(c,keys) || sameGroup(c, [first.rows, second.rows]) || (c.id==="WARUNEK" && (!c.before || !c.after) && equivalents.has(c.before??c.after)) ? result.paraphrases : result.changes).push(c);
   if ((!match.pairs.length && (match.left.length || match.right.length)) || (match.left.length && match.right.length)) {
     result.unresolved = { before: match.left.length, after: match.right.length };
   }

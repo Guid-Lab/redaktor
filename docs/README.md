@@ -40,7 +40,7 @@ Sygnały wymienione na stronach dokumentacji i miejsce, w którym są opisane.
 | `EN-DASH-jako-mysl` | [Linter: Znaki i układ tekstu](linter.md#znaki-i-układ-tekstu) |
 | `ETAP` | [Porównanie dwóch wersji: Etap i sposób przekazania](porownanie.md#etap-i-sposób-przekazania) |
 | `FRAZEOLOGIA` | [Linter: Frazeologia](linter.md#frazeologia) |
-| `GRANICA` | [Porównanie dwóch wersji: Przykład z oferty](porownanie.md#przykład-z-oferty), [Porównanie dwóch wersji: Liczby słownie](porownanie.md#liczby-słownie), [Porównanie dwóch wersji: Przybliżenia](porownanie.md#przybliżenia), [Porównanie dwóch wersji: Granice po liczbie i w czasowniku](porownanie.md#granice-po-liczbie-i-w-czasowniku), [Porównanie dwóch wersji: Ten sam termin w innym zapisie](porownanie.md#ten-sam-termin-w-innym-zapisie) |
+| `GRANICA` | [Porównanie dwóch wersji: Przykład z oferty](porownanie.md#przykład-z-oferty), [Porównanie dwóch wersji: Liczby słownie](porownanie.md#liczby-słownie), [Porównanie dwóch wersji: Przybliżenia](porownanie.md#przybliżenia), [Porównanie dwóch wersji: Stopień cechy i czynności](porownanie.md#stopień-cechy-i-czynności), [Porównanie dwóch wersji: Granice po liczbie i w czasowniku](porownanie.md#granice-po-liczbie-i-w-czasowniku), [Porównanie dwóch wersji: Ten sam termin w innym zapisie](porownanie.md#ten-sam-termin-w-innym-zapisie) |
 | `KALKA/wata` | [Słownik użytkownika: Skan stylu: ochrona nazw i dosłowne użycia](slownik.md#skan-stylu-ochrona-nazw-i-dosłowne-użycia) |
 | `KODOWANIE` | [Linter: Sygnały](linter.md#sygnały) |
 | `KOLEJNOSC` | [Porównanie dwóch wersji: Szyk w zdaniu](porownanie.md#szyk-w-zdaniu) |
@@ -102,7 +102,7 @@ Sygnały wymienione na stronach dokumentacji i miejsce, w którym są opisane.
 | `WARUNEK` | [Porównanie dwóch wersji: Przybliżenia](porownanie.md#przybliżenia), [Porównanie dwóch wersji: Nawet jeśli](porownanie.md#nawet-jeśli) |
 | `WNIOSKODAWCA` | [Role, zasady i terminy: Role w krótkich zdaniach](zasady-i-terminy.md#role-w-krótkich-zdaniach) |
 | `WYKONANIE` | [Porównanie dwóch wersji: Wykonanie, termin etapu i zlecenie](porownanie.md#wykonanie-termin-etapu-i-zlecenie) |
-| `ZAKRES` | [Porównanie dwóch wersji: Dni tygodnia i częstotliwość](porownanie.md#dni-tygodnia-i-częstotliwość), [Porównanie dwóch wersji: Ten sam termin w innym zapisie](porownanie.md#ten-sam-termin-w-innym-zapisie), [Porównanie dwóch wersji: Przedziały i wyliczenia liczb](porownanie.md#przedziały-i-wyliczenia-liczb) |
+| `ZAKRES` | [Porównanie dwóch wersji: Stopień cechy i czynności](porownanie.md#stopień-cechy-i-czynności), [Porównanie dwóch wersji: Dni tygodnia i częstotliwość](porownanie.md#dni-tygodnia-i-częstotliwość), [Porównanie dwóch wersji: Ten sam termin w innym zapisie](porownanie.md#ten-sam-termin-w-innym-zapisie), [Porównanie dwóch wersji: Przedziały i wyliczenia liczb](porownanie.md#przedziały-i-wyliczenia-liczb) |
 | `ZAKRES-MOZLIWOSCI` | [Porównanie dwóch wersji: Możliwość i obowiązek](porownanie.md#możliwość-i-obowiązek) |
 | `ZAKRES-NEGACJI` | [Porównanie dwóch wersji: Uproszczone zwroty](porownanie.md#uproszczone-zwroty), [Porównanie dwóch wersji: Przeczenie przy innej czynności](porownanie.md#przeczenie-przy-innej-czynności) |
 | `ZAKRES-TYLKO` | [Porównanie dwóch wersji: Słowa „tylko” i „dopiero”](porownanie.md#słowa-tylko-i-dopiero) |

@@ -896,7 +896,17 @@ zapłacisz 100 zł.” → „Po 5 dniach zapłacisz dopiero 100 zł.”.
 miesiącu i słowach „dziś”, „jutro” oraz „wczoraj”.
 
 Te same wyrazy w innym znaczeniu skrypt pomija: „blisko 2 szkół”, „koło
-ratunkowe”, „szkolenie przeszło 30 osób”, „z rzędu 5 meczów”, „prawie gotowe”.
+ratunkowe”, „szkolenie przeszło 30 osób”, „z rzędu 5 meczów”.
+
+Stopień cechy i czynności skrypt porównuje osobno. „Prawie”, „niemal”, „omal
+nie”, „o mało nie”, „praktycznie”, „w zasadzie” i „ledwo” dają `GRANICA`:
+„prawie gotowy” → „gotowy”, „omal nie spadł” → „spadł”. „Częściowo”, „nie w pełni”
+i „nie całkiem” dają `ZAKRES`: „częściowo zamknięta” → „zamknięta”. „Prawie” →
+„praktycznie”, „nie w pełni sprawny” → „częściowo sprawny” i „częściowo
+zamknięta ulica” → „zamknięta część ulicy” znaczą dla skryptu to samo. Nie usuwaj
+takich słów jako ozdobnika: pytaj autora, czy rzecz jest skończona.
+„Każdy” i „wszyscy” oraz „część” i „niektórzy” raport podaje jako możliwą
+parafrazę, a przy liczbie jako `ZAKRES`: ustal, czy kwota jest na osobę, czy łączna.
 
 Ograniczenie. Skrypt nie odróżnia „niespełna” od „blisko”, choć „blisko 500 zł”
 bywa używane także o kwocie trochę większej. Takie pary porównaj samodzielnie.
