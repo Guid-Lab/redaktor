@@ -59,9 +59,11 @@ node scripts/lint-pl.mjs --text 'Moja prаca. Nazwa „東京”.'
   Nie usuwaj ich automatycznie. Łączniki bywają potrzebne w emoji i obcych pismach.
 - **NORMA** wskazuje formy niezgodne z normą z zamkniętej listy:
   zapis łączny lub rozdzielny („napewno”, „wogóle”, „z pod”, „na przeciwko”, „chciał by”),
+  częste błędy ortograficzne („ktury”, „urzywać”, „hyba”, „nadzieji”, „bendzie”, „bespieczny”),
   odmianę („wziąść”, „poszłem”, „rozumię”, „włanczać”), „półtorej roku” i „półtora godziny”
   oraz zwroty („za wyjątkiem”, „w każdym bądź razie”).
-  Lista jest wybiórcza. Pomija zapisy zależne od znaczenia, np. „na raz” i „w prawdzie”.
+  Lista jest wybiórcza. Pomija zapisy zależne od znaczenia, np. „na raz” i „w prawdzie”,
+  wyrazy bez polskich znaków oraz zapisy będące też nazwiskiem.
   Cytat i dawną pisownię zostaw bez zmian. Źródła: [Norma, §1](../references/norma.md#1-formy-z-potwierdzeniem).
   **BIERNIK-TE** zwraca uwagę na „tą” przed wyrazem kończącym się na „ę”.
   Sprawdź przypadek i rejestr w zdaniu.

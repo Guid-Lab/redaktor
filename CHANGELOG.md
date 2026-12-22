@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.225] - 2026-12-22
+
+### Changed
+- `NORMA` rozpoznaje częste błędy ortograficzne wraz z odmianą, np. „ktury”, „urzywać”, „hyba”, „nadzieji”, „bendzie”, „zaczoł”, „bespieczny” i „pierszy”.
+
+Szczegóły: [Sygnały](docs/linter.md#sygnały).
+
 ## [1.17.224] - 2026-12-22
 
 ### Added
