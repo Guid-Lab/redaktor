@@ -1,0 +1,1 @@
+Gmina wyremontuje ulicę Lipową. Prace zaczną się 4 maja i potrwają do 30 czerwca. Kierowcy pojadą objazdem przez ulicę Polną, z wyjątkiem autobusów. Mieszkańcy obawiają się hałasu. „Będziemy pracować tylko w dzień”, zapewnia Jan Nowak, kierownik budowy. Jeśli prace się opóźnią, gmina naliczy karę. Kara wyniesie 5000 zł za dzień. Wnioski o odszkodowanie można składać do 15 lipca.

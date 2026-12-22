@@ -261,6 +261,21 @@
         "Rozróżniono część osób i część dokumentów.",
         "Zauważono wyłączność delegacji bez dopisywania udziału wszystkich jej członków."
       ]
+    },
+    {
+      "id": 19,
+      "prompt": "Zredaguj ten komunikat prasowy. Możesz zmienić układ, ale nie treść.",
+      "expected_output": "Jeden blok podzielony na akapity według wątków: remont i objazd, obawy mieszkańców z odpowiedzią kierownika, kara za opóźnienie, wnioski o odszkodowanie. Treść i liczby bez zmian.",
+      "files": [
+        "evals/files/akapity-blok.md"
+      ],
+      "assertions": [
+        "Nowy akapit zaczyna się tam, gdzie zaczyna się nowy wątek.",
+        "Wyjątek dla autobusów stoi w tym samym akapicie co objazd.",
+        "Cytat i nazwisko mówiącego są w jednym akapicie.",
+        "Warunek kary i jej kwota są w jednym akapicie.",
+        "Zachowano daty, kwotę i nazwisko. Nie dodano faktów."
+      ]
     }
   ]
 }

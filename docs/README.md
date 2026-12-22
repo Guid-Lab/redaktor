@@ -99,7 +99,7 @@ Sygnały wymienione na stronach dokumentacji i miejsce, w którym są opisane.
 | `TERMIN-ETAPU` | [Porównanie dwóch wersji: Wykonanie, termin etapu i zlecenie](porownanie.md#wykonanie-termin-etapu-i-zlecenie) |
 | `TRESC-WYMOGU` | [Porównanie dwóch wersji: Możliwość i obowiązek](porownanie.md#możliwość-i-obowiązek) |
 | `UZYSKANIE` | [Kto komu co przekazuje: Uzyskanie zgody](czynnosci.md#uzyskanie-zgody) |
-| `WARUNEK` | [Porównanie dwóch wersji: Przybliżenia](porownanie.md#przybliżenia) |
+| `WARUNEK` | [Porównanie dwóch wersji: Przybliżenia](porownanie.md#przybliżenia), [Porównanie dwóch wersji: Nawet jeśli](porownanie.md#nawet-jeśli) |
 | `WNIOSKODAWCA` | [Role, zasady i terminy: Role w krótkich zdaniach](zasady-i-terminy.md#role-w-krótkich-zdaniach) |
 | `WYKONANIE` | [Porównanie dwóch wersji: Wykonanie, termin etapu i zlecenie](porownanie.md#wykonanie-termin-etapu-i-zlecenie) |
 | `ZAKRES` | [Porównanie dwóch wersji: Dni tygodnia i częstotliwość](porownanie.md#dni-tygodnia-i-częstotliwość), [Porównanie dwóch wersji: Ten sam termin w innym zapisie](porownanie.md#ten-sam-termin-w-innym-zapisie), [Porównanie dwóch wersji: Przedziały i wyliczenia liczb](porownanie.md#przedziały-i-wyliczenia-liczb) |

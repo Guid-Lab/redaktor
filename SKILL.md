@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.189"
+  version: "1.17.190"
   language: pl
 ---
 
@@ -70,7 +70,8 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
 3. **Rejestr wygrywa**: reguły prostoty/anty-AI ustępują wymogom gatunku
    (prawniczy/naukowy zostawia stronę bierną, hedging, powtarzalne terminy).
    Szczegóły i tabela KEEP/CUT: [references/rejestr.md](references/rejestr.md).
-4. **W redakcji** zachowaj akapity, które nie wymagają zmian. Zmieniaj konstrukcję
+4. **W redakcji** zachowaj akapity, które nie wymagają zmian. Blok z kilkoma
+   wątkami podziel wg anty-ai.md pkt 7b. Zmieniaj konstrukcję
    zdania, gdy pomaga to odbiorcy i zachowuje sens. Nie zakładaj minimalnej liczby poprawek.
 5. **Zero fabrykacji**: nie „konkretyzuj” ogólnika zmyśloną liczbą; pusty fragment
    usuń lub oznacz, nie wypełniaj.

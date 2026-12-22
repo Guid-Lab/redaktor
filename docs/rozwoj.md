@@ -105,7 +105,7 @@ Testy szybkości mierzą czas procesora przez `scripts/cpu-clock.mjs`, a nie cza
 
 Zegar przelicza czas na tempo maszyny według dwóch wzorców. Wyrażenie regularne pokazuje wolniejszy procesor, ale pod obciążeniem prawie nie zwalnia (31 → 30 ms przy 26 innych procesach). Tworzenie wielu krótkich napisów zwalnia wtedy tak samo jak audyt (361 → 813 ms, audyt długiego cennika 4,1 → 9,3 s czasu procesora). Dlatego tempo mierzymy oboma wzorcami przy każdym odczycie zegara, a odcinek między dwoma odczytami dzielimy przez wolniejsze z temp na jego końcach. Czas samego pomiaru tempa nie wlicza się do wyniku. Test długiego cennika na Node 20 pod takim obciążeniem daje teraz około 3 s zamiast 7–9 s.
 
-W `evals/evals.json` jest 18 scenariuszy w schemacie [skill-creatora](https://github.com/anthropics/skills).
+W `evals/evals.json` jest 19 scenariuszy w schemacie [skill-creatora](https://github.com/anthropics/skills).
 Scenariusze 8–15 odpowiadają kolejno ośmiu punktom przewodnika o kontekście.
 Scenariusze 16–18 sprawdzają składnię, frazeologię i zakres ograniczeń.
 Podaj modelowi tylko polecenie i wskazane pliki z `evals/files/`, w kolejności przed i po.

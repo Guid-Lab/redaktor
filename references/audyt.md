@@ -791,11 +791,10 @@ z takim samym zapisem, bo może to być numer. „Od 8 do 10 wieczorem” czyta 
 „W” przy czasowniku końca znaczy „do”, a przy czasowniku początku „od”,
 dlatego „Termin mija w piątek.” i „Termin trwa do piątku.” nie dostają
 alarmu. Przerwa „do poniedziałku” to ten sam termin co otwarcie „od
-poniedziałku”. Skrypt nie rozpoznaje „do” wymaganego przez czasownik:
-„Przepis stosuje się do 2026 r.” → „Przepis stosuje się po 2026 r.”
-przechodzi bez zgłoszenia, a „Zadzwoń do 15.” → „Zadzwoń po 15.” dostaje
-alarm `GRANICA`, choć „do 15” może tu znaczyć numer. Takie pary sprawdź
-samodzielnie.
+poniedziałku”. Rok po „stosuje się do” też jest granicą. Po innych
+czasownikach skrypt pomija „do” z rokiem, bo „Dane odnoszą się do 2024 r.”
+wskazuje temat. „Zadzwoń do 15.” → „Zadzwoń po 15.” dostaje alarm `GRANICA`,
+choć „do 15” może tu znaczyć numer. Takie pary sprawdź samodzielnie.
 Skrót „ok.” między przyimkiem a miarą nie jest czytany. Dopisanie albo
 usunięcie zwrotu przy samej mierze, np. „Kontrola trwa 3 dni.” → „Kontrola
 trwa po 3 dniach.”, przechodzi bez zgłoszenia. Gdy dokument ma
@@ -919,7 +918,9 @@ w tygodniu” i „2 razy na tydzień”, „co 24 godziny” i „co dobę”,
 
 „Raczej” liczy się jako domysł w zdaniu „raczej nie zdążymy”. Skrypt pomija je
 w porównaniu („raczej dla dzieci niż dla dorosłych”) i w poprawce („albo raczej
-gadułą”). „Chyba że” to wyjątek, a nie domysł.
+gadułą”). „Chyba że” to wyjątek, a nie domysł. „Pewnie” jest domysłem w zdaniu
+„pewnie się spóźni”, a opisem sposobu w „trzymaj pewnie”. Zdanie „Pewnie
+prowadzi auto” ma oba znaczenia, a skrypt przyjmuje sposób: oceń je sam.
 
 Dwie pary wymagają Twojej decyzji, dlatego skrypt zawsze je zgłasza. „Co 12
 miesięcy” wyznacza odstęp, a „raz w roku” liczy wykonania w roku, więc przegląd
@@ -1429,7 +1430,8 @@ i „z wyłączeniem”. Wymaga wtedy jednej pasującej listy po każdej stronie
 i identycznego dalszego ciągu zastrzeżenia. Sprawdź znaczenie tych słów
 w kontekście. Ustal, czy „oprócz” wprowadza wyjątek, czy dodatkową pozycję.
 Przy zwrotach takich jak „nawet jeśli”, „chyba że” i „tylko wtedy, gdy”
-sprawdź całe zastrzeżenie. Zagnieżdżenia i inne sformułowania sprawdź samodzielnie.
+sprawdź całe zastrzeżenie. „Nawet jeśli” znosi warunek, a „jeśli” go stawia,
+więc zgubione „nawet” daje `WARUNEK`. Zagnieżdżenia i inne sformułowania sprawdź samodzielnie.
 
 W jednym zdaniu skrypt sprawdza też wyliczenie bez podziału na wiersze.
 Jeśli zastrzeżenie wydzielone przecinkami stoi przed „i”, „oraz”, „lub”,

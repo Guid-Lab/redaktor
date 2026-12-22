@@ -2,6 +2,20 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.190] - 2026-12-22
+
+### Added
+- Zasady podziału na akapity: kiedy zacząć nowy akapit, kiedy podzielić długi blok, co zostawić razem i kiedy połączyć krótkie akapity. Podstawą jest standard prostego języka („jeden akapit = jeden wątek”). W tekście prasowym akapit niesie zwykle jedną informację ze szczegółem i źródłem. W umowach i aktach prawnych podział na ustępy zostaje bez zmian. Szczegóły: [anty-ai.md](references/anty-ai.md#7b-budowa-tekstu) i [rejestr.md](references/rejestr.md#teksty-informacyjne-i-prasowe).
+
+### Fixed
+- Zgubione „nawet” daje `WARUNEK`: „Zapłać nawet w razie sporu.” → „Zapłać w razie sporu.” i „Zapłać nawet wtedy, gdy nie dostaniesz faktury.” → „Zapłać wtedy, gdy nie dostaniesz faktury.”. „Nawet wtedy, gdy”, „nawet gdy” i „nawet jeśli” możesz zamieniać bez alarmu.
+- Zgubione „pewnie” daje `MODALNOSC`, gdy znaczy domysł: „On się pewnie spóźni.” → „On się spóźni.”. „Trzymaj kierownicę pewnie” i „Pewnie, że przyjdę” nie dają tego sygnału.
+- „Przepis stosuje się do 2026 r.” → „Przepis stosuje się od 2026 r.” daje `GRANICA`. Wcześniej przechodziło bez sygnału. „Dane odnoszą się do 2024 roku” wskazuje temat, więc nie jest granicą.
+
+Szczegóły: [porownanie.md](docs/porownanie.md#nawet-jeśli) i [porownanie.md](docs/porownanie.md#domysł-i-pewność).
+
+Z 45 nowych par kontrolnych 41 jest zgodnych (poprzednia wersja myliła się w 16). Cztery pozostałe to znane wcześniej zbędne alarmy przy „bez trudu” i „choćby”. Sonda na 10813 parach daje 485 niezgodności zamiast 507 i nie dodaje żadnej nowej. Fuzz różnicowy na dokumentacji i materiałach badawczych nie zgubił żadnego sygnału.
+
 ## [1.17.189] - 2026-12-20
 
 ### Fixed

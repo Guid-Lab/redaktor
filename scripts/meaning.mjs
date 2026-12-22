@@ -1311,6 +1311,7 @@ export function compareWorkTimes(sources, remaining, changes) {
 const classes = new Map();
 for (const words of [
   ["jeśli", "jeżeli", "gdy", "kiedy", "jak", "w razie", "w przypadku", "o ile", "pod warunkiem że", "pod warunkiem, że"],
+  ["nawet jeśli", "nawet jeżeli", "nawet gdy", "nawet kiedy", "nawet w razie", "nawet w przypadku"],
   ["tylko", "wyłącznie", "jedynie", "zaledwie", "ledwie", "ledwo", "raptem"],
   ["musi", "ma obowiązek", "ma obowiązku", "jest zobowiązany", "jest zobowiązana", "jest zobowiązane"],
   ["muszą", "mają obowiązek"],
@@ -1364,7 +1365,7 @@ export function possibleParaphrase({ id, before, after }, keys) {
 // W krótkich, płaskich wyliczeniach porównuj treść punktu, nie jego numer.
 // Powtarzające się ograniczenia i różne zestawy pozycji nie wyznaczają pary.
 const bullet = /^( {0,3})([-*+•]|\d{1,4}[.)]|\p{L}\))\p{Zs}+(.+)$/u;
-const listMarker = "(tylko wtedy,? gdy|nawet jeśli|chyba że|jeśli|jeżeli|gdy|o ile|pod warunkiem,? że|w razie|w przypadku|z wyjątkiem|z wyłączeniem|oprócz)";
+const listMarker = "(tylko wtedy,? gdy|nawet,? (?:wtedy,? )?(?:jeśli|jeżeli|gdy|kiedy)|nawet w (?:razie|przypadku)|chyba że|jeśli|jeżeli|gdy|o ile|pod warunkiem,? że|w razie|w przypadku|z wyjątkiem|z wyłączeniem|oprócz)";
 const restriction = new RegExp("(?:^|,? +)" + listMarker + " +([^,;:]+)$", "iu");
 const introductory = new RegExp("^" + listMarker + " +([^,;:]+), +(.+)$", "iu");
 

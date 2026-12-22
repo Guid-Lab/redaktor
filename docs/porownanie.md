@@ -601,6 +601,19 @@ Słowa o tym samym znaczeniu możesz zamieniać bez alarmu, np. „prawie” i �
 Lista słów jest w `references/audyt.md`, punkt „Przybliżenia i słowa »zaledwie«,
 »dopiero«”.
 
+### Nawet jeśli
+
+„Zapłać nawet w razie sporu” każe płacić zawsze, a „Zapłać w razie sporu” tylko
+przy sporze. Gdy „nawet” zniknie albo zostanie dopisane przed „jeśli”, „jeżeli”,
+„gdy”, „kiedy”, „w razie” lub „w przypadku”, audyt daje sygnał `WARUNEK`.
+
+- „Zapłać nawet wtedy, gdy nie dostaniesz faktury.” → „Zapłać wtedy, gdy nie
+  dostaniesz faktury.” daje alarm.
+- „Alarm działa nawet wtedy, gdy brak prądu.” → „Alarm działa, nawet gdy brak
+  prądu.” przechodzi bez alarmu. Tak samo zamiana „nawet w przypadku” na „nawet
+  w razie”.
+- „Choćby padało” → „Nawet jeśli będzie padać” daje zbędny alarm.
+
 ### Granice po liczbie i w czasowniku
 
 Audyt widzi granicę także wtedy, gdy stoi po liczbie („500 zł lub więcej”, „500
@@ -672,9 +685,11 @@ w piątek” → „termin trwa do piątku”, „kurs zaczyna się w środę”
 środy” i „biuro będzie zamknięte do poniedziałku” → „biuro otworzymy w
 poniedziałek”.
 
-Audyt nie wie, że czasownik sam wymaga „do”. „Przepis stosuje się do 2026 r.” →
-„przepis stosuje się po 2026 r.” przechodzi bez sygnału, a „Zadzwoń do 15.” →
-„zadzwoń po 15.” daje alarm `GRANICA`, choć „do 15” może znaczyć numer.
+Rok po „stosuje się do” jest granicą: „Przepis stosuje się do 2026 r.” →
+„Przepis stosuje się od 2026 r.” daje alarm `GRANICA`. Po innych czasownikach
+„do” z rokiem może wskazywać temat („Dane odnoszą się do 2024 roku”), więc audyt
+go nie ocenia. „Zadzwoń do 15.” → „Zadzwoń po 15.” daje alarm `GRANICA`, choć
+„do 15” może znaczyć numer.
 
 ### Ten sam termin w innym zapisie
 
@@ -800,6 +815,11 @@ tydzień” i „co 60 minut” → „co godzinę”. Alarm pojawia się, gdy z
 autor nie ma pewności. Gdy znikną albo zostaną dopisane, audyt daje sygnał
 `MODALNOSC`: „Firma rzekomo zalega z płatnością” → „Firma zalega z płatnością”.
 „Prawdopodobnie” i „przypuszczalnie” oraz „podobno” i „ponoć” znaczą to samo.
+
+„Pewnie” liczy się jako domysł w zdaniu „On się pewnie spóźni”. „Trzymaj
+kierownicę pewnie” i „Prowadzi szybko i pewnie” opisują sposób, a „Pewnie, że
+przyjdę” potwierdza, więc nie dają tego sygnału. W zdaniu „Pewnie prowadzi auto”
+możliwe są oba znaczenia. Audyt przyjmuje sposób, dlatego sprawdź je samodzielnie.
 
 ### Pytanie i stwierdzenie
 

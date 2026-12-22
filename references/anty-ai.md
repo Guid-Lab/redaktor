@@ -117,6 +117,24 @@ Nie wyrównuj ani nie różnicuj akapitów na siłę. W instrukcji, formularzu
 lub FAQ powtarzalny układ pomaga w nawigacji. W artykule śródtytuł otwiera
 nowy wątek i zapowiada jego konkretną treść. Nie dziel tekstu śródtytułami
 co stałą liczbę akapitów. Długość akapitu nie rozstrzyga o jakości.
+
+Podział na akapity ma werdykt [STYL]. Jeden akapit to jeden wątek
+([standard prostego języka](https://www.uw.edu.pl/wp-content/uploads/2024/10/prosty-jezyk-%E2%80%93-standard.pdf), pkt 2C).
+
+- **Zacznij nowy akapit**, gdy zmienia się sprawa, etap, miejsce, czas lub osoba,
+  o której mowa, albo gdy tekst przechodzi od faktu do opinii, od opisu do
+  polecenia lub od zasady do osobnej sprawy.
+- **Podziel blok**, który łączy kilka wątków, także gdy autor ich nie rozdzielił.
+  Dziel między zdaniami i nie zmieniaj słów. Standard podaje trzy do pięciu
+  krótkich zdań. To punkt wyjścia w tekście użytkowym, nie limit.
+- **Zostaw razem** regułę z jej warunkiem i wyjątkiem, cytat z nazwiskiem
+  mówiącego oraz tezę z uzasadnieniem. Nie zaczynaj akapitu od „to”, „ten” lub
+  „dlatego”, jeśli bez poprzedniego zdania nie wiadomo, o czym mowa.
+- **Połącz** sąsiednie akapity po jednym zdaniu, gdy mówią o tym samym. Pojedyncze
+  zdanie zostaw osobno, jeśli autor celowo je wyróżnia.
+
+W umowie, regulaminie i akcie prawnym nie zmieniaj podziału na ustępy i punkty:
+od niego zależą odesłania. Zaproponuj zmianę w uwagach.
 Lead i śródtytuły w tekście prasowym: [rejestr.md](rejestr.md#teksty-informacyjne-i-prasowe).
 
 ## 8. Powtarzalne sformułowania

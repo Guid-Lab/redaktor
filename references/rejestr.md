@@ -58,6 +58,9 @@ i śródtytułach mają werdykt [STYL].
   stoi na początku. Odpowiedzi bierz tylko z materiału. Brakującej odpowiedzi
   nie wymyślaj: wypisz ją poza tekstem jako pytanie do autora. W redakcji
   przenieś do leadu fakt, który już jest w tekście, zamiast dopisywać nowy.
+- **Akapit** w tekście prasowym jest zwykle krótszy niż w raporcie: jedna
+  informacja ze szczegółem i źródłem. Reakcję drugiej strony zacznij od nowego
+  akapitu. Kiedy dzielić, a kiedy łączyć: [anty-ai.md](anty-ai.md#7b-budowa-tekstu).
 - **Śródtytuł** wstaw tam, gdzie tekst wprowadza nowy wątek: inny temat,
   inne miejsce lub czas, inną stronę sporu albo przejście od faktów do reakcji.
   Nie wstawiaj go co stałą liczbę akapitów ani nad jednym akapitem, który

@@ -240,7 +240,7 @@ const rules = {
   ROZLICZENIE: "netto|brutto",
   LICZBA: String.raw`${number}(?: (?:${scale}))?`,
   GRANICA: "nie +mniej +niż|nie +więcej +niż|nie +później +niż|nie +wcześniej +niż|co +najmniej|przynajmniej|co +najwyżej|najpóźniej|najwcześniej|minimum|maksimum|maksymalnie|minimalnie|około|ok\\.|ponad|powyżej|poniżej|mniej +niż|więcej +niż|(?:mniejsz|większ)[aye] +niż(?= +[−+-]?[0-9])|(?:od|do)(?= +[−+-]?\\d)|(?:najmniej|najwyżej|najwięcej)(?= +(?:[−+-]?\\d|" + wordStart + "))|od(?= +" + rangeEnd + " +do +(?:[−+-]?\\d+(?![\\p{L}\\p{N}_])|" + wordStart + "))|(?<=(?<![\\p{L}\\p{N}_])od +" + rangeEnd + " +)do(?= +" + wordStart + ")",
-  WARUNEK: "tylko +wtedy,? +gdy|gdy|kiedy(?= +[^,.;!?]{2,100},)|nawet +jeśli|w +miarę +możliwości|pod +warunkiem(?:,? +że)?|o +ile|jeśli|jeżeli|chyba +że|z +wyjątkiem|w +razie|w +przypadku|wyłącznie|tylko|jedynie|oprócz|z +wyłączeniem|poza(?! +tym(?!,? +(?:co|czego|czym|kto|kogo|któr)))(?= +(?:\\p{L}*(?:ą|em|om|mi|ym|im)|\\p{L}{2,3})(?!\\p{L}))(?! +(?:\\p{L}*ę|to|te|ten|nas|was|je|go)(?!\\p{L}))",
+  WARUNEK: "tylko +wtedy,? +gdy|gdy|kiedy(?= +[^,.;!?]{2,100},)|nawet,? +(?:wtedy,? +)?(?:jeśli|jeżeli|gdy|kiedy)|nawet +w +(?:razie|przypadku)|w +miarę +możliwości|pod +warunkiem(?:,? +że)?|o +ile|jeśli|jeżeli|chyba +że|z +wyjątkiem|w +razie|w +przypadku|wyłącznie|tylko|jedynie|oprócz|z +wyłączeniem|poza(?! +tym(?!,? +(?:co|czego|czym|kto|kogo|któr)))(?= +(?:\\p{L}*(?:ą|em|om|mi|ym|im)|\\p{L}{2,3})(?!\\p{L}))(?! +(?:\\p{L}*ę|to|te|ten|nas|was|je|go)(?!\\p{L}))",
   MODALNOSC: requirementPattern + "|" + ability + "|prawdopodobnie|przypuszczalnie|być +może|może(?:sz|cie|my)?|mog[ęą]|można|mógłby|mogłaby|mogliby|powin(?:ien(?:e[śm])?|n(?:[aoiy]|a[śm]|iśmy|iście))|mus(?:i(?:sz|cie|my)?|z[ęą])|" + remark + "należy|" + remark + "trzeba|wolno|ma(?:m|sz|my|cie|ją)? +(?:obowiąz(?:ek|ku)|praw[oa])|jest +zobowiązan[aye]|zobowiązuje +się|dopuszcza +się|wymaga +się|zakazuje +się",
   NEGACJA: `nie +(?:${quantifier})|nie|nigdy|bez|(?:za)?brak(?:nie|ło)|brak(?:u|iem|uje|owało)?|żaden|żadna|żadne|nikt|nic`,
   ZAKRES: "każdego dnia|codziennie|oba|obie|obaj|jed(?:en|na) z nich|" + quantifier + "|(?:więk|mniej)szoś(?:ć|ci)|co do zasady|niektórzy|niektóre|czasami|zwykle|zazwyczaj|część|dowoln(?:[yae]|(?:ym|ej)(?= chwili| czasie| momencie))",
@@ -605,7 +605,7 @@ function keyOf(id, raw) {
   if (id === "MODALNOSC" && lower.startsWith("jest zobowiązan")) return "jest zobowiązany";
   if (id === "GODZINA") return lower.replace(".", ":").replace(/^(\d):/, "0$1:");
   if (["KWOTA", "LICZBA", "MIARA", "PROCENT"].includes(id)) return quantityKey(lower);
-  if (id === "WARUNEK") return lower === "jeżeli" ? "jeśli" : lower.replace(",", "");
+  if (id === "WARUNEK") return lower.replaceAll(",", "").replace(/^nawet wtedy /u, "nawet ").replace(/(?:^|(?<= ))jeżeli$/u, "jeśli");
   if (id === "GRANICA") {
     if (/^mniej(?:sz[aye])? niż$/.test(lower)) return "poniżej";
     if (/^(?:powyżej|więcej niż|większ[aye] niż)$/.test(lower)) return "ponad";
@@ -618,6 +618,8 @@ function keyOf(id, raw) {
 
 // „Zadzwoń do 15.” podaje godzinę, a „zadzwoń do 15 firm” adresatów.
 const phoneUntil = /(?<!\p{L})(?:za|od|po)?dzwo[nń](?!i[łl])\p{L}* +(?:\p{L}+ +){0,2}$/iu;
+const applied = /(?<!\p{L})stosuj\p{L}*(?: +się)?(?: +\p{L}+){0,2} +$/iu;
+const yearAfter = /^(?:1[89]|2[01])\d\d *(?:r\.|rok(?:u|iem)?(?!\p{L}))/u;
 const hourEnd = /^(?:1?\d|2[0-4])(?:[.:][0-5]\d)? *(?:$|[;:!?)”]|\.(?!\d)|,(?!\d| *(?:\p{L}+ +){0,2}\d))/u;
 
 // Kwoty i jednostki wyodrębniono już wcześniej. Samo „9.00” jest niejednoznaczne.
@@ -1098,7 +1100,9 @@ function extract(text, morph, places, glossary, markdown) {
       // „Od 03.2026 r.” to „od marca 2026 r.”: przyimek należy do miesiąca.
       if (m.groups.GRANICA && /^(?:od|do)$/iu.test(m[0]) && spoken.some(x => x.id === "TERMIN" && x.use && x.at === direct[k + 1]?.index)) continue;
       // „Zwrócił się do 3 firm”: przyimek przy czasowniku przed samą liczbą nie jest granicą, tak jak przed liczbą słownie.
+      // Rok to co innego: „stosuje się do 2026 r.” wyznacza koniec okresu.
       if (m.groups.GRANICA && /^(?:od|do)$/iu.test(m[0]) && direct[k + 1]?.groups.LICZBA !== undefined
+        && !(yearAfter.test(normalized.slice(direct[k + 1].index)) && applied.test(normalized.slice(0, m.index)))
         && !spoken.some(x => x.at <= direct[k + 1].index && direct[k + 1].index < x.at + x.size) && governed(m[0], prior + normalized.slice(0, m.index))
         && !(phoneUntil.test(normalized.slice(0, m.index)) && hourEnd.test(normalized.slice(direct[k + 1].index)))) continue;
       while (valueIndex < values.length && values[valueIndex].stop <= m.index) valueIndex++;

@@ -40,16 +40,22 @@ const groups = [
 ];
 // Stopień pewności: „chyba dotrze”, „podobno odszedł”, „rzekomy sprawca”. Bez tych słów domysł brzmi jak fakt.
 const loose = (words) => new RegExp("(?<![\\p{L}\\p{N}_-])(" + words + ")(?![\\p{L}\\p{N}_-])", "giu");
+// „Pewnie się spóźni” to domysł. „Czuje się pewnie”, „odpowiadał pewnie.”, „szybko i pewnie” i „pewnie trzyma”
+// opisują sposób, a „Pewnie, że tak” i „Pewnie!” to potwierdzenie.
+const manner = "(?:bardzo|całkiem|dość|dosyć|niezbyt|mało|mniej|bardziej|tak|za|zbyt|równie|(?:po)?czu(?:ć|ł\\p{L}*|j\\p{L}*)(?: +się)?|\\p{L}+(?:ie|o) +(?:i|oraz|ale|lecz|a))";
+const firmly = "(?:się +)?(?:(?:po|za|u|przy)?(?:trzym|chwy|kro?cz|stąpa)|(?:po)?czu[ćłj]|(?:po)?prowadz|wygr[ay]|pokona)";
+const guess = "(?<!(?<!\\p{L})" + manner + " +)pewnie(?! *(?:[.,;:!?)\\n]|$)| +(?:(?:że|iż)(?!\\p{L})|" + firmly + "| *(?:i|oraz) +\\p{L}+(?:ie|o)(?!\\p{L})))";
 groups.push(
   ["MODALNOSC", "prawdopodobnie", loose("najprawdopodobniej|zapewne")],
   ["MODALNOSC", "prawdopodobnie", loose("chyba(?!,? +(?:że|iż|żeby))")],
+  ["MODALNOSC", "prawdopodobnie", loose(guess)],
   ["ZAKRES", "codziennie", loose("(?<!na +)co +(?:dzień|dnia)|dzień +w +dzień|(?:w +)?każdy +dzień")],
   ["MODALNOSC", "prawdopodobnie", loose("(?<!(?<!\\p{L})(?:a|i|czy|lub|albo|ale|lecz) +)raczej(?![^.!?;]* niż)")],
   ["MODALNOSC", "być może", loose("(?<!(?<!\\p{L})nie +(?:jest +)?)(?:(?:jest +)?możliwe|niewykluczone),? +(?:że|iż)")],
   ["MODALNOSC", "podobno", loose("podobno|ponoć|rzekomo")],
   ["MODALNOSC", "rzekomy", loose("(?:rzekom|domnieman)(?:[yaeąi]|ego|ej|emu|ym|ych|ymi)")],
 );
-const hint = /(?<!\p{L})(?:co +d|dzień|każdy|raczej|możliwe|niewykl|najprawd|zapewne|chyba|podobno|ponoć|rzekom|domnieman|prawie|nie(?:o?mal|spełna|cał)|bez +mała|blisko|z +górą|przeszło|mniej +więcej|w +przybliżeniu|ok|ca|circa|jaki(?:eś|chś)|koło|rzędu|nawet|zaledwie|ledw|raptem|dopiero)/iu;
+const hint = /(?<!\p{L})(?:co +d|dzień|każdy|raczej|możliwe|niewykl|najprawd|zapewne|pewnie|chyba|podobno|ponoć|rzekom|domnieman|prawie|nie(?:o?mal|spełna|cał)|bez +mała|blisko|z +górą|przeszło|mniej +więcej|w +przybliżeniu|ok|ca|circa|jaki(?:eś|chś)|koło|rzędu|nawet|zaledwie|ledw|raptem|dopiero)/iu;
 
 // Kwota, procent, miara, godzina albo data po liczbie.
 const measured = new RegExp("^" + mark + " +" + mark + "(?:\\d{1,2}:\\d\\d|\\d{1,2}(?:\\.\\d\\d)? +(?:rano|wieczorem|nad +ranem|po +południu|w +nocy)" + edge + "|[−+-]?\\d[\\d ]*(?:[.,]\\d+)?" + mark + " *" + mark + "(?:%|‰|[$€]|(?:zł|pln|eur|usd|dolar|proc|promil|tys|mln|mld|mili|godz|min|sek|dni|dzień|tyg|miesi|lat|rok|dob|dób|kwadr|kilo|metr|centy|gram|litr|ton|szt|stop|" + months + ")\\p{L}*|(?:h|s|km|m|cm|mm|kg|dag|g|mg|l|ml|GB|MB|kWh|kW)" + edge + "))", "iu");
