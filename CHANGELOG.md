@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.227] - 2026-12-22
+
+### Added
+- `LICZEBNIK-ODMIANA` wskazuje niezgodność liczby z formą następnego wyrazu, np. „5 osoby”, „przez 4 miesięcy”, „2,5 godzin”, „dwa umowy” i „5 maj 2026 r.”.
+
+Szczegóły: [Sygnały](docs/linter.md#sygnały).
+
 ## [1.17.226] - 2026-12-22
 
 ### Changed

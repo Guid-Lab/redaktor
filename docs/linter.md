@@ -85,6 +85,14 @@ node scripts/lint-pl.mjs --text 'Moja prаca. Nazwa „東京”.'
   oraz tekst w cudzysłowie i cały zapisany wielkimi literami.
   Nie sprawdza samej nazwy bez przyimka, np. „Poniedziałek jest wolny” lub „do Soboty”,
   bo może to być początek zdania, nazwisko albo miejscowość.
+- **LICZEBNIK-ODMIANA** wskazuje niezgodność liczby z formą następnego wyrazu:
+  „5 osoby”, „przez 4 miesięcy”, „2,5 godzin”, „dwa umowy”, „5 maj 2026 r.”.
+  Po 2, 3 i 4 (też 22, 33) stoi mianownik liczby mnogiej, po pozostałych liczbach dopełniacz,
+  a po ułamku dopełniacz liczby pojedynczej
+  ([RJP](https://rjp.pan.pl/skladnia-liczebnikow), [Poradnia PWN](https://sjp.pwn.pl/poradnia/haslo/liczebniki-ulamkowe;21837.html)).
+  W dacie nazwa miesiąca ma dopełniacz ([Poradnia PWN](https://sjp.pwn.pl/poradnia/haslo/forma-nazwy-miesiaca-w-dacie;23298.html)).
+  Skan pomija numery („pkt 5”, „nr 5 maj 2026”) i godziny („do 5 godziny”). Sprawdza tylko
+  najczęstsze jednostki, osoby i nazwy dokumentów. Fałszywy alarm zdarza się w dawnej prozie („trzy lat”).
 - **PODWOJNE-STOPNIOWANIE** wskazuje „bardziej” lub „najbardziej” przed wyrazem,
   który już jest w stopniu wyższym lub najwyższym: „bardziej lepszy”, „najbardziej łatwiejsze”.
   Zostaw jeden sposób: „lepszy” albo „bardziej wygodny”

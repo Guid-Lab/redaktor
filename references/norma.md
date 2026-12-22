@@ -16,6 +16,10 @@ Rozstrzygnięcia dotyczące formy słowa sprawdzaj w jego haśle lub w odpowiedz
 - „umią” → „umieją” ([SJP PWN](https://sjp.pwn.pl/slowniki/umie%C5%9B%C4%87.html)).
 - „półtorej roku” → „półtora roku”, „półtora godziny” → „półtorej godziny”
   ([E. Kołodziejek](https://24kurier.pl/blogi/ewa-kolodziejek/poltorej)).
+- „5 osoby” → „5 osób”, „przez 4 miesięcy” → „przez 4 miesiące”, „dwa umowy” → „dwie umowy”
+  ([RJP](https://rjp.pan.pl/skladnia-liczebnikow)).
+- „2,5 godzin” → „2,5 godziny” ([Poradnia PWN](https://sjp.pwn.pl/poradnia/haslo/liczebniki-ulamkowe;21837.html)).
+- „5 maj 2026 r.” → „5 maja 2026 r.” ([Poradnia PWN](https://sjp.pwn.pl/poradnia/haslo/forma-nazwy-miesiaca-w-dacie;23298.html)).
 - „po najmniejszej linii oporu” → „po linii najmniejszego oporu”
   ([E. Kołodziejek](https://www.ewakolodziejek.pl/uploads/att/29/9/29/kilka.slow.o.frazeologii.pdf)).
 - Pisownia łączna i rozdzielna według [zasad RJP](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf), §4.4 i §4.5:

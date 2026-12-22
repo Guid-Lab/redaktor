@@ -69,6 +69,7 @@ Wszystkie sygnały lintera i porównania wraz z miejscem opisu.
 | `KONTRAST-binarny` | [Linter: Sygnały stylu](linter.md#sygnały-stylu) |
 | `KWOTA` | [Kto komu co przekazuje](czynnosci.md), [Porównanie dwóch wersji: Daty, kwoty i miary słownie](porownanie.md#daty-kwoty-i-miary-słownie), [Porównanie dwóch wersji: Minus, plus i tolerancja](porownanie.md#minus-plus-i-tolerancja) |
 | `LICZBA` | [Porównanie dwóch wersji: Zakres wyliczenia](porownanie.md#zakres-wyliczenia), [Porównanie dwóch wersji: Liczby słownie](porownanie.md#liczby-słownie), [Porównanie dwóch wersji: Krotność i część](porownanie.md#krotność-i-część) |
+| `LICZEBNIK-ODMIANA` | [Linter: Sygnały](linter.md#sygnały) |
 | `LICZEBNIK-ZAPIS` | [Linter: Znaki i układ tekstu](linter.md#znaki-i-układ-tekstu) |
 | `MANIERA-bielika` | [Linter: Sygnały stylu](linter.md#sygnały-stylu) |
 | `MIARA` | [Porównanie dwóch wersji: Czas trwania](porownanie.md#czas-trwania), [Role, zasady i terminy: Terminy dla grup adresatów](zasady-i-terminy.md#terminy-dla-grup-adresatów), [Porównanie dwóch wersji: Miary czasu w odmianie i związek czasu](porownanie.md#miary-czasu-w-odmianie-i-związek-czasu), [Porównanie dwóch wersji: Daty, kwoty i miary słownie](porownanie.md#daty-kwoty-i-miary-słownie), [Porównanie dwóch wersji: Jednostki złożone i miary z przymiotnikiem](porownanie.md#jednostki-złożone-i-miary-z-przymiotnikiem), [Porównanie dwóch wersji: Minus, plus i tolerancja](porownanie.md#minus-plus-i-tolerancja) |
