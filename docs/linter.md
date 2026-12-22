@@ -176,6 +176,28 @@ której nie ma w treści, może dać fałszywy alarm.
 W gatunku `legal` skan pomija `OTWARCIE/ZAMKNIECIE-AI`, `PRZYMIOTNIK-wata`
 i `KONTRAST-binarny`, a w `science` samo `OTWARCIE/ZAMKNIECIE-AI`.
 
+### Pozostałości po rozmowie z modelem
+
+**ZNACZNIK-CZATU** wskazuje zapis, który zostaje po skopiowaniu odpowiedzi
+z okna czatu, np. `:contentReference[oaicite:1]`, `turn0search0`, `[cite: 2, 6]`,
+`【85†L261-269】` lub `utm_source=chatgpt.com` w adresie. Sygnał ma klasę
+`SPRAWDŹ` i działa we wszystkich trybach. Znajdź źródło, do którego odsyłał
+znacznik, zanim go usuniesz. Linter pomija takie zapisy w kodzie.
+Lista znaczników pochodzi z [opisu w Wikipedii](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing/Markup).
+Sam znacznik nie dowodzi, że tekst napisał model.
+
+**ARTEFAKT-asystenta** wskazuje zwroty skierowane do osoby, która zleciła tekst:
+
+- zapowiedź, np. „Oto poprawiona wersja”, „Oto kilka propozycji”,
+- odpowiedź na początku pliku: „Jasne!”, „Oczywiście!”,
+- pochwałę: „Świetne pytanie!”, „Masz całkowitą rację.”,
+- zakończenie, np. „Mam nadzieję, że to pomoże”, „Daj znać, jeśli chcesz…”,
+  „Jeśli chcesz, mogę przygotować…”, „Czy chcesz, żebym…”,
+- zastrzeżenie, np. „Jako model językowy nie mam…”.
+
+Samo „Oto” nie daje sygnału, np. „Oto cztery poziomy ryzyka”. Skrypt pomija też
+cytaty i akapity zaczynające się od pauzy. W mailu taki zwrot może być na miejscu.
+
 ### Peryfrazy
 
 W redakcji i audycie zwykłego tekstu lub interfejsu `PERYFRAZA-analityczna`

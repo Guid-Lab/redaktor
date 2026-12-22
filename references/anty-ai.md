@@ -89,8 +89,10 @@ Zachowaj „może”, „prawdopodobnie”, „zwykle”, „większość” i �
 jeśli niosą tę informację. W razie wątpliwości zachowaj zastrzeżenie.
 Nadmierny hedging: potencjalnie, prawdopodobnie, niejako, poniekąd, w pewnym sensie,
 wydaje się, można przypuszczać. Lizusostwo: „Świetne pytanie!”, „Masz całkowitą rację!”.
-Artefakty: „Oto…”, „Mam nadzieję, że to pomoże”, „Oczywiście!”, „Jasne!”, „Czy
-chciałbyś…”, „Daj znać”. Zachowaj zastrzeżenia dotyczące aktualności danych, jeśli są ważne dla czytelnika.
+Artefakty: „Oto poprawiona wersja”, „Mam nadzieję, że to pomoże”, „Oczywiście!”, „Jasne!”,
+„Czy chciałbyś…”, „Daj znać”. Znaczniki skopiowane z czatu (`oaicite`, `turn0search0`,
+`[cite: 1]`, `utm_source=chatgpt.com`): znajdź źródło, potem usuń zapis.
+Zachowaj zastrzeżenia dotyczące aktualności danych, jeśli są ważne dla czytelnika.
 
 ## 7. Struktury
 - Binarny kontrast / redefinicja: „To nie X, to Y”, „Nie chodzi o X, chodzi o Y”,

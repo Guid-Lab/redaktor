@@ -2,6 +2,17 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.207] - 2026-12-22
+
+### Added
+- Sygnał `ZNACZNIK-CZATU` wskazuje zapis skopiowany z okna czatu, np. `oaicite`, `turn0search0`, `[cite: 2]` lub `utm_source=chatgpt.com`. Działa we wszystkich trybach.
+- `ARTEFAKT-asystenta` wykrywa też „Daj znać, jeśli chcesz…”, „Jeśli chcesz, mogę…”, „Czy chcesz, żebym…”, „Jako model językowy nie mam…” oraz „Jasne!” i „Oczywiście!” na początku pliku.
+
+### Fixed
+- `ARTEFAKT-asystenta` nie zgłasza już każdego „Oto”, np. „Oto cztery poziomy ryzyka”, ani „masz rację” w dialogu.
+
+Szczegóły: [Pozostałości po rozmowie z modelem](docs/linter.md#pozostałości-po-rozmowie-z-modelem).
+
 ## [1.17.206] - 2026-12-22
 
 ### Fixed

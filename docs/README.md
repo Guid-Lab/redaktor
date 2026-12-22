@@ -26,7 +26,7 @@ Wszystkie sygnały lintera i porównania wraz z miejscem opisu.
 | Sygnał | Opis |
 |---|---|
 | `ADRES` | [Porównanie: Adresy, pliki, numery i cytaty](porownanie.md#adresy-pliki-numery-i-cytaty) |
-| `ARTEFAKT-asystenta` | [Linter: Sygnały stylu](linter.md#sygnały-stylu) |
+| `ARTEFAKT-asystenta` | [Linter: Sygnały stylu](linter.md#sygnały-stylu), [Linter: Pozostałości po rozmowie z modelem](linter.md#pozostałości-po-rozmowie-z-modelem) |
 | `BIDI` | [Linter: Sygnały](linter.md#sygnały), [Linter: Kod, odnośniki i cytaty](linter.md#kod-odnośniki-i-cytaty) |
 | `BIERNIK-TE` | [Linter: Sygnały](linter.md#sygnały) |
 | `BRAK-CELU` | [Linter: Konflikty i odsyłacze](linter.md#konflikty-i-odsyłacze) |
@@ -155,4 +155,5 @@ Wszystkie sygnały lintera i porównania wraz z miejscem opisu.
 | `ZGODA-ORZECZENIA` | [Tabele, DOCX i Morfeusz 2: Morfeusz 2](docx-morfeusz.md#morfeusz-2) |
 | `ZLECENIE` | [Porównanie dwóch wersji: Wykonanie, termin etapu i zlecenie](porownanie.md#wykonanie-termin-etapu-i-zlecenie) |
 | `ZMIANA-ZASADY` | [Role, zasady i terminy: Odwrócenie zasady](zasady-i-terminy.md#odwrócenie-zasady) |
+| `ZNACZNIK-CZATU` | [Linter: Pozostałości po rozmowie z modelem](linter.md#pozostałości-po-rozmowie-z-modelem) |
 | `ZRODLO` | [Porównanie dwóch wersji: Źródło opinii](porownanie.md#źródło-opinii) |

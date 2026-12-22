@@ -88,6 +88,7 @@ redaktor/
 │   ├── events.mjs           rozpoznawanie i dopasowanie czynności
 │   ├── document.mjs         spójność i powtórzenia
 │   ├── lint-pl.mjs          pre-skan, zero zależności
+│   ├── assistant.mjs        zwroty asystenta i znaczniki z czatu
 │   ├── headings.mjs         wielkie litery w nagłówkach
 │   ├── layout.mjs           wcięcia, tabele i znaczniki poza sygnałami TYPO
 │   ├── prose.mjs            Markdown, cytaty i zdania

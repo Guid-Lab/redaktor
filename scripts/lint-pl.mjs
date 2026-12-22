@@ -6,6 +6,7 @@
 //         [--genre doc|ui|legal|science] [--mode redakcja|korekta|audyt] [--json]
 // Import: import { lint, GENRES } from "./lint-pl.mjs"; lint(text, genre, mode) zwraca
 // ten sam obiekt co --json.
+import { assistantHits, chatMarks } from "./assistant.mjs";
 import { layout } from "./layout.mjs";
 import { splitMarks, maskMarks, unmarkStyle, offerCards, readGlossary, displayFragment, glossaryHits, protectedSpans } from "./glossary.mjs";
 import { morphology, agreement } from "./morphology.mjs";
@@ -222,7 +223,6 @@ const PAT = [
   [word(`A (co by było, )?gdyby|czy zastanawiał${L}+ się kiedyś`), "PYTANIE-retoryczne", "STYL"],
   [re("[→⇒➔]|(^|\\s)->(\\s|$)"), "STRZALKA-w-tekscie", "STYL"],
   [word(`dokonać|${doneForm}|przeprowadz(?!k|ce|ek)${L}+|podjąć decyzj${L}*|udzielić|ulec ${L}+|ulec(?=  | *$)|składać (podpis|wniosek)`), "PERYFRAZA-analityczna", "STYL"],
-  [re(`^\\s*Oto${B1}|${B0}(?:mam nadzieję, że to pomoże|świetne pytanie|masz (całkowitą )?rację)${B1}`, "giu"), "ARTEFAKT-asystenta", "STYL"],
   [re(`${B0}to nie ${L}+,? to\\s|${B0}nie tylko${B1}.*${B0}ale${B1}`, "giu"), "KONTRAST-binarny", "STYL"],
   [word(`pod kątem|co przekłada się na|dlaczego warto|upewnij się, że|świadczy o`), "MANIERA-bielika", "STYL"],
   [word(`okres czasu|cofać się do tyłu|w pełni kompletn${L}*|najbardziej optymaln${L}*|potencjalna możliwość|w miesiącu (?:${monthIn})`), "PLEONAZM", "STYL"],
@@ -279,6 +279,11 @@ export function lint(text, genre = "doc", mode = "redakcja", { index = false, mo
   }
   if (mode !== "korekta") {
     documentHits(plainLines, genre, (i, at, id, frag, details) => push(i, at, id, "STYL", frag, details), protectedAt);
+    assistantHits(plainLines, (i, at, length) => {
+      let frag = original[i].slice(at);
+      for (let next = i + 1; frag.length < length; next++) frag += " " + original[next];
+      push(i, at, "ARTEFAKT-asystenta", "STYL", frag.slice(0, length));
+    }, protectedAt);
   }
   const marked = new Map();
   const split = markdown && mode !== "korekta" && splitMarks(plainLines, glossary);
@@ -293,6 +298,7 @@ export function lint(text, genre = "doc", mode = "redakcja", { index = false, mo
   plainLines.forEach((plain, i) => {
     const emit = (at, id, frag, details) => push(i, at, id, "SPRAWDŹ", frag, details);
     controlHits(outsideCode[i], emit, i === 0);
+    chatMarks(outsideCode[i], (at, mark) => emit(at, "ZNACZNIK-CZATU", visible(mark)));
     unicodeHits(plain, emit, genre);
     const normalized = plain.replace(/\p{Zs}/gu, " ");
     let context, phraseContext;
