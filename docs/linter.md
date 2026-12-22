@@ -197,6 +197,15 @@ na dostawę energii, [„partnerstwo innowacyjne”](https://isap.sejm.gov.pl/is
 w zamówieniach publicznych oraz „trybunał rewolucyjny” i podobne nazwy historyczne.
 W odwrotnym szyku, np. „kompleksowa umowa”, sygnał zostaje.
 
+`KONTRAST-binarny` szuka trzech układów: „To nie koszt, to inwestycja”, „Nie chodzi
+o cenę, ale o jakość” i „nie tylko cena, ale też jakość”. Obie części muszą
+stać w jednym zdaniu i w jednym wierszu. „To nie jest to samo” i warunek „Jeśli to nie
+pomoże, to zadzwoń” nie dają sygnału. Kontrastu rozbitego na dwa zdania
+(„To nie koszt. To inwestycja.”) skan nie zgłasza, więc poszukaj go w lekturze.
+
+`MANIERA-bielika` zgłasza „co świadczy o” i „co przekłada się na” jako
+dopowiedzenie po przecinku. Zwykłe „wynik świadczy o…” pomija.
+
 W gatunku `legal` skan pomija `OTWARCIE/ZAMKNIECIE-AI`, `PRZYMIOTNIK-wata`
 i `KONTRAST-binarny`, a w `science` samo `OTWARCIE/ZAMKNIECIE-AI`.
 

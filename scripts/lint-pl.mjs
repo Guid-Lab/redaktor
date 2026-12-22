@@ -11,6 +11,7 @@ import { layout } from "./layout.mjs";
 import { structuralDash } from "./dash.mjs";
 import { procedureName } from "./procedure.mjs";
 import { grantName } from "./grant.mjs";
+import { contrast } from "./contrast.mjs";
 import { splitMarks, maskMarks, unmarkStyle, offerCards, readGlossary, displayFragment, glossaryHits, protectedSpans } from "./glossary.mjs";
 import { morphology, agreement } from "./morphology.mjs";
 import { register } from "./register.mjs";
@@ -252,8 +253,8 @@ const PAT = [
   [word(`A (co by było, )?gdyby|czy zastanawiał${L}+ się kiedyś`), "PYTANIE-retoryczne", "STYL"],
   [re("[→⇒➔]|(^|\\s)->(\\s|$)"), "STRZALKA-w-tekscie", "STYL"],
   [word(`dokonać|${doneForm}|przeprowadz(?!k|ce|ek)${L}+|podjąć decyzj${L}*|udzielić|ulec ${L}+|ulec(?=  | *$)|składać (podpis|wniosek)`), "PERYFRAZA-analityczna", "STYL"],
-  [re(`${B0}to nie ${L}+,? to\\s|${B0}nie tylko${B1}.*${B0}ale${B1}`, "giu"), "KONTRAST-binarny", "STYL"],
-  [word(`pod kątem|co przekłada się na|dlaczego warto|upewnij się, że|świadczy o`), "MANIERA-bielika", "STYL"],
+  [re(contrast, "giu"), "KONTRAST-binarny", "STYL"],
+  [word(`pod kątem|(?<!(?:^|[^\\p{L}])to, )co (?:przekłada się na|świadczy o)|dlaczego warto|upewnij się, że`), "MANIERA-bielika", "STYL"],
   [word(`okres czasu|cofać się do tyłu|w pełni kompletn${L}*|najbardziej optymaln${L}*|potencjalna możliwość|w miesiącu (?:${monthIn})`), "PLEONAZM", "STYL"],
 ];
 

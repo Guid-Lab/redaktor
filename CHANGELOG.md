@@ -2,6 +2,15 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.214] - 2026-12-22
+
+### Fixed
+- `KONTRAST-binarny` nie zgłasza już zdań „To nie jest to samo” i „Jeśli to nie pomoże, to zadzwoń”. Nie łączy też „nie tylko” z „ale” w następnym zdaniu.
+- `KONTRAST-binarny` rozpoznaje „To nie jest koszt, to inwestycja”, zapis z pauzą „To nie koszt – to inwestycja” oraz „Nie chodzi o cenę, chodzi o jakość”.
+- `MANIERA-bielika` zgłasza „świadczy o” tylko w dopowiedzeniu, np. „Sprzedaż wzrosła, co świadczy o sile marki”. Zwykłe „wynik świadczy o…” przechodzi bez sygnału.
+
+Szczegóły: [Sygnały stylu](docs/linter.md#sygnały-stylu).
+
 ## [1.17.213] - 2026-12-22
 
 ### Fixed
