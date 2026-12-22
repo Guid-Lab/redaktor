@@ -13,7 +13,7 @@ import { register } from "./register.mjs";
 import { documentHits } from "./document.mjs";
 import { insertions } from "./insertions.mjs";
 import { genitiveChains } from "./genitives.mjs";
-import { maskCode, proseRow, proseLines, protectQuotes, sentencesOf } from "./prose.mjs";
+import { maskCode, proseRow, proseLines, protectQuotes, sentencesOf, textBlocks } from "./prose.mjs";
 import { controlHits, unicodeHits, visible } from "./unicode.mjs";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -341,7 +341,8 @@ export function lint(text, genre = "doc", mode = "redakcja", { index = false, mo
 
   const prose = lines.join("\n").replace(/\uFFFC/g, " ");
   const plainProse = plainLines.join("\n");
-  const sentences = sentencesOf(prose);
+  const sentences = textBlocks(lines).flatMap(({ start: from, end: to, label }) =>
+    sentencesOf(prose.slice(from, to)).map(({ start, end }) => ({ start: from + start, end: from + end, label })));
   const inserted = mode !== "korekta" && !["legal", "science"].includes(genre);
   let words = 0, ktory = 0, row = 0, rowStart = 0;
   const rowStarts = [];
@@ -403,7 +404,7 @@ export function lint(text, genre = "doc", mode = "redakcja", { index = false, mo
     ...(index && {index:registry}),
     ...(glossary && {glossary:{terms:glossary.size,matches:terms.length}}),
     ...(morph && {morphology:morph.info}),
-    metrics: { sentences: sentences.length, words, ktoryPer100, ktoryThreshold: g.ktoryThreshold, bold, paragraphs },
+    metrics: { sentences: sentences.filter(({ end, label }) => !label || /[.!?]/u.test(prose[end - 1])).length, words, ktoryPer100, ktoryThreshold: g.ktoryThreshold, bold, paragraphs },
     byClass,
   };
 }

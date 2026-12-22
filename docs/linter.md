@@ -155,6 +155,10 @@ Tryby `redakcja` i `audyt` pokazują poniższe wskazania. Tryb `korekta` je pomi
 `ZDANIE-za-dlugie` podaje liczbę słów, gdy zdanie przekracza próg gatunku:
 12 w `ui`, 25 w `doc`, 30 w `science` i 40 w `legal`. Długie zdanie może być
 poprawne. Sprawdź, czy da się je podzielić bez utraty warunku lub wyjątku.
+Skrypt liczy słowa osobno w każdym akapicie, nagłówku, punkcie listy i komórce
+tabeli. Długie wyliczenie zapisane jako lista nie daje więc sygnału, o ile żaden
+punkt nie przekracza progu. W pliku tekstowym bez pustych wierszy między
+akapitami zdanie kończy się dopiero kropką.
 
 W gatunku `legal` skan pomija `OTWARCIE/ZAMKNIECIE-AI`, `PRZYMIOTNIK-wata`
 i `KONTRAST-binarny`, a w `science` samo `OTWARCIE/ZAMKNIECIE-AI`.

@@ -222,6 +222,34 @@ export function continuedStatement(raw, location, next, trailing, limit, origina
   };
 }
 
+// Zdanie nie przechodzi przez pusty wiersz, nagłówek, linię poziomą, punkt listy ani komórkę tabeli.
+const marker = /^\s*(?:#{1,6}|[-*+•]|\d+[.)]|\p{L}\))\s+/u;
+const divider = /^(?=[^|]*\|)(?=.*-)[\s|:-]+$/u;
+
+export function textBlocks(rows) {
+  const blocks = [];
+  let at = 0, open = null, table = false;
+  rows.forEach((row, i) => {
+    const text = row.trim();
+    table = row.includes("|") && (table || text.startsWith("|") || divider.test(rows[i + 1] ?? ""));
+    if (table) {
+      open = null;
+      for (const m of row.matchAll(/(?:\\.|[^|\\]|\\$)+/gu)) blocks.push({ start: at + m.index, end: at + m.index + m[0].length, label: true });
+    } else if (quoteBoundary(row)) {
+      open = null;
+      const lead = marker.exec(row)?.[0].length;
+      if (lead) {
+        const block = { start: at + lead, end: at + row.length, label: /^#/u.test(text) };
+        blocks.push(block);
+        if (!block.label) open = block;
+      }
+    } else if (open) open.end = at + row.length;
+    else blocks.push(open = { start: at, end: at + row.length, label: false });
+    at += row.length + 1;
+  });
+  return blocks;
+}
+
 export function sentencesOf(prose) {
   const sentences = [];
   let start = 0;

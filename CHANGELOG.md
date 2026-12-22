@@ -2,6 +2,16 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.204] - 2026-12-22
+
+### Fixed
+- `ZDANIE-za-dlugie` nie łączy już w jedno zdanie nagłówka z akapitem, kolejnych akapitów bez kropki, punktów listy ani komórek tabeli. To samo dotyczy `DLUGIE-WTRACENIE` i `CIAG-DOPELNIACZY`.
+- Sygnał w punkcie listy, nagłówku i komórce wskazuje pierwsze słowo zdania, a nie znak `-`, `#` lub `|`.
+- `DLUGIE-WTRACENIE` wykrywa też wtrącenie po krótkim początku zdania w punkcie listy: „- Umowa, która obejmuje…, wygasa jutro.”
+- Liczba zdań w metrykach pomija nagłówki, numery punktów i etykiety komórek.
+
+Szczegóły: [Sygnały stylu](docs/linter.md#sygnały-stylu).
+
 ## [1.17.203] - 2026-12-22
 
 ### Added
