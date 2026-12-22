@@ -81,6 +81,16 @@ Skan uwzględnia też wybrane formy po odmianie. W zdaniu „Rozmawiamy o wiersz
 dedykowanym babci” pomija sugestię stylistyczną przy dedykacji. Przy „pakiecie
 dedykowanym rodzicom” nadal podpowiada, by ocenić dobór słów.
 
+Skan pomija dedykację książki lub utworu, gdy odbiorcę wskazuje imię i nazwisko
+albo tytuł z nazwiskiem, np. „Praca jest dedykowana profesorowi Waleremu
+Pisarkowi”. „Książka dedykowana rodzicom” może być po prostu dla rodziców,
+więc sygnał zostaje. Poradnia PWN opisuje [oba znaczenia słowa „dedykować”](https://sjp.pwn.pl/poradnia/haslo/dedykowac;25010.html).
+
+Skan pomija też nazwy poziomów: [znajomości języka](https://certyfikatpolski.pl/o-egzaminie/kto-moze-zdawac-egzamin),
+np. „egzamin na poziomie B1”, oraz [egzaminu maturalnego](https://cke.gov.pl/egzamin-maturalny/egzamin-maturalny-w-formule-2015/o-egzaminie),
+np. „matura z biologii na poziomie rozszerzonym”. Przy „usługach na poziomie
+podstawowym” i „zysku na poziomie 8%” sygnał zostaje.
+
 W plikach Markdown przy podpowiedziach `KALKA/wata` skan czyta też proste
 wyróżnienia, np. `o **wierszu** dedykowanym babci` i `W _oparciu_ o`.
 Jeśli edytor złamie wiersz wewnątrz `_serwera dedykowanego_`, skan nadal

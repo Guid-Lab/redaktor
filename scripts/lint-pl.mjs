@@ -90,6 +90,30 @@ const inflectedWork = new Map([
 ]);
 const relative = /^ +(?:(?:mojej|mojemu|moim|naszej|naszemu|naszym) +)?(?:siostrze|bratu|matce|ojcu|rodzicom|babci|dziadkowi|dziadkom)(?![\p{L}\p{N}_])/iu;
 
+// Imię i nazwisko odbiorcy w celowniku rozstrzyga sens także przy książce.
+// Sama „książka dedykowana rodzicom” może być po prostu dla rodziców.
+const composed = "utw(?:ór|or(?:u|owi|em|ze|y|ów|om|ami|ach))|wiersz(?:a|owi|em|u|e|y|om|ami|ach)?|" +
+  "koncer(?:t(?:u|owi|em|y|ów|om|ami|ach)?|cie)|piosen(?:k(?:a|i|ę|ą|om|ami|ach)|ce|ek)|sona(?:t(?:a|y|ę|ą|om|ami|ach)?|cie)";
+const published = "książ(?:k(?:a|i|ę|ą|om|ami|ach)|ce|ek)|księ(?:g(?:a|i|ę|ą|om|ami|ach)|dze)|ksiąg|prac(?:a|y|ę|ą|e|om|ami|ach)?|" +
+  "powieś(?:ć|ci|cią|ciom|ciami|ciach)|poema(?:t(?:u|owi|em|y|ów|om|ami|ach)?|cie)|tom(?:u|owi|em|ie|y|ów|om|ami|ach)?|" +
+  "tomik(?:u|owi|iem|i|ów|om|ami|ach)?|zbi(?:ór|or(?:u|owi|em|ze|y|ów|om|ami|ach))";
+const authored = kinds => new RegExp(`(?<![\\p{L}\\p{M}\\p{N}_-])(?:${kinds})(?: +(?:opowiadań|wierszy|poezji|esejów))?` +
+  "(?: +(?:jest|był[ayo]?|są|został[ayo]?|zostały))? +$", "iu");
+const composedWork = authored(composed), anyWork = authored(`${composed}|${published}`);
+const title = "(?:(?:prof|ks|św)\\.|dr|profesor(?:owi)?|doktor(?:owi)?|panu|pani|księdzu|świętemu|świętej)";
+const givenName = "\\p{Lu}\\p{Ll}*(?:owi|emu|[eiy])(?![\\p{L}\\p{M}\\p{N}_])";
+const surname = "\\p{Lu}\\p{Ll}*(?:owi|emu|ej|[eiy])(?![\\p{L}\\p{M}\\p{N}_])";
+const oneName = new RegExp(`^ +${givenName}`, "u");
+const fullName = new RegExp(`^ +(?:(?:${title} +)+${surname}|${givenName} +${surname})`, "u");
+const namedRecipient = (before, after) =>
+  (fullName.test(after) && anyWork.test(before)) || (oneName.test(after) && composedWork.test(before));
+
+// Nazwy poziomów z ESOKJ i egzaminu maturalnego. „Usługi na poziomie
+// podstawowym” nie nazywają poziomu egzaminu.
+const languageLevel = /^ +(?:(?:co +najmniej|minimum) +)?(?:(?:biegłości|znajomości)(?: +(?:językowej|języka))? +)?[ABC][12](?![\p{L}\p{M}\p{N}_])/u;
+const examLevel = /^ +(?:podstawowym|rozszerzonym|dwujęzycznym)(?![\p{L}\p{M}\p{N}_])/iu;
+const exam = /(?<![\p{L}\p{M}\p{N}_])(?:matur(?:a|y|ze|ę|ą)|egzamin(?:u|owi|em|ie|y|ów|om|ami|ach)?|arkusz(?:a|owi|em|u|e|y|om|ami|ach)?)(?![\p{L}\p{M}\p{N}_])[^.!?;]*$/iu;
+
 const height = /^ +(?:morza|podłogi|gruntu|chodnika|lustra +wody|oczu|barków|łokci|pasa|kolan)(?= *(?:[.,!?:;)]|$))/iu;
 const closingTime = /^ +(?:roboczego|pracy)(?= *(?:[.,!?:;)]|$))/iu;
 
@@ -172,14 +196,15 @@ function literalPhrase(line, match) {
   const before = line.slice(Math.max(0, match.index - 100), match.index);
   const after = line.slice(end, end + 100);
   if (/^celem$/iu.test(match[0])) return statedGoal(before, after);
-  if (/^na poziomie$/iu.test(match[0])) return height.test(after);
+  if (/^na poziomie$/iu.test(match[0]))
+    return height.test(after) || languageLevel.test(after) || (examLevel.test(after) && exam.test(before));
   if (/^na koniec dnia$/iu.test(match[0]))
     return closingTime.test(after) || /^ +roboczego +(?:zaplanowano|wyznaczono|przewidziano)(?![\p{L}\p{N}_])/iu.test(after);
   if (/^(?:za)?adresować$/iu.test(match[0]))
     return mailAfter.test(after) || (mailBefore.test(before) &&
       /^(?: *[.!?,]| *$| +(?:do|przed|ręcznie|czytelnie)(?![\p{L}\p{N}_]))/iu.test(after));
   return /^dedykowan/iu.test(match[0]) &&
-    (/^ +pamięci(?![\p{L}\p{N}_])/iu.test(after) ||
+    (/^ +pamięci(?![\p{L}\p{N}_])/iu.test(after) || namedRecipient(before, after) ||
       (relative.test(after) && (work.test(before) || inflectedWork.get(match[0].toLowerCase())?.test(before))));
 }
 

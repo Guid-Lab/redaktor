@@ -27,7 +27,8 @@ zakres, wykonawcę, stopień pewności lub termin branżowy. W korekcie pozostaw
 - „w kontekście X” → „jeśli chodzi o X” / „co do X”.
 - „Na poziomie” może określać wysokość, wartość lub etap. Zachowaj np. „na poziomie
   morza”. „Sprzedaż była na poziomie około stu sztuk” można skrócić do
-  „Sprzedano około stu sztuk”. Nie usuwaj przybliżenia.
+  „Sprzedano około stu sztuk”. Nie usuwaj przybliżenia. Nazwy poziomów zostają:
+  „egzamin na poziomie B1”, „matura na poziomie rozszerzonym”.
 - „dedykowany” → „przeznaczony” / „skierowany do” / „osobny”.
 - „pójść głębiej w temat” / „deep dive” → „zgłębić” / „wgryźć się”.
 - „w temacie X” → „w sprawie X”.

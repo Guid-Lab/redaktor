@@ -477,3 +477,34 @@ for (const part of ["minikoncercie","e-wierszu","xwierszu","wierszu\t","1wierszu
   test("granica nazwy utworu " + part, () => {
     assert.deepEqual(frags(lint(part + " dedykowanym ojcu."), "KALKA/wata"), ["dedykowanym"]);
   });
+
+for (const s of [
+  "Księga dedykowana Jerzemu Święchowi ukazała się w maju.",
+  "Praca jest dedykowana profesorowi Waleremu Pisarkowi, badaczowi prasy.",
+  "Wiersze dedykowane Nadziei Artymowicz.", "Sonata dedykowana Annie.",
+  "Wydał powieść dedykowaną św. Teresie.", "W tomie esejów dedykowanym Marii Skłodowskiej-Curie",
+  "Album z książką dedykowaną prof. Nowakowi.", "Poemat został dedykowany Adamowi Mickiewiczowi.",
+  "Egzamin na poziomie B1.", "Zna angielski na poziomie co najmniej C1.", "Kurs na poziomie B2/C1.",
+  "Kurs na poziomie biegłości językowej B2.", "Lektor na poziomie minimum C2.",
+  "Matura z biologii na poziomie rozszerzonym.", "Egzamin z chemii, zdawany na poziomie podstawowym.",
+  "Arkusze z historii na poziomie dwujęzycznym",
+]) test("nazwa poziomu lub dedykacja osobie: " + s, () => assert.deepEqual(frags(lint(s), "KALKA/wata"), []));
+
+for (const [s, frag] of [
+  ["Książka dedykowana rodzicom.", "dedykowana"], ["Książka dedykowana Annie.", "dedykowana"],
+  ["Książka dedykowana Nowym Użytkownikom.", "dedykowana"], ["Praca dedykowana Zespołom Projektowym.", "dedykowana"],
+  ["Praca dedykowana Annie z działu kadr.", "dedykowana"], ["Książka dedykowana jerzemu nowakowi.", "dedykowana"],
+  ["Książka dedykowana profesorowi.", "dedykowana"], ["Pracownik dedykowany Janowi Kowalskiemu.", "dedykowany"],
+  ["Serwer dedykowany Janowi Kowalskiemu.", "dedykowany"], ["Wiersze dedykowane dla Nadziei Artymowicz.", "dedykowane"],
+  ["Książka dedykowana Nowej Klientce.", "dedykowana"], ["Wiersz dedykowany Klientom.", "dedykowany"], ["E-książka dedykowana Janowi Kowalskiemu.", "dedykowana"],
+  ["Usługi na poziomie podstawowym.", "na poziomie"], ["Matura minęła. Usługi na poziomie podstawowym.", "na poziomie"],
+  ["Egzamin na poziomie oczekiwań.", "na poziomie"], ["Egzaminator ocenia na poziomie podstawowym.", "na poziomie"],
+  ["Zysk na poziomie B12.", "na poziomie"], ["Zysk na poziomie D1.", "na poziomie"],
+  ["Zysk na poziomie C2H.", "na poziomie"], ["Wynik na poziomie co najmniej 80%.", "na poziomie"],
+  ["Wynik na poziomie b2.", "na poziomie"],
+]) test("sygnał zostaje: " + s, () => assert.deepEqual(frags(lint(s), "KALKA/wata"), [frag]));
+
+test("dedykacja i poziom w złamanym wierszu", () => {
+  const x = "Praca jest dedykowana\nprofesorowi Waleremu Pisarkowi. 🎓 Kurs dedykowany Janowi Nowakowi.\nEgzamin z chemii odbył się\nna poziomie podstawowym.";
+  assert.deepEqual(ids(lint(x), "KALKA/wata").map(c => [c.line, c.column, c.frag]), [[2, 40, "dedykowany"]]);
+});

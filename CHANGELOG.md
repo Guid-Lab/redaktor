@@ -2,6 +2,14 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.211] - 2026-12-22
+
+### Fixed
+- `KALKA/wata` nie zgłasza już „na poziomie” przy poziomie znajomości języka, np. „na poziomie B1”, ani przy nazwie poziomu egzaminu, np. „matura na poziomie rozszerzonym”. Przed wartością, np. „na poziomie 8%”, sygnał zostaje.
+- `KALKA/wata` pomija dedykację utworu lub książki konkretnej osobie, np. „Księga dedykowana Jerzemu Święchowi”. Przy „książce dedykowanej rodzicom” sygnał zostaje.
+
+Szczegóły: [Ochrona nazw i dosłowne użycia](docs/slownik.md#skan-stylu-ochrona-nazw-i-dosłowne-użycia).
+
 ## [1.17.210] - 2026-12-22
 
 ### Fixed
