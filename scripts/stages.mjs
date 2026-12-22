@@ -3,24 +3,24 @@
 import { couples, read, rest } from "./shifts.mjs";
 import { changed, locate } from "./tense.mjs";
 
-const hint = /(?<!\p{L})(?:trwa|zacz|rozpocz|rusz|(?:wy)?start|wszcz|w toku|kontynu|wstrzym|zawies|przerw|przeryw|wzn[oa]w|(?:za|s)?kończ|przesta|zerwa|umorz|umarz|nadal|wciąż|ciągle|w dalszym|jeszcze|już|zn[oó]w|ponown|wkrótce|niebawem|niedługo|w najbliższ|w przyszłości|kiedyś|później|w wolnej|niezwłocznie|bezzwłocznie|natychmiast|od razu|niedawno|ostatnio|daw(?:no|niej)|niegdyś|obecnie|aktualnie|teraz|na razie|na stałe|na zawsze|tymczas|chwilow|czasowo|trwale)/iu;
+const hint = /(?<!\p{L})(?:trwa|zacz|rozpocz|rusz|(?:wy)?start|wszcz|w toku|kontynu|wstrzym|zawies|przerw|przeryw|wzn[oóa]w|(?:za|s)?kończ|przesta|zerwa|umorz|umarz|nadal|wciąż|ciągle|w dalszym|jeszcze|już|zn[oó]w|ponown|wkrótce|niebawem|niedługo|w najbliższ|w przyszłości|kiedyś|później|w wolnej|niezwłocznie|bezzwłocznie|natychmiast|od razu|niedawno|ostatnio|daw(?:no|niej)|niegdyś|obecnie|aktualnie|teraz|na razie|na stałe|na zawsze|tymczas|chwilow|czasowo|trwale)/iu;
 
 const steps = [
   ["start", "past", /^(?:roz)?począ[łt]\p{L}*$|^(?:roz)?poczę(?:ł\p{L}+|li\p{L}*|t[aoeyą]|tych|tego|tej)$|^zaczą[łt]\p{L}*$|^zaczę(?:ł\p{L}+|li\p{L}*|t[aoeyą])$|^(?:ruszy|wystartowa)(?:ł\p{L}*|li\p{L}*)$|^wszczę(?:ł\p{L}+|li\p{L}*|t[aoeyą]|to)$|^wszczął\p{L}*$/u],
-  ["start", "next", /^(?:rozpoczn|zaczn|wszczn)(?:ę|ie|iesz|iemy|iecie|ą)$|^rusz(?:y|ą|ysz|ymy|ycie)$|^wystartuj(?:e|ą|ę|emy)$/u],
+  ["start", "next", /^(?:rozpoczn|zaczn|wszczn)(?:ę|ie|iesz|iemy|iecie|ą)$|^rusz(?:y|ą|ysz|ymy|ycie)$|^wystartuj(?:e|ą|ę|emy)$|^(?:rozpoczn|zaczn)ij(?:cie|my)?$/u],
   ["start", "now", /^(?:rozpoczyna|zaczyna|wszczyna|rusza)(?:m|sz|my|cie|ją)?$|^startuj(?:e|ą|ę|emy)$/u],
-  ["run", "now", /^trwa(?:ją)?$|^kontynuuj(?:e|ę|ą|esz|emy|ecie)$|^kontynuowan[aeyi]$/u],
+  ["run", "now", /^trwa(?:ją)?$|^kontynuuj(?:e|ę|ą|esz|emy|ecie)$|^kontynuowan[aeyi]$|^kontynuuj(?:cie|my)?$/u],
   ["pause", "past", /^(?:wstrzyma|przerwa)(?:ł\p{L}*|li\p{L}*|no|n[yaei])$|^zawiesi(?:ł\p{L}*|li\p{L}*)$|^zawiesz(?:ono|on[yaei]|eni)$/u],
-  ["pause", "next", /^wstrzyma(?:m|sz|my|cie|ją)?$|^zawiesz(?:ę|ą)$|^zawiesi(?:sz|my|cie)?$|^przerw(?:ę|ie|iemy|ą)$/u],
-  ["pause", "now", /^wstrzymuj(?:e|ą|ę|emy)$|^(?:zawiesza|przerywa)(?:m|my|ją)?$/u],
+  ["pause", "next", /^wstrzyma(?:m|sz|my|cie|ją)?$|^zawiesz(?:ę|ą)$|^zawiesi(?:sz|my|cie)?$|^przerw(?:ę|ie|iemy|ą|ij(?:cie|my)?)$|^wstrzymaj(?:cie|my)?$|^zawieś(?:cie|my)?$/u],
+  ["pause", "now", /^wstrzymuj(?:e|ą|ę|emy)$|^(?:zawiesza|przerywa)(?:m|my|ją|j|jcie|jmy)?$/u],
   ["back", "past", /^wznowi(?:ł\p{L}*|li\p{L}*|ono|on[yaei]|eni)$/u],
-  ["back", "next", /^wznowi(?:ę|ą|sz|my|cie)?$/u],
+  ["back", "next", /^wznowi(?:ę|ą|sz|my|cie)?$|^wznów(?:cie|my)?$/u],
   ["back", "now", /^wznawia(?:m|my|ją)?$/u],
   ["end", "past", /^(?:za|s)?kończy(?:ł\p{L}*|li\p{L}*)$|^(?:za|s)kończ(?:ono|on[yaei]|eni)$/u],
-  ["end", "next", /^(?:za|s)kończ(?:y|ę|ą|ysz|ymy|ycie)$/u],
+  ["end", "next", /^(?:za|s)kończ(?:y|ę|ą|ysz|ymy|ycie|cie|my)?$/u],
   ["end", "now", /^kończ(?:y|ę|ą|ysz|ymy|ycie)$/u],
   ["stop", "past", /^przesta(?:ł\p{L}*|li\p{L}*|no)$|^zerwa(?:ł\p{L}*|li\p{L}*|no|n[yaei])$|^umorz(?:ył\p{L}*|yli\p{L}*|ono|on[yaei])$/u],
-  ["stop", "next", /^przestan(?:ę|ie|iemy|iecie|ą)$|^zerw(?:ie|ą|iemy)$|^umorz(?:y|ą|ymy)$/u],
+  ["stop", "next", /^przestan(?:ę|ie|iemy|iecie|ą)$|^przestań(?:cie|my)?$|^zerw(?:ie|ą|iemy)$|^umorz(?:y|ą|ymy)$/u],
   ["stop", "now", /^przestaj(?:e|ę|ą|emy)$|^umarza(?:ją|my)?$/u],
 ];
 const split = (text) => text.split("|").map(x => x.split(" "));
@@ -46,7 +46,12 @@ const digits = /^(?:\p{N}.*|od|do|za|przez|około|ok|ponad|prawie|maksymalnie|mi
 
 function scan(words) {
   const out = [];
-  const no = (n) => words[n - 1]?.word === "nie" || (/^(?:się|już|jeszcze)$/u.test(words[n - 1]?.word ?? "") && words[n - 2]?.word === "nie");
+  // „Nie została jeszcze zakończona”: między „nie” a etapem stoi słowo posiłkowe albo drobne.
+  const no = (n) => {
+    let k = n - 1;
+    while (k > n - 4 && /^(?:się|już|jeszcze|jest|są|był[aoy]?|będzie|będą|został[aoy]?|zostanie|zostaną)$/u.test(words[k]?.word ?? "")) k--;
+    return words[k]?.word === "nie";
+  };
   for (let n = 0; n < words.length; n++) {
     const { word } = words[n];
     const hit = list.find(x => x.words.every((w, k) => words[n + k]?.word === w));

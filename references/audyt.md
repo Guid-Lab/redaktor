@@ -1049,7 +1049,13 @@ nieodwołalna” i „Decyzja jest odwołalna”, „Nie wszyscy otrzymali premi
 i „Część nie otrzymała premii”. Przy takiej parafrazie sprawdź ton: podwójne
 przeczenie bywa ostrożniejsze niż proste twierdzenie i autor mógł wybrać je
 celowo. „Urząd nie odmówił wydania zgody” → „Urząd wydał zgodę” zostaje
-alarmem, bo brak odmowy to jeszcze nie zgoda. Gdy „nie” przeszło do innej
+alarmem, bo brak odmowy to jeszcze nie zgoda. „Odmówił”, „zapomniał”,
+„przestał”, „zaniechał”, „powstrzymał się od”, „zrezygnował z”, „unika”
+i „uchyla się od” przeczą czynności bez słowa „nie”: „Odmówił podpisania
+umowy” i „Nie podpisał umowy” to możliwa parafraza, a „Odmówił podpisania
+umowy” → „Podpisał umowę” daje `NEGACJA`. Przy takiej parafrazie sprawdź, czy
+nie zginęła ważna informacja: odmowa to decyzja, a „zapomniał” podaje
+przyczynę. Gdy „nie” przeszło do innej
 części zdania i stanęło przy innej czynności, audyt daje `ZAKRES-NEGACJI`:
 „Klient nie zgłosił, że towar jest uszkodzony” → „Klient zgłosił, że towar nie
 jest uszkodzony”, „Nie ulega wątpliwości, że termin minął” → „Termin nie

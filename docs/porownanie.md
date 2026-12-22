@@ -363,6 +363,31 @@ kierownik”. „Urząd nie odmówił wydania zgody” → „Urząd wydał zgod
 `NEGACJA`, bo brak odmowy nie oznacza jeszcze zgody. Tak samo „Nigdy nie
 prosimy o hasło” → „Nie prosimy o hasło”: zdanie traci siłę.
 
+#### Czasownik, który sam przeczy
+
+„Odmówił”, „zapomniał”, „przestał”, „zaniechał”, „powstrzymał się od”,
+„zrezygnował z”, „unika”, „uchyla się od” i „uniemożliwia” mówią, że czynności
+nie ma, choć w zdaniu nie pada „nie”. Audyt porównuje czynność, a nie samą
+liczbę słów „nie”:
+
+| Przed | Po | Wynik |
+|---|---|---|
+| Odmówił podpisania umowy | Nie podpisał umowy | możliwa parafraza |
+| Odmówił podpisania umowy | Podpisał umowę | `NEGACJA` |
+| Nie zapomniał wysłać faktury | Wysłał fakturę | możliwa parafraza |
+| Nie zapomniał wysłać faktury | Nie wysłał faktury | `NEGACJA` |
+| Przestał palić | Już nie pali | możliwa parafraza |
+| Przestał palić | Pali | `NEGACJA` |
+| Unikaj podawania hasła | Podawaj hasło | `NEGACJA` |
+| Zaprzeczył, że znał ofiarę | Twierdzi, że nie znał ofiary | możliwa parafraza |
+
+Parafraza nie zawsze oddaje wszystko. „Odmówił” mówi o decyzji, „zapomniał”
+o przyczynie, a samo „nie podpisał” o żadnej z nich. Gdy to ważne, zostaw
+pierwotny czasownik. „Przestał przyjmować” → „nie przyjmuje” bez słowa „już”
+daje `NEGACJA`, bo znika informacja o zmianie. „Zapobiega korozji” → „Powoduje
+korozję” daje `PRZECIWIENSTWO`, a „Kontynuuj leczenie” → „Przerwij leczenie”
+daje `CZAS`.
+
 ### Etap i sposób przekazania
 
 Sygnał `ETAP` pozwala wychwycić np. zmianę „Po nadaniu listu” na

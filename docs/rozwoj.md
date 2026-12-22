@@ -53,6 +53,7 @@ redaktor/
 │   ├── exchange.mjs         informacje zamienione między zdaniami
 │   ├── words.mjs            zdania, w których zmieniło się jedno słowo: „wniosek” i „skarga”
 │   ├── hidden.mjs           przeczenie w słowie: „nieopłacenie faktury” i „jeśli nie opłacisz”
+│   ├── refusals.mjs         czasowniki, które przeczą: „odmówił podpisania” i „nie podpisał” albo „podpisał”
 │   ├── litotes.mjs          dwa przeczenia zamiast twierdzenia: „nie jest wykluczone” i „możliwe”, „nikt nie zgłosił” i „nie zgłoszono”
 │   ├── scope.mjs            przeczenie przeniesione do innej części zdania: „nie zgłosił, że jest” i „zgłosił, że nie jest”
 │   ├── clauses.mjs          rzeczownik zamiast zdania: „po otrzymaniu wpłaty” i „gdy otrzymamy wpłatę”

@@ -2,6 +2,17 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.199] - 2026-12-22
+
+### Fixed
+- Czasownik, który sam przeczy, jest porównywany z czynnością. „Odmówił podpisania umowy.” → „Podpisał umowę.”, „Zapomniał wysłać fakturę.” → „Wysłał fakturę.” i „Przestał palić.” → „Pali.” dają `NEGACJA`. Wcześniej takie zmiany przechodziły bez sygnału.
+- Ten sam sens nie daje już zbędnego alarmu: „Odmówił podpisania umowy.” → „Nie podpisał umowy.”, „Nie zapomnij zabrać dowodu.” → „Zabierz dowód.”, „Nie przerywaj leczenia.” → „Kontynuuj leczenie.”, „Sprawa nie jest zakończona.” → „Sprawa trwa.” i „nadal nie działa” → „wciąż nie działa”.
+- „Zapobiega korozji” → „powoduje korozję” i „hamuje” → „przyspiesza” dają `PRZECIWIENSTWO`, a „Kontynuuj leczenie” → „Przerwij leczenie” i „Wznów” → „Zakończ” dają `CZAS`.
+
+Szczegóły: [porownanie.md](docs/porownanie.md#czasownik-który-sam-przeczy).
+
+Z 251 nowych par kontrolnych 238 jest zgodnych, a w poprzedniej wersji było ich 79. Sonda na 12586 parach daje 513 niezgodności zamiast 677 i nie dodaje żadnej nowej. Fuzz różnicowy na dokumentacji i materiałach badawczych pokazał dwie różnice, obie to poprawna dodatkowa `NEGACJA` przy dopisanym lub usuniętym „nie”.
+
 ## [1.17.198] - 2026-12-22
 
 ### Added

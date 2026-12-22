@@ -112,6 +112,21 @@ function double(p, n) {
       return k < 0 ? null : { other: [], skip: [q.words[k].word], at: q.words[k] };
     } };
   }
+  // „Nie przerywaj leczenia” i „kontynuuj leczenie”.
+  if (/^przerywa(?:j(?:cie|my)?|ć|no|[łl]\p{L}*|sz|my|ją|m)?$/u.test(b)) {
+    return { own: [no], skip: [b], need: 1, test(q) {
+      const k = plainly(q, /^kontynu(?:uj|owa[ćłln])/u);
+      return k < 0 || find(q, /^przer(?:w|yw)/u) >= 0 ? null : { other: [], skip: [q.words[k].word], at: q.words[k] };
+    } };
+  }
+  // „Sprawa nie została jeszcze zakończona” i „sprawa nadal trwa”.
+  const last = w.slice(n + 1, n + 5).findIndex(y => /^zakończ(?:on[aeyi]|ono|y[łl]\p{L}*)$/u.test(y.word));
+  if (last >= 0 && w.slice(n + 1, n + 1 + last).every(y => is.test(y.word) || /^(?:został[aoy]?|się|jeszcze|dotąd|nadal|wciąż)$/u.test(y.word))) {
+    return { own: [no], skip: [...w.slice(n + 1, n + 2 + last).map(y => y.word), "nadal", "wciąż", "ciągle"], need: 1, test(q) {
+      const k = plainly(q, /^trwa(?:ją|ł[aoy]?|ły)?$/u);
+      return k < 0 ? null : { other: [], skip: [q.words[k].word], at: q.words[k] };
+    } };
+  }
   // „Nie ulega wątpliwości, że termin minął”: zdanie twierdzi to samo z pewnością albo bez dopowiedzenia.
   if (b === "ulega" && c === "wątpliwości") {
     return { own: [no], skip: [b, c, "pewno", "pewnością", "wątpienia", "niewątpliwie"], need: 1, test(q) {

@@ -72,7 +72,10 @@ function reordered(a, b) {
 }
 
 // `tail` to część zdania po przeczeniu.
-export function sameLead(a, b, verb, anchorStem) {
+// „Sklep nadal nie działa” i „sklep wciąż nie działa”, „dawno nie padało” i „od dawna nie padało” różnią się tylko słowem.
+const plainTime = (x) => ({ ...x, lead: x.lead.replace(/(?<!\p{L})(?:wciąż|ciągle|jeszcze|w dalszym ciągu)$/u, "nadal").replace(/(?<!\p{L})od dawna$/u, "dawno") });
+export function sameLead(one, two, verb, anchorStem) {
+  const [a, b] = [one, two].map(plainTime);
   const stem = (word) => anchorStem(word).replace(/(?<=\p{L}{3})[aeoę]$/u, "");
   const first = splits(a.lead, stem), second = splits(b.lead, stem);
   if (reordered(a, b)) return true;

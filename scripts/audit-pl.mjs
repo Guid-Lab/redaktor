@@ -50,6 +50,7 @@ import { settleForces } from "./force.mjs";
 import { settleAbsences } from "./absence.mjs";
 import { compareHidden, settleHidden } from "./hidden.mjs";
 import { settleLitotes, turnedDenial } from "./litotes.mjs";
+import { compareRefusals, settleRefusals } from "./refusals.mjs";
 import { compareScope } from "./scope.mjs";
 import { compareClauses, compareOrder, settleClauses } from "./clauses.mjs";
 import { compareRhythms, readRhythms, settleRhythms } from "./rhythm.mjs";
@@ -1629,6 +1630,7 @@ function compareTexts(before, after, { events = false, morfeusz = false, glossar
   remaining = settleAbsences([first.rows, second.rows], remaining, forces);
   remaining = settleHidden([first.rows, second.rows], remaining, forces);
   remaining = settleLitotes([first.rows, second.rows], remaining, forces);
+  remaining = settleRefusals([first.rows, second.rows], remaining, forces);
   remaining = settleClauses([first.rows, second.rows], remaining, forces);
   compareNumerals(first.numbers, second.numbers, remaining, changes, [first.rows, second.rows]);
   if (glossary && compareOffers([first.cards,second.cards],remaining,changes))
@@ -1720,6 +1722,7 @@ function compareTexts(before, after, { events = false, morfeusz = false, glossar
   lostSpan([first.rows, second.rows], changes, redundant, spanLength, settledSpans);
   mirroredParts(mirrors, changes, redundant, (frag) => dayParts(frag)[0]?.key ?? frag.toLowerCase());
   compareHidden([first.rows, second.rows], changes, redundant);
+  compareRefusals([first.rows, second.rows], changes, redundant);
   compareClauses([first.rows, second.rows], changes);
   compareOrder([first.rows, second.rows], changes);
   compareNames([first.rows, second.rows], changes, redundant);

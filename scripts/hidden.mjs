@@ -13,7 +13,7 @@ const denial = /^(?:nie|bez|ani|brak(?:|u|iem|uje|ło|nie)|zabrak\p{L}+)$/u;
 const turn = /^(?:chyba|dopóki|póki|zanim|inaczej|zamiast|dopiero|poza|oprócz|prócz|wyjąt\p{L}+|uchyl\p{L}+|odm[oó]w\p{L}+|zaniech\p{L}+|zapomn\p{L}+|unik\p{L}+|zaleg\p{L}+|obowiąz\p{L}+|musi\p{L}*|muszą|trzeba|należy|powin\p{L}+)$/u;
 const ahead = /^(?:do|na|przed|o|aż|bez|od)$/u;
 const forms = new Map();
-const futures = (list) => {
+export const futures = (list) => {
   const id = list.join(" ");
   if (!forms.has(id)) { if (forms.size > 5000) forms.clear(); forms.set(id, new Set(list.flatMap(later))); }
   return forms.get(id);
@@ -79,12 +79,12 @@ export function same(h, words, k, frame) {
 
 // Spójniki i czasowniki skutku zmieniają się razem z konstrukcją, więc nie świadczą o treści zdania.
 export const link = /^(?:jeśli|jeżeli|gdy|kiedy|jak|ile|przypadku|razie|warunkiem|s?powoduj\p{L}+|skutkuj\p{L}+|oznacza|grozi|będ\p{L}+|ją|je|go|mu|ci|cię|ciebie|obowiązków|zadań|należy|musi|muszą)$/u;
-export function read(text) {
+export function read(text, least = 2) {
   const out = [];
   for (const m of text.matchAll(sentence)) {
     if (m[0].length > 1500) continue;
     const words = [...m[0].toLowerCase().matchAll(/[\p{L}\p{N}]+|[,;:]/gu)].map(x => ({ word: x[0], at: m.index + x.index }));
-    if (words.length < 2) continue;
+    if (words.length < least) continue;
     const row = { words, text: words.map(x => x.word).join(" "), place: out.length };
     row.no = words.filter(x => denial.test(x.word)).length;
     row.keys = new Set(words.filter(x => /^[\p{L}\p{N}]/u.test(x.word) && !loose.has(x.word) && !link.test(x.word)).map(x => key(x.word)));

@@ -8,7 +8,7 @@ import { readPoints, pointChanged } from "./points.mjs";
 // Każda grupa ma dwa bieguny. „binary” oznacza, że przeczenie jednego bieguna daje drugi.
 const groups = [
   { name: "strona",
-    a: /^(?:sprzedawc|sprzedając|zbywc|wynajmując|wydzierżawiając|\p{L}+odawc|zamawiając|wierzyciel|nadawc|dostawc|pow[oó]d(?:$|[auy]|em|owi|zie|ow[aie]|ami|ach|ki|ką|kę|ce|ek)|darczyńc|ubezpieczyciel)/u,
+    a: /^(?:sprzedawc|sprzedając|zbywc|wynajmując|wydzierżawiając|\p{L}+odawc|zamawiając|wierzyciel|nadawc|dostawc|pow[oó]d(?:[auy]|em|om|zie|ow(?:a|e|i|ie|ych|ym|ej)|ów|ami|ach|k(?:[aioąę]|ami|ach|om)|ce|ek)?$|darczyńc|ubezpieczyciel)/u,
     b: /^(?:kupując|nabywc|najemc|dzierżawc|\p{L}+obiorc|wykonawc|pracowni[kc]|dłużni[kc]|odbiorc|adresa[tc]|pozwan|obdarowan|ubezpieczon)/u },
   { name: "zgoda", binary: true,
     a: /^(?:zgod[ayęąz]|zgód|zezw[oaó]l|pozw[oaó]l|dozw[oaó]l|dopuszcz|dopuści|zatwierdz|zaakcept|akcept|uwzględni|udziel|przyzna[ćłnj]|aprob|uzna[ćłnjw]|nakaz|przyję|przyją|przyjm|uchwal|wybra[ćłn]|wybier)/u,
@@ -39,7 +39,7 @@ const groups = [
   { name: "długość", a: /^(?:dług(?:[iaąo]|ie|iego|iej|im|ich|imi)$|długo\p{L}{4,}|dłuż|najdłuż|przedłuż|wydłuż)/u, b: /^(?:krót|najkrót|króc|skróc|skrac)/u },
   { name: "waga", a: /^(?:cięż(?!ar)|najcięż)/u, b: /^(?:lekk|lżej|najlżej)/u },
   { name: "jakość", a: /^(?:lepsz|lepiej|najlep|dobrze$|dobr(?:[yaeą]|ego|ej|ym|ych|ymi)$)/u, b: /^(?:gorsz|gorzej|najgor|źle$|zł(?:[yaeą]|ego|ej|ym|ych|ymi)$)/u },
-  { name: "tempo", a: /^(?:szybsz|szybciej|szybk|najszyb|przy[sś]piesz)/u, b: /^(?:wolniej|najwolniej|powoln|powoli$|opóźni|spowolni|spowaln)/u },
+  { name: "tempo", a: /^(?:szybsz|szybciej|szybk|najszyb|przy[sś]piesz)/u, b: /^(?:wolniej|najwolniej|powoln|powoli$|opóźni|spowolni|spowaln|(?:za|wy|po)?ham(?:uj|ow))/u },
   { name: "cena", a: /^(?:tańsz|taniej|najtań|tani(?:[aeoą]|ego|ej|m|ch|mi)?$|potani|stani(?:eć|ej|ał|el))/u,
     b: /^(?:droższ|drożej|najdroż|drog(?:[aiąo]|ie|iego|iej|im|ich|imi)$|podroż|zdroż)/u },
   { name: "częstość", a: /^(?:częst|częściej|najczęś)/u, b: /^(?:rzadk|rzadziej|rzadsz|najrzad|nieczęst)/u },
@@ -106,6 +106,7 @@ const groups = [
   { name: "dowód", a: /^(?:wykaz(?:a[ćłln]|uj|yw)|stwierdz|stwierdź)/u, b: /^wyklucz/u },
   { name: "stanowisko", a: /^awans/u, b: /^z?degrad/u },
   { name: "poprawność", binary: true, a: /^(?:poprawn|prawidłow)/u, b: /^(?:błędn|niepoprawn|nieprawidłow|wadliw)/u },
+  { name: "skutek", a: /^(?:powoduj|spowodowa|wywołuj|wywoła[łln])/u, b: /^zapobie(?:g|ż)/u },
   { name: "przerwa", a: /^wzn[oóa]w/u, b: /^(?:zawie[sś]|zawiesz|wstrzym)/u },
   // „Przyznano zasiłek” i „odebrano zasiłek”. „Laureat odebrał nagrodę” mówi jednak o odbiorze,
   // więc biegun obejmuje tylko formy bez wykonawcy: „odebrano”, „odebrany”, „odebrać”.
