@@ -29,6 +29,7 @@ https://sjp.pwn.pl/zasady/99-interpunkcja-polska--podsumowanie;629884.html
   - [A8. Wyrażenia wprowadzające wyjaśnienia i wyliczenia (czyli, to jest, to znaczy) — przecinek z OBU stron](#a8-wyrażenia-wprowadzające-wyjaśnienia-i-wyliczenia-czyli-to-jest-to-znaczy-przecinek-z-obu-stron)
   - [A9. Wtrącenie wydzielane z OBU stron (znak otwierający wymaga domykającego)](#a9-wtrącenie-wydzielane-z-obu-stron-znak-otwierający-wymaga-domykającego)
   - [A10. „to” jako łącznik orzeczenia imiennego — BEZ przecinka](#a10-to-jako-łącznik-orzeczenia-imiennego-bez-przecinka)
+  - [A11. Okolicznik na początku zdania — BEZ przecinka](#a11-okolicznik-na-początku-zdania-bez-przecinka)
 - [B. REGUŁY ZALEŻNE OD STRUKTURY / INTENCJI (nie stawiaj [BŁĄD] bez analizy)](#b-reguły-zależne-od-struktury-intencji-nie-stawiaj-błąd-bez-analizy)
   - [B1. „jak”: przecinek TYLKO gdy wprowadza zdanie (z orzeczeniem); zwykłe porównanie — BEZ](#b1-jak-przecinek-tylko-gdy-wprowadza-zdanie-z-orzeczeniem-zwykłe-porównanie-bez)
   - [B2. „niż”: przecinek gdy po nim orzeczenie (zdanie); porównanie niezdaniowe — BEZ](#b2-niż-przecinek-gdy-po-nim-orzeczenie-zdanie-porównanie-niezdaniowe-bez)
@@ -88,6 +89,7 @@ https://sjp.pwn.pl/zasady/99-interpunkcja-polska--podsumowanie;629884.html
 - Dobrze: „Kupił chleb i mleko.” / „Pojadę w góry albo nad morze.” / „Nie znam Paryża ani Marsylii.”
 - [RJP, 12.2 pkt 1 i 5](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=67). Odróżnij spójnik łączący człony
   od miejsca, w którym trzeba domknąć wtrącenie lub zdanie podrzędne.
+- Skan wskazuje przecinek przed pojedynczym „oraz” jako `PRZECINEK-ZBEDNY`.
 - Cytat (poziom zdań): „Nie rozdzielamy przecinkiem zdań złożonych współrzędnie połączonych
   następującymi spójnikami:” z przykładem „Pojadę na Mazury albo wybiorę się w Bieszczady.”
   (reguła [371]) https://sjp.pwn.pl/zasady/371-90-D-2-Zdania-wspolrzedne-polaczone-spojnikami-lacznymi-rozlacznymi-wylaczajacymi;629785.html
@@ -206,6 +208,17 @@ https://sjp.pwn.pl/zasady/99-interpunkcja-polska--podsumowanie;629884.html
   wprowadza zdanie współrzędne” (dr J. Grzenia, 2.11.2009)
   https://sjp.pwn.pl/poradnia/haslo/przecinek-przed-to;10598.html
 - Test: jeśli „to” można zastąpić przez „to jest” lub „jest” — bez przecinka.
+
+### A11. Okolicznik na początku zdania — BEZ przecinka
+- Reguła: poza jednorodnymi okolicznikami „okoliczników nie rozdziela się przecinkami”
+  ([RJP, 12.1.1, pkt 5](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=63)).
+  Okolicznik otwierający zdanie nie jest wtrąceniem, nawet gdy jest długi.
+- Źle: „Ponadto, klient może odstąpić od umowy.” / „W przypadku awarii, należy wezwać serwis.”
+- Dobrze: „Ponadto klient może odstąpić od umowy.” / „W przypadku awarii należy wezwać serwis.”
+- Przecinek zostaje, gdy otwiera lub zamyka zdanie podrzędne, imiesłowowe albo wtrącenie:
+  „Ponadto, jeśli klient zapłaci, umowa wygasa.” / „W przypadku awarii, o której mowa w § 3,
+  należy wezwać serwis.”
+- Skan wskazuje takie miejsca jako `PRZECINEK-ZBEDNY`.
 
 ---
 
@@ -352,3 +365,5 @@ wracam”. Nie dodawaj go wewnątrz połączenia „i który” w przykładzie z
 8. „jak”/„niż” — jest po nim orzeczenie? → tak: przecinek; nie: bez (B1, B2). NAJPIERW to sprawdź,
    zanim zgłosisz brak przecinka jako błąd.
 9. Gdzie przebiega granica zdania z „który”? Sprawdź przyimek, domknięcie i połączenie z „i” (A1, A5).
+10. Przecinek po „ponadto”, „w związku z tym”, „w przypadku…” na początku zdania? → usuń go,
+    chyba że otwiera lub zamyka zdanie podrzędne albo wtrącenie (A11).

@@ -25,6 +25,7 @@ import { capitals } from "./capitals.mjs";
 import { quantity } from "./quantity.mjs";
 import { pleonasms, doubled } from "./pleonasms.mjs";
 import { comma, missingComma } from "./comma.mjs";
+import { surplusHits } from "./surplus.mjs";
 import { calendarHits } from "./calendar.mjs";
 import { insertions } from "./insertions.mjs";
 import { genitiveChains } from "./genitives.mjs";
@@ -339,6 +340,7 @@ export function lint(text, genre = "doc", mode = "redakcja", { index = false, mo
     chatMarks(outsideCode[i], (at, mark) => emit(at, "ZNACZNIK-CZATU", visible(mark)));
     unicodeHits(plain, emit, genre);
     const normalized = plain.replace(/\p{Zs}/gu, " ");
+    surplusHits(normalized, (at, end) => emit(at, "PRZECINEK-ZBEDNY", original[i].slice(at, end)));
     calendarHits(normalized, (at, end, id, expected) => emit(at, id, original[i].slice(at, end), expected && { expected }));
     let context, phraseContext;
     for (const [rx, id, cls] of PAT) {

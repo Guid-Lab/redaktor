@@ -111,6 +111,7 @@ Wszystkie sygnały lintera i porównania wraz z miejscem opisu.
 | `PRZECINEK-KTORY` | [Linter: Sygnały](linter.md#sygnały) |
 | `PRZECINEK-SPOJNIK` | [Linter: Sygnały](linter.md#sygnały) |
 | `PRZECINEK-W-SPOJNIKU` | [Linter: Znaki i układ tekstu](linter.md#znaki-i-układ-tekstu) |
+| `PRZECINEK-ZBEDNY` | [Linter: Sygnały](linter.md#sygnały) |
 | `PRZECINEK-ZE` | [Linter: Sygnały](linter.md#sygnały) |
 | `PRZECIWIENSTWO` | [Porównanie dwóch wersji: Przeciwieństwa](porownanie.md#przeciwieństwa), [Porównanie dwóch wersji: Dni tygodnia i częstotliwość](porownanie.md#dni-tygodnia-i-częstotliwość), [Porównanie dwóch wersji: Porównanie, położenie i opłata](porownanie.md#porównanie-położenie-i-opłata) |
 | `PRZEDMIOT` | [Kto komu co przekazuje: Zmiana czynności, kierunku i zaimka](czynnosci.md#zmiana-czynności-kierunku-i-zaimka), [Porównanie dwóch wersji: Decyzje i zgody](porownanie.md#decyzje-i-zgody) |

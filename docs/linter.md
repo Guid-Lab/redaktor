@@ -78,6 +78,15 @@ node scripts/lint-pl.mjs --text 'Moja prаca. Nazwa „東京”.'
   Pomija też „który”, gdy przecinek lub myślnik stoi najwyżej dwa wyrazy przed badanym
   połączeniem, bo może już wydzielać zdanie („umowa, na podstawie której”).
   Fałszywy alarm zdarza się w dawnej prozie, gwarze i poezji („on bo ma…”, „daj że mi”).
+- **PRZECINEK-ZBEDNY** wskazuje przecinek po okoliczniku na początku zdania:
+  „Ponadto, klient…”, „W związku z tym, umowa…”, „W przypadku awarii, należy…”.
+  Wskazuje też przecinek przed pojedynczym „oraz”: „jabłka, gruszki, oraz śliwki”.
+  Norma: [RJP, 12.1.1, pkt 5](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=63)
+  i [RJP, 12.2, pkt 1](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=67).
+  Skan pomija miejsca, w których przecinek otwiera lub zamyka wtrącenie, zdanie podrzędne
+  albo wyliczenie: „Ponadto, jeśli…”, „Klient, który zapłacił, oraz jego żona…”.
+  Nie ocenia przecinka po „niestety”, „na przykład”, „po pierwsze” i „moim zdaniem”
+  ani przed „i”, „lub”, „albo”.
 - **WIELKA-LITERA** wskazuje nazwę dnia, miesiąca lub języka zapisaną wielką literą
   w środku zdania: „w Poniedziałek”, „5 Marca 2026 r.”, „po Polsku”, „języka Angielskiego”.
   Norma: [RJP, 8.2, pkt 1 i 4](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=51).

@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.229] - 2026-12-22
+
+### Added
+- `PRZECINEK-ZBEDNY` wskazuje zbędny przecinek po okoliczniku na początku zdania („Ponadto, klient…”, „W przypadku awarii, należy…”) i przed pojedynczym „oraz”.
+
+Szczegóły: [Sygnały](docs/linter.md#sygnały).
+
 ## [1.17.228] - 2026-12-22
 
 ### Changed

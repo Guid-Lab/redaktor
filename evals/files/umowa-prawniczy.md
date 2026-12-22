@@ -6,6 +6,6 @@
 
 3. Zamawiający może dochodzić odszkodowania przewyższającego wysokość zastrzeżonej kary umownej na zasadach ogólnych.
 
-4. Wykonawca oświadcza, że Oprogramowanie nie narusza praw osób trzecich, w szczególności praw autorskich i praw własności przemysłowej. W razie wystąpienia przez osobę trzecią z roszczeniami wobec Zamawiającego, Wykonawca zobowiązuje się do zwolnienia Zamawiającego z odpowiedzialności oraz do pokrycia kosztów obrony, pod warunkiem że Zamawiający niezwłocznie poinformuje Wykonawcę o zgłoszonych roszczeniach.
+4. Wykonawca oświadcza, że Oprogramowanie nie narusza praw osób trzecich, w szczególności praw autorskich i praw własności przemysłowej. W razie wystąpienia przez osobę trzecią z roszczeniami wobec Zamawiającego Wykonawca zobowiązuje się do zwolnienia Zamawiającego z odpowiedzialności oraz do pokrycia kosztów obrony, pod warunkiem że Zamawiający niezwłocznie poinformuje Wykonawcę o zgłoszonych roszczeniach.
 
 5. Postanowienia niniejszego paragrafu stosuje się odpowiednio do Dokumentacji.
