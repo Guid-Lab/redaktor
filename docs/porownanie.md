@@ -901,6 +901,7 @@ jak długo trwa stan, audyt daje sygnał `TRWALOSC`.
 
 - „Pracownik został zatrudniony na stałe.” → „Pracownik został zatrudniony.” daje alarm.
 - „Opłata jest pobierana do odwołania.” → „Opłata jest pobierana.” daje alarm.
+- „Na razie sklep jest zamknięty.” → „Na stałe sklep jest zamknięty.” daje alarm.
 - „Tymczasowo” → „trwale” to przeciwieństwo, więc audyt daje `PRZECIWIENSTWO`.
 - „Tymczasowo” → „obecnie”, „na stałe” → „stała umowa” i „prawo do odwołania”
   (odwołanie od decyzji) przechodzą bez alarmu.
@@ -1005,7 +1006,7 @@ przyszły albo odwrotnie, audyt daje sygnał `CZAS`.
   dostępna”. „Obecnie” → „teraz” i „wkrótce” → „niebawem” przechodzą bez alarmu,
   a „wkrótce po otwarciu” liczy czas od zdarzenia, nie od dziś. Gdy
   „przygotowujemy aplikację” zmieni się w „wkrótce udostępnimy aplikację”, alarmu
-  nie ma. „Wkrótce” → „kiedyś” sprawdź samodzielnie.
+  nie ma. „Wkrótce” → „kiedyś” daje alarm.
 - „Wniosek jest rozpatrzony” → „Wniosek zostanie rozpatrzony” daje alarm: pierwsze
   zdanie mówi, że sprawę załatwiono, drugie tylko to zapowiada.
 - „Wysyłamy faktury co miesiąc” → „Będziemy wysyłać faktury co miesiąc” daje
@@ -1031,6 +1032,20 @@ przyszły albo odwrotnie, audyt daje sygnał `CZAS`.
 - „Składka będzie wynosić 100 zł” → „Składka wyniesie 100 zł” przechodzi bez
   alarmu: oba zdania mówią o przyszłości. Skrót „zł” nie jest formą przeszłą, choć
   kończy się na „-ł”.
+
+Czynność może się zacząć, trwać, zatrzymać, wrócić i skończyć. Zmiana takiego
+etapu też daje `CZAS`, nawet gdy czasownik jest inny:
+
+- „Nabór trwa” → „Nabór się zakończył” i „Nabór trwa” → „Nabór wkrótce ruszy”,
+- „Negocjacje wznowiono” → „Negocjacje zerwano”,
+- „Sklep nadal przyjmuje zwroty” → „Sklep przestał przyjmować zwroty”,
+- „Nabór już trwa” → „Nabór jeszcze trwa”,
+- „Wkrótce otworzymy sklep” → „Kiedyś otworzymy sklep”.
+
+„Rozpoczęto kontrolę szpitala” → „Trwa kontrola szpitala” przechodzi bez alarmu, bo
+oba zdania mówią, że kontrola jest w toku. Skrypt porównuje zdania, w których
+reszta słów jest podobna. Gdy w zdaniu zmieniły się dwa etapy naraz albo zmieniła
+się ich liczba, sprawdź je samodzielnie.
 
 Plan, zamiar i cel nie są jeszcze faktem. Sygnał `CZAS` dają też:
 

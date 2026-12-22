@@ -2,6 +2,18 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.196] - 2026-12-22
+
+### Fixed
+- Zmiana etapu czynności daje `CZAS`: „Nabór trwa.” → „Nabór się zakończył.”, „Negocjacje wznowiono.” → „Negocjacje zerwano.” i „Sklep nadal przyjmuje zwroty.” → „Sklep przestał przyjmować zwroty.”. Wcześniej wiele takich zmian przechodziło bez sygnału.
+- `CZAS` dają też zamiany „już” na „jeszcze” i „wkrótce” na „kiedyś”: „Nabór już trwa.” → „Nabór jeszcze trwa.”, „Wkrótce otworzymy sklep.” → „Kiedyś otworzymy sklep.”.
+- „Na razie sklep jest zamknięty.” → „Na stałe sklep jest zamknięty.” daje `TRWALOSC`.
+- Zdania, w których zmieniły się dwa etapy naraz, sprawdź samodzielnie.
+
+Szczegóły: [porownanie.md](docs/porownanie.md).
+
+Ze 198 nowych par kontrolnych 182 są zgodne. Pozostałe 16 nie zgadzało się już w poprzedniej wersji. Sonda na 11520 parach daje 499 niezgodności zamiast 552 i nie dodaje żadnej nowej. Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał różnic.
+
 ## [1.17.195] - 2026-12-22
 
 ### Fixed

@@ -950,6 +950,11 @@ porównuje formy tego samego czasownika w odpowiadających sobie zdaniach, takż
 w stronie biernej i w formach na „-no” i „-to”. Jedno zdanie daje jeden alarm,
 nawet gdy czas zmieniły dwa czasowniki, więc przeczytaj je do końca.
 
+`CZAS` oznacza też zmianę etapu: „Nabór trwa” → „Nabór się zakończył”, „Negocjacje
+wznowiono” → „Negocjacje zerwano”, „nadal przyjmuje” → „przestał przyjmować”.
+Ustal, czy czynność się zaczęła, trwa, stoi, wróciła, czy się skończyła. Gdy
+w zdaniu zmieniły się dwa etapy naraz, skrypt może tego nie zgłosić.
+
 Bez alarmu `CZAS` przechodzą:
 
 - czasowniki relacji: „autor twierdził” i „autor twierdzi”,

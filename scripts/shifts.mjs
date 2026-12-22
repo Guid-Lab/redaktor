@@ -71,7 +71,7 @@ function bounds(words) {
   return out;
 }
 
-function read(text) {
+export function read(text) {
   const out = [];
   for (const m of text.matchAll(sentence)) {
     if (m[0].length > 1500) continue;
@@ -80,14 +80,14 @@ function read(text) {
   }
   return out;
 }
-function rest(row, marks) {
+export function rest(row, marks) {
   const taken = new Set(marks.flatMap(x => Array.from({ length: x.to - x.from + 1 }, (_, k) => x.from + k)));
   return row.words.flatMap((x, n) => taken.has(n) || x.stop || loose.has(x.word) || /^(?:czy|mu|jej|im|mi|ci|nam|wam|pan|pani|państwo)$/u.test(x.word) ? [] : [key(x.word)]);
 }
 // Przeczenia spoza zwrotów: dopisane w innym miejscu zdania zmienia sens mimo tej samej siły.
 const denials = ({ words, marks }) => words.filter((x, n) => x.word === "nie" && !marks.some(m => m.no === n || (n >= m.from && n <= m.to))).length;
 // Zdania są parą, gdy powtarzają dwie trzecie pozostałych słów i żadne nie ma bliższego odpowiednika.
-function couples(left, right) {
+export function couples(left, right) {
   const index = new Map();
   for (const q of right) for (const k of new Set(q.rest)) index.has(k) ? index.get(k).push(q) : index.set(k, [q]);
   const all = [];

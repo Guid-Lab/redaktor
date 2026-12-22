@@ -33,6 +33,7 @@ import { addSwaps, compareRequests } from "./requests.mjs";
 import { compareTenses } from "./tense.mjs";
 import { compareSwaps } from "./swaps.mjs";
 import { compareShifts } from "./shifts.mjs";
+import { compareStages } from "./stages.mjs";
 import { limits, plainLimits } from "./limits.mjs";
 import { compareRelations } from "./relations.mjs";
 import { readOpposites, compareOpposites, repeatedOpposites, mirroredParts } from "./opposites.mjs";
@@ -1726,6 +1727,7 @@ function compareTexts(before, after, { events = false, morfeusz = false, glossar
   hideReordered([first.rows, second.rows], changes, redundant);
   compareScope([first.rows, second.rows], changes, redundant);
   compareShifts([first.rows, second.rows], changes, redundant);
+  compareStages([first.rows, second.rows], changes, redundant);
   addSwaps(requestSwaps, changes, redundant);
   changes.sort((a, b) => {
     const x = a.before ?? a.after, y = b.before ?? b.after;
