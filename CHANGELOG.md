@@ -2,6 +2,20 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.198] - 2026-12-22
+
+### Added
+- Sygnał `PRZYCZYNA`: „Zamknęliśmy sklep, bo brakowało towaru.” → „Zamknęliśmy sklep, więc brakowało towaru.” i „Klient zrezygnował, bo cena wzrosła.” → „Cena wzrosła, bo klient zrezygnował.” Audyt zgłasza też związek, który zniknął („bo” → „a”) albo doszedł („i” → „więc”). Wcześniej takie zmiany przechodziły bez sygnału.
+- Zdania z dwoma spójnikami przyczyny i „bo” łączące dwa osobne zdania sprawdź samodzielnie.
+
+### Fixed
+- „Z powodu deszczu” → „niezależnie od deszczu” daje `PRZECIWIENSTWO`.
+- „X, bo Y”, „Ponieważ Y, X”, „Y, więc X” i „Y. Dlatego X” nadal przechodzą bez alarmu.
+
+Szczegóły: [porownanie.md](docs/porownanie.md#przyczyna-i-skutek).
+
+Ze 172 nowych par kontrolnych 169 jest zgodnych, a w poprzedniej wersji było ich 108. Sonda na 12335 parach daje 505 niezgodności zamiast 641 i nie dodaje żadnej nowej. Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał różnic. Jeden wcześniejszy test uznawał zamianę przyczyny ze skutkiem za poprawną. Teraz wymaga sygnału `PRZYCZYNA`.
+
 ## [1.17.197] - 2026-12-22
 
 ### Fixed

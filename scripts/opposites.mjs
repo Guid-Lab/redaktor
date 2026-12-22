@@ -98,7 +98,8 @@ const groups = [
   { name: "pismo", a: /^wni(?:eść|ós[lł]|os[lł]|esi|os[ąę]$)/u, b: /^(?:wy)?cof(?:n|a[ćłnj])/u },
   { name: "rygor", a: /^(?:zaostrz|obostrz)/u, b: /^(?:z?łagodz|łagodn|poluz|rozluźn)/u },
   { name: "przesyłka", a: /^(?:odda(?:[ćłnj]|$|w)|nada[ćłnjw]|nadan|wysła|wyśl|wysył|przesła|prześl|przesyła)/u, b: /^(?:odebra|odbier|odbi[oó]r(?!c)|otrzym)/u },
-  { name: "przyczyna", a: /^(?:ponieważ|gdyż|bo|dlatego|skoro|zpowodu|dzięki|wskutek|naskutek)$/u, b: /^(?:chociaż|choć|mimo|pomimo|wbrew)$/u },
+  { name: "przyczyna", a: /^(?:ponieważ|gdyż|bo|dlatego|skoro|zpowodu|dzięki|wskutek|naskutek)$/u, b: /^(?:chociaż|choć|mimo|pomimo|wbrew|niezależnie)$/u },
+  { name: "zależność", a: /^zależnie$/u, b: /^niezależnie$/u },
   // „Wchodzi w życie” i „zaczyna obowiązywać” otwierają obowiązywanie, a „traci moc” i „przestaje obowiązywać” je kończą.
   { name: "obowiązywanie", a: /^moc(?:start|trwa)$/u, b: /^(?:mockoniec$|wygas)/u },
   { name: "egzamin", a: /^(?:zda(?:[ćł]|ł[aoy]|li|n[yaeo]|nego|nej|nych|wa\p{L}*)$|zalicz(?!k))/u, b: /^obl(?:a(?:[ćł]|ł[aoy]|li|n[yaeo]|nego|nej|nych)$|ew)/u },
@@ -129,7 +130,7 @@ const turning = new RegExp("^(?:pła[tcć]|pły[nw]|jś[cć]|jd|sz(?:ed|ł|l)|ch
 // „wpływy” wobec „wydatków” i wobec „wypływów”, „wprowadzić” wobec „znieść” i wobec „wyprowadzić”.
 // Drugi odczyt daje osobny wiersz zdania, więc każda para zachowuje własne porównanie.
 const second = { zgoda: ["magazyn", "blokada", "uprawnienie"], bilans: ["ruch"], moc: ["pismo"], etap: ["nauka"], "długość": ["umowa"],
-  "skład": ["ubiór"], rejestr: ["skład"], "przesyłka": ["uprawnienie"], weto: ["umowa"], "opłata": ["zamówienie"] };
+  "skład": ["ubiór"], rejestr: ["skład"], "przesyłka": ["uprawnienie"], weto: ["umowa"], "opłata": ["zamówienie"], przyczyna: ["zależność"] };
 // Słowa w dokumencie się powtarzają, więc odczyt jednego słowa wystarczy zapamiętać.
 const known = new Map();
 function bared(word) {

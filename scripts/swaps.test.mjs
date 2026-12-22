@@ -386,7 +386,6 @@ const calm = [
   ["Sąsiadem Nowaka jest Kowalska.", "Sąsiadką Kowalskiej jest Nowak."],
   ["Kolega Anny poślubił Ewę.", "Ewa poślubiła kolegę Anny."],
   ["Firma korzysta z usług partnerów.", "Z usług partnerów korzysta firma."],
-  ["Konkurencja rośnie, bo rynek otwiera się na nowe firmy.", "Rynek otwiera się na nowe firmy, bo konkurencja rośnie."],
   ["Znajomość języka ułatwia pracę.", "Pracę ułatwia znajomość języka."],
   ["Nowa droga poprawiła dojazd.", "Nową drogą poprawiono dojazd."],
   ["Wysoka jakość zapewnia niskie koszty.", "Niskie koszty zapewnia wysoka jakość."],
@@ -454,4 +453,10 @@ test("długi tekst z wieloma podobnymi zdaniami jest porównywany szybko", () =>
   const start = clock();
   audit(a, b);
   assert.ok(clock() - start < 20000);
+});
+
+test("zamiana przyczyny ze skutkiem to PRZYCZYNA, a nie zamiana ról", () => {
+  const [a, b] = ["Konkurencja rośnie, bo rynek otwiera się na nowe firmy.", "Rynek otwiera się na nowe firmy, bo konkurencja rośnie."];
+  assert.deepEqual(changes(a, b).map(x => x.id), ["PRZYCZYNA"]);
+  assert.deepEqual(changes(b, a).map(x => x.id), ["PRZYCZYNA"]);
 });

@@ -35,6 +35,7 @@ import { compareSwaps } from "./swaps.mjs";
 import { compareShifts } from "./shifts.mjs";
 import { compareStages } from "./stages.mjs";
 import { compareDegrees, sameGroup } from "./degree.mjs";
+import { compareCauses } from "./causes.mjs";
 import { limits, plainLimits } from "./limits.mjs";
 import { compareRelations } from "./relations.mjs";
 import { readOpposites, compareOpposites, repeatedOpposites, mirroredParts } from "./opposites.mjs";
@@ -1731,6 +1732,7 @@ function compareTexts(before, after, { events = false, morfeusz = false, glossar
   compareStages([first.rows, second.rows], changes, redundant);
   turnedDenial([first.rows, second.rows], changes, redundant);
   compareDegrees([first.rows, second.rows], changes, redundant);
+  compareCauses([first.rows, second.rows], changes, redundant);
   addSwaps(requestSwaps, changes, redundant);
   changes.sort((a, b) => {
     const x = a.before ?? a.after, y = b.before ?? b.after;
@@ -1826,6 +1828,7 @@ const prompts = {
   CZAS: "Czy czynność już wykonano, trwa, czy dopiero ma nastąpić?",
   PYTANIE: "Czy zdanie nadal jest pytaniem? Pytanie niczego nie potwierdza, a zdanie oznajmujące podaje fakt.",
   "SLOWO-PYTAJNE": "Czy pytanie nadal dotyczy tego samego: faktu, czasu, miejsca, przyczyny, sposobu, osoby albo liczby?",
+  PRZYCZYNA: "Co jest przyczyną, a co skutkiem? Czy źródło podaje ten związek?",
   TRWALOSC: "Czy stan jest tymczasowy, stały, czy tekst nic o tym nie mówi?",
   WNIOSEK: "Na czyj wniosek lub prośbę następuje czynność? Wnioskodawca nie musi być tym, kto ją wykonuje.",
   REPREZENTACJA: "W czyim imieniu lub z czyjego upoważnienia działa wykonawca? Reprezentowany nie musi być tym, kto wykonuje czynność.",

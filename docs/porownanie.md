@@ -916,6 +916,32 @@ Po „napisz” albo „powiedz” „jak” bywa potoczne i znaczy „kiedy”:
 dojedziesz.” → „Napisz, kiedy dojedziesz.” daje alarm. Sprawdź wtedy, czy autor
 pytał o sposób, czy o czas.
 
+### Przyczyna i skutek
+
+„Zamknęliśmy sklep, bo brakowało towaru.” i „Zamknęliśmy sklep, więc brakowało
+towaru.” mają te same słowa, ale odwrócony związek. Audyt sprawdza, który człon
+jest przyczyną, i przy zmianie daje sygnał `PRZYCZYNA`:
+
+- „Klient zrezygnował, bo cena wzrosła.” → „Cena wzrosła, bo klient zrezygnował.”:
+  przyczyna i skutek zamieniły się miejscami.
+- „Padał deszcz, więc odwołano mecz.” → „Odwołano mecz, więc padał deszcz.”: to samo
+  z „więc”, „dlatego”, „zatem”, „toteż” i „przez co”.
+- „Klient zrezygnował, bo cena wzrosła.” → „Klient zrezygnował, a cena wzrosła.”:
+  związek zniknął.
+- „Sprzedaż spadła i podnieśliśmy ceny.” → „Sprzedaż spadła, więc podnieśliśmy ceny.”:
+  związek doszedł. Sprawdź, czy podaje go źródło.
+
+Ten sam związek możesz zapisać inaczej. „X, bo Y”, „Ponieważ Y, X”, „Y, więc X”
+i „Y. Dlatego X” przechodzą bez alarmu, tak jak „bo brakowało podpisu” → „z powodu
+braku podpisu”.
+
+„Bo” → „choć” oraz „z powodu deszczu” → „mimo deszczu” albo „niezależnie od
+deszczu” to przeciwieństwa, więc audyt daje `PRZECIWIENSTWO`.
+
+Audyt nie ocenia zdań z dwoma takimi spójnikami. Nie zgłasza też „bo”, które
+połączyło dwa osobne zdania („Sprzedaż spadła. Podnieśliśmy ceny.”), ani przyczyny
+usuniętej w całości. Te miejsca porównaj samodzielnie.
+
 ### Stan tymczasowy i stały
 
 „Sklep jest tymczasowo zamknięty.” zapowiada, że sklep znowu się otworzy.

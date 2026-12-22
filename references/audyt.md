@@ -287,6 +287,7 @@ celem odsyłacza. Zgłoś utratę tej funkcji, nawet gdy sam fakt pozostał.
 | ODWOLANIE | „tabela A” → „tabela B” | Czy treść nadal odpowiada odsyłaczowi? |
 | RELACJA-CZASU | „przed” → „po” | Czy relacja dotyczy tej samej czynności? |
 | ZAKRES-NEGACJI | „W piątek sklep nie pracuje” → „W piątek biuro nie pracuje”, „nie zgłosił, że towar jest uszkodzony” → „zgłosił, że towar nie jest uszkodzony” | Czy „nie” dotyczy tej samej osoby, rzeczy, czynności i okoliczności? |
+| PRZYCZYNA | „Zamknęliśmy sklep, bo brakowało towaru.” → „Zamknęliśmy sklep, więc brakowało towaru.” | Co jest przyczyną, a co skutkiem? Czy źródło podaje ten związek? |
 | TRWALOSC | „Sklep jest tymczasowo zamknięty.” → „Sklep jest zamknięty.” | Czy stan jest tymczasowy, czy stały? |
 | WNIOSEK | „uzyskanie, na wniosek beneficjenta, zgody” → „uzyskanie przez beneficjenta zgody” | Kto składa wniosek, a kto działa? |
 | PYTANIE | „Czy umowa jest ważna?” → „Umowa jest ważna.” | Czy tekst pyta, czy potwierdza? |
@@ -907,6 +908,13 @@ zamknięta ulica” → „zamknięta część ulicy” znaczą dla skryptu to s
 takich słów jako ozdobnika: pytaj autora, czy rzecz jest skończona.
 „Każdy” i „wszyscy” oraz „część” i „niektórzy” raport podaje jako możliwą
 parafrazę, a przy liczbie jako `ZAKRES`: ustal, czy kwota jest na osobę, czy łączna.
+
+Przyczynę i skutek skrypt porównuje według roli członu, a nie jego miejsca. „X, bo
+Y”, „Ponieważ Y, X” i „Y, więc X” znaczą to samo. „X, więc Y” albo „Y, bo X” zamiast
+„X, bo Y” daje `PRZYCZYNA`, tak jak „bo” → „i”, „a” lub „zanim” oraz „i” → „więc”.
+Nie dodawaj związku przyczynowego, którego źródło nie podaje. Skrypt pomija zdania
+z dwoma takimi spójnikami, „bo” łączące dwa osobne zdania i przyczynę usuniętą
+w całości: te miejsca porównaj samodzielnie.
 
 Ograniczenie. Skrypt nie odróżnia „niespełna” od „blisko”, choć „blisko 500 zł”
 bywa używane także o kwocie trochę większej. Takie pary porównaj samodzielnie.
