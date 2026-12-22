@@ -2,6 +2,14 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.217] - 2026-12-22
+
+### Added
+- `NORMA` rozpoznaje znacznie więcej błędnych form: zapis łączny i rozdzielny, np. „napewno”, „wogóle”, „z pod” i „chciał by”, odmianę, np. „rozumię”, oraz „półtorej roku” i „półtora godziny”. Pomija zapisy zależne od znaczenia, np. „na raz”.
+- `references/norma.md` podaje źródła i poprawne odpowiedniki tych form.
+
+Szczegóły: [Sygnały](docs/linter.md#sygnały).
+
 ## [1.17.216] - 2026-12-22
 
 ### Added

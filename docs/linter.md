@@ -57,7 +57,12 @@ node scripts/lint-pl.mjs --text 'Moja prаca. Nazwa „東京”.'
   pomagają znaleźć m.in. niewidoczne separatory, sterowanie kierunkiem tekstu,
   znaki pełnoszerokie, uszkodzenia kodowania i litery złożone z kilku znaków.
   Nie usuwaj ich automatycznie. Łączniki bywają potrzebne w emoji i obcych pismach.
-- **NORMA** wskazuje wybrane formy z bazy, np. „wziąść”. Reguły są wybiórcze.
+- **NORMA** wskazuje formy niezgodne z normą z zamkniętej listy:
+  zapis łączny lub rozdzielny („napewno”, „wogóle”, „z pod”, „na przeciwko”, „chciał by”),
+  odmianę („wziąść”, „poszłem”, „rozumię”, „włanczać”), „półtorej roku” i „półtora godziny”
+  oraz zwroty („za wyjątkiem”, „w każdym bądź razie”).
+  Lista jest wybiórcza. Pomija zapisy zależne od znaczenia, np. „na raz” i „w prawdzie”.
+  Cytat i dawną pisownię zostaw bez zmian. Źródła: [Norma, §1](../references/norma.md#1-formy-z-potwierdzeniem).
   **PRZECINEK-ZE** wskazuje wybrane połączenia typu „myślę że”, a **BIERNIK-TE**
   zwraca uwagę na „tą” przed wyrazem kończącym się na „ę”. Sprawdź przypadek
   i rejestr w zdaniu. **PRZECINEK-KTORY** sprawdza wybrane połączenia rzeczownika

@@ -19,6 +19,7 @@ import { register } from "./register.mjs";
 import { documentHits } from "./document.mjs";
 import { headingCase } from "./headings.mjs";
 import { styleName } from "./style-name.mjs";
+import { wrongForm } from "./forms.mjs";
 import { insertions } from "./insertions.mjs";
 import { genitiveChains } from "./genitives.mjs";
 import { maskCode, proseRow, proseLines, protectQuotes, sentencesOf, textBlocks } from "./prose.mjs";
@@ -233,7 +234,7 @@ const PAT = [
   [word(phrase(lose, defeat)), "FRAZEOLOGIA", "SPRAWDŹ"],
   [word(phrase(play, "pierwsze +skrzypce")), "FRAZEOLOGIA", "SPRAWDŹ"],
   [word(phrase(played + "|" + play, influence)), "FRAZEOLOGIA", "SPRAWDŹ"],
-  [word("wziąść|poszłem|włanczać|przekonywujący|za wyjątkiem|w każdym bądź razie|w cudzysłowiu|na dworzu"), "NORMA", "SPRAWDŹ"],
+  [word(wrongForm), "NORMA", "SPRAWDŹ"],
   [word("myślę +że|sądzę +że|uważam +że|wiem +że"), "PRZECINEK-ZE", "SPRAWDŹ"],
   [word(`tą +${L}+ę`), "BIERNIK-TE", "SPRAWDŹ"],
   [word(`(?:${noun}) +któr(?:y|a|e|ą|zy|ego|ej|emu|ym|ych|ymi)`), "PRZECINEK-KTORY", "SPRAWDŹ"],

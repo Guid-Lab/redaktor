@@ -10,8 +10,26 @@ Rozstrzygnięcia dotyczące formy słowa sprawdzaj w jego haśle lub w odpowiedz
 - „za wyjątkiem” → „z wyjątkiem” ([WSJP PAN, uwagi o poprawności](https://wsjp.pl/haslo/podglad/45374/z-wyjatkiem)).
 - „przekonywujący” → „przekonujący” lub „przekonywający” ([Poradnia UŁ](https://www.poradnia-jezykowa.uni.lodz.pl/szczegoly/przekonywujacy-czy-przekonujacy)).
 
-Pozostałe trafienia skryptu, np. „poszłem”, „włanczać” i „w cudzysłowiu”,
-wymagają sprawdzenia formy i kontekstu. Zachowaj zapis przytoczony jako przykład.
+- „poszłem” → „poszedłem” ([Poradnia UŁ](https://www.poradnia-jezykowa.uni.lodz.pl/szczegoly/poszlem)).
+- „włanczać”, „wyłanczać”, „przełanczać” → „włączać”, „wyłączać”, „przełączać”
+  ([Poradnia PWN](https://sjp.pwn.pl/poradnia/haslo/Tylko-dolaczac-przelaczac-wlaczac-i-zalaczac;23236.html)).
+- „umią” → „umieją” ([SJP PWN](https://sjp.pwn.pl/slowniki/umie%C5%9B%C4%87.html)).
+- „półtorej roku” → „półtora roku”, „półtora godziny” → „półtorej godziny”
+  ([E. Kołodziejek](https://24kurier.pl/blogi/ewa-kolodziejek/poltorej)).
+- „po najmniejszej linii oporu” → „po linii najmniejszego oporu”
+  ([E. Kołodziejek](https://www.ewakolodziejek.pl/uploads/att/29/9/29/kilka.slow.o.frazeologii.pdf)).
+- Pisownia łączna i rozdzielna według [zasad RJP](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf), §4.4 i §4.5:
+  - osobno: „na pewno”, „w ogóle”, „na razie”, „od razu”, „po prostu”, „co najmniej”, „na co dzień”,
+    „z powrotem”, „mimo to”, „przede mną”, „beze mnie”;
+  - razem: „naprawdę”, „naprzeciwko”, „wskutek”, „wraz z”, „coraz lepszy”, „zarówno … jak”,
+    „spod”, „sprzed”, „znad”, „spoza”, „zza”;
+  - cząstka „-by” razem z formą osobową („chciałby”, „mogliby”), osobno po „można”, „trzeba”,
+    „warto”, bezokoliczniku i formach na „-no”, „-to”.
+
+Pozostałe trafienia skryptu, np. „w cudzysłowiu”, sprawdź w haśle słownika.
+Zachowaj zapis przytoczony jako przykład oraz dawną pisownię w cytacie.
+O zapisie rozstrzyga znaczenie w parach „na raz” i „naraz”, „w prawdzie” i „wprawdzie”,
+„nie długo” i „niedługo”, „z resztą” i „zresztą”. Skrypt ich nie zgłasza.
 Nie utożsamiaj „bynajmniej” z „przynajmniej”. Zamiana może odwrócić sens.
 Odróżniaj podwójne stopniowanie („bardziej lepszy”) od oceny stylistycznej
 wyrażenia „najbardziej optymalny”.
