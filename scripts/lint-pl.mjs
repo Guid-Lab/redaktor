@@ -265,7 +265,7 @@ const PAT = [
 const KTORY = re(`${B0}któr[a-ząćęłńóśźż]+${B1}`, "giu");
 
 const modes = ["redakcja", "korekta", "audyt"];
-const preferences = new Set(["EM-DASH", "EN-DASH-jako-mysl", "CUDZYSLOW-ang"]);
+const preferences = new Set(["EM-DASH", "EN-DASH-jako-mysl", "CUDZYSLOW-ang", "CUDZYSLOW-ZAGNIEZDZONY"]);
 
 export function lint(text, genre = "doc", mode = "redakcja", { index = false, morfeusz = false, glossary, source, markdown = false } = {}) {
   if (!modes.includes(mode)) throw new Error("Nieznany tryb. Dozwolone: " + modes.join(", "));
@@ -294,11 +294,13 @@ export function lint(text, genre = "doc", mode = "redakcja", { index = false, mo
   const outsideCode = maskCode(original, (i, at, mark) => push(i, at, "NIEDOMKNIETY-KOD", "SPRAWDŹ", mark));
   const lines = proseLines(outsideCode);
   let quoteRow = 0, quoteStart = 0;
-  const plainLines = protectQuotes(lines, false, (at, raw) => {
+  const quoteHit = (id, cls) => (at, raw) => {
     while (at > quoteStart + lines[quoteRow].length) quoteStart += lines[quoteRow++].length + 1;
     const from = at - quoteStart;
-    push(quoteRow, from, "CUDZYSLOW-MIESZANY", "TYPO", original[quoteRow].slice(from, from + raw.length));
-  });
+    push(quoteRow, from, id, cls, original[quoteRow].slice(from, from + raw.length));
+  };
+  const plainLines = protectQuotes(lines, false, quoteHit("CUDZYSLOW-MIESZANY", "TYPO"),
+    genre === "legal" ? undefined : quoteHit("CUDZYSLOW-ZAGNIEZDZONY", "SPRAWDŹ"));
   const terms=glossary ? glossaryHits(protectQuotes(lines,true),glossary,original,markdown) : [];
   const protectedAt = protectedSpans(terms);
   for(const {term,avoid,location} of terms) if(avoid)

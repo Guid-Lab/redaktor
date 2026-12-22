@@ -197,7 +197,12 @@ const quoted = new RegExp([
   /(?<![\p{L}\p{M}\p{N}\\])"(?=\S)[^"\n„“”«»|\t]*\n[^"„“”«»|\t]*(?<![\s\p{N}\\])"(?=$|[\s.,;:!?…)\]])/u,
   /(?<=\p{N})"/u,
 ].map(pattern => pattern.source).join("|"), "gu");
-const pairs = new RegExp(mixed + "|" + quoted.source, "gmu");
+// Cytat w cytacie z tymi samymi znakami. Zewnętrzny musi się domknąć przed pustym wierszem, nagłówkiem lub punktorem.
+const around = String.raw`(?:[^„“”\n]|\n(?!\s*(?:$|#{1,6} |[-*+•] )))*`;
+const closing = String.raw`(?:”|(?<=\S)“)(?![\p{L}\p{N}])`;
+const nested = `„${around}(?:„${around}${closing}${around})+${closing}`;
+const isNested = s => s[0] === "„" && s.lastIndexOf("„") > 0;
+const pairs = new RegExp(nested + "|" + mixed + "|" + quoted.source, "gmu");
 const isMixed = s => s.length > 1 && (/^(?:,,|”)/u.test(s) || /^„[^]*"$|^"[^]*”$/u.test(s));
 
 function quoteBoundary(row) {
@@ -207,7 +212,7 @@ function quoteBoundary(row) {
 }
 
 // Przy łamaniu cytatu zachowaj granice wierszy. Niedomknięta para nie ukrywa reszty pliku.
-export function protectQuotes(lines, whole = false, onMixed) {
+export function protectQuotes(lines, whole = false, onMixed, onNested) {
   return lines.join("\n")
     .replace(pairs, (s, at) => {
       const unlike = isMixed(s);
@@ -217,6 +222,7 @@ export function protectQuotes(lines, whole = false, onMixed) {
         onMixed?.(at, s);
         return mask(s);
       }
+      if (onNested && isNested(s)) for (const m of s.slice(1).matchAll(/„[^„“”]*[”“]/gu)) onNested(at + 1 + m.index, m[0]);
       if (whole) return s.length === 1 ? s : mask(s);
       if (s.length === 1) return mask(s); // Oznaczenie cali.
       // Pozostaw widoczne tylko niedomknięte „ i nie myl końca niemieckiego cytatu z początkiem angielskiego.

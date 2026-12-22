@@ -48,6 +48,47 @@ for (const text of [
   assert.deepEqual(signs(text), []);
 });
 
+const nested = (line, column, frag) => ["CUDZYSLOW-ZAGNIEZDZONY", line, column, frag];
+for (const [text, ...hits] of [
+  ["Napisał: „Firma „Alfa” działa od roku”.", nested(1, 17, "„Alfa”")],
+  ["„Spółka „Alfa” i „Beta”” działa.", nested(1, 9, "„Alfa”"), nested(1, 18, "„Beta”")],
+  ["„Firma „Alfa“ działa“ od roku.", nested(1, 8, "„Alfa“")],
+  ["„ Fundusz „Alfa” działa ” od roku.", nested(1, 11, "„Alfa”")],
+  ["Raz.\nNapisał „firma\n„Alfa” działa” i „firma „Beta” też”.", nested(3, 1, "„Alfa”"), nested(3, 25, "„Beta”")],
+  ["„1. Fundusz „Alfa”.\n2. Koniec” dalej.", nested(1, 13, "„Alfa”")],
+  ["Wybierz „Anuluj\" i „tak „lub” nie”.", mixed(1, 9, "„Anuluj\""), nested(1, 25, "„lub”")],
+]) test("cytat w cytacie z tymi samymi znakami: " + text, () => {
+  assert.deepEqual(signs(text), hits);
+  assert.deepEqual(signs(text, "korekta"), hits.filter(h => h[0] === "CUDZYSLOW-MIESZANY"));
+  const legal = lint(text, "legal", "redakcja").hits.map(h => h.id).filter(id => id.includes("CUDZYSLOW"));
+  assert.deepEqual(legal, hits.map(h => h[0]).filter(id => id === "CUDZYSLOW-MIESZANY"));
+});
+
+for (const text of ["„Firma »Alfa« działa”.", "„Firma «Alfa» działa”.", "„Wert“ und „Zweck“.", "Działa „Alfa” i „Beta”.", "»Firma „Alfa” działa«.",
+  "»Wróć\nWybierz „Tak”\nDalej«", "Pisze \"wybierz „Tak” lub „Nie”\" w liście."])
+  test("bez sygnału o cytacie w cytacie: " + text, () => assert.deepEqual(signs(text).filter(h => h[0] !== "CUDZYSLOW-ang"), []));
+
+test("cytat w cytacie wymaga domknięcia w tym samym akapicie", () => {
+  for (const text of [
+    "Umowa „Alfa jest „ważna” i „stara”.", "„Firma „Alfa”\n\ndziała” dalej.", "„Firma „Alfa”\n  \ndziała” dalej.",
+    "„Firma „Alfa”\n- działa” dalej.", "„Firma „Alfa”\n## Działa” dalej.", "„Firma „Alfa” i “Beta” działa.",
+    "„Firma „Alfa”\n  - działa” dalej.", "„Firma „Alfa” i “ działa.", "„Firma „Alfa” i „Beta”y działa” dalej.", "„Firma „Alfa” działa”x dalej.",
+  ]) assert.deepEqual(signs(text).map(h => h[0]).filter(id => id !== "CUDZYSLOW-ang"), ["NIEDOMKNIETY-CUDZYSLOW"], text);
+});
+
+test("cytat z zagnieżdżeniem jest w całości cytatem", () => {
+  const ids = text => lint(text, "doc", "korekta").hits.map(h => h.id);
+  assert.deepEqual(ids("Napisał „chcę „wziąść” i wziąść urlop” w liście."), []);
+  assert.deepEqual(ids("Napisał „chcę „to” urlop” i chce wziąść urlop."), ["NORMA"]);
+  const before = "Napisał „firma „Alfa” działa od roku” w liście.";
+  for (const [open, close] of ["»«", "«»"]) {
+    assert.equal(quoteChange(before, before.replace("„Alfa”", open + "Alfa" + close)), false);
+    assert.equal(quoteChange(before.replace("od roku", "od lat"), before.replace("„Alfa”", open + "Alfa" + close)), true);
+  }
+  assert.equal(quoteChange(before, before.replace("od roku", "od lat")), true);
+  assert.equal(quoteChange(before, before.replace("Alfa", "Beta")), true);
+});
+
 test("cudzysłów bez pary nadal ma swój sygnał", () => {
   for (const text of ["Oznaczono „zachowaj jako dobre.", 'Napisał „tak dalej\n\nKoniec" akapitu.', '- „jeden\n- dwa" dalej'])
     assert.equal(signs(text)[0]?.[0], "NIEDOMKNIETY-CUDZYSLOW", text);
@@ -94,6 +135,6 @@ test("długi tekst z wieloma parami nie spowalnia lintera", () => {
     protectQuotes([text]);
     return performance.now() - start;
   };
-  for (const part of ['„a" ', "„a ", ',,a ', '„a "b ', '”a '])
+  for (const part of ['„a" ', "„a ", ',,a ', '„a "b ', '”a ', "„a „b” ", "„a „b” c” ", "„a\n", "„a „b”\n"])
     assert.ok(time(part.repeat(40000)) < 3000, part);
 });

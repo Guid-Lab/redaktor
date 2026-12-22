@@ -96,6 +96,13 @@ Sprawdź wtedy granicę kodu, bo linter analizuje dalsze wiersze jako tekst.
 Para złożona z różnych znaków, np. „oferta", ma osobny sygnał
 [`CUDZYSLOW-MIESZANY`](#znaki-i-układ-tekstu), a jej treść linter traktuje jak cytat.
 
+**CUDZYSLOW-ZAGNIEZDZONY** (klasa `SPRAWDŹ`) wskazuje cytat w cytacie z tymi
+samymi znakami, np. „Firma „Alfa” działa od roku”. Wewnątrz użyj znaków »Alfa«
+lub «Alfa», a zewnętrzne zostaw. Oba cytaty muszą się zamknąć w jednym akapicie
+lub punkcie. Sygnał działa tylko w trybie `redakcja`. Pomija gatunek `legal`,
+bo przepisy zmieniające przytaczają tekst ustaw z jego cudzysłowami. Gdy cytat
+w cytacie zawiera kolejny, sprawdź znaki ręcznie.
+
 Przy szukaniu słów i mieszanych alfabetów linter pomija cytaty Markdown (`>`),
 adresy HTTP(S) i e-mail, cele linków Markdown i tekst w parach cudzysłowów.
 W odnośniku `[Wykaz](mapy_(archiwum)/plan)` linter czyta słowo „Wykaz”.

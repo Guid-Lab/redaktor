@@ -2,6 +2,16 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.220] - 2026-12-22
+
+### Added
+- `CUDZYSLOW-ZAGNIEZDZONY` wskazuje cytat w cytacie z tymi samymi znakami, np. „Firma „Alfa” działa od roku”, i nie działa w gatunku `legal`.
+
+### Fixed
+- Linter nie zgłasza już `NIEDOMKNIETY-CUDZYSLOW` przy takim cytacie i traktuje całość jak cytat. Porównanie wersji wykrywa zmianę także poza jego wewnętrzną częścią.
+
+Szczegóły: [Kod, odnośniki i cytaty](docs/linter.md#kod-odnośniki-i-cytaty).
+
 ## [1.17.219] - 2026-12-22
 
 ### Added
