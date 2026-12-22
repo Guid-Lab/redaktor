@@ -390,3 +390,51 @@ test("forma przeszła wobec bezokolicznika drugiego aspektu po „będzie” daj
     assert.deepEqual(tenses(b, a), [], b);
   }
 });
+
+test("„obecnie” wobec „wkrótce” daje jeden alarm w obu kierunkach", () => {
+  for (const [a, b] of [
+    ["Obecnie prowadzimy zapisy na kurs.", "Wkrótce prowadzimy zapisy na kurs."],
+    ["Obecnie sklep jest zamknięty.", "Wkrótce sklep będzie zamknięty."],
+    ["Usługa jest już dostępna.", "Usługa będzie wkrótce dostępna."],
+    ["Punkt jest czynny.", "Punkt będzie niebawem czynny."],
+    ["Obecnie trwa nabór.", "Wkrótce rozpocznie się nabór."],
+    ["Obecnie nie pobieramy opłat.", "Wkrótce nie będziemy pobierać opłat."],
+    ["Wysyłamy faktury pocztą.", "Wkrótce będziemy wysyłać faktury pocztą."],
+    ["W tej chwili realizujemy zamówienia z marca.", "W najbliższym czasie będziemy realizować zamówienia z marca."],
+    ["Na chwilę obecną system obsługuje trzy języki.", "System wkrótce obsłuży trzy języki."],
+    ["Teraz bilet kosztuje 5 zł.", "Niedługo bilet będzie kosztował 5 zł."],
+    ["Obecnie urząd pracuje do 18. Zapraszamy.", "Niebawem urząd będzie pracować do 18. Zapraszamy."],
+  ]) for (const md of [false, true]) {
+    assert.equal(tenses(a, b, md).length, 1, `${a} → ${b}`);
+    assert.equal(tenses(b, a, md).length, 1, `${b} → ${a}`);
+  }
+});
+
+test("synonimy, plany i zdania o różnych sprawach nie dają alarmu przy „obecnie” i „wkrótce”", () => {
+  for (const [a, b] of [
+    ["Usługa będzie wkrótce dostępna.", "Usługa będzie niebawem dostępna."],
+    ["Usługa będzie wkrótce dostępna.", "Usługa będzie dostępna."],
+    ["Usługa jest obecnie dostępna.", "Usługa jest teraz dostępna."],
+    ["Usługa jest już dostępna.", "Usługa jest dostępna."],
+    ["Wkrótce wysyłamy faktury.", "Wkrótce będziemy wysyłać faktury."],
+    ["Wkrótce po otwarciu sklep był pełen klientów.", "Niedługo po otwarciu sklep był pełen klientów."],
+    ["Obecnie przygotowujemy aplikację.", "Wkrótce udostępnimy aplikację."],
+    ["Obecnie zapisy są zamknięte. Wkrótce ruszą zapisy na wiosnę.", "Zapisy są obecnie zamknięte. Zapisy na wiosnę ruszą niebawem."],
+    ["Obecnie sklep jest zamknięty. Wkrótce sklep będzie otwarty.", "Sklep jest teraz zamknięty. Niebawem będzie otwarty."],
+    ["Teraz omówimy koszty. Potem podamy terminy dostawy.", "Omówimy koszty. Wkrótce podamy koszty i terminy dostawy."],
+    ["Aktualnie zatrudniamy 12 osób. Zatrudnimy kolejne trzy osoby.", "Zatrudniamy 12 osób. Niebawem zatrudnimy kolejne trzy osoby."],
+  ]) {
+    assert.deepEqual(tenses(a, b), [], `${a} → ${b}`);
+    assert.deepEqual(tenses(b, a), [], `${b} → ${a}`);
+  }
+});
+
+test("dwa tysiące zdań z „obecnie” i „wkrótce” porównuje w ograniczonym czasie", () => {
+  const places = ["parking", "sklep", "basen", "urząd", "magazyn", "bank", "teatr", "ogród"];
+  const text = (f) => Array.from({ length: 2000 }, (_, i) => f(places[i % 8], i + 11));
+  const rows = [text((x, i) => `Obecnie ${x} numer ${i} działa.`), text((x, i) => `Wkrótce ${x} numer ${i} ruszy.`)];
+  const changes = [], before = clock();
+  compareTenses(rows, changes);
+  assert.ok(clock() - before < 4000);
+  assert.equal(changes.length, 2000);
+});

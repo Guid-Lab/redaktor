@@ -963,6 +963,13 @@ przyszły albo odwrotnie, audyt daje sygnał `CZAS`.
   opisuje stan dziś, drugie go zapowiada. Alarmu nie ma, gdy zdanie podaje termin
   („w niedzielę”, „od stycznia”, „za tydzień”), kolejny krok („po zalogowaniu”,
   „następnie”) albo warunek („w razie awarii”, „jeśli”).
+- „Obecnie trwa nabór” → „Wkrótce rozpocznie się nabór” daje alarm, bo „obecnie”,
+  „teraz” i „aktualnie” mówią o dziś, a „wkrótce”, „niebawem” i „niedługo”
+  o przyszłości. Tak samo „Usługa jest dostępna” → „Usługa będzie wkrótce
+  dostępna”. „Obecnie” → „teraz” i „wkrótce” → „niebawem” przechodzą bez alarmu,
+  a „wkrótce po otwarciu” liczy czas od zdarzenia, nie od dziś. Gdy
+  „przygotowujemy aplikację” zmieni się w „wkrótce udostępnimy aplikację”, alarmu
+  nie ma. „Wkrótce” → „kiedyś” sprawdź samodzielnie.
 - „Wniosek jest rozpatrzony” → „Wniosek zostanie rozpatrzony” daje alarm: pierwsze
   zdanie mówi, że sprawę załatwiono, drugie tylko to zapowiada.
 - „Wysyłamy faktury co miesiąc” → „Będziemy wysyłać faktury co miesiąc” daje

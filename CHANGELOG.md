@@ -2,6 +2,16 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.191] - 2026-12-22
+
+### Fixed
+- Zmiana „obecnie” na „wkrótce” daje `CZAS`: „Obecnie sklep jest zamknięty.” → „Wkrótce sklep będzie zamknięty.”, „Obecnie trwa nabór.” → „Wkrótce rozpocznie się nabór.” i „Usługa jest dostępna.” → „Usługa będzie wkrótce dostępna.”. Wcześniej przechodziła bez sygnału. Tak samo działają „teraz”, „aktualnie” i „w tej chwili” wobec „niebawem”, „niedługo” i „w najbliższym czasie”.
+- „Obecnie” i „teraz” oraz „wkrótce” i „niebawem” możesz zamieniać bez alarmu. „Wkrótce po otwarciu” i „Obecnie przygotowujemy aplikację.” → „Wkrótce udostępnimy aplikację.” nie dają tego sygnału. „Wkrótce” → „kiedyś” sprawdź samodzielnie.
+
+Szczegóły: [porownanie.md](docs/porownanie.md#czas-zdania).
+
+Z 89 nowych par kontrolnych 82 są zgodne (poprzednia wersja myliła się w 33). Dwie z siedmiu pozostałych to nadal ciche zmiany („wkrótce” → „kiedyś”, „Nabór trwa.” → „Nabór wkrótce ruszy.”), a pięć to znane wcześniej zbędne alarmy. Sonda na 10902 parach daje 491 niezgodności zamiast 518 i nie dodaje żadnej nowej. Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał zmian.
+
 ## [1.17.190] - 2026-12-22
 
 ### Added

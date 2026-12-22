@@ -181,8 +181,29 @@ const is = /^(?:jest(?:em|eś|eśmy|eście)?|są|będ(?:ę|zie|ą|ziesz|ziemy|zi
 const now = /^(?:jest(?:em|eś|eśmy|eście)?|są)$/u;
 // „Sklep jest otwarty w niedzielę” i „sklep będzie otwarty w niedzielę” mówią o tym samym dniu, a „po zalogowaniu
 // formularz jest widoczny” i „formularz będzie widoczny” o tym samym kroku: termin lub warunek wyrównuje czas.
-const anchor = /^(?:jutro|jutrzejsz\p{L}*|pojutrze|wkrótce|niebawem|niedługo|dziś|dzisiaj|dzisiejsz\p{L}*|wieczorem|potem|później|następnie|wtedy|wówczas|odtąd|docelowo|przyszł\p{L}*|następn\p{L}*|kolejn\p{L}*|najbliższ\p{L}*|nadchodząc\p{L}*|przypadku|razie|wypadku|chwilę|moment|poniedziałek|wtorek|środę|czwartek|piątek|sobotę|niedzielę|stycz\p{L}*|lut(?:y|ego|ym)|mar(?:zec|ca|cu)|kwie\p{L}*|maj|maja|maju|czerw(?:iec|ca|cu)|lip(?:iec|ca|cu)|sierp\p{L}*|wrze(?:sień|śnia|śniu)|październik\p{L}*|listopad\p{L}*|grud(?:zień|nia|niu)|(?:19|20)\d\d)$/u;
+const anchor = /^(?:jutro|jutrzejsz\p{L}*|pojutrze|dziś|dzisiaj|dzisiejsz\p{L}*|wieczorem|potem|później|następnie|wtedy|wówczas|odtąd|docelowo|przyszł\p{L}*|następn\p{L}*|kolejn\p{L}*|najbliższ\p{L}*|nadchodząc\p{L}*|przypadku|razie|wypadku|chwilę|moment|poniedziałek|wtorek|środę|czwartek|piątek|sobotę|niedzielę|stycz\p{L}*|lut(?:y|ego|ym)|mar(?:zec|ca|cu)|kwie\p{L}*|maj|maja|maju|czerw(?:iec|ca|cu)|lip(?:iec|ca|cu)|sierp\p{L}*|wrze(?:sień|śnia|śniu)|październik\p{L}*|listopad\p{L}*|grud(?:zień|nia|niu)|(?:19|20)\d\d)$/u;
 const anchored = (words) => /^po$/u.test(words[0]?.word ?? "") || words.some((x, n) => anchor.test(x.word) || (/^(?:po|przed|podczas)$/u.test(x.word) && /[nc]iu$/u.test(words[n + 1]?.word ?? "")) || (x.word === "za" && /^(?:\d+|tydzień|tygodnie?|miesiąc|miesiące|rok|lata|godzinę|godziny|dzień|dni|kwadrans)$/u.test(words[n + 1]?.word ?? "")));
+// „Obecnie” i „wkrótce” same mówią, kiedy coś się dzieje, więc nie wyrównują czasu tak jak data.
+const phrases = (list) => list.map(x => x.split(" "));
+const soon = phrases(["wkrótce", "niebawem", "niedługo", "w najbliższym czasie", "w najbliższej przyszłości", "w niedalekiej przyszłości"]);
+const today = phrases(["obecnie", "aktualnie", "teraz", "w tej chwili", "w chwili obecnej", "w obecnej chwili", "na chwilę obecną"]);
+// „Wkrótce po otwarciu” liczy czas od zdarzenia, a nie od dziś.
+const relative = /^(?:po|przed|potem|później|przedtem)$/u;
+// „Przygotowujemy aplikację” zapowiada to samo co „wkrótce udostępnimy aplikację”.
+const preparing = /^(?:przygotow|planuj|pracuj|testuj|kończ|finalizuj|zamierza|prac[aeęy]?$)/u;
+function moment(words) {
+  const out = { soon: null, now: null, bare: [] };
+  for (let n = 0; n < words.length;) {
+    const at = (list) => list.find(x => x.every((w, k) => words[n + k]?.word === w));
+    let hit = at(soon), kind = "soon";
+    if (hit && relative.test(words[n + hit.length]?.word ?? "")) hit = null;
+    if (!hit) { hit = at(today); kind = "now"; }
+    if (hit) { out[kind] ??= words[n + hit.length - 1]; n += hit.length; continue; }
+    if (words[n].word !== "już") out.bare.push(words[n]);
+    n++;
+  }
+  return out;
+}
 export const loose = new Set("w we z ze na do od o u po przed pod nad przy dla się i a oraz lub albo ale nie że to ten ta te tego tej tym jest są był była było były będzie będą został została zostało zostały zostali zostanie zostaną przez jego jej ich".split(" "));
 
 // „Planujemy otwarcie sklepu” mówi o zamiarze, a „otworzyliśmy sklep” o tym, co już się stało.
@@ -229,7 +250,9 @@ export function changed(left, right) {
 function analyse(row, place) {
   row.place = place;
   row.done = []; row.next = []; row.plan = intended(row.words); row.copula = { was: null, is: null, now: null, will: null };
-  row.anchored = anchored(row.words);
+  row.time = moment(row.words);
+  row.bare = row.time.bare;
+  row.anchored = anchored(row.bare);
   const { words } = row;
   let open = 0, mode = "";
   for (let n = 0; n < words.length; n++) {
@@ -271,7 +294,9 @@ function analyse(row, place) {
     } else if (entry.kind === "finite" && clause().some(x => ahead.test(x))) row.next.push({ ...words[n], entry });
     else row.done.push({ ...words[n], entry });
   }
-  row.keys = new Set(words.filter(x => /^[\p{L}\p{N}]/u.test(x.word) && !loose.has(x.word) && !was.test(x.word) && !is.test(x.word)).map(x => key(x.word)));
+  const keys = list => new Set(list.filter(x => /^[\p{L}\p{N}]/u.test(x.word) && !loose.has(x.word) && !was.test(x.word) && !is.test(x.word)).map(x => key(x.word)));
+  row.keys = keys(words);
+  row.core = keys(row.bare);
   row.set = new Map(words.map(x => [x.word, x]));
   return row;
 }
@@ -423,7 +448,7 @@ function holes(list) {
   const map = new Map();
   const hash = (s) => { let h = 2166136261; for (let k = 0; k < s.length; k++) h = Math.imul(h ^ s.charCodeAt(k), 16777619); return h >>> 0; };
   for (const row of list) {
-    const { words } = row;
+    const words = row.bare;
     if (row.anchored || words.some(x => unreal.test(x.word) || generic.test(x.word))) continue;
     const hs = words.map(x => hash(x.word)), pre = [0], suf = Array(words.length + 1).fill(0);
     for (let n = 0; n < words.length; n++) pre.push((Math.imul(pre[n], 31) + hs[n]) >>> 0);
@@ -445,7 +470,7 @@ function holes(list) {
   return map;
 }
 const same = (p, q, n, span, m, other) => {
-  const x = p.words.map(w => w.word), y = q.words.map(w => w.word);
+  const x = p.bare.map(w => w.word), y = q.bare.map(w => w.word);
   return x.slice(0, n).join(" ") === y.slice(0, m).join(" ") && x.slice(n + span).join(" ") === y.slice(m + other).join(" ");
 };
 
@@ -480,8 +505,8 @@ export function compareTenses(rows, changes) {
     for (const row of list) {
       const at = row.copula[side];
       if (!at || row.copula[other]) continue;
-      if (side !== "was" && other !== "was" && (row.copula.was || row.anchored)) continue;
-      const k = [...row.keys].sort().join(" ");
+      if (side !== "was" && other !== "was" && (row.copula.was || row.anchored || (side === "now" && row.time.soon))) continue;
+      const k = [...row.core].sort().join(" ");
       if (!map.has(k)) map.set(k, []);
       map.get(k).push([row, at]);
     }
@@ -497,6 +522,31 @@ export function compareTenses(rows, changes) {
       }
     }
   }
+  // „Obecnie trwa nabór” i „wkrótce rozpocznie się nabór”: jedno słowo mówi o dziś, drugie o przyszłości.
+  // Zdania muszą być dla siebie nawzajem najbliższe, żeby zgubione „obecnie” nie połączyło różnych zdań.
+  const nearest = (to) => {
+    const index = new Map();
+    for (const q of to) for (const k of q.core) index.has(k) ? index.get(k).push(q) : index.set(k, [q]);
+    return (p) => {
+      if (p.near !== undefined) return p.near;
+      const hits = new Map();
+      for (const k of p.core) for (const q of index.get(k) ?? []) hits.set(q, (hits.get(q) ?? 0) + 1);
+      let best = null, top = 0;
+      for (const [q, n] of hits) {
+        const score = 2 * n / (p.core.size + q.core.size);
+        if (n / Math.min(p.core.size, q.core.size) >= 0.5 && score > top) { best = q; top = score; }
+      }
+      return p.near = best;
+    };
+  };
+  const ahead = nearest(right), back = nearest(left);
+  for (const [from, forth, home, turned] of [[left, ahead, back, false], [right, back, ahead, true]]) {
+    for (const p of from) {
+      if (!p.time.now || p.time.soon || p.words.some(x => preparing.test(x.word))) continue;
+      const q = forth(p);
+      if (q?.time.soon && !q.time.now && home(q) === p) push(p, p.time.now, q, q.time.soon, turned);
+    }
+  }
   // „Wysyłamy faktury” i „będziemy wysyłać faktury”: poza czasownikiem zdania są takie same.
   const target = holes(right);
   for (const [k, list] of holes(left)) {
@@ -506,13 +556,13 @@ export function compareTenses(rows, changes) {
       // „Wysyłamy” i „wyślemy” może opisywać tę samą stałą czynność, więc jedno słowo wobec jednego słowa
       // daje alarm tylko wtedy, gdy po jednej stronie stoi czas przeszły.
       if (l.span === 2 && r.span === 2 && !l.kind) continue;
-      if (taken[0].has(l.row) || taken[1].has(r.row) || governs.test(l.row.words[l.n - 1]?.word ?? "") || !same(l.row, r.row, l.n, l.span, r.n, r.span)) continue;
-      const x = l.row.words.slice(l.n, l.n + l.span), y = r.row.words.slice(r.n, r.n + r.span);
+      if (taken[0].has(l.row) || taken[1].has(r.row) || governs.test(l.row.bare[l.n - 1]?.word ?? "") || !same(l.row, r.row, l.n, l.span, r.n, r.span)) continue;
+      const x = l.row.bare.slice(l.n, l.n + l.span), y = r.row.bare.slice(r.n, r.n + r.span);
       // Forma przeszła musi opisywać zdarzenie, a nie każdą osobę, „która złożyła wniosek”.
       const real = (row, w) => row.done.some(d => d.at === w.at);
       const hit = l.kind ? object(x[1].word, y[1].word) && ((swapped(x[0].word, y[0].word, false) && real(l.row, x[0])) || (swapped(y[0].word, x[0].word, false) && real(r.row, y[0])))
         : l.span === r.span ? (swapped(x[0].word, y[0].word, true) && real(l.row, x[0])) || (swapped(y[0].word, x[0].word, true) && real(r.row, y[0]))
-        : l.span === 1 ? compound(x[0].word, y[0].word, y[1].word) : compound(y[0].word, x[0].word, x[1].word);
+        : l.span === 1 ? !l.row.time.soon && compound(x[0].word, y[0].word, y[1].word) : !r.row.time.soon && compound(y[0].word, x[0].word, x[1].word);
       if (hit) push(l.row, x[0], r.row, y[0], false);
     }
   }
