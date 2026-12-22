@@ -164,6 +164,15 @@ tabeli. Długie wyliczenie zapisane jako lista nie daje więc sygnału, o ile ż
 punkt nie przekracza progu. W pliku tekstowym bez pustych wierszy między
 akapitami zdanie kończy się dopiero kropką.
 
+`TITLE-CASE-naglowek` sprawdza nagłówki zaczynające się od `#`. Wielka litera
+w pierwszym słowie, także po numerze, dwukropku, myślniku, `|` lub nawiasie,
+nie wystarcza do sygnału. Skrypt pomija też słowo, które w zdaniu poniżej ma
+wielką literę, np. „Umowa chroni Klienta”, oraz zwroty Pan, Pani i Państwo.
+Przy jednej wielkiej literze zgłasza nagłówek po pytaniu („Jak Czytać”) i przy
+zwykłym słowie („Nasza Oferta”), a pomija „Dokumenty Word”. Rzadsze słowo,
+np. „Materiały Robocze”, może więc przejść bez sygnału. Wielowyrazowa nazwa,
+której nie ma w treści, może dać fałszywy alarm.
+
 W gatunku `legal` skan pomija `OTWARCIE/ZAMKNIECIE-AI`, `PRZYMIOTNIK-wata`
 i `KONTRAST-binarny`, a w `science` samo `OTWARCIE/ZAMKNIECIE-AI`.
 

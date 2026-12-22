@@ -11,6 +11,7 @@ import { splitMarks, maskMarks, unmarkStyle, offerCards, readGlossary, displayFr
 import { morphology, agreement } from "./morphology.mjs";
 import { register } from "./register.mjs";
 import { documentHits } from "./document.mjs";
+import { headingCase } from "./headings.mjs";
 import { insertions } from "./insertions.mjs";
 import { genitiveChains } from "./genitives.mjs";
 import { maskCode, proseRow, proseLines, protectQuotes, sentencesOf, textBlocks } from "./prose.mjs";
@@ -227,7 +228,6 @@ const PAT = [
   [word(`okres czasu|cofać się do tyłu|w pełni kompletn${L}*|najbardziej optymaln${L}*|potencjalna możliwość|w miesiącu (?:${monthIn})`), "PLEONAZM", "STYL"],
 ];
 
-const TITLE_WORD = re(`${B0}[A-ZŁŚŻŹĆĄĘÓŃ][a-ząćęłńóśźż]+${B1}`, "gu");
 const KTORY = re(`${B0}któr[a-ząćęłńóśźż]+${B1}`, "giu");
 
 const modes = ["redakcja", "korekta", "audyt"];
@@ -289,6 +289,7 @@ export function lint(text, genre = "doc", mode = "redakcja", { index = false, mo
     marked.set(i, clean.offsets);
     return clean.text;
   }) : plainLines;
+  const titled = headingCase(plainLines, protectedAt);
   plainLines.forEach((plain, i) => {
     const emit = (at, id, frag, details) => push(i, at, id, "SPRAWDŹ", frag, details);
     controlHits(outsideCode[i], emit, i === 0);
@@ -332,16 +333,7 @@ export function lint(text, genre = "doc", mode = "redakcja", { index = false, mo
         } else push(i, at, id, cls, original[i].slice(at, end));
       }
     }
-    if (/^#{1,6}\s/.test(plain)) {
-      let count = 0;
-      for (const m of plain.matchAll(TITLE_WORD)) {
-        if (protectedAt(i, m.index, m[0].length)) continue;
-        if (++count === 2) {
-          push(i, 0, "TITLE-CASE-naglowek", "STYL", original[i].trim());
-          break;
-        }
-      }
-    }
+    if (titled(i)) push(i, 0, "TITLE-CASE-naglowek", "STYL", original[i].trim());
   });
 
   const prose = lines.join("\n").replace(/\uFFFC/g, " ");

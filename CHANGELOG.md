@@ -2,6 +2,14 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.206] - 2026-12-22
+
+### Fixed
+- `TITLE-CASE-naglowek` nie zgłasza już nagłówków z jedną nazwą własną, np. „Dokumenty Word”, „Pisma i znaki Unicode” lub „Redaktor 1.2.0 • Naturalna polszczyzna”. Pomija też zwroty Pan, Pani i Państwo oraz nazwy, które mają wielką literę w treści.
+- Sygnał nadal obejmuje nagłówki z wielkimi literami w kolejnych słowach oraz krótkie, takie jak „Nasza Oferta” i „Jak Czytać”.
+
+Szczegóły: [Sygnały stylu](docs/linter.md#sygnały-stylu).
+
 ## [1.17.205] - 2026-12-22
 
 ### Added
