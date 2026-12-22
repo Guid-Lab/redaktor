@@ -12,6 +12,7 @@ import { structuralDash } from "./dash.mjs";
 import { procedureName } from "./procedure.mjs";
 import { grantName } from "./grant.mjs";
 import { contrast } from "./contrast.mjs";
+import { publicPlace } from "./public-place.mjs";
 import { splitMarks, maskMarks, unmarkStyle, offerCards, readGlossary, displayFragment, glossaryHits, protectedSpans } from "./glossary.mjs";
 import { morphology, agreement } from "./morphology.mjs";
 import { register } from "./register.mjs";
@@ -52,7 +53,6 @@ const noun = "dokument|raport|projekt|plik|tekst|list|człowiek|osoba|osoby|firm
 const resident = "(?:warszawi|krakowi|poznani|wrocławi|gdańszcz|łodzi|zgierz|lublini)an";
 const brand = "(?:ford|fiat|volkswagen|mercedes|nissan|peugeot)(?:a|em|y|ów|ami|ach)?"
   + "|opel|opl(?:a|em|e|i|u|ami|ach)|(?:toyot|skod|hond|mazd)(?:a|ę|y|ą|ami|ach)";
-const place = "plac(?:u|em)?|park(?:u|iem)?|most(?:u|em)?|alej[aięą]|bulwar(?:u|em)?|pomnik(?:a|iem|u)?|osiedl[eau]";
 
 const play = "odgrywa(?:ć|m|sz|my|cie|ją|ł[aoy]?|li)?";
 const played = "odegra(?:ć|ł[ayo]?|li|m|sz|my|cie|ją)?";
@@ -240,7 +240,7 @@ const PAT = [
   [word(`${resident}(?:in(?:a|em|owi|ie)?|ie|om|ami|ach|ka|ki|kę|ką|ek|kom|kami|kach)?`, "gu"), "RJP-MIESZKANIEC", "SPRAWDŹ"],
   [word(brand, "gu"), "RJP-MARKA", "SPRAWDŹ"],
   [word("(?<=, )czyby(?:m|ś|śmy|ście)?"), "RJP-CZY-BY", "SPRAWDŹ"],
-  [word(`(?:${place})(?= +\\p{Lu}\\p{Ll})`, "gu"), "RJP-OBIEKT", "SPRAWDŹ"],
+  [re(publicPlace, "gu"), "RJP-OBIEKT", "SPRAWDŹ"],
   [re("—"), "EM-DASH", "TYPO"],
   [re("(?<!\\S)–(?!\\S)|[^\\d\\s]–[^\\d\\s]"), "EN-DASH-jako-mysl", "TYPO"],
   [re('[“"]'), "CUDZYSLOW-ang", "TYPO"],

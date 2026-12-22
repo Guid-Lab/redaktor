@@ -2,6 +2,14 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.215] - 2026-12-22
+
+### Fixed
+- `RJP-OBIEKT` obejmuje wszystkie rodzaje obiektów z zasad RJP, np. „cmentarz Rakowicki”, „kopiec Kościuszki”, „kościół Mariacki”, „pałac Staszica” i „zamek Ujazdowski”. Rozpoznaje też „na moście Poniatowskiego”, „aleje Jerozolimskie” i „rondo im. Kresowiaków”.
+- `RJP-OBIEKT` nie bierze już angielskiego „most” za nazwę mostu, np. w „most Polish examples”.
+
+Szczegóły: [Sygnały](docs/linter.md#sygnały).
+
 ## [1.17.214] - 2026-12-22
 
 ### Fixed

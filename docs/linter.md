@@ -67,6 +67,9 @@ node scripts/lint-pl.mjs --text 'Moja prаca. Nazwa „東京”.'
   Skaner zna krótką listę nazw mieszkańców i marek aut. Wyszukuje też wybrane
   określenia przed wielką literą, np. „placu Zbawiciela”, i formy „czyby” po
   przecinku. Sprawdź, czy chodzi o nazwę własną i jaką funkcję pełni „czy”.
+  Lista obiektów pochodzi z [zasad RJP, pkt 16](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=47).
+  Przy bramie, willi, świątyni, ogrodzie i stadionie skan wymaga przymiotnika
+  („stadion Narodowy”) lub „im.”, bo „stadion Legii” zwykle mówi tylko, czyj to obiekt.
   Brak trafień nie potwierdza poprawności tekstu.
 
 ### Pozycje i pola JSON
