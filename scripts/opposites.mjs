@@ -35,7 +35,7 @@ const groups = [
   { name: "kwantyfikator", a: /^(?:zawsze|wszys[ct]|każd)/u, b: /^(?:nigdy|nikt|nikogo|nikomu|żad[ne])/u },
   // Dalsze pary zachowują resztę zdania, a odwracają cechę, etap albo czynność.
   { name: "wiek", a: /^(?:młod(?!zież)|najmłod|now(?:[yaeąi]|ego|ej|ym|ych|ymi|emu)$|nowsz|najnowsz)/u,
-    b: /^(?:star(?:[yaeą]|ego|ej|ym|ych|ymi|emu|zy)$|starsz|najstarsz)/u },
+    b: /^(?:(?:star|używan)(?:[yaeą]|ego|ej|ym|ych|ymi|emu)$|starzy$|starsz|najstarsz)/u },
   { name: "długość", a: /^(?:dług(?:[iaąo]|ie|iego|iej|im|ich|imi)$|długo\p{L}{4,}|dłuż|najdłuż|przedłuż|wydłuż)/u, b: /^(?:krót|najkrót|króc|skróc|skrac)/u },
   { name: "waga", a: /^(?:cięż(?!ar)|najcięż)/u, b: /^(?:lekk|lżej|najlżej)/u },
   { name: "jakość", a: /^(?:lepsz|lepiej|najlep|dobrze$|dobr(?:[yaeą]|ego|ej|ym|ych|ymi)$)/u, b: /^(?:gorsz|gorzej|najgor|źle$|zł(?:[yaeą]|ego|ej|ym|ych|ymi)$)/u },
@@ -115,6 +115,10 @@ const groups = [
   { name: "zamówienie", a: /^zam(?:ów|awia(?!ją?c))/u, b: /^(?:zwr[oó][tcć]|zwraca)/u },
   // „Pamiętaj” i „nie zapomnij” znaczą to samo, a „nie pamiętaj” odwraca polecenie.
   { name: "pamięć", binary: true, a: /^pamięt/u, b: /^zapom(?:n|ina)/u },
+  { name: "ściana", a: /^nośn(?:[yaeą]|ego|ej|ym|ych|ymi)$/u, b: /^działow(?:[yaeą]|ego|ej|ym|ych|ymi)$/u },
+  { name: "jadalność", a: /^jadaln/u, b: /^trując/u },
+  { name: "krotność", a: /^jednorazow/u, b: /^(?:cykliczn|wielorazow|wielokrotn|powtarzaln)/u },
+  { name: "dokument", a: /^imienn(?!i[kc])/u, b: /^okaziciel/u },
   { name: "upływ", a: /^(?:wciągu|wterminie|przedupływem)$/u, b: /^poupływie$/u },
 ];
 // Spójniki i przyimki nie niosą bieguna. Ich zmiany sprawdzają inne reguły.

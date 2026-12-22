@@ -674,6 +674,22 @@ przy sporze. Gdy „nawet” zniknie albo zostanie dopisane przed „jeśli”, 
   w razie”.
 - „Choćby padało” → „Nawet jeśli będzie padać” daje zbędny alarm.
 
+### Chyba że, bez i tylko z
+
+Ten sam warunek można zapisać na kilka sposobów. Takie zamiany przechodzą bez
+alarmu:
+
+- „Zapłacisz karę, chyba że odwołasz wizytę.” → „Zapłacisz karę, jeśli nie
+  odwołasz wizyty.”
+- „Bez biletu nie wejdziesz.” → „Wejdziesz tylko z biletem.”
+- „Nie wydamy paczki, chyba że pokażesz dowód.” → „Wydamy paczkę tylko wtedy,
+  gdy pokażesz dowód.”
+
+Gdy przy zamianie zgubi się „nie”, audyt nadal daje alarm: „Zapłacisz karę,
+chyba że odwołasz wizytę.” → „Zapłacisz karę, jeśli odwołasz wizytę.” Zdania
+z dwoma warunkami oraz ze słowami „wszyscy”, „nikt” czy „zawsze” sprawdź
+samodzielnie, bo w nich miejsce przeczenia zmienia sens.
+
 ### Granice po liczbie i w czasowniku
 
 Audyt widzi granicę także wtedy, gdy stoi po liczbie („500 zł lub więcej”, „500
@@ -1443,6 +1459,23 @@ Ten sam sygnał dostaje podmiana sposobu działania: drogi podania leku
 („dożylnie” → „domięśniowo”), sposobu kontaktu („osobiście” → „online”), formy
 zapłaty („gotówką” → „kartą”) oraz kopii i oryginału dokumentu. „Online”, „przez
 internet” i „elektronicznie” znaczą to samo.
+
+Alarm dają też zmiany, w których o sensie decyduje przyimek albo krótki zwrot:
+
+- „Lek bierz na czczo.” → „Lek bierz po śniadaniu.”,
+- „Skopiuj dane do arkusza.” → „Skopiuj dane z arkusza.”,
+- „Sala jest na parterze.” → „Sala jest na piętrze.”,
+- „Bilet jest imienny.” → „Bilet jest na okaziciela.”,
+- „Płatność jest jednorazowa.” → „Płatność jest cykliczna.”,
+- „Podpis musi być własnoręczny.” → „Podpis musi być elektroniczny.”,
+- „Wybierz jedno: kawę albo herbatę.” → „Wybierz kawę i herbatę.”,
+- „Produkt zawiera gluten.” → „Produkt jest bezglutenowy.”
+
+„Nie zawiera cukru” i „jest bez cukru” możesz zamieniać bez alarmu. „Nie zawiera
+glutenu” i „bezglutenowy” już nie. Żywność oznaczona jako „bezglutenowa” [może
+mieć do 20 mg glutenu na kilogram](https://www.gov.pl/web/psse-augustow/wymagania-dla-zywnosci-znakowanej-jako-bezglutenowa-lub-o-bardzo-niskiej-zawartosci-glutenu--informacje-dla-konsumentow-i-obowiazki-przedsiebiorcy).
+Podobnie napój „bezalkoholowy” może zawierać trochę alkoholu. W takich zdaniach
+zostaje sygnał `NEGACJA`.
 
 ### Punkty wykazu i etykiety uwag
 

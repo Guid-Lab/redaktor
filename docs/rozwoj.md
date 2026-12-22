@@ -58,6 +58,8 @@ redaktor/
 │   ├── ratios.mjs           krotność i część: „podwoić” i „dwukrotnie”, „o połowę” i „o 50%”
 │   ├── mirrors.mjs          odwrócone porównanie, „nad” i „pod”, „przed” i „za”, kupno i sprzedaż
 │   ├── costs.mjs            opłata: w cenie, osobno, za darmo
+│   ├── exceptions.mjs       ten sam warunek w innej postaci: „chyba że odwołasz” i „jeśli nie odwołasz”
+│   ├── contrasts.mjs        „na czczo” i „po posiłku”, „do” i „z”, piętra, składniki, jedno z dwóch
 │   ├── refusals.mjs         czasowniki, które przeczą: „odmówił podpisania” i „nie podpisał” albo „podpisał”
 │   ├── litotes.mjs          dwa przeczenia zamiast twierdzenia: „nie jest wykluczone” i „możliwe”, „nikt nie zgłosił” i „nie zgłoszono”
 │   ├── scope.mjs            przeczenie przeniesione do innej części zdania: „nie zgłosił, że jest” i „zgłosił, że nie jest”

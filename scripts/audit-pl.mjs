@@ -40,6 +40,8 @@ import { compareSequence } from "./sequence.mjs";
 import { compareVoice } from "./voice.mjs";
 import { compareRatios } from "./ratios.mjs";
 import { compareMirrors } from "./mirrors.mjs";
+import { compareExceptions } from "./exceptions.mjs";
+import { compareContrasts } from "./contrasts.mjs";
 import { compareCosts } from "./costs.mjs";
 import { limits, plainLimits } from "./limits.mjs";
 import { compareRelations } from "./relations.mjs";
@@ -1746,6 +1748,8 @@ function compareTexts(before, after, { events = false, morfeusz = false, glossar
   compareRatios([first.rows, second.rows], changes, redundant);
   compareMirrors([first.rows, second.rows], changes, redundant);
   compareCosts([first.rows, second.rows], changes, redundant);
+  compareExceptions([first.rows, second.rows], changes, redundant);
+  compareContrasts([first.rows, second.rows], changes, redundant);
   addSwaps(requestSwaps, changes, redundant);
   changes.sort((a, b) => {
     const x = a.before ?? a.after, y = b.before ?? b.after;

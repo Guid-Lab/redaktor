@@ -2,6 +2,21 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.201] - 2026-12-22
+
+### Added
+- `PRZECIWIENSTWO` obejmuje zmiany, w których o sensie decyduje przyimek albo krótki zwrot: „na czczo” → „po śniadaniu”, „do arkusza” → „z arkusza”, „na parterze” → „na piętrze”, „jedno: kawę albo herbatę” → „kawę i herbatę”.
+- Nowe pary przeciwieństw: „imienny” i „na okaziciela”, „jednorazowa” i „cykliczna”, „nośna” i „działowa”, „jadalny” i „trujący”, „nowy” i „używany” oraz postać papierowa, elektroniczna i odręczna.
+- „Zawiera gluten” → „bezglutenowy” daje `PRZECIWIENSTWO`.
+
+### Fixed
+- Ten sam warunek w innej postaci nie daje już zbędnego alarmu: „chyba że odwołasz” i „jeśli nie odwołasz”, „Bez biletu nie wejdziesz.” i „Wejdziesz tylko z biletem.”, „Nie wydamy paczki, chyba że pokażesz dowód.” i „Wydamy paczkę tylko wtedy, gdy pokażesz dowód.”
+- „Nie zawiera cukru” i „jest bez cukru” przechodzą bez alarmu. „Nie zawiera glutenu” → „bezglutenowy” zostaje do sprawdzenia, bo oznaczenie dopuszcza małą ilość składnika.
+
+Szczegóły: [Chyba że, bez i tylko z](docs/porownanie.md#chyba-że-bez-i-tylko-z), [Przeciwieństwa](docs/porownanie.md#przeciwieństwa).
+
+Wszystkie 226 nowych par kontrolnych daje oczekiwany wynik, a w poprzedniej wersji dawały go 152. Sonda na 13299 parach pokazuje 512 niezgodności zamiast 590 i nie dodaje żadnej nowej. Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał różnic.
+
 ## [1.17.200] - 2026-12-22
 
 ### Added

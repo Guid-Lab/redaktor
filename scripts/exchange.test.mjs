@@ -23,6 +23,7 @@ for (const [a, b] of [
   ["Formularz A składa pracownik. Formularz B składa kierownik.", "Formularz A składa kierownik. Formularz B składa pracownik."],
   ["Dzieci wchodzą wejściem A, dorośli wejściem B.", "Dzieci wchodzą wejściem B, dorośli wejściem A."],
   ["Kuchnia jest na parterze; łazienka jest na piętrze.", "Kuchnia jest na piętrze; łazienka jest na parterze."],
+  ["Tabletkę A przyjmij na czczo. Tabletkę B przyjmij po posiłku.", "Tabletkę A przyjmij po posiłku. Tabletkę B przyjmij na czczo."],
   ["Kuchnia – parter, łazienka – piętro.", "Kuchnia – piętro, łazienka – parter."],
   ["* Kraków: Jan\n* Gdynia: Anna\n* Lublin: Piotr", "* Kraków: Anna\n* Gdynia: Jan\n* Lublin: Piotr"],
   ["* Wniosek o urlop: kierownik\n* Wniosek o zwrot: księgowość\n* Wniosek o sprzęt: administrator", "* Wniosek o urlop: księgowość\n* Wniosek o zwrot: kierownik\n* Wniosek o sprzęt: administrator"],

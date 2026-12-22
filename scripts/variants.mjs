@@ -24,6 +24,10 @@ const families = [
     ["gotówka", /^gotówk(?:ą|ow)/u], ["karta", /^kartą$/u], ["przelew", /^przelew(?:em|ami)$/u],
     ["blik", /^blikiem$/u], ["czek", /^czekiem$/u], ["raty", /^(?:ratami|wratach)$/u],
   ]],
+  // „Elektronicznie” należy do sposobu złożenia, a „elektroniczny” podpis albo dokument do jego postaci.
+  ["postać", [
+    ["elektroniczny", /^(?:elektroniczn(?!ie$)|cyfrow(?!o$))/u], ["papierowy", /^(?:papierow|drukowan)/u], ["odręczny", /^(?:odręczn|własnoręczn)/u],
+  ]],
   ["egzemplarz", [
     ["kopia", /^(?:ksero)?kopi(?:a|ę|i|ą|e|om|ami|ach)$/u], ["oryginał", /^oryginał(?:$|[uy]|em|owi|ów|om|ami|ach)$/u],
   ]],

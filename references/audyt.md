@@ -1483,7 +1483,11 @@ i identycznego dalszego ciągu zastrzeżenia. Sprawdź znaczenie tych słów
 w kontekście. Ustal, czy „oprócz” wprowadza wyjątek, czy dodatkową pozycję.
 Przy zwrotach takich jak „nawet jeśli”, „chyba że” i „tylko wtedy, gdy”
 sprawdź całe zastrzeżenie. „Nawet jeśli” znosi warunek, a „jeśli” go stawia,
-więc zgubione „nawet” daje `WARUNEK`. Zagnieżdżenia i inne sformułowania sprawdź samodzielnie.
+więc zgubione „nawet” daje `WARUNEK`. Zamiana
+„chyba że odwołasz” na „jeśli nie odwołasz” i „bez biletu nie wejdziesz” na
+„wejdziesz tylko z biletem” przechodzi bez alarmu, bo warunek jest ten sam.
+„Nie zawiera glutenu” → „bezglutenowy” zostawia alarm: oznaczenie dopuszcza
+małą ilość składnika. Zagnieżdżenia i inne sformułowania sprawdź samodzielnie.
 
 W jednym zdaniu skrypt sprawdza też wyliczenie bez podziału na wiersze.
 Jeśli zastrzeżenie wydzielone przecinkami stoi przed „i”, „oraz”, „lub”,
