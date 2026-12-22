@@ -12,16 +12,21 @@ const today = phrase("dziś|dzisiaj|(?:w dniu|dnia) dzisiejszym"), soon = phrase
 const incase = phrase("w razie|w przypadku"), able = phrase("można|możliwoś(?:ć|ci)");
 // Gdy zwrot stoi w obu tekstach, temat porównuje sygnał `WARUNEK`: „jeśli chodzi o opłaty” i „jeśli chodzi o kary”.
 const topic = phrase("(?:jeśli|jeżeli) chodzi o");
+const until = phrase("do tej pory|dotychczas|dotąd");
 const months = "styczniu|lutym|marcu|kwietniu|maju|czerwcu|lipcu|sierpniu|wrześniu|październiku|listopadzie|grudniu";
 // Przy kilku możliwych zamiennikach wybieramy ten, którego drugi tekst ma więcej: „na dzień dzisiejszy” to „dziś” albo „teraz”.
 const more = (pattern) => (own, other) => count(other, pattern) > count(own, pattern);
 // „Jest możliwy” zostaje, gdy drugi tekst nie zawiera „można” ani „możliwość”: „Zmiana jest możliwa po kontakcie” i „Najpierw się skontaktuj”.
 const some = (pattern) => (own, other) => count(other, pattern) > 0;
 const rules = [
+  // „Do dziś” to „dotychczas” tylko przy przeczeniu lub czasie przeszłym: „Do dziś nie odpisał”. W „Oddaj raport do dziś” i „Do dziś miał oddać raport” to termin.
+  ["(?:aż )?do (?:dziś|dzisiaj|dnia dzisiejszego)(?= (?:się )?(?:(?:nie|nikt|nic|nigdy|żad\\p{L}+)(?!\\p{L})|(?!mia[łl]|mieli|musia|musie|powinn)\\p{L}{2,}(?:ł[aoy]?|li|[nt]o)(?!\\p{L})))", "", [some(until), "dotychczas"]],
   ["w dniu dzisiejszym|dnia dzisiejszego|dzisiaj", "dziś"],
   ["w dniu jutrzejszym|dnia jutrzejszego", "jutro"],
   ["w dniu wczorajszym|dnia wczorajszego", "wczoraj"],
   ["w chwili obecnej|w obecnej chwili|na chwilę obecną|na obecną chwilę|obecnie|aktualnie", "teraz"],
+  // „Dotąd, aż” i „dotąd, dopóki” wskazują koniec czynności, a nie okres do dziś.
+  ["jak do tej pory|jak dotąd|do tej pory|dotąd(?!,? (?:aż|dopóki|póki|jak|gdzie)(?!\\p{L}))", "dotychczas"],
   ["na dzień dzisiejszy", "teraz", [more(today), "dziś"]],
   ["na ten moment|na tę chwilę", "teraz", [more(soon), "na razie"]],
   ["w miesiącu(?= (?:" + months + ")(?!\\p{L}))", "w"],
@@ -38,7 +43,7 @@ const rules = [
   ["(?:istnieje|jest) możliwość", "można"],
   ["(?:jest możliw[yae]|są możliwe)(?!,? (?:że|iż|by|aby)(?!\\p{L}))", "", [some(able), "można"]],
 ].map(([source, value, choice]) => ({ pattern: phrase(source), value, choice }));
-const quick = /chodzi\s+o|dzisiej|dzisiaj|jutrzejsz|wczorajsz|obecn|aktualnie|na t(?:en|ę)\s|w\s+(?:miesiącu|sytuacji|przypadku|razie)|za\s+wyjątkiem|każdorazowo|możliw/iu;
+const quick = /chodzi\s+o|dzisiej|dzisiaj|jutrzejsz|wczorajsz|obecn|aktualnie|na t(?:en|ę)\s|w\s+(?:miesiącu|sytuacji|przypadku|razie)|za\s+wyjątkiem|każdorazowo|możliw|dotąd|tej\s+pory|do\s+(?:dziś|dnia)/iu;
 
 export function plainPhrases(text, other) {
   if (!quick.test(text)) return { text, places: null };

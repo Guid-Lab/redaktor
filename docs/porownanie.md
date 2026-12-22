@@ -474,6 +474,8 @@ nie daje sygnału:
 | Zapis w oryginale | Prostszy zapis |
 |---|---|
 | „w dniu dzisiejszym”, „na chwilę obecną” | „dziś”, „teraz” |
+| „jak dotąd”, „dotąd”, „do tej pory” | „dotychczas” |
+| „do dziś” przy przeczeniu lub czasie przeszłym | „dotychczas” |
 | „w miesiącu maju” | „w maju” |
 | „w przypadku, gdy” | „gdy”, „jeśli” |
 | „w temacie opłat”, „jeśli chodzi o opłaty” | „w sprawie opłat”, „co do opłat” |

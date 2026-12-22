@@ -2,6 +2,16 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.192] - 2026-12-22
+
+### Fixed
+- „Jak dotąd”, „dotąd”, „do tej pory” i „dotychczas” możesz zamieniać bez alarmu: „Jak dotąd nie było skarg.” → „Do tej pory nie było skarg.”. Wcześniej taka zamiana dawała zbędny sygnał.
+- „Do dziś” działa tak samo przy przeczeniu i czasie przeszłym: „Do dziś nie otrzymałem odpowiedzi.” → „Do tej pory nie otrzymałem odpowiedzi.”. W „Raport trzeba oddać do dziś.” i „Do dziś miał oddać raport.” to termin, więc zmiana nadal daje `TERMIN`. „Mieszaj dotąd, aż zgęstnieje.” zostaje bez zmian.
+
+Szczegóły: [porownanie.md](docs/porownanie.md#uproszczone-zwroty).
+
+Z 52 nowych par kontrolnych 46 jest zgodnych (poprzednia wersja myliła się w 16). Cztery z sześciu pozostałych to nadal ciche zmiany, na przykład „Dotąd nie płaciliśmy.” → „Odtąd nie płacimy.” i „Zapłać do dziś.” → „Zapłać dziś.”, a dwie to znane wcześniej zbędne alarmy. Sonda na 10954 parach daje 496 niezgodności zamiast 507 i nie dodaje żadnej nowej. Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał zmian.
+
 ## [1.17.191] - 2026-12-22
 
 ### Fixed

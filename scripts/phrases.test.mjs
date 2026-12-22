@@ -34,6 +34,12 @@ for (const [a, b] of [
   ["Płatność kartą nie jest możliwa.", "Nie można płacić kartą."],
   ["Klient nie ma możliwości zwrotu towaru.", "Klient nie może zwrócić towaru."],
   ["Nie mamy możliwości naprawy.", "Nie możemy naprawić urządzenia."],
+  ["Jak dotąd nie było skarg.", "Do tej pory nie było skarg."],
+  ["Dotychczas nie wpłynęła żadna oferta.", "Do tej pory nie wpłynęła żadna oferta."],
+  ["Dotąd nie ustalono sprawcy.", "Jak dotąd nie ustalono sprawcy."],
+  ["Do dziś nie otrzymałem odpowiedzi.", "Do tej pory nie otrzymałem odpowiedzi."],
+  ["Sprawa do dzisiaj nie została wyjaśniona.", "Sprawa dotychczas nie została wyjaśniona."],
+  ["Do dziś wpłynęło 12 wniosków.", "Do tej pory wpłynęło 12 wniosków."],
 ]) test(`bez sygnału: ${a} ↔ ${b}`, () => {
   assert.equal(ids(a, b), "");
   assert.equal(ids(b, a), "");
@@ -50,6 +56,10 @@ for (const [a, b, want] of [
   ["Klient z Krakowa nie płaci.", "Z Krakowa klient nie płaci.", "ZAKRES-NEGACJI"],
   ["Nawet Jan nie przyszedł.", "Jan nawet nie przyszedł.", "ZAKRES-NEGACJI"],
   ["Jeżeli chodzi o opłaty, zapłać, jeśli możesz.", "Co do opłat: zapłać.", "WARUNEK"],
+  ["Raport trzeba oddać do dziś.", "Raport trzeba oddać do tej pory.", "TERMIN"],
+  ["Do dziś miał oddać raport.", "Do tej pory miał oddać raport.", "TERMIN"],
+  ["Do tej pory nie zgłoszono usterek.", "Dotychczas zgłoszono usterki.", "NEGACJA"],
+  ["Dotychczas wpłynęło 12 wniosków.", "Do tej pory wpłynęło 21 wniosków.", "LICZBA"],
 ]) test(`sygnał: ${a} ↔ ${b}`, () => {
   assert.match(ids(a, b), new RegExp(want, "u"));
   assert.match(ids(b, a), new RegExp(want, "u"));
@@ -72,6 +82,7 @@ test("zwrot może być złamany albo wyróżniony", () => {
 test("dłuższy zwrot nie jest czytany drugi raz", () => {
   assert.equal(plainPhrases("Nie istnieje możliwość zwrotu.", "").text, "Nie można zwrotu.");
   assert.equal(plainPhrases("Jest możliwe, że zdążymy.", "").text, "Jest możliwe, że zdążymy.");
+  assert.equal(plainPhrases("Mieszaj dotąd, aż zgęstnieje.", "").text, "Mieszaj dotąd, aż zgęstnieje.");
   assert.equal(plainPhrases("W sytuacji kryzysowej dzwoń.", "W razie kryzysu dzwoń.").text, "W sytuacji kryzysowej dzwoń.");
 });
 
