@@ -6,7 +6,17 @@ import { changed, locate, loose } from "./tense.mjs";
 const plain = (word) => word.normalize("NFD").replace(/\p{M}/gu, "").replace(/ł/gu, "l");
 const ends = /(?:owi|ami|ach|iem|ego|emu|ymi|imi|ych|ich|om|em|ow|ie|ej|ia|iu|ym|im|[aeiouy])$/u;
 const swaps = [["marek", "mark"], ["stol", "stol"], ["dzialek", "dzialk"]];
-const stem = (word) => { const x = plain(word); const y = swaps.find(([z]) => z === x)?.[1] ?? x; return y.length > 3 ? y.replace(ends, "") : y; };
+// Te same słowa wracają w kolejnych zdaniach, więc ich rdzenie zapamiętujemy.
+const stems = new Map();
+function stem(word) {
+  let found = stems.get(word);
+  if (found === undefined) {
+    const x = plain(word), y = swaps.find(([z]) => z === x)?.[1] ?? x;
+    if (stems.size > 50000) stems.clear();
+    stems.set(word, found = y.length > 3 ? y.replace(ends, "") : y);
+  }
+  return found;
+}
 // Jedno słowo w dwóch przypadkach: „hulajnoga” i „hulajnogi”, „stół” i „stołem”.
 function near(a, b) {
   if (a === b) return true;

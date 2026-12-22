@@ -209,15 +209,15 @@ function unite(doc, other) {
 
 // Numer zdania o tej samej treści w drugim tekście albo -1.
 export function partner(own, other, i) {
-  const scores = new Map(), mine = own.rows[i].keys;
-  for (const key of mine) for (const j of other.index.get(key) ?? []) scores.set(j, (scores.get(j) ?? 0) + 1);
-  const even = own.rows.length === other.rows.length, rate = (j) => (scores.get(j) ?? 0) / Math.max(1, Math.min(mine.size, other.rows[j].keys.size));
+  const scores = new Uint32Array(other.rows.length), found = [], mine = own.rows[i].keys;
+  for (const key of mine) for (const j of other.index.get(key) ?? []) if (!scores[j]++) found.push(j);
+  const even = own.rows.length === other.rows.length, rate = (j) => scores[j] / Math.max(1, Math.min(mine.size, other.rows[j].keys.size));
   // Zdanie bez zmian ma już swoją parę: „Zmiana § 3 wymaga zgody Klienta” nie jest parą zmienionego zdania o § 4.
   const line = wording(own.rows[i]), known = (own.lines ??= new Set(own.rows.map(wording)));
   const taken = (j) => known.has(wording(other.rows[j])) && wording(other.rows[j]) !== line;
   const pick = (free) => {
     let best = even && (!free || !taken(i)) ? i : -1, top = best < 0 ? 0 : rate(i);
-    for (const j of scores.keys()) if (rate(j) > top && !(free && taken(j))) { best = j; top = rate(j); }
+    for (const j of found) if (rate(j) > top && !(free && taken(j))) { best = j; top = rate(j); }
     return best >= 0 && (top >= 0.4 || (even && best === i && (top > 0 || own.rows.length === 1))) ? best : -1;
   };
   const best = pick(true);
