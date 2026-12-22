@@ -187,7 +187,15 @@ for (const [a, b] of [
 // „Przez 30 dni” bywa tym samym terminem co „w ciągu 30 dni”, a samo „przez” przy czasie trwania można pominąć.
 for (const [a, b] of [
   ["Ofertę można złożyć przez 30 dni.", "Ofertę można złożyć w terminie 30 dni."],
-  ["Lek stosuj przez 30 dni.", "Lek stosuj w ciągu 30 dni."],
+  ["Przez 14 dni nie wolno ćwiczyć.", "W ciągu 14 dni nie wolno ćwiczyć."],
+  ["Nie stosuj maści przez 7 dni.", "Nie stosuj maści w ciągu 7 dni."],
+  ["Kod można stosować przez 30 dni.", "Kod można stosować w ciągu 30 dni."],
+  ["Rabat stosujemy przez 30 dni od zakupu.", "Rabat stosujemy w ciągu 30 dni od zakupu."],
+  ["Zwrot przyjmujemy przez 14 dni.", "Zwrot przyjmujemy w ciągu 14 dni."],
+  ["Przez 3 lata firma podwoiła przychody.", "W ciągu 3 lat firma podwoiła przychody."],
+  ["Przez 3 lata zużycie wzrosło, choć stosujemy filtry.", "W ciągu 3 lat zużycie wzrosło, choć stosujemy filtry."],
+  ["Przez 2 lata stosowania leku schudł.", "W ciągu 2 lat stosowania leku schudł."],
+  ["Gdy stosujesz lek, zgłoś objawy przez 7 dni.", "Gdy stosujesz lek, zgłoś objawy w ciągu 7 dni."],
   ["Lek stosuj przez 30 dni.", "Przez 30 dni stosuj lek."],
   ["Gwarancja obowiązuje przez 24 miesiące.", "Gwarancja obowiązuje przez 2 lata."],
   ["Sklep jest zamknięty przez 2 tygodnie.", "Sklep jest zamknięty przez 14 dni."],
@@ -204,6 +212,53 @@ for (const [a, b] of [
   ["Przejdź przez 3 etapy rekrutacji.", "Przejdź 3 etapy rekrutacji."],
 ]) test("„przez” okres bez zmiany związku: " + a + " → " + b, () => {
   for (const [x, y] of both(a, b)) for (const markdown of modes) assert.deepEqual(ids(x, y, markdown), []);
+});
+
+// Czynność, która trwa cały okres: „przez 30 dni” to codziennie, a „w ciągu 30 dni” może być raz.
+for (const [a, b] of [
+  ["Lek stosuj przez 30 dni.", "Lek stosuj w ciągu 30 dni."],
+  ["Przez 30 dni stosuj lek.", "W ciągu 30 dni stosuj lek."],
+  ["Antybiotyk przyjmuj przez 7 dni.", "Antybiotyk przyjmuj w ciągu 7 dni."],
+  ["Tabletki należy zażywać przez dwa tygodnie.", "Tabletki należy zażywać w ciągu dwóch tygodni."],
+  ["Krople należy stosować przez 10 dni.", "Krople należy stosować w terminie 10 dni."],
+  ["Opatrunek noś przez 5 dni.", "Opatrunek noś w ciągu 5 dni."],
+  ["Dane przechowujemy przez okres 3 lat.", "Dane przechowujemy w ciągu 3 lat."],
+  ["Gotuj makaron przez 10 minut.", "Gotuj makaron w ciągu 10 minut."],
+  ["Lek stosuj przez 30 dni, a potem zrób badania.", "Lek stosuj w ciągu 30 dni, a potem zrób badania."],
+  ["Lek stosuj przez miesiąc.", "Lek stosuj w ciągu miesiąca."],
+  ["Maść stosuj przez tydzień.", "Maść stosuj w ciągu tygodnia."],
+  ["Zalecamy stosowanie leku przez 30 dni.", "Zalecamy stosowanie leku w ciągu 30 dni."],
+  ["Ryż gotuj przez kwadrans.", "Ryż gotuj w ciągu kwadransa."],
+]) test("„przez” okres wobec „w ciągu” okresu przy czynności, która trwa: " + a + " → " + b, () => {
+  for (const [x, y] of both(a, b)) for (const markdown of modes) {
+    assert.deepEqual(ids(x, y, markdown), ["RELACJA-CZASU"]);
+    assert.deepEqual(ids(x, x, markdown), []);
+  }
+});
+
+// Ten sam okres bez liczby w innym związku nie jest zniknięciem miary.
+for (const [a, b] of [
+  ["Ofertę można złożyć przez miesiąc.", "Ofertę można złożyć w ciągu miesiąca."],
+  ["Zwrot przyjmujemy przez rok.", "Zwrot przyjmujemy w ciągu roku."],
+  ["Reklamację zgłaszaj przez tydzień.", "Reklamację zgłaszaj w terminie tygodnia."],
+]) test("okres bez liczby zostaje: " + a + " → " + b, () => {
+  for (const [x, y] of both(a, b)) for (const markdown of modes) assert.deepEqual(ids(x, y, markdown), []);
+});
+
+for (const [a, b] of [
+  ["Lek działa przez dobę.", "Lek działa po dobie."],
+  ["Lek stosuj przez miesiąc.", "Lek stosuj po miesiącu."],
+]) test("okres bez liczby daje jeden sygnał: " + a + " → " + b, () => {
+  for (const [x, y] of both(a, b)) assert.deepEqual(ids(x, y), ["RELACJA-CZASU"]);
+});
+
+for (const [a, b] of [
+  ["Dostęp działa przez rok.", "Dostęp działa."],
+  ["Ofertę złóż przez miesiąc.", "Ofertę złóż w ciągu tygodnia."],
+  ["Lek stosuj przez miesiąc i zgłoś objawy w ciągu miesiąca.", "Lek stosuj i zgłoś objawy w ciągu miesiąca."],
+  ["Umowa trwa przez miesiąc. Zapłać do jutra.", "Umowa trwa. Zapłać do jutra w ciągu miesiąca."],
+]) test("okres bez liczby znika albo się zmienia: " + a + " → " + b, () => {
+  for (const [x, y] of both(a, b)) assert.ok(ids(x, y).includes("MIARA"));
 });
 
 test("zmiana okresu przy „przez” zostaje zmianą miary", () => {

@@ -320,8 +320,8 @@ export function anchorStem(word) {
 // a „przed upływem 5 dni”, „w ciągu 5 dni”, „w terminie 5 dni” i „w 5 dni” znaczą „przed”.
 // Kontekstem jest długość okresu, więc „po 14 dniach” i „w ciągu dwóch tygodni” tworzą parę.
 // Słowo przybliżenia („po około 5 dniach”) stoi między zwrotem a miarą i związku nie zmienia.
-// „Przez 5 dni” znaczy „w trakcie okresu”. Zmianę zgłaszamy tylko wobec „po”, bo „przez 30 dni” i „w ciągu
-// 30 dni” bywają tym samym terminem („ofertę można złożyć przez 30 dni”).
+// „Przez 5 dni” znaczy „w trakcie okresu”. Zmianę zgłaszamy wobec „po”, a wobec „w ciągu” tylko przy czynności,
+// która trwa („lek stosuj”), bo „przez 30 dni” i „w ciągu 30 dni” bywają tym samym terminem („ofertę można złożyć przez 30 dni”).
 const leadWords = "po(?: +(?:upływie|okresie))?|z +upływem|za|przez(?: +okres)?|przed +upływem|w +(?:ciągu|przeciągu|terminie|okresie|czasie)|na +przestrzeni|w";
 const leadApprox = "(?:około|ok\\.|ponad|powyżej|przeszło|niespełna|prawie|niemal(?:że)?|blisko|zaledwie|mniej +więcej|co +najmniej|minimum|więcej +niż)";
 const periodLead = new RegExp("(?<![\\p{L}\\p{N}_])(" + leadWords + ")( +" + leadApprox + ")? +[*_]{0,3}$", "iu");
@@ -358,6 +358,16 @@ const repeated = /(?<![\p{L}\p{N}_])(?:dzień|tydzień|miesiąc|rok|kwartał|god
 const rate = /(?:\d|zł|złotych|złote|złoty|gr|groszy|euro|PLN|EUR|USD|%|procent|proc\.)[*_]{0,3} +$/iu;
 const relationValue = (words, after) => /^(?:po|z|za)$/u.test(words[0]) || (words.length === 1 && words[0] === "w" && afterEvent.test(after))
   ? "po" : words[0] === "przez" ? "przez" : "przed";
+// Czynność, która wypełnia cały okres, ale nie „2 lata stosowania”. Zgoda, zakaz i warunki sprzedaży dopuszczają obie formy: „rabat stosujemy przez 30 dni od zakupu”.
+const lastingVerb = /(?<!\p{L})(?:(?:stosuj|stosow|zażywa|łyka|przechowuj|przechowyw|trzyma|gotuj|gotow(?:ać|an))(?!\p{L}*ania(?!\p{L}))\p{L}*|noś(?:cie|my)?|nosi(?:ć|sz|my|cie|ł\p{L}*)?|noszą)(?!\p{L})/iu;
+const takenDrug = /(?<!\p{L})przyjm(?:uj|ow)\p{L}*(?!\p{L})/iu;
+const drug = /(?<!\p{L})(?:lek(?:i|u|ów|iem|ami|arstw\p{L}*)?|antybiotyk\p{L}*|tablet\p{L}*|kapsuł\p{L}*|syrop\p{L}*|witamin\p{L}*|preparat\p{L}*|dawk\p{L}*)(?!\p{L})/iu;
+const openTerm = /(?<!\p{L})(?:nie|bez|moż(?:na|esz|e|emy|ecie)|mog(?:ą|ę)|wolno|rabat\p{L}*|zniż\p{L}*|promocj\p{L}*|cen\p{L}{0,3}|stawk\p{L}*|opłat\p{L}*)(?!\p{L})/iu;
+function lastsWhole(sentence, at) {
+  const from = Math.max(...[",", ";", ":"].map(c => sentence.lastIndexOf(c, at - 1))) + 1;
+  const clause = sentence.slice(from).split(/[,;:]/u, 1)[0];
+  return !openTerm.test(clause) && (lastingVerb.test(clause) || (takenDrug.test(clause) && drug.test(clause)));
+}
 export function readPeriodRelations(text, start, end, marks, list, location, from) {
   const taken = [], measured = [];
   const replace = (first, value) => {
@@ -382,7 +392,7 @@ export function readPeriodRelations(text, start, end, marks, list, location, fro
     if (words[0] === "po" || words[0] === "przed")
       replace(clean(words[1] ?? lead[2] ?? measure).match(/[\p{L}\d]+/u)?.[0], words[0]);
     taken.push([at, at + size]);
-    list.push({ id: "RELACJA-CZASU", context: "okres " + key, value: relationValue(words, text.slice(at + size, end)), location });
+    list.push({ id: "RELACJA-CZASU", context: "okres " + key, value: relationValue(words, text.slice(at + size, end)), lasts: lastsWhole(text.slice(start, end), at - start), location });
   }
   const sentence = text.slice(start, end);
   if (!bareHint.test(sentence)) return;
@@ -398,7 +408,7 @@ export function readPeriodRelations(text, start, end, marks, list, location, fro
     // Starszy czytnik zna „po upływie” i „przed upływem”. Wpis przy samym „po” zostaje, bo „po dniu doręczenia” nazywa chwilę.
     if (words.length > 1 && (words[0] === "po" || words[0] === "przed")) replace(words[1], words[0]);
     const key = duration(row[3]);
-    list.push({ id: "RELACJA-CZASU", context: "okres " + key, value: relationValue(words, after), location });
+    list.push({ id: "RELACJA-CZASU", context: "okres " + key, value: relationValue(words, after), lasts: lastsWhole(sentence, at - start), location });
     // Sam okres też może się zmienić: „po tygodniu” i „po miesiącu” w tym samym zdaniu. Okres znany audytowi miar zgłasza on sam.
     if (!inside(measured)) list.push({ id: "MIARA", context: "okres bez liczby " + clean(before + "#" + after), value: key, location });
   }
@@ -815,7 +825,8 @@ export function compareMeaning(before, after, changes, startsBefore, startsAfter
         if (id === "WYJATEK" && [movedDay, movedException].some((f) => f(x.location.frag, y.location.frag) || f(y.location.frag, x.location.frag))) continue;
         if (id === "RELACJA-CZASU" && x.context.startsWith("chwila ")) {
           if (!pointChanged(x.context.slice(7), x.value, y.value)) continue;
-        } else if (id === "RELACJA-CZASU" && !["po/przed", "przed/po", "po/przez", "przez/po", "od/do", "do/od"].includes(x.value + "/" + y.value))
+        } else if (id === "RELACJA-CZASU" && !["po/przed", "przed/po", "po/przez", "przez/po", "od/do", "do/od"].includes(x.value + "/" + y.value)
+          && !(x.lasts && y.lasts && ["przez/przed", "przed/przez"].includes(x.value + "/" + y.value)))
           continue;
         if (
           id === "TRESC-WARUNKU" &&

@@ -41,7 +41,7 @@ import { compareTables } from "./tables.mjs";
 import { morphology } from "./morphology.mjs";
 import { readDocument, sourceNotes } from "./lint-pl.mjs";
 import { settleOrder } from "./order.mjs";
-import { settlePeriods } from "./periods.mjs";
+import { settlePeriods, repeatedSpan } from "./periods.mjs";
 import { settleForces } from "./force.mjs";
 import { settleAbsences } from "./absence.mjs";
 import { compareHidden, settleHidden } from "./hidden.mjs";
@@ -1704,6 +1704,7 @@ function compareTexts(before, after, { events = false, morfeusz = false, glossar
   for(const item of added) changes.push({id:item.id,before:null,after:item.location,related:item.first});
   repeatedOpposites(changes, redundant);
   repeatedNoon(changes, redundant);
+  repeatedSpan([first.rows, second.rows], changes, redundant);
   mirroredParts(mirrors, changes, redundant, (frag) => dayParts(frag)[0]?.key ?? frag.toLowerCase());
   compareHidden([first.rows, second.rows], changes, redundant);
   compareClauses([first.rows, second.rows], changes);

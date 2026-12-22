@@ -651,9 +651,14 @@ sygnał `RELACJA-CZASU`. „Przed 5 dniami” i „5 dni temu” znaczą to samo
 
 „Przez 30 dni” znaczy, że coś trwa cały okres, dlatego „lek stosuj przez 30 dni”
 → „lek stosuj po 30 dniach” i „dane przetwarzamy przez okres 3 lat” → „dane
-przetwarzamy po upływie 3 lat” też dają sygnał `RELACJA-CZASU`. „Przez 30 dni”
-i „w ciągu 30 dni” bywają tym samym terminem („ofertę można złożyć przez 30
-dni”), więc tej zamiany audyt nie zgłasza. Sprawdź ją samodzielnie.
+przetwarzamy po upływie 3 lat” też dają sygnał `RELACJA-CZASU`.
+
+Zamianę „przez 30 dni” na „w ciągu 30 dni” audyt zgłasza tylko przy czynności,
+która trwa: stosować, zażywać, łykać, przechowywać, trzymać, gotować, nosić
+i „przyjmować” z lekiem. „Lek stosuj przez 30 dni” → „lek stosuj w ciągu 30 dni”
+daje `RELACJA-CZASU`. Przy innych czasownikach, zgodzie, zakazie i rabacie oba
+zwroty bywają tym samym terminem („ofertę można złożyć przez 30 dni”), więc
+audyt milczy. Taką parę sprawdź samodzielnie.
 
 Związek czasu audyt czyta też przy okresie bez liczby: „reklamację złóż w ciągu
 roku” → „reklamację złóż po roku”, „zadzwoń za godzinę” → „zadzwoń w ciągu

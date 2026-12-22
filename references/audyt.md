@@ -682,10 +682,15 @@ Zwroty „przez 5 dni” i „przez okres 5 dni” mówią, że coś trwa cały
 okres. Zamiana na zwrot z grupy „po” dostaje alarm `RELACJA-CZASU`, np.
 „Lek stosuj przez 30 dni.” → „Lek stosuj po 30 dniach.” i „Dane
 przetwarzamy przez okres 3 lat.” → „Dane przetwarzamy po upływie 3 lat.”.
-Zamiany „przez 30 dni” na „w ciągu 30 dni” albo „w terminie 30 dni”
-skrypt nie zgłasza, bo bywa neutralna („Ofertę można złożyć przez 30
-dni.”), a bywa zmianą („Lek stosuj przez 30 dni.” → „Lek stosuj w ciągu
-30 dni.”). Tę parę sprawdź samodzielnie. Samo „przez” przy czasie trwania
+Zamianę „przez 30 dni” na „w ciągu 30 dni” albo „w terminie 30 dni”
+skrypt zgłasza tylko wtedy, gdy w tym samym członie zdania po obu
+stronach jest czynność, która trwa: stosować, zażywać, łykać,
+przechowywać, trzymać, gotować, nosić albo „przyjmować” z lekiem,
+np. „Lek stosuj przez 30 dni.” → „Lek stosuj w ciągu 30 dni.”. Przeczenie,
+„bez”, zgoda („można”, „wolno”) i warunki sprzedaży („rabat”, „cena”)
+wyłączają ten alarm, bo tam oba zwroty bywają tym samym terminem.
+Pozostałe pary, np. „Ofertę można złożyć przez 30 dni.” → „Ofertę można
+złożyć w ciągu 30 dni.”, sprawdź samodzielnie. Samo „przez” przy czasie trwania
 można pominąć: „Gotuj przez 20 minut.” i „Gotuj 20 minut.” znaczą to samo.
 
 Związek czasu skrypt czyta też przy okresie bez liczby, czyli przy samej

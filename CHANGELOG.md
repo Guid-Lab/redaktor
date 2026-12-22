@@ -2,6 +2,17 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.193] - 2026-12-22
+
+### Fixed
+- Zamiana „przez” na „w ciągu” przy czynności, która trwa cały okres, daje `RELACJA-CZASU`: „Lek stosuj przez 30 dni.” → „Lek stosuj w ciągu 30 dni.” i „Dokumenty przechowujemy przez 5 lat.” → „Dokumenty przechowujemy w ciągu 5 lat.”. Wcześniej przechodziła bez sygnału. Dotyczy to stosowania, zażywania, przechowywania, trzymania, gotowania, noszenia i przyjmowania leków.
+- „Ofertę można złożyć przez 30 dni.” → „w ciągu 30 dni” nadal nie daje sygnału, tak samo jak zakaz, zgoda i warunki sprzedaży. Taką parę sprawdź samodzielnie.
+- „Zwrot przyjmujemy przez rok.” → „Zwrot przyjmujemy w ciągu roku.” nie daje już zbędnej `MIARA`. „Lek działa przez dobę.” → „Lek działa po dobie.” daje jeden sygnał zamiast dwóch.
+
+Szczegóły: [porownanie.md](docs/porownanie.md).
+
+Z 81 nowych par kontrolnych 80 jest zgodnych. Pozostała to znany wcześniej zbędny alarm: „przechowuj przez rok” → „przechowuj rok”. Sonda na 11035 parach daje 493 niezgodności zamiast 520 i nie dodaje żadnej nowej. Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał zmian.
+
 ## [1.17.192] - 2026-12-22
 
 ### Fixed

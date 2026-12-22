@@ -10,7 +10,7 @@ description: >-
 license: MIT
 allowed-tools: Read, Bash
 metadata:
-  version: "1.17.192"
+  version: "1.17.193"
   language: pl
 ---
 
@@ -186,7 +186,7 @@ w kontekście dokumentu, także gdy skrypty nie zgłaszają uwag.
    5 tygodniami” różnią się sensem, a „po 5 dniach” i „po upływie 5 dni” nie. Przy okresie sprawdź
    też związek czasu: „po 5 dniach” i „w ciągu 5 dni” różnią się sensem, tak samo „przez 5 dni”
    i „po 5 dniach”, a „przed 5 dniami” i „5 dni temu” nie. Parę „przez 30 dni” i „w ciągu 30 dni”
-   oceń samodzielnie, skrypt jej nie zgłasza. Tak samo sprawdź okres bez liczby: „po roku”
+   skrypt zgłasza tylko przy czynności, która trwa („lek stosuj”), resztę oceń samodzielnie. Tak samo sprawdź okres bez liczby: „po roku”
    i „w ciągu roku” różnią się sensem, „po tygodniu” i „po miesiącu” też, a „po roku” i „po
    upływie roku” nie. Datę i godzinę słownie porównaj z cyframi, np. „piątego maja” i „5 maja”,
    „o ósmej” i „8:00”. Słowo „od” albo „do” przed liczbą słownie jest limitem jak przed cyfrą,
