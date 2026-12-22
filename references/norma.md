@@ -30,11 +30,12 @@ Rozstrzygnięcia dotyczące formy słowa sprawdzaj w jego haśle lub w odpowiedz
   - cząstka „-by” razem z formą osobową („chciałby”, „mogliby”), osobno po „można”, „trzeba”,
     „warto”, bezokoliczniku i formach na „-no”, „-to”.
 - Częste błędy ortograficzne według [zasad RJP](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf):
-  - ó i u (§2.2): „ktury” → „który”, „puźniej” → „później”;
-  - ą i ę (§2.3): „bendzie” → „będzie”, „wziołem” → „wziąłem”, „zaczeli” → „zaczęli”;
+  - ó i u (§2.2): „ktury” → „który”, „puźniej” → „później”, „placuwka” → „placówka”, „nómer” → „numer”;
+  - ą i ę (§2.3): „bendzie” → „będzie”, „wziołem” → „wziąłem”, „zaczeli” → „zaczęli”, „pienć” → „pięć”;
+  - w i f (§3.1): „fszystko” → „wszystko”, „kfiat” → „kwiat”;
   - zakończenie -i i -ji (§3.4): „nadzieji” → „nadziei”, „sytuacii” → „sytuacji”;
-  - ż i rz (§3.5): „urzywać” → „używać”, „pszez” → „przez”;
-  - h i ch (§3.6): „hyba” → „chyba”, „bochater” → „bohater”;
+  - ż i rz (§3.5): „urzywać” → „używać”, „pszez” → „przez”, „spżedaż” → „sprzedaż”, „cięrzki” → „ciężki”;
+  - h i ch (§3.6): „hyba” → „chyba”, „bochater” → „bohater”, „słuh” → „słuch”;
   - przedrostki (§3.7): „bespieczny” → „bezpieczny”, „zpowodować” → „spowodować”.
 
 - Błędne końcówki odmiany według tych samych zasad:

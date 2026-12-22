@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.232] - 2026-12-23
+
+### Changed
+- `NORMA` rozpoznaje błędy ortograficzne także po ciągach liter, których nie ma w polskich wyrazach, np. „placuwka”, „nómer”, „spżedaż”, „cięrzki”, „fszystko”.
+
+Szczegóły: [Sygnały](docs/linter.md#sygnały).
+
 ## [1.17.231] - 2026-12-23
 
 ### Changed
