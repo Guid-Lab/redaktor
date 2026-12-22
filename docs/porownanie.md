@@ -670,9 +670,21 @@ samo, tak jak „w 5 dni po operacji” i „po 5 dniach od operacji”.
 
 Audyt nie czyta jako okresu nazwanej chwili („po roku 2020”, „po godzinie
 szesnastej”, „po I kwartale”), zwrotów stałych („rok po roku”, „dzień w dzień”),
-częstości („raz w roku”) ani stawki („300 zł za dzień”). Okresu bez liczby nie
-zrównuje też z okresem z liczbą: „wróć po tygodniu” → „wróć po 7 dniach” daje
-sygnał `MIARA`, choć sens jest ten sam. Taką parę oceń samodzielnie.
+częstości („raz w roku”) ani stawki („300 zł za dzień”).
+
+Okres bez liczby i z liczbą to ten sam termin, gdy długość się zgadza: „wróć po
+tygodniu” → „wróć po 7 dniach”, „na rok” → „na 12 miesięcy”, „w ciągu 24 godzin”
+→ „w ciągu doby” i „po 1 roku” → „po roku” nie dają sygnału. Związek czasu
+i reszta zdania muszą zostać te same. Miesiąc i 30 dni, rok i 365 dni oraz dzień
+i 24 godziny to różne okresy, więc taka zamiana daje `MIARA`. Tak samo „w ciągu
+kwartału” → „w ciągu 3 miesięcy”, bo kwartał bywa kwartałem z kalendarza,
+i „w ciągu roku szkolnego” → „w ciągu 12 miesięcy”.
+
+Gdy okres bez liczby znika albo dochodzi, audyt też zgłasza `MIARA`: „zapłać
+w ciągu tygodnia” → „zapłać”, „umowa na rok” → „umowa”. Inna nazwa tego samego
+okresu, np. „umowę zawarto na rok” → „zawarto umowę roczną”, nie daje sygnału.
+Bez sygnału zostaje też okres z przymiotnikiem: „kurs trwa przez rok szkolny” →
+„kurs trwa” sprawdź samodzielnie.
 
 ### Ten sam dzień, inny termin
 

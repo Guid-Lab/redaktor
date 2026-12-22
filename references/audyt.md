@@ -715,9 +715,13 @@ Okresem nie jest nazwana chwila („po roku 2020”, „po dniu 15 maja”, „p
 godzinie szesnastej”, „po I kwartale”), zwrot stały („rok po roku”,
 „dzień w dzień”), częstość („raz w roku”, „3 razy po pół godziny”) ani
 stawka („300 zł za dzień”). Zamiana „po godzinie 16” na „przed godziną
-16” dostaje alarm jak dotąd. Okresu bez liczby skrypt nie zrównuje
-z okresem z liczbą: „Wróć po tygodniu.” → „Wróć po 7 dniach.” i „po roku”
-→ „po 12 miesiącach” dostają alarm `MIARA`, choć sens się nie zmienia.
+16” dostaje alarm jak dotąd. Okres bez liczby i z liczbą skrypt uznaje za
+ten sam, gdy zgadza się długość, związek czasu i reszta zdania: „Wróć po
+tygodniu.” → „Wróć po 7 dniach.” i „po roku” → „po 12 miesiącach” nie
+dostają alarmu. Miesiąc i 30 dni, rok i 365 dni, dzień i 24 godziny oraz
+„w ciągu kwartału” i „w ciągu 3 miesięcy” dostają alarm `MIARA`. Alarm
+dostaje też okres bez liczby, który zniknął: „Zapłać w ciągu tygodnia.” →
+„Zapłać.”.
 
 Różnicę czasu skrypt też czyta jako miarę: „spóźnił się o godzinę”,
 „termin przesunięto o tydzień”, „o godzinę wcześniej” i „dzień później”.

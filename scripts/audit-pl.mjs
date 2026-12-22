@@ -41,7 +41,7 @@ import { compareTables } from "./tables.mjs";
 import { morphology } from "./morphology.mjs";
 import { readDocument, sourceNotes } from "./lint-pl.mjs";
 import { settleOrder } from "./order.mjs";
-import { settlePeriods, repeatedSpan } from "./periods.mjs";
+import { settlePeriods, repeatedSpan, sameSpan, lostSpan } from "./periods.mjs";
 import { settleForces } from "./force.mjs";
 import { settleAbsences } from "./absence.mjs";
 import { compareHidden, settleHidden } from "./hidden.mjs";
@@ -340,6 +340,13 @@ function turns(text) {
   }
   return list;
 }
+const spanUnit = /^(?:\d{1,6}|\p{L}+(?: +\p{L}+)?) *(?:h|min|s|dni\p{L}*|dzień|tydzień|tygodni\p{L}*|miesi\p{L}+|rok\p{L}*|lat\p{L}*|kwarta\p{L}+|półrocz\p{L}+|dob\p{L}+|dób|godzin\p{L}*|kwadrans\p{L}*|minu\p{L}+|sekund\p{L}*)$/iu;
+// Miarę liczymy tylko z cyfr i znanych liczebników. „Kilka dni” i „cały rok” nie mają tu długości.
+const spanLength = frag => {
+  const text = frag.replace(/\p{Zs}+/gu, " ").trim();
+  const counted = /^\d/u.test(text) || numerals.has(text.split(" ")[0].toLowerCase());
+  return counted && spanUnit.test(text) ? duration(keyOf("MIARA", text)) : undefined;
+};
 const measureOf = m => ({ id: "MIARA", key: keyOf("MIARA", m[0].replace(/[*_]/gu, "")), at: m.index, size: m[0].length });
 const singleMeasures = text => singleHint.test(text) ? Array.from(text.matchAll(singlePart), measureOf) : [];
 const caseMeasures = text => caseHint.test(text) ? Array.from(text.matchAll(casePart), measureOf) : [];
@@ -1705,6 +1712,8 @@ function compareTexts(before, after, { events = false, morfeusz = false, glossar
   repeatedOpposites(changes, redundant);
   repeatedNoon(changes, redundant);
   repeatedSpan([first.rows, second.rows], changes, redundant);
+  const settledSpans = sameSpan([first.rows, second.rows], changes, redundant, spanLength);
+  lostSpan([first.rows, second.rows], changes, redundant, spanLength, settledSpans);
   mirroredParts(mirrors, changes, redundant, (frag) => dayParts(frag)[0]?.key ?? frag.toLowerCase());
   compareHidden([first.rows, second.rows], changes, redundant);
   compareClauses([first.rows, second.rows], changes);

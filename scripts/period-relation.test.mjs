@@ -378,3 +378,83 @@ for (const [a, b] of [
 ]) test("zamiana jednostki w okresie bez liczby: " + a + " → " + b, () => {
   for (const [x, y] of both(a, b)) for (const markdown of modes) assert.deepEqual(ids(x, y, markdown), ["MIARA"]);
 });
+
+// Okres bez liczby i z liczbą to ten sam termin, gdy długość się zgadza. Tak samo „1 rok” i „rok”.
+for (const [a, b] of [
+  ["Wróć po tygodniu.", "Wróć po 7 dniach."],
+  ["Wróć po roku.", "Wróć po 12 miesiącach."],
+  ["Po 1 roku wrócił.", "Po roku wrócił."],
+  ["Wróć po dobie.", "Wróć po 24 godzinach."],
+  ["Zapłać w ciągu tygodnia.", "Zapłać w terminie siedmiu dni."],
+  ["Zapłać w ciągu jednego miesiąca.", "Zapłać w ciągu miesiąca."],
+  ["Zapłać w ciągu tygodnia 100 zł.", "Zapłać w ciągu 7 dni 100 zł."],
+  ["Zapłać w ciągu **tygodnia**.", "Zapłać w ciągu **7 dni**."],
+  ["Zapłać w ciągu minuty.", "Zapłać w ciągu 60 sekund."],
+  ["Odpowiemy za godzinę.", "Odpowiemy za 60 minut."],
+  ["Po kwadransie zdejmij garnek z ognia.", "Po 15 minutach zdejmij garnek z ognia."],
+  ["Umowa zawarta na rok.", "Umowa zawarta na 12 miesięcy."],
+  ["Termin przesunięto o tydzień.", "Termin przesunięto o 7 dni."],
+  ["Mieszka tu od roku.", "Mieszka tu od 12 miesięcy."],
+  ["Wrócił przed tygodniem.", "Wrócił przed 7 dniami."],
+  ["Wyślij kopię w ciągu tygodnia.", "W ciągu 7 dni wyślij kopię."],
+  ["Zapłać w ciągu tygodnia, a kopię wyślij pocztą.", "Zapłać w ciągu 7 dni, a kopię wyślij pocztą."],
+]) test("ten sam okres z liczbą i bez: " + a + " → " + b, () => {
+  for (const [x, y] of both(a, b)) for (const markdown of modes) assert.deepEqual(ids(x, y, markdown), []);
+});
+
+for (const [a, b] of [
+  ["Wróć po tygodniu.", "Wróć po 14 dniach."],
+  ["Zapłać w ciągu miesiąca.", "Zapłać w ciągu 30 dni."],
+  ["Wróć po roku.", "Wróć po 365 dniach."],
+  ["Zapłać w ciągu dnia.", "Zapłać w ciągu 24 godzin."],
+  ["Pracuj w ciągu dnia.", "Pracuj w ciągu 1 dnia."],
+  ["Zapłać w ciągu tygodnia.", "Zapłać w ciągu 7 dni roboczych."],
+  ["Zapłać w ciągu tygodnia.", "Zapłać w ciągu około 7 dni."],
+  ["Raport wyślij w ciągu roku szkolnego.", "Raport wyślij w ciągu 12 miesięcy."],
+  ["Rozliczenie wyślij w ciągu kwartału.", "Rozliczenie wyślij w ciągu 3 miesięcy."],
+  ["Oferta na rok 2027.", "Oferta na 12 miesięcy."],
+  ["Wróć po tygodniu.", "Wróć w ciągu 7 dni."],
+  ["Zapłać w ciągu tygodnia i wyślij kopię.", "Zapłać i wyślij kopię w ciągu 7 dni."],
+  ["Zapłać w ciągu tygodnia, a kopię wyślij w ciągu miesiąca.", "Zapłać w ciągu miesiąca, a kopię wyślij w ciągu 7 dni."],
+  ["Zapłać w ciągu tygodnia, a kopię wyślij w ciągu 7 dni.", "Zapłać w ciągu tygodnia, a kopię wyślij."],
+]) test("inny okres albo inna czynność: " + a + " → " + b, () => {
+  for (const [x, y] of both(a, b)) for (const markdown of modes) assert.ok(ids(x, y, markdown).length > 0);
+});
+
+// Okres bez liczby, który zniknął albo doszedł, jest zmianą tak samo jak „w ciągu 7 dni”.
+for (const [a, b] of [
+  ["Zapłać w ciągu tygodnia.", "Zapłać."],
+  ["Wróć po tygodniu.", "Wróć."],
+  ["Umowa na rok.", "Umowa."],
+  ["Odpowiemy za miesiąc.", "Odpowiemy."],
+  ["Po roku umowa wygasa.", "Umowa wygasa."],
+  ["Raport wyślij w ciągu kwartału.", "Raport wyślij."],
+  ["Termin przesunięto o tydzień.", "Termin przesunięto."],
+  ["Reklamację złóż w ciągu roku od zakupu.", "Reklamację złóż od zakupu."],
+  ["Zapłać w ciągu tygodnia. Kopię wyślij w ciągu tygodnia.", "Zapłać w ciągu tygodnia. Kopię wyślij."],
+  ["Zapłać w ciągu tygodnia. Odpowiemy po 7 dniach.", "Zapłać. Odpowiemy po 7 dniach."],
+  ["Zapłać 50 zł w ciągu tygodnia.", "Zapłać 50 zł."],
+  ["Zapłać 50 zł. Resztę oddaj za tydzień.", "Zapłać 50 zł. Resztę oddaj."],
+]) test("okres bez liczby zniknął: " + a + " → " + b, () => {
+  for (const [x, y] of both(a, b)) for (const markdown of modes) assert.deepEqual(ids(x, y, markdown), ["MIARA"]);
+});
+
+for (const [a, b] of [
+  ["Raport wyślij w ciągu tygodnia.", "Masz tydzień na wysłanie raportu."],
+  ["Umowę zawarto na rok.", "Zawarto umowę roczną."],
+  ["Wróć za tydzień.", "Wróć w przyszłym tygodniu."],
+  ["Płać 50 zł za miesiąc.", "Płać 50 zł miesięcznie."],
+  ["W ciągu dnia pracujemy.", "Pracujemy w dzień."],
+]) test("okres bez liczby nazwany inaczej: " + a + " → " + b, () => {
+  for (const [x, y] of both(a, b)) for (const markdown of modes) assert.deepEqual(ids(x, y, markdown), []);
+});
+
+// „Kilka dni” i „cały rok” nie mają policzalnej długości, więc nie są tym samym co „tydzień” albo „12 miesięcy”.
+for (const [a, b] of [
+  ["Wróć w ciągu kilku dni.", "Wróć w ciągu tygodnia."],
+  ["Umowa na kilka lat.", "Umowa na rok."],
+  ["Umowa na cały rok.", "Umowa na 12 miesięcy."],
+  ["Wróć za tydzień.", "Wróć za kilkanaście dni."],
+]) test("okres nieokreślony: " + a + " → " + b, () => {
+  for (const [x, y] of both(a, b)) for (const markdown of modes) assert.deepEqual(ids(x, y, markdown), ["MIARA"]);
+});

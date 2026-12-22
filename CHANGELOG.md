@@ -2,6 +2,17 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.194] - 2026-12-22
+
+### Fixed
+- Okres bez liczby i z liczbą nie daje już zbędnej `MIARA`, gdy długość, związek czasu i reszta zdania się zgadzają: „Wróć po tygodniu.” → „Wróć po 7 dniach.”, „Umowa na rok.” → „Umowa na 12 miesięcy.” i „w ciągu 24 godzin” → „w ciągu doby”.
+- Okres bez liczby, który zniknął albo doszedł, daje `MIARA`: „Zapłać w ciągu tygodnia.” → „Zapłać.” i „Umowa na rok.” → „Umowa.”. Wcześniej taka zmiana przechodziła bez sygnału.
+- Miesiąc i 30 dni, rok i 365 dni, dzień i 24 godziny oraz „w ciągu kwartału” i „w ciągu 3 miesięcy” nadal dają `MIARA`. Zniknięcie okresu z przymiotnikiem, np. „przez rok szkolny”, sprawdź samodzielnie.
+
+Szczegóły: [porownanie.md](docs/porownanie.md).
+
+Ze 127 nowych par kontrolnych 125 jest zgodnych. Pozostałe dwie to znane wcześniej zbędne alarmy: „po roku” → „rok później” i „po upływie roku” → „gdy minie rok”. Sonda na 11162 parach daje 487 niezgodności zamiast 545 i nie dodaje żadnej nowej. Fuzz różnicowy na dokumentacji i materiałach badawczych nie pokazał zmian.
+
 ## [1.17.193] - 2026-12-22
 
 ### Fixed
