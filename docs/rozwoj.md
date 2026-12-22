@@ -106,6 +106,8 @@ node --test scripts/*.test.mjs
 node scripts/validate-skill.mjs
 ```
 
+Nowy sygnał wymaga opisu na jednej ze stron `docs/` i wiersza w [indeksie](README.md#indeks-sygnałów). Bez nich zatrzyma się `docs.test.mjs`. Ten sam test uruchamia przykłady z tabel w dokumentacji i porównuje wynik z opisem.
+
 W CI na GitLabie testy idą z `--test-reporter=dot`: jedna kropka na test, a opis każdego błędu na końcu dziennika. Pełny dziennik TAP ma ponad 4 MB, więc GitLab ucinał go przed opisem błędu.
 
 Zadanie `test` w CI ma jedną automatyczną powtórkę (`retry: max: 1`). V8 w Node 20 i 22 czasem pada w kompilatorze JIT, gdy plik testów zaliczył już wszystkie podtesty: proces kończy się komunikatem „Fatal error in , line 0” i „Check failed: has_pending_exception()”, a dziennik pokazuje cały plik jako `'test failed'` bez błędnego podtestu. W grudniu 2026 tak padły pierwsze testy tagów v1.17.185 i v1.17.186 (`long-text.test.mjs` na `node:20-alpine`), a po ponowieniu przeszły. W tym samym obrazie lokalnie padł jeden z trzech pełnych biegów, a sam plik przeszedł trzy razy z rzędu. Prawdziwy błąd testu wywraca też powtórkę, więc zadanie dalej kończy się błędem. Gdy zadanie przeszło dopiero za drugim razem, sprawdź w pierwszym dzienniku, czy to ta awaria.

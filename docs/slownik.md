@@ -12,6 +12,19 @@ node scripts/audit-pl.mjs tekst.md wynik.md --glossary moj-slownik.json --strict
 
 Słownik działa lokalnie i tylko po podaniu opcji.
 
+## Sygnały słownika
+
+Przykłady korzystają ze [słownika do skopiowania](../references/slownik-przyklad.json).
+
+| Sygnał | Przed | Po | Co sprawdzić |
+|---|---|---|---|
+| `ZAPIS-SLOWNIKA` | Panel Pro działa. | PanelPro działa. | czy użyć zapisu ze słownika |
+| `TERMIN-CHRONIONY` | Panel Pro ma nowy ekran. | Program ma nowy ekran. | czy nazwa zniknęła celowo |
+| `TERMIN-WARTOSC` | Panel Pro kosztuje 16 zł. | Karta Serwisowa kosztuje 16 zł. | czy cena nadal dotyczy tej samej pozycji |
+
+`ZAPIS-SLOWNIKA` pokazuje też linter, gdy podasz mu słownik i sprawdzasz jeden
+tekst.
+
 ## Nazwy w Markdown
 
 W plikach `.md` i `.markdown` słownik rozpoznaje np. `Panel **Pro**`,

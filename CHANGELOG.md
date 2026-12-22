@@ -2,6 +2,17 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.203] - 2026-12-22
+
+### Added
+- Indeks w dokumentacji zawiera wszystkie 130 sygnałów lintera i porównania. Doszły 42 wiersze oraz opisy z przykładami: sygnały stylu i progi długości zdania, konflikty w jednym dokumencie, słownik, tabele, spójniki, wyjątki, odesłania i cytaty.
+- Test `docs.test.mjs` pilnuje, aby każdy sygnał z kodu miał wiersz w indeksie, odnośniki prowadziły do sekcji z jego opisem, a przykłady z tabel dawały wynik podany w dokumentacji.
+
+### Fixed
+- Indeks jest ułożony alfabetycznie, a wiersze `PROCENT`, `PRZEDMIOT` i `WARUNEK` prowadzą do sekcji, które opisują te sygnały.
+
+Działanie skryptów się nie zmieniło.
+
 ## [1.17.202] - 2026-12-22
 
 ### Added

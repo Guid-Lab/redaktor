@@ -23,6 +23,15 @@ Jeżeli styl znaku lub akapitu może ukrywać tekst, czytnik zatrzymuje odczyt.
 Na przykład „Wejście nie jest dozwolone” z ukrytym „nie” wygląda na wydruku
 jak zgoda na wejście. Sprawdź treść z autorem przed korektą.
 
+### Sygnały w tabelach
+
+Audyt porównuje proste tabele w DOCX i Markdown komórka po komórce.
+
+- `KOMORKA-TABELI`: zmieniła się treść komórki, np. cena pakietu „Mini”
+  z „90 zł” na „80 zł”. Sprawdź wiersz i nagłówek kolumny.
+- `WIERSZ-TABELI`: wiersz zniknął albo doszedł, np. z tabeli dawek usunięto
+  „Wieczorem”. Sprawdź, czy tej informacji nie ma w innym miejscu.
+
 ### Numeracja automatyczna
 
 Czytnik ostrzega o automatycznej numeracji ustawionej w akapicie lub
@@ -86,5 +95,7 @@ powoduje błąd z kodem 1. Usuń opcję `--morfeusz`, aby uruchomić zwykłą an
 Przy imporcie funkcji `audit` i `lint` użyj opcji `{morfeusz: true}`.
 Tylko z tą opcją linter wskazuje
 [ciąg dopełniaczy](linter.md#ciąg-dopełniaczy).
+W każdym trybie wskazuje też `ZGODA-ORZECZENIA`, gdy forma czasownika nie pasuje
+do podmiotu, np. „Szkolenie trwały.” lub „Kierowniczka pracowali.”
 Testy rozszerzenia w repozytorium uruchamia się poleceniem
 `REDAKTOR_TEST_MORFEUSZ=1 node --test scripts/*.test.mjs`.

@@ -40,6 +40,17 @@ Sprawdź wtedy również, kto sprawdził dane. Pole `frame` zawiera rozpoznaną
 frazę, a cytat zachowuje jej miejsce w zdaniu. Gdy krótkie zdanie z takim
 imiesłowem i nazwą rzeczy zajmuje dwa wiersze, sprawdź też pole `endLine`.
 
+## Zmiana czynności, kierunku i zaimka
+
+| Sygnał | Przed | Po | Co sprawdzić |
+|---|---|---|---|
+| `CZYNNOSC` | Jan wysłał Oli aparat. | Jan zwrócił Oli aparat. | co wykonawca naprawdę zrobił |
+| `PRZEDMIOT` | Jan wysłał Oli aparat. | Jan wysłał Oli książkę. | co przekazano |
+| `ZDARZENIE` | Ewa wysłała Janowi list. Ola wysłała Adzie umowę. | Ewa wysłała Janowi list. | czy druga czynność zniknęła celowo |
+| `KIERUNEK` | W piątek kierownik przekazuje raport dyrektorowi, a potem wychodzi. | W piątek kierownik otrzymuje raport od dyrektora, a potem wychodzi. | kto przekazuje, a kto odbiera |
+| `ZAIMEK` | Organ wydał wnioskodawcy zgodę. | Organ wydał mu zgodę. | czy wiadomo, o kogo chodzi |
+| `ODNIESIENIE` | Marta i Paweł czekali. Wysłano jej kartę. | Marta i Paweł czekali. Wysłano mu kartę. | do której osoby prowadzi zaimek |
+
 ## Granice analizy
 
 Skrypt rozpoznaje wybrane polskie czasowniki przekazania

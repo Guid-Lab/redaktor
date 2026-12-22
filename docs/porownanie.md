@@ -83,6 +83,22 @@ milion. Skrypt pomija wtedy to porównanie i zostawia zwykłe alarmy do sprawdze
 
 ## Sygnały
 
+### Spójnik, wyjątek, odesłanie i cytat
+
+| Sygnał | Przed | Po | Co sprawdzić |
+|---|---|---|---|
+| `SPOJNIK` | Podpisz umowę i aneks. | Podpisz umowę lub aneks. | czy potrzebne są oba elementy, czy jeden |
+| `WYJATEK` | Pracownia działa codziennie oprócz sobót. | Pracownia działa codziennie oprócz niedziel. | kogo lub czego nie obejmuje zasada |
+| `ZAKRES-WARUNKU` | Jeśli zadzwonisz, otworzę drzwi i przygotuję stół. | Otworzę drzwi, a gdy zadzwonisz, przygotuję stół. | których czynności dotyczy warunek |
+| `ODWOLANIE` | Ceny podaje tabela 3. | Ceny podaje tabela 4. | czy odesłanie prowadzi do właściwej tabeli |
+| `PRZEPIS` | Zgodnie z § 5 ust. 3 opłata wynosi 20 zł. | Zgodnie z § 5 ust. 2 opłata wynosi 20 zł. | numer przepisu w źródle |
+| `CYTAT` | Na bilecie jest napis „bez zwrotu”. | Na bilecie jest napis „bez wymiany”. | dosłowną treść cytatu |
+| `KOD` | Uruchom `npm test`. | Uruchom `npm start`. | czy polecenie zmieniono celowo |
+| `GODZINA` | Otwarte od 8.00 do 16.00. | Otwarte od 8.00 do 17.00. | godzinę u autora |
+| `ROZLICZENIE` | Cena netto to 100 zł. | Cena to 100 zł. | czy kwota jest netto, czy brutto |
+
+Jedna zmiana może dać kilka sygnałów. Inny numer tabeli to także `LICZBA`.
+
 ### Możliwość i obowiązek
 
 „Przycisk pozwala pobrać wynik” i „Przycisk pobiera wynik” różnią się
@@ -685,7 +701,7 @@ alarmu:
 - „Nie wydamy paczki, chyba że pokażesz dowód.” → „Wydamy paczkę tylko wtedy,
   gdy pokażesz dowód.”
 
-Gdy przy zamianie zgubi się „nie”, audyt nadal daje alarm: „Zapłacisz karę,
+Gdy przy zamianie zgubi się „nie”, audyt daje sygnał `WARUNEK`: „Zapłacisz karę,
 chyba że odwołasz wizytę.” → „Zapłacisz karę, jeśli odwołasz wizytę.” Zdania
 z dwoma warunkami oraz ze słowami „wszyscy”, „nikt” czy „zawsze” sprawdź
 samodzielnie, bo w nich miejsce przeczenia zmienia sens.
@@ -1324,7 +1340,7 @@ sygnał `KWOTA`, a „minus 5 stopni” → „5 stopni” i „kilka stopni mro
 
 Zapisy „±5 mm”, „+/-5 mm” i „plus minus 5 mm” to ta sama tolerancja. Plus przed
 temperaturą nic nie zmienia, ale przed procentem i kwotą oznacza wzrost, dlatego
-„+5%” → „5%” daje alarm.
+„+5%” → „5%” daje sygnał `PROCENT`.
 
 Łącznik tuż przed liczbą to dla audytu zawsze minus, więc parę „Kawa -8 zł”
 i „Kawa – 8 zł” zgłosi jako `KWOTA`.

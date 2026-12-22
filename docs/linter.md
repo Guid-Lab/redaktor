@@ -134,6 +134,31 @@ i pomija je przy szukaniu zbędnych słów. Rozróżnia „supermoc” i „supe
 oraz „kluczowy element” i „kluczowy elementarz”. Wskazanie przy przymiotniku
 „innowacyjny” nie obejmuje rzeczownika „innowacyjność”.
 
+### Sygnały stylu
+
+Tryby `redakcja` i `audyt` pokazują poniższe wskazania. Tryb `korekta` je pomija.
+
+| Sygnał | Przykład | Co sprawdzić |
+|---|---|---|
+| `KALKA/wata` | W oparciu o umowę wypłacimy zaliczkę. | czy prostszy zwrot mówi to samo, np. „na podstawie umowy” |
+| `PLEONAZM` | Wybierz okres czasu. | czy jedno słowo powtarza sens drugiego |
+| `PRZYMIOTNIK-wata` | Oferujemy innowacyjne i kompleksowe rozwiązania. | czy za przymiotnikiem stoi fakt |
+| `HYPE/marketing-slop` | To zmiana reguł gry. | co dokładnie się zmienia |
+| `OTWARCIE/ZAMKNIECIE-AI` | Warto podkreślić, że biuro działa. | czy zdanie traci coś bez wstępu |
+| `KONTRAST-binarny` | To nie tylko aplikacja, ale także społeczność. | czy przeciwstawienie coś wnosi |
+| `PYTANIE-retoryczne` | A gdyby można było płacić mniej? | czy da się od razu podać odpowiedź |
+| `MANIERA-bielika` | Sprawdź umowę pod kątem błędów. | czy wystarczy „sprawdź, czy umowa ma błędy” |
+| `ARTEFAKT-asystenta` | Oto poprawiona wersja tekstu. | czy to pozostałość po rozmowie z modelem |
+| `STRZALKA-w-tekscie` | Umowa → podpis → wpłata. | czy w zdaniu nie lepiej zapisać kolejność słowami |
+| `TITLE-CASE-naglowek` | # Jak Działa Dom | czy wielkie litery należą do nazwy własnej |
+
+`ZDANIE-za-dlugie` podaje liczbę słów, gdy zdanie przekracza próg gatunku:
+12 w `ui`, 25 w `doc`, 30 w `science` i 40 w `legal`. Długie zdanie może być
+poprawne. Sprawdź, czy da się je podzielić bez utraty warunku lub wyjątku.
+
+W gatunku `legal` skan pomija `OTWARCIE/ZAMKNIECIE-AI`, `PRZYMIOTNIK-wata`
+i `KONTRAST-binarny`, a w `science` samo `OTWARCIE/ZAMKNIECIE-AI`.
+
 ### Peryfrazy
 
 W redakcji i audycie zwykłego tekstu lub interfejsu `PERYFRAZA-analityczna`
@@ -257,6 +282,13 @@ wymuszone łamanie wiersza w Markdown. Skan pomija cytaty, adresy i kod. W gatun
 i `legal` pomija porównywanie sąsiednich akapitów. Tryb `korekta` zachowuje
 dotychczasowe działanie.
 
+| Sygnał | Przykład | Co sprawdzić |
+|---|---|---|
+| `NIESPOJNY-ZAPIS` | Wyślij e-mail. Podaj adres email. | który zapis zostawić w całym tekście |
+| `PODWOJNE-SLOWO` | Wyślij dokumenty dokumenty pocztą. | czy słowo powtórzono celowo |
+| `POWTORZENIE-AKAPIT` | Ukończyłam projekt.<br>Projekt trwał rok. | czy powtórzenie pomaga zrozumieć tekst |
+| `POWTORZONY-POCZATEK` | Na tej podstawie wydano decyzję.<br>Na tej podstawie obliczono opłatę. | czy akapity muszą zaczynać się tak samo |
+
 ## Sprawdzanie ustaleń w całym pliku
 
 ```bash
@@ -280,3 +312,18 @@ W sąsiednich zdaniach szuka możliwych odniesień zaimków. Rozpatruje wybrane
 formy imion i stanowisk. Nie rozpoznaje dowolnych nazw ani całej składni.
 `uncertain` wymaga sprawdzenia i podnosi kod wyjścia do 3 przy `--strict`,
 o ile inny sygnał nie nadał już kodu 2. Indeks i raporty zawierają fragmenty dokumentu.
+
+### Konflikty i odsyłacze
+
+Skrypt pokazuje oba miejsca, ale nie wie, które jest poprawne. Ustal to
+z autorem albo w źródle.
+
+| Sygnał | Przykład | Co sprawdzić |
+|---|---|---|
+| `KONFLIKT-WARTOSCI` | Cena biletu: 5 zł.<br>Cena biletu: 6 zł. | która wartość obowiązuje |
+| `KONFLIKT-SKROTU` | Rada Szkoły (RS) zbiera wnioski.<br>Rada Sportu (RS) przyznaje nagrody. | czy skrót nie oznacza dwóch rzeczy |
+| `KONFLIKT-KOLEJNOSCI` | Remont zakończono w maju 2029. Testy rozpoczęto w lutym 2029 po remoncie. | która data lub kolejność jest błędna |
+| `KONFLIKT-OKRESU` | Licencja obowiązuje przez 6 miesięcy. Po roku licencja wygasa. | jak długo trwa okres |
+| `KONFLIKT-MIEJSCA` | Spotkania wyłącznie w sali nr 24. Przyjdź do sali nr 42 i tam oddaj bilet. | dokąd ma pójść czytelnik |
+| `BRAK-CELU` | Zobacz załącznik B.<br># Załącznik A | czy załącznik, tabela lub punkt istnieje |
+| `POWTORZONY-CEL` | # Tabela 3<br>Ceny.<br># Tabela 3<br>Rabaty. | do której tabeli prowadzi odesłanie |
