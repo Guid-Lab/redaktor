@@ -81,6 +81,12 @@ node scripts/lint-pl.mjs --text 'Moja prаca. Nazwa „東京”.'
   oraz tekst w cudzysłowie i cały zapisany wielkimi literami.
   Nie sprawdza samej nazwy bez przyimka, np. „Poniedziałek jest wolny” lub „do Soboty”,
   bo może to być początek zdania, nazwisko albo miejscowość.
+- **PODWOJNE-STOPNIOWANIE** wskazuje „bardziej” lub „najbardziej” przed wyrazem,
+  który już jest w stopniu wyższym lub najwyższym: „bardziej lepszy”, „najbardziej łatwiejsze”.
+  Zostaw jeden sposób: „lepszy” albo „bardziej wygodny”
+  ([opis błędu](https://polszczyzna.pl/stopniowanie-przymiotnikow-zasady)).
+  Skan pomija „tym bardziej”. Fałszywy alarm zdarza się, gdy „bardziej” dotyczy czasownika:
+  „Interesuje mnie bardziej większy model”.
 - **RJP-MIESZKANIEC**, **RJP-MARKA**, **RJP-OBIEKT** i **RJP-CZY-BY** pomagają
   sprawdzić [pisownię od 2026 r.](https://rjp.pan.pl/komunikat-rady-jezyka-polskiego-przy-prezydium-pan-z-dnia-7-listopada-2025-r/).
   Skaner zna krótką listę nazw mieszkańców i marek aut. Wyszukuje też wybrane
@@ -232,7 +238,7 @@ Tryby `redakcja` i `audyt` pokazują poniższe wskazania. Tryb `korekta` je pomi
 | Sygnał | Przykład | Co sprawdzić |
 |---|---|---|
 | `KALKA/wata` | W oparciu o umowę wypłacimy zaliczkę. | czy prostszy zwrot mówi to samo, np. „na podstawie umowy” |
-| `PLEONAZM` | Wybierz okres czasu. | czy jedno słowo powtarza sens drugiego |
+| `PLEONAZM` | Wybierz okres czasu. Wrócił z powrotem. | czy jedno słowo powtarza sens drugiego |
 | `PRZYMIOTNIK-wata` | Oferujemy innowacyjne i kompleksowe rozwiązania. | czy za przymiotnikiem stoi fakt |
 | `HYPE/marketing-slop` | To zmiana reguł gry. | co dokładnie się zmienia |
 | `OTWARCIE/ZAMKNIECIE-AI` | Warto podkreślić, że biuro działa. | czy zdanie traci coś bez wstępu |

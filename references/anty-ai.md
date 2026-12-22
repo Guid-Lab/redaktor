@@ -79,7 +79,9 @@ Zachowaj „może”. Nie przenoś tego skrótu na „ulec presji” ani „ulec
 Wata: „w celu” → „żeby”; „z uwagi na fakt, że” → „bo/ponieważ”; „w zakresie / w ramach
 / jeśli chodzi o” → często do wycięcia; „który jest” → do wycięcia.
 Pleonazmy: okres czasu, cofać się do tyłu, w pełni kompletny, w miesiącu maju,
-najbardziej optymalny, potencjalna możliwość, akwen wodny, fakt autentyczny.
+najbardziej optymalny, potencjalna możliwość, akwen wodny, fakt autentyczny,
+rok czasu, wrócić z powrotem, kontynuować dalej, pełny komplet, wzajemna współpraca.
+„W dniu dzisiejszym” to zwykle „dziś”.
 
 Przed skróceniem podstaw propozycję do całego zdania. „W maju” może
 zastąpić „w miesiącu maju”. Zmiana „w miesiącu zakupu” na „przy zakupie”

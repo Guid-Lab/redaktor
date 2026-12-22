@@ -22,6 +22,7 @@ import { styleName } from "./style-name.mjs";
 import { wrongForm } from "./forms.mjs";
 import { punctuation, dataRow } from "./punctuation.mjs";
 import { capitals } from "./capitals.mjs";
+import { pleonasms, doubled } from "./pleonasms.mjs";
 import { comma, missingComma } from "./comma.mjs";
 import { calendarHits } from "./calendar.mjs";
 import { insertions } from "./insertions.mjs";
@@ -67,7 +68,6 @@ const styleAdjective = `(?:kompleksow|holistyczn|synergiczn|rewolucyjn|innowacyj
 const keyPhrase = `kluczow${adjectiveEnding} +(?:element(?:u|owi|em|y|ów|om|ami|ach)?|elemencie|rol(?:a|i|ę|ą|e|o|om|ami|ach)|ról)`;
 const superpower = `supermoc(?:y|ą|e|om|ami|ach|en|n${adjectiveEnding})?`;
 
-const monthIn = "styczniu|lutym|marcu|kwietniu|maju|czerwcu|lipcu|sierpniu|wrześniu|październiku|listopadzie|grudniu";
 const degrees = String.raw`(?:°(?! *[CF](?!\p{L}))|stop(?:ień|nia|ni)(?![\p{L}\p{N}_])(?! +(?:Celsjusza|Fahrenheita|ochrony|trudności|awansu|naukowych|swobody|niepełnosprawności)(?!\p{L})))`;
 const angleNumber = String.raw`[+−-]?\d+(?:[.,]\d+)?`;
 const angleWords = String.raw`(?:jednego|dwóch|trzech|czterech|pięciu|sześciu|siedmiu|ośmiu|dziewięciu|dziesięciu|\p{L}+(?:nastu|dziestu|dziesięciu))`;
@@ -249,7 +249,8 @@ const PAT = [
   ...punctuation,
   ...comma,
   ...capitals.map(rx => [rx, "WIELKA-LITERA", "SPRAWDŹ"]),
-  [word(`w oparciu o|na dzień dzisiejszy|na chwilę obecną|w chwili obecnej|z uwagi na fakt|pomimo faktu|celem(?= ${L}+nia)|posiada(?!cz|ni|ń)${L}*|dedykowan${L}+|(?:za)?adresować|dostarczać wartość|na koniec dnia|w kontekście|na poziomie`), "KALKA/wata", "STYL"],
+  [doubled, "PODWOJNE-STOPNIOWANIE", "SPRAWDŹ"],
+  [word(`w oparciu o|na dzień dzisiejszy|w dniu (?:dzisiejszym|wczorajszym|jutrzejszym)|na chwilę obecną|w chwili obecnej|z uwagi na fakt|pomimo faktu|celem(?= ${L}+nia)|posiada(?!cz|ni|ń)${L}*|dedykowan${L}+|(?:za)?adresować|dostarczać wartość|na koniec dnia|w kontekście|na poziomie`), "KALKA/wata", "STYL"],
   [word(`warto (zauważyć|podkreślić)|należy (zauważyć|podkreślić)|${keyPhrase}|w dzisiejszym|w dobie|w erze|nie ulega wątpliwości|podsumowując|reasumując|w tym artykule`), "OTWARCIE/ZAMKNIECIE-AI", "STYL"],
   [word(styleAdjective), "PRZYMIOTNIK-wata", "STYL"],
   [word(`rewolucjoniz${L}+|zmiana reguł gry|tajn${L}+ broń|${superpower}|wynieść na wyższy poziom|wystrzelić w górę|głębokie zanurzenie|metryki próżności|na światowym poziomie|najnowocześniejsz${L}+`), "HYPE/marketing-slop", "STYL"],
@@ -258,7 +259,7 @@ const PAT = [
   [word(`dokonać|${doneForm}|przeprowadz(?!k|ce|ek)${L}+|podjąć decyzj${L}*|udzielić|ulec ${L}+|ulec(?=  | *$)|składać (podpis|wniosek)`), "PERYFRAZA-analityczna", "STYL"],
   [re(contrast, "giu"), "KONTRAST-binarny", "STYL"],
   [word(`pod kątem|(?<!(?:^|[^\\p{L}])to, )co (?:przekłada się na|świadczy o)|dlaczego warto|upewnij się, że`), "MANIERA-bielika", "STYL"],
-  [word(`okres czasu|cofać się do tyłu|w pełni kompletn${L}*|najbardziej optymaln${L}*|potencjalna możliwość|w miesiącu (?:${monthIn})`), "PLEONAZM", "STYL"],
+  ...pleonasms.map(rx => [rx, "PLEONAZM", "STYL"]),
 ];
 
 const KTORY = re(`${B0}któr[a-ząćęłńóśźż]+${B1}`, "giu");

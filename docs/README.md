@@ -100,6 +100,7 @@ Wszystkie sygnały lintera i porównania wraz z miejscem opisu.
 | `PODSTAWA` | [Porównanie dwóch wersji: Temat i podstawa](porownanie.md#temat-i-podstawa) |
 | `PODWOJNA-SPACJA` | [Linter: Znaki i układ tekstu](linter.md#znaki-i-układ-tekstu) |
 | `PODWOJNE-SLOWO` | [Linter: Spójność jednego dokumentu](linter.md#spójność-jednego-dokumentu) |
+| `PODWOJNE-STOPNIOWANIE` | [Linter: Sygnały](linter.md#sygnały) |
 | `PODWOJNY-ZNAK` | [Linter: Znaki i układ tekstu](linter.md#znaki-i-układ-tekstu) |
 | `POTWIERDZENIE-PODPISU` | [Kto komu co przekazuje: Podpis i potwierdzenie podpisu](czynnosci.md#podpis-i-potwierdzenie-podpisu) |
 | `POWTORZENIE-AKAPIT` | [Linter: Spójność jednego dokumentu](linter.md#spójność-jednego-dokumentu) |

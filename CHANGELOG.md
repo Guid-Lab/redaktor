@@ -2,6 +2,17 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.224] - 2026-12-22
+
+### Added
+- `PODWOJNE-STOPNIOWANIE` wskazuje połączenia typu „bardziej lepszy” i „najbardziej łatwiejsze”.
+
+### Changed
+- `PLEONAZM` rozpoznaje odmianę i więcej zwrotów, np. „rok czasu”, „wrócić z powrotem”, „kontynuować dalej”, „pełny komplet” i „wzajemna współpraca”. Pomija „godziny czasu pracy” i podobne.
+- `KALKA/wata` wskazuje „w dniu dzisiejszym”, „wczorajszym” i „jutrzejszym”.
+
+Szczegóły: [Sygnały](docs/linter.md#sygnały), [Sygnały stylu](docs/linter.md#sygnały-stylu).
+
 ## [1.17.223] - 2026-12-22
 
 ### Added
