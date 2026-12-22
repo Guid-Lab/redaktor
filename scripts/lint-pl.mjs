@@ -21,6 +21,7 @@ import { headingCase } from "./headings.mjs";
 import { styleName } from "./style-name.mjs";
 import { wrongForm } from "./forms.mjs";
 import { punctuation, dataRow } from "./punctuation.mjs";
+import { capitals } from "./capitals.mjs";
 import { comma, missingComma } from "./comma.mjs";
 import { calendarHits } from "./calendar.mjs";
 import { insertions } from "./insertions.mjs";
@@ -247,6 +248,7 @@ const PAT = [
   [re("  +"), "PODWOJNA-SPACJA", "TYPO"],
   ...punctuation,
   ...comma,
+  ...capitals.map(rx => [rx, "WIELKA-LITERA", "SPRAWDŹ"]),
   [word(`w oparciu o|na dzień dzisiejszy|na chwilę obecną|w chwili obecnej|z uwagi na fakt|pomimo faktu|celem(?= ${L}+nia)|posiada(?!cz|ni|ń)${L}*|dedykowan${L}+|(?:za)?adresować|dostarczać wartość|na koniec dnia|w kontekście|na poziomie`), "KALKA/wata", "STYL"],
   [word(`warto (zauważyć|podkreślić)|należy (zauważyć|podkreślić)|${keyPhrase}|w dzisiejszym|w dobie|w erze|nie ulega wątpliwości|podsumowując|reasumując|w tym artykule`), "OTWARCIE/ZAMKNIECIE-AI", "STYL"],
   [word(styleAdjective), "PRZYMIOTNIK-wata", "STYL"],

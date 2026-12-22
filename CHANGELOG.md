@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.223] - 2026-12-22
+
+### Added
+- `WIELKA-LITERA` wskazuje nazwy dni, miesięcy i języków zapisane wielką literą w środku zdania, np. „w Poniedziałek”, „5 Marca 2026 r.” i „po Polsku”.
+
+Szczegóły: [Sygnały](docs/linter.md#sygnały).
+
 ## [1.17.222] - 2026-12-22
 
 ### Added

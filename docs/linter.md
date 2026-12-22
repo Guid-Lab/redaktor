@@ -74,6 +74,13 @@ node scripts/lint-pl.mjs --text 'Moja prаca. Nazwa „東京”.'
   Pomija też „który”, gdy przecinek lub myślnik stoi najwyżej dwa wyrazy przed badanym
   połączeniem, bo może już wydzielać zdanie („umowa, na podstawie której”).
   Fałszywy alarm zdarza się w dawnej prozie, gwarze i poezji („on bo ma…”, „daj że mi”).
+- **WIELKA-LITERA** wskazuje nazwę dnia, miesiąca lub języka zapisaną wielką literą
+  w środku zdania: „w Poniedziałek”, „5 Marca 2026 r.”, „po Polsku”, „języka Angielskiego”.
+  Norma: [RJP, 8.2, pkt 1 i 4](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=51).
+  Skan pomija święta i nazwy wydarzeń („w Środę Popielcową”, „1 Maja”, „w Grudniu 1970”)
+  oraz tekst w cudzysłowie i cały zapisany wielkimi literami.
+  Nie sprawdza samej nazwy bez przyimka, np. „Poniedziałek jest wolny” lub „do Soboty”,
+  bo może to być początek zdania, nazwisko albo miejscowość.
 - **RJP-MIESZKANIEC**, **RJP-MARKA**, **RJP-OBIEKT** i **RJP-CZY-BY** pomagają
   sprawdzić [pisownię od 2026 r.](https://rjp.pan.pl/komunikat-rady-jezyka-polskiego-przy-prezydium-pan-z-dnia-7-listopada-2025-r/).
   Skaner zna krótką listę nazw mieszkańców i marek aut. Wyszukuje też wybrane

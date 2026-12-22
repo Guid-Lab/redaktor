@@ -65,6 +65,9 @@ Pozostałe zmiany pisowni łącznej i rozdzielnej opisano w [norma.md](norma.md)
 
 ### A. TWARDE (jednoznaczne; złamanie = [BŁĄD])
 - Święta i dni świąteczne → wielką (Boże Narodzenie, Wielkanoc). [pkt 5 niżej]
+- Dni tygodnia i miesiące → małą (w poniedziałek, 5 marca). Nie dotyczy to świąt,
+  np. „Wielki Piątek”, ani zwyczajowych nazw typu „Grudzień 1970”. [RJP, 8.2 pkt 1](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=51)
+- Nazwy języków → małą (język polski, po angielsku). [RJP, 8.2 pkt 4](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=51)
 - Nagrody/ordery/odznaczenia → wielką (Nagroda Nobla, Order Orła Białego). [pkt 5]
 - Mieszkańcy państw i narodów → wielką (Polak, Francuz). [pkt 7]
 - Mieszkańcy miast → wielką (od 2026: Warszawianin). [pkt 7]

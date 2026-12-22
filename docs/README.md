@@ -145,6 +145,7 @@ Wszystkie sygnały lintera i porównania wraz z miejscem opisu.
 | `TRWALOSC` | [Porównanie dwóch wersji: Stan tymczasowy i stały](porownanie.md#stan-tymczasowy-i-stały) |
 | `UZYSKANIE` | [Kto komu co przekazuje: Uzyskanie zgody](czynnosci.md#uzyskanie-zgody) |
 | `WARUNEK` | [Porównanie dwóch wersji: Przybliżenia](porownanie.md#przybliżenia), [Porównanie dwóch wersji: Nawet jeśli](porownanie.md#nawet-jeśli), [Porównanie dwóch wersji: Chyba że, bez i tylko z](porownanie.md#chyba-że-bez-i-tylko-z) |
+| `WIELKA-LITERA` | [Linter: Sygnały](linter.md#sygnały) |
 | `WIERSZ-TABELI` | [Tabele, DOCX i Morfeusz 2: Sygnały w tabelach](docx-morfeusz.md#sygnały-w-tabelach) |
 | `WNIOSEK` | [Porównanie dwóch wersji: Na czyj wniosek](porownanie.md#na-czyj-wniosek) |
 | `WNIOSKODAWCA` | [Role, zasady i terminy: Role w krótkich zdaniach](zasady-i-terminy.md#role-w-krótkich-zdaniach) |
