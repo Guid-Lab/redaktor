@@ -124,7 +124,19 @@ Znaki, które budują układ pliku, nie dają tych sygnałów. Dotyczy to:
 - wcięcia na początku wiersza, także przy punkcie listy i przypisie,
 - wyrównania kolumn w tabeli oraz kreski w pustej komórce,
 - dwóch spacji na końcu wiersza Markdown, które wymuszają złamanie,
-- cudzysłowów w nagłówku YAML, w tytule odnośnika i w znacznikach HTML.
+- cudzysłowów w nagłówku YAML, w tytule odnośnika i w znacznikach HTML,
+- kreski na początku wypowiedzi w dialogu i punktu wyliczenia,
+- numeru strony między kreskami, np. „– 7 –”, i wierszy z samymi liczbami.
+
+Półpauza bez odstępów nie daje sygnału w zakresach i parach nazw: „A–E”,
+„Kraków–Łódź”, „maj–lipiec”. W zakresie ze spacjami („1618 – 1648”) i między
+wyrazami pisanymi małą literą („klient–serwer”) sygnał zostaje. Zasady użycia
+myślnika i półpauzy opisuje
+[RJP, rozdział 18](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=78).
+
+Kreska na początku lub na końcu wiersza, która rozdziela myśl w złamanym
+zdaniu, daje sygnał. Wtrącenie narratora w dialogu też („— Tak — odparł”),
+bo skan nie odróżnia go od wtrącenia w zwykłym zdaniu.
 
 W DOCX wcięcie ze spacji nadal daje sygnał, bo w edytorze służy do tego
 ustawienie akapitu. W pliku `.txt` sygnał dają też zbędne spacje na końcu wiersza.

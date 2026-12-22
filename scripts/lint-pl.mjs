@@ -8,6 +8,7 @@
 // ten sam obiekt co --json.
 import { assistantHits, chatMarks } from "./assistant.mjs";
 import { layout } from "./layout.mjs";
+import { structuralDash } from "./dash.mjs";
 import { splitMarks, maskMarks, unmarkStyle, offerCards, readGlossary, displayFragment, glossaryHits, protectedSpans } from "./glossary.mjs";
 import { morphology, agreement } from "./morphology.mjs";
 import { register } from "./register.mjs";
@@ -212,7 +213,7 @@ const PAT = [
   [word("(?<=, )czyby(?:m|ś|śmy|ście)?"), "RJP-CZY-BY", "SPRAWDŹ"],
   [word(`(?:${place})(?= +\\p{Lu}\\p{Ll})`, "gu"), "RJP-OBIEKT", "SPRAWDŹ"],
   [re("—"), "EM-DASH", "TYPO"],
-  [re("\\s–\\s|[^\\d\\s]–[^\\d\\s]"), "EN-DASH-jako-mysl", "TYPO"],
+  [re("(?<!\\S)–(?!\\S)|[^\\d\\s]–[^\\d\\s]"), "EN-DASH-jako-mysl", "TYPO"],
   [re('[“"]'), "CUDZYSLOW-ang", "TYPO"],
   [re("„"), "NIEDOMKNIETY-CUDZYSLOW", "SPRAWDŹ"],
   [re("  +"), "PODWOJNA-SPACJA", "TYPO"],
@@ -313,6 +314,7 @@ export function lint(text, genre = "doc", mode = "redakcja", { index = false, mo
         const stop = m.index + m[0].length;
         const end = offsets ? offsets[stop-1] + 1 : stop;
         if (cls === "TYPO" && syntax?.(i, at, end, id)) continue;
+        if (id.includes("-DASH") && structuralDash(original, i, at, end)) continue;
         if (cls === "STYL" && protectedAt(i, at, end-at)) continue;
         if (phrase) {
           phraseContext ??= styleContext(plainLines, i, scan, styleLines);

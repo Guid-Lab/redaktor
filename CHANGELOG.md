@@ -2,6 +2,15 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.209] - 2026-12-22
+
+### Fixed
+- `EM-DASH` i `EN-DASH-jako-mysl` nie zgłaszają już kreski, która otwiera wypowiedź w dialogu lub punkt wyliczenia, ani numeru strony, np. „– 7 –”.
+- `EN-DASH-jako-mysl` pomija zakresy i pary nazw bez odstępów, np. „A–E”, „Kraków–Łódź” i „maj–lipiec”.
+- `EN-DASH-jako-mysl` wykrywa myślnik na początku i na końcu wiersza w złamanym zdaniu.
+
+Szczegóły: [Znaki i układ tekstu](docs/linter.md#znaki-i-układ-tekstu).
+
 ## [1.17.208] - 2026-12-22
 
 ### Fixed
