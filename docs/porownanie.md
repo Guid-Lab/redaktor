@@ -222,6 +222,16 @@ w przepisach i umowach te słowa mogą oznaczać różne terminy.
 filtr”, a „Firma zastrzega sobie prawo do zmiany cen” siłę zgody jak „Firma może
 zmienić ceny”.
 
+Ten sam podział działa w czasie przeszłym, przyszłym i w trybie
+przypuszczającym. `MODALNOSC` dają „Klient musiał podpisać umowę” → „Klient mógł
+podpisać umowę”, „Nie musieli czekać” → „Nie mogli czekać” i „Będziesz musiał
+zapłacić” → „Będziesz mógł zapłacić”. Bez alarmu zostają „Musieliśmy czekać” →
+„Trzeba było czekać”, „Nie musiał tego robić” → „Mógł tego nie robić” i prośba
+„Mógłbyś zamknąć okno?” → „Czy możesz zamknąć okno?”. Skrypt porównuje zdania, które
+mają co najmniej dwie trzecie wspólnych słów i tyle samo takich zwrotów. Zamiany
+obowiązku na wykonanie („Musiał zapłacić” → „Zapłacił”) nie zgłasza, więc
+sprawdź ją samodzielnie.
+
 ### Rzeczownik zamiast zdania
 
 Prosty język zamienia rzeczowniki odczasownikowe na czasowniki. Gdy czynność
@@ -726,6 +736,13 @@ Ten sam dzień po drugiej stronie granicy daje sygnał `GRANICA`: „wniosek zł
 dnia 15 maja” → „wniosek złóż po 15 maja”, „umowa obowiązuje od dnia 1 marca” →
 „umowa obowiązuje przed 1 marca”. „4–6 maja” → „4 i 6 maja” daje sygnał
 `ZAKRES`, bo wypada 5 maja. Zamiana terminów dwóch osób też zostaje zgłoszona.
+
+„Do dziś” i „od dziś” to granice, a samo „dziś” to jeden dzień. `GRANICA` dają
+„Zapłać do dziś” → „Zapłać dziś”, „Promocja trwa od dziś” → „Promocja trwa dziś”
+i „Dotąd sklep był czynny” → „Odtąd sklep był czynny”. „Dotąd”, „dotychczas” i „do
+tej pory” znaczą to samo, podobnie jak „odtąd” i „od tej pory”. „Zapłać do dziś”
+i „Zapłać najpóźniej dziś” podają ten sam termin. „Dziś rusza sprzedaż” i „Od
+dziś trwa sprzedaż” mówią o tym samym początku.
 
 ### Miesiące i pory roku
 

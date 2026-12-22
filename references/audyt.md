@@ -758,6 +758,9 @@ dostają alarm `RELACJA-CZASU`. Przy dacie i godzinie zapisanej cyframi
 „od” i „do” zgłasza `GRANICA`, także po słowie „dnia”: „Wniosek złóż do
 dnia 15 maja.” → „Wniosek złóż po 15 maja.”
 
+Granicą jest też „do dziś”, „od dziś”, „dotąd” i „odtąd”: „Zapłać do dziś.” → „Zapłać
+dziś.” i „Dotąd sklep był czynny.” → „Odtąd sklep był czynny.” dają `GRANICA`.
+
 Ten sam termin w innym zapisie nie dostaje alarmu. Skrypt czyta razem
 stronę granicy i dzień albo godzinę, więc równe są „do dnia 15 maja”, „do
 15 maja” i „najpóźniej 15 maja”, „do piątku” i „najpóźniej w piątek”, „do
@@ -980,7 +983,10 @@ w której ta siła została: „Należy złożyć wniosek” i „Złóż wniose
 się palenia” i „Nie wolno palić”, „Istnieje możliwość złożenia wniosku online”
 i „Wniosek można złożyć online”, „Nie musisz przychodzić” i „Możesz nie
 przychodzić”, „Nie jest konieczne, aby klient podpisał umowę” i „Klient nie musi
-podpisywać umowy”, „W przypadku braku wpłaty” i „Jeśli nie wpłacisz”. W parafrazach sprawdź resztę zdania: adresata, termin, zakres i to,
+podpisywać umowy”, „W przypadku braku wpłaty” i „Jeśli nie wpłacisz”. Siłę czyta też
+w innych czasach: „Nie musieli czekać” → „Nie mogli czekać” daje `MODALNOSC`,
+a „Musieliśmy czekać” → „Trzeba było czekać” nie. „Musiał zapłacić” → „Zapłacił”
+przechodzi bez sygnału. W parafrazach sprawdź resztę zdania: adresata, termin, zakres i to,
 czego dotyczy polecenie. Skrypt ocenia tu tylko siłę.
 
 Alarm zostaje przy:

@@ -2,6 +2,18 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.195] - 2026-12-22
+
+### Fixed
+- Zmiana obowiązku na możliwość daje `MODALNOSC` także w czasie przeszłym, przyszłym i w trybie przypuszczającym: „Klient musiał podpisać umowę.” → „Klient mógł podpisać umowę.” i „Nie musieli czekać.” → „Nie mogli czekać.”. Wcześniej część takich zmian przechodziła bez sygnału.
+- Ta sama siła innymi słowami nie daje już zbędnego alarmu: „Musieliśmy czekać.” → „Trzeba było czekać.”, „Nie musiał tego robić.” → „Mógł tego nie robić.” i „Mógłbyś zamknąć okno?” → „Czy możesz zamknąć okno?”.
+- „Zapłać do dziś.” → „Zapłać dziś.”, „Promocja trwa od dziś.” → „Promocja trwa dziś.” i „Dotąd sklep był czynny.” → „Odtąd sklep był czynny.” dają `GRANICA`. „Zapłać do dziś.” → „Zapłać najpóźniej dziś.” przechodzi bez alarmu.
+- Zamiany obowiązku na wykonanie, np. „Musiał zapłacić.” → „Zapłacił.”, sprawdź samodzielnie.
+
+Szczegóły: [porownanie.md](docs/porownanie.md).
+
+Ze 157 nowych par kontrolnych 154 są zgodne. Pozostałe trzy to znane wcześniej zbędne alarmy przy zmianie kolejności części zdania. Sonda na 11322 parach daje 487 niezgodności zamiast 543 i nie dodaje żadnej nowej. Fuzz różnicowy na dokumentacji i materiałach badawczych pokazał dwa nowe sygnały, oba poprawne: „Mogłem tam pójść” → „Mogłem tam nie pójść” i odwrotnie.
+
 ## [1.17.194] - 2026-12-22
 
 ### Fixed
