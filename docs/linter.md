@@ -176,6 +176,10 @@ Trzy sygnały klasy `SPRAWDŹ` dotyczą zapisu skrótów, liczebników i spójni
 
 - **SKROT-ZAPIS** wskazuje „m. in.”, „np” bez kropki, „wg.” i „zł.” z kropką
   oraz „d/s” i „w/g”. Na końcu zdania „100 zł.” jest poprawne.
+  Zgłasza też brak kropki („ok 5”, „ul Długa”, „prof Nowak”), zbędną kropkę
+  („Umowa nr. 12”, „5 mln. złotych”, „dr. Nowak”, „dr. Anny”) i błędny podział
+  („t.zw.”, „w/w umowy”, „sp. z.o.o.”). Pomija poprawne „dr. Adama Kowalskiego”,
+  „w nr. 5” oraz „t.j. Dz.U.”.
 - **LICZEBNIK-ZAPIS** wskazuje końcówkę po cyfrze („5-go”, „lat 30-tych”) oraz
   zbędną kropkę w „7. kwietnia” i „XX. wieku”.
 - **PRZECINEK-W-SPOJNIKU** wskazuje przecinek wewnątrz spójnika złożonego:

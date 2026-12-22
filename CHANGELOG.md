@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.228] - 2026-12-22
+
+### Changed
+- `SKROT-ZAPIS` wskazuje więcej błędów w skrótach, np. „ok 5”, „ul Długa”, „t.zw.”, „w/w umowy”, „sp. z.o.o.”, „Umowa nr. 12”, „5 mln. złotych” i „dr. Nowak”.
+
+Szczegóły: [Znaki i układ tekstu](docs/linter.md#znaki-i-układ-tekstu).
+
 ## [1.17.227] - 2026-12-22
 
 ### Added

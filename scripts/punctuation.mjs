@@ -1,5 +1,7 @@
 // Odstępy przy znakach, powtórzone znaki, kropki w skrótach i liczebnikach.
 // Podstawa: RJP, rozdz. 6, 11 i 12 (references/interpunkcja.md i typografia.md).
+import { abbreviations } from "./abbreviations.mjs";
+
 const L = "\\p{L}";
 const B0 = "(?<![\\p{L}\\p{N}_])";
 const B1 = "(?![\\p{L}\\p{N}_])";
@@ -73,6 +75,7 @@ export const punctuation = [
   [spacing, "gu", "ODSTEP", "TYPO"],
   [doubled, "gu", "PODWOJNY-ZNAK", "TYPO"],
   [`${B0}${shortened}`, "gu", "SKROT-ZAPIS", "SPRAWDŹ"],
+  [`${B0}${any(...abbreviations)}`, "gu", "SKROT-ZAPIS", "SPRAWDŹ"],
   [`${B0}${ordinal}`, "gu", "LICZEBNIK-ZAPIS", "SPRAWDŹ"],
   [`${B0}${joined}${B1}`, "giu", "PRZECINEK-W-SPOJNIKU", "SPRAWDŹ"],
 ].map(([source, flags, id, cls]) => [new RegExp(source, flags), id, cls]);

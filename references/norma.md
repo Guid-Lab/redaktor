@@ -143,3 +143,13 @@ Podstawą jest [załącznik nr 1 do komunikatu RJP](https://rjp.pan.pl/komunikat
   „ulica”, np. „ulica Długa”. Osobna reguła dotyczy geografii, np. „jezioro Śniardwy”.
   [RJP, wycofanie pkt 8b oraz pkt 8c](https://rjp.pan.pl/komunikat-rady-jezyka-polskiego-przy-prezydium-pan-z-dnia-7-listopada-2025-r/).
 - Nagrody i tytuły: Nagroda Nobla.
+
+## 8. Skróty
+Podstawa: [RJP, rozdz. 6](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=35).
+- Bez kropki pisz skrót z pierwszą i ostatnią literą wyrazu („dr”, „mgr”, „nr”)
+  oraz symbole „zł”, „gr”, „kg”, „ha”.
+- W innym przypadku niż mianownik postaw kropkę lub dodaj końcówkę: „artykuł
+  dr. Adama Kowalskiego” albo „dra Adama Kowalskiego”, „w nr. 5” albo „w nrze 5”.
+  Przy nazwisku kobiety kropki nie ma: „z dr Anną Nowak”.
+- Z kropką pisz skrót z odciętą końcówką: „prof.”, „ul.”, „ok.”, „godz.”, „ds.”.
+- Nie używaj ukośnika: „ds.”, „wg” i „ww.”, a nie „d/s”, „w/g” i „w/w”.
