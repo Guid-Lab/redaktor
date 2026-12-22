@@ -220,6 +220,23 @@ Pomija m.in. „ulec pokusie” i „nastrój może się udzielić”. W zdaniu
 Rozróżnia też wybrane dosłowne użycia czasownika „przeprowadzić”.
 W zdaniu „Monter przeprowadził kabel przez ścianę” pomija sugestię skrótu.
 W zdaniu „Monter przeprowadził kontrolę kabla” nadal ją wyświetla.
+
+Skrótu nie podpowiada też, gdy „przeprowadzić” łączy się z nazwą procedury
+lub wydarzenia, bo tam zwykle nie ma krótszego czasownika o tym samym znaczeniu:
+
+- dowód, postępowanie, dochodzenie, śledztwo, rozprawa, mediacja, oględziny,
+  czynności, np. „czynności sprawdzające przeprowadza się”,
+- przetarg, licytacja, aukcja, konkurs, wybory, referendum, inwestycja,
+- egzamin, lekcja, zajęcia, warsztaty, ankieta, wywiad, eksperyment,
+- strajk, akcja, kampania, zbiórka.
+
+Rzeczownik musi stać obok czasownika. Między nimi mogą być przymiotniki lub
+liczba, np. „przeprowadziła dwa publiczne przetargi”. W zdaniu „Urząd przeprowadził
+kontrolę egzaminu” sygnał zostaje, bo chodzi o kontrolę. Podobnie przy
+analizie, ocenie, aktualizacji, badaniu i szkoleniu. Lista jest wyborem
+redakcyjnym. [Wielki słownik języka polskiego PAN](https://wsjp.pl/haslo/podglad/6421/przeprowadzic/3062126)
+notuje takie połączenia, także z analizą i kontrolą, więc sygnał nie oznacza błędu.
+
 Przy „podjąć decyzję nr DK/IX/2025” pomija sugestię skrótu. Szuka oznaczenia
 po „nr” lub „numer”, także po zwykłym złamaniu wiersza w prozie. Nie sprawdza
 poprawności numeru. Bez oznaczenia sam oceń, czy mowa o dokumencie.

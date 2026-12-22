@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.210] - 2026-12-22
+
+### Fixed
+- `PERYFRAZA-analityczna` nie podpowiada już skrótu, gdy „przeprowadzić” łączy się z nazwą procedury lub wydarzenia, np. „przeprowadzić egzamin”, „przeprowadzenie mediacji” i „czynności sprawdzające przeprowadza się”. Przy analizie, ocenie, kontroli i aktualizacji sygnał zostaje.
+
+Szczegóły: [Peryfrazy](docs/linter.md#peryfrazy).
+
 ## [1.17.209] - 2026-12-22
 
 ### Fixed

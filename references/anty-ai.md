@@ -62,6 +62,7 @@ Zachowaj warunki i czas czynności. To sugestia stylistyczna.
 - „Chcę zostać poinformowany o zmianie” wyraża oczekiwanie powiadomienia. „Chcę dowiedzieć się o zmianie” nie mówi, jak informacja ma dotrzeć.
 
 Jeśli „Ocena projektu” jest nazwą etapu lub pola, zachowaj tę nazwę.
+Zachowaj też „przeprowadzić egzamin”, „przetarg” lub „postępowanie”: tu nie ma krótszego czasownika.
 Rozważ też skróty „przeprowadzić aktualizację” → „zaktualizować”,
 „podjąć decyzję” → „zdecydować” i „udzielić informacji” → „poinformować”.
 
