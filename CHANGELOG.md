@@ -2,6 +2,17 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.222] - 2026-12-22
+
+### Added
+- `PRZECINEK-SPOJNIK` wskazuje brak przecinka przed „bo”, „ponieważ”, „gdyż”, „gdy”, „jeśli”, „jeżeli”, „aby”, „żeby”, „zanim” i „dopóki”, np. „Zadzwoń jeśli zdążysz”.
+
+### Changed
+- `PRZECINEK-ZE` działa po dowolnym wyrazie i przed „iż”, a nie tylko po czterech czasownikach. Pomija połączenia typu „mimo że” i „chyba że”.
+- `PRZECINEK-KTORY` działa po dowolnym wyrazie, także przed przyimkiem, np. „dom w którym mieszkam”.
+
+Szczegóły: [Sygnały](docs/linter.md#sygnały).
+
 ## [1.17.221] - 2026-12-22
 
 ### Added

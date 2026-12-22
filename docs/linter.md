@@ -63,10 +63,17 @@ node scripts/lint-pl.mjs --text 'Moja prаca. Nazwa „東京”.'
   oraz zwroty („za wyjątkiem”, „w każdym bądź razie”).
   Lista jest wybiórcza. Pomija zapisy zależne od znaczenia, np. „na raz” i „w prawdzie”.
   Cytat i dawną pisownię zostaw bez zmian. Źródła: [Norma, §1](../references/norma.md#1-formy-z-potwierdzeniem).
-  **PRZECINEK-ZE** wskazuje wybrane połączenia typu „myślę że”, a **BIERNIK-TE**
-  zwraca uwagę na „tą” przed wyrazem kończącym się na „ę”. Sprawdź przypadek
-  i rejestr w zdaniu. **PRZECINEK-KTORY** sprawdza wybrane połączenia rzeczownika
-  z formą zaimka „który”, np. „umowa którą”.
+  **BIERNIK-TE** zwraca uwagę na „tą” przed wyrazem kończącym się na „ę”.
+  Sprawdź przypadek i rejestr w zdaniu.
+- **PRZECINEK-ZE**, **PRZECINEK-SPOJNIK** i **PRZECINEK-KTORY** wskazują brak przecinka
+  przed zdaniem podrzędnym: „myślę że”, „zadzwoń jeśli zdążysz”, „dom w którym mieszkam”.
+  Drugi sygnał obejmuje „bo”, „ponieważ”, „gdyż”, „gdy”, „jeśli”, „jeżeli”, „aby”, „żeby”,
+  „zanim” i „dopóki”. Norma: [RJP, 12.1.1, pkt 1](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=62).
+  Skan pomija połączenia typu „mimo że”, „nawet jeśli”, „dopiero gdy” i „oraz który”.
+  Nie sprawdza spójników „czy”, „jak”, „kiedy” i „choć” ani spójnika na początku wiersza.
+  Pomija też „który”, gdy przecinek lub myślnik stoi najwyżej dwa wyrazy przed badanym
+  połączeniem, bo może już wydzielać zdanie („umowa, na podstawie której”).
+  Fałszywy alarm zdarza się w dawnej prozie, gwarze i poezji („on bo ma…”, „daj że mi”).
 - **RJP-MIESZKANIEC**, **RJP-MARKA**, **RJP-OBIEKT** i **RJP-CZY-BY** pomagają
   sprawdzić [pisownię od 2026 r.](https://rjp.pan.pl/komunikat-rady-jezyka-polskiego-przy-prezydium-pan-z-dnia-7-listopada-2025-r/).
   Skaner zna krótką listę nazw mieszkańców i marek aut. Wyszukuje też wybrane

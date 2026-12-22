@@ -53,6 +53,7 @@ https://sjp.pwn.pl/zasady/99-interpunkcja-polska--podsumowanie;629884.html
   [RJP, 12.1.1, pkt 1](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=62).
 - Źle: „Myślę że masz rację.” / „To firma która działa od lat.” / „Zadzwoń jeśli zdążysz.”
 - Dobrze: „Myślę, że masz rację.” / „To firma, która działa od lat.” / „Zadzwoń, jeśli zdążysz.”
+- Skan wskazuje brak takiego przecinka jako `PRZECINEK-ZE`, `PRZECINEK-SPOJNIK` lub `PRZECINEK-KTORY`.
 - Cytat: „Spójnik że wprowadza różne wypowiedzenia podrzędne i w takich wypadkach
   zasadniczo stawia się przed nim przecinek.” (dr hab. A. Wolański, 20.01.2016)
   https://sjp.pwn.pl/poradnia/haslo/Przecinek-przed-ze;16504.html
@@ -279,7 +280,7 @@ wracam”. Nie dodawaj go wewnątrz połączenia „i który” w przykładzie z
 - Cytat: „Średnik jest znakiem rozdzielającym słabszym od kropki i służy do oddzielania
   w miarę samodzielnych części wypowiedzenia.” https://sjp.pwn.pl/zasady/Srednik;629765.html
 - W wyliczeniach: przecinek przy członach krótkich, średnik przy dłuższych (zawierających już
-  przecinki), kropka gdy człony są pełnymi zdaniami (parafraza; pełny tekst pod URL).
+  przecinki), kropka, gdy człony są pełnymi zdaniami (parafraza; pełny tekst pod URL).
   https://sjp.pwn.pl/poradnia/haslo/Interpunkcja-wyliczen;18273.html
 
 ### B9. Nawias i myślnik — siła i funkcja wydzielenia

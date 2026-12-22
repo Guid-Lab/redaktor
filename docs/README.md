@@ -107,6 +107,7 @@ Wszystkie sygnały lintera i porównania wraz z miejscem opisu.
 | `POWTORZONY-POCZATEK` | [Linter: Spójność jednego dokumentu](linter.md#spójność-jednego-dokumentu) |
 | `PROCENT` | [Porównanie dwóch wersji: Daty, kwoty i miary słownie](porownanie.md#daty-kwoty-i-miary-słownie), [Porównanie dwóch wersji: Minus, plus i tolerancja](porownanie.md#minus-plus-i-tolerancja) |
 | `PRZECINEK-KTORY` | [Linter: Sygnały](linter.md#sygnały) |
+| `PRZECINEK-SPOJNIK` | [Linter: Sygnały](linter.md#sygnały) |
 | `PRZECINEK-W-SPOJNIKU` | [Linter: Znaki i układ tekstu](linter.md#znaki-i-układ-tekstu) |
 | `PRZECINEK-ZE` | [Linter: Sygnały](linter.md#sygnały) |
 | `PRZECIWIENSTWO` | [Porównanie dwóch wersji: Przeciwieństwa](porownanie.md#przeciwieństwa), [Porównanie dwóch wersji: Dni tygodnia i częstotliwość](porownanie.md#dni-tygodnia-i-częstotliwość), [Porównanie dwóch wersji: Porównanie, położenie i opłata](porownanie.md#porównanie-położenie-i-opłata) |

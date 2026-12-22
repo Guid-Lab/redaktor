@@ -21,6 +21,7 @@ import { headingCase } from "./headings.mjs";
 import { styleName } from "./style-name.mjs";
 import { wrongForm } from "./forms.mjs";
 import { punctuation, dataRow } from "./punctuation.mjs";
+import { comma, missingComma } from "./comma.mjs";
 import { calendarHits } from "./calendar.mjs";
 import { insertions } from "./insertions.mjs";
 import { genitiveChains } from "./genitives.mjs";
@@ -49,10 +50,6 @@ export const GENRES = {
   science: { maxLen: 30, ktoryThreshold: 3, skip: ["OTWARCIE/ZAMKNIECIE-AI", "PERYFRAZA-analityczna"] },
 };
 
-// Krótkie listy przykładów ograniczają liczbę fałszywych alarmów.
-// Przed „który” sprawdzamy tylko wybrane rzeczowniki, żeby nie zgłaszać
-// np. „do którego” czy „i który”.
-const noun = "dokument|raport|projekt|plik|tekst|list|człowiek|osoba|osoby|firma|firmy|umowa|umowę|książka|książkę|pytanie|zdanie|miejsce|dane|ludzie";
 const resident = "(?:warszawi|krakowi|poznani|wrocławi|gdańszcz|łodzi|zgierz|lublini)an";
 const brand = "(?:ford|fiat|volkswagen|mercedes|nissan|peugeot)(?:a|em|y|ów|ami|ach)?"
   + "|opel|opl(?:a|em|e|i|u|ami|ach)|(?:toyot|skod|hond|mazd)(?:a|ę|y|ą|ami|ach)";
@@ -231,15 +228,14 @@ function literalMove(line, match) {
 }
 
 // wzorce leksykalne/typograficzne: [regex, id, klasa]; każde trafienie w linii to osobny kandydat
+const clauseSignals = new Set(comma.map(([, id]) => id));
 const PAT = [
   [word("(?<![-‐‑])(?:jedno|dwu|trzy|cztero|wielo)[-‐‑](?:liniow|wierszow|stronicow|etapow|częściow|punktow|tomow|poziomow|składnikow|językow|języczn|osobow)(?:ego|emu|ych|ymi|ym|ej|y|a|e|ą)(?![-‐‑])"), "RJP-ZLOZENIE", "SPRAWDŹ"],
   [word(phrase(lose, defeat)), "FRAZEOLOGIA", "SPRAWDŹ"],
   [word(phrase(play, "pierwsze +skrzypce")), "FRAZEOLOGIA", "SPRAWDŹ"],
   [word(phrase(played + "|" + play, influence)), "FRAZEOLOGIA", "SPRAWDŹ"],
   [word(wrongForm), "NORMA", "SPRAWDŹ"],
-  [word("myślę +że|sądzę +że|uważam +że|wiem +że"), "PRZECINEK-ZE", "SPRAWDŹ"],
   [word(`tą +${L}+ę`), "BIERNIK-TE", "SPRAWDŹ"],
-  [word(`(?:${noun}) +któr(?:y|a|e|ą|zy|ego|ej|emu|ym|ych|ymi)`), "PRZECINEK-KTORY", "SPRAWDŹ"],
   [word(`${resident}(?:in(?:a|em|owi|ie)?|ie|om|ami|ach|ka|ki|kę|ką|ek|kom|kami|kach)?`, "gu"), "RJP-MIESZKANIEC", "SPRAWDŹ"],
   [word(brand, "gu"), "RJP-MARKA", "SPRAWDŹ"],
   [word("(?<=, )czyby(?:m|ś|śmy|ście)?"), "RJP-CZY-BY", "SPRAWDŹ"],
@@ -250,6 +246,7 @@ const PAT = [
   [re("„"), "NIEDOMKNIETY-CUDZYSLOW", "SPRAWDŹ"],
   [re("  +"), "PODWOJNA-SPACJA", "TYPO"],
   ...punctuation,
+  ...comma,
   [word(`w oparciu o|na dzień dzisiejszy|na chwilę obecną|w chwili obecnej|z uwagi na fakt|pomimo faktu|celem(?= ${L}+nia)|posiada(?!cz|ni|ń)${L}*|dedykowan${L}+|(?:za)?adresować|dostarczać wartość|na koniec dnia|w kontekście|na poziomie`), "KALKA/wata", "STYL"],
   [word(`warto (zauważyć|podkreślić)|należy (zauważyć|podkreślić)|${keyPhrase}|w dzisiejszym|w dobie|w erze|nie ulega wątpliwości|podsumowując|reasumując|w tym artykule`), "OTWARCIE/ZAMKNIECIE-AI", "STYL"],
   [word(styleAdjective), "PRZYMIOTNIK-wata", "STYL"],
@@ -351,6 +348,7 @@ export function lint(text, genre = "doc", mode = "redakcja", { index = false, mo
         const end = offsets ? offsets[stop-1] + 1 : stop;
         if (cls === "TYPO" && syntax?.(i, at, end, id)) continue;
         if (id === "ODSTEP" && /[,;](?!\d)/u.test(m[0]) && dataRow(normalized)) continue;
+        if (clauseSignals.has(id) && !missingComma(normalized, m.index, m[0])) continue;
         if (id.includes("-DASH") && structuralDash(original, i, at, end)) continue;
         if (cls === "STYL" && protectedAt(i, at, end-at)) continue;
         if (phrase) {
