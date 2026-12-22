@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.213] - 2026-12-22
+
+### Fixed
+- `PERYFRAZA-analityczna` nie podpowiada już skrótu przy „udzielić”, gdy nie ma krótszego czasownika o tym samym znaczeniu, np. „udzielić kredytu”, „udzielić pracownikowi urlopu” i „udzielić zamówienia”. Przy informacji, odpowiedzi, pomocy i zgodzie sygnał zostaje.
+
+Szczegóły: [Peryfrazy](docs/linter.md#peryfrazy).
+
 ## [1.17.212] - 2026-12-22
 
 ### Fixed

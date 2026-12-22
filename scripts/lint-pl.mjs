@@ -10,6 +10,7 @@ import { assistantHits, chatMarks } from "./assistant.mjs";
 import { layout } from "./layout.mjs";
 import { structuralDash } from "./dash.mjs";
 import { procedureName } from "./procedure.mjs";
+import { grantName } from "./grant.mjs";
 import { splitMarks, maskMarks, unmarkStyle, offerCards, readGlossary, displayFragment, glossaryHits, protectedSpans } from "./glossary.mjs";
 import { morphology, agreement } from "./morphology.mjs";
 import { register } from "./register.mjs";
@@ -356,7 +357,7 @@ export function lint(text, genre = "doc", mode = "redakcja", { index = false, mo
             if (/^podjąć /iu.test(m[0]) && numberedDecision(context.text, hit.index + m[0].length)) continue;
           }
           if (literalYield.test(m[0])) continue;
-          if (/^udzielić$/iu.test(m[0]) && sharedFeeling(context.text, hit)) continue;
+          if (/^udzielić$/iu.test(m[0]) && (sharedFeeling(context.text, hit) || grantName(context.text, hit))) continue;
           if (/^(?:dokona(?!ć)|ulec$)/iu.test(m[0]) && !analyticPhrase(context, hit, plain.length, i, protectedAt)) continue;
           if (/^przeprowadz/iu.test(m[0]) && (literalMove(context.text, hit) || procedureName(context.text, hit))) continue;
           if (/^pod kątem$/iu.test(m[0]) && angle.test(context.text.slice(hit.index + m[0].length))) continue;

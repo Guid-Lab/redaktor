@@ -67,6 +67,7 @@ Jeśli „Ocena projektu” jest nazwą etapu lub pola, zachowaj tę nazwę.
 Zachowaj też „przeprowadzić egzamin”, „przetarg” lub „postępowanie”: tu nie ma krótszego czasownika.
 Rozważ też skróty „przeprowadzić aktualizację” → „zaktualizować”,
 „podjąć decyzję” → „zdecydować” i „udzielić informacji” → „poinformować”.
+Zachowaj jednak „udzielić kredytu”, „urlopu”, „zamówienia” lub „licencji”.
 
 Przy słowie „się” ustal, kto działa i co się komu udziela.
 „Powinno się udzielić odpowiedzi” można skrócić do „Powinno się odpowiedzieć”.

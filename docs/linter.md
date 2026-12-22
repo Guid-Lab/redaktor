@@ -229,6 +229,8 @@ wskazuje też wybrane połączenia, np. „dokonała analizy” i „po dokonani
 Przy zwykłym złamaniu wiersza w „ulec zmianie” wskazuje sam czasownik.
 Pomija m.in. „ulec pokusie” i „nastrój może się udzielić”. W zdaniu
 „Powinno się udzielić odpowiedzi” nadal podpowiada, że warto rozważyć skrót.
+Nie robi tego przy kredycie, urlopie, zamówieniu publicznym, licencji
+i podobnych, np. „udzielić pracownikowi urlopu”, bo krótszego czasownika tu nie ma.
 Rozróżnia też wybrane dosłowne użycia czasownika „przeprowadzić”.
 W zdaniu „Monter przeprowadził kabel przez ścianę” pomija sugestię skrótu.
 W zdaniu „Monter przeprowadził kontrolę kabla” nadal ją wyświetla.
