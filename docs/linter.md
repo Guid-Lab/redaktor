@@ -328,6 +328,12 @@ dotychczasowe działanie.
 | `POWTORZENIE-AKAPIT` | Ukończyłam projekt.<br>Projekt trwał rok. | czy powtórzenie pomaga zrozumieć tekst |
 | `POWTORZONY-POCZATEK` | Na tej podstawie wydano decyzję.<br>Na tej podstawie obliczono opłatę. | czy akapity muszą zaczynać się tak samo |
 
+Skrypt nie porównuje podpisów, np. „Tabela 2. …”, nagłówków „2.3.1. …” bez
+znaku na końcu ani nagłówków strony, w których zmienia się tylko numer. Zdanie
+„Tabela 3 pokazuje…” nadal sprawdza. `PODWOJNE-SLOWO` pomija oznaczenia
+„I i II” oraz skróty w liczbie mnogiej, np. „mjr mjr Nowak i Kowalczyk”.
+Taki zapis podaje [RJP w zasadach pisowni](https://rjp.pan.pl/app/uploads/2026/03/Zalacznik-do-komunikatu-11-25-wersja-ostateczna-jednolita.pdf#page=36).
+
 ## Sprawdzanie ustaleń w całym pliku
 
 ```bash

@@ -2,6 +2,14 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.208] - 2026-12-22
+
+### Fixed
+- `POWTORZONY-POCZATEK` i `POWTORZENIE-AKAPIT` nie porównują już podpisów, np. „Tabela 2. …”, nagłówków z numerem, np. „2.3.1. …”, ani powtarzanych nagłówków stron, w których zmienia się tylko numer.
+- `PODWOJNE-SLOWO` nie zgłasza już oznaczeń „I i II” oraz „H i I” ani skrótów w liczbie mnogiej, np. „mjr mjr Nowak i Kowalczyk”.
+
+Szczegóły: [Spójność jednego dokumentu](docs/linter.md#spójność-jednego-dokumentu).
+
 ## [1.17.207] - 2026-12-22
 
 ### Added

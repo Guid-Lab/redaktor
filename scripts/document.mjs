@@ -11,6 +11,23 @@ const verbal = "(?:[ae]ni|[ęyuoi]ci|[jź]ści|arci|erci)";
 const chainFirst = new RegExp(`^\\p{L}\\p{Ll}{2,}${verbal}(?:e|a|u|em|ach|ami|om)$`, "u");
 const chainNext = new RegExp(`^\\p{Ll}{3,}${verbal}a$`, "u");
 const stop = new Set("bardzo będzie będziecie dzięki jeszcze jednak można należy naszej naszego podczas ponieważ przez przed przede również swoich swojej siebie tego także zawsze został została zostało zostały".split(" "));
+// Podpis rysunku lub tabeli oraz nagłówek z numerem wielostopniowym.
+const caption = /^[\s*_>]*(?:rys(?:unek|\.)|ryc(?:ina|\.)|tab(?:ela|\.)|wykres|schemat|fot(?:ografia|\.)|zdjęcie|mapa)\s*\d+(?:[.-]\d+)*[a-z]?\s*[.:–—](?!\d)/iu;
+const numbered = /^[\s*_]*\d+(?:\.\d+)+\.?[*_]*\s/u;
+const ended = /[.!?…:;][\s*_)\]]*$/u;
+const isLabel = text => caption.test(text) || (numbered.test(text) && !ended.test(text));
+// Żywa pagina: te same słowa bez końca zdania, inny jest tylko numer strony.
+const letters = text => text.toLowerCase().replace(/[^\p{L}]+/gu, " ").trim();
+const isRunning = (a, b) => /\d/u.test(b) && a !== b && !ended.test(b) && letters(a) === letters(b);
+// Skrót tytułu w liczbie mnogiej, np. „mjr mjr Nowak i Kowalczyk”, oraz oznaczenia „I i II”, „H i I”, „w w:delText”.
+const plural = /^(?:abp|bp|dr|kmdr|mgr|mjr|nr|płk|ppłk)$/u;
+function isPair(line, previous, raw, at) {
+  const rest = line.slice(at + raw.length);
+  if (/^:\p{L}/u.test(rest)) return true;
+  if (plural.test(raw)) return /^\s[^.!?]*(?:\s(?:i|oraz)\s|,\s)/u.test(rest);
+  if (raw.length !== 1 || previous.raw === raw) return false;
+  return /\p{Lu}/u.test(raw) || /[\p{L}\p{N},)]\s+$/u.test(line.slice(0, previous.at));
+}
 
 export function documentHits(lines, genre, emit, protectedAt = () => false) {
   const variants = new Map();
@@ -25,7 +42,8 @@ export function documentHits(lines, genre, emit, protectedAt = () => false) {
   }
   function endParagraph() {
     if (!current) return;
-    if (paragraph && echo) {
+    if (isLabel(current.text)) current = null;
+    if (current && paragraph && echo && !isRunning(paragraph.text, current.text)) {
       const phrase = current.start.length === 3 && current.start.every((w, index) => w.key === paragraph.start[index]?.key);
       const boundary = current.first && current.first.key === paragraph.last?.key && current.words.has(current.first.key);
       const common = [...current.words.values()].filter(w => paragraph.words.has(w.key));
@@ -55,7 +73,8 @@ export function documentHits(lines, genre, emit, protectedAt = () => false) {
     if (!open || !prose) endChain();
     open = false;
     let previous;
-    if (!list && !current) current = { start: [], words: new Map() };
+    if (!list && !current) current = { start: [], words: new Map(), text: "" };
+    if (current) current.text += line + "\n";
     for (const { index: at, 0: raw } of line.matchAll(/\p{L}[\p{L}\p{M}]*(?:[-‑‐]\p{L}[\p{L}\p{M}]*)*/gu)) {
       const key = raw.normalize("NFC").toLowerCase();
       const item = { row, at, raw, key };
@@ -84,7 +103,7 @@ export function documentHits(lines, genre, emit, protectedAt = () => false) {
       const adjacent = previous ?? (prose ? last : undefined);
       if (adjacent?.key === key && !["tuż", "raz", "tak", "no", "to", "co", "nie"].includes(key)) {
         if (previous && /^\s+$/u.test(line.slice(previous.end, at))) {
-          emit(row, at, "PODWOJNE-SLOWO", raw);
+          if (!isPair(line, previous, raw, at)) emit(row, at, "PODWOJNE-SLOWO", raw);
         } else if (!previous && /^ *$/u.test(line.slice(0, at))
             && !/^[\p{N}_]/u.test(line.slice(at + raw.length))
             && (/^\p{Ll}/u.test(raw) || raw.normalize("NFC") === last.spelling)) {
