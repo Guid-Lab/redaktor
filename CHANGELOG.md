@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.226] - 2026-12-22
+
+### Changed
+- `NORMA` rozpoznaje błędne końcówki odmiany, np. „zaczęłem”, „jesteźmy”, „użytkowniką” zamiast „użytkownikom”, „którom”, „muszem”, „sytuaci”, „drugego” i „obowiązywuje”.
+
+Szczegóły: [Sygnały](docs/linter.md#sygnały).
+
 ## [1.17.225] - 2026-12-22
 
 ### Changed

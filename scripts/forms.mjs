@@ -1,6 +1,7 @@
 // Zamknięta lista zapisów i form odrzucanych przez normę (references/norma.md, §1).
 // Zapisy zależne od znaczenia, np. „na raz”, „w prawdzie” i „nie długo”, celowo pominięto.
 // Wyraz przed (?<…) skraca skan długich ciągów spacji w Node 20 i 22.
+import { endings } from "./endings.mjs";
 import { spelling } from "./spelling.mjs";
 
 const L = "\\p{L}";
@@ -65,4 +66,4 @@ const phrases = any(
   "naj(?:mniejsz|lżejsz|łatwiejsz)(?:ej|ą) +lini(?:i|ą) +oporu",
 );
 
-export const wrongForm = any(joined, split, conditional, inflected, count, phrases, spelling);
+export const wrongForm = any(joined, split, conditional, inflected, count, phrases, spelling, endings);

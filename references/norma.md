@@ -33,6 +33,12 @@ Rozstrzygnięcia dotyczące formy słowa sprawdzaj w jego haśle lub w odpowiedz
   - h i ch (§3.6): „hyba” → „chyba”, „bochater” → „bohater”;
   - przedrostki (§3.7): „bespieczny” → „bezpieczny”, „zpowodować” → „spowodować”.
 
+- Błędne końcówki odmiany według tych samych zasad:
+  - ą i ę przed ł, l (§2.3.1): „zaczęłem” → „zacząłem”, „zacząli” → „zaczęli”;
+  - końcowe ą, ę oraz -om, -em (§2.3.1 i 2.3.2): „którom” → „którą”, „muszem” → „muszę”,
+    „pomoc użytkowniką” → „pomoc użytkownikom”;
+  - rzeczowniki na -ja, -ia (§3.4): „sytuaci” → „sytuacji”, „histori” → „historii”.
+
   Skrypt pomija zapisy, które bywają innym wyrazem lub nazwiskiem, np. „pułka”, „kolenda”, „Muc”,
   oraz sam brak polskich znaków.
 
