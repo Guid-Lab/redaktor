@@ -2,6 +2,21 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.202] - 2026-12-22
+
+### Added
+- Odwrócona kolejność przy „po”, „zanim” i „gdy” daje `RELACJA-CZASU` także po zmianie rzeczownika na czasownik: „Po podpisaniu umowy zapłać zaliczkę.” → „Zanim podpiszesz umowę, zapłać zaliczkę.”
+- Zapowiedź zamiast zastrzeżonej możliwości daje `MODALNOSC`: „Organizator zastrzega sobie prawo do zmiany programu.” → „Organizator zmieni program.”
+- Zamiana osób przy „zastrzega sobie prawo” daje `ROLE`, a zamiana celu z poleceniem `TRESC-WARUNKU`: „Aby odzyskać dostęp, usuń konto.” → „Aby usunąć konto, odzyskaj dostęp.”
+
+### Fixed
+- Uproszczenie zwrotu urzędowego nie daje już zbędnego alarmu, gdy sens jest ten sam: „termin składania wniosków upływa 30 września” i „wnioski można składać do 30 września”, „w razie pytań” i „masz pytania?”, „w celu uzyskania zwrotu” i „jeśli chcesz dostać zwrot”, „nie może być krótsze niż 12 znaków” i „musi mieć co najmniej 12 znaków”.
+- Tabela sygnałów w dokumentacji zawiera `TRESC-WARUNKU`.
+
+Szczegóły: [Zwroty urzędowe i ich proste odpowiedniki](docs/porownanie.md#zwroty-urzędowe-i-ich-proste-odpowiedniki).
+
+Wszystkie 274 nowe pary kontrolne dają oczekiwany wynik, a w poprzedniej wersji dawały go 194. Sonda na 14077 parach pokazuje 474 niezgodności zamiast 750 i nie dodaje żadnej nowej. Fuzz różnicowy na dokumentacji i materiałach badawczych nie zgubił żadnego alarmu.
+
 ## [1.17.201] - 2026-12-22
 
 ### Added

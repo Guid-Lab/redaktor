@@ -1489,6 +1489,13 @@ więc zgubione „nawet” daje `WARUNEK`. Zamiana
 „Nie zawiera glutenu” → „bezglutenowy” zostawia alarm: oznaczenie dopuszcza
 małą ilość składnika. Zagnieżdżenia i inne sformułowania sprawdź samodzielnie.
 
+Uproszczenie znanego zwrotu urzędowego przechodzi bez alarmu, jeśli zostaje ten
+sam warunek, termin i obowiązek: „termin składania wniosków upływa 30 września”
+i „wnioski można składać do 30 września”, „w razie pytań” i „masz pytania?”,
+„zastrzega sobie prawo do zmiany” i „może zmienić”. Gdy zmieni się kolejność,
+obowiązek albo wykonawca, zostaje `RELACJA-CZASU`, `MODALNOSC` lub `ROLE`.
+„Raz dziennie” → „codziennie” też zostaje do sprawdzenia.
+
 W jednym zdaniu skrypt sprawdza też wyliczenie bez podziału na wiersze.
 Jeśli zastrzeżenie wydzielone przecinkami stoi przed „i”, „oraz”, „lub”,
 „albo”, „ani” albo przed kolejnym oznaczeniem „b)” lub „2.”, może dotyczyć

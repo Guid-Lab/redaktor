@@ -690,6 +690,42 @@ chyba że odwołasz wizytę.” → „Zapłacisz karę, jeśli odwołasz wizyt�
 z dwoma warunkami oraz ze słowami „wszyscy”, „nikt” czy „zawsze” sprawdź
 samodzielnie, bo w nich miejsce przeczenia zmienia sens.
 
+### Zwroty urzędowe i ich proste odpowiedniki
+
+Prosty zapis urzędowego zwrotu przechodzi bez alarmu, gdy sens jest ten sam:
+
+- „Termin składania wniosków upływa 30 września.” → „Wnioski można składać do
+  30 września.” albo „Wnioski składaj do 30 września.”
+- „Termin płatności wynosi 14 dni.” → „Zapłać w ciągu 14 dni.”
+- „W celu uzyskania zwrotu należy wypełnić formularz.” → „Jeśli chcesz dostać
+  zwrot, wypełnij formularz.”
+- „W razie pytań zadzwoń.” → „Masz pytania? Zadzwoń.”
+- „Warunkiem otrzymania zwrotu jest zachowanie paragonu.” → „Zwrot otrzymasz
+  tylko wtedy, gdy zachowasz paragon.”
+- „Po wejściu ustawy w życie złóż wniosek.” → „Gdy ustawa wejdzie w życie, złóż
+  wniosek.”
+- „Nieuznanie reklamacji uzasadnimy na piśmie.” → „Jeśli nie uznamy
+  reklamacji, uzasadnimy to na piśmie.”
+- „Organizator zastrzega sobie prawo do zmiany programu.” → „Organizator może
+  zmienić program.”
+- „Hasło nie może być krótsze niż 12 znaków.” → „Hasło musi mieć co najmniej 12
+  znaków.”
+
+Alarm zostaje, gdy uproszczenie zmieniło sens:
+
+| Przed | Po | Sygnał |
+|---|---|---|
+| „Termin składania wniosków upływa 30 września.” | „Wnioski można składać od 30 września.” | `GRANICA` |
+| „Termin płatności wynosi 14 dni.” | „Możesz zapłacić w ciągu 14 dni.” | `MODALNOSC` |
+| „Organizator zastrzega sobie prawo do zmiany programu.” | „Organizator zmieni program.” | `MODALNOSC` |
+| „Po podpisaniu umowy zapłać zaliczkę.” | „Zanim podpiszesz umowę, zapłać zaliczkę.” | `RELACJA-CZASU` |
+| „Jan zastrzega sobie prawo do zwolnienia Piotra.” | „Piotr może zwolnić Jana.” | `ROLE` |
+| „Aby odzyskać dostęp, usuń konto.” | „Aby usunąć konto, odzyskaj dostęp.” | `TRESC-WARUNKU` |
+
+„Raz dziennie” i „codziennie” to nie to samo: „codziennie” nie mówi, ile razy
+w ciągu dnia. Taka zamiana nadal daje alarm. Audyt porównuje tylko zwroty, które
+zna. Rzadsze sformułowania i zdania z kilkoma warunkami sprawdź samodzielnie.
+
 ### Granice po liczbie i w czasowniku
 
 Audyt widzi granicę także wtedy, gdy stoi po liczbie („500 zł lub więcej”, „500

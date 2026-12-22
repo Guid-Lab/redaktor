@@ -60,6 +60,7 @@ redaktor/
 │   ├── costs.mjs            opłata: w cenie, osobno, za darmo
 │   ├── exceptions.mjs       ten sam warunek w innej postaci: „chyba że odwołasz” i „jeśli nie odwołasz”
 │   ├── contrasts.mjs        „na czczo” i „po posiłku”, „do” i „z”, piętra, składniki, jedno z dwóch
+│   ├── plain.mjs            zwroty urzędowe i proste: „termin upływa” i „można składać do”, „w razie pytań” i „masz pytania?”
 │   ├── refusals.mjs         czasowniki, które przeczą: „odmówił podpisania” i „nie podpisał” albo „podpisał”
 │   ├── litotes.mjs          dwa przeczenia zamiast twierdzenia: „nie jest wykluczone” i „możliwe”, „nikt nie zgłosił” i „nie zgłoszono”
 │   ├── scope.mjs            przeczenie przeniesione do innej części zdania: „nie zgłosił, że jest” i „zgłosił, że nie jest”

@@ -40,7 +40,7 @@ Sygnały wymienione na stronach dokumentacji i miejsce, w którym są opisane.
 | `EN-DASH-jako-mysl` | [Linter: Znaki i układ tekstu](linter.md#znaki-i-układ-tekstu) |
 | `ETAP` | [Porównanie dwóch wersji: Etap i sposób przekazania](porownanie.md#etap-i-sposób-przekazania) |
 | `FRAZEOLOGIA` | [Linter: Frazeologia](linter.md#frazeologia) |
-| `GRANICA` | [Porównanie dwóch wersji: Przykład z oferty](porownanie.md#przykład-z-oferty), [Porównanie dwóch wersji: Liczby słownie](porownanie.md#liczby-słownie), [Porównanie dwóch wersji: Przybliżenia](porownanie.md#przybliżenia), [Porównanie dwóch wersji: Stopień cechy i czynności](porownanie.md#stopień-cechy-i-czynności), [Porównanie dwóch wersji: Granice po liczbie i w czasowniku](porownanie.md#granice-po-liczbie-i-w-czasowniku), [Porównanie dwóch wersji: Ten sam termin w innym zapisie](porownanie.md#ten-sam-termin-w-innym-zapisie) |
+| `GRANICA` | [Porównanie dwóch wersji: Przykład z oferty](porownanie.md#przykład-z-oferty), [Porównanie dwóch wersji: Liczby słownie](porownanie.md#liczby-słownie), [Porównanie dwóch wersji: Przybliżenia](porownanie.md#przybliżenia), [Porównanie dwóch wersji: Stopień cechy i czynności](porownanie.md#stopień-cechy-i-czynności), [Porównanie dwóch wersji: Granice po liczbie i w czasowniku](porownanie.md#granice-po-liczbie-i-w-czasowniku), [Porównanie dwóch wersji: Ten sam termin w innym zapisie](porownanie.md#ten-sam-termin-w-innym-zapisie), [Porównanie dwóch wersji: Zwroty urzędowe i ich proste odpowiedniki](porownanie.md#zwroty-urzędowe-i-ich-proste-odpowiedniki) |
 | `KALKA/wata` | [Słownik użytkownika: Skan stylu: ochrona nazw i dosłowne użycia](slownik.md#skan-stylu-ochrona-nazw-i-dosłowne-użycia) |
 | `KODOWANIE` | [Linter: Sygnały](linter.md#sygnały) |
 | `KOLEJNOSC` | [Porównanie dwóch wersji: Szyk w zdaniu](porownanie.md#szyk-w-zdaniu) |
@@ -52,7 +52,7 @@ Sygnały wymienione na stronach dokumentacji i miejsce, w którym są opisane.
 | `LICZBA` | [Porównanie dwóch wersji: Zakres wyliczenia](porownanie.md#zakres-wyliczenia), [Porównanie dwóch wersji: Liczby słownie](porownanie.md#liczby-słownie), [Porównanie dwóch wersji: Krotność i część](porownanie.md#krotność-i-część) |
 | `MIARA` | [Porównanie dwóch wersji: Czas trwania](porownanie.md#czas-trwania), [Role, zasady i terminy: Terminy dla grup adresatów](zasady-i-terminy.md#terminy-dla-grup-adresatów), [Porównanie dwóch wersji: Miary czasu w odmianie i związek czasu](porownanie.md#miary-czasu-w-odmianie-i-związek-czasu), [Porównanie dwóch wersji: Daty, kwoty i miary słownie](porownanie.md#daty-kwoty-i-miary-słownie), [Porównanie dwóch wersji: Jednostki złożone i miary z przymiotnikiem](porownanie.md#jednostki-złożone-i-miary-z-przymiotnikiem), [Porównanie dwóch wersji: Minus, plus i tolerancja](porownanie.md#minus-plus-i-tolerancja) |
 | `MIESZANE-PISMA` | [Linter: Sygnały](linter.md#sygnały), [Linter: Pozycje i pola JSON](linter.md#pozycje-i-pola-json) |
-| `MODALNOSC` | [Porównanie dwóch wersji: Przykład z oferty](porownanie.md#przykład-z-oferty), [Porównanie dwóch wersji: Możliwość i obowiązek](porownanie.md#możliwość-i-obowiązek), [Porównanie dwóch wersji: Domysł i pewność](porownanie.md#domysł-i-pewność), [Porównanie dwóch wersji: Ta sama siła innymi słowami](porownanie.md#ta-sama-siła-innymi-słowami) |
+| `MODALNOSC` | [Porównanie dwóch wersji: Przykład z oferty](porownanie.md#przykład-z-oferty), [Porównanie dwóch wersji: Możliwość i obowiązek](porownanie.md#możliwość-i-obowiązek), [Porównanie dwóch wersji: Domysł i pewność](porownanie.md#domysł-i-pewność), [Porównanie dwóch wersji: Ta sama siła innymi słowami](porownanie.md#ta-sama-siła-innymi-słowami), [Porównanie dwóch wersji: Zwroty urzędowe i ich proste odpowiedniki](porownanie.md#zwroty-urzędowe-i-ich-proste-odpowiedniki) |
 | `NADAWCA` | [Kto komu co przekazuje: Frazy imiesłowowe](czynnosci.md#frazy-imiesłowowe), [Kto komu co przekazuje: Zamiana ról i wykonawca](czynnosci.md#zamiana-ról-i-wykonawca) |
 | `NAZWA` | [Porównanie dwóch wersji: Nazwy własne](porownanie.md#nazwy-własne) |
 | `NEGACJA` | [Porównanie dwóch wersji: Brak i przeczenie](porownanie.md#brak-i-przeczenie) |
@@ -84,13 +84,13 @@ Sygnały wymienione na stronach dokumentacji i miejsce, w którym są opisane.
 | `TRWALOSC` | [Porównanie dwóch wersji: Stan tymczasowy i stały](porownanie.md#stan-tymczasowy-i-stały) |
 | `WNIOSEK` | [Porównanie dwóch wersji: Na czyj wniosek](porownanie.md#na-czyj-wniosek) |
 | `REPREZENTACJA` | [Porównanie dwóch wersji: W czyim imieniu](porownanie.md#w-czyim-imieniu) |
-| `RELACJA-CZASU` | [Porównanie dwóch wersji: Miary czasu w odmianie i związek czasu](porownanie.md#miary-czasu-w-odmianie-i-związek-czasu), [Porównanie dwóch wersji: Ten sam dzień, inny termin](porownanie.md#ten-sam-dzień-inny-termin), [Porównanie dwóch wersji: Kolejność czynności](porownanie.md#kolejność-czynności) |
+| `RELACJA-CZASU` | [Porównanie dwóch wersji: Miary czasu w odmianie i związek czasu](porownanie.md#miary-czasu-w-odmianie-i-związek-czasu), [Porównanie dwóch wersji: Ten sam dzień, inny termin](porownanie.md#ten-sam-dzień-inny-termin), [Porównanie dwóch wersji: Kolejność czynności](porownanie.md#kolejność-czynności), [Porównanie dwóch wersji: Zwroty urzędowe i ich proste odpowiedniki](porownanie.md#zwroty-urzędowe-i-ich-proste-odpowiedniki) |
 | `RJP-CZY-BY` | [Linter: Sygnały](linter.md#sygnały) |
 | `RJP-MARKA` | [Linter: Sygnały](linter.md#sygnały) |
 | `RJP-MIESZKANIEC` | [Linter: Sygnały](linter.md#sygnały) |
 | `RJP-OBIEKT` | [Linter: Sygnały](linter.md#sygnały) |
 | `RJP-ZLOZENIE` | [Kontrola gotowej redakcji](kontrola-redakcji.md) |
-| `ROLE` | [Kto komu co przekazuje: Zamiana ról i wykonawca](czynnosci.md#zamiana-ról-i-wykonawca) |
+| `ROLE` | [Kto komu co przekazuje: Zamiana ról i wykonawca](czynnosci.md#zamiana-ról-i-wykonawca), [Porównanie dwóch wersji: Zwroty urzędowe i ich proste odpowiedniki](porownanie.md#zwroty-urzędowe-i-ich-proste-odpowiedniki) |
 | `SPOSOB-PRZEKAZANIA` | [Porównanie dwóch wersji: Etap i sposób przekazania](porownanie.md#etap-i-sposób-przekazania) |
 | `STRONA` | [Porównanie dwóch wersji: Strony umowy i grupy osób](porownanie.md#strony-umowy-i-grupy-osób) |
 | `STRONY-ZGODY` | [Porównanie dwóch wersji: Decyzje i zgody](porownanie.md#decyzje-i-zgody) |
@@ -98,9 +98,10 @@ Sygnały wymienione na stronach dokumentacji i miejsce, w którym są opisane.
 | `TEMAT` | [Porównanie dwóch wersji: Temat i podstawa](porownanie.md#temat-i-podstawa) |
 | `TERMIN` | [Porównanie dwóch wersji: Miary czasu w odmianie i związek czasu](porownanie.md#miary-czasu-w-odmianie-i-związek-czasu), [Porównanie dwóch wersji: Dni tygodnia i częstotliwość](porownanie.md#dni-tygodnia-i-częstotliwość), [Porównanie dwóch wersji: Miesiące i pory roku](porownanie.md#miesiące-i-pory-roku), [Porównanie dwóch wersji: Pory dnia](porownanie.md#pory-dnia) |
 | `TERMIN-ETAPU` | [Porównanie dwóch wersji: Wykonanie, termin etapu i zlecenie](porownanie.md#wykonanie-termin-etapu-i-zlecenie) |
+| `TRESC-WARUNKU` | [Porównanie dwóch wersji: Zwroty urzędowe i ich proste odpowiedniki](porownanie.md#zwroty-urzędowe-i-ich-proste-odpowiedniki), [Porównanie dwóch wersji: Granice po liczbie i w czasowniku](porownanie.md#granice-po-liczbie-i-w-czasowniku) |
 | `TRESC-WYMOGU` | [Porównanie dwóch wersji: Możliwość i obowiązek](porownanie.md#możliwość-i-obowiązek) |
 | `UZYSKANIE` | [Kto komu co przekazuje: Uzyskanie zgody](czynnosci.md#uzyskanie-zgody) |
-| `WARUNEK` | [Porównanie dwóch wersji: Przybliżenia](porownanie.md#przybliżenia), [Porównanie dwóch wersji: Nawet jeśli](porownanie.md#nawet-jeśli), [Porównanie dwóch wersji: Chyba że, bez i tylko z](porownanie.md#chyba-że-bez-i-tylko-z) |
+| `WARUNEK` | [Porównanie dwóch wersji: Przybliżenia](porownanie.md#przybliżenia), [Porównanie dwóch wersji: Nawet jeśli](porownanie.md#nawet-jeśli), [Porównanie dwóch wersji: Chyba że, bez i tylko z](porownanie.md#chyba-że-bez-i-tylko-z), [Porównanie dwóch wersji: Zwroty urzędowe i ich proste odpowiedniki](porownanie.md#zwroty-urzędowe-i-ich-proste-odpowiedniki) |
 | `WNIOSKODAWCA` | [Role, zasady i terminy: Role w krótkich zdaniach](zasady-i-terminy.md#role-w-krótkich-zdaniach) |
 | `WYKONANIE` | [Porównanie dwóch wersji: Wykonanie, termin etapu i zlecenie](porownanie.md#wykonanie-termin-etapu-i-zlecenie) |
 | `ZAKRES` | [Porównanie dwóch wersji: Stopień cechy i czynności](porownanie.md#stopień-cechy-i-czynności), [Porównanie dwóch wersji: Dni tygodnia i częstotliwość](porownanie.md#dni-tygodnia-i-częstotliwość), [Porównanie dwóch wersji: Ten sam termin w innym zapisie](porownanie.md#ten-sam-termin-w-innym-zapisie), [Porównanie dwóch wersji: Przedziały i wyliczenia liczb](porownanie.md#przedziały-i-wyliczenia-liczb) |
