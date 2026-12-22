@@ -34,6 +34,7 @@ Wszystkie sygnały lintera i porównania wraz z miejscem opisu.
 | `CIAG-DOPELNIACZY` | [Linter: Ciąg dopełniaczy](linter.md#ciąg-dopełniaczy) |
 | `CIAG-ODCZASOWNIKOWY` | [Linter: Ciąg rzeczowników odczasownikowych](linter.md#ciąg-rzeczowników-odczasownikowych) |
 | `CUDZYSLOW-ang` | [Linter: Znaki i układ tekstu](linter.md#znaki-i-układ-tekstu) |
+| `CUDZYSLOW-MIESZANY` | [Linter: Znaki i układ tekstu](linter.md#znaki-i-układ-tekstu) |
 | `CYTAT` | [Porównanie dwóch wersji: Spójnik, wyjątek, odesłanie i cytat](porownanie.md#spójnik-wyjątek-odesłanie-i-cytat) |
 | `CZAS` | [Porównanie dwóch wersji: Czas zdania](porownanie.md#czas-zdania) |
 | `CZYNNOSC` | [Kto komu co przekazuje: Zmiana czynności, kierunku i zaimka](czynnosci.md#zmiana-czynności-kierunku-i-zaimka) |

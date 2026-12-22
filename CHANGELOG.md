@@ -2,6 +2,18 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.205] - 2026-12-22
+
+### Added
+- Sygnał `CUDZYSLOW-MIESZANY` wskazuje parę złożoną z różnych znaków: „oferta", "oferta”, ”oferta” lub ,,oferta''. Działa we wszystkich trybach, bo to błąd zapisu, a nie preferencja.
+
+### Fixed
+- Taka para nie daje już dwóch mylących sygnałów `NIEDOMKNIETY-CUDZYSLOW` i `CUDZYSLOW-ang`. Linter pomija jej treść tak samo jak w innych cytatach.
+- Porównanie dwóch wersji nie zgłasza `CYTAT`, gdy redakcja poprawiła tylko znaki, np. „Zapisz zmiany" na „Zapisz zmiany”. Zgłasza za to zmianę treści między takimi znakami.
+- Znak cala w cytacie, np. „Monitor 27" z matrycą”, nie zamyka cytatu.
+
+Szczegóły: [Znaki i układ tekstu](docs/linter.md#znaki-i-układ-tekstu).
+
 ## [1.17.204] - 2026-12-22
 
 ### Fixed

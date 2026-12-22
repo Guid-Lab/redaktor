@@ -183,12 +183,22 @@ export function proseLines(rows) {
 
 // Przy kilku wierszach końcowy znak po liczbie może oznaczać cale.
 // Adres i kod w akapicie zostawiają maskę. Granicę bloku wyznacza pusty wiersz.
+const inner = String.raw`(?:[^„“”"\n]|(?<=[\s(])"(?=\S)[^„“”"\n]*")`;
+// Para z różnych znaków. Gdy dalej w akapicie stoi ”, prosty znak po „ jest częścią cytatu, np. oznacza cale.
+const mixed = [
+  String.raw`„(?=\S)(?:${inner}|\n(?!\s*(?:\n|$)))*(?<=\S)"(?![\p{L}\p{N}"])(?!(?:[^„“”\n]|\n(?!\s*\n))*(?:”|(?<=\S)“))`,
+  String.raw`(?<![\p{L}\p{M}\p{N}\\])"(?=\S)[^„“”"\n]*(?<=\S)”(?![\p{L}\p{N}])`,
+  String.raw`(?<=^|[\s(\[])”(?=[\p{L}\p{N}])[^„“”"\n]*(?<=\S)[”"](?![\p{L}\p{N}])`,
+  String.raw`(?<=^|[\s(\[]),,(?=[\p{L}\p{N}])(?:(?!,,|'')[^„“”"\n])*(?<=\S)(?:[”"]|''|,,)(?![\p{L}\p{N}])`,
+].join("|");
 const quoted = new RegExp([
   /„[^„“”]*[”“]|“[^“”]*”|«[^«»]*»|»[^«»]*«/u,
   /(?<![\p{L}\p{M}\p{N}\\])"(?=\S)[^"\n]*"/u,
   /(?<![\p{L}\p{M}\p{N}\\])"(?=\S)[^"\n„“”«»|\t]*\n[^"„“”«»|\t]*(?<![\s\p{N}\\])"(?=$|[\s.,;:!?…)\]])/u,
   /(?<=\p{N})"/u,
 ].map(pattern => pattern.source).join("|"), "gu");
+const pairs = new RegExp(mixed + "|" + quoted.source, "gmu");
+const isMixed = s => s.length > 1 && (/^(?:,,|”)/u.test(s) || /^„[^]*"$|^"[^]*”$/u.test(s));
 
 function quoteBoundary(row) {
   const text = row.trim();
@@ -197,11 +207,16 @@ function quoteBoundary(row) {
 }
 
 // Przy łamaniu cytatu zachowaj granice wierszy. Niedomknięta para nie ukrywa reszty pliku.
-export function protectQuotes(lines, whole = false) {
+export function protectQuotes(lines, whole = false, onMixed) {
   return lines.join("\n")
-    .replace(quoted, s => {
-      if (s.startsWith('"') && s.includes("\n") &&
+    .replace(pairs, (s, at) => {
+      const unlike = isMixed(s);
+      if ((unlike || s.startsWith('"')) && s.includes("\n") &&
           s.split("\n").some(quoteBoundary)) return s;
+      if (unlike) {
+        onMixed?.(at, s);
+        return mask(s);
+      }
       if (whole) return s.length === 1 ? s : mask(s);
       if (s.length === 1) return mask(s); // Oznaczenie cali.
       // Pozostaw widoczne tylko niedomknięte „ i nie myl końca niemieckiego cytatu z początkiem angielskiego.

@@ -84,6 +84,8 @@ na początku pliku lub po pustej linii. Kod w grawisach może obejmować kilka
 wierszy jednego akapitu. **NIEDOMKNIETY-KOD** wskazuje otwarcie bez zamknięcia.
 Sprawdź wtedy granicę kodu, bo linter analizuje dalsze wiersze jako tekst.
 **NIEDOMKNIETY-CUDZYSLOW** sygnalizuje dolny znak otwierający bez pary.
+Para złożona z różnych znaków, np. „oferta", ma osobny sygnał
+[`CUDZYSLOW-MIESZANY`](#znaki-i-układ-tekstu), a jej treść linter traktuje jak cytat.
 
 Przy szukaniu słów i mieszanych alfabetów linter pomija cytaty Markdown (`>`),
 adresy HTTP(S) i e-mail, cele linków Markdown i tekst w parach cudzysłowów.
@@ -107,9 +109,11 @@ rozpoznaje w przybliżeniu.
 
 ### Znaki i układ tekstu
 
-Klasa `TYPO` obejmuje cztery sygnały, które dotyczą zapisu zdania:
+Klasa `TYPO` obejmuje pięć sygnałów, które dotyczą zapisu zdania:
 
 - **PODWOJNA-SPACJA** wskazuje co najmniej dwie spacje między wyrazami.
+- **CUDZYSLOW-MIESZANY** wskazuje cytat, który otwiera inny znak, niż zamyka:
+  „oferta", "oferta”, ”oferta” lub ,,oferta''. Popraw oba znaki na „oferta”.
 - **CUDZYSLOW-ang** wskazuje prosty lub angielski cudzysłów, np. "oferta".
 - **EM-DASH** wskazuje pauzę (—), a **EN-DASH-jako-mysl** półpauzę w roli myślnika.
 

@@ -259,7 +259,12 @@ export function lint(text, genre = "doc", mode = "redakcja", { index = false, mo
   }
   const outsideCode = maskCode(original, (i, at, mark) => push(i, at, "NIEDOMKNIETY-KOD", "SPRAWDŹ", mark));
   const lines = proseLines(outsideCode);
-  const plainLines = protectQuotes(lines);
+  let quoteRow = 0, quoteStart = 0;
+  const plainLines = protectQuotes(lines, false, (at, raw) => {
+    while (at > quoteStart + lines[quoteRow].length) quoteStart += lines[quoteRow++].length + 1;
+    const from = at - quoteStart;
+    push(quoteRow, from, "CUDZYSLOW-MIESZANY", "TYPO", original[quoteRow].slice(from, from + raw.length));
+  });
   const terms=glossary ? glossaryHits(protectQuotes(lines,true),glossary,original,markdown) : [];
   const protectedAt = protectedSpans(terms);
   for(const {term,avoid,location} of terms) if(avoid)

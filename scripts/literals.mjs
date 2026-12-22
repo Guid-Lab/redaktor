@@ -52,7 +52,7 @@ export const addressKey = raw => !/[/@]/u.test(raw) ? raw.toLowerCase() : raw
   .replace(/[\p{L}\p{N}_.+-]+@[\p{L}\p{N}.-]+/gu, mail => mail.toLowerCase());
 
 // Kształt cudzysłowu i apostrofu, rodzaj spacji oraz kropka lub przecinek przed zamknięciem to typografia, nie treść cytatu.
-export const quoteKey = raw => raw
+export const quoteKey = raw => raw.replace(/^,,|(?:,,|'')$/gu, '"')
   .replace(/[„“”«»]/gu, '"').replace(/[‚‘’]/gu, "'").replace(/[\p{Zs}\t]+/gu, " ")
   .replace(/(?<![.,])[.,](?="$)/u, "");
 

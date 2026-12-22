@@ -1849,6 +1849,7 @@ Sama zmiana zapisu nie daje alarmu:
 | Przed | Po |
 |---|---|
 | `"umowa"`, `“umowa”` | „umowa” |
+| `„umowa"`, `,,umowa''` | „umowa” |
 | `"Idę."` | „Idę”. |
 | 22 123 45 67 | 22 123-45-67 |
 | NIP: 123-456-78-90 | NIP: 1234567890 |
