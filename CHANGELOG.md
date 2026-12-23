@@ -2,12 +2,17 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
-## [1.17.233] - 2026-12-23
+## [1.17.234] - 2026-12-23
+
+Wersja 1.17.233 nie miała wydania, więc jej zmiana jest opisana tutaj.
 
 ### Added
 - `DOPELNIACZ` wskazuje biernik w miejscu dopełniacza po czasowniku lub przeczeniu, np. „szukam pracę”, „nie mam czas”, „nie można otworzyć plik”.
 
-Szczegóły: [Sygnały](docs/linter.md#sygnały).
+### Fixed
+- Linter nie zwalnia na bardzo długim ciągu spacji ani na wierszu z tysiącami nawiasów, kresek lub skrótów „nr”.
+
+Szczegóły: [Sygnały](docs/linter.md#sygnały) i [Testy](docs/rozwoj.md#testy).
 
 ## [1.17.232] - 2026-12-23
 

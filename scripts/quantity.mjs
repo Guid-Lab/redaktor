@@ -35,7 +35,7 @@ export const quantity = [
   `${B0}(?:dzień|dnia|dniem|dniu|dn\\.|od|do|${weekday},?) +${day} +${months}`,
   `(?=\\d)${count}${many} +${plural}`,
   `(?=\\d)${count}${oblique}${many} +${feminine}`,
-  `${B0}(?<!nie +)(?:przez|za|na|co|(?:po)?trwa(?:ją|ł[aoy]?)?|ma|mają|miał[aoy]?) +(?:\\d{1,3} *[-–] *)?${few} +${genitive}`,
+  `${B0}(?=[pznctm])(?<!nie +)(?:przez|za|na|co|(?:po)?trwa(?:ją|ł[aoy]?)?|ma|mają|miał[aoy]?) +(?:\\d{1,3} *[-–] *)?${few} +${genitive}`,
   `(?=\\d)${count}${oblique}${few} +(?:lat|miesięcy|tygodni|godzin|minut|sekund) +temu`,
   `(?=1)${count}(?<!(?:[-–]|(?<!\\p{L})(?:lub|albo|i|do|niż)) *)1 +(?:${genitive}|${plural}|dni)`,
   `(?=[Ww]|[Pp]rzez)${B0}(?:w +ciągu|w +terminie|przez) +(?!1 )\\d{1,3} +(?:dzień|dnia)(?! +(?:miesiąca|każdego))`,

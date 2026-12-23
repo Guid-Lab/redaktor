@@ -134,6 +134,14 @@ Testy sprawdzają linter, porównanie, oba interfejsy wiersza poleceń i komplet
 
 Wspólny wzorzec w `scripts/audit-pl.mjs` może mieć najwyżej 20 480 znaków. Dłuższego wyrażenia V8 nie optymalizuje, więc na Node 20 i 22 porównanie trwa trzy razy dłużej. Długości pilnuje test w `scripts/dates.test.mjs`.
 
+V8 ma też limit na cały proces. Gdy skompilowane wyrażenia zajmą razem ponad 1 MB, a kod wykonywalny ponad 16 MB, silnik przestaje je optymalizować. Pełny zestaw testów przekracza ten próg i wtedy wychodzą na jaw wzorce, które wcześniej tylko wydawały się szybkie, np. `(?<!nie +)` sprawdzane przy każdej spacji. Przed takim wzorcem postaw tani warunek, np. `(?=\p{L})`. Ten stan odtwarza `node --no-regexp-optimization`, a pilnuje go `scripts/speed.test.mjs`.
+
+Przed wysłaniem taga uruchom cały zestaw w obrazie z CI, bo testy puszczane plik po pliku nie dochodzą do tego limitu:
+
+```bash
+docker run --rm --network none -v "$PWD":/repo:ro -w /repo node:20-alpine node --test --test-reporter=dot scripts/
+```
+
 ## Paczka
 
 `scripts/package.sh` tworzy `dist/redaktor-<wersja>.skill` i `.zip` oraz plik z sumami SHA-256.

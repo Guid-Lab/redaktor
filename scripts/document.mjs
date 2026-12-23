@@ -24,7 +24,7 @@ const plural = /^(?:abp|bp|dr|kmdr|mgr|mjr|nr|płk|ppłk)$/u;
 function isPair(line, previous, raw, at) {
   const rest = line.slice(at + raw.length);
   if (/^:\p{L}/u.test(rest)) return true;
-  if (plural.test(raw)) return /^\s[^.!?]*(?:\s(?:i|oraz)\s|,\s)/u.test(rest);
+  if (plural.test(raw)) return /^\s[^.!?]{0,200}?(?:\s(?:i|oraz)\s|,\s)/u.test(rest);
   if (raw.length !== 1 || previous.raw === raw) return false;
   return /\p{Lu}/u.test(raw) || /[\p{L}\p{N},)]\s+$/u.test(line.slice(0, previous.at));
 }

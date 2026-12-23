@@ -38,7 +38,8 @@ export function insertions(sentence) {
     if (next && !JOINED.test(next) && !/;/u.test(sentence.slice(at, close))) found.push({ kind: "zdanie względne", at, end: close });
   }
   const balanced = s => (s.match(/\(/gu) || []).length === (s.match(/\)/gu) || []).length;
-  return found.filter(({ at, end }) => count(sentence.slice(0, at)) >= 1
+  const letter = sentence.search(/\p{L}/u);
+  return found.filter(({ at, end }) => letter >= 0 && letter < at
       && !/[•→]|\n[ \t]*\n/u.test(sentence.slice(at, end)) && balanced(sentence.slice(at, end))
       && /^[\s,]*\p{Ll}/u.test(sentence.slice(end))
       && count(sentence.slice(at, end)) >= MIN_WORDS)
