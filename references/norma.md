@@ -68,6 +68,13 @@ Pełne reguły przecinka, spójników, „jak/niż”, imiesłowów, „to”, w
   ma podmiot. [WSJP PAN, brakować wody, odmiana i składnia](https://wsjp.pl/haslo/podglad/27280/brakowac/4460050/wody).
 - Przy zaprzeczeniu sprawdź dopełnienie, które bez negacji miałoby biernik,
   np. „mam czas” → „nie mam czasu”. Zachowaj celownik w „nie pomagam koledze”.
+  Tak samo jest z dopełnieniem bezokolicznika po „nie mogę”, „nie chcę” i „nie można”:
+  „nie mogę znaleźć pracy”. [PWN, przeczenie a przypadek](https://sjp.pwn.pl/poradnia/haslo/nie-ktore-zmienia-przypadek;1494.html).
+  Gdy między przeczeniem a dopełnieniem stoją dwa bezokoliczniki, oba przypadki są dopuszczalne.
+- „Szukać”, „potrzebować”, „używać” i „słuchać” łączą się z dopełniaczem:
+  „szukam pracy”, „używam telefonu”. „Dostarczać” dopuszcza dopełniacz i biernik.
+  [PWN, używać](https://sjp.pwn.pl/poradnia/haslo/uzywac;6715.html),
+  [PWN, szukać i dostarczać](https://sjp.pwn.pl/poradnia/haslo/szukac-i-dostarczac;6351.html).
 - Sprawdzaj znaczenie czasownika, np. „używam klucza”, „szukam klucza”,
   „zapomniałem o kluczu”. Nie przypisuj jednego przypadka wszystkim znaczeniom.
 - Celownik po: pomagać, ufać, dziękować, przyglądać się („pomagam koledze”).

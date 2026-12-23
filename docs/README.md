@@ -43,6 +43,7 @@ Wszystkie sygnały lintera i porównania wraz z miejscem opisu.
 | `DATA-NIEISTNIEJACA` | [Linter: Daty i dni tygodnia](linter.md#daty-i-dni-tygodnia) |
 | `DECYZJA` | [Porównanie dwóch wersji: Decyzje i zgody](porownanie.md#decyzje-i-zgody) |
 | `DLUGIE-WTRACENIE` | [Linter: Długie wtrącenie](linter.md#długie-wtrącenie) |
+| `DOPELNIACZ` | [Linter: Sygnały](linter.md#sygnały) |
 | `DZIEN-TYGODNIA` | [Linter: Daty i dni tygodnia](linter.md#daty-i-dni-tygodnia) |
 | `EM-DASH` | [Linter: Znaki i układ tekstu](linter.md#znaki-i-układ-tekstu) |
 | `EN-DASH-jako-mysl` | [Linter: Znaki i układ tekstu](linter.md#znaki-i-układ-tekstu) |

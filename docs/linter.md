@@ -70,6 +70,13 @@ node scripts/lint-pl.mjs --text 'Moja prаca. Nazwa „東京”.'
   Cytat i dawną pisownię zostaw bez zmian. Źródła: [Norma, §1](../references/norma.md#1-formy-z-potwierdzeniem).
   **BIERNIK-TE** zwraca uwagę na „tą” przed wyrazem kończącym się na „ę”.
   Sprawdź przypadek i rejestr w zdaniu.
+- **DOPELNIACZ** wskazuje biernik tam, gdzie czasownik lub przeczenie wymaga dopełniacza:
+  „szukam pracę”, „używam telefon”, „nie mam czas”, „nie mogę znaleźć pracę”, „nie można otworzyć plik”.
+  Obejmuje m.in. „szukać”, „potrzebować”, „używać”, „słuchać”, „unikać”, „wymagać”, „udzielić”, „dokonać”
+  i „uczyć się”. Dopełnienie musi stać tuż po czasowniku. Rzeczowniki bez końcówki „-ę”
+  pochodzą z krótkiej listy, bo ich biernik wygląda jak mianownik.
+  Skan pomija „dostarczać”, które łączy się z oboma przypadkami, oraz określenia czasu („nie czekam godzinę”).
+  Źródła: [Norma, §3](../references/norma.md#3-przypadki-i-rekcja-lista-qa).
 - **PRZECINEK-ZE**, **PRZECINEK-SPOJNIK** i **PRZECINEK-KTORY** wskazują brak przecinka
   przed zdaniem podrzędnym: „myślę że”, „zadzwoń jeśli zdążysz”, „dom w którym mieszkam”.
   Drugi sygnał obejmuje „bo”, „ponieważ”, „gdyż”, „gdy”, „jeśli”, „jeżeli”, „aby”, „żeby”,

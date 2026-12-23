@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.233] - 2026-12-23
+
+### Added
+- `DOPELNIACZ` wskazuje biernik w miejscu dopełniacza po czasowniku lub przeczeniu, np. „szukam pracę”, „nie mam czas”, „nie można otworzyć plik”.
+
+Szczegóły: [Sygnały](docs/linter.md#sygnały).
+
 ## [1.17.232] - 2026-12-23
 
 ### Changed
