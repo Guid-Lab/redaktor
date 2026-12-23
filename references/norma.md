@@ -77,6 +77,14 @@ Pełne reguły przecinka, spójników, „jak/niż”, imiesłowów, „to”, w
   [PWN, szukać i dostarczać](https://sjp.pwn.pl/poradnia/haslo/szukac-i-dostarczac;6351.html).
 - Sprawdzaj znaczenie czasownika, np. „używam klucza”, „szukam klucza”,
   „zapomniałem o kluczu”. Nie przypisuj jednego przypadka wszystkim znaczeniom.
+- Przyimek narzuca przypadek: „do firmy”, „według umowy” (dopełniacz), „dzięki pomocy” (celownik),
+  „przez firmę” (biernik), „przy budowie” (miejscownik). Gdy forma nie pasuje, sprawdź też,
+  czy autor nie pomylił przyimka: „na głową” → „nad głową”.
+  WSJP PAN: [do](https://wsjp.pl/haslo/podglad/26979/do/5165739/jechac-do-torunia),
+  [według](https://wsjp.pl/haslo/podglad/41461/wedlug/4751166/zyje-wedlug-zasad),
+  [dzięki](https://wsjp.pl/haslo/podglad/21663/dzieki/1843324/dzieki-wyjazdowi),
+  [przez](https://wsjp.pl/haslo/podglad/40638/przez/5167045/wracac-przez-warszawe),
+  [przy](https://wsjp.pl/haslo/podglad/7462/przy/4765622/w-poblizu-czegos).
 - Celownik po: pomagać, ufać, dziękować, przyglądać się („pomagam koledze”).
 - Odróżnij orzecznik rzeczownikowy „jest lekarzem” od przymiotnikowego „jest spokojny”.
 - Biernik zaimka „ta” w piśmie wzorcowym ma formę „tę”. W oficjalnym mailu

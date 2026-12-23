@@ -21,6 +21,7 @@ import { headingCase } from "./headings.mjs";
 import { styleName } from "./style-name.mjs";
 import { wrongForm } from "./forms.mjs";
 import { genitiveObject } from "./cases.mjs";
+import { wrongCase } from "./prepositions.mjs";
 import { punctuation, dataRow } from "./punctuation.mjs";
 import { capitals } from "./capitals.mjs";
 import { quantity } from "./quantity.mjs";
@@ -241,6 +242,7 @@ const PAT = [
   [word(wrongForm), "NORMA", "SPRAWDŹ"],
   [word(`tą +${L}+ę`), "BIERNIK-TE", "SPRAWDŹ"],
   [word(genitiveObject), "DOPELNIACZ", "SPRAWDŹ"],
+  [word(wrongCase, "gu"), "PRZYIMEK-PRZYPADEK", "SPRAWDŹ"],
   [word(`${resident}(?:in(?:a|em|owi|ie)?|ie|om|ami|ach|ka|ki|kę|ką|ek|kom|kami|kach)?`, "gu"), "RJP-MIESZKANIEC", "SPRAWDŹ"],
   [word(brand, "gu"), "RJP-MARKA", "SPRAWDŹ"],
   [word("(?<=, )czyby(?:m|ś|śmy|ście)?"), "RJP-CZY-BY", "SPRAWDŹ"],

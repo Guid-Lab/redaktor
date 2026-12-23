@@ -77,6 +77,14 @@ node scripts/lint-pl.mjs --text 'Moja prаca. Nazwa „東京”.'
   pochodzą z krótkiej listy, bo ich biernik wygląda jak mianownik.
   Skan pomija „dostarczać”, które łączy się z oboma przypadkami, oraz określenia czasu („nie czekam godzinę”).
   Źródła: [Norma, §3](../references/norma.md#3-przypadki-i-rekcja-lista-qa).
+- **PRZYIMEK-PRZYPADEK** wskazuje formę, której przyimek nie dopuszcza:
+  „do firmę”, „dla klientom”, „dzięki pomocą”, „przez firma”, „przy budowę”, „w pomieszczeniami”.
+  Obejmuje przyimki „do”, „od”, „bez”, „dla”, „u”, „z”, „według”, „podczas”, „dzięki”, „przez”, „przy”, „w”, „na”, „o”,
+  „nad”, „pod”, „przed”, „między”, „po” i kilka rzadszych. Wyraz musi stać tuż po przyimku i zaczynać się małą literą.
+  Skan nie zgłasza form dwuznacznych, np. „do szkole” i „na stole”, a mianownik na „-a” zna tylko z krótkiej listy.
+  Pomija „za”, „obok” i „zamiast”, które mają też inne funkcje („Co za historia!”).
+  Popraw formę wyrazu albo sam przyimek, bo błąd bywa w jednym lub drugim: „na głową” → „nad głową”.
+  Fałszywy alarm zdarza się w gwarze. Źródła: [Norma, §3](../references/norma.md#3-przypadki-i-rekcja-lista-qa).
 - **PRZECINEK-ZE**, **PRZECINEK-SPOJNIK** i **PRZECINEK-KTORY** wskazują brak przecinka
   przed zdaniem podrzędnym: „myślę że”, „zadzwoń jeśli zdążysz”, „dom w którym mieszkam”.
   Drugi sygnał obejmuje „bo”, „ponieważ”, „gdyż”, „gdy”, „jeśli”, „jeżeli”, „aby”, „żeby”,

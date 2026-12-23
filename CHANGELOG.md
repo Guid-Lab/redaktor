@@ -2,6 +2,13 @@
 
 Format według [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersjonowanie semantyczne.
 
+## [1.17.235] - 2026-12-23
+
+### Added
+- `PRZYIMEK-PRZYPADEK` wskazuje formę, której przyimek nie dopuszcza, np. „do firmę”, „dzięki pomocą”, „przez firma”, „w pomieszczeniami”.
+
+Szczegóły: [Sygnały](docs/linter.md#sygnały) i [Norma, §3](references/norma.md#3-przypadki-i-rekcja-lista-qa).
+
 ## [1.17.234] - 2026-12-23
 
 Wersja 1.17.233 nie miała wydania, więc jej zmiana jest opisana tutaj.

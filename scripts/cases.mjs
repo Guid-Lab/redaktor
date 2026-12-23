@@ -1,7 +1,7 @@
 // Biernik zamiast dopełniacza tuż po czasowniku lub przeczeniu, np. „szukam pracę” i „nie mam czas” (references/norma.md, §3).
 // Celowo pominięto „dostarczać” i „odmówić”, które łączą się też z biernikiem, oraz „boleć” i „obchodzić”.
-const L = "\\p{L}";
-const END = "(?![\\p{L}\\p{M}\\p{N}_])";
+const L = "[a-ząćęłńóśźż]";
+const END = `(?!${L})`;
 const any = (...items) => `(?:${items.join("|")})`;
 const S = " {1,2}";
 
@@ -44,15 +44,16 @@ const lack = any(
   `${able}${S}${infinitive}`,
 );
 const quality = `(?:(?:żaden|ten|to|swój|mój|twój|nasze?|wasze?|swoje|moje|twoje|jego|ich|${L}+(?:[nłwtr]y|[kg]i|[nłwtrg]e|kie|ą)) {1,2})?`;
-const thing = any(
+export const thing = any(
   "czas", "kontakt", "dostęp", "telefon", "komputer", "laptop", "internet", "program", "system", "plik", "klucz", "kod", "adres", "sprzęt", "samochód", "język", "numer", "formularz", "dokument", "przycisk", "szablon", "skrypt", "moduł", "serwer", "tekst", "obraz", "link", "folder", "katalog", "raport", "wniosek", "problem", "wpływ", "sens", "powód", "wybór", "termin", "budżet", "projekt", "produkt", "profil", "certyfikat", "token", "login", "parametr", "argument", "element", "lakier", "krem", "szampon",
-  "pomoc", "odpowiedź", "treść", "możliwość", "pewność", "wiadomość", "umiejętność", "świadomość", "zdolność", "płatność", "wartość", "prawo", "hasło", "konto", "zdjęcie", "wsparcie", "słowo", "pole", "miejsce", "narzędzie", `(?!${L}*mianie|wycenie|wstanie)${L}{3,}[ae]nie`,
+  "pomoc", "odpowiedź", "treść", "możliwość", "pewność", "wiadomość", "umiejętność", "świadomość", "zdolność", "płatność", "wartość", "prawo", "hasło", "konto", "zdjęcie", "wsparcie", "słowo", "pole", "miejsce", "narzędzie",
 );
+const action = `(?!${L}*mianie|wycenie|wstanie)${L}{3,}[ae]nie`;
 const granted = any("kredyt", "rabat", "urlop", "głos", "wywiad", "ślub", "patronat", "upust", "zakup", "wybór", "wpis", "zwrot", "przelew", "podział", "odbiór", "przegląd", "pomiar");
 
 // Łącznik na końcu oznacza wyraz podzielony między wiersze, np. „nie użyłeś wię-cej”.
 export const genitiveObject = `(?:${[
   `(?:${governed}|${negated})${S}${object}`,
-  `(?:${seek}|nie${S}${lack})${S}${person}${quality}${thing}(?! (?:i|oraz|albo|lub) )`,
+  `(?:${seek}|nie${S}${lack})${S}${person}${quality}${any(thing, action)}(?! (?:i|oraz|albo|lub) )`,
   `(?=udziel|dokon)${governed}${S}${person}${granted}`,
 ].join("|")})(?!-)`;

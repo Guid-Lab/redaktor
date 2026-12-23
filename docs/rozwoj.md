@@ -136,6 +136,8 @@ Wspólny wzorzec w `scripts/audit-pl.mjs` może mieć najwyżej 20 480 znaków. 
 
 V8 ma też limit na cały proces. Gdy skompilowane wyrażenia zajmą razem ponad 1 MB, a kod wykonywalny ponad 16 MB, silnik przestaje je optymalizować. Pełny zestaw testów przekracza ten próg i wtedy wychodzą na jaw wzorce, które wcześniej tylko wydawały się szybkie, np. `(?<!nie +)` sprawdzane przy każdej spacji. Przed takim wzorcem postaw tani warunek, np. `(?=\p{L})`. Ten stan odtwarza `node --no-regexp-optimization`, a pilnuje go `scripts/speed.test.mjs`.
 
+Każde użycie `\p{L}` rozwija się w kodzie do setek zakresów, więc długie wyrażenie z wieloma takimi klasami zajmuje nawet ponad 1 MB. W nowym wzorcu użyj w środku `[a-ząćęłńóśźż]`, a `\p{L}` zostaw na granicach wyrazu. Listę wyjątków wstaw raz, zamiast powtarzać ją w kilku alternatywach.
+
 Przed wysłaniem taga uruchom cały zestaw w obrazie z CI, bo testy puszczane plik po pliku nie dochodzą do tego limitu:
 
 ```bash

@@ -119,6 +119,7 @@ Wszystkie sygnały lintera i porównania wraz z miejscem opisu.
 | `PRZEDMIOT` | [Kto komu co przekazuje: Zmiana czynności, kierunku i zaimka](czynnosci.md#zmiana-czynności-kierunku-i-zaimka), [Porównanie dwóch wersji: Decyzje i zgody](porownanie.md#decyzje-i-zgody) |
 | `PRZEPIS` | [Porównanie dwóch wersji: Spójnik, wyjątek, odesłanie i cytat](porownanie.md#spójnik-wyjątek-odesłanie-i-cytat) |
 | `PRZYCZYNA` | [Porównanie dwóch wersji: Przyczyna i skutek](porownanie.md#przyczyna-i-skutek) |
+| `PRZYIMEK-PRZYPADEK` | [Linter: Sygnały](linter.md#sygnały) |
 | `PRZYMIOTNIK-wata` | [Linter: Sygnały stylu](linter.md#sygnały-stylu) |
 | `PYTANIE` | [Porównanie dwóch wersji: Pytanie i stwierdzenie](porownanie.md#pytanie-i-stwierdzenie) |
 | `PYTANIE-retoryczne` | [Linter: Sygnały stylu](linter.md#sygnały-stylu) |
